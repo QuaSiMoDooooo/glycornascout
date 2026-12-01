@@ -26,6 +26,20 @@ python -m build
 twine check dist/*
 ```
 
+## Versioned documentation
+
+Build the release and development versions with `mike` in a clean worktree:
+
+```bash
+mike deploy dev
+mike deploy --update-aliases 0.1.0 latest
+mike set-default latest
+```
+
+Acceptance verifies `versions.json` lists both versions, only `0.1.0` owns the
+`latest` alias, the root page redirects to `latest/`, and the rendered site
+contains the repository URL injected from the deployment environment.
+
 ## Native contract tests
 
 The package must cover:

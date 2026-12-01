@@ -2,16 +2,27 @@ import json
 import zipfile
 from pathlib import Path
 
+import pytest
+
 from glycornascout.autobuild import (
     AutoBuildManager,
     AutoBuildPlan,
     SourcePlanItem,
     SpeciesResolution,
 )
-from glycornascout.prepared_roles import PreparedRoleBuilder
+from glycornascout.prepared_roles import (
+    REQUIRED_ROLES,
+    PreparedRoleBuilder,
+    output_format,
+)
 
 
-def test_prepared_role_builder_packages_every_required_role(tmp_path: Path) -> None:
+@pytest.mark.parametrize(("workflow", "roles"), REQUIRED_ROLES.items())
+def test_prepared_role_builder_packages_every_workflow_role(
+    tmp_path: Path,
+    workflow: str,
+    roles: tuple[str, ...],
+) -> None:
     species = SpeciesResolution(
         requested="dog",
         canonical="dog",
@@ -21,21 +32,29 @@ def test_prepared_role_builder_packages_every_required_role(tmp_path: Path) -> N
     )
     sources = []
     mapping = {}
-    for role, suffix in (("transcripts", ".fa.gz"), ("transcript_family", ".csv")):
-        path = tmp_path / f"{role}{suffix}"
+    suffixes = {
+        "FASTA": ".fa",
+        "GTF": ".gtf",
+        "BED": ".bed",
+        "CSV": ".csv",
+        "TSV": ".tsv",
+    }
+    for role in roles:
+        format_name = output_format(role)
+        path = tmp_path / f"{role}{suffixes[format_name]}"
         path.write_text("source\n", encoding="utf-8")
         item = SourcePlanItem(
             source_id=role,
             role=f"source__{role}",
             name=path.name,
-            format="FASTA" if role == "transcripts" else "CSV",
+            format=format_name,
             urls=[f"https://example.invalid/{path.name}"],
             filenames=[path.name],
         )
         sources.append(item)
         mapping[item.role] = path
     plan = AutoBuildPlan(
-        workflow="rpal",
+        workflow=workflow,
         species=species,
         assembly="ROS_Cfam_1.0",
         output_dir=tmp_path / "output",
@@ -47,13 +66,11 @@ def test_prepared_role_builder_packages_every_required_role(tmp_path: Path) -> N
 
     with zipfile.ZipFile(archive_path) as archive:
         manifest = json.loads(archive.read("web-reference.json"))
-        assert {row["role"] for row in manifest["files"]} == {
-            "transcripts",
-            "transcript_family",
-        }
+        assert {row["role"] for row in manifest["files"]} == set(roles)
         assert manifest["species"] == "custom"
-        assert manifest["pipeline_id"] == "rpal"
-        assert "reference/transcripts.fa.gz" in archive.namelist()
+        assert manifest["pipeline_id"] == workflow
+        assert len(manifest["files"]) == len(roles)
+        assert all(f"reference/{row['path']}" in archive.namelist() for row in manifest["files"])
 
 
 def test_manager_dispatches_prepared_role_build(tmp_path: Path, monkeypatch) -> None:
