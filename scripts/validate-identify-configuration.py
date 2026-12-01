@@ -24,6 +24,9 @@ def main() -> int:
     parser.add_argument("--job", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--runtime", type=Path)
+    parser.add_argument("--threads", type=int, default=1)
+    parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--validate-fastq", action="store_true")
     args = parser.parse_args()
     runtime = discover_runtime(args.runtime)
     saved = yaml.safe_load((args.job / "config.yaml").read_text(encoding="utf-8"))
@@ -49,9 +52,9 @@ def main() -> int:
         samples=samples,
         parameters=design.get("analysis_parameters", {}),
         output_dir=args.out,
-        threads=1,
-        validate_fastq=False,
-        execute=False,
+        threads=args.threads,
+        validate_fastq=args.validate_fastq,
+        execute=args.execute,
     )
     result = WebserverEngine(runtime).run(config)
     bound = yaml.safe_load(result.configuration.read_text(encoding="utf-8"))

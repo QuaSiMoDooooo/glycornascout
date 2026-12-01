@@ -46,6 +46,32 @@ Two complete representative runs are required:
 Each run compares its candidates, evidence, statistics, source annotations and
 count units with the accepted Web baseline.
 
+Run from a saved accepted job while the configured output location has enough
+space:
+
+```bash
+PYTHONPATH=src python scripts/validate-identify-configuration.py \
+  --runtime /path/to/GlycoRNA_webserver \
+  --job /path/to/runtime/jobs/cell24_demo \
+  --out /path/to/new-cell24-run \
+  --threads 32 \
+  --validate-fastq \
+  --execute
+```
+
+Compare the package tables with the saved baseline:
+
+```bash
+python scripts/compare-e2e-result.py \
+  --package-result /path/to/new-cell24-run/task \
+  --baseline-job /path/to/runtime/jobs/cell24_demo \
+  --output /path/to/comparison.json
+```
+
+The comparison checks header identity, row counts and order-independent row
+equality for candidates and evidence. Native cohort files remain part of the
+full scientific audit.
+
 ## Auto-build acceptance
 
 Cover:

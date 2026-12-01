@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import json
+import math
 from collections.abc import Sequence
 from functools import lru_cache
 from importlib.resources import files
-import json
-import math
 from pathlib import Path
 from typing import Literal, Protocol
 
