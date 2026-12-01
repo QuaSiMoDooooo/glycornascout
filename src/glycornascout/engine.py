@@ -1,0 +1,339 @@
+"""Bridge from GlycoRNAScout configuration to the validated native workflow runtime."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from copy import deepcopy
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from glycornascout.autobuild import AutoBuildManager
+from glycornascout.catalog import Workflow, get_workflow
+from glycornascout.config import AnalysisConfig, SampleConfig
+from glycornascout.errors import ConfigurationError, WorkflowError
+from glycornascout.logging import get_logger
+from glycornascout.runtime import RuntimePaths, activated_runtime, discover_runtime
+
+LOGGER = get_logger("engine")
+
+
+@dataclass(frozen=True)
+class AnalysisResult:
+    """Result locations returned by the Python API and CLI."""
+
+    job_directory: Path
+    workflow: str
+    species: str
+    route: str
+    candidates: Path
+    evidence: Path
+    annotations: Path
+    configuration: Path
+
+    def as_dict(self) -> dict[str, str]:
+        """Return string paths for logging and JSON output."""
+        return {key: str(value) for key, value in asdict(self).items()}
+
+
+def _runtime_for(config: AnalysisConfig) -> RuntimePaths:
+    explicit = config.runtime
+    return discover_runtime(
+        explicit.project_root if explicit else None,
+        pipeline_root=explicit.pipeline_root if explicit else None,
+        unified_root=explicit.unified_root if explicit else None,
+        registry_directory=explicit.registry_directory if explicit else None,
+    )
+
+
+def _sample_design(
+    sample: SampleConfig,
+    role: dict[str, Any],
+    index: int,
+) -> tuple[dict[str, Any], dict[str, str]]:
+    if sample.condition != role["condition"]:
+        raise ConfigurationError(
+            f"Sample {sample.sample_id}: condition {sample.condition!r} differs from "
+            f"native role {role['condition']!r}"
+        )
+    r1_keys = [f"s{index}_r1_{offset + 1}" for offset in range(len(sample.fastq1_files))]
+    r2_keys = [f"s{index}_r2_{offset + 1}" for offset in range(len(sample.fastq2_files))]
+    if bool(r2_keys) != bool(role.get("read2_keys")):
+        raise ConfigurationError(
+            f"Sample {sample.sample_id}: paired-end layout differs from native role "
+            f"{sample.template_role!r}"
+        )
+    paths = {
+        key: str(path.expanduser().resolve())
+        for key, path in zip(r1_keys, sample.fastq1_files, strict=True)
+    }
+    paths.update(
+        {
+            key: str(path.expanduser().resolve())
+            for key, path in zip(r2_keys, sample.fastq2_files, strict=True)
+        }
+    )
+    row = dict(
+        role,
+        sample_id=sample.sample_id,
+        run_id=sample.sample_id,
+        group_id=sample.cohort,
+        condition=sample.condition,
+        replicate_id=sample.replicate,
+        template_role=sample.template_role,
+        file_key=r1_keys[0],
+        read1_keys=r1_keys,
+        read2_keys=r2_keys,
+        paired_end=bool(r2_keys),
+        slot_id=index,
+    )
+    return row, paths
+
+
+def build_design(
+    config: AnalysisConfig,
+    template: dict[str, Any],
+    reference_source: str,
+    reference: str,
+    assembly: str,
+    *,
+    reference_snapshot: str | None,
+    reference_revision: str | None,
+) -> tuple[dict[str, Any], dict[str, str]]:
+    """Convert the package YAML into the exact Web/native design contract."""
+    roles = {row["template_role"]: row for row in template["samples"]}
+    samples: list[dict[str, Any]] = []
+    paths: dict[str, str] = {}
+    for index, sample in enumerate(config.samples, 1):
+        try:
+            role = roles[sample.template_role]
+        except KeyError as error:
+            raise ConfigurationError(
+                f"Unknown template_role {sample.template_role!r}; select one of "
+                + ", ".join(sorted(roles))
+            ) from error
+        row, files = _sample_design(sample, role, index)
+        samples.append(row)
+        overlap = set(paths) & set(files)
+        if overlap:
+            raise ConfigurationError(f"Duplicate FASTQ keys: {sorted(overlap)}")
+        paths.update(files)
+    design = deepcopy(template)
+    design.update(
+        project_name=config.output_dir.name,
+        experiment_name=config.output_dir.name,
+        pipeline_id=config.workflow,
+        species=config.species,
+        reference_source=reference_source,
+        reference=reference,
+        assembly=assembly,
+        reference_snapshot=reference_snapshot,
+        reference_revision=reference_revision,
+        sample_source=None,
+        example_mode=None,
+        example_start="fastq",
+        samples=samples,
+        comparisons=[],
+        analysis_parameters=dict(config.parameters),
+    )
+    return design, paths
+
+
+class WebserverEngine:
+    """Execute a package analysis with the frozen Web registry and native templates."""
+
+    def __init__(self, runtime: RuntimePaths | None = None) -> None:
+        self._runtime = runtime
+
+    def run(self, config: AnalysisConfig) -> AnalysisResult:
+        """Validate, configure and execute one full FASTQ analysis."""
+        runtime = self._runtime or _runtime_for(config)
+        self._runtime = runtime
+        workflow = get_workflow(config.workflow)
+        output = config.output_dir.expanduser().resolve()
+        output.mkdir(parents=True, exist_ok=True)
+        if (output / "config.yaml").exists():
+            raise WorkflowError(f"Output directory already contains a task configuration: {output}")
+
+        reference_bundle = config.reference.bundle
+        if config.reference.mode == "auto-build":
+            options = config.reference.auto_build
+            if options is None:
+                raise ConfigurationError("auto-build options are missing")
+            if not options.execute:
+                manager = AutoBuildManager(runtime)
+                plan = manager.plan(
+                    config.workflow,
+                    config.species,
+                    options.output_dir,
+                    spec_file=options.spec_file,
+                )
+                spec = manager.write_spec(plan, output / "auto-build.yml")
+                raise ConfigurationError(
+                    "Auto-build is planned but not executed. Review "
+                    f"{spec} and set reference.auto_build.execute: true"
+                )
+            manager = AutoBuildManager(runtime)
+            plan = manager.plan(
+                config.workflow,
+                config.species,
+                options.output_dir,
+                spec_file=options.spec_file,
+            )
+            manager.download(plan, overwrite=options.overwrite)
+            raise WorkflowError(
+                "Source download completed, but generic native compilation for this "
+                "auto-build plan is not yet available. Use an explicit core-species "
+                "source ZIP or the prepared reference while the compiler bridge is built."
+            )
+
+        with activated_runtime(runtime):
+            return self._run_in_runtime(config, workflow, output, reference_bundle)
+
+    def _run_in_runtime(
+        self,
+        config: AnalysisConfig,
+        workflow: Workflow,
+        output: Path,
+        reference_bundle: Path | None,
+    ) -> AnalysisResult:
+        try:
+            from flask import Flask
+            from glycoserver.fastq_validation import inspect_fastq
+            from glycoserver.literature_results import convert
+            from glycoserver.literature_worker import check_pairs
+            from glycoserver.task_reference_sources import consumer
+            from glycoserver.workflow_selection import current_entry
+        except ImportError as error:
+            raise WorkflowError(f"Could not import native runtime: {error}") from error
+
+        app = Flask("glycornascout-native-runtime")
+        registry = self._runtime.registry_directory if self._runtime else None
+        app.config.update(
+            UNIFIED_ROOT=str(self._runtime.unified_root if self._runtime else ""),
+            UNIFIED_REGISTRY=str(registry or ""),
+        )
+        with app.app_context():
+            entry = current_entry()
+            if entry is None:
+                raise WorkflowError("No active unified workflow registry is configured")
+            template = entry.template(
+                config.workflow,
+                config.species,
+                example=False,
+                include_downloads=False,
+            )
+            if config.reference.mode == "prepared":
+                reference_source = "literature"
+                reference = f"{config.workflow}:{config.species}"
+                assembly = str(template["assembly"])
+                snapshot = template.get("reference_snapshot")
+                revision = template.get("reference_revision")
+            else:
+                if reference_bundle is None:
+                    raise ConfigurationError("custom references require a source-only ZIP bundle")
+                reference_source = "custom"
+                reference = "custom"
+                assembly = config.reference.assembly or "user-uploaded"
+                snapshot = None
+                revision = None
+            design, paths = build_design(
+                config,
+                template,
+                reference_source,
+                reference,
+                assembly,
+                reference_snapshot=snapshot,
+                reference_revision=revision,
+            )
+            if reference_bundle is not None:
+                paths["reference_bundle"] = str(reference_bundle.expanduser().resolve())
+            entry.validate(design)
+
+            fast_paths = {key: value for key, value in paths.items() if key != "reference_bundle"}
+            if config.validate_fastq:
+                for key, value in fast_paths.items():
+                    LOGGER.info("Validating FASTQ %s", key)
+                    inspect_fastq(value, full=True)
+                check_pairs(design, fast_paths)
+            if not config.execute:
+                config_path = entry.make_config(output, design, paths)
+                return AnalysisResult(
+                    job_directory=output,
+                    workflow=config.workflow,
+                    species=config.species,
+                    route=workflow.route,
+                    candidates=Path(),
+                    evidence=Path(),
+                    annotations=Path(),
+                    configuration=config_path,
+                )
+
+            config_path = entry.make_config(output, design, paths)
+            cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+            environment_prefix = Path(cfg["environment_prefix"])
+            command = [
+                str(environment_prefix / "bin/snakemake"),
+                "-s",
+                str(output / "native-template/main/Snakefile"),
+                "--configfile",
+                str(config_path),
+                "--cores",
+                str(config.threads),
+                "--resources",
+                "mem_mb=128000",
+                "--rerun-incomplete",
+                "--quiet",
+                "progress",
+            ]
+            environment = dict(os.environ)
+            environment["PATH"] = (
+                str(environment_prefix / "bin") + os.pathsep + environment.get("PATH", "")
+            )
+            log_path = output / "workflow.log"
+            with log_path.open("a", encoding="utf-8") as log:
+                result = subprocess.run(
+                    command,
+                    cwd=output,
+                    stdout=log,
+                    stderr=subprocess.STDOUT,
+                    env=environment,
+                    check=False,
+                )
+            if result.returncode:
+                raise WorkflowError(
+                    f"Native workflow exited with {result.returncode}; inspect {log_path}"
+                )
+            bound = consumer(output, cfg)
+            candidates = bound.convert(design) if bound is not None else convert(output, design)
+            result_dir = candidates.parent
+            payload = {
+                "schema_version": 1,
+                "workflow": config.workflow,
+                "species": config.species,
+                "route": workflow.route,
+                "engine": "GlycoRNA_webserver unified registry",
+                "python": sys.version,
+                "runtime": (self._runtime.metadata() if self._runtime is not None else {}),
+                "configuration": str(config_path),
+                "candidates": str(candidates),
+            }
+            (output / "glycornascout-run.json").write_text(
+                json.dumps(payload, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            return AnalysisResult(
+                job_directory=output,
+                workflow=config.workflow,
+                species=config.species,
+                route=workflow.route,
+                candidates=candidates,
+                evidence=result_dir / "evidence.tsv",
+                annotations=result_dir / "candidate-annotations.json",
+                configuration=config_path,
+            )

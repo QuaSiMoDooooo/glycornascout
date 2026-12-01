@@ -1,0 +1,16 @@
+name: glycornascout
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python>=3.10,<3.14
+  - blast
+  - bowtie
+  - bowtie2
+  - samtools
+  - snakemake-minimal
+  - viennarna
+  - meme
+  - pip
+  - pip:
+      - glycornascout

@@ -1,0 +1,38 @@
+schema_version: 1
+workflow: cell21
+species: human
+reference:
+  mode: prepared
+samples:
+  - sample_id: H9_Input_run1
+    condition: Input
+    cohort: H9
+    replicate: "1"
+    template_role: H9_Input
+    fastq1: /data/H9_Input.fastq.gz
+  - sample_id: H9_Input_run2
+    condition: Input
+    cohort: H9
+    replicate: "2"
+    template_role: H9_Input
+    fastq1: /data/H9_Input_run2.fastq.gz
+  - sample_id: H9_Enriched_run1
+    condition: Enriched
+    cohort: H9
+    replicate: "1"
+    template_role: H9_Enriched
+    fastq1: /data/H9_Enriched.fastq.gz
+  - sample_id: H9_Enriched_run2
+    condition: Enriched
+    cohort: H9
+    replicate: "2"
+    template_role: H9_Enriched
+    fastq1: /data/H9_Enriched_run2.fastq.gz
+parameters:
+  log2fc_threshold: 1
+  significance_filter: fdr
+  significance_cutoff: 0.05
+output_dir: results/cell21-h9
+threads: 32
+validate_fastq: true
+execute: true

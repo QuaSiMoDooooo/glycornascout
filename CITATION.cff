@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Cite GlycoRNAScout together with the source publication for the selected workflow."
+title: GlycoRNAScout
+type: software
+authors:
+  - family-names: Wu
+    given-names: Tian
+  - family-names: Zheng
+    given-names: Lingling
+version: 0.1.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/example/glycornascout"

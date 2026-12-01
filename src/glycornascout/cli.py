@@ -1,0 +1,192 @@
+"""Command-line interface for GlycoRNAScout."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Annotated, Literal, cast
+
+import typer
+
+from glycornascout.autobuild import AutoBuildManager
+from glycornascout.catalog import WORKFLOWS
+from glycornascout.config import load_analysis_config
+from glycornascout.errors import GlycoRNAScoutError
+from glycornascout.logging import configure_logging
+from glycornascout.results import ResultRepository
+from glycornascout.runtime import discover_runtime
+from glycornascout.tools import BlastOptions
+
+app = typer.Typer(
+    name="glycornascout",
+    no_args_is_help=True,
+    add_completion=False,
+    help="Reproducible GlycoRNA identification and downstream analysis.",
+)
+
+
+def _runtime(project_root: Path | None):  # type: ignore[no-untyped-def]
+    return discover_runtime(project_root)
+
+
+@app.command("catalog")
+def catalog(
+    route: Annotated[
+        str | None,
+        typer.Option(help="Filter by site or rna route."),
+    ] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON.")] = False,
+) -> None:
+    """List the twelve native workflows and their literature context."""
+    rows = [
+        workflow.as_dict() for workflow in WORKFLOWS if route is None or workflow.route == route
+    ]
+    if json_output:
+        typer.echo(json.dumps(rows, indent=2))
+        return
+    for row in rows:
+        typer.echo(
+            f"{row['id']}\t{row['route']}\t{row['target']}\t"
+            f"{row['publication']} ({row['venue']}, {row['year']})"
+        )
+
+
+@app.command("identify")
+def identify(
+    config: Annotated[Path, typer.Option("--config", exists=True, dir_okay=False)],
+    project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
+    verbose: Annotated[bool, typer.Option("--verbose")] = False,
+) -> None:
+    """Run a configured full-FASTQ analysis through the native workflow runtime."""
+    configure_logging(verbose)
+    from glycornascout.api import GlycoRNAScout
+
+    selected = load_analysis_config(config)
+    client = GlycoRNAScout(project_root)
+    result = client.identify(selected)
+    typer.echo(json.dumps(result.as_dict(), indent=2))
+
+
+@app.command("doctor")
+def doctor_command(
+    project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
+    json_output: Annotated[bool, typer.Option("--json", help="Emit JSON.")] = False,
+) -> None:
+    """Check the native runtime and external analysis tools."""
+    runtime = _runtime(project_root)
+    from glycornascout.runtime import doctor
+
+    checks = doctor(runtime)
+    if json_output:
+        typer.echo(json.dumps(checks, indent=2))
+        return
+    for check in checks:
+        typer.echo(f"{check['status']}\t{check['name']}\t{check['detail']}")
+    if any(check["status"] != "ok" for check in checks):
+        raise typer.Exit(1)
+
+
+@app.command("reference")
+def reference_command(
+    workflow: Annotated[str, typer.Option("--workflow")],
+    species: Annotated[str, typer.Option("--species")],
+    output_dir: Annotated[Path, typer.Option("--out")],
+    project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
+    spec_file: Annotated[Path | None, typer.Option("--spec", exists=True)] = None,
+    write_template: Annotated[Path | None, typer.Option("--write-template")] = None,
+    download: Annotated[bool, typer.Option("--download")] = False,
+) -> None:
+    """Plan or execute source resolution for a reference auto-build."""
+    runtime = _runtime(project_root)
+    manager = AutoBuildManager(runtime)
+    plan = manager.plan(workflow, species, output_dir, spec_file=spec_file)
+    target = manager.write_spec(plan, write_template or output_dir / "auto-build.yml")
+    if download:
+        manager.download(plan)
+    typer.echo(json.dumps(dict(plan.as_dict(), template=str(target)), indent=2))
+
+
+@app.command("tool")
+def tool_command(
+    output_dir: Annotated[Path, typer.Option("--out")],
+    project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
+    result_dir: Annotated[Path | None, typer.Option("--result", exists=True)] = None,
+    rna_id: Annotated[str | None, typer.Option("--rna-id")] = None,
+    rna_name: Annotated[str | None, typer.Option("--rna-name")] = None,
+    query: Annotated[Path | None, typer.Option("--query", exists=True)] = None,
+    target_fasta: Annotated[Path | None, typer.Option("--target", exists=True)] = None,
+    blast: Annotated[bool, typer.Option("--blast")] = False,
+    secondary_structure: Annotated[bool, typer.Option("--secondary-structure")] = False,
+    motif: Annotated[bool, typer.Option("--motif")] = False,
+    sites: Annotated[Path | None, typer.Option("--sites", exists=True)] = None,
+    sequences: Annotated[Path | None, typer.Option("--sequences", exists=True)] = None,
+    workflow: Annotated[str | None, typer.Option("--workflow")] = None,
+    species: Annotated[str | None, typer.Option("--species")] = None,
+    blast_task: Annotated[str, typer.Option("--blast-task")] = "blastn-short",
+    evalue: Annotated[float, typer.Option("--evalue")] = 10.0,
+) -> None:
+    """Run BLAST, secondary-structure or motif analysis from a result or FASTA."""
+    selected = sum((blast, secondary_structure, motif))
+    if selected != 1:
+        raise typer.BadParameter("select exactly one of --blast, --secondary-structure or --motif")
+    runtime = _runtime(project_root)
+    target: Path | None = target_fasta
+    if result_dir is not None:
+        repository = ResultRepository(result_dir)
+        fasta = repository.fasta(rna_id=rna_id, rna_name=rna_name)
+        target = output_dir / "selected-target.fa"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(fasta, encoding="utf-8")
+    if blast:
+        if query is None or target is None:
+            raise typer.BadParameter("--blast requires --query and --target or a selectable result")
+        from glycornascout.tools import BlastTool
+
+        result = BlastTool(runtime).run(
+            query=query,
+            target=target,
+            output_dir=output_dir,
+            options=BlastOptions(
+                task=cast(
+                    Literal["blastn-short", "blastn"],
+                    blast_task if blast_task == "blastn" else "blastn-short",
+                ),
+                evalue=evalue,
+            ),
+        )
+    elif secondary_structure:
+        if query is None or target is None:
+            raise typer.BadParameter(
+                "--secondary-structure requires --query and --target or a selectable result"
+            )
+        from glycornascout.tools import SecondaryStructureTool
+
+        result = SecondaryStructureTool(runtime).run(
+            query=query,
+            target=target,
+            output_dir=output_dir,
+        )
+    else:
+        if workflow is None or species is None or sites is None or sequences is None:
+            raise typer.BadParameter(
+                "--motif requires --workflow, --species, --sequences and --sites"
+            )
+        from glycornascout.tools import MotifTool
+
+        result = MotifTool(runtime).run(
+            workflow=workflow,
+            species=species,
+            sequences=sequences,
+            sites=sites,
+            output_dir=output_dir,
+        )
+    typer.echo(json.dumps(result, indent=2, default=str))
+
+
+def main() -> None:
+    """CLI entry point with stable error handling."""
+    try:
+        app()
+    except GlycoRNAScoutError as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from error

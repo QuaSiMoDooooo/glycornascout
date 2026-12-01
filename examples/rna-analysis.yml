@@ -1,0 +1,26 @@
+schema_version: 1
+workflow: cell24
+species: mouse
+reference:
+  mode: prepared
+samples:
+  - sample_id: pMN_Input
+    condition: Input
+    cohort: pMN
+    replicate: "1"
+    template_role: pMN_Input
+    fastq1: /data/SRR27034834.fastq.gz
+  - sample_id: pMN_WGA
+    condition: WGA
+    cohort: pMN
+    replicate: "1"
+    template_role: pMN_WGA
+    fastq1: /data/SRR27034830.fastq.gz
+parameters:
+  counts_per_library: 30
+  fdr: 0.05
+  rpm_fold: 4
+output_dir: results/cell24-pmn
+threads: 32
+validate_fastq: true
+execute: true

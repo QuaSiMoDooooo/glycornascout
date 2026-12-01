@@ -1,0 +1,19 @@
+schema_version: 1
+workflow: merr
+species: Mus musculus
+assembly: GRCm39
+sources:
+  - source_id: ensembl-mouse-genome
+    role: source__ensembl-mouse-genome
+    name: Mus_musculus.GRCm39.dna.toplevel.fa.gz
+    format: FASTA.GZ
+    urls:
+      - https://ftp.ensembl.org/pub/current_fasta/mus_musculus/dna/Mus_musculus.GRCm39.dna.toplevel.fa.gz
+    destination: source/Mus_musculus.GRCm39.dna.toplevel.fa.gz
+  - source_id: ensembl-mouse-gtf
+    role: source__ensembl-mouse-gtf
+    name: Mus_musculus.GRCm39.116.gtf.gz
+    format: GTF.GZ
+    urls:
+      - https://ftp.ensembl.org/pub/current_gtf/mus_musculus/Mus_musculus.GRCm39.116.gtf.gz
+    destination: source/Mus_musculus.GRCm39.116.gtf.gz

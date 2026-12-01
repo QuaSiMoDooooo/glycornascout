@@ -1,0 +1,42 @@
+# Result-linked tools tutorial
+
+## Inspect a result
+
+```bash
+glycornascout tool \
+  --result results/cell24-pmn \
+  --rna-name "RNA one" \
+  --blast \
+  --query query.fa \
+  --out results/blast-rna-one
+```
+
+## Compare structures
+
+```bash
+glycornascout tool \
+  --result results/cell24-pmn \
+  --rna-id URS0001BC57AD_10090 \
+  --secondary-structure \
+  --query reference-structure.fa \
+  --out results/structure-rna-one
+```
+
+## Run site motifs
+
+Prepare:
+
+- `sequences.fa` with every site sequence;
+- `sites.tsv` with site ID, label and oriented coordinates.
+
+Then:
+
+```bash
+glycornascout tool \
+  --motif \
+  --workflow cell21 \
+  --species human \
+  --sequences sequences.fa \
+  --sites sites.tsv \
+  --out results/motifs
+```

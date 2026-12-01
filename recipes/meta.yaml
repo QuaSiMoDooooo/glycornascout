@@ -1,0 +1,46 @@
+{% set name = "glycornascout" %}
+{% set version = "0.1.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/example/glycornascout/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: TO_BE_FILLED_AT_RELEASE
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  entry_points:
+    - glycornascout = glycornascout.cli:main
+
+requirements:
+  host:
+    - python >=3.10
+    - hatchling >=1.25
+    - pip
+  run:
+    - python >=3.10
+    - httpx >=0.27
+    - pydantic >=2.10
+    - pyyaml >=6
+    - typer >=0.12
+
+test:
+  imports:
+    - glycornascout
+  commands:
+    - glycornascout --help
+    - glycornascout catalog --route site
+
+about:
+  home: https://github.com/example/glycornascout
+  summary: Reproducible GlycoRNA identification and downstream analysis
+  license: MIT
+  license_file: LICENSE
+
+extra:
+  recipe-maintainers:
+    - example
