@@ -72,6 +72,18 @@ The comparison checks header identity, row counts and order-independent row
 equality for candidates and evidence. Native cohort files remain part of the
 full scientific audit.
 
+For multi-hour runs, start through `scripts/run-detached.py`. It uses
+`start_new_session=True`, records the real child PID and appends stdout/stderr
+to an explicit log:
+
+```bash
+PYTHONPATH=src python scripts/run-detached.py \
+  --cwd "$PWD" \
+  --pid-file tmp/e2e/run.pid \
+  --log tmp/e2e/run.log \
+  -- .venv/bin/python scripts/validate-identify-configuration.py ...
+```
+
 ## Auto-build acceptance
 
 Cover:
