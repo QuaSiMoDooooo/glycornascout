@@ -64,6 +64,35 @@ accession-specific file set. RNAcentral page queries are expanded to all pages
 before compilation. The downloaded role map and source receipt remain under the
 auto-build output directory.
 
+## Ensembl-only non-core workflows
+
+The following workflows can resolve a non-core scientific name or Ensembl
+species slug automatically:
+
+| Workflow | Ensembl sources | Compiled roles |
+| --- | --- | --- |
+| `surface` | genome, GTF | genome, annotation, adapter |
+| `merr` | genome, GTF | genome, annotation |
+| `amour` | genome, GTF, cDNA, ncRNA | transcripts, tx2gene, tx2type |
+| `scoops` | genome, GTF, cDNA, ncRNA | transcripts, tx2gene, tx2type |
+| `ont` | genome, GTF, cDNA, ncRNA | genome, transcripts, tx2gene |
+
+The resolver records the official scientific name, assembly, assembly
+accession, Ensembl release and taxonomy ID in the plan. Compilation uses that
+metadata directly; it is never inferred from an FTP filename.
+
+```bash
+glycornascout reference \
+  --workflow amour \
+  --species "Canis lupus familiaris" \
+  --out /data/references/dog-amour \
+  --build
+```
+
+An unknown species or missing Ensembl source returns an actionable error. For
+cross-database workflows such as Cell21, rPAL, EV and VEGF, use an explicit
+source YAML.
+
 ## Species resolution
 
 The resolver recognizes:
@@ -75,15 +104,52 @@ The resolver recognizes:
 - explicit provider links in YAML.
 
 When an automatic lookup cannot identify a species or a workflow-specific
-database file, the generated YAML records the exact role that needs a URL.
+database file, the build stops with the requested species or source role in the
+error. The generated YAML records any unresolved role that needs a URL.
 
-The native compiler bridge is activated for the seven registered core species.
-A non-core species can use explicit provider links to create the source plan;
-native task binding requires a package-specific general compiler or a
-previously built custom ZIP.
+The native compiler bridge uses the frozen source contract for the seven
+registered core species. Non-core `surface`, `merr`, `amour`, `scoops` and
+`ont` tasks use the Ensembl-only compiler. Other non-core workflows require an
+explicit source specification and their complete workflow-specific compiler.
+
+## Explicit source YAML
+
+An explicit specification must repeat the selected workflow and declare every
+source role. Ensembl-only builds must include the scientific identity fields:
+
+```yaml
+schema_version: 1
+workflow: merr
+species: Canis lupus familiaris
+assembly: ROS_Cfam_1.0
+assembly_accession: GCA_014441545.1
+release: 116
+taxonomy_id: 9615
+provider: Ensembl
+sources:
+  - source_id: genome
+    role: source__genome
+    name: Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz
+    format: FASTA.GZ
+    urls:
+      - https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/dna/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz
+  - source_id: gtf
+    role: source__gtf
+    name: Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz
+    format: GTF.GZ
+    urls:
+      - https://ftp.ensembl.org/pub/release-116/gtf/canis_lupus_familiaris/Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz
+```
+
+`glycornascout reference --write-template` preserves resolved URLs, roles and
+metadata for review. `--spec` validates explicit links before any download.
+Runnable core and non-core examples are provided in
+`examples/auto-build.yml` and `examples/auto-build-ensembl-non-core.yml`.
 
 ## Integrity
 
 Each downloaded source is written through a temporary file and moved into place
-only after a successful response. Source IDs, roles, filenames, URLs and
-checksums remain in the auto-build YAML and result provenance.
+only after a successful response. Source IDs, roles, filenames, URLs, official
+release metadata and checksums remain in the auto-build YAML and result
+provenance. A missing role, malformed metadata, checksum mismatch or failed
+download stops the build before task execution.

@@ -65,12 +65,48 @@ Compare the package tables with the saved baseline:
 python scripts/compare-e2e-result.py \
   --package-result /path/to/new-cell24-run/task \
   --baseline-job /path/to/runtime/jobs/cell24_demo \
+  --cell24-unified-reference \
   --output /path/to/comparison.json
 ```
 
-The comparison checks header identity, row counts and order-independent row
-equality for candidates and evidence. Native cohort files remain part of the
-full scientific audit.
+The Cell24 mode verifies that sequence-level purified/Input counts and
+selection decisions are identical, then independently recomputes RPM, fold,
+right-tail Fisher p-values, within-comparison BH and enrichment decisions from
+each run's own all-mapped denominators. It also verifies that each public
+candidate table equals the non-Genome set from its selected reference, checks
+evidence key closure, retained baseline identities and annotation completeness,
+and reports every Genome sequence reclassified by the unified reference.
+Reference-specific mapped denominators and the statistics derived from them
+may therefore differ while the same native algorithm is retained. Annotation
+names and types may differ only through this explicit reference-aware path;
+ordinary comparisons remain strict row equality checks.
+
+The paper-version PMN baseline contains 1,618 displayed candidates and 3,244
+native candidates. The unified reference may classify additional exact
+sequences outside Genome, so those historical counts are audit facts rather
+than constants for every reference release.
+
+The independent Fisher/BH recomputation uses NumPy and SciPy from the
+`workflows` optional dependency.
+
+For the unified Cell21 reference, run the source-site and annotation-expansion
+audit:
+
+```bash
+python scripts/compare-e2e-result.py \
+  --package-result /path/to/new-cell21-run/task \
+  --baseline-job /path/to/runtime/jobs/cell21_demo \
+  --cell21-unified-reference \
+  --output /path/to/comparison.json
+```
+
+This mode retains the paper candidate count as historical context while
+auditing the selected unified reference. It checks RT-stop source-site counts,
+assignment totals, coordinate entities, stable RNA IDs, projected loci,
+annotation evidence, public candidates and public evidence as one closed
+contract. Every public candidate ID is reconstructed from its projection and
+entity key, and every candidate/evidence field is compared with the native
+annotation evidence.
 
 For multi-hour runs, start through `scripts/run-detached.py`. It uses
 `start_new_session=True`, records the real child PID and appends stdout/stderr

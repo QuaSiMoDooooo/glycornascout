@@ -3,8 +3,18 @@
 from importlib.metadata import PackageNotFoundError, version
 
 from glycornascout.api import GlycoRNAScout
+from glycornascout.autobuild import AutoBuildManager, AutoBuildPlan, SourcePlanItem
 from glycornascout.catalog import WORKFLOWS, Workflow, get_workflow
-from glycornascout.config import AnalysisConfig, load_analysis_config
+from glycornascout.config import (
+    AnalysisConfig,
+    AutoBuildOptions,
+    ReferenceConfig,
+    RuntimeConfig,
+    SampleConfig,
+    dump_analysis_config,
+    load_analysis_config,
+)
+from glycornascout.engine import AnalysisResult
 from glycornascout.errors import (
     ConfigurationError,
     DependencyError,
@@ -14,6 +24,7 @@ from glycornascout.errors import (
     ToolError,
     WorkflowError,
 )
+from glycornascout.tools import BlastOptions, BlastTool, MotifTool, SecondaryStructureTool
 
 try:
     __version__ = version("glycornascout")
@@ -23,16 +34,29 @@ except PackageNotFoundError:
 __all__ = [
     "WORKFLOWS",
     "AnalysisConfig",
+    "AnalysisResult",
+    "AutoBuildManager",
+    "AutoBuildOptions",
+    "AutoBuildPlan",
+    "BlastOptions",
+    "BlastTool",
     "ConfigurationError",
     "DependencyError",
     "GlycoRNAScout",
     "GlycoRNAScoutError",
+    "MotifTool",
+    "ReferenceConfig",
     "ReferenceError",
     "ResultError",
+    "RuntimeConfig",
+    "SampleConfig",
+    "SecondaryStructureTool",
+    "SourcePlanItem",
     "ToolError",
     "Workflow",
     "WorkflowError",
     "__version__",
+    "dump_analysis_config",
     "get_workflow",
     "load_analysis_config",
 ]

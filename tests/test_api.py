@@ -3,6 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from glycornascout import ReferenceConfig as PublicReferenceConfig
+from glycornascout import SampleConfig as PublicSampleConfig
 from glycornascout.api import GlycoRNAScout
 from glycornascout.config import AnalysisConfig, ReferenceConfig, SampleConfig
 from glycornascout.engine import AnalysisResult
@@ -135,3 +137,16 @@ def test_reference_plan_delegates(monkeypatch) -> None:
 
     monkeypatch.setattr("glycornascout.api.AutoBuildManager", FakeManager)
     assert client.reference_plan("merr", "human", "/tmp/ref")[0] == "plan"
+
+
+def test_public_api_exports_configuration_models() -> None:
+    assert PublicReferenceConfig(mode="prepared").mode == "prepared"
+    assert (
+        PublicSampleConfig(
+            sample_id="input",
+            condition="Input",
+            template_role="role",
+            fastq1=Path("/data/input.fastq.gz"),
+        ).sample_id
+        == "input"
+    )

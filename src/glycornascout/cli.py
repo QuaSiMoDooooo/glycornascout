@@ -95,7 +95,10 @@ def reference_command(
     spec_file: Annotated[Path | None, typer.Option("--spec", exists=True)] = None,
     write_template: Annotated[Path | None, typer.Option("--write-template")] = None,
     download: Annotated[bool, typer.Option("--download")] = False,
-    build: Annotated[bool, typer.Option("--build", help="Compile a core-species ZIP.")] = False,
+    build: Annotated[
+        bool,
+        typer.Option("--build", help="Compile a task-ready reference ZIP."),
+    ] = False,
 ) -> None:
     """Plan or execute source resolution for a reference auto-build."""
     runtime = _runtime(project_root)
@@ -238,4 +241,4 @@ def main() -> None:
         app()
     except GlycoRNAScoutError as error:
         typer.echo(f"Error: {error}", err=True)
-        raise typer.Exit(1) from error
+        raise SystemExit(1) from None

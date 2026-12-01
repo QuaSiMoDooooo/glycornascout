@@ -24,6 +24,10 @@
 
 ::: glycornascout.autobuild.AutoBuildPlan
 
+::: glycornascout.ensembl_autobuild.EnsemblOnlyBuilder
+
+::: glycornascout.ensembl_autobuild.EnsemblGenome
+
 ## Tools
 
 ::: glycornascout.tools.BlastTool

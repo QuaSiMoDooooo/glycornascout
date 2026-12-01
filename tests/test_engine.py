@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from glycornascout.config import AnalysisConfig, ReferenceConfig, SampleConfig
-from glycornascout.engine import build_design
+from glycornascout.engine import _remove_intermediate_data, build_design
 from glycornascout.errors import ConfigurationError
 
 
@@ -65,8 +65,10 @@ def test_build_design_maps_native_sample_roles() -> None:
         "GRCm39",
         reference_snapshot="unified-2026-11-07-v1",
         reference_revision=None,
+        design_species="custom",
     )
     assert design["pipeline_id"] == "cell24"
+    assert design["species"] == "custom"
     assert [sample["sample_id"] for sample in design["samples"]] == ["input", "wga"]
     assert paths == {
         "s1_r1_1": "/data/input.fastq.gz",
@@ -87,3 +89,17 @@ def test_build_design_rejects_condition_that_changes_native_role() -> None:
             reference_snapshot="unified-2026-11-07-v1",
             reference_revision=None,
         )
+
+
+def test_intermediate_cleanup_is_scoped_to_native_data(tmp_path: Path) -> None:
+    data = tmp_path / "analysis/native/data"
+    data.mkdir(parents=True)
+    (data / "large.bin").write_bytes(b"data")
+    cohort = tmp_path / "analysis/native/cohort"
+    cohort.mkdir(parents=True)
+    (cohort / "complete.json").write_text("{}\n", encoding="utf-8")
+
+    assert _remove_intermediate_data(tmp_path) is True
+    assert not data.exists()
+    assert (cohort / "complete.json").is_file()
+    assert _remove_intermediate_data(tmp_path) is False

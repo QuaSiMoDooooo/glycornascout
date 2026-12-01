@@ -12,5 +12,3 @@ dependencies:
   - viennarna
   - meme
   - pip
-  - pip:
-      - glycornascout

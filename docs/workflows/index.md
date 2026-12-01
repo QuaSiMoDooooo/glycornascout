@@ -37,4 +37,5 @@ The unified references include:
 `arabidopsis`.
 
 Other species use `custom` or `auto-build`. Prepared references remain bound to
-the seven registered genomes.
+the seven registered genomes. `surface`, `merr`, `amour`, `scoops` and `ont`
+can auto-build non-core references from official Ensembl sources.

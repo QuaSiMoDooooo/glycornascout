@@ -21,8 +21,11 @@ glycornascout doctor [--json]
 ## Reference
 
 `reference` writes an auto-build source plan. Add `--download` to fetch every
-resolved URL. Add `--build` to fetch and compile a registered core species into
-a task-ready native reference ZIP.
+resolved URL. Add `--build` to fetch and compile a task-ready native reference
+ZIP. Core species use the frozen cross-database source contract. The
+`surface`, `merr`, `amour`, `scoops` and `ont` workflows can resolve non-core
+species through Ensembl. Use `--spec` for explicit provider links, especially
+when a workflow needs cross-database sources.
 
 ## Tool
 

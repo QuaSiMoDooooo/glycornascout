@@ -60,8 +60,9 @@ analysis/result/
   rna-distribution.json
   native-results.tar.gz
 config.yaml
-configuration.json
+task-binding.json
 glycornascout-run.json
+report.html
 ```
 
 See [Output layout](output-layout.md) for fields and downstream links.

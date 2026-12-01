@@ -28,6 +28,13 @@ def test_unknown_species_becomes_safe_custom_slug() -> None:
     assert result.core is False
 
 
+def test_manager_species_resolution_does_not_require_native_runtime() -> None:
+    manager = AutoBuildManager.__new__(AutoBuildManager)
+    manager.runtime = None
+    assert manager.resolve("Mus musculus").canonical == "mouse"
+    assert manager.resolve("Canis lupus familiaris").core is False
+
+
 def test_explicit_auto_build_yaml_is_loaded(tmp_path: Path) -> None:
     spec = tmp_path / "sources.yml"
     spec.write_text(
@@ -65,6 +72,33 @@ sources:
     assert plan.executable is True
     assert plan.assembly == "GRCh38"
     assert len(plan.sources) == 2
+
+
+@pytest.mark.parametrize(
+    ("filename", "workflow", "species"),
+    [
+        ("auto-build.yml", "merr", "Mus musculus"),
+        ("auto-build-ensembl-non-core.yml", "merr", "Canis lupus familiaris"),
+    ],
+)
+def test_packaged_auto_build_examples_preserve_source_metadata(
+    tmp_path: Path,
+    filename: str,
+    workflow: str,
+    species: str,
+) -> None:
+    manager = AutoBuildManager.__new__(AutoBuildManager)
+    example = Path(__file__).parents[1] / "examples" / filename
+    plan = manager._explicit_plan(
+        workflow,
+        resolve_species(species),
+        tmp_path / "output",
+        example,
+    )
+    assert plan.executable is True
+    assert plan.source_metadata["assembly_accession"]
+    assert plan.source_metadata["release"] == 116
+    assert plan.source_metadata["taxonomy_id"] in {9615, 10090}
 
 
 def test_manual_template_can_be_written(tmp_path: Path) -> None:
@@ -143,7 +177,7 @@ def test_unknown_species_plan_writes_manual_requirements(tmp_path: Path) -> None
     manager = AutoBuildManager.__new__(AutoBuildManager)
     manager.runtime = object()
     manager.resolve = lambda value: resolve_species(value)
-    plan = manager.plan("merr", "Canis lupus familiaris", tmp_path)
+    plan = manager.plan("rpal", "Canis lupus familiaris", tmp_path)
     assert plan.executable is False
     assert plan.manual_required
     assert plan.sources[0].reason
@@ -258,15 +292,15 @@ def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> No
     assert captured["sources"] == {"source__genome": tmp_path / "auto/source/genome.fa"}
 
 
-def test_non_core_build_is_rejected(tmp_path: Path) -> None:
+def test_non_core_cross_database_build_is_rejected(tmp_path: Path) -> None:
     plan = AutoBuildPlan(
-        "merr",
+        "rpal",
         resolve_species("Canis lupus familiaris"),
         "custom",
         tmp_path,
         [],
     )
-    with pytest.raises(ReferenceError, match="registered core species"):
+    with pytest.raises(ReferenceError, match="cross-database sources"):
         AutoBuildManager(object()).build(plan)
 
 

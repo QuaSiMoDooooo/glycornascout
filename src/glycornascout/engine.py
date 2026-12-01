@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from copy import deepcopy
@@ -16,6 +17,7 @@ import yaml
 from glycornascout.autobuild import AutoBuildManager
 from glycornascout.catalog import Workflow, get_workflow
 from glycornascout.config import AnalysisConfig, SampleConfig
+from glycornascout.contract import workflow_contract
 from glycornascout.errors import ConfigurationError, WorkflowError
 from glycornascout.logging import get_logger
 from glycornascout.report import generate_result_report
@@ -52,6 +54,15 @@ def _runtime_for(config: AnalysisConfig) -> RuntimePaths:
         registry_directory=explicit.registry_directory if explicit else None,
         python_executable=explicit.python_executable if explicit else None,
     )
+
+
+def _remove_intermediate_data(output: Path) -> bool:
+    """Remove task-local bulk intermediates after their scientific outputs exist."""
+    data = output / "analysis/native/data"
+    if not data.is_dir():
+        return False
+    shutil.rmtree(data)
+    return True
 
 
 def _sample_design(
@@ -107,6 +118,7 @@ def build_design(
     *,
     reference_snapshot: str | None,
     reference_revision: str | None,
+    design_species: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, str]]:
     """Convert the package YAML into the exact Web/native design contract."""
     roles = {row["template_role"]: row for row in template["samples"]}
@@ -131,7 +143,7 @@ def build_design(
         project_name=config.output_dir.name,
         experiment_name=config.output_dir.name,
         pipeline_id=config.workflow,
-        species=config.species,
+        species=design_species or config.species,
         reference_source=reference_source,
         reference=reference,
         assembly=assembly,
@@ -209,6 +221,8 @@ class WebserverEngine:
             from glycoserver.fastq_validation import inspect_fastq
             from glycoserver.literature_results import convert
             from glycoserver.literature_worker import check_pairs
+            from glycoserver.reference_builders import build_reference
+            from glycoserver.reference_uploads import stage_bundle
             from glycoserver.task_reference_sources import consumer
             from glycoserver.workflow_selection import current_entry
         except ImportError as error:
@@ -224,9 +238,15 @@ class WebserverEngine:
             entry = current_entry()
             if entry is None:
                 raise WorkflowError("No active unified workflow registry is configured")
+            registered = config.species in workflow_contract(config.workflow).species
+            template_species = config.species
+            design_species = config.species
+            if not registered:
+                template_species = str(entry.entry(config.workflow)["example"]["species"])
+                design_species = "custom"
             template = entry.template(
                 config.workflow,
-                config.species,
+                template_species,
                 example=False,
                 include_downloads=False,
             )
@@ -252,6 +272,7 @@ class WebserverEngine:
                 assembly,
                 reference_snapshot=snapshot,
                 reference_revision=revision,
+                design_species=design_species,
             )
             if reference_bundle is not None:
                 paths["reference_bundle"] = str(reference_bundle.expanduser().resolve())
@@ -278,6 +299,24 @@ class WebserverEngine:
 
             config_path = entry.make_config(output, design, paths)
             cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+            bound = consumer(output, cfg)
+            reference_build = None
+            if reference_source == "custom":
+                reference, report = (
+                    bound.stage_upload(design)
+                    if bound is not None
+                    else stage_bundle(output, design, paths["reference_bundle"])
+                )
+                reference_build = build_reference(
+                    reference,
+                    report["manifest"],
+                    cfg,
+                    config.threads,
+                )
+                (output / "reference-build.json").write_text(
+                    json.dumps(reference_build, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
             environment_prefix = Path(cfg["environment_prefix"])
             command = [
                 str(environment_prefix / "bin/snakemake"),
@@ -311,7 +350,6 @@ class WebserverEngine:
                 raise WorkflowError(
                     f"Native workflow exited with {result.returncode}; inspect {log_path}"
                 )
-            bound = consumer(output, cfg)
             candidates = bound.convert(design) if bound is not None else convert(output, design)
             result_dir = candidates.parent
             report_path = (
@@ -322,6 +360,9 @@ class WebserverEngine:
                 )
                 if config.generate_report
                 else None
+            )
+            intermediates_removed = (
+                False if config.keep_intermediates else _remove_intermediate_data(output)
             )
             payload = {
                 "schema_version": 1,
@@ -334,6 +375,9 @@ class WebserverEngine:
                 "configuration": str(config_path),
                 "candidates": str(candidates),
                 "report": str(report_path) if report_path is not None else None,
+                "reference_build": reference_build,
+                "keep_intermediates": config.keep_intermediates,
+                "intermediates_removed": intermediates_removed,
             }
             (output / "glycornascout-run.json").write_text(
                 json.dumps(payload, indent=2) + "\n",

@@ -1,0 +1,23 @@
+schema_version: 1
+workflow: merr
+species: Canis lupus familiaris
+assembly: ROS_Cfam_1.0
+assembly_accession: GCA_014441545.1
+release: 116
+taxonomy_id: 9615
+provider: Ensembl
+sources:
+  - source_id: genome
+    role: source__genome
+    name: Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz
+    format: FASTA.GZ
+    urls:
+      - https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/dna/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz
+    destination: source/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz
+  - source_id: gtf
+    role: source__gtf
+    name: Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz
+    format: GTF.GZ
+    urls:
+      - https://ftp.ensembl.org/pub/release-116/gtf/canis_lupus_familiaris/Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz
+    destination: source/Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz

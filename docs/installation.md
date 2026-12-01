@@ -42,8 +42,7 @@ available external programs.
 ## Development install
 
 ```bash
-git clone https://github.com/example/glycornascout
-cd glycornascout
+cd /path/to/glycornascout
 python -m venv .venv
 . .venv/bin/activate
 pip install -e ".[dev,docs,workflows]"

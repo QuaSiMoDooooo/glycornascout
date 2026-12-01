@@ -62,6 +62,10 @@ jobs:
         run: twine check dist/*
       - name: Verify typed marker
         run: unzip -l dist/*.whl | grep "glycornascout/py.typed"
+      - name: Verify packaged resources
+        run: |
+          unzip -l dist/*.whl | grep "glycornascout/resources/workflow-contract.json"
+          unzip -l dist/*.whl | grep "glycornascout/resources/surface-seq-adapter.fa"
       - uses: actions/upload-artifact@v4
         with:
           name: dist

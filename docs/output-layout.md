@@ -15,11 +15,17 @@
   native-template/
   reference-runtime/
   config.yaml
-  configuration.json
+  task-binding.json
   glycornascout-run.json
   native-samples.tsv
   workflow.log
 ```
+
+Prepared-reference tasks also retain `reference-source-binding.json` and the
+task-local `reference-runtime/`. Auto-build or uploaded tasks add
+`reference-build.json`. The native configuration is stored under
+`native-template/main/config/config.json`; `native-results.tar.gz` includes
+the effective native configuration.
 
 ## Candidate fields
 
@@ -57,5 +63,10 @@ half-open coordinates with explicit strand.
 - report path;
 - Python runtime.
 
-The native `configuration.json` and `native-results.tar.gz` retain the complete
-scientific and reproducibility record.
+The task configuration, native configuration and `native-results.tar.gz`
+retain the complete scientific and reproducibility record.
+
+`keep_intermediates: false` removes `analysis/native/data` after conversion and
+report generation. Cohort tables, native configuration, sample reports, logs,
+references and the compressed native result archive remain. Set
+`keep_intermediates: true` to retain bulk alignment and preprocessing files.

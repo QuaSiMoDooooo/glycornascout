@@ -17,7 +17,15 @@ from glycornascout.errors import ConfigurationError
 
 
 class FakeEntry:
+    def __init__(self) -> None:
+        self.template_species: list[str] = []
+
+    def entry(self, pipeline_id):
+        assert pipeline_id == "merr"
+        return {"example": {"species": "human"}}
+
     def template(self, workflow, species, **kwargs):
+        self.template_species.append(species)
         return {
             "samples": [
                 {
@@ -81,16 +89,19 @@ def _config(tmp_path: Path, *, execute: bool = False) -> AnalysisConfig:
     )
 
 
-def _modules(monkeypatch) -> None:
+def _modules(monkeypatch, entry=None) -> None:
     parent = ModuleType("glycoserver")
     parent.__path__ = []
     monkeypatch.setitem(sys.modules, "glycoserver", parent)
+    selected_entry = entry or FakeEntry()
     modules = {
         "glycoserver.fastq_validation": {"inspect_fastq": lambda *args, **kwargs: {}},
         "glycoserver.literature_results": {"convert": lambda *args, **kwargs: None},
         "glycoserver.literature_worker": {"check_pairs": lambda *args, **kwargs: None},
+        "glycoserver.reference_builders": {"build_reference": lambda *args, **kwargs: {}},
+        "glycoserver.reference_uploads": {"stage_bundle": lambda *args, **kwargs: ({}, {})},
         "glycoserver.task_reference_sources": {"consumer": lambda *args: None},
-        "glycoserver.workflow_selection": {"current_entry": lambda: FakeEntry()},
+        "glycoserver.workflow_selection": {"current_entry": lambda: selected_entry},
     }
     for name, attributes in modules.items():
         module = ModuleType(name)
@@ -110,6 +121,39 @@ def test_engine_configuration_only_path(tmp_path: Path, monkeypatch) -> None:
         None,
     )
     assert result.configuration.name == "config.yaml"
+
+
+def test_custom_non_core_reference_uses_example_template_and_custom_identity(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    class CustomEntry(FakeEntry):
+        def validate(self, design):
+            assert design["species"] == "custom"
+            assert design["reference_source"] == "custom"
+            assert design["reference"] == "custom"
+
+    entry = CustomEntry()
+    _modules(monkeypatch, entry)
+    config = _config(tmp_path)
+    config.species = "canis_lupus_familiaris"
+    config.reference = ReferenceConfig(
+        mode="custom",
+        bundle=tmp_path / "reference.zip",
+        assembly="ROS_Cfam_1.0",
+    )
+    output = tmp_path / "job"
+    output.mkdir()
+
+    result = WebserverEngine(_runtime(tmp_path))._run_in_runtime(
+        config,
+        SimpleNamespace(route="rna"),
+        output,
+        tmp_path / "reference.zip",
+    )
+
+    assert result.configuration.name == "config.yaml"
+    assert entry.template_species == ["human"]
 
 
 def test_engine_rejects_existing_task(tmp_path: Path) -> None:

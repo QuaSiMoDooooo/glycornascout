@@ -26,6 +26,7 @@ YAML config / Python API / CLI
 | `config` | Pydantic analysis, sample and reference schemas |
 | `runtime` | Native path discovery, activation and doctor checks |
 | `autobuild` | Species resolution, source plans and downloads |
+| `ensembl_autobuild` | Official Ensembl resolution and non-core source compilation |
 | `engine` | Web/native design binding and full FASTQ execution |
 | `results` | Candidate lookup and FASTA selection |
 | `tools` | BLAST, secondary structure and motif adapters |
@@ -55,6 +56,7 @@ The package validates:
 - paired-end layout;
 - workflow-specific minimum designs;
 - core versus custom/auto-build species;
+- Ensembl-only workflow eligibility, assembly accession, release and taxonomy;
 - reference ZIP presence;
 - existing output protection.
 

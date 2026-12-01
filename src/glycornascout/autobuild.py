@@ -102,6 +102,7 @@ class AutoBuildPlan:
     output_dir: Path
     sources: list[SourcePlanItem]
     manual_required: list[str] = field(default_factory=list)
+    source_metadata: dict[str, object] = field(default_factory=dict)
 
     @property
     def executable(self) -> bool:
@@ -221,7 +222,7 @@ class AutoBuildManager:
 
     def resolve(self, value: str) -> SpeciesResolution:
         """Resolve a species without network access."""
-        return SpeciesAliasResolver(self.runtime).resolve(value)
+        return resolve_species(value)
 
     def plan(
         self,
@@ -238,6 +239,17 @@ class AutoBuildManager:
         if spec_file is not None:
             return self._explicit_plan(workflow.id, species, destination, Path(spec_file))
         if not species.core:
+            from glycornascout.ensembl_autobuild import (
+                ENSEMBL_ONLY_WORKFLOWS,
+                EnsemblOnlyBuilder,
+            )
+
+            if workflow.id in ENSEMBL_ONLY_WORKFLOWS:
+                return EnsemblOnlyBuilder(self.runtime).plan(
+                    workflow.id,
+                    species_name,
+                    destination,
+                )
             template = self.manual_template(
                 workflow.id,
                 species,
@@ -373,6 +385,7 @@ class AutoBuildManager:
             output_dir=output_dir,
             sources=sources,
             manual_required=missing,
+            source_metadata=_explicit_source_metadata(payload),
         )
 
     def manual_template(
@@ -409,6 +422,7 @@ class AutoBuildManager:
             "workflow": plan.workflow,
             "species": plan.species.scientific_name,
             "assembly": plan.assembly or "custom-assembly",
+            **plan.source_metadata,
             "sources": [
                 {
                     "source_id": item.source_id,
@@ -602,9 +616,21 @@ class AutoBuildManager:
     ) -> Path:
         """Download original sources and compile a task-ready native reference ZIP."""
         if not plan.species.core:
+            from glycornascout.ensembl_autobuild import (
+                ENSEMBL_ONLY_WORKFLOWS,
+                EnsemblOnlyBuilder,
+            )
+
+            if plan.workflow in ENSEMBL_ONLY_WORKFLOWS:
+                sources = self.download_plan(
+                    plan,
+                    overwrite=overwrite,
+                    allow_network=allow_network,
+                )
+                return EnsemblOnlyBuilder(self.runtime).build(plan, sources)
             raise ReferenceError(
-                "Native auto-build compilation currently requires a registered core "
-                "species. Supply a prepared/custom reference for other species."
+                f"{plan.workflow} requires cross-database sources for a non-core species. "
+                "Supply an explicit auto-build YAML with complete provider links."
             )
         sources = self.download_plan(
             plan,
@@ -624,3 +650,18 @@ class AutoBuildManager:
             }
             output = normalize_direct(plan.output_dir / "native-build", design, sources)
         return Path(output)
+
+
+def _explicit_source_metadata(payload: dict[str, object]) -> dict[str, object]:
+    """Preserve compiler identity fields from an explicit auto-build specification."""
+    metadata: dict[str, object] = {}
+    nested = payload.get("source_metadata")
+    if nested is not None:
+        if not isinstance(nested, dict):
+            raise ConfigurationError("auto-build source_metadata must be an object")
+        metadata.update(nested)
+    for key in ("assembly_accession", "release", "taxonomy_id", "provider"):
+        if key in payload:
+            metadata[key] = payload[key]
+    metadata.setdefault("builder", "explicit")
+    return metadata

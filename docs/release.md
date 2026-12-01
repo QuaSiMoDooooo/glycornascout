@@ -20,7 +20,8 @@ python -m build
 twine check dist/*
 ```
 
-Update `CHANGELOG.md` and `CITATION.cff`.
+Update the version in `pyproject.toml`, then update `CHANGELOG.md`,
+`CITATION.cff` and `recipes/meta.yaml`.
 
 ## Tag
 
@@ -50,7 +51,13 @@ mike set-default --push latest
 ## Bioconda
 
 1. Build the source distribution.
-2. Fill the release URL and SHA-256 in `recipes/meta.yaml`.
+2. Bind the release URL and SHA-256 to `recipes/meta.yaml`:
+
+   ```bash
+   python scripts/update-conda-recipe.py \
+     --url https://downloads.example.org/glycornascout-0.1.0.tar.gz
+   ```
+
 3. Test the recipe in a clean Bioconda environment.
 4. Submit the recipe to `bioconda-recipes`.
 
