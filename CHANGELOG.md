@@ -32,6 +32,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   audits unified-reference Genome reclassification.
 - Wheel packaging for the Surface adapter, expanded top-level Python API
   exports, actionable CLI errors and source-first container installation.
+- A release metadata gate that blocks tagged publication while repository,
+  contact or Conda source placeholders remain.
 - MkDocs Material documentation, examples and GitHub Actions workflows.
 
 ## [0.1.0] - 2026-12-01

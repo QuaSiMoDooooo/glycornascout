@@ -3,6 +3,8 @@ name: Documentation
 on:
   push:
     branches: [main]
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
   workflow_dispatch:
 
 permissions:
@@ -11,6 +13,10 @@ permissions:
 jobs:
   docs:
     runs-on: ubuntu-latest
+    env:
+      DOCS_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+      DOCS_REPO_NAME: ${{ github.repository }}
+      DOCS_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,4 +34,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Deploy development docs
-        run: mike deploy --push --update-aliases dev latest
+        if: github.ref_type != 'tag'
+        run: |
+          mike deploy --push --update-aliases dev latest
+          mike set-default --push latest
+      - name: Deploy release docs
+        if: github.ref_type == 'tag'
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          mike deploy --push --update-aliases "$version" latest
+          mike set-default --push latest

@@ -11,6 +11,7 @@ The package uses PEP 440 and Semantic Versioning:
 ## Pre-release
 
 ```bash
+python scripts/check-release-metadata.py
 ruff check .
 ruff format --check .
 mypy src/
@@ -22,6 +23,11 @@ twine check dist/*
 
 Update the version in `pyproject.toml`, then update `CHANGELOG.md`,
 `CITATION.cff` and `recipes/meta.yaml`.
+
+The release workflow runs `check-release-metadata.py` before installing build
+requirements. A tag fails before publication while example repository values,
+placeholder author addresses, Conda source checksums or missing metadata files
+remain.
 
 ## Tag
 
@@ -47,6 +53,11 @@ No PyPI API token is stored in the repository.
 mike deploy --push --update-aliases 0.1 latest
 mike set-default --push latest
 ```
+
+The documentation workflow deploys `dev` from the main branch. A tag such as
+`v0.1.0` deploys `0.1.0`, updates the `latest` alias and sets it as the default
+version. Material reads the active version through the configured `mike`
+provider.
 
 ## Bioconda
 
