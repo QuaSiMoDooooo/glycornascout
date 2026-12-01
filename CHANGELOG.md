@@ -18,6 +18,7 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - BLAST, secondary-structure and motif tool adapters.
 - Task-bound Cell21 site evidence export to oriented Motif FASTA and TSV inputs.
 - Frozen workflow parameter and sample-role reference generation.
+- Self-contained HTML result reports with candidate and RNA-type summaries.
 - MkDocs Material documentation, examples and GitHub Actions workflows.
 
 ## [0.1.0] - 2026-12-01

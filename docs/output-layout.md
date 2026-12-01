@@ -11,6 +11,7 @@
       candidate-annotations.json
       rna-distribution.json
       native-results.tar.gz
+  report.html
   native-template/
   reference-runtime/
   config.yaml
@@ -53,6 +54,7 @@ half-open coordinates with explicit strand.
 - native runtime paths;
 - task configuration path;
 - candidate path;
+- report path;
 - Python runtime.
 
 The native `configuration.json` and `native-results.tar.gz` retain the complete

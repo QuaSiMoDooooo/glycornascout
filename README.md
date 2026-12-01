@@ -69,6 +69,7 @@ from glycornascout import GlycoRNAScout, load_analysis_config
 client = GlycoRNAScout("/path/to/GlycoRNA_webserver")
 result = client.identify(load_analysis_config("analysis.yml"))
 print(result.candidates)
+print(result.report)
 ```
 
 ## Workflows
@@ -129,6 +130,9 @@ mkdocs serve
 
 The site includes workflow selection guidance, CLI and Python API references,
 YAML schemas, output fields, tutorials, and release instructions.
+
+Completed analyses also write a self-contained `report.html` with candidate,
+evidence and RNA-type summaries.
 
 ## Distribution
 

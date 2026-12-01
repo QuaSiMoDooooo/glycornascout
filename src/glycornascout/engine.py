@@ -18,6 +18,7 @@ from glycornascout.catalog import Workflow, get_workflow
 from glycornascout.config import AnalysisConfig, SampleConfig
 from glycornascout.errors import ConfigurationError, WorkflowError
 from glycornascout.logging import get_logger
+from glycornascout.report import generate_result_report
 from glycornascout.runtime import RuntimePaths, activated_runtime, discover_runtime
 
 LOGGER = get_logger("engine")
@@ -35,10 +36,11 @@ class AnalysisResult:
     evidence: Path
     annotations: Path
     configuration: Path
+    report: Path | None = None
 
     def as_dict(self) -> dict[str, str]:
         """Return string paths for logging and JSON output."""
-        return {key: str(value) for key, value in asdict(self).items()}
+        return {key: "" if value is None else str(value) for key, value in asdict(self).items()}
 
 
 def _runtime_for(config: AnalysisConfig) -> RuntimePaths:
@@ -312,6 +314,15 @@ class WebserverEngine:
             bound = consumer(output, cfg)
             candidates = bound.convert(design) if bound is not None else convert(output, design)
             result_dir = candidates.parent
+            report_path = (
+                generate_result_report(
+                    output,
+                    workflow_id=config.workflow,
+                    species=config.species,
+                )
+                if config.generate_report
+                else None
+            )
             payload = {
                 "schema_version": 1,
                 "workflow": config.workflow,
@@ -322,6 +333,7 @@ class WebserverEngine:
                 "runtime": (self._runtime.metadata() if self._runtime is not None else {}),
                 "configuration": str(config_path),
                 "candidates": str(candidates),
+                "report": str(report_path) if report_path is not None else None,
             }
             (output / "glycornascout-run.json").write_text(
                 json.dumps(payload, indent=2) + "\n",
@@ -336,4 +348,5 @@ class WebserverEngine:
                 evidence=result_dir / "evidence.tsv",
                 annotations=result_dir / "candidate-annotations.json",
                 configuration=config_path,
+                report=report_path,
             )
