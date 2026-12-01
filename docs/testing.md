@@ -108,6 +108,24 @@ contract. Every public candidate ID is reconstructed from its projection and
 entity key, and every candidate/evidence field is compared with the native
 annotation evidence.
 
+## One-stop motif acceptance
+
+Run the Cell21 result path with `AnalysisConfig.motif` or:
+
+```bash
+glycornascout identify \
+  --config cell21.yml \
+  --mode site \
+  --motif \
+  --motif-cohort H9 \
+  --motif-methods ame
+```
+
+Acceptance verifies positive/control window generation, task reference
+provenance, tool request construction, native AME/FIMO/STREME execution and
+`analysis/motif/motif-result.json`. The package also normalizes MEME AME text
+output to its documented 17-column header before the native parser consumes it.
+
 For multi-hour runs, start through `scripts/run-detached.py`. It uses
 `start_new_session=True`, records the real child PID and appends stdout/stderr
 to an explicit log:
@@ -126,6 +144,8 @@ Cover:
 
 - seven core species;
 - a non-core species with valid explicit provider links;
+- all twelve prepared-role link manifests and one real non-core
+  `prepared-role` build;
 - unresolved species with an actionable YAML template;
 - missing source role;
 - wrong checksum or format;

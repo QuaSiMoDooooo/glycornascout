@@ -1,9 +1,21 @@
+import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from glycornascout.config import AnalysisConfig, ReferenceConfig, SampleConfig
-from glycornascout.engine import _remove_intermediate_data, build_design
+from glycornascout.config import (
+    AnalysisConfig,
+    MotifConfig,
+    ReferenceConfig,
+    SampleConfig,
+)
+from glycornascout.engine import (
+    AnalysisResult,
+    _remove_intermediate_data,
+    _run_configured_motif,
+    build_design,
+)
 from glycornascout.errors import ConfigurationError
 
 
@@ -103,3 +115,60 @@ def test_intermediate_cleanup_is_scoped_to_native_data(tmp_path: Path) -> None:
     assert not data.exists()
     assert (cohort / "complete.json").is_file()
     assert _remove_intermediate_data(tmp_path) is False
+
+
+def test_configured_motif_runs_after_site_result(tmp_path: Path, monkeypatch) -> None:
+    job = tmp_path / "job"
+    input_root = job / "analysis/motif/inputs"
+    config_path = job / "config.yaml"
+
+    class Preparation:
+        workflow = "cell21"
+        species = "human"
+        sequences = input_root / "sequences.fasta"
+        sites = input_root / "sites.tsv"
+
+        def as_dict(self):
+            return {
+                "workflow": self.workflow,
+                "species": self.species,
+                "sequences": str(self.sequences),
+                "sites": str(self.sites),
+            }
+
+    def prepare(*args, **kwargs):
+        kwargs["output_dir"].mkdir(parents=True)
+        return Preparation()
+
+    class FakeMotifTool:
+        def __init__(self, runtime) -> None:
+            self.runtime = runtime
+
+        def run(self, **kwargs):
+            kwargs["output_dir"].mkdir(parents=True)
+            return {"tool": "motif", "methods": list(kwargs["methods"])}
+
+    monkeypatch.setattr(
+        "glycornascout.site_evidence.prepare_site_motif_inputs",
+        prepare,
+    )
+    monkeypatch.setattr("glycornascout.tools.MotifTool", FakeMotifTool)
+    config = SimpleNamespace(motif=MotifConfig(methods=["ame"], cohort="H9", flank=30))
+    result = AnalysisResult(
+        job_directory=job,
+        workflow="cell21",
+        species="human",
+        route="site",
+        candidates=job / "analysis/result/candidates.tsv",
+        evidence=job / "analysis/result/evidence.tsv",
+        annotations=job / "analysis/result/candidate-annotations.json",
+        configuration=config_path,
+    )
+
+    directory, receipt = _run_configured_motif(config, result, object())
+
+    assert directory == job / "analysis/motif/run"
+    assert receipt.is_file()
+    payload = json.loads(receipt.read_text(encoding="utf-8"))
+    assert payload["input_preparation"]["workflow"] == "cell21"
+    assert payload["result"]["methods"] == ["ame"]

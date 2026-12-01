@@ -15,6 +15,11 @@ from glycornascout.contract import workflow_contract
 from glycornascout.errors import ConfigurationError
 
 _SAFE_ID = re.compile(r"[A-Za-z0-9._-]{1,100}\Z")
+DEFAULT_MOTIF_METHODS: tuple[Literal["ame", "fimo", "streme"], ...] = (
+    "ame",
+    "fimo",
+    "streme",
+)
 
 
 class SampleConfig(BaseModel):
@@ -71,6 +76,33 @@ class AutoBuildOptions(BaseModel):
     overwrite: bool = False
 
 
+class MotifConfig(BaseModel):
+    """Optional one-stop motif analysis after a site-level identification."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    methods: list[Literal["ame", "fimo", "streme"]] = Field(
+        default_factory=lambda: list(DEFAULT_MOTIF_METHODS)
+    )
+    cohort: str | None = None
+    flank: int = Field(default=25, ge=10, le=100)
+    max_per_label: int = Field(default=10_000, ge=5, le=10_000)
+    reference_cache: Path | None = None
+    resource_directory: Path | None = None
+
+    @field_validator("methods")
+    @classmethod
+    def _unique_methods(
+        cls,
+        value: list[Literal["ame", "fimo", "streme"]],
+    ) -> list[Literal["ame", "fimo", "streme"]]:
+        if not value:
+            raise ValueError("select at least one motif method")
+        if len(value) != len(set(value)):
+            raise ValueError("motif methods must be unique")
+        return value
+
+
 class ReferenceConfig(BaseModel):
     """Reference source selected for one analysis."""
 
@@ -117,6 +149,7 @@ class AnalysisConfig(BaseModel):
     reference: ReferenceConfig
     samples: list[SampleConfig]
     parameters: dict[str, float | int | str] = Field(default_factory=dict)
+    motif: MotifConfig | None = None
     output_dir: Path
     threads: int = Field(default=32, ge=1, le=128)
     runtime: RuntimeConfig | None = None
@@ -155,6 +188,8 @@ class AnalysisConfig(BaseModel):
         contract.check_sample_roles(self.samples)
         self.parameters = contract.effective_parameters(self.parameters)
         _validate_design_rules(self.workflow, self.samples)
+        if self.motif is not None and workflow.route != "site":
+            raise ValueError("one-stop motif analysis requires a site-level workflow")
         return self
 
 

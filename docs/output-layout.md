@@ -11,6 +11,10 @@
       candidate-annotations.json
       rna-distribution.json
       native-results.tar.gz
+    motif/
+      inputs/
+      run/
+      motif-result.json
   report.html
   native-template/
   reference-runtime/
@@ -70,3 +74,6 @@ retain the complete scientific and reproducibility record.
 report generation. Cohort tables, native configuration, sample reports, logs,
 references and the compressed native result archive remain. Set
 `keep_intermediates: true` to retain bulk alignment and preprocessing files.
+
+`analysis/motif/` appears when `AnalysisConfig.motif` is set or
+`identify --motif` is used with a site-level workflow.

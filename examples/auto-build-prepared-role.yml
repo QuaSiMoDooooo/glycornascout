@@ -1,0 +1,20 @@
+schema_version: 1
+workflow: rpal
+species: Canis lupus familiaris
+assembly: ROS_Cfam_1.0
+provider: prepared-role
+sources:
+  - source_id: transcripts
+    role: source__transcripts
+    name: transcripts.fa.gz
+    format: FASTA
+    urls:
+      - https://example.invalid/transcripts.fa.gz
+    destination: source/transcripts.fa.gz
+  - source_id: transcript_family
+    role: source__transcript_family
+    name: transcript-family.csv
+    format: CSV
+    urls:
+      - https://example.invalid/transcript-family.csv
+    destination: source/transcript-family.csv

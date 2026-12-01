@@ -282,7 +282,9 @@ class EnsemblOnlyBuilder:
                 + "\n",
                 encoding="utf-8",
             )
-        compile_root = self.runtime.glycoserver_root / "source_compiler/01-build-reference/script"
+        compile_root = (
+            self.runtime.glycoserver_root / "glycoserver/source_compiler/01-build-reference/script"
+        )
         prepare = _module(
             "glycornascout_ensembl_prepare",
             compile_root / "prepare-ensembl.py",

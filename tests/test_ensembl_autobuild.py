@@ -230,9 +230,14 @@ def test_ensembl_build_uses_source_metadata_and_writes_manifest(
         "glycornascout.ensembl_autobuild.activated_runtime",
         lambda runtime: _NullContext(),
     )
+
+    def module_loader(name, path):
+        captured["module_path"] = path
+        return SimpleNamespace(prepare=prepare)
+
     monkeypatch.setattr(
         "glycornascout.ensembl_autobuild._module",
-        lambda name, path: SimpleNamespace(prepare=prepare),
+        module_loader,
     )
     output = builder.build(plan, mapping)
 
@@ -245,6 +250,9 @@ def test_ensembl_build_uses_source_metadata_and_writes_manifest(
         "taxid": 9615,
     }
     assert captured["annotation_only"] is True
+    assert str(captured["module_path"]).endswith(
+        "glycoserver/source_compiler/01-build-reference/script/prepare-ensembl.py"
+    )
     source_specs = captured["sources"]
     assert isinstance(source_specs, dict)
     assert source_specs["ensembl-canis-lupus-familiaris-genome"]["release"] == "114"

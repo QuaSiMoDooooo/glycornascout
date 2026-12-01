@@ -8,6 +8,7 @@ from glycornascout.catalog import WORKFLOWS, Workflow, get_workflow
 from glycornascout.config import (
     AnalysisConfig,
     AutoBuildOptions,
+    MotifConfig,
     ReferenceConfig,
     RuntimeConfig,
     SampleConfig,
@@ -24,6 +25,7 @@ from glycornascout.errors import (
     ToolError,
     WorkflowError,
 )
+from glycornascout.prepared_roles import PreparedRoleBuilder
 from glycornascout.tools import BlastOptions, BlastTool, MotifTool, SecondaryStructureTool
 
 try:
@@ -44,7 +46,9 @@ __all__ = [
     "DependencyError",
     "GlycoRNAScout",
     "GlycoRNAScoutError",
+    "MotifConfig",
     "MotifTool",
+    "PreparedRoleBuilder",
     "ReferenceConfig",
     "ReferenceError",
     "ResultError",

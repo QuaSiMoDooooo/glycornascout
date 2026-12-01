@@ -16,9 +16,15 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Official Ensembl auto-build for non-core `surface`, `merr`, `amour`, `scoops`
   and `ont` workflows, with explicit assembly accession, release and taxonomy
   provenance.
+- Complete prepared-role auto-build fallback for explicit cross-database links
+  across all twelve workflows.
 - Rfam multi-file, RNAcentral pagination and Surface adapter source resolution.
 - Candidate selection and FASTA export from result directories.
 - BLAST, secondary-structure and motif tool adapters.
+- One-stop Cell21 motif analysis through `identify --mode site --motif` and
+  the `AnalysisConfig.motif` Python API field.
+- Compatibility for MEME AME text output when the installed version omits its
+  documented table header.
 - Task-bound Cell21 site evidence export to oriented Motif FASTA and TSV inputs.
 - Frozen workflow parameter and sample-role reference generation.
 - Self-contained HTML result reports with candidate and RNA-type summaries.

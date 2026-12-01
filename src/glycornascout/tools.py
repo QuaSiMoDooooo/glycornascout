@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import importlib
+import importlib.util
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, cast
+from types import ModuleType
+from typing import Any, Literal, cast
 
 from glycornascout.catalog import get_workflow
 from glycornascout.errors import ToolError
@@ -21,6 +24,25 @@ MOTIF_SPECIES = {
     "yeast": "Saccharomyces_cerevisiae",
     "arabidopsis": "Arabidopsis_thaliana",
 }
+AME_TEXT_COLUMNS = (
+    "rank",
+    "motif_DB",
+    "motif_ID",
+    "motif_alt_ID",
+    "consensus",
+    "p-value",
+    "adj_p-value",
+    "E-value",
+    "tests",
+    "FASTA_max",
+    "pos",
+    "neg",
+    "PWM_min",
+    "TP",
+    "%TP",
+    "FP",
+    "%FP",
+)
 
 
 def _write_request(directory: Path, payload: dict[str, object]) -> Path:
@@ -35,6 +57,35 @@ def _read_text_or_path(value: str | Path) -> str:
     if path.is_file():
         return path.read_text(encoding="utf-8")
     return str(value)
+
+
+def _ensure_ame_header(path: Path) -> None:
+    """Normalize MEME AME text output to its documented 17-column table."""
+    text = path.read_text(encoding="utf-8")
+    if not text.strip():
+        raise ToolError(f"AME result table is empty: {path}")
+    first = next(line for line in text.splitlines() if line.strip())
+    if first.split("\t")[:3] == ["rank", "motif_DB", "motif_ID"]:
+        return
+    path.write_text("\t".join(AME_TEXT_COLUMNS) + "\n" + text, encoding="utf-8")
+
+
+def _native_motif_module() -> ModuleType:
+    """Load an isolated native motif module so compatibility hooks stay task-local."""
+    package = importlib.import_module("glycoserver")
+    package_file = getattr(package, "__file__", None)
+    if not package_file:
+        return importlib.import_module("glycoserver.motif_analysis")
+    path = Path(cast(str, package_file)).with_name("motif_analysis.py")
+    spec = importlib.util.spec_from_file_location(
+        "glycornascout_native_motif_analysis",
+        path,
+    )
+    if spec is None or spec.loader is None:
+        raise ToolError(f"Could not load native motif analysis module: {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 @dataclass(frozen=True)
@@ -174,11 +225,25 @@ class MotifTool:
         callback = update or (lambda **_: None)
         try:
             with activated_runtime(self.runtime):
-                from glycoserver.motif_analysis import run_analysis
+                module = _native_motif_module()
+                native_module = cast(Any, module)
+                native_parse_ame = native_module.__dict__.get("parse_ame")
+                if native_parse_ame is not None:
 
+                    def parse_ame(
+                        path: Path,
+                        motifs: dict[str, object],
+                    ) -> list[dict[str, object]]:
+                        _ensure_ame_header(path)
+                        return cast(
+                            list[dict[str, object]],
+                            native_parse_ame(path, motifs),
+                        )
+
+                    native_module.parse_ame = parse_ame
                 return cast(
                     dict[str, object],
-                    run_analysis(directory, resource, callback),
+                    native_module.run_analysis(directory, resource, callback),
                 )
         except Exception as error:
             raise ToolError(f"Motif analysis failed: {error}") from error

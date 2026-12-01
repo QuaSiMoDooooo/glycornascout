@@ -26,7 +26,20 @@ Candidate rows preserve:
 
 ## Downstream motif analysis
 
-Use the resulting site design with `--motif`.
+Run motif analysis in the same command:
+
+```bash
+glycornascout identify \
+  --config cell21.yml \
+  --mode site \
+  --motif \
+  --motif-cohort H9 \
+  --motif-methods ame
+```
+
+The prepared positive/control windows are stored under
+`analysis/motif/inputs/`; the tool result is stored under
+`analysis/motif/run/` and `analysis/motif/motif-result.json`.
 
 ## Acceptance
 

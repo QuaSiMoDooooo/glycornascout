@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from glycornascout import MotifConfig as PublicMotifConfig
 from glycornascout import ReferenceConfig as PublicReferenceConfig
 from glycornascout import SampleConfig as PublicSampleConfig
 from glycornascout.api import GlycoRNAScout
@@ -141,6 +142,7 @@ def test_reference_plan_delegates(monkeypatch) -> None:
 
 def test_public_api_exports_configuration_models() -> None:
     assert PublicReferenceConfig(mode="prepared").mode == "prepared"
+    assert PublicMotifConfig(methods=["ame"]).methods == ["ame"]
     assert (
         PublicSampleConfig(
             sample_id="input",

@@ -10,7 +10,7 @@ import typer
 
 from glycornascout.autobuild import AutoBuildManager
 from glycornascout.catalog import WORKFLOWS
-from glycornascout.config import load_analysis_config
+from glycornascout.config import MotifConfig, load_analysis_config
 from glycornascout.errors import GlycoRNAScoutError
 from glycornascout.logging import configure_logging
 from glycornascout.results import ResultRepository
@@ -27,6 +27,15 @@ app = typer.Typer(
 
 def _runtime(project_root: Path | None):  # type: ignore[no-untyped-def]
     return discover_runtime(project_root)
+
+
+def _motif_methods(value: str) -> tuple[Literal["ame", "fimo", "streme"], ...]:
+    methods = tuple(method.strip().casefold() for method in value.split(",") if method.strip())
+    if not methods or any(method not in {"ame", "fimo", "streme"} for method in methods):
+        raise typer.BadParameter(
+            "motif methods must be a comma-separated subset of ame, fimo, streme"
+        )
+    return cast(tuple[Literal["ame", "fimo", "streme"], ...], methods)
 
 
 @app.command("catalog")
@@ -55,6 +64,32 @@ def catalog(
 def identify(
     config: Annotated[Path, typer.Option("--config", exists=True, dir_okay=False)],
     project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
+    mode: Annotated[str | None, typer.Option("--mode", help="Require site or rna route.")] = None,
+    motif: Annotated[
+        bool,
+        typer.Option("--motif", help="Run motif analysis after site identification."),
+    ] = False,
+    motif_methods: Annotated[
+        str,
+        typer.Option("--motif-methods", help="Comma-separated AME, FIMO and STREME methods."),
+    ] = "ame,fimo,streme",
+    motif_cohort: Annotated[str | None, typer.Option("--motif-cohort")] = None,
+    motif_flank: Annotated[
+        int,
+        typer.Option("--motif-flank", min=10, max=100),
+    ] = 25,
+    motif_max_per_label: Annotated[
+        int,
+        typer.Option("--motif-max-per-label", min=5, max=10_000),
+    ] = 10_000,
+    motif_reference_cache: Annotated[
+        Path | None,
+        typer.Option("--motif-reference-cache"),
+    ] = None,
+    motif_resource_directory: Annotated[
+        Path | None,
+        typer.Option("--motif-resource-dir"),
+    ] = None,
     verbose: Annotated[bool, typer.Option("--verbose")] = False,
 ) -> None:
     """Run a configured full-FASTQ analysis through the native workflow runtime."""
@@ -62,6 +97,22 @@ def identify(
     from glycornascout.api import GlycoRNAScout
 
     selected = load_analysis_config(config)
+    if mode is not None:
+        if mode not in {"site", "rna"}:
+            raise typer.BadParameter("--mode must be site or rna")
+        if selected.mode != mode:
+            raise typer.BadParameter(
+                f"workflow {selected.workflow!r} uses route {selected.mode!r}, not {mode!r}"
+            )
+    if motif:
+        selected.motif = MotifConfig(
+            methods=list(_motif_methods(motif_methods)),
+            cohort=motif_cohort,
+            flank=motif_flank,
+            max_per_label=motif_max_per_label,
+            reference_cache=motif_reference_cache,
+            resource_directory=motif_resource_directory,
+        )
     client = GlycoRNAScout(project_root)
     result = client.identify(selected)
     typer.echo(json.dumps(result.as_dict(), indent=2))
@@ -150,6 +201,10 @@ def tool_command(
             help="Comma-separated AME, FIMO and STREME methods.",
         ),
     ] = "ame,fimo,streme",
+    motif_resource_directory: Annotated[
+        Path | None,
+        typer.Option("--motif-resource-dir"),
+    ] = None,
     blast_task: Annotated[str, typer.Option("--blast-task")] = "blastn-short",
     evalue: Annotated[float, typer.Option("--evalue")] = 10.0,
 ) -> None:
@@ -219,16 +274,14 @@ def tool_command(
             )
         from glycornascout.tools import MotifTool
 
-        methods = tuple(
-            method.strip().casefold() for method in motif_methods.split(",") if method.strip()
-        )
         result = MotifTool(runtime).run(
             workflow=workflow,
             species=species,
             sequences=sequences,
             sites=sites,
             output_dir=output_dir,
-            methods=methods,
+            methods=_motif_methods(motif_methods),
+            resource_directory=motif_resource_directory,
         )
         if preparation is not None:
             result = dict(result, input_preparation=preparation.as_dict())

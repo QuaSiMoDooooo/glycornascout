@@ -14,11 +14,32 @@ glycornascout identify --config analysis.yml
 3. Convert sample roles into the selected native design.
 4. Select prepared, custom or auto-build reference handling.
 5. Validate FASTQ files and paired-read names.
-6. stage the native template and config.
-7. run Snakemake with the configured thread budget.
-8. convert native output to candidates, evidence, QC, annotations and
+6. Stage the native template and config.
+7. Run Snakemake with the configured thread budget.
+8. Convert native output to candidates, evidence, QC, annotations and
    distributions.
-9. write `glycornascout-run.json`.
+9. Optionally prepare positive/control site windows and run AME, FIMO or
+   STREME.
+10. Write `glycornascout-run.json`.
+
+## One-stop site motif analysis
+
+Cell21 can run motif analysis in the same `identify` invocation:
+
+```bash
+glycornascout identify \
+  --config cell21.yml \
+  --mode site \
+  --motif \
+  --motif-cohort H9 \
+  --motif-methods ame,fimo \
+  --motif-flank 25
+```
+
+The motif inputs and outputs are written under `analysis/motif/`.
+`motif-result.json` records the window preparation, source archive, selected
+methods and tool result. The Python API uses the same behavior through the
+`motif` section of `AnalysisConfig`.
 
 ## Configuration-only mode
 

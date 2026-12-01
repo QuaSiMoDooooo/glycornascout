@@ -117,6 +117,20 @@ def test_manual_template_can_be_written(tmp_path: Path) -> None:
     assert "provider not mapped" in text
 
 
+def test_non_core_cross_database_template_lists_every_native_role(tmp_path: Path) -> None:
+    manager = AutoBuildManager.__new__(AutoBuildManager)
+    rows = manager.manual_template(
+        "rpal",
+        resolve_species("Canis lupus familiaris"),
+        "database mapping unavailable",
+    )
+    assert [row.role for row in rows] == [
+        "source__transcripts",
+        "source__transcript_family",
+    ]
+    assert all(row.name for row in rows)
+
+
 def test_ensembl_resolution_uses_official_response() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert "rest.ensembl.org" in str(request.url)

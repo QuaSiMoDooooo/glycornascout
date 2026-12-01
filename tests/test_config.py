@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from glycornascout.config import (
     AnalysisConfig,
     AutoBuildOptions,
+    MotifConfig,
     ReferenceConfig,
     SampleConfig,
     load_analysis_config,
@@ -95,6 +96,41 @@ def test_auto_build_requires_options() -> None:
         auto_build=AutoBuildOptions(output_dir=Path("/tmp/reference")),
     )
     assert reference.auto_build is not None
+
+
+def test_site_motif_configuration_is_typed_and_validated() -> None:
+    config = AnalysisConfig(
+        workflow="cell21",
+        species="human",
+        reference=ReferenceConfig(mode="prepared"),
+        samples=[
+            _sample("input-1", "Input", "H9", "SRR10075168", "1", False),
+            _sample("input-2", "Input", "H9", "SRR10075169", "2", False),
+            _sample("enriched-1", "Enriched", "H9", "SRR10075170", "1", False),
+            _sample("enriched-2", "Enriched", "H9", "SRR10075171", "2", False),
+        ],
+        motif=MotifConfig(methods=["ame"], cohort="H9", flank=30),
+        output_dir=Path("/tmp/cell21-motif"),
+    )
+    assert config.motif is not None
+    assert config.motif.methods == ["ame"]
+    assert config.motif.flank == 30
+
+    with pytest.raises(ValidationError, match="site-level"):
+        AnalysisConfig(
+            workflow="cell24",
+            species="mouse",
+            reference=ReferenceConfig(mode="prepared"),
+            samples=[
+                _sample("input", "Input", "pMN", "pMN_Input", "1", False),
+                _sample("wga", "WGA", "pMN", "pMN_WGA", "1", False),
+            ],
+            motif=MotifConfig(methods=["ame"]),
+            output_dir=Path("/tmp/cell24-motif"),
+        )
+
+    with pytest.raises(ValidationError, match="unique"):
+        MotifConfig(methods=["ame", "ame"])
 
 
 def test_vegf_accepts_one_cohort_only() -> None:

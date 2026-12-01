@@ -146,6 +146,56 @@ metadata for review. `--spec` validates explicit links before any download.
 Runnable core and non-core examples are provided in
 `examples/auto-build.yml` and `examples/auto-build-ensembl-non-core.yml`.
 
+## Prepared-role explicit links
+
+When a cross-database workflow cannot resolve a non-core species
+automatically, provide the complete final source roles through an explicit
+`provider: prepared-role` YAML. This path supports all twelve workflows and
+uses the same source-only manifest and native index builder as a custom ZIP.
+
+```yaml
+schema_version: 1
+workflow: rpal
+species: Canis lupus familiaris
+assembly: ROS_Cfam_1.0
+provider: prepared-role
+sources:
+  - source_id: transcripts
+    role: source__transcripts
+    name: transcripts.fa.gz
+    format: FASTA
+    urls:
+      - https://example.org/transcripts.fa.gz
+    destination: source/transcripts.fa.gz
+  - source_id: transcript_family
+    role: source__transcript_family
+    name: transcript-family.csv
+    format: CSV
+    urls:
+      - https://example.org/transcript-family.csv
+    destination: source/transcript-family.csv
+```
+
+The package validates role completeness before download, records each role and
+checksum in the generated manifest, and writes `<workflow>-custom-reference.zip`.
+`examples/auto-build-prepared-role.yml` is a starting template.
+
+| Workflow | Required prepared roles |
+| --- | --- |
+| `cell21` | repeat_fasta, trna_fasta, genome, annotation, metadata, compatible_annotation, reference_loci |
+| `cell24` | adapters_fasta, ncrna_fasta, genome |
+| `surface` | genome, gtf, adapter |
+| `merr` | genome, gtf |
+| `amour`, `scoops` | transcripts, tx2gene, tx2type |
+| `ont` | transcripts, genome, tx2gene |
+| `spcgrna`, `tnorna` | blast_fasta, blast_metadata, mature, hairpin |
+| `rpal` | transcripts, transcript_family |
+| `vegf` | transcripts, transcripts_metadata |
+| `ev` | genome, features, feature_map, assembly_report |
+
+`glycornascout reference --write-template` generates the exact role names,
+formats and filenames for the selected workflow.
+
 ## Integrity
 
 Each downloaded source is written through a temporary file and moved into place

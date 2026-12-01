@@ -10,6 +10,8 @@
 
 ::: glycornascout.config.ReferenceConfig
 
+::: glycornascout.config.MotifConfig
+
 ::: glycornascout.config.SampleConfig
 
 ## Results
@@ -27,6 +29,8 @@
 ::: glycornascout.ensembl_autobuild.EnsemblOnlyBuilder
 
 ::: glycornascout.ensembl_autobuild.EnsemblGenome
+
+::: glycornascout.prepared_roles.PreparedRoleBuilder
 
 ## Tools
 

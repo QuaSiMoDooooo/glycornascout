@@ -4,6 +4,7 @@
 glycornascout --help
 glycornascout catalog [--route site|rna] [--json]
 glycornascout identify --config analysis.yml
+glycornascout identify --config analysis.yml --mode site --motif --motif-cohort H9
 glycornascout reference --workflow WORKFLOW --species SPECIES --out DIR [--build]
 glycornascout tool --result DIR --rna-id ID --blast --query QUERY --out DIR
 glycornascout tool --site-result DIR --cohort NAME --motif --out DIR
@@ -17,6 +18,10 @@ glycornascout doctor [--json]
 ## Identify
 
 `identify` resolves the native runtime and executes the selected workflow.
+For site-level workflows, `--motif` runs AME/FIMO/STREME after identification.
+Use `--motif-methods`, `--motif-cohort`, `--motif-flank`,
+`--motif-max-per-label`, `--motif-reference-cache` and
+`--motif-resource-dir` to control the attached analysis.
 
 ## Reference
 

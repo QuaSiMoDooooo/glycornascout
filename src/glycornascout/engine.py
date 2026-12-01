@@ -39,6 +39,8 @@ class AnalysisResult:
     annotations: Path
     configuration: Path
     report: Path | None = None
+    motif_directory: Path | None = None
+    motif_receipt: Path | None = None
 
     def as_dict(self) -> dict[str, str]:
         """Return string paths for logging and JSON output."""
@@ -63,6 +65,55 @@ def _remove_intermediate_data(output: Path) -> bool:
         return False
     shutil.rmtree(data)
     return True
+
+
+def _run_configured_motif(
+    config: AnalysisConfig,
+    result: AnalysisResult,
+    runtime: RuntimePaths,
+) -> tuple[Path, Path]:
+    """Run the validated motif stage after site-level identification."""
+    motif = config.motif
+    if motif is None:
+        raise ConfigurationError("motif configuration is missing")
+    from glycornascout.site_evidence import prepare_site_motif_inputs
+    from glycornascout.tools import MotifTool
+
+    root = result.job_directory / "analysis/motif"
+    preparation = prepare_site_motif_inputs(
+        result.job_directory,
+        runtime=runtime,
+        output_dir=root / "inputs",
+        cohort=motif.cohort,
+        flank=motif.flank,
+        max_per_label=motif.max_per_label,
+        reference_cache=motif.reference_cache,
+    )
+    motif_directory = root / "run"
+    payload = MotifTool(runtime).run(
+        workflow=preparation.workflow,
+        species=preparation.species,
+        sequences=preparation.sequences,
+        sites=preparation.sites,
+        output_dir=motif_directory,
+        methods=tuple(motif.methods),
+        resource_directory=motif.resource_directory,
+    )
+    receipt = root / "motif-result.json"
+    receipt.write_text(
+        json.dumps(
+            {
+                "configuration": str(result.configuration),
+                "input_preparation": preparation.as_dict(),
+                "result": payload,
+            },
+            indent=2,
+            default=str,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return motif_directory, receipt
 
 
 def _sample_design(
@@ -338,7 +389,7 @@ class WebserverEngine:
             )
             log_path = output / "workflow.log"
             with log_path.open("a", encoding="utf-8") as log:
-                result = subprocess.run(
+                process = subprocess.run(
                     command,
                     cwd=output,
                     stdout=log,
@@ -346,9 +397,9 @@ class WebserverEngine:
                     env=environment,
                     check=False,
                 )
-            if result.returncode:
+            if process.returncode:
                 raise WorkflowError(
-                    f"Native workflow exited with {result.returncode}; inspect {log_path}"
+                    f"Native workflow exited with {process.returncode}; inspect {log_path}"
                 )
             candidates = bound.convert(design) if bound is not None else convert(output, design)
             result_dir = candidates.parent
@@ -361,6 +412,32 @@ class WebserverEngine:
                 if config.generate_report
                 else None
             )
+            analysis_result = AnalysisResult(
+                job_directory=output,
+                workflow=config.workflow,
+                species=config.species,
+                route=workflow.route,
+                candidates=candidates,
+                evidence=result_dir / "evidence.tsv",
+                annotations=result_dir / "candidate-annotations.json",
+                configuration=config_path,
+                report=report_path,
+            )
+            motif_directory = None
+            motif_receipt = None
+            if config.motif is not None:
+                motif_directory, motif_receipt = _run_configured_motif(
+                    config,
+                    analysis_result,
+                    self._runtime or _runtime_for(config),
+                )
+                analysis_result = AnalysisResult(
+                    **{
+                        **asdict(analysis_result),
+                        "motif_directory": motif_directory,
+                        "motif_receipt": motif_receipt,
+                    }
+                )
             intermediates_removed = (
                 False if config.keep_intermediates else _remove_intermediate_data(output)
             )
@@ -375,6 +452,8 @@ class WebserverEngine:
                 "configuration": str(config_path),
                 "candidates": str(candidates),
                 "report": str(report_path) if report_path is not None else None,
+                "motif_directory": (str(motif_directory) if motif_directory is not None else None),
+                "motif_receipt": str(motif_receipt) if motif_receipt is not None else None,
                 "reference_build": reference_build,
                 "keep_intermediates": config.keep_intermediates,
                 "intermediates_removed": intermediates_removed,
@@ -383,14 +462,4 @@ class WebserverEngine:
                 json.dumps(payload, indent=2) + "\n",
                 encoding="utf-8",
             )
-            return AnalysisResult(
-                job_directory=output,
-                workflow=config.workflow,
-                species=config.species,
-                route=workflow.route,
-                candidates=candidates,
-                evidence=result_dir / "evidence.tsv",
-                annotations=result_dir / "candidate-annotations.json",
-                configuration=config_path,
-                report=report_path,
-            )
+            return analysis_result

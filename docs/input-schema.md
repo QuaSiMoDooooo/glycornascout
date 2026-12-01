@@ -25,6 +25,7 @@ parameters:
   counts_per_library: 30
   fdr: 0.05
   rpm_fold: 4
+motif: null
 output_dir: results/cell24-pmn
 threads: 32
 validate_fastq: true
@@ -42,6 +43,7 @@ execute: true
 | `reference` | object | Yes | Prepared, custom or auto-build reference |
 | `samples` | list | Yes | Native sample-role instances |
 | `parameters` | object | No | Native workflow parameters |
+| `motif` | object/null | No | One-stop motif analysis for site-level workflows |
 | `output_dir` | path | Yes | New task directory |
 | `threads` | integer | No | Snakemake core count, default 32 |
 | `runtime` | object | No | Explicit native runtime paths |
@@ -61,6 +63,19 @@ execute: true
 | `fastq2` | path/list | No | R2 technical files matching the native role |
 | `assay` | string | No | Optional assertion checked against the native role |
 | `metadata` | object | No | Additional design metadata |
+
+## Motif fields
+
+Use `motif` only with a site-level workflow such as Cell21.
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `methods` | list | No | Subset of `ame`, `fimo`, `streme`; defaults to all three |
+| `cohort` | string | No | Required when the result contains multiple cohorts |
+| `flank` | integer | No | Bases on each side of the site, 10-100; default 25 |
+| `max_per_label` | integer | No | Maximum positive and control windows sampled |
+| `reference_cache` | path | No | Reuse a task genome FAI cache |
+| `resource_directory` | path | No | Override the native motif resource directory |
 
 ## File naming
 

@@ -396,21 +396,21 @@ class AutoBuildManager:
     ) -> list[SourcePlanItem]:
         """Create unresolved source rows for user-edited YAML."""
         get_workflow(workflow_id)
+        from glycornascout.prepared_roles import (
+            REQUIRED_ROLES,
+            output_format,
+            template_name,
+        )
+
         return [
             SourcePlanItem(
-                source_id="genome",
-                role="source__genome",
-                name="genome.fa.gz",
-                format="FASTA.GZ",
+                source_id=role,
+                role=f"source__{role}",
+                name=template_name(role),
+                format=output_format(role),
                 reason=reason,
-            ),
-            SourcePlanItem(
-                source_id="annotation",
-                role="source__annotation",
-                name="annotation.gtf.gz",
-                format="GTF.GZ",
-                reason=reason,
-            ),
+            )
+            for role in REQUIRED_ROLES[workflow_id]
         ]
 
     def write_spec(self, plan: AutoBuildPlan, path: str | Path) -> Path:
@@ -615,6 +615,25 @@ class AutoBuildManager:
         allow_network: bool = True,
     ) -> Path:
         """Download original sources and compile a task-ready native reference ZIP."""
+        from glycornascout.prepared_roles import REQUIRED_ROLES, PreparedRoleBuilder
+
+        builder = str(plan.source_metadata.get("builder") or "").casefold()
+        provider = str(plan.source_metadata.get("provider") or "").casefold()
+        role_set = {item.role.removeprefix("source__") for item in plan.sources}
+        prepared_roles = role_set == set(REQUIRED_ROLES[plan.workflow])
+        inferred_roles = (
+            prepared_roles
+            and not plan.species.core
+            and provider not in {"ensembl", "prepared-role"}
+            and builder != "ensembl"
+        )
+        if provider == "prepared-role" or builder == "prepared-role" or inferred_roles:
+            sources = self.download_plan(
+                plan,
+                overwrite=overwrite,
+                allow_network=allow_network,
+            )
+            return PreparedRoleBuilder().build(plan, sources)
         if not plan.species.core:
             from glycornascout.ensembl_autobuild import (
                 ENSEMBL_ONLY_WORKFLOWS,
@@ -663,5 +682,9 @@ def _explicit_source_metadata(payload: dict[str, object]) -> dict[str, object]:
     for key in ("assembly_accession", "release", "taxonomy_id", "provider"):
         if key in payload:
             metadata[key] = payload[key]
-    metadata.setdefault("builder", "explicit")
+    provider = str(metadata.get("provider") or "").casefold()
+    metadata.setdefault(
+        "builder",
+        "prepared-role" if provider == "prepared-role" else "explicit",
+    )
     return metadata
