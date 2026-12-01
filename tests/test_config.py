@@ -13,11 +13,12 @@ from glycornascout.config import (
 
 
 def _sample(
-    sample_id: str = "input-1",
-    condition: str = "Input",
-    cohort: str = "pMN",
-    role: str = "input",
+    sample_id: str = "sample-1",
+    condition: str = "label_enriched",
+    cohort: str = "cohort-a",
+    role: str = "SRR23851082",
     replicate: str = "1",
+    paired: bool = True,
 ) -> SampleConfig:
     return SampleConfig(
         sample_id=sample_id,
@@ -26,6 +27,7 @@ def _sample(
         replicate=replicate,
         template_role=role,
         fastq1=Path(f"/data/{sample_id}.fastq.gz"),
+        fastq2=Path(f"/data/{sample_id}_2.fastq.gz") if paired else None,
     )
 
 
@@ -35,8 +37,8 @@ def test_cell24_dynamic_design_is_valid() -> None:
         species="mouse",
         reference=ReferenceConfig(mode="prepared"),
         samples=[
-            _sample("input", "Input", role="pMN_Input"),
-            _sample("wga", "WGA", role="pMN_WGA"),
+            _sample("input", "Input", role="pMN_Input", paired=False),
+            _sample("wga", "WGA", role="pMN_WGA", paired=False),
         ],
         parameters={"counts_per_library": 30, "fdr": 0.05, "rpm_fold": 4},
         output_dir=Path("/tmp/cell24"),
@@ -51,9 +53,9 @@ def test_cell24_requires_one_input_per_cohort() -> None:
             species="mouse",
             reference=ReferenceConfig(mode="prepared"),
             samples=[
-                _sample("input-1", "Input", role="pMN_Input"),
-                _sample("input-2", "Input", role="pMN_Input"),
-                _sample("wga", "WGA", role="pMN_WGA"),
+                _sample("input-1", "Input", role="pMN_Input", paired=False),
+                _sample("input-2", "Input", role="pMN_Input", paired=False),
+                _sample("wga", "WGA", role="pMN_WGA", paired=False),
             ],
             output_dir=Path("/tmp/cell24"),
         )
@@ -62,14 +64,14 @@ def test_cell24_requires_one_input_per_cohort() -> None:
 def test_duplicate_sample_ids_are_rejected() -> None:
     with pytest.raises(ValidationError, match="duplicate sample_id"):
         AnalysisConfig(
-            workflow="merr",
-            species="human",
+            workflow="cell24",
+            species="mouse",
             reference=ReferenceConfig(mode="prepared"),
             samples=[
-                _sample("same", "Input", cohort="c", role="input", replicate="1"),
-                _sample("same", "Enriched", cohort="c", role="enriched", replicate="2"),
+                _sample("same", "Input", cohort="pMN", role="pMN_Input", paired=False),
+                _sample("same", "WGA", cohort="pMN", role="pMN_WGA", paired=False),
             ],
-            output_dir=Path("/tmp/merr"),
+            output_dir=Path("/tmp/cell24"),
         )
 
 
@@ -102,10 +104,10 @@ def test_vegf_accepts_one_cohort_only() -> None:
             species="human",
             reference=ReferenceConfig(mode="prepared"),
             samples=[
-                _sample("in-1", "Input", "a", "input-1", "1"),
-                _sample("in-2", "Input", "a", "input-2", "2"),
-                _sample("ip-1", "VEGF", "b", "vegf-1", "1"),
-                _sample("ip-2", "VEGF", "b", "vegf-2", "2"),
+                _sample("in-1", "input", "a", "input-1", "1", False),
+                _sample("in-2", "input", "a", "input-2", "2", False),
+                _sample("ip-1", "vegf", "b", "vegf-1", "1", False),
+                _sample("ip-2", "vegf", "b", "vegf-2", "2", False),
             ],
             output_dir=Path("/tmp/vegf"),
         )
@@ -122,11 +124,12 @@ reference:
   mode: prepared
 samples:
   - sample_id: input-1
-    condition: Input
+    condition: label_enriched
     cohort: cohort-a
     replicate: "1"
-    template_role: input
+    template_role: SRR23851082
     fastq1: /data/input.fastq.gz
+    fastq2: /data/input_2.fastq.gz
 output_dir: /tmp/result
 """.strip()
         + "\n",
@@ -135,3 +138,4 @@ output_dir: /tmp/result
     config = load_analysis_config(path)
     assert config.workflow == "merr"
     assert config.samples[0].fastq1_files == [Path("/data/input.fastq.gz")]
+    assert config.parameters["fdr"] == pytest.approx(0.05)

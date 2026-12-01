@@ -85,6 +85,7 @@ nav:
   - CLI: cli.md
   - Python API: python-api.md
   - Input schema: input-schema.md
+  - Parameters and sample roles: parameters.md
   - Output layout: output-layout.md
   - Tutorials:
       - Cell24 full FASTQ: tutorials/cell24.md

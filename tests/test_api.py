@@ -34,11 +34,12 @@ def _config() -> AnalysisConfig:
         samples=[
             SampleConfig(
                 sample_id="input",
-                condition="Input",
-                cohort="H9",
+                condition="label_enriched",
+                cohort="cohort",
                 replicate="1",
-                template_role="input",
+                template_role="SRR23851082",
                 fastq1=Path("/data/input.fastq.gz"),
+                fastq2=Path("/data/input_2.fastq.gz"),
             )
         ],
         output_dir=Path("/tmp/job"),

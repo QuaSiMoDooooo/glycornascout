@@ -17,6 +17,7 @@ def _runtime(tmp_path: Path, *, binary: Path | None = None) -> SimpleNamespace:
     return SimpleNamespace(
         binary=lambda name: binary,
         runtime_directory=tmp_path / "runtime",
+        python_executable=Path("/usr/bin/python"),
     )
 
 

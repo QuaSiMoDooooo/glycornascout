@@ -55,15 +55,17 @@ RNAdistance tree and string metrics.
 ```bash
 glycornascout tool \
   --motif \
-  --workflow cell21 \
-  --species human \
-  --sequences sequences.fa \
-  --sites sites.tsv \
+  --site-result results/cell21 \
+  --cohort H9 \
+  --motif-methods ame,fimo,streme \
   --out motif-result
 ```
 
-The site TSV supplies the positive/control design and coordinates used to
-extract oriented sequence windows.
+The exporter reads the task's native `all-rtstop-sites.tsv`, separates
+`site_enriched=True` and `False` within the selected cohort, and extracts
+oriented 51-nt windows from the task reference. Large groups are sampled with a
+fixed seed and recorded in `site-motif-summary.json`. Windows with fewer than
+26 known bases are removed before native parsing.
 
 Methods:
 

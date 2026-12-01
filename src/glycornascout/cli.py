@@ -95,6 +95,7 @@ def reference_command(
     spec_file: Annotated[Path | None, typer.Option("--spec", exists=True)] = None,
     write_template: Annotated[Path | None, typer.Option("--write-template")] = None,
     download: Annotated[bool, typer.Option("--download")] = False,
+    build: Annotated[bool, typer.Option("--build", help="Compile a core-species ZIP.")] = False,
 ) -> None:
     """Plan or execute source resolution for a reference auto-build."""
     runtime = _runtime(project_root)
@@ -103,7 +104,13 @@ def reference_command(
     target = manager.write_spec(plan, write_template or output_dir / "auto-build.yml")
     if download:
         manager.download(plan)
-    typer.echo(json.dumps(dict(plan.as_dict(), template=str(target)), indent=2))
+    native_reference = str(manager.build(plan)) if build else None
+    typer.echo(
+        json.dumps(
+            dict(plan.as_dict(), template=str(target), native_reference=native_reference),
+            indent=2,
+        )
+    )
 
 
 @app.command("tool")
@@ -111,6 +118,7 @@ def tool_command(
     output_dir: Annotated[Path, typer.Option("--out")],
     project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
     result_dir: Annotated[Path | None, typer.Option("--result", exists=True)] = None,
+    site_result: Annotated[Path | None, typer.Option("--site-result", exists=True)] = None,
     rna_id: Annotated[str | None, typer.Option("--rna-id")] = None,
     rna_name: Annotated[str | None, typer.Option("--rna-name")] = None,
     query: Annotated[Path | None, typer.Option("--query", exists=True)] = None,
@@ -122,6 +130,23 @@ def tool_command(
     sequences: Annotated[Path | None, typer.Option("--sequences", exists=True)] = None,
     workflow: Annotated[str | None, typer.Option("--workflow")] = None,
     species: Annotated[str | None, typer.Option("--species")] = None,
+    cohort: Annotated[str | None, typer.Option("--cohort")] = None,
+    flank: Annotated[int, typer.Option("--flank", min=10, max=100)] = 25,
+    max_per_label: Annotated[
+        int,
+        typer.Option("--max-per-label", min=5, max=10_000),
+    ] = 10_000,
+    reference_cache: Annotated[
+        Path | None,
+        typer.Option("--reference-cache", help="Reuse a task genome FAI cache."),
+    ] = None,
+    motif_methods: Annotated[
+        str,
+        typer.Option(
+            "--motif-methods",
+            help="Comma-separated AME, FIMO and STREME methods.",
+        ),
+    ] = "ame,fimo,streme",
     blast_task: Annotated[str, typer.Option("--blast-task")] = "blastn-short",
     evalue: Annotated[float, typer.Option("--evalue")] = 10.0,
 ) -> None:
@@ -131,8 +156,8 @@ def tool_command(
         raise typer.BadParameter("select exactly one of --blast, --secondary-structure or --motif")
     runtime = _runtime(project_root)
     target: Path | None = target_fasta
-    if result_dir is not None:
-        repository = ResultRepository(result_dir)
+    if result_dir is not None and not motif:
+        repository = ResultRepository(result_dir, runtime=runtime)
         fasta = repository.fasta(rna_id=rna_id, rna_name=rna_name)
         target = output_dir / "selected-target.fa"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -167,19 +192,43 @@ def tool_command(
             output_dir=output_dir,
         )
     else:
+        motif_result = site_result or result_dir
+        preparation = None
+        if motif_result is not None:
+            from glycornascout.site_evidence import prepare_site_motif_inputs
+
+            preparation = prepare_site_motif_inputs(
+                motif_result,
+                runtime=runtime,
+                output_dir=output_dir / "inputs",
+                cohort=cohort,
+                flank=flank,
+                max_per_label=max_per_label,
+                reference_cache=reference_cache,
+            )
+            workflow = preparation.workflow
+            species = preparation.species
+            sequences = preparation.sequences
+            sites = preparation.sites
         if workflow is None or species is None or sites is None or sequences is None:
             raise typer.BadParameter(
-                "--motif requires --workflow, --species, --sequences and --sites"
+                "--motif requires --site-result or --workflow, --species, --sequences and --sites"
             )
         from glycornascout.tools import MotifTool
 
+        methods = tuple(
+            method.strip().casefold() for method in motif_methods.split(",") if method.strip()
+        )
         result = MotifTool(runtime).run(
             workflow=workflow,
             species=species,
             sequences=sequences,
             sites=sites,
             output_dir=output_dir,
+            methods=methods,
         )
+        if preparation is not None:
+            result = dict(result, input_preparation=preparation.as_dict())
     typer.echo(json.dumps(result, indent=2, default=str))
 
 

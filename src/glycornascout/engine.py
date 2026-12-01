@@ -48,6 +48,7 @@ def _runtime_for(config: AnalysisConfig) -> RuntimePaths:
         pipeline_root=explicit.pipeline_root if explicit else None,
         unified_root=explicit.unified_root if explicit else None,
         registry_directory=explicit.registry_directory if explicit else None,
+        python_executable=explicit.python_executable if explicit else None,
     )
 
 
@@ -185,11 +186,10 @@ class WebserverEngine:
                 options.output_dir,
                 spec_file=options.spec_file,
             )
-            manager.download(plan, overwrite=options.overwrite)
-            raise WorkflowError(
-                "Source download completed, but generic native compilation for this "
-                "auto-build plan is not yet available. Use an explicit core-species "
-                "source ZIP or the prepared reference while the compiler bridge is built."
+            reference_bundle = manager.build(
+                plan,
+                overwrite=options.overwrite,
+                allow_network=options.allow_network,
             )
 
         with activated_runtime(runtime):

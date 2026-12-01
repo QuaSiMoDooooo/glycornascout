@@ -4,8 +4,9 @@
 glycornascout --help
 glycornascout catalog [--route site|rna] [--json]
 glycornascout identify --config analysis.yml
-glycornascout reference --workflow WORKFLOW --species SPECIES --out DIR
+glycornascout reference --workflow WORKFLOW --species SPECIES --out DIR [--build]
 glycornascout tool --result DIR --rna-id ID --blast --query QUERY --out DIR
+glycornascout tool --site-result DIR --cohort NAME --motif --out DIR
 glycornascout doctor [--json]
 ```
 
@@ -20,7 +21,8 @@ glycornascout doctor [--json]
 ## Reference
 
 `reference` writes an auto-build source plan. Add `--download` to fetch every
-resolved URL.
+resolved URL. Add `--build` to fetch and compile a registered core species into
+a task-ready native reference ZIP.
 
 ## Tool
 

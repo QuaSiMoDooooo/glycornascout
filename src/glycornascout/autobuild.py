@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import shutil
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 import yaml
@@ -77,10 +80,15 @@ class SourcePlanItem:
     multiple: bool = False
     destination: str = ""
     reason: str = ""
+    filenames: list[str] = field(default_factory=list)
+    provider: str = "url"
+    local_source: str | None = None
 
     @property
     def resolvable(self) -> bool:
-        """Return whether every required URL is known."""
+        """Return whether the source can be resolved without manual editing."""
+        if self.provider == "local":
+            return bool(self.local_source and Path(self.local_source).is_file())
         return bool(self.urls) and all(self.urls)
 
 
@@ -250,10 +258,33 @@ class AutoBuildManager:
 
             spec = source_contract.species_spec(species.canonical)
             rows = source_contract.requirements(workflow.id, species.canonical)
+            from glycoserver import rfam_sources
+
+            rfam = rfam_sources.family_details(workflow.id, species.canonical)
         sources: list[SourcePlanItem] = []
         missing: list[str] = []
         for row in rows:
-            urls = [row.get("source_url", "")] if row.get("source_url") else []
+            urls: list[str] = []
+            filenames: list[str] = []
+            provider = "url"
+            local_source = None
+            if row["source_id"] == "rfam-family-fastas":
+                provider = "rfam"
+                filenames = [item["filename"] for item in rfam]
+                urls = [rfam_sources.DIRECTORY_URL + filename for filename in filenames]
+            elif row["source_id"] == "rnacentral-metadata-pages":
+                provider = "rnacentral-pages"
+                urls = [row["source_url"]] if row.get("source_url") else []
+                filenames = ["RNAcentral-response-pages.json"]
+            elif row.get("source_url"):
+                urls = [row["source_url"]]
+                filenames = [row["name"]]
+            elif row["source_id"] == "adapter":
+                from glycoserver.reference_contracts import prepared_sources
+
+                local_source = str(prepared_sources(workflow.id, species.canonical)["adapter"])
+                provider = "local"
+                filenames = [row["name"]]
             item = SourcePlanItem(
                 source_id=row["source_id"],
                 role=row["role"],
@@ -261,10 +292,15 @@ class AutoBuildManager:
                 format=row["format"],
                 urls=urls,
                 multiple=bool(row.get("multiple")),
-                destination=f"source/{row['name']}",
-                reason="" if urls else "The frozen source contract has no direct URL.",
+                destination=f"source/{filenames[0] if filenames else row['name']}",
+                reason=""
+                if urls or local_source
+                else "The frozen source contract has no direct URL.",
+                filenames=filenames,
+                provider=provider,
+                local_source=local_source,
             )
-            if item.multiple or not item.resolvable:
+            if not item.resolvable:
                 missing.append(item.source_id)
             sources.append(item)
         return AutoBuildPlan(
@@ -306,6 +342,13 @@ class AutoBuildManager:
                 urls = [urls]
             if not isinstance(urls, list) or not all(isinstance(url, str) for url in urls):
                 raise ConfigurationError(f"auto-build sources[{index}].urls must be strings")
+            filenames = row.get("filenames", [])
+            if isinstance(filenames, str):
+                filenames = [filenames]
+            if not isinstance(filenames, list) or not all(
+                isinstance(filename, str) for filename in filenames
+            ):
+                raise ConfigurationError(f"auto-build sources[{index}].filenames must be strings")
             item = SourcePlanItem(
                 source_id=str(row.get("source_id") or f"source-{index}"),
                 role=str(row.get("role") or ""),
@@ -316,8 +359,11 @@ class AutoBuildManager:
                 multiple=bool(row.get("multiple")),
                 destination=str(row.get("destination") or f"source/{row.get('name', index)}"),
                 reason=str(row.get("reason") or ""),
+                filenames=filenames,
+                provider=str(row.get("provider") or "url"),
+                local_source=row.get("local_source"),
             )
-            if not item.urls:
+            if not item.resolvable:
                 missing.append(item.source_id)
             sources.append(item)
         return AutoBuildPlan(
@@ -374,6 +420,9 @@ class AutoBuildManager:
                     "multiple": item.multiple,
                     "destination": item.destination,
                     "reason": item.reason,
+                    "filenames": item.filenames,
+                    "provider": item.provider,
+                    "local_source": item.local_source,
                 }
                 for item in plan.sources
             ],
@@ -382,7 +431,22 @@ class AutoBuildManager:
         return destination
 
     def download(self, plan: AutoBuildPlan, *, overwrite: bool = False) -> list[Path]:
-        """Download single-source URLs atomically; multi-source roles require a spec."""
+        """Download every resolved source and return the flattened file list."""
+        mapping = self.download_plan(plan, overwrite=overwrite)
+        return [
+            path
+            for value in mapping.values()
+            for path in (value if isinstance(value, list) else [value])
+        ]
+
+    def download_plan(
+        self,
+        plan: AutoBuildPlan,
+        *,
+        overwrite: bool = False,
+        allow_network: bool = True,
+    ) -> dict[str, Path | list[Path]]:
+        """Download sources and retain the role-to-file mapping for compilation."""
         if not plan.executable:
             raise ReferenceError(
                 "Auto-build still needs explicit URLs for: "
@@ -390,31 +454,173 @@ class AutoBuildManager:
                 + ". Generate and edit the YAML template."
             )
         plan.output_dir.mkdir(parents=True, exist_ok=True)
-        downloaded: list[Path] = []
+        mapping: dict[str, Path | list[Path]] = {}
         with httpx.Client(
             follow_redirects=True,
             timeout=httpx.Timeout(120.0),
             headers={"User-Agent": "GlycoRNAScout/0.1"},
         ) as client:
             for item in plan.sources:
-                target = plan.output_dir / item.destination
-                target.parent.mkdir(parents=True, exist_ok=True)
-                if target.exists() and not overwrite:
-                    downloaded.append(target)
+                if item.provider == "local":
+                    if item.local_source is None:
+                        raise ReferenceError(f"Local source is missing: {item.source_id}")
+                    source = Path(item.local_source)
+                    filename = item.filenames[0] if item.filenames else source.name
+                    target = plan.output_dir / "source" / filename
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    if not target.exists() or overwrite:
+                        shutil.copy2(source, target)
+                    mapping[item.role] = target
                     continue
-                url = item.urls[0]
-                partial = target.with_suffix(target.suffix + ".part")
+                if item.provider == "rnacentral-pages":
+                    if not allow_network:
+                        raise ReferenceError(
+                            "RNAcentral pagination requires network access to discover "
+                            "the complete page set"
+                        )
+                    mapping[item.role] = self._download_rnacentral_pages(
+                        client, item, plan.output_dir, overwrite
+                    )
+                    continue
+                files = self._download_urls(
+                    client,
+                    item,
+                    plan.output_dir,
+                    overwrite,
+                    allow_network,
+                )
+                mapping[item.role] = files if item.multiple else files[0]
+        receipt = plan.output_dir / "source-download.json"
+        receipt.write_text(
+            json.dumps(
+                {
+                    "workflow": plan.workflow,
+                    "species": plan.species.as_dict(),
+                    "assembly": plan.assembly,
+                    "sources": {
+                        role: (
+                            [str(path) for path in value] if isinstance(value, list) else str(value)
+                        )
+                        for role, value in mapping.items()
+                    },
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        return mapping
+
+    def _download_urls(
+        self,
+        client: httpx.Client,
+        item: SourcePlanItem,
+        output_dir: Path,
+        overwrite: bool,
+        allow_network: bool,
+    ) -> list[Path]:
+        if not item.urls:
+            raise ReferenceError(f"No URL is declared for {item.source_id}")
+        if item.multiple and len(item.filenames) not in {0, len(item.urls)}:
+            raise ReferenceError(f"{item.source_id}: filename count differs from URL count")
+        result: list[Path] = []
+        for index, url in enumerate(item.urls):
+            filename = item.filenames[index] if item.filenames else Path(urlsplit(url).path).name
+            if not filename or Path(filename).name != filename:
+                raise ReferenceError(f"Unsafe source filename: {filename!r}")
+            target = output_dir / "source" / filename
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists() and not overwrite:
+                result.append(target)
+                continue
+            if not allow_network:
+                raise ReferenceError(
+                    f"Network download is disabled and source is not cached: "
+                    f"{item.source_id}/{filename}"
+                )
+            partial = target.with_suffix(target.suffix + ".part")
+            try:
+                with client.stream("GET", url) as response:
+                    response.raise_for_status()
+                    with partial.open("wb") as stream:
+                        for chunk in response.iter_bytes(8 * 1024 * 1024):
+                            stream.write(chunk)
+                partial.replace(target)
+            except (httpx.HTTPError, OSError) as error:
+                partial.unlink(missing_ok=True)
+                raise ReferenceError(f"Download failed for {item.source_id}: {error}") from error
+            result.append(target)
+        return result
+
+    def _download_rnacentral_pages(
+        self,
+        client: httpx.Client,
+        item: SourcePlanItem,
+        output_dir: Path,
+        overwrite: bool,
+    ) -> list[Path]:
+        if not item.urls:
+            raise ReferenceError("RNAcentral page query URL is missing")
+        directory = output_dir / "source"
+        directory.mkdir(parents=True, exist_ok=True)
+        first_url = item.urls[0]
+        response = client.get(first_url)
+        response.raise_for_status()
+        first = response.json()
+        hit_count = int(first.get("hitCount", 0))
+        pages = max(1, (hit_count + 999) // 1000)
+        result: list[Path] = []
+        split = urlsplit(first_url)
+        query = dict(parse_qsl(split.query, keep_blank_values=True))
+        for page in range(pages):
+            query["start"] = str(page * 1000)
+            url = urlunsplit(
+                (split.scheme, split.netloc, split.path, urlencode(query), split.fragment)
+            )
+            target = directory / f"RNAcentral-response-pages-{page:04d}.json"
+            if not target.exists() or overwrite:
                 try:
-                    with client.stream("GET", url) as response:
-                        response.raise_for_status()
-                        with partial.open("wb") as stream:
-                            for chunk in response.iter_bytes(8 * 1024 * 1024):
-                                stream.write(chunk)
-                    partial.replace(target)
-                except (httpx.HTTPError, OSError) as error:
-                    partial.unlink(missing_ok=True)
+                    payload = first if page == 0 else client.get(url).raise_for_status().json()
+                except (httpx.HTTPError, ValueError) as error:
                     raise ReferenceError(
-                        f"Download failed for {item.source_id}: {error}"
+                        f"RNAcentral page {page} download failed: {error}"
                     ) from error
-                downloaded.append(target)
-        return downloaded
+                target.write_text(
+                    json.dumps(payload, ensure_ascii=False) + "\n",
+                    encoding="utf-8",
+                )
+            result.append(target)
+        return result
+
+    def build(
+        self,
+        plan: AutoBuildPlan,
+        *,
+        overwrite: bool = False,
+        allow_network: bool = True,
+    ) -> Path:
+        """Download original sources and compile a task-ready native reference ZIP."""
+        if not plan.species.core:
+            raise ReferenceError(
+                "Native auto-build compilation currently requires a registered core "
+                "species. Supply a prepared/custom reference for other species."
+            )
+        sources = self.download_plan(
+            plan,
+            overwrite=overwrite,
+            allow_network=allow_network,
+        )
+        with activated_runtime(self.runtime):
+            from glycoserver.raw_references import normalize_direct
+            from glycoserver.source_compiler.source_contract import MINIMAL_SCHEMA
+
+            design = {
+                "pipeline_id": plan.workflow,
+                "species": plan.species.canonical,
+                "assembly": plan.assembly,
+                "reference_source": "custom",
+                "reference_input_schema": MINIMAL_SCHEMA,
+            }
+            output = normalize_direct(plan.output_dir / "native-build", design, sources)
+        return Path(output)

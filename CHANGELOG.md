@@ -12,8 +12,12 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Python API and Typer CLI for the twelve validated GlycoRNAScout workflows.
 - Typed YAML analysis and reference auto-build schemas.
 - Species-alias resolution and source planning for the frozen seven-species contracts.
+- Native auto-build ZIP compilation for registered core species.
+- Rfam multi-file, RNAcentral pagination and Surface adapter source resolution.
 - Candidate selection and FASTA export from result directories.
 - BLAST, secondary-structure and motif tool adapters.
+- Task-bound Cell21 site evidence export to oriented Motif FASTA and TSV inputs.
+- Frozen workflow parameter and sample-role reference generation.
 - MkDocs Material documentation, examples and GitHub Actions workflows.
 
 ## [0.1.0] - 2026-12-01

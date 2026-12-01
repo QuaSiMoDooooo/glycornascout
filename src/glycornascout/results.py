@@ -7,14 +7,23 @@ import json
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from glycornascout.errors import ResultError
+from glycornascout.runtime import RuntimePaths, activated_runtime
 
 
 class ResultRepository:
     """Read candidates, annotations and exact RNA sequences without changing results."""
 
-    def __init__(self, result_directory: str | Path) -> None:
+    def __init__(
+        self,
+        result_directory: str | Path,
+        *,
+        runtime: RuntimePaths | None = None,
+    ) -> None:
         self.root = Path(result_directory).expanduser().resolve()
+        self.runtime = runtime
         self.result_dir = self.root / "analysis/result"
         self.candidates_path = self.result_dir / "candidates.tsv"
         self.annotations_path = self.result_dir / "candidate-annotations.json"
@@ -44,6 +53,20 @@ class ResultRepository:
             raise ResultError(f"Could not read candidate annotations: {error}") from error
         candidates = payload.get("candidates") if isinstance(payload, dict) else None
         return candidates if isinstance(candidates, dict) else {}
+
+    def design(self) -> dict[str, Any]:
+        """Return the saved Web design from a task directory."""
+        path = self.root / "config.yaml"
+        if not path.is_file():
+            raise ResultError(f"Saved task configuration does not exist: {path}")
+        try:
+            payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, yaml.YAMLError) as error:
+            raise ResultError(f"Could not read saved task design: {error}") from error
+        design = payload.get("web_design") if isinstance(payload, dict) else None
+        if not isinstance(design, dict):
+            raise ResultError("Saved task configuration has no web_design object")
+        return design
 
     def find(
         self,
@@ -76,7 +99,11 @@ class ResultRepository:
         if not matches:
             selector = rna_id or rna_name
             raise ResultError(f"No candidate matched {selector!r}")
-        if len(matches) > 1:
+        identities = {
+            row.get("rna_id") or row.get("candidate_id") or row.get("description") or ""
+            for row in matches
+        }
+        if len(identities) > 1:
             raise ResultError(
                 f"Selector matched {len(matches)} candidates; use a full rna_id or rna_name"
             )
@@ -97,12 +124,23 @@ class ResultRepository:
         if sequence:
             identifier = row.get("rna_id") or row.get("candidate_id") or "candidate"
             return sequence, identifier
+        if self.runtime is not None and (self.root / "config.yaml").is_file():
+            try:
+                with activated_runtime(self.runtime):
+                    from glycoserver.literature_results import sequence_for
+
+                    resolved, _source = sequence_for(self.root, self.design(), row)
+            except Exception as error:
+                raise ResultError(f"Could not resolve the saved RNA sequence: {error}") from error
+            if resolved:
+                identifier = row.get("rna_id") or row.get("candidate_id") or "candidate"
+                return resolved.upper().replace("U", "T"), identifier
         annotation = self.annotation(row)
         reference_id = next(iter(annotation.get("reference_ids", [])), "")
         raise ResultError(
             "This result row does not store an extractable sequence in candidates.tsv. "
-            "Site-level extraction requires the task-bound reference and will be handled "
-            "by the native reference resolver" + (f" for {reference_id}." if reference_id else ".")
+            "Provide the native runtime and a task-bound reference to extract it"
+            + (f" for {reference_id}." if reference_id else ".")
         )
 
     def fasta(

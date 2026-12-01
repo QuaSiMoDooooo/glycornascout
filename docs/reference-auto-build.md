@@ -41,12 +41,28 @@ reference:
 ```bash
 glycornascout reference \
   --workflow merr \
-  --species "Canis lupus familiaris" \
-  --out /data/references/dog-merr \
+  --species human \
+  --out /data/references/human-merr \
   --write-template auto-build.yml
 ```
 
 The command writes every known role, URL, filename and missing reason.
+
+For a registered core species, execute the native source compiler directly:
+
+```bash
+glycornascout reference \
+  --workflow merr \
+  --species human \
+  --out /data/references/human-merr \
+  --build
+```
+
+This downloads the declared original sources and writes a task-ready
+`native-reference.zip`. Rfam family roles are planned as their complete
+accession-specific file set. RNAcentral page queries are expanded to all pages
+before compilation. The downloaded role map and source receipt remain under the
+auto-build output directory.
 
 ## Species resolution
 
@@ -60,6 +76,11 @@ The resolver recognizes:
 
 When an automatic lookup cannot identify a species or a workflow-specific
 database file, the generated YAML records the exact role that needs a URL.
+
+The native compiler bridge is activated for the seven registered core species.
+A non-core species can use explicit provider links to create the source plan;
+native task binding requires a package-specific general compiler or a
+previously built custom ZIP.
 
 ## Integrity
 

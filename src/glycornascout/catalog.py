@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Literal
 
+from glycornascout.contract import workflow_contract
 from glycornascout.errors import ConfigurationError
 
 Route = Literal["site", "rna"]
@@ -41,7 +42,18 @@ class Workflow:
 
     def as_dict(self) -> dict[str, object]:
         """Return a JSON-serializable catalog record."""
-        return asdict(self)
+        payload: dict[str, object] = asdict(self)
+        contract = workflow_contract(self.id)
+        payload.update(
+            example_species=contract.example_species,
+            species=contract.species,
+            sample_roles=[role.model_dump(mode="json") for role in contract.sample_roles],
+            parameter_defaults=contract.parameter_defaults,
+            parameters={
+                name: spec.model_dump(mode="json") for name, spec in contract.parameters.items()
+            },
+        )
+        return payload
 
 
 WORKFLOWS: tuple[Workflow, ...] = (

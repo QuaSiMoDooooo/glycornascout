@@ -86,11 +86,18 @@ packages = ["src/glycornascout"]
 include = [
   "/src",
   "/tests",
+  "/scripts",
   "/docs",
   "/examples",
+  "/recipes",
   "/README.md",
   "/LICENSE",
   "/CHANGELOG.md",
+  "/CONTRIBUTING.md",
+  "/SECURITY.md",
+  "/CITATION.cff",
+  "/Dockerfile",
+  "/environment.yml",
   "/mkdocs.yml",
 ]
 

@@ -184,11 +184,169 @@ def test_core_species_plan_reads_frozen_source_contract(tmp_path: Path, monkeypa
         },
     ]
     compiler.source_contract = contract
+    rfam_module = ModuleType("glycoserver.rfam_sources")
+    rfam_module.family_details = lambda workflow, species: []
+    rfam_module.DIRECTORY_URL = "https://example.invalid/rfam/"
     monkeypatch.setitem(sys.modules, "glycoserver", parent)
     monkeypatch.setitem(sys.modules, "glycoserver.source_compiler", compiler)
     monkeypatch.setitem(sys.modules, "glycoserver.source_compiler.source_contract", contract)
+    monkeypatch.setitem(sys.modules, "glycoserver.rfam_sources", rfam_module)
     monkeypatch.setattr("glycornascout.autobuild.activated_runtime", lambda runtime: NullContext())
     manager = AutoBuildManager(object())
     plan = manager.plan("merr", "human", tmp_path / "reference")
     assert plan.assembly == "GRCh38"
     assert plan.manual_required == ["gtf"]
+
+
+def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> None:
+    import sys
+
+    class NullContext:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    local = tmp_path / "genome.raw"
+    local.write_bytes(b"ACGT")
+    source = SourcePlanItem(
+        source_id="genome",
+        role="source__genome",
+        name="genome.fa",
+        format="FASTA",
+        destination="source/genome.fa",
+        filenames=["genome.fa"],
+        provider="local",
+        local_source=str(local),
+    )
+    plan = AutoBuildPlan(
+        "merr",
+        resolve_species("human"),
+        "GRCh38",
+        tmp_path / "auto",
+        [source],
+    )
+    captured = {}
+    parent = ModuleType("glycoserver")
+    parent.__path__ = []
+    raw = ModuleType("glycoserver.raw_references")
+
+    def normalize_direct(directory, design, sources):
+        captured.update(directory=directory, design=design, sources=sources)
+        path = tmp_path / "native-reference.zip"
+        path.write_bytes(b"zip")
+        return str(path)
+
+    raw.normalize_direct = normalize_direct
+    compiler = ModuleType("glycoserver.source_compiler")
+    compiler.__path__ = []
+    contract = ModuleType("glycoserver.source_compiler.source_contract")
+    contract.MINIMAL_SCHEMA = "original-files-v2"
+    compiler.source_contract = contract
+    monkeypatch.setitem(sys.modules, "glycoserver", parent)
+    monkeypatch.setitem(sys.modules, "glycoserver.raw_references", raw)
+    monkeypatch.setitem(sys.modules, "glycoserver.source_compiler", compiler)
+    monkeypatch.setitem(sys.modules, "glycoserver.source_compiler.source_contract", contract)
+    monkeypatch.setattr(
+        "glycornascout.autobuild.activated_runtime",
+        lambda runtime: NullContext(),
+    )
+    result = AutoBuildManager(object()).build(plan)
+    assert result.read_bytes() == b"zip"
+    assert captured["design"]["reference_input_schema"] == "original-files-v2"
+    assert captured["sources"] == {"source__genome": tmp_path / "auto/source/genome.fa"}
+
+
+def test_non_core_build_is_rejected(tmp_path: Path) -> None:
+    plan = AutoBuildPlan(
+        "merr",
+        resolve_species("Canis lupus familiaris"),
+        "custom",
+        tmp_path,
+        [],
+    )
+    with pytest.raises(ReferenceError, match="registered core species"):
+        AutoBuildManager(object()).build(plan)
+
+
+def test_cached_sources_can_be_resolved_offline(tmp_path: Path, monkeypatch) -> None:
+    source = SourcePlanItem(
+        "genome",
+        "source__genome",
+        "genome.fa.gz",
+        "FASTA.GZ",
+        ["https://example.invalid/genome.fa.gz"],
+        filenames=["genome.fa.gz"],
+    )
+    plan = AutoBuildPlan(
+        "merr",
+        resolve_species("human"),
+        "GRCh38",
+        tmp_path,
+        [source],
+    )
+    target = tmp_path / "source/genome.fa.gz"
+    target.parent.mkdir()
+    target.write_bytes(b"cached")
+    mapping = AutoBuildManager(object()).download_plan(plan, allow_network=False)
+    assert mapping["source__genome"] == target
+
+
+def test_uncached_source_rejects_disabled_network(tmp_path: Path) -> None:
+    source = SourcePlanItem(
+        "genome",
+        "source__genome",
+        "genome.fa.gz",
+        "FASTA.GZ",
+        ["https://example.invalid/genome.fa.gz"],
+        filenames=["genome.fa.gz"],
+    )
+    plan = AutoBuildPlan(
+        "merr",
+        resolve_species("human"),
+        "GRCh38",
+        tmp_path,
+        [source],
+    )
+    with pytest.raises(ReferenceError, match="not cached"):
+        AutoBuildManager(object()).download_plan(plan, allow_network=False)
+
+
+def test_rnacentral_pages_are_expanded(tmp_path: Path, monkeypatch) -> None:
+    source = SourcePlanItem(
+        "rnacentral-metadata-pages",
+        "source__rnacentral-metadata-pages",
+        "RNAcentral-response-pages.json",
+        "JSON",
+        ["https://example.invalid/search?query=test&start=0&size=1000"],
+        multiple=True,
+        filenames=["RNAcentral-response-pages.json"],
+        provider="rnacentral-pages",
+    )
+    plan = AutoBuildPlan(
+        "rpal",
+        resolve_species("human"),
+        "GRCh38",
+        tmp_path,
+        [source],
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        start = int(request.url.params.get("start", "0"))
+        entries = [{"id": start}, {"id": start + 1}]
+        return httpx.Response(200, json={"hitCount": 1500, "entries": entries})
+
+    real_client = httpx.Client
+
+    def client_factory(**kwargs):
+        return real_client(transport=httpx.MockTransport(handler))
+
+    monkeypatch.setattr("glycornascout.autobuild.httpx.Client", client_factory)
+    mapping = AutoBuildManager(object()).download_plan(plan)
+    pages = mapping["source__rnacentral-metadata-pages"]
+    assert isinstance(pages, list)
+    assert [path.name for path in pages] == [
+        "RNAcentral-response-pages-0000.json",
+        "RNAcentral-response-pages-0001.json",
+    ]

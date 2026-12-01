@@ -10,7 +10,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from glycornascout.catalog import CORE_SPECIES, get_workflow
+from glycornascout.catalog import get_workflow
+from glycornascout.contract import workflow_contract
 from glycornascout.errors import ConfigurationError
 
 _SAFE_ID = re.compile(r"[A-Za-z0-9._-]{1,100}\Z")
@@ -101,6 +102,7 @@ class RuntimeConfig(BaseModel):
     pipeline_root: Path | None = None
     unified_root: Path | None = None
     registry_directory: Path | None = None
+    python_executable: Path | None = None
 
 
 class AnalysisConfig(BaseModel):
@@ -138,7 +140,8 @@ class AnalysisConfig(BaseModel):
                 f"workflow {workflow.id!r} uses route {workflow.route!r}, not {self.mode!r}"
             )
         self.mode = workflow.route
-        if self.reference.mode == "prepared" and self.species not in CORE_SPECIES:
+        contract = workflow_contract(self.workflow)
+        if self.reference.mode == "prepared" and self.species not in contract.species:
             raise ValueError(
                 "prepared references are limited to the seven registered species; "
                 "select custom or auto-build"
@@ -149,6 +152,8 @@ class AnalysisConfig(BaseModel):
             if folded in seen:
                 raise ValueError(f"duplicate sample_id: {sample.sample_id}")
             seen.add(folded)
+        contract.check_sample_roles(self.samples)
+        self.parameters = contract.effective_parameters(self.parameters)
         _validate_design_rules(self.workflow, self.samples)
         return self
 

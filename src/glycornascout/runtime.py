@@ -15,6 +15,7 @@ from glycornascout.errors import DependencyError
 
 DEFAULT_PROJECT_ROOT = Path("/mnt/raid/wutian/project/GlycoRNA_webserver")
 DEFAULT_PIPELINE_ROOT = Path("/mnt/raid/wutian/project/GlycoRNA_pipeline")
+DEFAULT_NATIVE_PYTHON = Path("/mnt/raid/wutian/.conda/envs/glycorna/bin/python")
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,7 @@ def discover_runtime(
     pipeline_root: str | Path | None = None,
     unified_root: str | Path | None = None,
     registry_directory: str | Path | None = None,
+    python_executable: str | Path | None = None,
 ) -> RuntimePaths:
     """Locate the validated native runtime from explicit paths or environment."""
     explicit = (
@@ -143,7 +145,22 @@ def discover_runtime(
         if registry_value
         else _registry_from_file(webserver / "workflow/active-unified-reference.json")
     )
-    executable = Path(sys.executable).resolve()
+    configured_python = (
+        python_executable
+        or os.environ.get("GLYCORNASCOUT_PYTHON")
+        or (os.environ.get("CONDA_PREFIX") or "").strip()
+    )
+    python_candidates: list[Path] = []
+    if configured_python:
+        configured = Path(configured_python)
+        python_candidates.append(
+            configured if configured.name.startswith("python") else configured / "bin/python"
+        )
+    python_candidates.extend([DEFAULT_NATIVE_PYTHON, Path(sys.executable)])
+    executable = next(
+        (candidate.resolve() for candidate in python_candidates if candidate.is_file()),
+        Path(sys.executable).resolve(),
+    )
     runtime = RuntimePaths(
         project_root=selected,
         pipeline_root=pipeline,
@@ -155,6 +172,17 @@ def discover_runtime(
     )
     runtime.validate()
     return runtime
+
+
+@contextmanager
+def native_python(runtime: RuntimePaths) -> Iterator[None]:
+    """Temporarily expose the native environment through ``sys.executable``."""
+    previous = sys.executable
+    sys.executable = str(runtime.python_executable)
+    try:
+        yield
+    finally:
+        sys.executable = previous
 
 
 @contextmanager

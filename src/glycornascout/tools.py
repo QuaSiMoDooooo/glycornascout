@@ -10,7 +10,17 @@ from typing import Literal, cast
 
 from glycornascout.catalog import get_workflow
 from glycornascout.errors import ToolError
-from glycornascout.runtime import RuntimePaths, activated_runtime
+from glycornascout.runtime import RuntimePaths, activated_runtime, native_python
+
+MOTIF_SPECIES = {
+    "human": "Homo_sapiens",
+    "mouse": "Mus_musculus",
+    "rat": "Rattus_norvegicus",
+    "zebrafish": "Danio_rerio",
+    "fruit-fly": "Drosophila_melanogaster",
+    "yeast": "Saccharomyces_cerevisiae",
+    "arabidopsis": "Arabidopsis_thaliana",
+}
 
 
 def _write_request(directory: Path, payload: dict[str, object]) -> Path:
@@ -98,7 +108,7 @@ class SecondaryStructureTool:
         )
         callback = update or (lambda **_: None)
         try:
-            with activated_runtime(self.runtime):
+            with activated_runtime(self.runtime), native_python(self.runtime):
                 from glycoserver.secondary_analysis import run_analysis
 
                 return cast(dict[str, object], run_analysis(directory, callback))
@@ -130,6 +140,11 @@ class MotifTool:
         selected = tuple(method.casefold() for method in methods)
         if not selected or any(method not in {"ame", "fimo", "streme"} for method in selected):
             raise ToolError("Motif methods must be a non-empty subset of ame, fimo, streme")
+        if species not in MOTIF_SPECIES:
+            raise ToolError(
+                "Motif resources cover the seven registered species: "
+                + ", ".join(sorted(MOTIF_SPECIES))
+            )
         directory = Path(output_dir).expanduser().resolve()
         directory.mkdir(parents=True, exist_ok=True)
         sequence_path = Path(sequences).expanduser().resolve()
@@ -142,7 +157,10 @@ class MotifTool:
         (directory / "sites.tsv").write_text(
             site_path.read_text(encoding="utf-8"), encoding="utf-8"
         )
-        _write_request(directory, {"species": species, "methods": list(selected)})
+        _write_request(
+            directory,
+            {"species": MOTIF_SPECIES[species], "methods": list(selected)},
+        )
         resource = (
             Path(resource_directory or self.runtime.runtime_directory / "motif-resources")
             .expanduser()

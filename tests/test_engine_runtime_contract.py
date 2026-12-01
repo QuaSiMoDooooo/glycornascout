@@ -21,11 +21,11 @@ class FakeEntry:
         return {
             "samples": [
                 {
-                    "template_role": "input",
-                    "condition": "Input",
+                    "template_role": "SRR23851082",
+                    "condition": "label_enriched",
                     "assay": "native",
                     "library_structure": "",
-                    "read2_keys": [],
+                    "read2_keys": ["r2"],
                 }
             ],
             "assembly": "GRCh38",
@@ -67,11 +67,12 @@ def _config(tmp_path: Path, *, execute: bool = False) -> AnalysisConfig:
         samples=[
             SampleConfig(
                 sample_id="input",
-                condition="Input",
+                condition="label_enriched",
                 cohort="cohort",
                 replicate="1",
-                template_role="input",
+                template_role="SRR23851082",
                 fastq1=tmp_path / "input.fastq.gz",
+                fastq2=tmp_path / "input_2.fastq.gz",
             )
         ],
         output_dir=tmp_path / "job",
