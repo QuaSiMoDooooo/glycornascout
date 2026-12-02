@@ -74,6 +74,8 @@ provider.
 
    Use `scripts/update-conda-recipe.py` when preparing a later version. It computes
    the checksum from the built sdist and updates only the recipe source block.
+   The Python sdist excludes `recipes/`, so binding its checksum does not modify the
+   archive being described.
 3. Test the recipe in a clean Bioconda environment.
 4. Submit the recipe to `bioconda-recipes`.
 

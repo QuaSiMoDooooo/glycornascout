@@ -92,7 +92,6 @@ include = [
   "/scripts",
   "/docs",
   "/examples",
-  "/recipes",
   "/README.md",
   "/LICENSE",
   "/CHANGELOG.md",
