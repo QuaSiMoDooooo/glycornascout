@@ -61,14 +61,19 @@ provider.
 
 ## Bioconda
 
-1. Build the source distribution.
-2. Bind the release URL and SHA-256 to `recipes/meta.yaml`:
+1. Publish the reviewed source distribution to PyPI.
+2. Confirm that the PyPI sdist downloads from the canonical URL and matches the
+   SHA-256 recorded in `recipes/meta.yaml`:
 
    ```bash
-   python scripts/update-conda-recipe.py \
-     --url https://downloads.example.org/glycornascout-0.1.0.tar.gz
+   curl -L --fail \
+     https://files.pythonhosted.org/packages/source/g/glycornascout/glycornascout-0.1.0.tar.gz \
+     -o /tmp/glycornascout-0.1.0.tar.gz
+   sha256sum /tmp/glycornascout-0.1.0.tar.gz
    ```
 
+   Use `scripts/update-conda-recipe.py` when preparing a later version. It computes
+   the checksum from the built sdist and updates only the recipe source block.
 3. Test the recipe in a clean Bioconda environment.
 4. Submit the recipe to `bioconda-recipes`.
 

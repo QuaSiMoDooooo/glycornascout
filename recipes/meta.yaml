@@ -6,8 +6,8 @@ package:
   version: {{ version }}
 
 source:
-  url: https://github.com/QuaSiMoDoooooo/glycornascout/archive/refs/tags/v{{ version }}.tar.gz
-  sha256: TO_BE_FILLED_AT_RELEASE
+  url: https://files.pythonhosted.org/packages/source/g/glycornascout/{{ name }}-{{ version }}.tar.gz
+  sha256: 3c45b221fb933e46215a07c49c2c2ed30de825d617735253baf10a46b9f5d315
 
 build:
   noarch: python
