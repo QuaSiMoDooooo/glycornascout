@@ -35,7 +35,12 @@ def test_main_reports_domain_errors_without_a_traceback(monkeypatch, capsys) -> 
 
 
 def test_identify_exposes_one_stop_motif_options() -> None:
-    result = CliRunner().invoke(app, ["identify", "--help"])
+    result = CliRunner().invoke(
+        app,
+        ["identify", "--help"],
+        color=False,
+        env={"COLUMNS": "200", "NO_COLOR": "1", "TERM": "dumb"},
+    )
     assert result.exit_code == 0
     assert "--mode" in result.stdout
     assert "--motif" in result.stdout
