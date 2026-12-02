@@ -1,8 +1,8 @@
 site_name: GlycoRNAScout
 site_description: Reproducible Python API and CLI for glycoRNA, cell-surface RNA and ER-RNA analysis
-site_url: !ENV [DOCS_SITE_URL, "https://example.github.io/glycornascout/"]
-repo_url: !ENV [DOCS_REPO_URL, "https://github.com/example/glycornascout"]
-repo_name: !ENV [DOCS_REPO_NAME, "example/glycornascout"]
+site_url: !ENV [DOCS_SITE_URL, "https://quasimodooooo.github.io/glycornascout/"]
+repo_url: !ENV [DOCS_REPO_URL, "https://github.com/QuaSiMoDoooooo/glycornascout"]
+repo_name: !ENV [DOCS_REPO_NAME, "QuaSiMoDoooooo/glycornascout"]
 edit_uri: edit/main/docs/
 
 extra:

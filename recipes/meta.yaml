@@ -6,7 +6,7 @@ package:
   version: {{ version }}
 
 source:
-  url: https://github.com/example/glycornascout/archive/refs/tags/v{{ version }}.tar.gz
+  url: https://github.com/QuaSiMoDoooooo/glycornascout/archive/refs/tags/v{{ version }}.tar.gz
   sha256: TO_BE_FILLED_AT_RELEASE
 
 build:
@@ -36,11 +36,11 @@ test:
     - glycornascout catalog --route site
 
 about:
-  home: https://github.com/example/glycornascout
+  home: https://github.com/QuaSiMoDoooooo/glycornascout
   summary: Reproducible GlycoRNA identification and downstream analysis
   license: MIT
   license_file: LICENSE
 
 extra:
   recipe-maintainers:
-    - example
+    - QuaSiMoDoooooo
