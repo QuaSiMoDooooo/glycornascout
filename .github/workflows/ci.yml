@@ -17,7 +17,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install
-        run: pip install -e ".[dev,docs]"
+        run: pip install -e ".[dev,docs,workflows]"
       - name: Ruff lint
         run: ruff check .
       - name: Ruff format
@@ -41,7 +41,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,workflows]"
       - name: Test
         run: pytest
 

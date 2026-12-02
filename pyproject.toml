@@ -64,6 +64,7 @@ docs = [
   "mkdocstrings[python]>=0.25",
 ]
 workflows = [
+  "flask>=3.0,<4",
   "numpy>=1.26",
   "pandas>=2.2",
   "pysam>=0.22",
