@@ -34,6 +34,8 @@ jobs:
           mypy src/
           pytest
           mkdocs build --strict
+      - name: Verify bilingual documentation
+        run: python scripts/verify-docs-i18n.py
       - name: Build
         run: |
           python -m build

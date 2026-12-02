@@ -59,6 +59,10 @@ The documentation workflow deploys `dev` from the main branch. A tag such as
 version. Material reads the active version through the configured `mike`
 provider.
 
+Each Mike version contains the English documentation at its root and Chinese
+documentation under `/zh/`. Release acceptance checks the language switch,
+bilingual search and localized navigation in `dev`, `0.1.0` and `latest`.
+
 ## Bioconda
 
 1. Publish the reviewed source distribution to PyPI.

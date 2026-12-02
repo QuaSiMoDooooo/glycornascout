@@ -129,7 +129,9 @@ mkdocs serve
 ```
 
 The site includes workflow selection guidance, CLI and Python API references,
-YAML schemas, output fields, tutorials, and release instructions.
+YAML schemas, output fields, tutorials, and release instructions. English is
+served from the version root, Chinese is available under `/zh/`, and the
+language switch preserves the current page.
 
 Completed analyses also write a self-contained `report.html` with candidate,
 evidence and RNA-type summaries.
@@ -139,7 +141,7 @@ evidence and RNA-type summaries.
 - PyPI: wheel and source distribution built with Hatchling.
 - Conda/Bioconda: recipe under `recipes/`.
 - Container: `Dockerfile`.
-- Documentation: MkDocs Material with versioned deployments through `mike`.
+- Documentation: bilingual MkDocs Material with versioned deployments through `mike`.
 - CI: GitHub Actions for tests, documentation, build checks and Trusted Publishing.
 
 ## Citation

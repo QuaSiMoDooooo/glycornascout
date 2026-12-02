@@ -26,6 +26,8 @@ jobs:
         run: mypy src/
       - name: Documentation
         run: mkdocs build --strict
+      - name: Bilingual documentation
+        run: python scripts/verify-docs-i18n.py
 
   test:
     name: Test Python ${{ matrix.python-version }}

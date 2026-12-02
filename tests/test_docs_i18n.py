@@ -1,0 +1,83 @@
+from pathlib import Path
+from typing import cast
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ROOT / "docs"
+
+
+class _MkDocsLoader(yaml.SafeLoader):
+    pass
+
+
+def _construct_env(loader: yaml.SafeLoader, node: yaml.Node) -> object:
+    values = loader.construct_sequence(node, deep=True)
+    return values[-1] if values else None
+
+
+_MkDocsLoader.add_constructor("!ENV", _construct_env)
+
+
+def _load_mkdocs() -> dict[str, object]:
+    return cast(
+        dict[str, object],
+        yaml.load(
+            (ROOT / "mkdocs.yml").read_text(encoding="utf-8"),
+            Loader=_MkDocsLoader,
+        ),
+    )
+
+
+def _nav_files(items: object) -> set[str]:
+    paths: set[str] = set()
+    if isinstance(items, list):
+        for item in items:
+            paths.update(_nav_files(item))
+    elif isinstance(items, dict):
+        for value in items.values():
+            paths.update(_nav_files(value))
+    elif isinstance(items, str) and items.endswith(".md"):
+        paths.add(items)
+    return paths
+
+
+def _i18n_config() -> dict[str, object]:
+    config = _load_mkdocs()
+    for plugin in config["plugins"]:
+        if isinstance(plugin, dict) and "i18n" in plugin:
+            return plugin["i18n"]
+    raise AssertionError("mkdocs.yml has no i18n plugin configuration")
+
+
+def test_every_document_has_a_chinese_translation() -> None:
+    english = {
+        path.relative_to(DOCS).as_posix()
+        for path in DOCS.rglob("*.md")
+        if not path.name.endswith(".zh.md")
+    }
+    chinese = {
+        str(path.relative_to(DOCS)).removesuffix(".zh.md") + ".md" for path in DOCS.rglob("*.zh.md")
+    }
+    assert english == chinese
+
+
+def test_every_navigation_page_is_translated() -> None:
+    config = _load_mkdocs()
+    missing = [
+        path
+        for path in sorted(_nav_files(config["nav"]))
+        if not (DOCS / path).with_name((DOCS / path).stem + ".zh.md").is_file()
+    ]
+    assert missing == []
+
+
+def test_i18n_uses_english_root_and_chinese_subdirectory() -> None:
+    config = _i18n_config()
+    languages = {language["locale"]: language for language in config["languages"]}
+    assert config["docs_structure"] == "suffix"
+    assert languages["en"]["default"] is True
+    assert languages["en"]["link"] == "/"
+    assert languages["zh"]["name"] == "中文"
+    assert languages["zh"]["link"] == "/zh/"
+    assert languages["zh"]["nav_translations"]["Home"] == "首页"

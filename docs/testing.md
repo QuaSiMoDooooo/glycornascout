@@ -40,6 +40,22 @@ Acceptance verifies `versions.json` lists both versions, only `0.1.0` owns the
 `latest` alias, the root page redirects to `latest/`, and the rendered site
 contains the repository URL injected from the deployment environment.
 
+## Bilingual documentation
+
+`mkdocs-static-i18n` builds English pages at the version root and Chinese pages
+under `/zh/` with separate search indexes:
+
+```bash
+mkdocs build --strict
+test -f site/index.html
+test -f site/zh/index.html
+test -f site/search/search_index.json
+test -f site/zh/search/search_index.json
+```
+
+Acceptance covers navigation labels, the language switch on every page, both
+search indexes, and the `dev`, `0.1.0` and `latest` Mike paths.
+
 ## Native contract tests
 
 The package must cover:

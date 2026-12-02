@@ -1,0 +1,79 @@
+# 发布流程
+
+## 版本策略
+
+package 使用 PEP 440 和 Semantic Versioning：
+
+- major：Python API 或 YAML 合同不兼容；
+- minor：新增流程、工具或向后兼容选项；
+- patch：不改变公开合同的修复。
+
+## 发布前检查
+
+```bash
+python scripts/check-release-metadata.py
+ruff check .
+ruff format --check .
+mypy src/
+pytest
+mkdocs build --strict
+python -m build
+twine check dist/*
+```
+
+更新 `pyproject.toml` 版本，然后更新 `CHANGELOG.md`、`CITATION.cff` 和 `recipes/meta.yaml`。
+
+发布 workflow 在安装构建依赖前运行 `check-release-metadata.py`。示例仓库值、占位作者地址、Conda 来源 checksum 或缺失元数据仍存在时，tag 会在发布前失败。
+
+## Tag
+
+```bash
+git tag -a v0.1.0 -m "Release v0.1.0"
+git push origin v0.1.0
+```
+
+## PyPI Trusted Publishing
+
+配置：
+
+- PyPI project：`glycornascout`；
+- workflow：`publish.yml`；
+- GitHub environment：`release`；
+- permissions：OIDC `id-token: write`。
+
+仓库不保存 PyPI API token。
+
+## 文档版本
+
+```bash
+mike deploy --push --update-aliases 0.1 latest
+mike set-default --push latest
+```
+
+文档 workflow 从主分支部署 `dev`。`v0.1.0` 等 tag 部署 `0.1.0`，更新 `latest` alias 并设为默认版本。Material 通过配置的 `mike` provider 读取当前版本。
+
+每个 Mike 版本同时包含根路径英文文档和 `/zh/` 中文文档。发布验收检查 `dev`、`0.1.0` 和 `latest` 中的语言切换、双语搜索和中文页面路由。
+
+## Bioconda
+
+1. 将已审核的 source distribution 发布到 PyPI。
+2. 确认 PyPI sdist 可从规范 URL 下载，并与 `recipes/meta.yaml` 记录的 SHA-256 一致：
+
+   ```bash
+   curl -L --fail \
+     https://files.pythonhosted.org/packages/source/g/glycornascout/glycornascout-0.1.0.tar.gz \
+     -o /tmp/glycornascout-0.1.0.tar.gz
+   sha256sum /tmp/glycornascout-0.1.0.tar.gz
+   ```
+
+   准备后续版本时使用 `scripts/update-conda-recipe.py`。它从已构建 sdist 计算 checksum，并只更新 recipe 来源块。Python sdist 排除 `recipes/`，因此绑定 checksum 不会修改被描述的归档。
+3. 在干净 Bioconda 环境中测试 recipe。
+4. 向 `bioconda-recipes` 提交 recipe。
+
+## 容器
+
+```bash
+docker build -t ghcr.io/example/glycornascout:0.1.0 .
+```
+
+发布容器镜像需要目标 registry 和仓库权限。

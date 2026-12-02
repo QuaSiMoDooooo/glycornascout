@@ -1,0 +1,155 @@
+# 测试
+
+## 单元测试
+
+```bash
+pytest
+```
+
+覆盖：
+
+- 12 套流程 catalog 和 84 个核心组合；
+- YAML 结构与设计规则；
+- 物种别名和显式 auto-build 计划；
+- 运行时目录校验；
+- 结果选择与 FASTA 导出；
+- CLI catalog 行为。
+
+## 质量检查
+
+```bash
+ruff check .
+ruff format --check .
+mypy src/
+mkdocs build --strict
+python -m build
+twine check dist/*
+```
+
+## 版本化文档
+
+在干净 worktree 中用 `mike` 构建正式版和开发版：
+
+```bash
+mike deploy dev
+mike deploy --update-aliases 0.1.0 latest
+mike set-default latest
+```
+
+验收确认 `versions.json` 同时列出两版，只有 `0.1.0` 拥有 `latest` alias，根页面重定向到 `latest/`，且渲染站点包含部署环境注入的仓库 URL。
+
+## 中英文文档
+
+`mkdocs-static-i18n` 使用 suffix 结构生成根路径英文和 `/zh/` 中文页面：
+
+```bash
+mkdocs build --strict
+test -f site/index.html
+test -f site/zh/index.html
+test -f site/search/search_index.json
+test -f site/zh/search/search_index.json
+```
+
+验收覆盖：
+
+- 每个导航页都有对应 `.zh.md`；
+- 两种语言的导航和搜索索引可用；
+- 语言按钮从当前页面切换到对应语言；
+- Mike 的 `dev`、`0.1.0` 和 `latest` 下均保留语言路径；
+- 桌面与移动端都能打开语言切换菜单。
+
+## 原生合同测试
+
+package 必须覆盖：
+
+- 12 套流程的 parameter binding；
+- 样本角色和条件合同；
+- 12 × 7 组合的参考角色清单；
+- 工具请求与结果兼容性；
+- auto-build 来源模板生成。
+
+## 完整 FASTQ 验收
+
+需要两次完整代表性运行：
+
+- Cell21 human：位点级鉴定与注释；
+- Cell24 mouse PMN Input/WGA：RNA 级鉴定与注释。
+
+每次运行都比较 candidates、evidence、统计、来源注释和计数单位与已验收 Web 基线。
+
+从已保存的验收任务运行，并确保输出位置空间充足：
+
+```bash
+PYTHONPATH=src python scripts/validate-identify-configuration.py \
+  --runtime /path/to/GlycoRNA_webserver \
+  --job /path/to/runtime/jobs/cell24_demo \
+  --out /path/to/new-cell24-run \
+  --threads 32 \
+  --validate-fastq \
+  --execute
+```
+
+使用以下命令比较 package 表与已保存基线：
+
+```bash
+python scripts/compare-e2e-result.py \
+  --package-result /path/to/new-cell24-run/task \
+  --baseline-job /path/to/runtime/jobs/cell24_demo \
+  --cell24-unified-reference \
+  --output /path/to/comparison.json
+```
+
+Cell24 模式验证序列级 purified/Input counts 与选择决定完全一致，再根据每次运行自己的 all-mapped denominator 独立重算 RPM、fold、单侧右尾 Fisher p-value、比较内 BH 和富集判定。它还验证公开 candidate 表等于所选参考的非 Genome 集合，检查 evidence key 闭合、基线身份保留和注释完整性，并报告统一参考重新分类的全部 Genome 序列。因此，不同参考的 mapped denominator 与派生统计可以不同，同时继续使用同一原生算法。只有经过该显式 reference-aware 路径时，注释名称和类型才允许不同；普通比较仍执行严格逐行相等检查。
+
+论文版本 PMN 基线包含 1,618 条展示 candidate 和 3,244 条原生 candidate。统一参考可能把更多精确序列分类为 Genome 之外，因此这些历史数量是审计事实，不是每个参考版本的常数。
+
+独立 Fisher/BH 重算使用 `workflows` 可选依赖中的 NumPy 和 SciPy。
+
+Cell21 统一参考运行来源位点和注释扩展审计：
+
+```bash
+python scripts/compare-e2e-result.py \
+  --package-result /path/to/new-cell21-run/task \
+  --baseline-job /path/to/runtime/jobs/cell21_demo \
+  --cell21-unified-reference \
+  --output /path/to/comparison.json
+```
+
+该模式把论文 candidate 数保留为历史背景，同时审计所选统一参考。它将 RT-stop 来源位点数、assignment 总数、坐标实体、稳定 RNA ID、投影 locus、annotation evidence、公开 candidate 和公开 evidence 作为一个闭合合同检查。每个公开 candidate ID 都从 projection 和 entity key 重建，每个 candidate/evidence 字段都与原生注释证据比较。
+
+## 一站式 motif 验收
+
+通过 `AnalysisConfig.motif` 或以下命令运行 Cell21 结果路径：
+
+```bash
+glycornascout identify \
+  --config cell21.yml \
+  --mode site \
+  --motif \
+  --motif-cohort H9 \
+  --motif-methods ame
+```
+
+验收检查 positive/control 窗口生成、任务参考溯源、工具请求构造、原生 AME/FIMO/STREME 执行和 `analysis/motif/motif-result.json`。在原生解析器读取前，package 还会把 MEME AME 文本输出规范化为文档规定的 17 列 header。
+
+对于长任务，通过 `scripts/run-detached.py` 启动。它使用 `start_new_session=True`，记录真实子进程 PID，并把 stdout/stderr 追加到显式日志：
+
+```bash
+PYTHONPATH=src python scripts/run-detached.py \
+  --cwd "$PWD" \
+  --pid-file tmp/e2e/run.pid \
+  --log tmp/e2e/run.log \
+  -- .venv/bin/python scripts/validate-identify-configuration.py ...
+```
+
+## Auto-build 验收
+
+覆盖：
+
+- 7 个核心物种；
+- 一个具有有效显式提供程序链接的非核心物种；
+- 全部 12 套 prepared-role 链接 manifest 和一次真实非核心 `prepared-role` 构建；
+- 无法解析物种时返回可操作 YAML 模板；
+- 缺少来源角色；
+- 错误 checksum 或格式；
+- 多文件角色。
