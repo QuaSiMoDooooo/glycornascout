@@ -1,127 +1,437 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/architecture/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/architecture/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/architecture/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/architecture/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/cli/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/cli/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/cli/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/cli/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/contributing/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/contributing/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/contributing/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/contributing/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/identify/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/identify/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/identify/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/identify/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/input-schema/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/input-schema/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/input-schema/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/input-schema/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/installation/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/installation/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/installation/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/installation/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/output-layout/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/output-layout/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/output-layout/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/output-layout/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/parameters/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/parameters/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/parameters/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/parameters/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/python-api/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/python-api/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/python-api/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/python-api/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/quickstart/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/quickstart/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/quickstart/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/quickstart/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/reference-auto-build/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/reference-auto-build/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/reference-auto-build/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/reference-auto-build/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/release/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/release/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/release/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/release/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/testing/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/testing/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/testing/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/testing/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/tools/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/tools/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/tools/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/tools/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/tutorials/cell21/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/tutorials/cell21/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/tutorials/cell21/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/tutorials/cell21/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/tutorials/cell24/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/tutorials/cell24/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/tutorials/cell24/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/tutorials/cell24/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/tutorials/tools/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/tutorials/tools/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/tutorials/tools/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/tutorials/tools/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/amour/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/amour/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/amour/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/amour/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/cell21/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/cell21/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/cell21/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/cell21/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/cell24/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/cell24/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/cell24/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/cell24/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/ev/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/ev/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/ev/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/ev/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/merr/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/merr/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/merr/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/merr/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/ont/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/ont/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/ont/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/ont/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/rpal/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/rpal/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/rpal/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/rpal/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/scoops/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/scoops/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/scoops/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/scoops/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/spcgrna/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/spcgrna/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/spcgrna/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/spcgrna/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/surface/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/surface/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/surface/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/surface/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/tnorna/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/tnorna/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/tnorna/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/tnorna/"/>
     </url>
     <url>
-         <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/vegf/</loc>
-         <lastmod>2026-12-02</lastmod>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/vegf/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0/workflows/vegf/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0zh/workflows/vegf/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/architecture/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/architecture/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0architecture/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/cli/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/cli/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0cli/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/contributing/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/contributing/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0contributing/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/identify/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/identify/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0identify/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/input-schema/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/input-schema/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0input-schema/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/installation/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/installation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0installation/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/output-layout/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/output-layout/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0output-layout/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/parameters/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/parameters/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0parameters/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/python-api/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/python-api/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0python-api/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/quickstart/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/quickstart/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0quickstart/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/reference-auto-build/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/reference-auto-build/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0reference-auto-build/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/release/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/release/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0release/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/testing/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/testing/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0testing/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/tools/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/tools/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0tools/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/tutorials/cell21/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/tutorials/cell21/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0tutorials/cell21/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/tutorials/cell24/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/tutorials/cell24/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0tutorials/cell24/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/tutorials/tools/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/tutorials/tools/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0tutorials/tools/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/amour/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/amour/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/amour/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/cell21/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/cell21/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/cell21/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/cell24/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/cell24/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/cell24/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/ev/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/ev/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/ev/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/merr/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/merr/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/merr/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/ont/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/ont/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/ont/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/rpal/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/rpal/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/rpal/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/scoops/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/scoops/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/scoops/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/spcgrna/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/spcgrna/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/spcgrna/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/surface/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/surface/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/surface/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/tnorna/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/tnorna/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/tnorna/"/>
+    </url>
+    <url>
+        <loc>https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/vegf/</loc>
+        <lastmod>2026-12-02</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://quasimodooooo.github.io/glycornascout/0.1.0/zh/workflows/vegf/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://quasimodooooo.github.io/glycornascout/0.1.0workflows/vegf/"/>
     </url>
 </urlset>
