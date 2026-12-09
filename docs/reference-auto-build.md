@@ -40,7 +40,7 @@ reference:
 
 ```bash
 glycornascout reference \
-  --workflow merr \
+  --workflow "MERR HRP-seq" \
   --species human \
   --out /data/references/human-merr \
   --write-template auto-build.yml
@@ -52,7 +52,7 @@ For a registered core species, execute the native source compiler directly:
 
 ```bash
 glycornascout reference \
-  --workflow merr \
+  --workflow "MERR HRP-seq" \
   --species human \
   --out /data/references/human-merr \
   --build
@@ -64,18 +64,37 @@ accession-specific file set. RNAcentral page queries are expanded to all pages
 before compilation. The downloaded role map and source receipt remain under the
 auto-build output directory.
 
+For rPAL-seq, the automatic RNAcentral query requests the same annotation
+fields as the WebServer. The complete page set is checked for duplicate IDs,
+missing records and changed page checksums. `allow_network: false` can reuse a
+verified cache for the same query.
+
+An explicit YAML assembly must match the selected core source contract. The
+analysis inherits the assembly from its source ZIP; an explicit
+`reference.assembly` is checked against the bundle rather than overriding it.
+An explicit source list may use `Rfam.fa.gz` for `source__rfam-family-fastas`
+and `RNAcentral.json.gz` for `source__rnacentral-metadata-pages`. Use one file
+for each combined role, instead of mixing combined and separate originals.
+An optional `sha256` pins a single local or URL source, including reused downloads.
+
 ## Ensembl-only non-core workflows
+
+The `reference` command can prepare bundles for non-core species. Submitting
+them through `identify` also requires a native runtime that accepts a custom
+species profile. The current active WebServer registry accepts the seven core
+profiles for execution. The package reports a rejected profile without
+substituting a core assembly.
 
 The following workflows can resolve a non-core scientific name or Ensembl
 species slug automatically:
 
 | Workflow | Ensembl sources | Compiled roles |
 | --- | --- | --- |
-| `surface` | genome, GTF | genome, annotation, adapter |
-| `merr` | genome, GTF | genome, annotation |
-| `amour` | genome, GTF, cDNA, ncRNA | transcripts, tx2gene, tx2type |
-| `scoops` | genome, GTF, cDNA, ncRNA | transcripts, tx2gene, tx2type |
-| `ont` | genome, GTF, cDNA, ncRNA | genome, transcripts, tx2gene |
+| Surface-FISHseq | genome, GTF | genome, annotation, adapter |
+| MERR HRP-seq | genome, GTF | genome, annotation |
+| AMOUR | genome, GTF, cDNA, ncRNA | transcripts, tx2gene, tx2type |
+| SCOOPS-seq | genome, GTF, cDNA, ncRNA | transcripts, tx2gene, tx2type |
+| GalNAz-ONT glycoRNA profiling | genome, GTF, cDNA, ncRNA | genome, transcripts, tx2gene |
 
 The resolver records the official scientific name, assembly, assembly
 accession, Ensembl release and taxonomy ID in the plan. Compilation uses that
@@ -83,14 +102,14 @@ metadata directly; it is never inferred from an FTP filename.
 
 ```bash
 glycornascout reference \
-  --workflow amour \
+  --workflow "AMOUR" \
   --species "Canis lupus familiaris" \
   --out /data/references/dog-amour \
   --build
 ```
 
 An unknown species or missing Ensembl source returns an actionable error. For
-cross-database workflows such as Cell21, rPAL, EV and VEGF, use an explicit
+cross-database workflows such as GlycoRNA RT-stop mapping, rPAL-seq, Large-EV glycoRNA profiling and VEGF-A165 RNA capture, use an explicit
 source YAML.
 
 ## Species resolution
@@ -108,7 +127,7 @@ database file, the build stops with the requested species or source role in the
 error. The generated YAML records any unresolved role that needs a URL.
 
 The native compiler bridge uses the frozen source contract for the seven
-registered core species. Non-core `surface`, `merr`, `amour`, `scoops` and
+registered core species. Non-core `surface`, `merr`, AMOUR, SCOOPS-seq and
 `ont` tasks use the Ensembl-only compiler. Other non-core workflows require an
 explicit source specification and their complete workflow-specific compiler.
 
@@ -119,7 +138,7 @@ source role. Ensembl-only builds must include the scientific identity fields:
 
 ```yaml
 schema_version: 1
-workflow: merr
+workflow: MERR HRP-seq
 species: Canis lupus familiaris
 assembly: ROS_Cfam_1.0
 assembly_accession: GCA_014441545.1
@@ -155,7 +174,7 @@ uses the same source-only manifest and native index builder as a custom ZIP.
 
 ```yaml
 schema_version: 1
-workflow: rpal
+workflow: rPAL-seq
 species: Canis lupus familiaris
 assembly: ROS_Cfam_1.0
 provider: prepared-role
@@ -182,16 +201,16 @@ checksum in the generated manifest, and writes `<workflow>-custom-reference.zip`
 
 | Workflow | Required prepared roles |
 | --- | --- |
-| `cell21` | repeat_fasta, trna_fasta, genome, annotation, metadata, compatible_annotation, reference_loci |
-| `cell24` | adapters_fasta, ncrna_fasta, genome |
-| `surface` | genome, gtf, adapter |
-| `merr` | genome, gtf |
-| `amour`, `scoops` | transcripts, tx2gene, tx2type |
-| `ont` | transcripts, genome, tx2gene |
-| `spcgrna`, `tnorna` | blast_fasta, blast_metadata, mature, hairpin |
-| `rpal` | transcripts, transcript_family |
-| `vegf` | transcripts, transcripts_metadata |
-| `ev` | genome, features, feature_map, assembly_report |
+| GlycoRNA RT-stop mapping | repeat_fasta, trna_fasta, genome, annotation, metadata, compatible_annotation, reference_loci |
+| WGA glycoRNA profiling | adapters_fasta, ncrna_fasta, genome |
+| Surface-FISHseq | genome, gtf, adapter |
+| MERR HRP-seq | genome, gtf |
+| AMOUR, SCOOPS-seq | transcripts, tx2gene, tx2type |
+| GalNAz-ONT glycoRNA profiling | transcripts, genome, tx2gene |
+| SPCgRNA (N-glycoRNA), TnORNA (Tn-type O-glycoRNA) | blast_fasta, blast_metadata, mature, hairpin |
+| rPAL-seq | transcripts, transcript_family |
+| VEGF-A165 RNA capture | transcripts, transcripts_metadata |
+| Large-EV glycoRNA profiling | genome, features, feature_map, assembly_report |
 
 `glycornascout reference --write-template` generates the exact role names,
 formats and filenames for the selected workflow.

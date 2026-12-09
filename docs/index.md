@@ -17,7 +17,7 @@ contract selected by the Web registry.
 
 ## Supported analysis routes
 
-- **Site level:** Cell21 RT-stop sites with RNA identity and support counts.
+- **Site level:** GlycoRNA RT-stop mapping returns RT-stop sites with RNA identity and support counts.
 - **RNA level:** eleven workflows covering glycoRNA, cell-surface RNA and
   ER-RNA.
 - **Tools:** BLAST nucleotide search, RNA secondary-structure comparison and

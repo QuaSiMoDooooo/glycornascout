@@ -1,4 +1,4 @@
-# N-glycosylated SPCgRNA
+# SPCgRNA (N-glycoRNA)
 
 ## Source
 

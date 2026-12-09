@@ -27,7 +27,7 @@ def _minimal_config(workflow_id: str) -> AnalysisConfig:
             )
         )
     return AnalysisConfig(
-        workflow=workflow_id,
+        workflow=contract.name,
         species=contract.example_species,
         reference=ReferenceConfig(mode="prepared"),
         samples=samples,
@@ -66,10 +66,20 @@ def test_parameter_schema_rejects_unknown_and_out_of_range_values() -> None:
         contract.effective_parameters({"counts_per_library": -1})
 
 
+def test_retired_scoops_parameters_are_not_available_to_new_jobs() -> None:
+    contract = workflow_contract("scoops")
+    assert set(contract.parameters) == {"log2fc", "replicate_count"}
+    with pytest.warns(UserWarning, match="Ignored retired scoops parameters: background_count"):
+        values = contract.effective_parameters(
+            {"background_count": 99, "log2fc": 3}, workflow_id="scoops"
+        )
+    assert values == {"log2fc": 3, "replicate_count": 32}
+
+
 def test_sample_role_condition_and_layout_are_checked_offline() -> None:
     with pytest.raises(Exception, match="condition"):
         AnalysisConfig(
-            workflow="cell24",
+            workflow="WGA glycoRNA profiling",
             species="mouse",
             reference=ReferenceConfig(mode="prepared"),
             samples=[
@@ -86,7 +96,7 @@ def test_sample_role_condition_and_layout_are_checked_offline() -> None:
         )
     with pytest.raises(Exception, match="paired-end"):
         AnalysisConfig(
-            workflow="merr",
+            workflow="MERR HRP-seq",
             species="human",
             reference=ReferenceConfig(mode="prepared"),
             samples=[

@@ -2,7 +2,7 @@
 # Purpose: Export the active unified workflow registry into the package contract
 # Created: 2026-12-01
 # Creator: Quasimodo
-# Last modified: 2026-12-01
+# Last modified: 2026-12-09
 """Export the validated 12-workflow Web contract for offline package validation."""
 
 from __future__ import annotations
@@ -62,6 +62,8 @@ def export(runtime_root: str | Path | None, output: Path) -> dict[str, object]:
     runtime = discover_runtime(runtime_root)
     with activated_runtime(runtime):
         from flask import Flask
+        from glycoserver.parameter_contract import parameter_specs
+        from glycoserver.workflow_identity import workflow_name
         from glycoserver.workflow_selection import current_entry
 
         app = Flask("glycornascout-contract-export")
@@ -75,6 +77,7 @@ def export(runtime_root: str | Path | None, output: Path) -> dict[str, object]:
                 raise ValueError("The active runtime has no unified workflow entry")
             snapshot = entry.registry.get("reference_snapshot")
             catalogue = entry.catalogue()
+            public_specs = parameter_specs(entry.specs)
             workflows: dict[str, object] = {}
             for item in catalogue:
                 workflow_id = str(item["id"])
@@ -85,14 +88,15 @@ def export(runtime_root: str | Path | None, output: Path) -> dict[str, object]:
                     example=False,
                     include_downloads=False,
                 )
+                specs = public_specs[workflow_id]
                 workflows[workflow_id] = {
-                    "name": str(item["label"]),
+                    "name": workflow_name(workflow_id),
                     "route": str(item["route"]),
                     "example_species": example_species,
                     "species": list(item["species"]),
                     "sample_roles": _sample_roles(template),
-                    "parameter_defaults": entry.defaults[workflow_id],
-                    "parameters": entry.specs[workflow_id],
+                    "parameter_defaults": {key: entry.defaults[workflow_id][key] for key in specs},
+                    "parameters": specs,
                 }
     selection = runtime.metadata().get("selection", {})
     if not isinstance(selection, dict):

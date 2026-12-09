@@ -12,9 +12,8 @@
 python scripts/render-contract-docs.py
 ```
 
-## 21-Cell-GSE136967
+## GlycoRNA RT-stop mapping
 
-- Workflow ID：`cell21`
 - Route：`site`
 - 示例物种：`human`
 
@@ -36,14 +35,13 @@ python scripts/render-contract-docs.py
 | 参数 | 类型 | 默认值 | 范围或选项 | 分组 | 用途 |
 | --- | --- | --- | --- | --- | --- |
 | `log2fc_strict_threshold` | number | `1` | [0.0, 20.0] | results | 选择 log2 fold 严格高于该阈值的 repeat、tRNA 和 genome 来源位点。 |
-| `mapq` | choice | `30` | `30`、`42` | results | 在三个 RT-stop branch 中选择原生 cascade 计算的 MAPQ 30 或 MAPQ 42 信号。 |
+| `mapq` | choice | `30` | `30`、`42` | mapping | 用于统计 RT-stop 的最低比对质量。 |
 | `pseudocount` | number | `0.001` | [1e-06, 100.0] | statistics | 在 log2 fold 计算前给分子和分母加入该 RPM pseudocount。 |
 | `quality_percent` | integer | `80` | [1.0, 100.0] | quality | 必须通过 Phred 阈值的碱基百分比。 |
 | `quality_phred` | integer | `25` | [0.0, 40.0] | quality | 序列折叠前的 FASTX 碱基质量阈值。 |
 
-## 20 GB Surface-seq
+## Surface-FISHseq
 
-- Workflow ID：`surface`
 - Route：`rna`
 - 示例物种：`human`
 
@@ -70,15 +68,12 @@ python scripts/render-contract-docs.py
 
 | 参数 | 类型 | 默认值 | 范围或选项 | 分组 | 用途 |
 | --- | --- | --- | --- | --- | --- |
-| `el4_alpha` | number | `0.05` | [1e-06, 1.0] | results | 对应 assay contrast 和 independent filtering 的 DESeq2 alpha。 |
-| `el4_log2fc` | number | `1` | [0.0, 20.0] | results | 对应 DESeq2 assay contrast 的最小正向 log2 fold。 |
-| `pbmc_alpha` | number | `0.15` | [1e-06, 1.0] | results | 对应 assay contrast 和 independent filtering 的 DESeq2 alpha。 |
-| `pbmc_log2fc` | number | `1` | [0.0, 20.0] | results | 对应 DESeq2 assay contrast 的最小正向 log2 fold。 |
+| `pbmc_alpha` | number | `0.15` | [1e-06, 1.0] | statistics | DESeq2 独立过滤和候选筛选使用的 FDR 阈值。 |
+| `pbmc_log2fc` | number | `1` | [0.0, 20.0] | results | Test 相对 Control 的最小 log₂ 倍数变化。 |
 | `trim_window_quality` | integer | `15` | [0.0, 40.0] | quality | Trimmomatic 四碱基窗口的平均 Phred 截断值。 |
 
-## 23-AcsBiochem-MERR-HRP-seq
+## MERR HRP-seq
 
-- Workflow ID：`merr`
 - Route：`rna`
 - 示例物种：`human`
 
@@ -106,9 +101,8 @@ python scripts/render-contract-docs.py
 | `small_log2fc` | number | `2` | [1e-06, 20.0] | results | 应用来源定义的小 RNA 或 total RNA 诊断 contrast 阈值。 |
 | `total_log2fc` | number | `4` | [1e-06, 20.0] | results | 应用来源定义的小 RNA 或 total RNA 诊断 contrast 阈值。 |
 
-## 23-AnalChem-N-glycosylated-SPCgRNA
+## SPCgRNA (N-glycoRNA)
 
-- Workflow ID：`spcgrna`
 - Route：`rna`
 - 示例物种：`human`
 
@@ -128,9 +122,8 @@ python scripts/render-contract-docs.py
 | `minimum_count` | integer | `0` | [0.0, 1000000.0] | results | 展示至少一个样本中高于该阈值的正计数 RNA 身份。 |
 | `minimum_length` | integer | `17` | [10.0, 100.0] | quality | Trimmomatic 和 cutadapt 保留的最短 read 长度。 |
 
-## 24-Cell-rerun-GSE224128
+## WGA glycoRNA profiling
 
-- Workflow ID：`cell24`
 - Route：`rna`
 - 示例物种：`mouse`
 
@@ -138,22 +131,21 @@ python scripts/render-contract-docs.py
 
 | 模板角色 | 条件 | Assay | 布局 |
 | --- | --- | --- | --- |
-| `pMN_Input` | `Input` | cell24-small | single-end |
-| `pMN_WGA` | `WGA` | cell24-small | single-end |
+| `pMN_Input` | `Input` | 小 RNA | single-end |
+| `pMN_WGA` | `WGA` | 小 RNA | single-end |
 
 ### 参数
 
 | 参数 | 类型 | 默认值 | 范围或选项 | 分组 | 用途 |
 | --- | --- | --- | --- | --- | --- |
-| `counts_per_library` | integer | `30` | [0.0, 1000000.0] | results | 保留总 count 严格大于该值与同物种实际独立文库数乘积的序列。两个文库默认使用 >60；技术 run 和配对端不增加文库数。 |
+| `counts_per_library` | integer | `30` | [0.0, 1000000.0] | statistics | 保留总 count 严格大于该值与实际独立文库数乘积的序列。两个文库默认使用 >60；技术 Run 和配对端不增加文库数。 |
 | `fdr` | number | `0.05` | [1e-06, 1.0] | results | 使用单侧右尾 Fisher 检验选择 glycoRNA 富集候选；BH 覆盖每个匹配 capture/Input 比较中的全部保留序列。 |
 | `rpm_fold` | number | `4` | [1.0, 1000.0] | results | 要求 capture/Input RPM fold 至少达到该值，包括通过 Fisher/BH 的 zero-Input 序列。 |
 | `seed_length` | integer | `18` | [4.0, 32.0] | mapping | ncRNA 和 genome alignment 的 seed 长度。 |
 | `seed_mismatches` | integer | `0` | [0.0, 1.0] | mapping | 每个 Bowtie2 seed 允许的 mismatch 数。 |
 
-## 25-NCB-GalNAz-seq-exosome-ONT
+## GalNAz-ONT glycoRNA profiling
 
-- Workflow ID：`ont`
 - Route：`rna`
 - 示例物种：`human`
 
@@ -183,9 +175,8 @@ python scripts/render-contract-docs.py
 | `min_count` | number | `1` | [0.0, 1000.0] | statistics | 原生敏感性分支中的最小 count。 |
 | `secondary` | integer | `100` | [1.0, 1000.0] | mapping | map-ont 中允许的最大 secondary transcript alignment 数。 |
 
-## 25-biorixv-rPAL-seq
+## rPAL-seq
 
-- Workflow ID：`rpal`
 - Route：`rna`
 - 示例物种：`human`
 
@@ -216,9 +207,8 @@ python scripts/render-contract-docs.py
 | `umi_iterations` | integer | `30` | [1.0, 200.0] | statistics | abundance-weighted UMI assignment 的最大迭代数。 |
 | `umi_tolerance` | number | `0.001` | [1e-06, 0.1] | statistics | abundance-weighted UMI assignment 的收敛容差。 |
 
-## 25-AnalChem-O-Glycosylated-TnORNA
+## TnORNA (Tn-type O-glycoRNA)
 
-- Workflow ID：`tnorna`
 - Route：`rna`
 - 示例物种：`human`
 
@@ -238,9 +228,8 @@ python scripts/render-contract-docs.py
 | `minimum_count` | integer | `0` | [0.0, 1000000.0] | results | 展示至少一个样本中高于该阈值的正计数 RNA 身份。 |
 | `minimum_length` | integer | `17` | [10.0, 100.0] | quality | Trimmomatic 和 cutadapt 保留的最短 read 长度。 |
 
-## 25-MolCell-SCOOPS-seq
+## SCOOPS-seq
 
-- Workflow ID：`scoops`
 - Route：`rna`
 - 示例物种：`human`
 
@@ -261,14 +250,11 @@ python scripts/render-contract-docs.py
 
 | 参数 | 类型 | 默认值 | 范围或选项 | 分组 | 用途 |
 | --- | --- | --- | --- | --- | --- |
-| `background_count` | number | `32` | [1.0, 10000.0] | statistics | 四个 SCOOPS 文库都必须达到该丰度才进行背景归一化。 |
-| `background_ratio` | number | `2` | [1.0, 100.0] | statistics | 要求 WT 均值低于 KO 均值除以该比例。 |
-| `log2fc` | number | `2` | [0.0, 20.0] | results | 要求校正后 WT/(KO+1) log2 fold 高于该值。 |
-| `replicate_count` | number | `32` | [0.0, 10000.0] | results | 两个校正后的 WT 重复丰度都必须超过该值。 |
+| `log2fc` | number | `2` | [0.0, 20.0] | results | 组内 SCOOPS 相对 Input 的最低 log₂ 富集倍数。 |
+| `replicate_count` | number | `32` | [0.0, 10000.0] | results | 组内每个 SCOOPS 文库的归一化计数都必须超过该值。 |
 
-## 25-proteincell-AMOUR
+## AMOUR
 
-- Workflow ID：`amour`
 - Route：`rna`
 - 示例物种：`mouse`
 
@@ -295,9 +281,8 @@ python scripts/render-contract-docs.py
 | `fragment_sd` | integer | `10` | [1.0, 1000.0] | mapping | single-end Kallisto 的 fragment 长度标准差。 |
 | `tpm` | number | `50` | [0.0, 1000000.0] | results | 选择 cohort 内至少一个重复高于该 TPM 的 transcript。 |
 
-## 26-NSMB-EV
+## Large-EV glycoRNA profiling
 
-- Workflow ID：`ev`
 - Route：`rna`
 - 示例物种：`human`
 
@@ -319,9 +304,8 @@ python scripts/render-contract-docs.py
 | `minimum_length` | integer | `15` | [10.0, 100.0] | quality | 文库特异 adapter clipping 后的最短 read 长度。 |
 | `p_value` | number | `0.05` | [1e-06, 1.0] | results | 原生 Up 和 Down 调控标签的原始 P-value 截断值。 |
 
-## 26-Nature-VEGF
+## VEGF-A165 RNA capture
 
-- Workflow ID：`vegf`
 - Route：`rna`
 - 示例物种：`human`
 

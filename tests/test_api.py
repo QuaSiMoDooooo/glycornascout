@@ -19,7 +19,7 @@ class FakeEngine:
         self.config = config
         return AnalysisResult(
             job_directory=Path("/tmp/job"),
-            workflow=config.workflow,
+            workflow=config.workflow_id,
             species=config.species,
             route="site",
             candidates=Path("/tmp/job/candidates.tsv"),
@@ -31,7 +31,7 @@ class FakeEngine:
 
 def _config() -> AnalysisConfig:
     return AnalysisConfig(
-        workflow="merr",
+        workflow="MERR HRP-seq",
         species="human",
         reference=ReferenceConfig(mode="prepared"),
         samples=[
@@ -66,7 +66,7 @@ def test_client_exposes_catalog_and_identify(monkeypatch) -> None:
     result = client.identify(_config())
     assert result.workflow == "merr"
     assert engine.config is not None
-    assert client.workflow("cell24").route == "rna"
+    assert client.workflow("WGA glycoRNA profiling").route == "rna"
 
 
 def test_client_delegates_tools_and_doctor(monkeypatch) -> None:
@@ -115,7 +115,7 @@ def test_client_delegates_tools_and_doctor(monkeypatch) -> None:
     )
     assert (
         client.motif(
-            workflow="cell21",
+            workflow="GlycoRNA RT-stop mapping",
             species="human",
             sequences="/tmp/sequences.fa",
             sites="/tmp/sites.tsv",
@@ -137,7 +137,7 @@ def test_reference_plan_delegates(monkeypatch) -> None:
             return ("plan", args, kwargs)
 
     monkeypatch.setattr("glycornascout.api.AutoBuildManager", FakeManager)
-    assert client.reference_plan("merr", "human", "/tmp/ref")[0] == "plan"
+    assert client.reference_plan("MERR HRP-seq", "human", "/tmp/ref")[0] == "plan"
 
 
 def test_public_api_exports_configuration_models() -> None:

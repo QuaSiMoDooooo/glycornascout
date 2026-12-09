@@ -1,4 +1,4 @@
-# GalNAz 外泌体 ONT
+# GalNAz-ONT glycoRNA profiling
 
 ## 来源
 

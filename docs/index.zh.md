@@ -15,7 +15,7 @@ package 负责校验输入结构、实验设计、参考模式与工具参数，
 
 ## 支持的分析路线
 
-- **位点级：** Cell21 RT-stop 位点，同时返回 RNA 身份和支持计数。
+- **位点级：** GlycoRNA RT-stop mapping 返回 RT-stop 位点、RNA 身份和支持计数。
 - **RNA 级：** 11 套流程，覆盖 glycoRNA、细胞表面 RNA 和 ER-RNA。
 - **工具：** BLAST 核酸检索、RNA 二级结构比较和位点级 motif 分析。
 

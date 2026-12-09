@@ -21,11 +21,11 @@ glycornascout identify --config analysis.yml
 
 ## 一站式位点 motif 分析
 
-Cell21 可以在同一次 `identify` 中运行 motif 分析：
+GlycoRNA RT-stop mapping 可以在同一次 `identify` 中运行 motif 分析：
 
 ```bash
 glycornascout identify \
-  --config cell21.yml \
+  --config rt-stop-mapping.yml \
   --mode site \
   --motif \
   --motif-cohort H9 \

@@ -1,8 +1,8 @@
-# Cell21 完整 FASTQ 教程
+# GlycoRNA RT-stop mapping 完整 FASTQ 教程
 
 ## 输入
 
-- Cell21 source-only 参考 ZIP 或 prepared 参考；
+- GlycoRNA RT-stop mapping source-only 参考 ZIP 或 prepared 参考；
 - 完整 FASTQ 文件；
 - each Input 和 Enriched 组至少两条独立记录；
 - YAML 设计。
@@ -10,8 +10,8 @@
 ## 示例
 
 ```bash
-cp examples/site-analysis.yml cell21.yml
-glycornascout identify --config cell21.yml
+cp examples/site-analysis.yml rt-stop-mapping.yml
+glycornascout identify --config rt-stop-mapping.yml
 ```
 
 ## 预期输出
@@ -30,7 +30,7 @@ Candidate 行保留：
 
 ```bash
 glycornascout identify \
-  --config cell21.yml \
+  --config rt-stop-mapping.yml \
   --mode site \
   --motif \
   --motif-cohort H9 \

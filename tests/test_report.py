@@ -10,7 +10,8 @@ def test_report_is_self_contained_and_uses_public_identifiers(tmp_path: Path) ->
     (result / "candidates.tsv").write_text(
         "candidate_id\trna_id\trna_name\trna_type\tsequence\tevidence_state\n"
         "c1\tURS1\tRNA <one>\tsnoRNA\tACGT\trna_enrichment_candidate\n"
-        "c2\tURS2\tRNA two\ttRNA\tTGCA\trna_enrichment_candidate\n",
+        "SEQ_0123456789abcdef\tSEQ_0123456789abcdef\tRNA two\ttRNA\tTGCA\t"
+        "rna_enrichment_candidate\n",
         encoding="utf-8",
     )
     (result / "evidence.tsv").write_text(
@@ -25,10 +26,6 @@ def test_report_is_self_contained_and_uses_public_identifiers(tmp_path: Path) ->
                         "reference_ids": ["URS1"],
                         "rna_name": "RNA <one>",
                     },
-                    "URS2": {
-                        "reference_ids": ["URS2"],
-                        "rna_name": "RNA two",
-                    },
                 }
             }
         ),
@@ -38,12 +35,29 @@ def test_report_is_self_contained_and_uses_public_identifiers(tmp_path: Path) ->
         tmp_path,
         workflow_id="cell24",
         species="mouse",
+        project_evidence=lambda row: [dict(row, group_id="pMN")],
+        public_text=lambda value, aliases: aliases[value] if value.startswith("SEQ_") else value,
+        sections={
+            "comparisons": {
+                "rows": [
+                    {
+                        "group": "A <B>",
+                        "name": "WGA vs Input",
+                        "method": "Fisher",
+                        "status": "read_level",
+                    }
+                ]
+            }
+        },
     )
     text = report.read_text(encoding="utf-8")
     assert "GlycoRNAScout" in text
-    assert "24-Cell-rerun-GSE224128" in text
+    assert "WGA glycoRNA profiling" in text
     assert "RNA &lt;one&gt;" in text
     assert "snoRNA" in text
     assert "Candidate records" in text
+    assert "A &lt;B&gt;" in text and "WGA vs Input" in text
+    assert "<td>pMN</td><td><code>URS1</code>" in text
+    assert "Candidate-000002" in text and "SEQ_" not in text
     assert "sha256" not in text.lower()
     assert "ACGT" not in text

@@ -1,4 +1,4 @@
-# Surface-seq
+# Surface-FISHseq
 
 ## Source
 

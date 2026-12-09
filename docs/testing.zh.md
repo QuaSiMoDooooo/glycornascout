@@ -72,8 +72,8 @@ package 必须覆盖：
 
 需要两次完整代表性运行：
 
-- Cell21 human：位点级鉴定与注释；
-- Cell24 mouse PMN Input/WGA：RNA 级鉴定与注释。
+- GlycoRNA RT-stop mapping human：位点级鉴定与注释；
+- WGA glycoRNA profiling mouse PMN Input/WGA：RNA 级鉴定与注释。
 
 每次运行都比较 candidates、evidence、统计、来源注释和计数单位与已验收 Web 基线。
 
@@ -82,8 +82,8 @@ package 必须覆盖：
 ```bash
 PYTHONPATH=src python scripts/validate-identify-configuration.py \
   --runtime /path/to/GlycoRNA_webserver \
-  --job /path/to/runtime/jobs/cell24_demo \
-  --out /path/to/new-cell24-run \
+  --job /path/to/saved-wga-result \
+  --out /path/to/new-wga-glycorna-run \
   --threads 32 \
   --validate-fastq \
   --execute
@@ -93,25 +93,25 @@ PYTHONPATH=src python scripts/validate-identify-configuration.py \
 
 ```bash
 python scripts/compare-e2e-result.py \
-  --package-result /path/to/new-cell24-run/task \
-  --baseline-job /path/to/runtime/jobs/cell24_demo \
-  --cell24-unified-reference \
+  --package-result /path/to/new-wga-glycorna-run/task \
+  --baseline-job /path/to/saved-wga-result \
+  --wga-glycorna-unified-reference \
   --output /path/to/comparison.json
 ```
 
-Cell24 模式验证序列级 purified/Input counts 与选择决定完全一致，再根据每次运行自己的 all-mapped denominator 独立重算 RPM、fold、单侧右尾 Fisher p-value、比较内 BH 和富集判定。它还验证公开 candidate 表等于所选参考的非 Genome 集合，检查 evidence key 闭合、基线身份保留和注释完整性，并报告统一参考重新分类的全部 Genome 序列。因此，不同参考的 mapped denominator 与派生统计可以不同，同时继续使用同一原生算法。只有经过该显式 reference-aware 路径时，注释名称和类型才允许不同；普通比较仍执行严格逐行相等检查。
+WGA glycoRNA profiling 模式验证序列级 purified/Input counts 与选择决定完全一致，再根据每次运行自己的 all-mapped denominator 独立重算 RPM、fold、单侧右尾 Fisher p-value、比较内 BH 和富集判定。它还验证公开 candidate 表等于所选参考的非 Genome 集合，检查 evidence key 闭合、基线身份保留和注释完整性，并报告统一参考重新分类的全部 Genome 序列。因此，不同参考的 mapped denominator 与派生统计可以不同，同时继续使用同一原生算法。只有经过该显式 reference-aware 路径时，注释名称和类型才允许不同；普通比较仍执行严格逐行相等检查。
 
 论文版本 PMN 基线包含 1,618 条展示 candidate 和 3,244 条原生 candidate。统一参考可能把更多精确序列分类为 Genome 之外，因此这些历史数量是审计事实，不是每个参考版本的常数。
 
 独立 Fisher/BH 重算使用 `workflows` 可选依赖中的 NumPy 和 SciPy。
 
-Cell21 统一参考运行来源位点和注释扩展审计：
+GlycoRNA RT-stop mapping 统一参考运行来源位点和注释扩展审计：
 
 ```bash
 python scripts/compare-e2e-result.py \
-  --package-result /path/to/new-cell21-run/task \
-  --baseline-job /path/to/runtime/jobs/cell21_demo \
-  --cell21-unified-reference \
+  --package-result /path/to/new-rt-stop-mapping-run/task \
+  --baseline-job /path/to/saved-rt-stop-result \
+  --rt-stop-mapping-unified-reference \
   --output /path/to/comparison.json
 ```
 
@@ -119,11 +119,11 @@ python scripts/compare-e2e-result.py \
 
 ## 一站式 motif 验收
 
-通过 `AnalysisConfig.motif` 或以下命令运行 Cell21 结果路径：
+通过 `AnalysisConfig.motif` 或以下命令运行 GlycoRNA RT-stop mapping 结果路径：
 
 ```bash
 glycornascout identify \
-  --config cell21.yml \
+  --config rt-stop-mapping.yml \
   --mode site \
   --motif \
   --motif-cohort H9 \

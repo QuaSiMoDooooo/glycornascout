@@ -9,11 +9,11 @@ from typing import Annotated, Literal, cast
 import typer
 
 from glycornascout.autobuild import AutoBuildManager
-from glycornascout.catalog import WORKFLOWS
+from glycornascout.catalog import WORKFLOWS, workflow_by_id
 from glycornascout.config import MotifConfig, load_analysis_config
 from glycornascout.errors import GlycoRNAScoutError
 from glycornascout.logging import configure_logging
-from glycornascout.results import ResultRepository
+from glycornascout.results import PublicArtifact, ResultRepository
 from glycornascout.runtime import discover_runtime
 from glycornascout.tools import BlastOptions
 
@@ -55,7 +55,7 @@ def catalog(
         return
     for row in rows:
         typer.echo(
-            f"{row['id']}\t{row['route']}\t{row['target']}\t"
+            f"{row['name']}\t{row['route']}\t{row['target']}\t"
             f"{row['publication']} ({row['venue']}, {row['year']})"
         )
 
@@ -102,7 +102,7 @@ def identify(
             raise typer.BadParameter("--mode must be site or rna")
         if selected.mode != mode:
             raise typer.BadParameter(
-                f"workflow {selected.workflow!r} uses route {selected.mode!r}, not {mode!r}"
+                f"{selected.workflow} uses route {selected.mode!r}, not {mode!r}"
             )
     if motif:
         selected.motif = MotifConfig(
@@ -139,7 +139,7 @@ def doctor_command(
 
 @app.command("reference")
 def reference_command(
-    workflow: Annotated[str, typer.Option("--workflow")],
+    workflow: Annotated[str, typer.Option("--workflow", help="Public workflow name.")],
     species: Annotated[str, typer.Option("--species")],
     output_dir: Annotated[Path, typer.Option("--out")],
     project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
@@ -167,6 +167,41 @@ def reference_command(
     )
 
 
+@app.command("export")
+def export_command(
+    result: Annotated[Path, typer.Option("--result", exists=True, file_okay=False)],
+    kind: Annotated[
+        Literal[
+            "candidates",
+            "evidence",
+            "samples",
+            "alignment",
+            "annotations",
+            "distribution",
+            "reproduction",
+            "native",
+        ],
+        typer.Option("--kind"),
+    ],
+    output: Annotated[Path, typer.Option("--out", dir_okay=False)],
+    project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
+) -> None:
+    """Export a public result table or a saved analysis artifact."""
+    repository = ResultRepository(
+        result, runtime=None if kind == "reproduction" else _runtime(project_root)
+    )
+    try:
+        if kind in {"candidates", "evidence", "samples", "alignment"}:
+            path = repository.export_table(kind, output)
+        else:
+            path = repository.export_artifact(cast(PublicArtifact, kind), output)
+    except FileExistsError as error:
+        raise typer.BadParameter(
+            f"Output file already exists: {output}", param_hint="--out"
+        ) from error
+    typer.echo(str(path))
+
+
 @app.command("tool")
 def tool_command(
     output_dir: Annotated[Path, typer.Option("--out")],
@@ -175,6 +210,12 @@ def tool_command(
     site_result: Annotated[Path | None, typer.Option("--site-result", exists=True)] = None,
     rna_id: Annotated[str | None, typer.Option("--rna-id")] = None,
     rna_name: Annotated[str | None, typer.Option("--rna-name")] = None,
+    interval: Annotated[
+        str | None, typer.Option("--interval", help="Select an RNA genomic occurrence.")
+    ] = None,
+    sequence_scope: Annotated[
+        Literal["candidate", "reference"], typer.Option("--sequence-scope")
+    ] = "candidate",
     query: Annotated[Path | None, typer.Option("--query", exists=True)] = None,
     target_fasta: Annotated[Path | None, typer.Option("--target", exists=True)] = None,
     blast: Annotated[bool, typer.Option("--blast")] = False,
@@ -184,7 +225,7 @@ def tool_command(
     sequences: Annotated[Path | None, typer.Option("--sequences", exists=True)] = None,
     workflow: Annotated[str | None, typer.Option("--workflow")] = None,
     species: Annotated[str | None, typer.Option("--species")] = None,
-    cohort: Annotated[str | None, typer.Option("--cohort")] = None,
+    cohort: Annotated[str | None, typer.Option("--group", "--cohort")] = None,
     flank: Annotated[int, typer.Option("--flank", min=10, max=100)] = 25,
     max_per_label: Annotated[
         int,
@@ -216,7 +257,9 @@ def tool_command(
     target: Path | None = target_fasta
     if result_dir is not None and not motif:
         repository = ResultRepository(result_dir, runtime=runtime)
-        fasta = repository.fasta(rna_id=rna_id, rna_name=rna_name)
+        fasta = repository.fasta(
+            rna_id=rna_id, rna_name=rna_name, group=cohort, interval=interval, scope=sequence_scope
+        )
         target = output_dir / "selected-target.fa"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(fasta, encoding="utf-8")
@@ -264,7 +307,7 @@ def tool_command(
                 max_per_label=max_per_label,
                 reference_cache=reference_cache,
             )
-            workflow = preparation.workflow
+            workflow = workflow_by_id(preparation.workflow).name
             species = preparation.species
             sequences = preparation.sequences
             sites = preparation.sites

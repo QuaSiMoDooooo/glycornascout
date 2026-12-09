@@ -1,7 +1,11 @@
+import runpy
 from pathlib import Path
 from typing import cast
 
+import pytest
 import yaml
+
+from glycornascout.catalog import WORKFLOWS
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -81,3 +85,27 @@ def test_i18n_uses_english_root_and_chinese_subdirectory() -> None:
     assert languages["zh"]["name"] == "中文"
     assert languages["zh"]["link"] == "/zh/"
     assert languages["zh"]["nav_translations"]["Home"] == "首页"
+
+
+def test_all_public_workflow_names_match_navigation_and_bilingual_pages() -> None:
+    expected = {f"workflows/{item.id}.md": item.name for item in WORKFLOWS}
+    nav = next(entry["Workflows"] for entry in _load_mkdocs()["nav"] if "Workflows" in entry)
+    observed = {path: label for entry in nav for label, path in entry.items() if path in expected}
+    assert observed == expected
+    chinese = next(lang for lang in _i18n_config()["languages"] if lang["locale"] == "zh")
+    for path, name in expected.items():
+        assert chinese["nav_translations"].get(name, name) == name
+        for suffix in (".md", ".zh.md"):
+            page = (DOCS / path).with_suffix(suffix)
+            assert page.read_text(encoding="utf-8").splitlines()[0] == f"# {name}"
+        for index in ("index.md", "index.zh.md"):
+            assert f"[{name}]({Path(path).name})" in (DOCS / "workflows" / index).read_text(
+                encoding="utf-8"
+            )
+
+
+def test_built_name_check_distinguishes_display_text_from_urls() -> None:
+    check = runpy.run_path(str(ROOT / "scripts/verify-docs-i18n.py"))["_check_visible_names"]
+    check("doc", '<a href="workflows/cell21/">GlycoRNA RT-stop mapping</a>')
+    with pytest.raises(SystemExit, match="obsolete workflow name"):
+        check("doc", '<a href="workflows/cell21/">Cell21 RT-stop</a>')

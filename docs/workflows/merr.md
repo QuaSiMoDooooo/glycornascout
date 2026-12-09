@@ -1,4 +1,4 @@
-# MERR-HRP-seq
+# MERR HRP-seq
 
 ## Source
 

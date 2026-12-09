@@ -1,8 +1,8 @@
-# Cell21 full FASTQ tutorial
+# GlycoRNA RT-stop mapping full FASTQ tutorial
 
 ## Inputs
 
-- Cell21 source-only reference ZIP or prepared reference;
+- GlycoRNA RT-stop mapping source-only reference ZIP or prepared reference;
 - complete FASTQ files;
 - at least two independent records for each Input and Enriched group;
 - a YAML design.
@@ -10,8 +10,8 @@
 ## Example
 
 ```bash
-cp examples/site-analysis.yml cell21.yml
-glycornascout identify --config cell21.yml
+cp examples/site-analysis.yml rt-stop-mapping.yml
+glycornascout identify --config rt-stop-mapping.yml
 ```
 
 ## Expected output
@@ -30,7 +30,7 @@ Run motif analysis in the same command:
 
 ```bash
 glycornascout identify \
-  --config cell21.yml \
+  --config rt-stop-mapping.yml \
   --mode site \
   --motif \
   --motif-cohort H9 \

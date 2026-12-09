@@ -1,8 +1,8 @@
-# Cell24 完整 FASTQ 教程
+# WGA glycoRNA profiling 完整 FASTQ 教程
 
 ## 输入
 
-- 参考 ZIP 或 prepared Cell24 参考；
+- 参考 ZIP 或 prepared WGA glycoRNA profiling 参考；
 - 完整 FASTQ 文件；
 - 每个来源 cohort 一个 Input 和一个纯化文库；
 - YAML 设计。
@@ -10,8 +10,8 @@
 ## 示例
 
 ```bash
-cp examples/rna-analysis.yml cell24.yml
-glycornascout identify --config cell24.yml
+cp examples/rna-analysis.yml wga-glycorna.yml
+glycornascout identify --config wga-glycorna.yml
 ```
 
 ## 预期检查
@@ -28,4 +28,4 @@ glycornascout identify --config cell24.yml
 
 ## 验收
 
-Cell24 开发验收把 candidate 表、evidence 表、样本计数和原生鉴定产物与冻结 Web 基线比较。
+WGA glycoRNA profiling 开发验收把 candidate 表、evidence 表、样本计数和原生鉴定产物与冻结 Web 基线比较。

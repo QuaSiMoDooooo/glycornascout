@@ -12,6 +12,7 @@ from glycornascout.autobuild import (
     SourcePlanItem,
     resolve_species,
 )
+from glycornascout.catalog import workflow_by_id
 from glycornascout.ensembl_autobuild import (
     EnsemblOnlyBuilder,
     _compiler_slug,
@@ -66,7 +67,7 @@ def test_ensembl_plan_records_compiler_metadata(tmp_path: Path) -> None:
         plan = EnsemblOnlyBuilder(
             SimpleNamespace(glycoserver_root=tmp_path),
             client=client,
-        ).plan("surface", "Canis lupus familiaris", tmp_path / "reference")
+        ).plan("Surface-FISHseq", "Canis lupus familiaris", tmp_path / "reference")
 
     assert plan.species.canonical == "canis-lupus-familiaris"
     assert plan.assembly == "ROS_Cfam_1.0"
@@ -113,7 +114,7 @@ def test_ensembl_plan_rejects_unknown_species(
         pytest.raises(ReferenceError, match="does not list"),
     ):
         EnsemblOnlyBuilder(SimpleNamespace(), client=client).plan(
-            "merr",
+            "MERR HRP-seq",
             "Unknown species",
             tmp_path,
         )
@@ -157,7 +158,7 @@ def test_ensembl_transcript_workflow_plans_complete_source_set(
         plan = EnsemblOnlyBuilder(
             SimpleNamespace(glycoserver_root=tmp_path),
             client=client,
-        ).plan(workflow, "Canis lupus familiaris", tmp_path / workflow)
+        ).plan(workflow_by_id(workflow).name, "Canis lupus familiaris", tmp_path / workflow)
 
     assert [_source_role(item) for item in plan.sources] == expected_roles
 
@@ -202,7 +203,7 @@ def test_ensembl_build_uses_source_metadata_and_writes_manifest(
             SimpleNamespace(glycoserver_root=tmp_path),
             client=client,
         )
-        plan = builder.plan("merr", "Canis lupus familiaris", tmp_path / "reference")
+        plan = builder.plan("MERR HRP-seq", "Canis lupus familiaris", tmp_path / "reference")
     plan = replace(plan, species=resolve_species("Canis lupus familiaris"))
 
     source_dir = tmp_path / "source"
@@ -275,7 +276,7 @@ def test_non_core_ensembl_plan_delegates_to_generic_builder(
     )
 
     def fake_plan(self, workflow, species, output_dir):
-        assert workflow == "merr"
+        assert workflow == "MERR HRP-seq"
         assert species == "Canis lupus familiaris"
         return expected
 
@@ -287,7 +288,7 @@ def test_non_core_ensembl_plan_delegates_to_generic_builder(
     manager.runtime = object()
     manager.resolve = lambda value: resolve_species(value)
     result = manager.plan(
-        "merr",
+        "MERR HRP-seq",
         "Canis lupus familiaris",
         tmp_path,
     )

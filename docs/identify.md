@@ -24,11 +24,11 @@ glycornascout identify --config analysis.yml
 
 ## One-stop site motif analysis
 
-Cell21 can run motif analysis in the same `identify` invocation:
+GlycoRNA RT-stop mapping can run motif analysis in the same `identify` invocation:
 
 ```bash
 glycornascout identify \
-  --config cell21.yml \
+  --config rt-stop-mapping.yml \
   --mode site \
   --motif \
   --motif-cohort H9 \

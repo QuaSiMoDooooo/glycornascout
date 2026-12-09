@@ -8,6 +8,7 @@
       candidates.tsv
       evidence.tsv
       qc.tsv
+      alignment-summary.json
       candidate-annotations.json
       rna-distribution.json
       native-results.tar.gz
@@ -28,6 +29,10 @@
 Prepared-reference 任务还保留 `reference-source-binding.json` 和任务内 `reference-runtime/`。Auto-build 或上传任务增加 `reference-build.json`。原生配置位于 `native-template/main/config/config.json`；`native-results.tar.gz` 包含实际生效的原生配置。
 
 ## 候选字段
+
+多组任务保留各组的原生定量和统计表，公开结果保留 Group。Python 用户可用 `ResultRepository.sections()` 读取样本、比较、比对、质量控制和证据摘要，用 `export_table()` 导出符合 WebServer 展示口径的候选、证据、样本或比对 TSV。导出不会覆盖原始产物。
+
+`distribution()` 保留原生计量单位，并区分计量不可用和候选集合为空。`reproduction()` 列出已生效的参数和任务记录；独立执行各组的流程还列出逐组原生配置。
 
 字段随原生流程变化。共同关联包括：
 

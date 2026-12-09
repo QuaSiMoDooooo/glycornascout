@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 import httpx
 
 from glycornascout.autobuild import AutoBuildPlan, SourcePlanItem
+from glycornascout.catalog import get_workflow, workflow_by_id
 from glycornascout.errors import ReferenceError
 from glycornascout.runtime import RuntimePaths, activated_runtime
 
@@ -138,9 +139,11 @@ class EnsemblOnlyBuilder:
         output_dir: str | Path,
     ) -> AutoBuildPlan:
         """Resolve official Ensembl URLs for one supported workflow."""
+        name = workflow
+        workflow = get_workflow(name).id
         if workflow not in ENSEMBL_ONLY_WORKFLOWS:
             raise ReferenceError(
-                f"{workflow} requires cross-database sources and an explicit auto-build YAML"
+                f"{name} requires cross-database sources and an explicit auto-build YAML"
             )
         client = self._client()
         try:
@@ -228,7 +231,9 @@ class EnsemblOnlyBuilder:
     ) -> Path:
         """Compile downloaded Ensembl sources into a task-ready source-only ZIP."""
         if plan.workflow not in ENSEMBL_ONLY_WORKFLOWS:
-            raise ReferenceError(f"{plan.workflow} requires a cross-database compiler")
+            raise ReferenceError(
+                f"{workflow_by_id(plan.workflow).name} requires a cross-database compiler"
+            )
         stage = plan.output_dir / "ensembl-build"
         stage.mkdir(parents=True, exist_ok=True)
         receipts = stage / "result/source-receipts"

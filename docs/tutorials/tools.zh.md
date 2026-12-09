@@ -4,7 +4,7 @@
 
 ```bash
 glycornascout tool \
-  --result results/cell24-pmn \
+  --result results/wga-glycorna-pmn \
   --rna-name "RNA one" \
   --blast \
   --query query.fa \
@@ -15,7 +15,7 @@ glycornascout tool \
 
 ```bash
 glycornascout tool \
-  --result results/cell24-pmn \
+  --result results/wga-glycorna-pmn \
   --rna-id URS0001BC57AD_10090 \
   --secondary-structure \
   --query reference-structure.fa \
@@ -34,7 +34,7 @@ glycornascout tool \
 ```bash
 glycornascout tool \
   --motif \
-  --workflow cell21 \
+  --workflow "GlycoRNA RT-stop mapping" \
   --species human \
   --sequences sequences.fa \
   --sites sites.tsv \

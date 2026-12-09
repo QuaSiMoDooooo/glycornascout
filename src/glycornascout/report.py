@@ -6,12 +6,13 @@ import csv
 import json
 import tempfile
 from collections import Counter
+from collections.abc import Callable
 from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 from typing import Any
 
-from glycornascout.catalog import get_workflow
+from glycornascout.catalog import workflow_by_id
 from glycornascout.errors import ResultError
 
 COLORS = (
@@ -49,7 +50,12 @@ def _annotation_map(path: Path) -> dict[str, dict[str, Any]]:
 
 def _display(row: dict[str, str], annotation: dict[str, Any]) -> dict[str, str]:
     references = annotation.get("reference_ids") or []
-    identifier = str(references[0]) if references else row.get("rna_id", "")
+    labelled_name = annotation.get("rna_name")
+    identifier = row.get("rna_id", "")
+    if references:
+        identifier = str(references[0])
+    elif labelled_name and labelled_name != "Not annotated":
+        identifier = str(labelled_name)
     name = str(annotation.get("rna_name") or row.get("rna_name") or row.get("description") or "")
     location = row.get("locus") or row.get("annotation_locus") or ""
     if not location:
@@ -63,6 +69,7 @@ def _display(row: dict[str, str], annotation: dict[str, Any]) -> dict[str, str]:
         "rna_type": row.get("rna_type") or "Unspecified",
         "location": location,
         "evidence": row.get("evidence_state") or row.get("native_method") or "",
+        "group": row.get("group_id") or row.get("cohort") or "",
     }
 
 
@@ -85,12 +92,35 @@ def _chart(types: Counter[str]) -> str:
     return '<div class="bars">' + "".join(rows) + "</div>"
 
 
+def _section(title: str, columns: list[tuple[str, str]], rows: list[dict[str, Any]]) -> str:
+    if not rows or not columns:
+        return ""
+    headings = "".join(f"<th>{escape(label)}</th>" for _, label in columns)
+    body = "".join(
+        "<tr>"
+        + "".join(
+            f"<td>{escape(str(row[key])) if row.get(key) is not None else ''}</td>"
+            for key, _ in columns
+        )
+        + "</tr>"
+        for row in rows
+    )
+    return (
+        f'<section><h2>{escape(title)}</h2><div class="table-wrap"><table>'
+        f"<thead><tr>{headings}</tr></thead><tbody>{body}</tbody></table></div></section>"
+    )
+
+
 def generate_result_report(
     job_directory: str | Path,
     *,
     workflow_id: str,
     species: str,
     destination: str | Path | None = None,
+    sections: dict[str, Any] | None = None,
+    distribution: dict[str, Any] | None = None,
+    project_evidence: Callable[[dict[str, str]], list[dict[str, str]]] | None = None,
+    public_text: Callable[[str, dict[str, str]], str] | None = None,
 ) -> Path:
     """Write a self-contained HTML report and return its path."""
     job = Path(job_directory).expanduser().resolve()
@@ -98,32 +128,84 @@ def generate_result_report(
     candidates = _table(result / "candidates.tsv")
     evidence = _table(result / "evidence.tsv")
     annotations = _annotation_map(result / "candidate-annotations.json")
-    displayed = [_display(row, annotations.get(row.get("rna_id", ""), {})) for row in candidates]
-    types = Counter(row["rna_type"] for row in displayed)
-    workflow = get_workflow(workflow_id)
+    preview = candidates[:100]
+    keys = {row.get("candidate_id", "") for row in preview}
+    aliases: dict[str, str] = {}
+    for row in preview:
+        key = row.get("candidate_id") or row.get("rna_id")
+        if key:
+            aliases.setdefault(key, f"Candidate-{len(aliases) + 1:06d}")
+    groups: dict[str, set[str]] = {}
+    for row in evidence:
+        key = row.get("candidate_id", "")
+        if key not in keys or not key:
+            continue
+        for item in project_evidence(row) if project_evidence is not None else [row]:
+            group = item.get("group_id")
+            if item.get("scope") == "across_groups":
+                group = "Across groups"
+            if group:
+                groups.setdefault(key, set()).add(group)
+    displayed = []
+    for row in preview:
+        key = row.get("candidate_id", "")
+        item = _display(row, annotations.get(row.get("rna_id", ""), annotations.get(key, {})))
+        if public_text is not None:
+            for field in ("rna_id", "rna_name", "location", "evidence"):
+                item[field] = public_text(item[field], aliases)
+        if key in groups:
+            item["group"] = "; ".join(sorted(groups[key]))
+        displayed.append(item)
+    distribution = distribution or {}
+    categories = distribution.get("final_rna_categories")
+    types = (
+        Counter({item["name"]: item["value"] for item in categories})
+        if categories is not None
+        else Counter(row.get("rna_type") or "Unspecified" for row in candidates)
+    )
+    workflow = workflow_by_id(workflow_id)
     output = (
         Path(destination).expanduser().resolve() if destination is not None else job / "report.html"
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     table_rows = "".join(
         "<tr>"
+        f"<td>{escape(row['group'])}</td>"
         f"<td><code>{escape(row['rna_id'])}</code></td>"
         f"<td>{escape(row['rna_name'])}</td>"
         f"<td>{escape(row['rna_type'])}</td>"
         f"<td>{escape(row['location'])}</td>"
         f"<td>{escape(row['evidence'])}</td>"
         "</tr>"
-        for row in displayed[:100]
+        for row in displayed
     )
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     target_meta = f"{escape(workflow.target)} · {escape(species)} · {escape(workflow.route)} level"
     publication_meta = f"{escape(workflow.publication)} · {escape(workflow.venue)} {workflow.year}"
     headings = "".join(
-        f"<th>{heading}</th>" for heading in ("RNA ID", "Name", "Type", "Location", "Evidence")
+        f"<th>{heading}</th>"
+        for heading in ("Group", "RNA ID", "Name", "Type", "Location", "Evidence")
     )
     caption = (
-        f"Showing {min(100, len(displayed)):,} of {len(displayed):,} candidate records. "
+        f"Showing {len(displayed):,} of {len(candidates):,} candidate records. "
         "The TSV and native result archive contain the complete tables."
+    )
+    sections = sections or {}
+    samples = sections.get("samples") or {}
+    sample_section = _section(
+        "Samples",
+        [(col["key"], col["label"]) for col in samples.get("columns", [])],
+        samples.get("rows", []),
+    )
+    comparison_section = _section(
+        "Comparisons",
+        [("group", "Group"), ("name", "Comparison"), ("method", "Method"), ("status", "Status")],
+        (sections.get("comparisons") or {}).get("rows", []),
+    )
+    quantification_section = _section(
+        str(distribution.get("aligned_read_title", "Candidate-associated counts")),
+        [("name", "RNA type"), ("value", "Count")],
+        distribution.get("aligned_read_categories", []),
     )
     document = f"""<!doctype html>
 <html lang="en">
@@ -222,6 +304,9 @@ def generate_result_report(
       <h2>RNA type distribution</h2>
       {_chart(types)}
     </section>
+    {sample_section}
+    {comparison_section}
+    {quantification_section}
     <section>
       <h2>Candidates</h2>
       <div class="table-wrap">

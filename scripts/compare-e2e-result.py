@@ -12,6 +12,7 @@ import csv
 import hashlib
 import json
 from collections import Counter
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -190,17 +191,21 @@ def _cell24_statistics_audit(
         ):
             raise ValueError(f"{tests_path}: mapped denominator differs within comparison")
 
-        expected_p = hypergeom.sf(
+        args = (
             purified - 1,
             purified_total + input_total,
             purified + control,
             purified_total,
         )
-        order = np.argsort(expected_p, kind="stable")
-        adjusted = np.empty(len(expected_p))
-        adjusted[order] = np.minimum.accumulate(
-            (expected_p[order] * len(expected_p) / np.arange(1, len(expected_p) + 1))[::-1]
-        )[::-1].clip(0, 1)
+        with np.errstate(divide="ignore"):
+            log_p = np.log(hypergeom.sf(*args))
+        tiny = log_p < -650
+        if tiny.any():
+            log_p[tiny] = hypergeom.logsf(args[0][tiny], args[1], args[2][tiny], args[3])
+        order = np.argsort(log_p, kind="stable")
+        adjusted = np.empty(len(log_p))
+        ranked = log_p[order] + np.log(len(log_p) / np.arange(1, len(log_p) + 1))
+        adjusted[order] = np.minimum(np.minimum.accumulate(ranked[::-1])[::-1], 0)
         expected_purified_rpm = purified / purified_total * 1e6
         expected_input_rpm = control / input_total * 1e6
         expected_fold = np.divide(
@@ -211,19 +216,27 @@ def _cell24_statistics_audit(
         )
         expected_fold[(purified == 0) & (control == 0)] = np.nan
 
+        modern_folds = "fold_change_status" in fields
+        stored_fold = expected_fold.copy()
+        if modern_folds:
+            states = np.where(
+                purified == 0,
+                np.where(control == 0, "undefined", "unbounded_decrease"),
+                np.where(control == 0, "unbounded_increase", "finite"),
+            )
+            if list(states) != [row["fold_change_status"] for row in rows_in_group]:
+                raise ValueError(f"{tests_path}: zero-state ratio mismatch")
+            stored_fold[states == "unbounded_increase"] = np.nan
+
         observed = {
             "purified_RPM": np.asarray([float(row["purified_RPM"]) for row in rows_in_group]),
             "input_RPM": np.asarray([float(row["input_RPM"]) for row in rows_in_group]),
-            "fold": np.asarray([float(row["fold"]) for row in rows_in_group]),
-            "pvalue": np.asarray([float(row["pvalue"]) for row in rows_in_group]),
-            "FDR": np.asarray([float(row["FDR"]) for row in rows_in_group]),
+            "fold": np.asarray([float(row["fold"] or "nan") for row in rows_in_group]),
         }
         expected = {
             "purified_RPM": expected_purified_rpm,
             "input_RPM": expected_input_rpm,
-            "fold": expected_fold,
-            "pvalue": expected_p,
-            "FDR": adjusted,
+            "fold": stored_fold,
         }
         for field, expected_values in expected.items():
             observed_values = observed[field]
@@ -246,7 +259,19 @@ def _cell24_statistics_audit(
             ):
                 raise ValueError(f"{tests_path}: infinity mismatch in {field}")
 
-        expected_enriched = (adjusted < fdr_threshold) & (expected_fold >= fold_threshold)
+        for field, expected_log in (("pvalue", log_p), ("FDR", adjusted)):
+            probs = [Decimal(row[field]) for row in rows_in_group]
+            if any(not value.is_finite() or not 0 <= value <= 1 for value in probs):
+                raise ValueError(f"{tests_path}: invalid probability in {field}")
+            zero = np.asarray([value.is_zero() for value in probs])
+            if np.any(zero & (modern_folds | (expected_log > np.log(np.nextafter(0.0, 1.0))))):
+                raise ValueError(f"{tests_path}: unexpected zero probability in {field}")
+            actual_log = np.asarray([float(value.ln()) for value in probs if not value.is_zero()])
+            with np.errstate(over="ignore"):
+                relative = np.abs(np.expm1(actual_log - expected_log[~zero]))
+            max_errors[field] = max(max_errors[field], float(relative.max(initial=0)))
+
+        expected_enriched = (adjusted < np.log(fdr_threshold)) & (expected_fold >= fold_threshold)
         observed_enriched = np.asarray(
             [row["enriched"].casefold() == "true" for row in rows_in_group]
         )
@@ -274,9 +299,10 @@ def _cell24_statistics_audit(
     }
     if selected != candidate_keys:
         raise ValueError("Cell24 candidates differ from the enriched native test rows")
-    tolerance = 1e-10
+    # The independent log survival evaluator can differ at tiny probabilities.
+    tolerances = {"pvalue": 1e-6, "FDR": 1e-6}
     return {
-        "passed": all(value <= tolerance for value in max_errors.values()),
+        "passed": all(value <= tolerances.get(field, 1e-10) for field, value in max_errors.items()),
         "tested_rows": len(test_rows),
         "comparisons": len(groups),
         "candidate_rows": len(candidate_keys),
@@ -700,18 +726,20 @@ def main() -> int:
     parser.add_argument("--baseline-job", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument(
-        "--cell24-unified-reference",
+        "--wga-glycorna-unified-reference",
+        dest="cell24_unified_reference",
         action="store_true",
         help=(
-            "Require identical Cell24 native statistics while accepting annotation "
+            "Require identical WGA glycoRNA profiling statistics while accepting annotation "
             "reclassification from the selected unified reference."
         ),
     )
     parser.add_argument(
-        "--cell21-unified-reference",
+        "--rt-stop-mapping-unified-reference",
+        dest="cell21_unified_reference",
         action="store_true",
         help=(
-            "Audit unified Cell21 source-site and annotation expansion while "
+            "Audit unified RT-stop source-site and annotation expansion while "
             "retaining paper-baseline counts only as historical context."
         ),
     )

@@ -1,4 +1,4 @@
-# O-糖基化 TnORNA
+# TnORNA (Tn-type O-glycoRNA)
 
 ## 来源
 

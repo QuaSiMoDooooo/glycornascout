@@ -1,4 +1,4 @@
-# VEGF-A
+# VEGF-A165 RNA capture
 
 ## 来源
 

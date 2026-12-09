@@ -9,6 +9,7 @@ from glycornascout.autobuild import AutoBuildManager, AutoBuildPlan
 from glycornascout.catalog import WORKFLOWS, Workflow, get_workflow
 from glycornascout.config import AnalysisConfig, load_analysis_config
 from glycornascout.engine import AnalysisResult, WebserverEngine
+from glycornascout.results import ResultRepository
 from glycornascout.runtime import RuntimePaths, discover_runtime, doctor
 from glycornascout.tools import BlastOptions, BlastTool, MotifTool, SecondaryStructureTool
 
@@ -37,14 +38,18 @@ class GlycoRNAScout:
             workflow.as_dict() for workflow in WORKFLOWS if route is None or workflow.route == route
         ]
 
-    def workflow(self, workflow_id: str) -> Workflow:
-        """Return one workflow."""
-        return get_workflow(workflow_id)
+    def workflow(self, name: str) -> Workflow:
+        """Return one workflow by its public name."""
+        return get_workflow(name)
 
     def identify(self, config: AnalysisConfig | str | Path) -> AnalysisResult:
         """Run or configure one analysis from a typed config or YAML path."""
         selected = load_analysis_config(config) if isinstance(config, (str, Path)) else config
         return self.engine.run(selected)
+
+    def results(self, directory: str | Path) -> ResultRepository:
+        """Open a completed task with the same runtime as this client."""
+        return ResultRepository(directory, runtime=self.runtime)
 
     def reference_plan(
         self,

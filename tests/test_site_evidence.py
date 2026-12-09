@@ -32,7 +32,7 @@ def _row(index: int, enriched: bool) -> dict[str, str]:
     }
 
 
-def _task(tmp_path: Path) -> Path:
+def _task(tmp_path: Path, *, grouped: bool = False) -> Path:
     task = tmp_path / "task"
     task.mkdir()
     (task / "config.yaml").write_text(
@@ -49,16 +49,20 @@ def _task(tmp_path: Path) -> Path:
     )
     result = task / "analysis/result"
     result.mkdir(parents=True)
-    rows = [_row(index, index < 10) for index in range(20)]
-    payload = io.StringIO()
-    writer = csv.DictWriter(payload, fieldnames=list(rows[0]), delimiter="\t")
-    writer.writeheader()
-    writer.writerows(rows)
     with tarfile.open(result / "native-results.tar.gz", "w:gz") as archive:
-        data = payload.getvalue().encode()
-        member = tarfile.TarInfo("cohort/human/all-rtstop-sites.tsv")
-        member.size = len(data)
-        archive.addfile(member, io.BytesIO(data))
+        for group in ["H9", "Other group"] if grouped else ["H9"]:
+            rows = [dict(_row(index, index < 10), cohort=group) for index in range(20)]
+            payload = io.StringIO()
+            writer = csv.DictWriter(payload, fieldnames=list(rows[0]), delimiter="\t")
+            writer.writeheader()
+            writer.writerows(rows)
+            data = payload.getvalue().encode()
+            prefix = (
+                f"cohort/groups/group-{group.lower().replace(' ', '-')}" if grouped else "cohort"
+            )
+            member = tarfile.TarInfo(f"{prefix}/human/all-rtstop-sites.tsv")
+            member.size = len(data)
+            archive.addfile(member, io.BytesIO(data))
     return task
 
 
@@ -96,8 +100,11 @@ def test_selected_fasta_requires_unique_requested_records(tmp_path: Path) -> Non
         _selected_fasta(path, {"wanted"})
 
 
-def test_prepare_site_motif_inputs_from_native_archive(tmp_path: Path, monkeypatch) -> None:
-    task = _task(tmp_path)
+@pytest.mark.parametrize("grouped", [False, True])
+def test_prepare_site_motif_inputs_from_native_archive(
+    tmp_path: Path, monkeypatch, grouped
+) -> None:
+    task = _task(tmp_path, grouped=grouped)
     reference = tmp_path / "repeat.fa"
     reference.write_text(">Repeat_regions\n" + "ACGT" * 100 + "\n", encoding="utf-8")
     monkeypatch.setattr(
@@ -118,6 +125,7 @@ def test_prepare_site_motif_inputs_from_native_archive(tmp_path: Path, monkeypat
     )
     assert prepared.positive_sites == 10
     assert prepared.control_sites == 10
+    assert prepared.cohort == "H9"
     fasta = prepared.sequences.read_text(encoding="utf-8")
     assert fasta.count(">") == 20
     with prepared.sites.open(encoding="utf-8", newline="") as stream:

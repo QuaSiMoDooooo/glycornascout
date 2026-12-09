@@ -1,8 +1,12 @@
 import csv
 import importlib.util
 import json
+from decimal import Decimal
+from math import comb
 from pathlib import Path
 from types import ModuleType
+
+import pytest
 
 
 def _comparator() -> ModuleType:
@@ -43,6 +47,34 @@ def _native_row(sequence: str, rna_type: str) -> dict[str, str]:
         "RNAtype": rna_type,
         "stage": "genome" if rna_type == "Genome" else "ncrna",
     }
+
+
+def test_cell24_audit_checks_tiny_tails_and_unbounded_fold(tmp_path: Path) -> None:
+    pytest.importorskip("scipy")
+    comparator = _comparator()
+    probability = str(Decimal(1) / Decimal(comb(2000, 1000)))
+    row = _native_row("AAAA", "rRNA") | {
+        "purified_count": "1000",
+        "input_count": "0",
+        "purified_RPM": "1000000",
+        "input_RPM": "0",
+        "fold": "",
+        "fold_change_status": "unbounded_increase",
+        "pvalue": probability,
+        "FDR": probability,
+    }
+    config = tmp_path / "effective.json"
+    config.write_text("{}", encoding="utf-8")
+    table = tmp_path / "tests.tsv"
+    _write_tsv(table, list(row), [row])
+    audit = comparator._cell24_statistics_audit(table, [row], config)
+    assert float(probability) == 0.0
+    assert audit["passed"] and audit["candidate_rows"] == 1
+
+    row["FDR"] = "0"
+    _write_tsv(table, list(row), [row])
+    with pytest.raises(ValueError, match="unexpected zero probability in FDR"):
+        comparator._cell24_statistics_audit(table, [row], config)
 
 
 def test_cell24_unified_reference_accepts_annotation_reclassification(

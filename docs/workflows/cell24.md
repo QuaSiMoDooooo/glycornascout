@@ -1,4 +1,4 @@
-# Cell24
+# WGA glycoRNA profiling
 
 ## Source
 

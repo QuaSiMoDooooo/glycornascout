@@ -28,9 +28,19 @@ Use `--motif-methods`, `--motif-cohort`, `--motif-flank`,
 `reference` writes an auto-build source plan. Add `--download` to fetch every
 resolved URL. Add `--build` to fetch and compile a task-ready native reference
 ZIP. Core species use the frozen cross-database source contract. The
-`surface`, `merr`, `amour`, `scoops` and `ont` workflows can resolve non-core
+Surface-FISHseq, MERR HRP-seq, AMOUR, SCOOPS-seq and GalNAz-ONT glycoRNA profiling workflows can resolve non-core
 species through Ensembl. Use `--spec` for explicit provider links, especially
 when a workflow needs cross-database sources.
+
+## Export
+
+```bash
+glycornascout export --result results/wga-glycorna --kind alignment --out alignment.tsv
+```
+
+Choose `candidates`, `evidence`, `samples` or `alignment` for TSV; `annotations`,
+`distribution` or `reproduction` for JSON; and `native` for a native result
+archive. An existing output file is not overwritten.
 
 ## Tool
 

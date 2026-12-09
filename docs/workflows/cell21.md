@@ -1,4 +1,4 @@
-# Cell21 RT-stop
+# GlycoRNA RT-stop mapping
 
 ## Source
 

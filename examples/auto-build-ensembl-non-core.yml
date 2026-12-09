@@ -1,5 +1,5 @@
 schema_version: 1
-workflow: merr
+workflow: MERR HRP-seq
 species: Canis lupus familiaris
 assembly: ROS_Cfam_1.0
 assembly_accession: GCA_014441545.1

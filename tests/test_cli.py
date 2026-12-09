@@ -14,13 +14,16 @@ def test_catalog_json_does_not_need_native_runtime() -> None:
     payload = json.loads(result.stdout)
     assert len(payload) == 12
     assert payload[0]["id"] == "cell21"
+    assert payload[0]["name"] == "GlycoRNA RT-stop mapping"
+    assert all("source_directory" not in workflow for workflow in payload)
 
 
 def test_catalog_route_filter() -> None:
     result = CliRunner().invoke(app, ["catalog", "--route", "site"])
     assert result.exit_code == 0
-    assert "cell21" in result.stdout
-    assert "cell24" not in result.stdout
+    assert "GlycoRNA RT-stop mapping" in result.stdout
+    assert "WGA glycoRNA profiling" not in result.stdout
+    assert "cell21" not in result.stdout.casefold()
 
 
 def test_main_reports_domain_errors_without_a_traceback(monkeypatch, capsys) -> None:
@@ -49,3 +52,25 @@ def test_identify_exposes_one_stop_motif_options() -> None:
 
     with pytest.raises(Exception, match="comma-separated subset"):
         _motif_methods("ame,unknown")
+
+
+def test_export_reproduction_without_runtime(tmp_path) -> None:
+    result = tmp_path / "analysis/result"
+    result.mkdir(parents=True)
+    (result / "candidates.tsv").write_text("candidate_id\n", encoding="utf-8")
+    (tmp_path / "config.yaml").write_text(
+        "web_design:\n  pipeline_id: cell24\n  species: mouse\n  assembly: GRCm39\n"
+        "  analysis_parameters:\n    rpm_fold: 4\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "reproduction.json"
+    args = ["export", "--result", str(tmp_path), "--kind", "reproduction", "--out", str(output)]
+    runner = CliRunner()
+    assert runner.invoke(app, args).exit_code == 0
+    receipt = json.loads(output.read_text(encoding="utf-8"))
+    assert receipt["analysis_parameters"] == {"rpm_fold": 4}
+    assert receipt["workflow_name"] == "WGA glycoRNA profiling"
+    assert receipt["records"] == ["config.yaml"]
+    duplicate = runner.invoke(app, args)
+    assert duplicate.exit_code != 0
+    assert "already exists" in duplicate.output

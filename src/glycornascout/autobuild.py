@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import shutil
+import tempfile
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -12,7 +15,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import httpx
 import yaml
 
-from glycornascout.catalog import get_workflow
+from glycornascout.catalog import get_workflow, workflow_by_id
 from glycornascout.errors import ConfigurationError, ReferenceError
 from glycornascout.runtime import RuntimePaths, activated_runtime
 
@@ -50,6 +53,47 @@ SPECIES_ALIASES: dict[str, tuple[str, ...]] = {
         "tair10",
     ),
 }
+
+COMBINED_SOURCES = {
+    "source__rfam-family-fastas": "rfam.fa.gz",
+    "source__rnacentral-metadata-pages": "rnacentral.json.gz",
+}
+
+
+def _verify_source(path: Path, item: SourcePlanItem) -> None:
+    if not item.sha256:
+        return
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != item.sha256.casefold():
+        raise ReferenceError(f"SHA-256 mismatch for {item.source_id}: {path.name}")
+
+
+def _source_filename(filename: str) -> str:
+    if (
+        not filename
+        or filename in {".", ".."}
+        or Path(filename).name != filename
+        or "\\" in filename
+    ):
+        raise ReferenceError(f"Unsafe source filename: {filename!r}")
+    return filename
+
+
+def _metadata_page(page: Any, seen: set[str], total: int | None) -> int:
+    if not isinstance(page, dict) or not isinstance(page.get("entries"), list):
+        raise ReferenceError("RNAcentral returned an invalid metadata response")
+    hits = page.get("hitCount")
+    if type(hits) is not int or hits < 1 or (total is not None and total != hits):
+        raise ReferenceError("RNAcentral returned an invalid or changing hit count")
+    for entry in page["entries"]:
+        name = entry.get("id") if isinstance(entry, dict) else None
+        if not isinstance(name, str) or not name or name in seen:
+            raise ReferenceError("RNAcentral metadata contains a missing or duplicate record ID")
+        seen.add(name)
+    return hits
 
 
 @dataclass(frozen=True)
@@ -115,6 +159,7 @@ class AutoBuildPlan:
         payload["species"] = self.species.as_dict()
         payload["output_dir"] = str(self.output_dir)
         payload["executable"] = self.executable
+        payload["workflow_name"] = workflow_by_id(self.workflow).name
         return payload
 
 
@@ -226,14 +271,14 @@ class AutoBuildManager:
 
     def plan(
         self,
-        workflow_id: str,
+        workflow_name: str,
         species_name: str,
         output_dir: str | Path,
         *,
         spec_file: str | Path | None = None,
     ) -> AutoBuildPlan:
         """Create a source plan from the frozen Web contract or explicit YAML."""
-        workflow = get_workflow(workflow_id)
+        workflow = get_workflow(workflow_name)
         species = self.resolve(species_name)
         destination = Path(output_dir).expanduser().resolve()
         if spec_file is not None:
@@ -246,12 +291,12 @@ class AutoBuildManager:
 
             if workflow.id in ENSEMBL_ONLY_WORKFLOWS:
                 return EnsemblOnlyBuilder(self.runtime).plan(
-                    workflow.id,
+                    workflow.name,
                     species_name,
                     destination,
                 )
             template = self.manual_template(
-                workflow.id,
+                workflow.name,
                 species,
                 "The species is outside the seven registered genomes. Fill provider URLs.",
             )
@@ -286,7 +331,9 @@ class AutoBuildManager:
                 urls = [rfam_sources.DIRECTORY_URL + filename for filename in filenames]
             elif row["source_id"] == "rnacentral-metadata-pages":
                 provider = "rnacentral-pages"
-                urls = [row["source_url"]] if row.get("source_url") else []
+                from glycoserver import rnacentral_sources
+
+                urls = [rnacentral_sources.source_url(species.canonical)]
                 filenames = ["RNAcentral-response-pages.json"]
             elif row.get("source_url"):
                 urls = [row["source_url"]]
@@ -339,8 +386,18 @@ class AutoBuildManager:
             raise ConfigurationError(f"Invalid auto-build specification: {error}") from error
         if not isinstance(payload, dict):
             raise ConfigurationError("Auto-build specification must be a YAML object")
-        if payload.get("workflow") != workflow:
+        declared_workflow = payload.get("workflow")
+        if not isinstance(declared_workflow, str) or get_workflow(declared_workflow).id != workflow:
             raise ConfigurationError("Auto-build workflow differs from the analysis workflow")
+        declared_species = payload.get("species")
+        if declared_species is not None and (
+            not isinstance(declared_species, str)
+            or self.resolve(declared_species).canonical != species.canonical
+        ):
+            raise ConfigurationError("Auto-build species differs from the analysis species")
+        assembly = payload.get("assembly")
+        if not isinstance(assembly, str) or not 1 <= len(assembly.strip()) <= 120:
+            raise ConfigurationError("Explicit auto-build requires an assembly label")
         rows = payload.get("sources")
         if not isinstance(rows, list) or not rows:
             raise ConfigurationError("Auto-build specification requires a sources list")
@@ -381,7 +438,7 @@ class AutoBuildManager:
         return AutoBuildPlan(
             workflow=workflow,
             species=species,
-            assembly=str(payload.get("assembly") or ""),
+            assembly=assembly.strip(),
             output_dir=output_dir,
             sources=sources,
             manual_required=missing,
@@ -390,12 +447,12 @@ class AutoBuildManager:
 
     def manual_template(
         self,
-        workflow_id: str,
+        workflow_name: str,
         species: SpeciesResolution,
         reason: str,
     ) -> list[SourcePlanItem]:
         """Create unresolved source rows for user-edited YAML."""
-        get_workflow(workflow_id)
+        workflow_id = get_workflow(workflow_name).id
         from glycornascout.prepared_roles import (
             REQUIRED_ROLES,
             output_format,
@@ -419,7 +476,7 @@ class AutoBuildManager:
         destination.parent.mkdir(parents=True, exist_ok=True)
         payload: dict[str, Any] = {
             "schema_version": 1,
-            "workflow": plan.workflow,
+            "workflow": workflow_by_id(plan.workflow).name,
             "species": plan.species.scientific_name,
             "assembly": plan.assembly or "custom-assembly",
             **plan.source_metadata,
@@ -475,25 +532,40 @@ class AutoBuildManager:
             headers={"User-Agent": "GlycoRNAScout/0.1"},
         ) as client:
             for item in plan.sources:
+                if item.role in mapping:
+                    raise ReferenceError(
+                        f"Original source role is specified more than once: {item.role}"
+                    )
+                if item.sha256 and (
+                    not re.fullmatch(r"[0-9a-fA-F]{64}", item.sha256)
+                    or (item.provider != "local" and len(item.urls) != 1)
+                    or item.provider == "rnacentral-pages"
+                ):
+                    raise ReferenceError(
+                        f"{item.source_id}: sha256 requires one source file and 64 hex digits"
+                    )
                 if item.provider == "local":
                     if item.local_source is None:
                         raise ReferenceError(f"Local source is missing: {item.source_id}")
                     source = Path(item.local_source)
                     filename = item.filenames[0] if item.filenames else source.name
-                    target = plan.output_dir / "source" / filename
+                    target = plan.output_dir / "source" / _source_filename(filename)
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    if not target.exists() or overwrite:
-                        shutil.copy2(source, target)
+                    if source.resolve() != target.resolve() and (not target.exists() or overwrite):
+                        partial = target.with_suffix(target.suffix + ".part")
+                        try:
+                            shutil.copy2(source, partial)
+                            _verify_source(partial, item)
+                            partial.replace(target)
+                        finally:
+                            partial.unlink(missing_ok=True)
+                    else:
+                        _verify_source(target, item)
                     mapping[item.role] = target
                     continue
                 if item.provider == "rnacentral-pages":
-                    if not allow_network:
-                        raise ReferenceError(
-                            "RNAcentral pagination requires network access to discover "
-                            "the complete page set"
-                        )
                     mapping[item.role] = self._download_rnacentral_pages(
-                        client, item, plan.output_dir, overwrite
+                        client, item, plan.output_dir, overwrite, allow_network
                     )
                     continue
                 files = self._download_urls(
@@ -536,16 +608,17 @@ class AutoBuildManager:
     ) -> list[Path]:
         if not item.urls:
             raise ReferenceError(f"No URL is declared for {item.source_id}")
-        if item.multiple and len(item.filenames) not in {0, len(item.urls)}:
+        if not item.multiple and len(item.urls) != 1:
+            raise ReferenceError(f"{item.source_id}: provide one URL for this source role")
+        if len(item.filenames) not in {0, len(item.urls)}:
             raise ReferenceError(f"{item.source_id}: filename count differs from URL count")
         result: list[Path] = []
         for index, url in enumerate(item.urls):
             filename = item.filenames[index] if item.filenames else Path(urlsplit(url).path).name
-            if not filename or Path(filename).name != filename:
-                raise ReferenceError(f"Unsafe source filename: {filename!r}")
-            target = output_dir / "source" / filename
+            target = output_dir / "source" / _source_filename(filename)
             target.parent.mkdir(parents=True, exist_ok=True)
             if target.exists() and not overwrite:
+                _verify_source(target, item)
                 result.append(target)
                 continue
             if not allow_network:
@@ -560,10 +633,12 @@ class AutoBuildManager:
                     with partial.open("wb") as stream:
                         for chunk in response.iter_bytes(8 * 1024 * 1024):
                             stream.write(chunk)
+                _verify_source(partial, item)
                 partial.replace(target)
             except (httpx.HTTPError, OSError) as error:
-                partial.unlink(missing_ok=True)
                 raise ReferenceError(f"Download failed for {item.source_id}: {error}") from error
+            finally:
+                partial.unlink(missing_ok=True)
             result.append(target)
         return result
 
@@ -573,39 +648,102 @@ class AutoBuildManager:
         item: SourcePlanItem,
         output_dir: Path,
         overwrite: bool,
+        allow_network: bool,
     ) -> list[Path]:
-        if not item.urls:
-            raise ReferenceError("RNAcentral page query URL is missing")
+        if len(item.urls) != 1:
+            raise ReferenceError("RNAcentral pagination requires exactly one query URL")
         directory = output_dir / "source"
         directory.mkdir(parents=True, exist_ok=True)
-        first_url = item.urls[0]
-        response = client.get(first_url)
-        response.raise_for_status()
-        first = response.json()
-        hit_count = int(first.get("hitCount", 0))
-        pages = max(1, (hit_count + 999) // 1000)
-        result: list[Path] = []
-        split = urlsplit(first_url)
+        split = urlsplit(item.urls[0])
         query = dict(parse_qsl(split.query, keep_blank_values=True))
-        for page in range(pages):
-            query["start"] = str(page * 1000)
-            url = urlunsplit(
-                (split.scheme, split.netloc, split.path, urlencode(query), split.fragment)
+        try:
+            size = int(query.get("size", "1000"))
+        except ValueError as error:
+            raise ReferenceError("RNAcentral query size must be an integer") from error
+        if not 1 <= size <= 1000:
+            raise ReferenceError("RNAcentral query size must be between 1 and 1000")
+        query.update(size=str(size), start="0")
+
+        def page_url(offset: int) -> str:
+            return urlunsplit(
+                (
+                    split.scheme,
+                    split.netloc,
+                    split.path,
+                    urlencode(dict(query, start=str(offset))),
+                    "",
+                )
             )
-            target = directory / f"RNAcentral-response-pages-{page:04d}.json"
-            if not target.exists() or overwrite:
+
+        key = hashlib.sha256(page_url(0).encode("utf-8")).hexdigest()
+        pointer = directory / f"rnacentral-pages-{key}.json"
+        if pointer.is_file() and not overwrite:
+            return self._cached_rnacentral_pages(pointer, key)
+        if not allow_network:
+            raise ReferenceError("RNAcentral metadata has no complete cache for this query")
+
+        generation = Path(tempfile.mkdtemp(prefix="rnacentral-pages-", dir=directory))
+        result: list[dict[str, str]] = []
+        total = None
+        seen: set[str] = set()
+        offset = 0
+        try:
+            while total is None or offset < total:
                 try:
-                    payload = first if page == 0 else client.get(url).raise_for_status().json()
+                    page = client.get(page_url(offset)).raise_for_status().json()
                 except (httpx.HTTPError, ValueError) as error:
                     raise ReferenceError(
-                        f"RNAcentral page {page} download failed: {error}"
+                        f"RNAcentral page at offset {offset} could not be read"
                     ) from error
-                target.write_text(
-                    json.dumps(payload, ensure_ascii=False) + "\n",
-                    encoding="utf-8",
-                )
-            result.append(target)
-        return result
+                total = _metadata_page(page, seen, total)
+                if len(page["entries"]) != min(size, total - offset):
+                    raise ReferenceError(f"RNAcentral page at offset {offset} is incomplete")
+                target = generation / f"RNAcentral-response-pages-{len(result):04d}.json"
+                raw = (json.dumps(page, ensure_ascii=False) + "\n").encode("utf-8")
+                target.write_bytes(raw)
+                result.append({"file": target.name, "sha256": hashlib.sha256(raw).hexdigest()})
+                offset += size
+            receipt = {
+                "query_sha256": key,
+                "directory": generation.name,
+                "records": total,
+                "pages": result,
+            }
+            with tempfile.NamedTemporaryFile(dir=directory, delete=False) as handle:
+                pending = Path(handle.name)
+                handle.write((json.dumps(receipt, indent=2) + "\n").encode("utf-8"))
+            try:
+                pending.replace(pointer)
+            finally:
+                pending.unlink(missing_ok=True)
+        except Exception:
+            shutil.rmtree(generation)
+            raise
+        return [generation / entry["file"] for entry in result]
+
+    @staticmethod
+    def _cached_rnacentral_pages(pointer: Path, key: str) -> list[Path]:
+        try:
+            cache = json.loads(pointer.read_text(encoding="utf-8"))
+            if cache["query_sha256"] != key:
+                raise ValueError("query key differs")
+            folder = pointer.parent / _source_filename(cache["directory"])
+            paths = []
+            seen: set[str] = set()
+            for item in cache["pages"]:
+                path = folder / _source_filename(item["file"])
+                raw = path.read_bytes()
+                if hashlib.sha256(raw).hexdigest() != item["sha256"]:
+                    raise ValueError(f"page checksum differs: {path.name}")
+                _metadata_page(json.loads(raw), seen, cache["records"])
+                paths.append(path)
+            if not paths or len(seen) != cache["records"]:
+                raise ValueError("record count differs")
+            return paths
+        except (OSError, ValueError, KeyError, TypeError, ReferenceError) as error:
+            raise ReferenceError(
+                f"Invalid RNAcentral metadata cache; re-download with overwrite: {error}"
+            ) from error
 
     def build(
         self,
@@ -648,14 +786,39 @@ class AutoBuildManager:
                 )
                 return EnsemblOnlyBuilder(self.runtime).build(plan, sources)
             raise ReferenceError(
-                f"{plan.workflow} requires cross-database sources for a non-core species. "
+                f"{workflow_by_id(plan.workflow).name} requires cross-database sources "
+                "for a non-core species. "
                 "Supply an explicit auto-build YAML with complete provider links."
+            )
+        with activated_runtime(self.runtime):
+            from glycoserver.source_compiler import source_contract
+
+            expected = source_contract.species_spec(plan.species.canonical)["assembly"]
+            roles = {
+                row["role"]
+                for row in source_contract.requirements(plan.workflow, plan.species.canonical)
+            }
+        if plan.assembly != expected:
+            raise ReferenceError(
+                f"Original database sources for {plan.species.canonical} require {expected}, "
+                f"not {plan.assembly!r}"
+            )
+        actual = {item.role for item in plan.sources}
+        if actual != roles:
+            raise ReferenceError(
+                f"Missing original files: {', '.join(sorted(roles - actual))}; "
+                f"unexpected files: {', '.join(sorted(actual - roles))}"
             )
         sources = self.download_plan(
             plan,
             overwrite=overwrite,
             allow_network=allow_network,
         )
+        return self._compile_core_sources(plan, sources)
+
+    def _compile_core_sources(
+        self, plan: AutoBuildPlan, sources: dict[str, Path | list[Path]]
+    ) -> Path:
         with activated_runtime(self.runtime):
             from glycoserver.raw_references import normalize_direct
             from glycoserver.source_compiler.source_contract import MINIMAL_SCHEMA
@@ -667,8 +830,55 @@ class AutoBuildManager:
                 "reference_source": "custom",
                 "reference_input_schema": MINIMAL_SCHEMA,
             }
-            output = normalize_direct(plan.output_dir / "native-build", design, sources)
-        return Path(output)
+            combined = _combined_inputs(sources)
+            try:
+                if not combined:
+                    resolved = normalize_direct(plan.output_dir / "native-build", design, sources)
+                    return Path(resolved["reference_bundle"])
+                from glycoserver import rfam_sources, rnacentral_sources
+
+                destination = plan.output_dir / "combined-native-build"
+                destination.mkdir(exist_ok=True)
+                with tempfile.TemporaryDirectory(prefix="compile-", dir=destination) as work:
+                    folder = Path(work)
+                    expanded = dict(sources)
+                    for role, path in combined.items():
+                        if role == "source__rfam-family-fastas":
+                            families = [
+                                row["filename"]
+                                for row in rfam_sources.family_details(
+                                    plan.workflow, plan.species.canonical
+                                )
+                            ]
+                            expanded[role] = rfam_sources.split_families(
+                                path, folder / "rfam", families
+                            )
+                        else:
+                            expanded[role] = rnacentral_sources.expand(path, folder / "rnacentral")
+                    try:
+                        compiled = normalize_direct(folder, design, expanded)
+                        return Path(compiled["reference_bundle"]).replace(
+                            destination / "native-reference.zip"
+                        )
+                    finally:
+                        log = folder / "original-file-conversion/compiled/compile.log"
+                        if log.is_file():
+                            shutil.copyfile(log, destination / "compile.log")
+            except (ValueError, OSError) as error:
+                raise ReferenceError(f"Reference source compilation failed: {error}") from error
+
+
+def _combined_inputs(sources: dict[str, Path | list[Path]]) -> dict[str, Path]:
+    selected = {}
+    for role, filename in COMBINED_SOURCES.items():
+        value = sources.get(role)
+        paths = value if isinstance(value, list) else [value] if value else []
+        combined = [path for path in paths if path.name.casefold() == filename]
+        if combined:
+            if len(paths) != 1:
+                raise ReferenceError(f"Supply either {filename} or separate originals for {role}")
+            selected[role] = combined[0]
+    return selected
 
 
 def _explicit_source_metadata(payload: dict[str, object]) -> dict[str, object]:

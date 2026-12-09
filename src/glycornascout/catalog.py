@@ -26,7 +26,6 @@ class Workflow:
     """Metadata needed to select and explain one native workflow."""
 
     id: str
-    name: str
     route: Route
     target: str
     study_type: str
@@ -38,11 +37,16 @@ class Workflow:
     year: int
     dataset_accessions: tuple[str, ...]
     publication_identifier: str = ""
-    source_directory: str = ""
+
+    @property
+    def name(self) -> str:
+        """Public label exported from the WebServer catalog."""
+        return workflow_contract(self.id).name
 
     def as_dict(self) -> dict[str, object]:
         """Return a JSON-serializable catalog record."""
         payload: dict[str, object] = asdict(self)
+        payload["name"] = self.name
         contract = workflow_contract(self.id)
         payload.update(
             example_species=contract.example_species,
@@ -59,7 +63,6 @@ class Workflow:
 WORKFLOWS: tuple[Workflow, ...] = (
     Workflow(
         id="cell21",
-        name="21-Cell-GSE136967",
         route="site",
         target="RT-stop sites and their RNA annotations",
         study_type="Site-level glycoRNA evidence",
@@ -75,11 +78,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         venue="Cell",
         year=2021,
         dataset_accessions=("GSE136967",),
-        source_directory="21-Cell-GSE136967",
     ),
     Workflow(
         id="surface",
-        name="20 GB Surface-seq",
         route="rna",
         target="Cell-surface RNA",
         study_type="csRNA",
@@ -96,11 +97,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         year=2020,
         dataset_accessions=("GSE150237",),
         publication_identifier="PMID:32907628",
-        source_directory="20 GB Surface-seq",
     ),
     Workflow(
         id="merr",
-        name="23-AcsBiochem-MERR-HRP-seq",
         route="rna",
         target="Endoplasmic reticulum lumen RNA",
         study_type="ER-RNA",
@@ -114,11 +113,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         venue="Biochemistry",
         year=2023,
         dataset_accessions=("GSE227266",),
-        source_directory="23-AcsBiochem-MERR-HRP-seq",
     ),
     Workflow(
         id="spcgrna",
-        name="23-AnalChem-N-glycosylated-SPCgRNA",
         route="rna",
         target="N-glycosylated small RNA",
         study_type="N-glycoRNA",
@@ -134,11 +131,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         venue="Analytical Chemistry",
         year=2023,
         dataset_accessions=("GSE277697",),
-        source_directory="23-AnalChem-N-glycosylated-SPCgRNA",
     ),
     Workflow(
         id="cell24",
-        name="24-Cell-rerun-GSE224128",
         route="rna",
         target="GlycoRNA exact-sequence candidates",
         study_type="GlycoRNA",
@@ -155,11 +150,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         year=2024,
         dataset_accessions=("GSE224128",),
         publication_identifier="PMID:38262409",
-        source_directory="24-Cell-rerun-GSE224128",
     ),
     Workflow(
         id="ont",
-        name="25-NCB-GalNAz-seq-exosome-ONT",
         route="rna",
         target="Exosomal glycoRNA",
         study_type="GlycoRNA",
@@ -170,11 +163,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         venue="Nature Cell Biology",
         year=2025,
         dataset_accessions=("PRJNA1132718",),
-        source_directory="25 NCB GalNAz-seq exosome ONT",
     ),
     Workflow(
         id="rpal",
-        name="25-biorixv-rPAL-seq",
         route="rna",
         target="SialoglycoRNA",
         study_type="GlycoRNA",
@@ -192,11 +183,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         year=2025,
         dataset_accessions=("GSE308686",),
         publication_identifier="PMID:41256410; DOI:10.1101/2025.10.04.680438",
-        source_directory="25 biorixv rPAL-seq",
     ),
     Workflow(
         id="tnorna",
-        name="25-AnalChem-O-Glycosylated-TnORNA",
         route="rna",
         target="O-glycosylated small RNA",
         study_type="O-glycoRNA",
@@ -212,11 +201,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         venue="Analytical Chemistry",
         year=2025,
         dataset_accessions=("GSE277697",),
-        source_directory="25-AnalChem-O-Glycosylated-TnORNA",
     ),
     Workflow(
         id="scoops",
-        name="25-MolCell-SCOOPS-seq",
         route="rna",
         target="Heparan-sulfate-associated cell-surface RNA",
         study_type="csRNA",
@@ -233,11 +220,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         venue="Molecular Cell",
         year=2025,
         dataset_accessions=("PRJEB88260",),
-        source_directory="25-MolCell-SCOOPS-seq",
     ),
     Workflow(
         id="amour",
-        name="25-proteincell-AMOUR",
         route="rna",
         target="Cell-surface RNA",
         study_type="csRNA",
@@ -249,11 +234,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         year=2025,
         dataset_accessions=("GSE252429",),
         publication_identifier="PMID:40973153",
-        source_directory="25-proteincell-AMOUR",
     ),
     Workflow(
         id="ev",
-        name="26-NSMB-EV",
         route="rna",
         target="Extracellular-vesicle glycoRNA",
         study_type="GlycoRNA",
@@ -269,11 +252,9 @@ WORKFLOWS: tuple[Workflow, ...] = (
         venue="Nature Structural & Molecular Biology",
         year=2026,
         dataset_accessions=("GSE297960",),
-        source_directory="26 NSMB EV",
     ),
     Workflow(
         id="vegf",
-        name="26-Nature-VEGF",
         route="rna",
         target="VEGFA165-bound RNA",
         study_type="GlycoRNA interaction",
@@ -287,22 +268,30 @@ WORKFLOWS: tuple[Workflow, ...] = (
         year=2025,
         dataset_accessions=("GSE279647",),
         publication_identifier="PMID:41606331",
-        source_directory="26 Nature VEGF",
     ),
 )
 
 _BY_ID = {workflow.id: workflow for workflow in WORKFLOWS}
+_BY_NAME = {workflow.name: workflow for workflow in WORKFLOWS}
 
 
-def get_workflow(workflow_id: str) -> Workflow:
-    """Return a workflow by canonical ID or raise a specific configuration error."""
-    try:
-        return _BY_ID[workflow_id]
-    except KeyError as error:
-        choices = ", ".join(_BY_ID)
+def workflow_by_id(workflow_id: str) -> Workflow:
+    """Look up a stable machine ID used in native tasks and records."""
+    workflow = _BY_ID.get(workflow_id)
+    if workflow is None:
+        raise ConfigurationError(f"Unknown native workflow ID {workflow_id!r}")
+    return workflow
+
+
+def get_workflow(name: str) -> Workflow:
+    """Require the current public name at a user-facing entry point."""
+    workflow = _BY_NAME.get(name)
+    if workflow is None:
         raise ConfigurationError(
-            f"Unknown workflow {workflow_id!r}. Choose one of: {choices}"
-        ) from error
+            "Use a current workflow name from 'glycornascout catalog': "
+            + "; ".join(item.name for item in WORKFLOWS)
+        )
+    return workflow
 
 
 def workflows_for_route(route: Route) -> tuple[Workflow, ...]:

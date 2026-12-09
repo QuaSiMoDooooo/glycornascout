@@ -6,7 +6,7 @@
   "workflows": {
     "amour": {
       "example_species": "mouse",
-      "name": "25-proteincell-AMOUR",
+      "name": "AMOUR",
       "parameter_defaults": {
         "fragment_mean": 30,
         "fragment_sd": 10,
@@ -150,7 +150,7 @@
     },
     "cell21": {
       "example_species": "human",
-      "name": "21-Cell-GSE136967",
+      "name": "GlycoRNA RT-stop mapping",
       "parameter_defaults": {
         "log2fc_strict_threshold": 1,
         "mapq": 30,
@@ -169,7 +169,7 @@
           "help": {
             "adjustment": "Keep the validated value for direct comparison with the source analysis.",
             "default_reason": "The selected unified template uses 1.",
-            "purpose": "Select repeat, tRNA and genome source sites with log2 fold strictly above this threshold."
+            "purpose": "Sets the minimum log\u2082 enrichment for candidate RT-stop sites."
           },
           "kind": "number",
           "label": "RT-stop log2 fold threshold",
@@ -182,11 +182,11 @@
           "formats": [
             "fastq"
           ],
-          "group": "results",
+          "group": "mapping",
           "help": {
             "adjustment": "MAPQ 42 selects more stringent source alignments.",
             "default_reason": "The selected unified template uses 30.",
-            "purpose": "Select the MAPQ 30 or MAPQ 42 signal computed by the native cascade, in all three RT-stop branches."
+            "purpose": "Sets the minimum mapping quality for reads used to count RT-stops."
           },
           "kind": "choice",
           "label": "Minimum mapping quality",
@@ -320,7 +320,7 @@
     },
     "cell24": {
       "example_species": "mouse",
-      "name": "24-Cell-rerun-GSE224128",
+      "name": "WGA glycoRNA profiling",
       "parameter_defaults": {
         "counts_per_library": 30,
         "fdr": 0.05,
@@ -335,11 +335,11 @@
           "formats": [
             "fastq"
           ],
-          "group": "results",
+          "group": "statistics",
           "help": {
             "adjustment": "Raise to require stronger pooled support before testing; all mapped reads remain the RPM denominator.",
             "default_reason": "The selected unified template uses 30.",
-            "purpose": "Retain sequences with total counts strictly greater than this value times the actual number of independent libraries supplied for the same species. Two libraries use >60 by default; technical runs and mates do not add libraries."
+            "purpose": "Tests sequences with pooled counts above this value times the number of libraries."
           },
           "kind": "integer",
           "label": "Minimum pooled counts per input library",
@@ -356,7 +356,7 @@
           "help": {
             "adjustment": "Lower values require stronger statistical support.",
             "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "Select glycoRNA enrichment candidates using the right-tail Fisher test; BH covers every retained sequence within each matched capture/Input comparison."
+            "purpose": "Retains candidate RNAs with BH-adjusted P-values below this cutoff."
           },
           "kind": "number",
           "label": "BH FDR cutoff",
@@ -373,7 +373,7 @@
           "help": {
             "adjustment": "Raise to select larger enrichment changes.",
             "default_reason": "The selected unified template uses 4.",
-            "purpose": "Require capture/Input RPM fold at least this value, including zero-Input sequences that pass the Fisher/BH cutoff."
+            "purpose": "Sets the minimum ratio of capture RPM to Input RPM."
           },
           "kind": "number",
           "label": "Minimum RPM fold enrichment",
@@ -444,7 +444,7 @@
     },
     "ev": {
       "example_species": "human",
-      "name": "26-NSMB-EV",
+      "name": "Large-EV glycoRNA profiling",
       "parameter_defaults": {
         "adapter_overlap": 8,
         "log2fc": 2.5,
@@ -479,7 +479,7 @@
           "help": {
             "adjustment": "Raise to select larger changes; native two-sided regulation tables are preserved.",
             "default_reason": "The selected unified template uses 2.5.",
-            "purpose": "Positive log2 fold threshold for native edgeR Up calls."
+            "purpose": "Sets the minimum log\u2082 fold change for enriched RNA calls."
           },
           "kind": "number",
           "label": "edgeR log2 fold threshold",
@@ -513,7 +513,7 @@
           "help": {
             "adjustment": "Lower to require stronger raw significance.",
             "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "Raw P-value cutoff for native Up and Down regulation labels."
+            "purpose": "Sets the raw P-value cutoff for differential abundance calls."
           },
           "kind": "number",
           "label": "edgeR raw P-value cutoff",
@@ -564,7 +564,7 @@
     },
     "merr": {
       "example_species": "human",
-      "name": "23-AcsBiochem-MERR-HRP-seq",
+      "name": "MERR HRP-seq",
       "parameter_defaults": {
         "adapter_error": 0.1,
         "adapter_overlap": 3,
@@ -618,7 +618,7 @@
           "help": {
             "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
             "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "Apply the source-defined small-RNA or total-RNA diagnostic contrast threshold."
+            "purpose": "Sets the FDR cutoff for the total-RNA comparison."
           },
           "kind": "number",
           "label": "Total-RNA diagnostic FDR cutoff",
@@ -635,7 +635,7 @@
           "help": {
             "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
             "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "Apply the source-defined small-RNA or total-RNA diagnostic contrast threshold."
+            "purpose": "Sets the raw P-value cutoff for the small-RNA comparison."
           },
           "kind": "number",
           "label": "Small-RNA raw P-value cutoff",
@@ -652,7 +652,7 @@
           "help": {
             "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
             "default_reason": "The selected unified template uses 2.",
-            "purpose": "Apply the source-defined small-RNA or total-RNA diagnostic contrast threshold."
+            "purpose": "Sets the log\u2082 fold change threshold for the small-RNA comparison."
           },
           "kind": "number",
           "label": "Small-RNA log2 fold threshold",
@@ -669,7 +669,7 @@
           "help": {
             "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
             "default_reason": "The selected unified template uses 4.",
-            "purpose": "Apply the source-defined small-RNA or total-RNA diagnostic contrast threshold."
+            "purpose": "Sets the log\u2082 fold change threshold for the total-RNA comparison."
           },
           "kind": "number",
           "label": "Total-RNA diagnostic log2 fold threshold",
@@ -748,7 +748,7 @@
     },
     "ont": {
       "example_species": "human",
-      "name": "25-NCB-GalNAz-seq-exosome-ONT",
+      "name": "GalNAz-ONT glycoRNA profiling",
       "parameter_defaults": {
         "fdr": 0.05,
         "log2fc": 4,
@@ -766,7 +766,7 @@
           "help": {
             "adjustment": "Lower for stronger adjusted significance; native complete test tables are preserved.",
             "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "Web candidate cutoff for native edgeR transcript tests."
+            "purpose": "Sets the FDR cutoff for enriched transcript candidates."
           },
           "kind": "number",
           "label": "Transcript edgeR FDR cutoff",
@@ -783,7 +783,7 @@
           "help": {
             "adjustment": "Raise for stronger IP/negative-control changes. All native gene, label and filterByExpr tables remain downloadable.",
             "default_reason": "The selected unified template uses 4.",
-            "purpose": "Web candidate selection from the native nonzero-filter edgeR transcript results."
+            "purpose": "Sets the minimum log\u2082 fold change for enriched transcript candidates."
           },
           "kind": "number",
           "label": "Transcript log2 fold threshold",
@@ -800,7 +800,7 @@
           "help": {
             "adjustment": "The nonzero branch and filterByExpr branch are both exported.",
             "default_reason": "The selected unified template uses 1.",
-            "purpose": "Minimum count in the native sensitivity branch."
+            "purpose": "Sets the minimum read count for the filterByExpr sensitivity analysis."
           },
           "kind": "number",
           "label": "filterByExpr minimum count",
@@ -924,7 +924,7 @@
     },
     "rpal": {
       "example_species": "human",
-      "name": "25-biorixv-rPAL-seq",
+      "name": "rPAL-seq",
       "parameter_defaults": {
         "adapter_overlap": 12,
         "fdr": 0.05,
@@ -1118,48 +1118,12 @@
     },
     "scoops": {
       "example_species": "human",
-      "name": "25-MolCell-SCOOPS-seq",
+      "name": "SCOOPS-seq",
       "parameter_defaults": {
-        "background_count": 32,
-        "background_ratio": 2,
         "log2fc": 2,
         "replicate_count": 32
       },
       "parameters": {
-        "background_count": {
-          "default": 32,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "statistics",
-          "help": {
-            "adjustment": "Changing this threshold changes the background factors.",
-            "default_reason": "The selected unified template uses 32.",
-            "purpose": "All four SCOOPS libraries must meet this abundance for background normalization."
-          },
-          "kind": "number",
-          "label": "Background minimum normalized abundance",
-          "maximum": 10000,
-          "minimum": 1
-        },
-        "background_ratio": {
-          "default": 2,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "statistics",
-          "help": {
-            "adjustment": "Raise to select a stronger KO background.",
-            "default_reason": "The selected unified template uses 2.",
-            "purpose": "Require mean WT below mean KO divided by this ratio."
-          },
-          "kind": "number",
-          "label": "KO/WT background ratio",
-          "maximum": 100,
-          "minimum": 1
-        },
         "log2fc": {
           "default": 2,
           "exclusive_min": false,
@@ -1168,12 +1132,12 @@
           ],
           "group": "results",
           "help": {
-            "adjustment": "Raise to select greater WT enrichment.",
+            "adjustment": "Raise to select stronger capture enrichment.",
             "default_reason": "The selected unified template uses 2.",
-            "purpose": "Require corrected WT/(KO+1) log2 fold above this value."
+            "purpose": "Sets the minimum log\u2082 enrichment of SCOOPS over Input within each group."
           },
           "kind": "number",
-          "label": "High-confidence log2 fold threshold",
+          "label": "SCOOPS log2 fold threshold",
           "maximum": 20,
           "minimum": 0
         },
@@ -1185,12 +1149,12 @@
           ],
           "group": "results",
           "help": {
-            "adjustment": "Raise to require stronger support in each WT library.",
+            "adjustment": "Raise to require stronger support in each capture library.",
             "default_reason": "The selected unified template uses 32.",
-            "purpose": "Both corrected WT replicate abundances must exceed this value."
+            "purpose": "Every SCOOPS library in the group must exceed this normalized count."
           },
           "kind": "number",
-          "label": "Minimum corrected WT abundance",
+          "label": "Minimum normalized SCOOPS abundance",
           "maximum": 10000,
           "minimum": 0
         }
@@ -1266,7 +1230,7 @@
     },
     "spcgrna": {
       "example_species": "human",
-      "name": "23-AnalChem-N-glycosylated-SPCgRNA",
+      "name": "SPCgRNA (N-glycoRNA)",
       "parameter_defaults": {
         "adapter_error": 0.1,
         "adapter_overlap": 8,
@@ -1372,63 +1336,27 @@
     },
     "surface": {
       "example_species": "human",
-      "name": "20-GB-Surface-seq",
+      "name": "Surface-FISHseq",
       "parameter_defaults": {
-        "el4_alpha": 0.05,
-        "el4_log2fc": 1,
         "pbmc_alpha": 0.15,
         "pbmc_log2fc": 1,
         "trim_window_quality": 15
       },
       "parameters": {
-        "el4_alpha": {
-          "default": 0.05,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Lower values select stronger adjusted significance.",
-            "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "DESeq2 alpha for the corresponding assay contrast and independent filtering."
-          },
-          "kind": "number",
-          "label": "EL4 DESeq2 alpha",
-          "maximum": 1,
-          "minimum": 1e-06
-        },
-        "el4_log2fc": {
-          "default": 1,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Raise to select a larger effect within this assay.",
-            "default_reason": "The selected unified template uses 1.",
-            "purpose": "Minimum positive log2 fold for the corresponding DESeq2 assay contrast."
-          },
-          "kind": "number",
-          "label": "EL4 log2 fold threshold",
-          "maximum": 20,
-          "minimum": 0
-        },
         "pbmc_alpha": {
           "default": 0.15,
           "exclusive_min": false,
           "formats": [
             "fastq"
           ],
-          "group": "results",
+          "group": "statistics",
           "help": {
             "adjustment": "Lower values select stronger adjusted significance.",
-            "default_reason": "The selected unified template uses 0.15.",
-            "purpose": "DESeq2 alpha for the corresponding assay contrast and independent filtering."
+            "default_reason": "The validated Test vs Control analysis uses 0.15.",
+            "purpose": "Sets the FDR cutoff used for DESeq2 independent filtering and candidate selection."
           },
           "kind": "number",
-          "label": "PBMC DESeq2 alpha",
+          "label": "FDR cutoff",
           "maximum": 1,
           "minimum": 1e-06
         },
@@ -1441,11 +1369,11 @@
           "group": "results",
           "help": {
             "adjustment": "Raise to select a larger effect within this assay.",
-            "default_reason": "The selected unified template uses 1.",
-            "purpose": "Minimum positive log2 fold for the corresponding DESeq2 assay contrast."
+            "default_reason": "The validated Test vs Control analysis uses 1.",
+            "purpose": "Sets the minimum log\u2082 fold change for Test vs Control candidates."
           },
           "kind": "number",
-          "label": "PBMC log2 fold threshold",
+          "label": "Minimum log\u2082 fold change",
           "maximum": 20,
           "minimum": 0
         },
@@ -1580,7 +1508,7 @@
     },
     "tnorna": {
       "example_species": "human",
-      "name": "25-AnalChem-O-Glycosylated-TnORNA",
+      "name": "TnORNA (Tn-type O-glycoRNA)",
       "parameter_defaults": {
         "adapter_error": 0.1,
         "adapter_overlap": 8,
@@ -1686,7 +1614,7 @@
     },
     "vegf": {
       "example_species": "human",
-      "name": "26-Nature-VEGF",
+      "name": "VEGF-A165 RNA capture",
       "parameter_defaults": {
         "adapter_overlap": 5,
         "fdr": 0.05,

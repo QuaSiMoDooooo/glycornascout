@@ -7,8 +7,23 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Use the current WebServer workflow names in the documentation, examples,
+  CLI and Python API. Analysis and reference configurations require the public
+  name reported by `glycornascout catalog`.
+
 ### Added
 
+- Group-aware analysis inputs with uneven library counts, technical-run lists,
+  and compatibility for the legacy `cohort` and `template_role` fields.
+- RNA type selection for registered workflows and species, with the complete
+  WGA glycoRNA profiling count and multiple-testing background retained.
+- Native WebServer execution with group-scoped fan-out, result merging,
+  GlycoRNA RT-stop mapping post-processing, rPAL dependency verification, and downstream result
+  sections.
+- Current public workflow names and GlycoRNA RT-stop mapping example parameters in the package
+  catalog, examples, reports, and bilingual reference pages.
 - Python API and Typer CLI for the twelve validated GlycoRNAScout workflows.
 - Typed YAML analysis and reference auto-build schemas.
 - Species-alias resolution and source planning for the frozen seven-species contracts.
@@ -20,15 +35,18 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   across all twelve workflows.
 - Rfam multi-file, RNAcentral pagination and Surface adapter source resolution.
 - Candidate selection and FASTA export from result directories.
+- Public result tables, group-aware candidate selection and WGA glycoRNA profiling reference
+  sequence selection. GlycoRNA RT-stop mapping motif analysis reads both grouped and historical
+  native archives.
 - BLAST, secondary-structure and motif tool adapters.
-- One-stop Cell21 motif analysis through `identify --mode site --motif` and
+- One-stop GlycoRNA RT-stop mapping motif analysis through `identify --mode site --motif` and
   the `AnalysisConfig.motif` Python API field.
 - Compatibility for MEME AME text output when the installed version omits its
   documented table header.
-- Task-bound Cell21 site evidence export to oriented Motif FASTA and TSV inputs.
+- Task-bound GlycoRNA RT-stop mapping site evidence export to oriented Motif FASTA and TSV inputs.
 - Frozen workflow parameter and sample-role reference generation.
 - Self-contained HTML result reports with candidate and RNA-type summaries.
-- Reference-aware Cell24 acceptance that recomputes Fisher/BH statistics and
+- Reference-aware WGA glycoRNA profiling acceptance that recomputes Fisher/BH statistics and
   audits unified-reference Genome reclassification.
 - Wheel packaging for the Surface adapter, expanded top-level Python API
   exports, actionable CLI errors and source-first container installation.

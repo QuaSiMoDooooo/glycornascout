@@ -1,4 +1,4 @@
-"""Prepare oriented motif windows from a saved Cell21 site-level result."""
+"""Prepare oriented motif windows from a saved RT-stop mapping result."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from typing import Any
 
 import yaml
 
-from glycornascout.catalog import get_workflow
+from glycornascout.catalog import workflow_by_id
 from glycornascout.errors import DependencyError, ResultError
 from glycornascout.runtime import RuntimePaths, activated_runtime
 
@@ -67,7 +67,9 @@ def _design(task: Path) -> dict[str, Any]:
     if not isinstance(design, dict):
         raise ResultError("Saved task configuration has no web_design object")
     if design.get("pipeline_id") != "cell21":
-        raise ResultError("Site-evidence motif preparation currently requires a Cell21 task")
+        raise ResultError(
+            f"Site-evidence motif preparation requires {workflow_by_id('cell21').name}"
+        )
     return design
 
 
@@ -132,16 +134,7 @@ def _site_rows(task: Path, species: str) -> tuple[list[dict[str, str]], Path]:
     if not archive.is_file():
         raise ResultError(f"Native result archive does not exist: {archive}")
     target = f"cohort/{species}/all-rtstop-sites.tsv"
-    with tarfile.open(archive, "r:gz") as handle:
-        try:
-            member = handle.getmember(target)
-        except KeyError as error:
-            raise ResultError(f"Native result archive lacks {target}") from error
-        stream = handle.extractfile(member)
-        if stream is None:
-            raise ResultError(f"Could not read {target}")
-        text = io.TextIOWrapper(stream, encoding="utf-8", newline="")
-        rows = list(csv.DictReader(text, delimiter="\t"))
+    rows: list[dict[str, str]] = []
     required = {
         "site_id",
         "cohort",
@@ -151,11 +144,40 @@ def _site_rows(task: Path, species: str) -> tuple[list[dict[str, str]], Path]:
         "strand",
         "site_enriched",
     }
-    if not rows or not required <= set(rows[0]):
-        raise ResultError(
-            "Native all-rtstop-sites.tsv is empty or missing columns: "
-            + ", ".join(sorted(required - set(rows[0] if rows else [])))
-        )
+    with tarfile.open(archive, "r:gz") as handle:
+        grouped = []
+        legacy = []
+        for member in handle:
+            parts = member.name.split("/")
+            if member.name == target:
+                legacy.append(member)
+            elif (
+                len(parts) == 5
+                and parts[:2] == ["cohort", "groups"]
+                and parts[3:] == [species, "all-rtstop-sites.tsv"]
+            ):
+                grouped.append(member)
+        members = grouped or legacy
+        if not members:
+            raise ResultError(f"Native result archive lacks {target} or per-group site tables")
+        seen: set[str] = set()
+        for member in members:
+            if not member.isfile() or member.name in seen:
+                raise ResultError(f"Invalid or duplicate native archive entry: {member.name}")
+            seen.add(member.name)
+            stream = handle.extractfile(member)
+            if stream is None:
+                raise ResultError(f"Could not read {member.name}")
+            with io.TextIOWrapper(stream, encoding="utf-8", newline="") as text:
+                reader = csv.DictReader(text, delimiter="\t")
+                missing = required - set(reader.fieldnames or [])
+                if missing:
+                    raise ResultError(
+                        f"{member.name} is missing columns: {', '.join(sorted(missing))}"
+                    )
+                rows.extend(reader)
+    if not rows:
+        raise ResultError("Native all-rtstop-sites.tsv contains no observed sites")
     return rows, archive
 
 
@@ -303,10 +325,10 @@ def prepare_site_motif_inputs(
     max_per_label: int = 10_000,
     reference_cache: str | Path | None = None,
 ) -> MotifPreparation:
-    """Create a motif sequences FASTA and sites TSV from native Cell21 evidence."""
+    """Create a motif sequences FASTA and sites TSV from native RT-stop evidence."""
     task = Path(result_dir).expanduser().resolve()
     design = _design(task)
-    workflow = get_workflow(str(design["pipeline_id"]))
+    workflow = workflow_by_id(str(design["pipeline_id"]))
     if workflow.route != "site":
         raise ResultError("Motif preparation requires a site-level workflow result")
     if flank < 10 or flank > 100:
@@ -325,7 +347,7 @@ def prepare_site_motif_inputs(
     selected_cohort = cohort or (cohorts[0] if len(cohorts) == 1 else "")
     if not selected_cohort:
         raise ResultError(
-            "Cell21 result contains multiple cohorts; select one with --cohort: "
+            "The site-level result contains multiple cohorts; select one with --cohort: "
             + ", ".join(cohorts)
         )
     if selected_cohort not in cohorts:
@@ -393,7 +415,7 @@ def prepare_site_motif_inputs(
         genome_rows = [row for row in selected if row["branch"] == "genome"]
         if genome_rows:
             if "genome" not in sources:
-                raise ResultError("Cell21 task source contract has no genome FASTA")
+                raise ResultError("The site-level task's selected reference has no genome FASTA")
             sequences_by_site.update(
                 _genome_windows(
                     genome_rows,

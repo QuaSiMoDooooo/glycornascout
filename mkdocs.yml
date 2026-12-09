@@ -73,18 +73,6 @@ plugins:
             Quick start: 快速开始
             Workflows: 分析流程
             Selection guide: 流程选择指南
-            Cell21 RT-stop: Cell21 RT-stop
-            Surface-seq: Surface-seq
-            MERR-HRP-seq: MERR-HRP-seq
-            N-glycosylated SPCgRNA: N-糖基化 SPCgRNA
-            Cell24: Cell24
-            GalNAz exosome ONT: GalNAz 外泌体 ONT
-            rPAL-seq: rPAL-seq
-            O-glycosylated TnORNA: O-糖基化 TnORNA
-            SCOOPS-seq: SCOOPS-seq
-            AMOUR: AMOUR
-            Large-EV glycoRNA: 大囊泡 glycoRNA
-            VEGF-A: VEGF-A
             Identify: 鉴定
             Reference auto-build: 参考数据自动构建
             Tools: 下游工具
@@ -94,8 +82,8 @@ plugins:
             Parameters and sample roles: 参数与样本角色
             Output layout: 输出目录
             Tutorials: 实战教程
-            Cell24 full FASTQ: Cell24 完整 FASTQ
-            Cell21 full FASTQ: Cell21 完整 FASTQ
+            WGA glycoRNA profiling full FASTQ: WGA glycoRNA profiling 完整 FASTQ
+            GlycoRNA RT-stop mapping full FASTQ: GlycoRNA RT-stop mapping 完整 FASTQ
             Result-linked tools: 结果联动工具
             Development: 开发
             Architecture: 架构
@@ -126,18 +114,18 @@ nav:
   - Quick start: quickstart.md
   - Workflows:
       - Selection guide: workflows/index.md
-      - Cell21 RT-stop: workflows/cell21.md
-      - Surface-seq: workflows/surface.md
-      - MERR-HRP-seq: workflows/merr.md
-      - N-glycosylated SPCgRNA: workflows/spcgrna.md
-      - Cell24: workflows/cell24.md
-      - GalNAz exosome ONT: workflows/ont.md
+      - GlycoRNA RT-stop mapping: workflows/cell21.md
+      - Surface-FISHseq: workflows/surface.md
+      - MERR HRP-seq: workflows/merr.md
+      - SPCgRNA (N-glycoRNA): workflows/spcgrna.md
+      - WGA glycoRNA profiling: workflows/cell24.md
+      - GalNAz-ONT glycoRNA profiling: workflows/ont.md
       - rPAL-seq: workflows/rpal.md
-      - O-glycosylated TnORNA: workflows/tnorna.md
+      - TnORNA (Tn-type O-glycoRNA): workflows/tnorna.md
       - SCOOPS-seq: workflows/scoops.md
       - AMOUR: workflows/amour.md
-      - Large-EV glycoRNA: workflows/ev.md
-      - VEGF-A: workflows/vegf.md
+      - Large-EV glycoRNA profiling: workflows/ev.md
+      - VEGF-A165 RNA capture: workflows/vegf.md
   - Identify: identify.md
   - Reference auto-build: reference-auto-build.md
   - Tools: tools.md
@@ -147,8 +135,8 @@ nav:
   - Parameters and sample roles: parameters.md
   - Output layout: output-layout.md
   - Tutorials:
-      - Cell24 full FASTQ: tutorials/cell24.md
-      - Cell21 full FASTQ: tutorials/cell21.md
+      - WGA glycoRNA profiling full FASTQ: tutorials/cell24.md
+      - GlycoRNA RT-stop mapping full FASTQ: tutorials/cell21.md
       - Result-linked tools: tutorials/tools.md
   - Development:
       - Architecture: architecture.md

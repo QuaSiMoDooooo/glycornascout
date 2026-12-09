@@ -7,7 +7,7 @@ package:
 
 source:
   url: https://files.pythonhosted.org/packages/source/g/glycornascout/{{ name }}-{{ version }}.tar.gz
-  sha256: 6e3589711b824db9f9ec61544e2131a873a322cd815a217acaba17f9a7ac60ea
+  sha256: e08f15c12bb070612dd44b63b2512b13c0f80807c6946a8fe21a077c334f301c
 
 build:
   noarch: python

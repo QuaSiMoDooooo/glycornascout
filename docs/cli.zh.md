@@ -21,7 +21,15 @@ glycornascout doctor [--json]
 
 ## reference
 
-`reference` 写入 auto-build 来源计划。`--download` 下载全部已解析 URL，`--build` 下载并编译可供任务使用的原生参考 ZIP。核心物种使用冻结的跨数据库来源合同。`surface`、`merr`、`amour`、`scoops` 和 `ont` 可通过 Ensembl 解析非核心物种。`--spec` 用于显式提供程序链接，尤其适合需要跨数据库来源的流程。
+`reference` 写入 auto-build 来源计划。`--download` 下载全部已解析 URL，`--build` 下载并编译可供任务使用的原生参考 ZIP。核心物种使用冻结的跨数据库来源合同。Surface-FISHseq、MERR HRP-seq、AMOUR、SCOOPS-seq 和 GalNAz-ONT glycoRNA profiling 可通过 Ensembl 解析非核心物种。`--spec` 用于显式提供程序链接，尤其适合需要跨数据库来源的流程。
+
+## export
+
+```bash
+glycornascout export --result results/wga-glycorna --kind alignment --out alignment.tsv
+```
+
+`candidates`、`evidence`、`samples`、`alignment` 导出 TSV；`annotations`、`distribution`、`reproduction` 导出 JSON；`native` 导出原生结果归档。命令不会覆盖已存在的输出文件。
 
 ## tool
 

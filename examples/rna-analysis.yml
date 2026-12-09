@@ -1,5 +1,5 @@
 schema_version: 1
-workflow: cell24
+workflow: WGA glycoRNA profiling
 species: mouse
 reference:
   mode: prepared
@@ -20,7 +20,7 @@ parameters:
   counts_per_library: 30
   fdr: 0.05
   rpm_fold: 4
-output_dir: results/cell24-pmn
+output_dir: results/wga-glycorna-pmn
 threads: 32
 validate_fastq: true
 execute: true

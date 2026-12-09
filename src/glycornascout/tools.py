@@ -11,7 +11,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Literal, cast
 
-from glycornascout.catalog import get_workflow
+from glycornascout.catalog import get_workflow, workflow_by_id
 from glycornascout.errors import ToolError
 from glycornascout.runtime import RuntimePaths, activated_runtime, native_python
 
@@ -187,7 +187,7 @@ class MotifTool:
     ) -> dict[str, object]:
         """Run motif analysis while preserving the native positive/control design."""
         if get_workflow(workflow).route != "site":
-            raise ToolError("Motif analysis accepts site-level workflows such as Cell21")
+            raise ToolError(f"Motif analysis requires {workflow_by_id('cell21').name}")
         selected = tuple(method.casefold() for method in methods)
         if not selected or any(method not in {"ame", "fimo", "streme"} for method in selected):
             raise ToolError("Motif methods must be a non-empty subset of ame, fimo, streme")

@@ -29,7 +29,7 @@ jobs:
         run: pip install -e ".[docs]"
       - name: Build strict
         run: mkdocs build --strict
-      - name: Verify bilingual output
+      - name: Verify bilingual output and public workflow names
         run: python scripts/verify-docs-i18n.py
       - name: Configure Git
         run: |

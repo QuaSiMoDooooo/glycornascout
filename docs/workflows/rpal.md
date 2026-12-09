@@ -8,7 +8,9 @@ cellular and extracellular material. *bioRxiv* (2025). DOI:
 
 ## Study object
 
-SialoglycoRNA at transcript and family resolution, with a separate site branch.
+SialoglycoRNA at transcript and family resolution. GlycoRNAScout exposes rPAL-seq
+on the RNA route. The native RT-stop branch is retained in the workflow outputs;
+GlycoRNA RT-stop mapping is the public site-level identification workflow.
 
 ## Library strategy
 
@@ -18,6 +20,9 @@ Catch-and-release capture with Input, IP and control libraries.
 
 UMI-aware mapping and deconvolution, long-rRNA normalization, paired DESeq2
 contrasts and deterministic tie handling.
+Each group is processed independently. RNA contrasts use the complete Input,
+IP and Control replicate sets. If the paired model cannot be fitted, the
+comparison retains normalized descriptive effects with no significance values.
 
 ## Evidence unit
 
@@ -25,5 +30,5 @@ RNA or family enrichment under the source contrast.
 
 ## Select this workflow when
 
-the experiment follows the rPAL capture design and the biosample group can be
-kept within one native comparison.
+The experiment follows the rPAL capture design and each group supplies its own
+matched Input, IP and Control libraries.

@@ -12,9 +12,8 @@ Regenerate with:
 python scripts/render-contract-docs.py
 ```
 
-## 21-Cell-GSE136967
+## GlycoRNA RT-stop mapping
 
-- Workflow ID: `cell21`
 - Route: `site`
 - Example species: `human`
 
@@ -35,15 +34,14 @@ python scripts/render-contract-docs.py
 
 | Parameter | Type | Default | Range or choices | Group | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `log2fc_strict_threshold` | number | `1` | [0.0, 20.0] | results | Select repeat, tRNA and genome source sites with log2 fold strictly above this threshold. |
-| `mapq` | choice | `30` | `30`, `42` | results | Select the MAPQ 30 or MAPQ 42 signal computed by the native cascade, in all three RT-stop branches. |
+| `log2fc_strict_threshold` | number | `1` | [0.0, 20.0] | results | Sets the minimum log₂ enrichment for candidate RT-stop sites. |
+| `mapq` | choice | `30` | `30`, `42` | mapping | Sets the minimum mapping quality for reads used to count RT-stops. |
 | `pseudocount` | number | `0.001` | [1e-06, 100.0] | statistics | Add this RPM pseudocount to numerator and denominator before log2 fold calculation. |
 | `quality_percent` | integer | `80` | [1.0, 100.0] | quality | Percentage of bases that must pass the Phred threshold. |
 | `quality_phred` | integer | `25` | [0.0, 40.0] | quality | FASTX base quality threshold before sequence collapsing. |
 
-## 20 GB Surface-seq
+## Surface-FISHseq
 
-- Workflow ID: `surface`
 - Route: `rna`
 - Example species: `human`
 
@@ -70,15 +68,12 @@ python scripts/render-contract-docs.py
 
 | Parameter | Type | Default | Range or choices | Group | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `el4_alpha` | number | `0.05` | [1e-06, 1.0] | results | DESeq2 alpha for the corresponding assay contrast and independent filtering. |
-| `el4_log2fc` | number | `1` | [0.0, 20.0] | results | Minimum positive log2 fold for the corresponding DESeq2 assay contrast. |
-| `pbmc_alpha` | number | `0.15` | [1e-06, 1.0] | results | DESeq2 alpha for the corresponding assay contrast and independent filtering. |
-| `pbmc_log2fc` | number | `1` | [0.0, 20.0] | results | Minimum positive log2 fold for the corresponding DESeq2 assay contrast. |
+| `pbmc_alpha` | number | `0.15` | [1e-06, 1.0] | statistics | Sets the FDR cutoff used for DESeq2 independent filtering and candidate selection. |
+| `pbmc_log2fc` | number | `1` | [0.0, 20.0] | results | Sets the minimum log₂ fold change for Test vs Control candidates. |
 | `trim_window_quality` | integer | `15` | [0.0, 40.0] | quality | Mean Phred cutoff in a four-base Trimmomatic window. |
 
-## 23-AcsBiochem-MERR-HRP-seq
+## MERR HRP-seq
 
-- Workflow ID: `merr`
 - Route: `rna`
 - Example species: `human`
 
@@ -101,14 +96,13 @@ python scripts/render-contract-docs.py
 | --- | --- | --- | --- | --- | --- |
 | `adapter_error` | number | `0.1` | [0.0, 0.5] | quality | Maximum adapter error fraction on paired reads. |
 | `adapter_overlap` | integer | `3` | [1.0, 30.0] | quality | Minimum cutadapt overlap for paired reads. |
-| `fdr` | number | `0.05` | [1e-06, 1.0] | results | Apply the source-defined small-RNA or total-RNA diagnostic contrast threshold. |
-| `p_value` | number | `0.05` | [1e-06, 1.0] | results | Apply the source-defined small-RNA or total-RNA diagnostic contrast threshold. |
-| `small_log2fc` | number | `2` | [1e-06, 20.0] | results | Apply the source-defined small-RNA or total-RNA diagnostic contrast threshold. |
-| `total_log2fc` | number | `4` | [1e-06, 20.0] | results | Apply the source-defined small-RNA or total-RNA diagnostic contrast threshold. |
+| `fdr` | number | `0.05` | [1e-06, 1.0] | results | Sets the FDR cutoff for the total-RNA comparison. |
+| `p_value` | number | `0.05` | [1e-06, 1.0] | results | Sets the raw P-value cutoff for the small-RNA comparison. |
+| `small_log2fc` | number | `2` | [1e-06, 20.0] | results | Sets the log₂ fold change threshold for the small-RNA comparison. |
+| `total_log2fc` | number | `4` | [1e-06, 20.0] | results | Sets the log₂ fold change threshold for the total-RNA comparison. |
 
-## 23-AnalChem-N-glycosylated-SPCgRNA
+## SPCgRNA (N-glycoRNA)
 
-- Workflow ID: `spcgrna`
 - Route: `rna`
 - Example species: `human`
 
@@ -128,9 +122,8 @@ python scripts/render-contract-docs.py
 | `minimum_count` | integer | `0` | [0.0, 1000000.0] | results | Display RNA identities with a positive count above this threshold in at least one sample. |
 | `minimum_length` | integer | `17` | [10.0, 100.0] | quality | Minimum retained read length in Trimmomatic and cutadapt. |
 
-## 24-Cell-rerun-GSE224128
+## WGA glycoRNA profiling
 
-- Workflow ID: `cell24`
 - Route: `rna`
 - Example species: `mouse`
 
@@ -138,22 +131,21 @@ python scripts/render-contract-docs.py
 
 | Template role | Condition | Assay | Layout |
 | --- | --- | --- | --- |
-| `pMN_Input` | `Input` | cell24-small | single-end |
-| `pMN_WGA` | `WGA` | cell24-small | single-end |
+| `pMN_Input` | `Input` | Small RNA | single-end |
+| `pMN_WGA` | `WGA` | Small RNA | single-end |
 
 ### Parameters
 
 | Parameter | Type | Default | Range or choices | Group | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `counts_per_library` | integer | `30` | [0.0, 1000000.0] | results | Retain sequences with total counts strictly greater than this value times the actual number of independent libraries supplied for the same species. Two libraries use >60 by default; technical runs and mates do not add libraries. |
-| `fdr` | number | `0.05` | [1e-06, 1.0] | results | Select glycoRNA enrichment candidates using the right-tail Fisher test; BH covers every retained sequence within each matched capture/Input comparison. |
-| `rpm_fold` | number | `4` | [1.0, 1000.0] | results | Require capture/Input RPM fold at least this value, including zero-Input sequences that pass the Fisher/BH cutoff. |
+| `counts_per_library` | integer | `30` | [0.0, 1000000.0] | statistics | Tests sequences with pooled counts above this value times the number of libraries. |
+| `fdr` | number | `0.05` | [1e-06, 1.0] | results | Retains candidate RNAs with BH-adjusted P-values below this cutoff. |
+| `rpm_fold` | number | `4` | [1.0, 1000.0] | results | Sets the minimum ratio of capture RPM to Input RPM. |
 | `seed_length` | integer | `18` | [4.0, 32.0] | mapping | Seed length for ncRNA and genome alignments. |
 | `seed_mismatches` | integer | `0` | [0.0, 1.0] | mapping | Allowed mismatches per Bowtie2 seed. |
 
-## 25-NCB-GalNAz-seq-exosome-ONT
+## GalNAz-ONT glycoRNA profiling
 
-- Workflow ID: `ont`
 - Route: `rna`
 - Example species: `human`
 
@@ -178,14 +170,13 @@ python scripts/render-contract-docs.py
 
 | Parameter | Type | Default | Range or choices | Group | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `fdr` | number | `0.05` | [1e-06, 1.0] | results | Web candidate cutoff for native edgeR transcript tests. |
-| `log2fc` | number | `4` | [0.0, 20.0] | results | Web candidate selection from the native nonzero-filter edgeR transcript results. |
-| `min_count` | number | `1` | [0.0, 1000.0] | statistics | Minimum count in the native sensitivity branch. |
+| `fdr` | number | `0.05` | [1e-06, 1.0] | results | Sets the FDR cutoff for enriched transcript candidates. |
+| `log2fc` | number | `4` | [0.0, 20.0] | results | Sets the minimum log₂ fold change for enriched transcript candidates. |
+| `min_count` | number | `1` | [0.0, 1000.0] | statistics | Sets the minimum read count for the filterByExpr sensitivity analysis. |
 | `secondary` | integer | `100` | [1.0, 1000.0] | mapping | Maximum secondary transcript alignments in map-ont. |
 
-## 25-biorixv-rPAL-seq
+## rPAL-seq
 
-- Workflow ID: `rpal`
 - Route: `rna`
 - Example species: `human`
 
@@ -216,9 +207,8 @@ python scripts/render-contract-docs.py
 | `umi_iterations` | integer | `30` | [1.0, 200.0] | statistics | Maximum iterations in abundance-weighted UMI assignment. |
 | `umi_tolerance` | number | `0.001` | [1e-06, 0.1] | statistics | Convergence tolerance for abundance-weighted UMI assignment. |
 
-## 25-AnalChem-O-Glycosylated-TnORNA
+## TnORNA (Tn-type O-glycoRNA)
 
-- Workflow ID: `tnorna`
 - Route: `rna`
 - Example species: `human`
 
@@ -238,9 +228,8 @@ python scripts/render-contract-docs.py
 | `minimum_count` | integer | `0` | [0.0, 1000000.0] | results | Display RNA identities with a positive count above this threshold in at least one sample. |
 | `minimum_length` | integer | `17` | [10.0, 100.0] | quality | Minimum retained read length in Trimmomatic and cutadapt. |
 
-## 25-MolCell-SCOOPS-seq
+## SCOOPS-seq
 
-- Workflow ID: `scoops`
 - Route: `rna`
 - Example species: `human`
 
@@ -261,14 +250,11 @@ python scripts/render-contract-docs.py
 
 | Parameter | Type | Default | Range or choices | Group | Purpose |
 | --- | --- | --- | --- | --- | --- |
-| `background_count` | number | `32` | [1.0, 10000.0] | statistics | All four SCOOPS libraries must meet this abundance for background normalization. |
-| `background_ratio` | number | `2` | [1.0, 100.0] | statistics | Require mean WT below mean KO divided by this ratio. |
-| `log2fc` | number | `2` | [0.0, 20.0] | results | Require corrected WT/(KO+1) log2 fold above this value. |
-| `replicate_count` | number | `32` | [0.0, 10000.0] | results | Both corrected WT replicate abundances must exceed this value. |
+| `log2fc` | number | `2` | [0.0, 20.0] | results | Sets the minimum log₂ enrichment of SCOOPS over Input within each group. |
+| `replicate_count` | number | `32` | [0.0, 10000.0] | results | Every SCOOPS library in the group must exceed this normalized count. |
 
-## 25-proteincell-AMOUR
+## AMOUR
 
-- Workflow ID: `amour`
 - Route: `rna`
 - Example species: `mouse`
 
@@ -295,9 +281,8 @@ python scripts/render-contract-docs.py
 | `fragment_sd` | integer | `10` | [1.0, 1000.0] | mapping | Fragment length standard deviation for single-end Kallisto. |
 | `tpm` | number | `50` | [0.0, 1000000.0] | results | Select transcripts exceeding this TPM in at least one replicate within a cohort. |
 
-## 26-NSMB-EV
+## Large-EV glycoRNA profiling
 
-- Workflow ID: `ev`
 - Route: `rna`
 - Example species: `human`
 
@@ -315,13 +300,12 @@ python scripts/render-contract-docs.py
 | Parameter | Type | Default | Range or choices | Group | Purpose |
 | --- | --- | --- | --- | --- | --- |
 | `adapter_overlap` | integer | `8` | [1.0, 30.0] | quality | Minimum overlap for linker or Illumina adapter matching. |
-| `log2fc` | number | `2.5` | [0.0, 20.0] | results | Positive log2 fold threshold for native edgeR Up calls. |
+| `log2fc` | number | `2.5` | [0.0, 20.0] | results | Sets the minimum log₂ fold change for enriched RNA calls. |
 | `minimum_length` | integer | `15` | [10.0, 100.0] | quality | Minimum read length after library-specific adapter clipping. |
-| `p_value` | number | `0.05` | [1e-06, 1.0] | results | Raw P-value cutoff for native Up and Down regulation labels. |
+| `p_value` | number | `0.05` | [1e-06, 1.0] | results | Sets the raw P-value cutoff for differential abundance calls. |
 
-## 26-Nature-VEGF
+## VEGF-A165 RNA capture
 
-- Workflow ID: `vegf`
 - Route: `rna`
 - Example species: `human`
 

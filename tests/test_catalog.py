@@ -1,10 +1,15 @@
+import pytest
+
 from glycornascout.catalog import (
     CORE_SPECIES,
     WORKFLOWS,
     get_workflow,
     supported_combinations,
+    workflow_by_id,
     workflows_for_route,
 )
+from glycornascout.contract import workflow_contract
+from glycornascout.errors import ConfigurationError
 
 
 def test_catalog_contains_twelve_unique_workflows() -> None:
@@ -29,6 +34,15 @@ def test_every_workflow_has_literature_and_dataset_metadata() -> None:
         assert workflow.analysis
 
 
-def test_get_workflow_uses_canonical_id() -> None:
-    assert get_workflow("cell24").route == "rna"
-    assert get_workflow("cell21").route == "site"
+def test_workflow_by_id_uses_canonical_id() -> None:
+    assert workflow_by_id("cell24").route == "rna"
+    assert workflow_by_id("cell21").route == "site"
+
+
+def test_public_names_match_the_exported_webserver_contract() -> None:
+    assert len({workflow.name.casefold() for workflow in WORKFLOWS}) == 12
+    for workflow in WORKFLOWS:
+        assert workflow.name == workflow_contract(workflow.id).name
+        assert get_workflow(workflow.name) == workflow_by_id(workflow.id)
+        with pytest.raises(ConfigurationError, match="current workflow name"):
+            get_workflow(workflow.id)

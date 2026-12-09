@@ -30,22 +30,18 @@ Create an analysis file:
 
 ```yaml
 schema_version: 1
-workflow: cell24
+workflow: WGA glycoRNA profiling
 species: mouse
 reference:
   mode: prepared
 samples:
   - sample_id: pMN_Input
     condition: Input
-    cohort: pMN
-    replicate: "1"
-    template_role: pMN_Input
+    group: pMN
     fastq1: /data/SRR27034834.fastq.gz
   - sample_id: pMN_WGA
     condition: WGA
-    cohort: pMN
-    replicate: "1"
-    template_role: pMN_WGA
+    group: pMN
     fastq1: /data/SRR27034830.fastq.gz
 parameters:
   counts_per_library: 30
@@ -112,7 +108,7 @@ Site-level motif analysis accepts a sequences FASTA and a site design TSV:
 ```bash
 glycornascout tool \
   --motif \
-  --workflow cell21 \
+  --workflow "GlycoRNA RT-stop mapping" \
   --species human \
   --sequences sequences.fa \
   --sites sites.tsv \

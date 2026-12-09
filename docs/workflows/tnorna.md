@@ -1,4 +1,4 @@
-# O-glycosylated TnORNA
+# TnORNA (Tn-type O-glycoRNA)
 
 ## Source
 

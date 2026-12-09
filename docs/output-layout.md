@@ -8,6 +8,7 @@
       candidates.tsv
       evidence.tsv
       qc.tsv
+      alignment-summary.json
       candidate-annotations.json
       rna-distribution.json
       native-results.tar.gz
@@ -29,7 +30,16 @@ Prepared-reference tasks also retain `reference-source-binding.json` and the
 task-local `reference-runtime/`. Auto-build or uploaded tasks add
 `reference-build.json`. The native configuration is stored under
 `native-template/main/config/config.json`; `native-results.tar.gz` includes
-the effective native configuration.
+the original workflow count and statistics tables. Multi-group tasks keep
+independent native tables per group; the public tables preserve group labels.
+Use `ResultRepository.sections()` for samples, comparisons, alignment, QC and
+evidence summaries, and `export_table()` for the corresponding Web TSV
+projection of candidates, evidence, samples or alignment. Exports leave the
+native identifiers and values on disk unchanged.
+`distribution()` keeps native count units and separates unavailable counts
+from an empty set of selected candidates. `reproduction()` lists the saved
+effective parameters and task-local records, including each group's native
+configuration when the workflow executes groups independently.
 
 ## Candidate fields
 

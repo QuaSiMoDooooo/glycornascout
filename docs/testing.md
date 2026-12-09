@@ -70,8 +70,8 @@ The package must cover:
 
 Two complete representative runs are required:
 
-- Cell21 human: site-level identification and annotation;
-- Cell24 mouse PMN Input/WGA: RNA-level identification and annotation.
+- GlycoRNA RT-stop mapping human: site-level identification and annotation;
+- WGA glycoRNA profiling mouse PMN Input/WGA: RNA-level identification and annotation.
 
 Each run compares its candidates, evidence, statistics, source annotations and
 count units with the accepted Web baseline.
@@ -82,8 +82,8 @@ space:
 ```bash
 PYTHONPATH=src python scripts/validate-identify-configuration.py \
   --runtime /path/to/GlycoRNA_webserver \
-  --job /path/to/runtime/jobs/cell24_demo \
-  --out /path/to/new-cell24-run \
+  --job /path/to/saved-wga-result \
+  --out /path/to/new-wga-glycorna-run \
   --threads 32 \
   --validate-fastq \
   --execute
@@ -93,13 +93,13 @@ Compare the package tables with the saved baseline:
 
 ```bash
 python scripts/compare-e2e-result.py \
-  --package-result /path/to/new-cell24-run/task \
-  --baseline-job /path/to/runtime/jobs/cell24_demo \
-  --cell24-unified-reference \
+  --package-result /path/to/new-wga-glycorna-run/task \
+  --baseline-job /path/to/saved-wga-result \
+  --wga-glycorna-unified-reference \
   --output /path/to/comparison.json
 ```
 
-The Cell24 mode verifies that sequence-level purified/Input counts and
+The WGA glycoRNA profiling mode verifies that sequence-level purified/Input counts and
 selection decisions are identical, then independently recomputes RPM, fold,
 right-tail Fisher p-values, within-comparison BH and enrichment decisions from
 each run's own all-mapped denominators. It also verifies that each public
@@ -119,14 +119,14 @@ than constants for every reference release.
 The independent Fisher/BH recomputation uses NumPy and SciPy from the
 `workflows` optional dependency.
 
-For the unified Cell21 reference, run the source-site and annotation-expansion
+For the unified GlycoRNA RT-stop mapping reference, run the source-site and annotation-expansion
 audit:
 
 ```bash
 python scripts/compare-e2e-result.py \
-  --package-result /path/to/new-cell21-run/task \
-  --baseline-job /path/to/runtime/jobs/cell21_demo \
-  --cell21-unified-reference \
+  --package-result /path/to/new-rt-stop-mapping-run/task \
+  --baseline-job /path/to/saved-rt-stop-result \
+  --rt-stop-mapping-unified-reference \
   --output /path/to/comparison.json
 ```
 
@@ -140,11 +140,11 @@ annotation evidence.
 
 ## One-stop motif acceptance
 
-Run the Cell21 result path with `AnalysisConfig.motif` or:
+Run the GlycoRNA RT-stop mapping result path with `AnalysisConfig.motif` or:
 
 ```bash
 glycornascout identify \
-  --config cell21.yml \
+  --config rt-stop-mapping.yml \
   --mode site \
   --motif \
   --motif-cohort H9 \

@@ -1,4 +1,9 @@
+import io
+import json
+import sys
+from contextlib import nullcontext
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -39,9 +44,63 @@ def test_site_rows_with_one_rna_identity_are_not_ambiguous(tmp_path: Path) -> No
     assert repository.find(rna_id="URS1")["candidate_id"] == "site-1"
 
 
+def test_site_rows_with_multiple_rna_occurrences_require_a_choice(tmp_path: Path) -> None:
+    repo = _result(tmp_path)
+    repo.candidates_path.write_text(
+        "candidate_id\trna_id\tannotation_locus\n"
+        "c1\tURS1\tchr1:10-20(+)\n"
+        "c2\tURS1\tchr2:10-20(-)\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ResultError, match="RNA occurrence"):
+        repo.find(rna_id="URS1", scope="reference")
+    assert repo.find(rna_id="URS1", interval="chr2:10-20(-)")["candidate_id"] == "c2"
+
+
+def test_legacy_context_uses_web_group_projection(tmp_path: Path, monkeypatch) -> None:
+    repo = _result(tmp_path)
+    (tmp_path / "config.yaml").write_text("web_design:\n  pipeline_id: cell24\n", encoding="utf-8")
+    (repo.result_dir / "evidence.tsv").write_text(
+        "candidate_id\tgroup_id\nc1\tpMN:pMN_WGA\nc2\tother:other_WGA\n", encoding="utf-8"
+    )
+    module = ModuleType("glycoserver.result_groups")
+
+    class Grouping:
+        def project_many(self, row):
+            return [dict(row, group_id=row["group_id"].split(":")[0])]
+
+    module.evidence_groups = lambda design: Grouping()
+    monkeypatch.setitem(sys.modules, module.__name__, module)
+    monkeypatch.setattr("glycornascout.results.activated_runtime", lambda runtime: nullcontext())
+    repo.runtime = object()
+    assert repo.fasta(rna_id="URS1", group="pMN") == ">URS1\nACGT\n"
+    with pytest.raises(ResultError, match="No candidate"):
+        repo.fasta(rna_id="URS2", group="pMN")
+
+
 def test_fasta_uses_exact_candidate_sequence(tmp_path: Path) -> None:
     repository = _result(tmp_path)
     assert repository.fasta(rna_id="URS1") == ">URS1\nACGT\n"
+
+
+def test_candidates_use_public_ids_without_collapsing_groups_or_fragments(tmp_path: Path) -> None:
+    repository = _result(tmp_path)
+    repository.candidates_path.write_text(
+        "candidate_id\trna_id\tgroup_id\tsequence\n"
+        "x1\tgroup-a:SEQ1\tA\tACGU\n"
+        "x2\tgroup-b:SEQ2\tB\tGGCA\n",
+        encoding="utf-8",
+    )
+    repository.annotations_path.write_text(
+        '{"candidates":{"group-a:SEQ1":{"reference_ids":["NR_1.1"],"rna_name":"RNA one"},'
+        '"group-b:SEQ2":{"reference_ids":["NR_1.1"],"rna_name":"RNA one"}}}',
+        encoding="utf-8",
+    )
+    with pytest.raises(ResultError, match="specify a group or a candidate ID"):
+        repository.find(rna_id="NR_1.1")
+    assert repository.find(rna_name="RNA one", group="B")["candidate_id"] == "x2"
+    assert repository.find(rna_id="Candidate-000001")["candidate_id"] == "x1"
+    assert repository.find(rna_id="NR_1.1", scope="reference")["candidate_id"] == "x1"
 
 
 def test_find_rejects_missing_selector(tmp_path: Path) -> None:
@@ -59,3 +118,115 @@ def test_missing_sequence_has_actionable_error(tmp_path: Path) -> None:
     )
     with pytest.raises(ResultError, match="task-bound reference"):
         repository.sequence(repository.find(rna_id="URS1"))
+
+
+def test_web_result_sections_and_public_exports_preserve_native_files(
+    tmp_path: Path, monkeypatch
+) -> None:
+    repo = _result(tmp_path)
+    config = tmp_path / "config.yaml"
+    config.write_text("web_design:\n  pipeline_id: cell24\n", encoding="utf-8")
+    before = repo.candidates_path.read_bytes()
+    monkeypatch.setattr("glycornascout.results.activated_runtime", lambda runtime: nullcontext())
+    sections = ModuleType("glycoserver.result_sections")
+    sections.payload = lambda job, root: {"design": job["design"], "alignment": None}
+    sections.samples_tsv = lambda job, root: "sample_id\tspecies\nA\tmouse\n"
+    projection = ModuleType("glycoserver.public_results")
+    projection.public_result_table = lambda root, design, name: io.BytesIO(name.encode())
+    alignment = ModuleType("glycoserver.result_alignment")
+    alignment.payload = lambda root, design: None
+    alignment.alignment_tsv = lambda data: "sample_id\tstage\nA\tTrim\n"
+    for module in [sections, projection, alignment]:
+        monkeypatch.setitem(sys.modules, module.__name__, module)
+    with pytest.raises(ResultError, match="native runtime"):
+        repo.sections()
+    with pytest.raises(ResultError, match="native runtime"):
+        repo.export_table("samples", tmp_path / "samples.tsv")
+    repo.runtime = object()
+    assert repo.sections()["design"]["pipeline_id"] == "cell24"
+    assert (
+        repo.export_table("evidence", tmp_path / "projection.tsv").read_bytes() == b"evidence.tsv"
+    )
+    assert repo.export_table("samples", tmp_path / "samples.tsv").read_text().endswith("A\tmouse\n")
+    with pytest.raises(FileExistsError):
+        repo.export_table("candidates", repo.candidates_path)
+    with pytest.raises(ResultError, match="does not provide"):
+        repo.export_table("alignment", tmp_path / "alignment.tsv")
+    alignment.payload = lambda root, design: {"rows": []}
+    assert (
+        repo.export_table("alignment", tmp_path / "alignment.tsv").read_text().endswith("A\tTrim\n")
+    )
+    assert repo.candidates_path.read_bytes() == before
+
+
+def test_reproduction_retains_explicit_rna_type_selection(tmp_path: Path) -> None:
+    candidates = tmp_path / "analysis/result/candidates.tsv"
+    candidates.parent.mkdir(parents=True)
+    candidates.write_text("candidate_id\n", encoding="utf-8")
+    (tmp_path / "config.yaml").write_text(
+        "web_design:\n  pipeline_id: cell24\n  species: mouse\n  target_rna_types: [snoRNA]\n",
+        encoding="utf-8",
+    )
+    assert ResultRepository(tmp_path).reproduction()["target_rna_types"] == ["snoRNA"]
+
+
+def test_cell24_reference_scope_uses_only_the_bound_parent(tmp_path: Path, monkeypatch) -> None:
+    repo = _result(tmp_path)
+    (tmp_path / "config.yaml").write_text("web_design:\n  pipeline_id: cell24\n", encoding="utf-8")
+    monkeypatch.setattr("glycornascout.results.activated_runtime", lambda runtime: nullcontext())
+    runtime = ModuleType("glycoserver.literature_results")
+    runtime.sequence_for = lambda *args: pytest.fail(
+        "Candidate fallback must not run for Cell24 parent"
+    )
+    cell24 = ModuleType("glycoserver.cell24_results")
+    cell24.parent_sequence = lambda root, design, rna_id: (
+        {"sequence": "AUACGUUA"} if rna_id == "URS1" else None
+    )
+    monkeypatch.setitem(sys.modules, runtime.__name__, runtime)
+    monkeypatch.setitem(sys.modules, cell24.__name__, cell24)
+    repo.runtime = object()
+    assert repo.fasta(rna_id="URS1") == ">URS1\nACGT\n"
+    assert repo.fasta(rna_id="URS1", scope="reference") == ">URS1\nATACGTTA\n"
+    with pytest.raises(ResultError, match="No complete RNA sequence"):
+        repo.fasta(rna_id="URS2", scope="reference")
+
+
+def test_result_artifacts_reuse_public_projection(tmp_path: Path, monkeypatch) -> None:
+    repo = _result(tmp_path)
+    (tmp_path / "config.yaml").write_text("web_design:\n  pipeline_id: cell24\n", encoding="utf-8")
+    original = repo.result_dir / "native-results.tar.gz"
+    original.write_bytes(b"original native archive")
+    monkeypatch.setattr("glycornascout.results.activated_runtime", lambda runtime: nullcontext())
+    projection = ModuleType("glycoserver.public_results")
+    projection.public_annotation_document = lambda data: {"public": data}
+    projection.public_json_document = dict
+    projection.public_native_archive = lambda path, candidates: io.BytesIO(b"public native archive")
+    annotation = ModuleType("glycoserver.result_annotations")
+    annotation.load_annotations = lambda path, design: {"candidates": {}}
+    counts = ModuleType("glycoserver.result_distributions")
+    counts.METRICS = {"cell24": ("weighted_reads", "Weighted reads by RNA category")}
+    counts.load_distribution = lambda path, design: {
+        "aligned_read_status": "available",
+        "aligned_read_unit": "weighted_reads",
+        "selected_total": 0,
+        "input_signature": "private",
+        "sample_support": {},
+    }
+    for module in (projection, annotation, counts):
+        monkeypatch.setitem(sys.modules, module.__name__, module)
+    repo.runtime = object()
+    native = repo.export_artifact("native", tmp_path / "native.tar.gz")
+    assert native.read_bytes() == b"public native archive"
+    assert original.read_bytes() == b"original native archive"
+    annotations = repo.export_artifact("annotations", tmp_path / "annotations.json")
+    assert json.loads(annotations.read_text()) == {"public": {"candidates": {}}}
+    data = repo.distribution()
+    assert data["selected_total"] == 0 and "input_signature" not in data
+
+    def no_counts(path, design):
+        raise ValueError("missing count table")
+
+    counts.load_distribution = no_counts
+    missing = repo.export_artifact("distribution", tmp_path / "distribution.json")
+    data = json.loads(missing.read_text())
+    assert data["aligned_read_status"] == "unavailable" and "selected_total" not in data

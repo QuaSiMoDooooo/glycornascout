@@ -13,6 +13,7 @@ from pathlib import Path
 
 import yaml
 
+from glycornascout.catalog import workflow_by_id
 from glycornascout.config import AnalysisConfig, ReferenceConfig, SampleConfig
 from glycornascout.engine import WebserverEngine
 from glycornascout.runtime import discover_runtime
@@ -46,7 +47,7 @@ def main() -> int:
         for row in design["samples"]
     ]
     config = AnalysisConfig(
-        workflow=design["pipeline_id"],
+        workflow=workflow_by_id(design["pipeline_id"]).name,
         species=design["species"],
         reference=ReferenceConfig(mode="prepared"),
         samples=samples,

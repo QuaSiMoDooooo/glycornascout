@@ -1,4 +1,4 @@
-# GalNAz exosome ONT
+# GalNAz-ONT glycoRNA profiling
 
 ## Source
 

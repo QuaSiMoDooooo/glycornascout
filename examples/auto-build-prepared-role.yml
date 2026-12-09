@@ -1,5 +1,5 @@
 schema_version: 1
-workflow: rpal
+workflow: rPAL-seq
 species: Canis lupus familiaris
 assembly: ROS_Cfam_1.0
 provider: prepared-role

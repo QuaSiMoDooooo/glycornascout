@@ -52,7 +52,6 @@ def render() -> str:
             [
                 f"## {workflow.name}",
                 "",
-                f"- Workflow ID: `{workflow.id}`",
                 f"- Route: `{contract.route}`",
                 f"- Example species: `{contract.example_species}`",
                 "",
@@ -64,9 +63,10 @@ def render() -> str:
         )
         for role in contract.sample_roles:
             layout = "paired-end" if role.paired_end else "single-end"
+            assay = "Small RNA" if role.assay == "cell24-small" else _cell(role.assay) or "-"
             lines.append(
                 f"| `{_cell(role.template_role)}` | `{_cell(role.condition)}` | "
-                f"{_cell(role.assay) or '-'} | {layout} |"
+                f"{assay} | {layout} |"
             )
         lines.extend(
             [

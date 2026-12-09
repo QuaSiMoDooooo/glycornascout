@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import warnings
 from collections.abc import Sequence
 from functools import lru_cache
 from importlib.resources import files
@@ -14,12 +15,17 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from glycornascout.errors import ConfigurationError
 
+RETIRED_PARAMETERS = {
+    "surface": frozenset({"el4_alpha", "el4_log2fc"}),
+    "scoops": frozenset({"background_count", "background_ratio"}),
+}
+
 
 class SampleRoleInput(Protocol):
     """Structural interface required from package sample configurations."""
 
-    template_role: str
-    condition: str
+    template_role: str | None
+    condition: str | None
     assay: str | None
 
     @property
@@ -114,15 +120,23 @@ class WorkflowContract(BaseModel):
         )
 
     def effective_parameters(
-        self, given: dict[str, int | float | str]
+        self, given: dict[str, int | float | str], *, workflow_id: str = ""
     ) -> dict[str, int | float | str]:
         """Merge package overrides with the exact unified template defaults."""
-        unknown = set(given) - set(self.parameters)
+        retired = RETIRED_PARAMETERS.get(workflow_id, frozenset()) & given.keys()
+        unknown = set(given) - set(self.parameters) - retired
         if unknown:
             raise ConfigurationError("Unknown workflow parameters: " + ", ".join(sorted(unknown)))
+        if retired:
+            warnings.warn(
+                f"Ignored retired {workflow_id} parameters: {', '.join(sorted(retired))}",
+                UserWarning,
+                stacklevel=2,
+            )
         result = dict(self.parameter_defaults)
         for name, value in given.items():
-            result[name] = self.parameters[name].checked(name, value)
+            if name not in retired:
+                result[name] = self.parameters[name].checked(name, value)
         missing = set(self.parameter_defaults) - set(result)
         if missing:
             raise ConfigurationError(
@@ -134,9 +148,11 @@ class WorkflowContract(BaseModel):
         """Check early sample-role, condition, assay and layout compatibility."""
         for sample in samples:
             template_role = sample.template_role
+            if template_role is None:
+                continue
             role = self.role(template_role)
             condition = sample.condition
-            if condition != role.condition:
+            if condition is not None and condition != role.condition:
                 raise ConfigurationError(
                     f"{template_role}: condition {condition!r} differs from native "
                     f"condition {role.condition!r}"

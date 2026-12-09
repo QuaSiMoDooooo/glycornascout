@@ -1,8 +1,8 @@
-# Cell24 full FASTQ tutorial
+# WGA glycoRNA profiling full FASTQ tutorial
 
 ## Inputs
 
-- a reference ZIP or a prepared Cell24 reference;
+- a reference ZIP or a prepared WGA glycoRNA profiling reference;
 - complete FASTQ files;
 - one Input and one purified library per source cohort;
 - a YAML design.
@@ -10,8 +10,8 @@
 ## Example
 
 ```bash
-cp examples/rna-analysis.yml cell24.yml
-glycornascout identify --config cell24.yml
+cp examples/rna-analysis.yml wga-glycorna.yml
+glycornascout identify --config wga-glycorna.yml
 ```
 
 ## Expected checks
@@ -28,5 +28,5 @@ The native configuration records:
 
 ## Acceptance
 
-Development acceptance for Cell24 compares the candidate table, evidence table,
+Development acceptance for WGA glycoRNA profiling compares the candidate table, evidence table,
 sample counts and native identification products with the frozen Web baseline.

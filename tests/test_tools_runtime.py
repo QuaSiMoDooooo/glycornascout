@@ -85,7 +85,7 @@ def test_motif_delegates_and_validates_route(tmp_path: Path, monkeypatch) -> Non
         run_analysis=lambda directory, resource, callback: {"kind": "motif"},
     )
     assert MotifTool(_runtime(tmp_path)).run(
-        workflow="cell21",
+        workflow="GlycoRNA RT-stop mapping",
         species="human",
         sequences=sequences,
         sites=sites,
@@ -93,9 +93,9 @@ def test_motif_delegates_and_validates_route(tmp_path: Path, monkeypatch) -> Non
         methods=("ame",),
         resource_directory=resource,
     ) == {"kind": "motif"}
-    with pytest.raises(ToolError, match="site-level"):
+    with pytest.raises(ToolError, match="GlycoRNA RT-stop mapping"):
         MotifTool(_runtime(tmp_path)).run(
-            workflow="cell24",
+            workflow="WGA glycoRNA profiling",
             species="mouse",
             sequences=sequences,
             sites=sites,

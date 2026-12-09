@@ -1,4 +1,4 @@
-# N-糖基化 SPCgRNA
+# SPCgRNA (N-glycoRNA)
 
 ## 来源
 

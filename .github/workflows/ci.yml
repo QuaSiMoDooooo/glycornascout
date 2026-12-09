@@ -26,7 +26,7 @@ jobs:
         run: mypy src/
       - name: Documentation
         run: mkdocs build --strict
-      - name: Bilingual documentation
+      - name: Bilingual documentation and public workflow names
         run: python scripts/verify-docs-i18n.py
 
   test:
