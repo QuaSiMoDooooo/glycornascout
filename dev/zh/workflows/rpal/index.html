@@ -484,7 +484,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -512,7 +512,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -540,7 +540,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -568,7 +568,7 @@
   <span class="md-ellipsis">
     
   
-    N-糖基化 SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -596,7 +596,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -624,7 +624,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz 外泌体 ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -793,7 +793,7 @@
   <span class="md-ellipsis">
     
   
-    O-糖基化 TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -877,7 +877,7 @@
   <span class="md-ellipsis">
     
   
-    大囊泡 glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -905,7 +905,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1216,7 +1216,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 完整 FASTQ
+    WGA glycoRNA profiling 完整 FASTQ
   
 
     
@@ -1244,7 +1244,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 完整 FASTQ
+    GlycoRNA RT-stop mapping 完整 FASTQ
   
 
     
@@ -1590,15 +1590,16 @@
 <h2 id="_1">来源<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>唾液酸糖基化 RNA 的 catch-and-release 实现细胞和细胞外材料的测序分析。<em>bioRxiv</em> (2025)。DOI：<code>10.1101/2025.10.04.680438</code>。数据集：<code>GSE308686</code>。</p>
 <h2 id="_2">研究对象<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>transcript 和 family 分辨率的唾液酸糖基化 RNA，并保留独立位点分支。</p>
+<p>分析转录本与 RNA 家族层面的唾液酸糖基化 RNA。GlycoRNAScout 将 rPAL-seq 归入 RNA 级入口。原生输出保留内部 RT-stop 分支；公开的位点级鉴定入口为 GlycoRNA RT-stop mapping。</p>
 <h2 id="_3">建库策略<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>Catch-and-release 捕获，包含 Input、IP 和 control 文库。</p>
 <h2 id="_4">原生分析<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>UMI-aware mapping 与 deconvolution、long-rRNA normalization、配对 DESeq2 contrast 和确定性 tie handling。</p>
+<p>各组独立分析。RNA 比较使用 Input、IP 和 Control 齐全的重复集合；配对模型无法拟合时，结果保留归一化后的描述性效应量，不填写显著性数值。</p>
 <h2 id="_5">证据单位<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>来源 contrast 下的 RNA 或 family 富集。</p>
 <h2 id="_6">适用条件<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
-<p>实验遵循 rPAL 捕获设计，并且 biosample 组可保留在同一个原生比较内。</p>
+<p>实验遵循 rPAL 捕获设计，且每组提供自己的匹配 Input、IP 和 Control 文库。</p>
 
 
 
@@ -1634,7 +1635,7 @@
       <nav class="md-footer__inner md-grid" aria-label="页脚" >
         
           
-          <a href="../ont/" class="md-footer__link md-footer__link--prev" aria-label="上一页: GalNAz 外泌体 ONT">
+          <a href="../ont/" class="md-footer__link md-footer__link--prev" aria-label="上一页: GalNAz-ONT glycoRNA profiling">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1644,20 +1645,20 @@
                 上一页
               </span>
               <div class="md-ellipsis">
-                GalNAz 外泌体 ONT
+                GalNAz-ONT glycoRNA profiling
               </div>
             </div>
           </a>
         
         
           
-          <a href="../tnorna/" class="md-footer__link md-footer__link--next" aria-label="下一页: O-糖基化 TnORNA">
+          <a href="../tnorna/" class="md-footer__link md-footer__link--next" aria-label="下一页: TnORNA (Tn-type O-glycoRNA)">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                O-糖基化 TnORNA
+                TnORNA (Tn-type O-glycoRNA)
               </div>
             </div>
             <div class="md-footer__button md-icon">

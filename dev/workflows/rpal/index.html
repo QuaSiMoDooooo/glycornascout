@@ -482,7 +482,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -538,7 +538,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -566,7 +566,7 @@
   <span class="md-ellipsis">
     
   
-    N-glycosylated SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -594,7 +594,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -622,7 +622,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz exosome ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -791,7 +791,7 @@
   <span class="md-ellipsis">
     
   
-    O-glycosylated TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -875,7 +875,7 @@
   <span class="md-ellipsis">
     
   
-    Large-EV glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -903,7 +903,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1214,7 +1214,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 full FASTQ
+    WGA glycoRNA profiling full FASTQ
   
 
     
@@ -1242,7 +1242,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 full FASTQ
+    GlycoRNA RT-stop mapping full FASTQ
   
 
     
@@ -1590,17 +1590,22 @@
 cellular and extracellular material. <em>bioRxiv</em> (2025). DOI:
 <code>10.1101/2025.10.04.680438</code>. Dataset: <code>GSE308686</code>.</p>
 <h2 id="study-object">Study object<a class="headerlink" href="#study-object" title="Permanent link">&para;</a></h2>
-<p>SialoglycoRNA at transcript and family resolution, with a separate site branch.</p>
+<p>SialoglycoRNA at transcript and family resolution. GlycoRNAScout exposes rPAL-seq
+on the RNA route. The native RT-stop branch is retained in the workflow outputs;
+GlycoRNA RT-stop mapping is the public site-level identification workflow.</p>
 <h2 id="library-strategy">Library strategy<a class="headerlink" href="#library-strategy" title="Permanent link">&para;</a></h2>
 <p>Catch-and-release capture with Input, IP and control libraries.</p>
 <h2 id="native-analysis">Native analysis<a class="headerlink" href="#native-analysis" title="Permanent link">&para;</a></h2>
 <p>UMI-aware mapping and deconvolution, long-rRNA normalization, paired DESeq2
-contrasts and deterministic tie handling.</p>
+contrasts and deterministic tie handling.
+Each group is processed independently. RNA contrasts use the complete Input,
+IP and Control replicate sets. If the paired model cannot be fitted, the
+comparison retains normalized descriptive effects with no significance values.</p>
 <h2 id="evidence-unit">Evidence unit<a class="headerlink" href="#evidence-unit" title="Permanent link">&para;</a></h2>
 <p>RNA or family enrichment under the source contrast.</p>
 <h2 id="select-this-workflow-when">Select this workflow when<a class="headerlink" href="#select-this-workflow-when" title="Permanent link">&para;</a></h2>
-<p>the experiment follows the rPAL capture design and the biosample group can be
-kept within one native comparison.</p>
+<p>The experiment follows the rPAL capture design and each group supplies its own
+matched Input, IP and Control libraries.</p>
 
 
 
@@ -1636,7 +1641,7 @@ kept within one native comparison.</p>
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../ont/" class="md-footer__link md-footer__link--prev" aria-label="Previous: GalNAz exosome ONT">
+          <a href="../ont/" class="md-footer__link md-footer__link--prev" aria-label="Previous: GalNAz-ONT glycoRNA profiling">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1646,20 +1651,20 @@ kept within one native comparison.</p>
                 Previous
               </span>
               <div class="md-ellipsis">
-                GalNAz exosome ONT
+                GalNAz-ONT glycoRNA profiling
               </div>
             </div>
           </a>
         
         
           
-          <a href="../tnorna/" class="md-footer__link md-footer__link--next" aria-label="Next: O-glycosylated TnORNA">
+          <a href="../tnorna/" class="md-footer__link md-footer__link--next" aria-label="Next: TnORNA (Tn-type O-glycoRNA)">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                O-glycosylated TnORNA
+                TnORNA (Tn-type O-glycoRNA)
               </div>
             </div>
             <div class="md-footer__button md-icon">

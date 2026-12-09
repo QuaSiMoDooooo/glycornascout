@@ -480,7 +480,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -508,7 +508,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -536,7 +536,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -564,7 +564,7 @@
   <span class="md-ellipsis">
     
   
-    N-glycosylated SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -592,7 +592,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -620,7 +620,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz exosome ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -676,7 +676,7 @@
   <span class="md-ellipsis">
     
   
-    O-glycosylated TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -760,7 +760,7 @@
   <span class="md-ellipsis">
     
   
-    Large-EV glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -788,7 +788,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1245,7 +1245,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 full FASTQ
+    WGA glycoRNA profiling full FASTQ
   
 
     
@@ -1273,7 +1273,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 full FASTQ
+    GlycoRNA RT-stop mapping full FASTQ
   
 
     
@@ -1675,7 +1675,7 @@ registry selected by the Web server.</p>
 </code></pre></div>
 <h2 id="source-plan">Source plan<a class="headerlink" href="#source-plan" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--workflow<span class="w"> </span>merr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"MERR HRP-seq"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>/data/references/human-merr<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--write-template<span class="w"> </span>auto-build.yml
@@ -1683,7 +1683,7 @@ registry selected by the Web server.</p>
 <p>The command writes every known role, URL, filename and missing reason.</p>
 <p>For a registered core species, execute the native source compiler directly:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--workflow<span class="w"> </span>merr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"MERR HRP-seq"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>/data/references/human-merr<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build
@@ -1693,7 +1693,23 @@ registry selected by the Web server.</p>
 accession-specific file set. RNAcentral page queries are expanded to all pages
 before compilation. The downloaded role map and source receipt remain under the
 auto-build output directory.</p>
+<p>For rPAL-seq, the automatic RNAcentral query requests the same annotation
+fields as the WebServer. The complete page set is checked for duplicate IDs,
+missing records and changed page checksums. <code>allow_network: false</code> can reuse a
+verified cache for the same query.</p>
+<p>An explicit YAML assembly must match the selected core source contract. The
+analysis inherits the assembly from its source ZIP; an explicit
+<code>reference.assembly</code> is checked against the bundle rather than overriding it.
+An explicit source list may use <code>Rfam.fa.gz</code> for <code>source__rfam-family-fastas</code>
+and <code>RNAcentral.json.gz</code> for <code>source__rnacentral-metadata-pages</code>. Use one file
+for each combined role, instead of mixing combined and separate originals.
+An optional <code>sha256</code> pins a single local or URL source, including reused downloads.</p>
 <h2 id="ensembl-only-non-core-workflows">Ensembl-only non-core workflows<a class="headerlink" href="#ensembl-only-non-core-workflows" title="Permanent link">&para;</a></h2>
+<p>The <code>reference</code> command can prepare bundles for non-core species. Submitting
+them through <code>identify</code> also requires a native runtime that accepts a custom
+species profile. The current active WebServer registry accepts the seven core
+profiles for execution. The package reports a rejected profile without
+substituting a core assembly.</p>
 <p>The following workflows can resolve a non-core scientific name or Ensembl
 species slug automatically:</p>
 <table>
@@ -1706,27 +1722,27 @@ species slug automatically:</p>
 </thead>
 <tbody>
 <tr>
-<td><code>surface</code></td>
+<td>Surface-FISHseq</td>
 <td>genome, GTF</td>
 <td>genome, annotation, adapter</td>
 </tr>
 <tr>
-<td><code>merr</code></td>
+<td>MERR HRP-seq</td>
 <td>genome, GTF</td>
 <td>genome, annotation</td>
 </tr>
 <tr>
-<td><code>amour</code></td>
+<td>AMOUR</td>
 <td>genome, GTF, cDNA, ncRNA</td>
 <td>transcripts, tx2gene, tx2type</td>
 </tr>
 <tr>
-<td><code>scoops</code></td>
+<td>SCOOPS-seq</td>
 <td>genome, GTF, cDNA, ncRNA</td>
 <td>transcripts, tx2gene, tx2type</td>
 </tr>
 <tr>
-<td><code>ont</code></td>
+<td>GalNAz-ONT glycoRNA profiling</td>
 <td>genome, GTF, cDNA, ncRNA</td>
 <td>genome, transcripts, tx2gene</td>
 </tr>
@@ -1736,13 +1752,13 @@ species slug automatically:</p>
 accession, Ensembl release and taxonomy ID in the plan. Compilation uses that
 metadata directly; it is never inferred from an FTP filename.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--workflow<span class="w"> </span>amour<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"AMOUR"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span><span class="s2">"Canis lupus familiaris"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>/data/references/dog-amour<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build
 </code></pre></div>
 <p>An unknown species or missing Ensembl source returns an actionable error. For
-cross-database workflows such as Cell21, rPAL, EV and VEGF, use an explicit
+cross-database workflows such as GlycoRNA RT-stop mapping, rPAL-seq, Large-EV glycoRNA profiling and VEGF-A165 RNA capture, use an explicit
 source YAML.</p>
 <h2 id="species-resolution">Species resolution<a class="headerlink" href="#species-resolution" title="Permanent link">&para;</a></h2>
 <p>The resolver recognizes:</p>
@@ -1757,14 +1773,14 @@ source YAML.</p>
 database file, the build stops with the requested species or source role in the
 error. The generated YAML records any unresolved role that needs a URL.</p>
 <p>The native compiler bridge uses the frozen source contract for the seven
-registered core species. Non-core <code>surface</code>, <code>merr</code>, <code>amour</code>, <code>scoops</code> and
+registered core species. Non-core <code>surface</code>, <code>merr</code>, AMOUR, SCOOPS-seq and
 <code>ont</code> tasks use the Ensembl-only compiler. Other non-core workflows require an
 explicit source specification and their complete workflow-specific compiler.</p>
 <h2 id="explicit-source-yaml">Explicit source YAML<a class="headerlink" href="#explicit-source-yaml" title="Permanent link">&para;</a></h2>
 <p>An explicit specification must repeat the selected workflow and declare every
 source role. Ensembl-only builds must include the scientific identity fields:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merr</span>
+<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MERR HRP-seq</span>
 <span class="nt">species</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Canis lupus familiaris</span>
 <span class="nt">assembly</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ROS_Cfam_1.0</span>
 <span class="nt">assembly_accession</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GCA_014441545.1</span>
@@ -1795,7 +1811,7 @@ automatically, provide the complete final source roles through an explicit
 <code>provider: prepared-role</code> YAML. This path supports all twelve workflows and
 uses the same source-only manifest and native index builder as a custom ZIP.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rpal</span>
+<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rPAL-seq</span>
 <span class="nt">species</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Canis lupus familiaris</span>
 <span class="nt">assembly</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ROS_Cfam_1.0</span>
 <span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared-role</span>
@@ -1827,43 +1843,43 @@ checksum in the generated manifest, and writes <code>&lt;workflow&gt;-custom-ref
 </thead>
 <tbody>
 <tr>
-<td><code>cell21</code></td>
+<td>GlycoRNA RT-stop mapping</td>
 <td>repeat_fasta, trna_fasta, genome, annotation, metadata, compatible_annotation, reference_loci</td>
 </tr>
 <tr>
-<td><code>cell24</code></td>
+<td>WGA glycoRNA profiling</td>
 <td>adapters_fasta, ncrna_fasta, genome</td>
 </tr>
 <tr>
-<td><code>surface</code></td>
+<td>Surface-FISHseq</td>
 <td>genome, gtf, adapter</td>
 </tr>
 <tr>
-<td><code>merr</code></td>
+<td>MERR HRP-seq</td>
 <td>genome, gtf</td>
 </tr>
 <tr>
-<td><code>amour</code>, <code>scoops</code></td>
+<td>AMOUR, SCOOPS-seq</td>
 <td>transcripts, tx2gene, tx2type</td>
 </tr>
 <tr>
-<td><code>ont</code></td>
+<td>GalNAz-ONT glycoRNA profiling</td>
 <td>transcripts, genome, tx2gene</td>
 </tr>
 <tr>
-<td><code>spcgrna</code>, <code>tnorna</code></td>
+<td>SPCgRNA (N-glycoRNA), TnORNA (Tn-type O-glycoRNA)</td>
 <td>blast_fasta, blast_metadata, mature, hairpin</td>
 </tr>
 <tr>
-<td><code>rpal</code></td>
+<td>rPAL-seq</td>
 <td>transcripts, transcript_family</td>
 </tr>
 <tr>
-<td><code>vegf</code></td>
+<td>VEGF-A165 RNA capture</td>
 <td>transcripts, transcripts_metadata</td>
 </tr>
 <tr>
-<td><code>ev</code></td>
+<td>Large-EV glycoRNA profiling</td>
 <td>genome, features, feature_map, assembly_report</td>
 </tr>
 </tbody>

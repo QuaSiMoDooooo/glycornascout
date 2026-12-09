@@ -482,7 +482,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -538,7 +538,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -566,7 +566,7 @@
   <span class="md-ellipsis">
     
   
-    N-糖基化 SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -594,7 +594,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -622,7 +622,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz 外泌体 ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -678,7 +678,7 @@
   <span class="md-ellipsis">
     
   
-    O-糖基化 TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -762,7 +762,7 @@
   <span class="md-ellipsis">
     
   
-    大囊泡 glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -790,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1101,7 +1101,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 完整 FASTQ
+    WGA glycoRNA profiling 完整 FASTQ
   
 
     
@@ -1129,7 +1129,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 完整 FASTQ
+    GlycoRNA RT-stop mapping 完整 FASTQ
   
 
     
@@ -1686,41 +1686,41 @@ mike<span class="w"> </span>set-default<span class="w"> </span>latest
 <h2 id="fastq">完整 FASTQ 验收<a class="headerlink" href="#fastq" title="Permanent link">&para;</a></h2>
 <p>需要两次完整代表性运行：</p>
 <ul>
-<li>Cell21 human：位点级鉴定与注释；</li>
-<li>Cell24 mouse PMN Input/WGA：RNA 级鉴定与注释。</li>
+<li>GlycoRNA RT-stop mapping human：位点级鉴定与注释；</li>
+<li>WGA glycoRNA profiling mouse PMN Input/WGA：RNA 级鉴定与注释。</li>
 </ul>
 <p>每次运行都比较 candidates、evidence、统计、来源注释和计数单位与已验收 Web 基线。</p>
 <p>从已保存的验收任务运行，并确保输出位置空间充足：</p>
 <div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/validate-identify-configuration.py<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--runtime<span class="w"> </span>/path/to/GlycoRNA_webserver<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--job<span class="w"> </span>/path/to/runtime/jobs/cell24_demo<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--out<span class="w"> </span>/path/to/new-cell24-run<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--job<span class="w"> </span>/path/to/saved-wga-result<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>/path/to/new-wga-glycorna-run<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--threads<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--validate-fastq<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--execute
 </code></pre></div>
 <p>使用以下命令比较 package 表与已保存基线：</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/compare-e2e-result.py<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--package-result<span class="w"> </span>/path/to/new-cell24-run/task<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--baseline-job<span class="w"> </span>/path/to/runtime/jobs/cell24_demo<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--cell24-unified-reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--package-result<span class="w"> </span>/path/to/new-wga-glycorna-run/task<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--baseline-job<span class="w"> </span>/path/to/saved-wga-result<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--wga-glycorna-unified-reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output<span class="w"> </span>/path/to/comparison.json
 </code></pre></div>
-<p>Cell24 模式验证序列级 purified/Input counts 与选择决定完全一致，再根据每次运行自己的 all-mapped denominator 独立重算 RPM、fold、单侧右尾 Fisher p-value、比较内 BH 和富集判定。它还验证公开 candidate 表等于所选参考的非 Genome 集合，检查 evidence key 闭合、基线身份保留和注释完整性，并报告统一参考重新分类的全部 Genome 序列。因此，不同参考的 mapped denominator 与派生统计可以不同，同时继续使用同一原生算法。只有经过该显式 reference-aware 路径时，注释名称和类型才允许不同；普通比较仍执行严格逐行相等检查。</p>
+<p>WGA glycoRNA profiling 模式验证序列级 purified/Input counts 与选择决定完全一致，再根据每次运行自己的 all-mapped denominator 独立重算 RPM、fold、单侧右尾 Fisher p-value、比较内 BH 和富集判定。它还验证公开 candidate 表等于所选参考的非 Genome 集合，检查 evidence key 闭合、基线身份保留和注释完整性，并报告统一参考重新分类的全部 Genome 序列。因此，不同参考的 mapped denominator 与派生统计可以不同，同时继续使用同一原生算法。只有经过该显式 reference-aware 路径时，注释名称和类型才允许不同；普通比较仍执行严格逐行相等检查。</p>
 <p>论文版本 PMN 基线包含 1,618 条展示 candidate 和 3,244 条原生 candidate。统一参考可能把更多精确序列分类为 Genome 之外，因此这些历史数量是审计事实，不是每个参考版本的常数。</p>
 <p>独立 Fisher/BH 重算使用 <code>workflows</code> 可选依赖中的 NumPy 和 SciPy。</p>
-<p>Cell21 统一参考运行来源位点和注释扩展审计：</p>
+<p>GlycoRNA RT-stop mapping 统一参考运行来源位点和注释扩展审计：</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/compare-e2e-result.py<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--package-result<span class="w"> </span>/path/to/new-cell21-run/task<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--baseline-job<span class="w"> </span>/path/to/runtime/jobs/cell21_demo<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--cell21-unified-reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--package-result<span class="w"> </span>/path/to/new-rt-stop-mapping-run/task<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--baseline-job<span class="w"> </span>/path/to/saved-rt-stop-result<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--rt-stop-mapping-unified-reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output<span class="w"> </span>/path/to/comparison.json
 </code></pre></div>
 <p>该模式把论文 candidate 数保留为历史背景，同时审计所选统一参考。它将 RT-stop 来源位点数、assignment 总数、坐标实体、稳定 RNA ID、投影 locus、annotation evidence、公开 candidate 和公开 evidence 作为一个闭合合同检查。每个公开 candidate ID 都从 projection 和 entity key 重建，每个 candidate/evidence 字段都与原生注释证据比较。</p>
 <h2 id="motif">一站式 motif 验收<a class="headerlink" href="#motif" title="Permanent link">&para;</a></h2>
-<p>通过 <code>AnalysisConfig.motif</code> 或以下命令运行 Cell21 结果路径：</p>
+<p>通过 <code>AnalysisConfig.motif</code> 或以下命令运行 GlycoRNA RT-stop mapping 结果路径：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--config<span class="w"> </span>cell21.yml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--config<span class="w"> </span>rt-stop-mapping.yml<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--mode<span class="w"> </span>site<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-cohort<span class="w"> </span>H9<span class="w"> </span><span class="se">\</span>

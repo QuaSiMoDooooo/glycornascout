@@ -482,7 +482,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -538,7 +538,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -566,7 +566,7 @@
   <span class="md-ellipsis">
     
   
-    N-glycosylated SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -594,7 +594,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -622,7 +622,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz exosome ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -678,7 +678,7 @@
   <span class="md-ellipsis">
     
   
-    O-glycosylated TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -762,7 +762,7 @@
   <span class="md-ellipsis">
     
   
-    Large-EV glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -790,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1101,7 +1101,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 full FASTQ
+    WGA glycoRNA profiling full FASTQ
   
 
     
@@ -1129,7 +1129,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 full FASTQ
+    GlycoRNA RT-stop mapping full FASTQ
   
 
     
@@ -1442,37 +1442,37 @@ evidence unit.</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="cell21/">Cell21</a></td>
+<td><a href="cell21/">GlycoRNA RT-stop mapping</a></td>
 <td>site</td>
 <td>RT-stop sites on RNA</td>
 <td>Single-base RT-stop coordinate and support</td>
 </tr>
 <tr>
-<td><a href="surface/">Surface-seq</a></td>
+<td><a href="surface/">Surface-FISHseq</a></td>
 <td>RNA</td>
 <td>Cell-surface RNA</td>
 <td>Membrane-, FACS- or psoralen-associated RNA enrichment</td>
 </tr>
 <tr>
-<td><a href="merr/">MERR-HRP-seq</a></td>
+<td><a href="merr/">MERR HRP-seq</a></td>
 <td>RNA</td>
 <td>ER-lumen RNA</td>
 <td>HRP proximity enrichment</td>
 </tr>
 <tr>
-<td><a href="spcgrna/">SPCgRNA</a></td>
+<td><a href="spcgrna/">SPCgRNA (N-glycoRNA)</a></td>
 <td>RNA</td>
 <td>N-glycosylated small RNA</td>
 <td>Class-specific capture abundance</td>
 </tr>
 <tr>
-<td><a href="cell24/">Cell24</a></td>
+<td><a href="cell24/">WGA glycoRNA profiling</a></td>
 <td>RNA</td>
 <td>GlycoRNA exact sequence</td>
 <td>Purified versus matched Input Fisher/BH enrichment</td>
 </tr>
 <tr>
-<td><a href="ont/">GalNAz ONT</a></td>
+<td><a href="ont/">GalNAz-ONT glycoRNA profiling</a></td>
 <td>RNA</td>
 <td>Exosomal glycoRNA</td>
 <td>Long-read transcript and gene differential abundance</td>
@@ -1484,7 +1484,7 @@ evidence unit.</p>
 <td>UMI-aware RNA/family enrichment</td>
 </tr>
 <tr>
-<td><a href="tnorna/">TnORNA</a></td>
+<td><a href="tnorna/">TnORNA (Tn-type O-glycoRNA)</a></td>
 <td>RNA</td>
 <td>O-glycosylated small RNA</td>
 <td>Class-specific capture abundance</td>
@@ -1502,13 +1502,13 @@ evidence unit.</p>
 <td>Native TPM selection by cell type</td>
 </tr>
 <tr>
-<td><a href="ev/">Large-EV glycoRNA</a></td>
+<td><a href="ev/">Large-EV glycoRNA profiling</a></td>
 <td>RNA</td>
 <td>Extracellular-vesicle glycoRNA</td>
 <td>Strand-aware feature and gene enrichment</td>
 </tr>
 <tr>
-<td><a href="vegf/">VEGF-A</a></td>
+<td><a href="vegf/">VEGF-A165 RNA capture</a></td>
 <td>RNA</td>
 <td>VEGFA165-bound RNA</td>
 <td>Centered IP-control enrichment</td>
@@ -1520,7 +1520,7 @@ evidence unit.</p>
 <li>Match the workflow to the capture method, not only to the sequencing
    platform.</li>
 <li>Preserve the native conditions and matched controls.</li>
-<li>Use Cell21 only when the experiment supports RT-stop site evidence.</li>
+<li>Use GlycoRNA RT-stop mapping only when the experiment supports RT-stop site evidence.</li>
 <li>Use RNA-level workflows for gene, transcript or exact-sequence evidence.</li>
 <li>Keep cohorts separate when the native method performs within-cohort
    normalization or comparison.</li>
@@ -1530,7 +1530,7 @@ evidence unit.</p>
 <p><code>human</code>, <code>mouse</code>, <code>rat</code>, <code>zebrafish</code>, <code>fruit-fly</code>, <code>yeast</code>,
 <code>arabidopsis</code>.</p>
 <p>Other species use <code>custom</code> or <code>auto-build</code>. Prepared references remain bound to
-the seven registered genomes. <code>surface</code>, <code>merr</code>, <code>amour</code>, <code>scoops</code> and <code>ont</code>
+the seven registered genomes. Surface-FISHseq, MERR HRP-seq, AMOUR, SCOOPS-seq and GalNAz-ONT glycoRNA profiling
 can auto-build non-core references from official Ensembl sources.</p>
 
 
@@ -1584,13 +1584,13 @@ can auto-build non-core references from official Ensembl sources.</p>
         
         
           
-          <a href="cell21/" class="md-footer__link md-footer__link--next" aria-label="Next: Cell21 RT-stop">
+          <a href="cell21/" class="md-footer__link md-footer__link--next" aria-label="Next: GlycoRNA RT-stop mapping">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Cell21 RT-stop
+                GlycoRNA RT-stop mapping
               </div>
             </div>
             <div class="md-footer__button md-icon">

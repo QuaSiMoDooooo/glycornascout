@@ -484,7 +484,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -512,7 +512,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -540,7 +540,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -568,7 +568,7 @@
   <span class="md-ellipsis">
     
   
-    N-糖基化 SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -596,7 +596,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -624,7 +624,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz 外泌体 ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -680,7 +680,7 @@
   <span class="md-ellipsis">
     
   
-    O-糖基化 TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -764,7 +764,7 @@
   <span class="md-ellipsis">
     
   
-    大囊泡 glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -792,7 +792,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1103,7 +1103,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 完整 FASTQ
+    WGA glycoRNA profiling 完整 FASTQ
   
 
     
@@ -1131,7 +1131,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 完整 FASTQ
+    GlycoRNA RT-stop mapping 完整 FASTQ
   
 
     
@@ -1442,37 +1442,37 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="cell21/">Cell21</a></td>
+<td><a href="cell21/">GlycoRNA RT-stop mapping</a></td>
 <td>site</td>
 <td>RNA 上的 RT-stop 位点</td>
 <td>单碱基 RT-stop 坐标与支持度</td>
 </tr>
 <tr>
-<td><a href="surface/">Surface-seq</a></td>
+<td><a href="surface/">Surface-FISHseq</a></td>
 <td>RNA</td>
 <td>细胞表面 RNA</td>
 <td>膜、FACS 或补骨脂素相关 RNA 富集</td>
 </tr>
 <tr>
-<td><a href="merr/">MERR-HRP-seq</a></td>
+<td><a href="merr/">MERR HRP-seq</a></td>
 <td>RNA</td>
 <td>ER 腔 RNA</td>
 <td>HRP proximity 富集</td>
 </tr>
 <tr>
-<td><a href="spcgrna/">SPCgRNA</a></td>
+<td><a href="spcgrna/">SPCgRNA (N-glycoRNA)</a></td>
 <td>RNA</td>
 <td>N-糖基化小 RNA</td>
 <td>类别特异捕获丰度</td>
 </tr>
 <tr>
-<td><a href="cell24/">Cell24</a></td>
+<td><a href="cell24/">WGA glycoRNA profiling</a></td>
 <td>RNA</td>
 <td>glycoRNA 精确序列</td>
 <td>纯化与匹配 Input 的 Fisher/BH 富集</td>
 </tr>
 <tr>
-<td><a href="ont/">GalNAz ONT</a></td>
+<td><a href="ont/">GalNAz-ONT glycoRNA profiling</a></td>
 <td>RNA</td>
 <td>外泌体 glycoRNA</td>
 <td>长读长 transcript 和 gene 差异丰度</td>
@@ -1484,7 +1484,7 @@
 <td>UMI-aware RNA/家族富集</td>
 </tr>
 <tr>
-<td><a href="tnorna/">TnORNA</a></td>
+<td><a href="tnorna/">TnORNA (Tn-type O-glycoRNA)</a></td>
 <td>RNA</td>
 <td>O-糖基化小 RNA</td>
 <td>类别特异捕获丰度</td>
@@ -1502,13 +1502,13 @@
 <td>按细胞类型的原生 TPM 选择</td>
 </tr>
 <tr>
-<td><a href="ev/">大囊泡 glycoRNA</a></td>
+<td><a href="ev/">Large-EV glycoRNA profiling</a></td>
 <td>RNA</td>
 <td>细胞外囊泡 glycoRNA</td>
 <td>保留链方向的 feature 和 gene 富集</td>
 </tr>
 <tr>
-<td><a href="vegf/">VEGF-A</a></td>
+<td><a href="vegf/">VEGF-A165 RNA capture</a></td>
 <td>RNA</td>
 <td>VEGFA165 结合 RNA</td>
 <td>中心化 IP-control 富集</td>
@@ -1519,14 +1519,14 @@
 <ol>
 <li>按捕获方法选择流程，不只按测序平台。</li>
 <li>保留原生条件和匹配对照。</li>
-<li>仅当实验支持 RT-stop 位点证据时使用 Cell21。</li>
+<li>仅当实验支持 RT-stop 位点证据时使用 GlycoRNA RT-stop mapping。</li>
 <li>使用 RNA 级流程获得 gene、transcript 或精确序列证据。</li>
 <li>原生方法在 cohort 内归一化或比较时，保持 cohort 分开。</li>
 </ol>
 <h2 id="_3">核心物种<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>统一参考包含：</p>
 <p><code>human</code>、<code>mouse</code>、<code>rat</code>、<code>zebrafish</code>、<code>fruit-fly</code>、<code>yeast</code>、<code>arabidopsis</code>。</p>
-<p>其他物种使用 <code>custom</code> 或 <code>auto-build</code>。Prepared 参考始终绑定已登记的 7 个基因组。<code>surface</code>、<code>merr</code>、<code>amour</code>、<code>scoops</code> 和 <code>ont</code> 可从官方 Ensembl 来源自动构建非核心参考。</p>
+<p>其他物种使用 <code>custom</code> 或 <code>auto-build</code>。Prepared 参考始终绑定已登记的 7 个基因组。Surface-FISHseq、MERR HRP-seq、AMOUR、SCOOPS-seq 和 GalNAz-ONT glycoRNA profiling 可从官方 Ensembl 来源自动构建非核心参考。</p>
 
 
 
@@ -1579,13 +1579,13 @@
         
         
           
-          <a href="cell21/" class="md-footer__link md-footer__link--next" aria-label="下一页: Cell21 RT-stop">
+          <a href="cell21/" class="md-footer__link md-footer__link--next" aria-label="下一页: GlycoRNA RT-stop mapping">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                Cell21 RT-stop
+                GlycoRNA RT-stop mapping
               </div>
             </div>
             <div class="md-footer__button md-icon">

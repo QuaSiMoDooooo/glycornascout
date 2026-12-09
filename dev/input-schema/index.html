@@ -480,7 +480,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -508,7 +508,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -536,7 +536,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -564,7 +564,7 @@
   <span class="md-ellipsis">
     
   
-    N-glycosylated SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -592,7 +592,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -620,7 +620,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz exosome ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -676,7 +676,7 @@
   <span class="md-ellipsis">
     
   
-    O-glycosylated TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -760,7 +760,7 @@
   <span class="md-ellipsis">
     
   
-    Large-EV glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -788,7 +788,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1201,7 +1201,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 full FASTQ
+    WGA glycoRNA profiling full FASTQ
   
 
     
@@ -1229,7 +1229,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 full FASTQ
+    GlycoRNA RT-stop mapping full FASTQ
   
 
     
@@ -1563,29 +1563,25 @@
 <h1 id="input-schema">Input schema<a class="headerlink" href="#input-schema" title="Permanent link">&para;</a></h1>
 <h2 id="analysis-yaml">Analysis YAML<a class="headerlink" href="#analysis-yaml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cell24</span>
+<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WGA glycoRNA profiling</span>
 <span class="nt">species</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mouse</span>
 <span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared</span>
 <span class="nt">samples</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">sample_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN_Input</span>
 <span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Input</span>
-<span class="w">    </span><span class="nt">cohort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN</span>
-<span class="w">    </span><span class="nt">replicate</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span>
-<span class="w">    </span><span class="nt">template_role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN_Input</span>
+<span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN</span>
 <span class="w">    </span><span class="nt">fastq1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/SRR27034834.fastq.gz</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">sample_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN_WGA</span>
 <span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WGA</span>
-<span class="w">    </span><span class="nt">cohort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN</span>
-<span class="w">    </span><span class="nt">replicate</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span>
-<span class="w">    </span><span class="nt">template_role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN_WGA</span>
+<span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN</span>
 <span class="w">    </span><span class="nt">fastq1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/SRR27034830.fastq.gz</span>
 <span class="nt">parameters</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">counts_per_library</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30</span>
 <span class="w">  </span><span class="nt">fdr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span>
 <span class="w">  </span><span class="nt">rpm_fold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
 <span class="nt">motif</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
-<span class="nt">output_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">results/cell24-pmn</span>
+<span class="nt">output_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">results/wga-glycorna-pmn</span>
 <span class="nt">threads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32</span>
 <span class="nt">validate_fastq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -1611,7 +1607,7 @@
 <td><code>workflow</code></td>
 <td>string</td>
 <td>Yes</td>
-<td>One of the twelve workflow IDs</td>
+<td>Public workflow name from <code>glycornascout catalog</code></td>
 </tr>
 <tr>
 <td><code>mode</code></td>
@@ -1626,6 +1622,12 @@
 <td>Core species, scientific name or custom species</td>
 </tr>
 <tr>
+<td><code>analysis_name</code></td>
+<td>string</td>
+<td>No</td>
+<td>Name shown on the analysis, up to 120 characters</td>
+</tr>
+<tr>
 <td><code>reference</code></td>
 <td>object</td>
 <td>Yes</td>
@@ -1635,13 +1637,19 @@
 <td><code>samples</code></td>
 <td>list</td>
 <td>Yes</td>
-<td>Native sample-role instances</td>
+<td>Independent sequencing libraries</td>
 </tr>
 <tr>
 <td><code>parameters</code></td>
 <td>object</td>
 <td>No</td>
 <td>Native workflow parameters</td>
+</tr>
+<tr>
+<td><code>target_rna_types</code></td>
+<td>list</td>
+<td>No</td>
+<td>RNA type subset for a registered workflow and species; omit to analyze all types</td>
 </tr>
 <tr>
 <td><code>motif</code></td>
@@ -1681,6 +1689,17 @@
 </tr>
 </tbody>
 </table>
+<p>Use the species name, not the name of its assembly. If <code>reference.assembly</code>
+is set, it must match the assembly declared by the selected reference.
+Use the exact name shown by <code>glycornascout catalog</code>. Internal IDs in JSON and
+saved analysis records are not accepted as configuration values.</p>
+<p>Use the RNA type labels for the workflow and species in WebServer Analyze,
+for example <code>target_rna_types: [snoRNA]</code> for yeast SPCgRNA. An empty or duplicate
+list is invalid. Omitting the field or listing every supported type uses the
+full native workflow. For a subset, custom and auto-build references must use
+the unified reference contract. Configuring a subset with an uploaded reference
+can stage the declared source files before running FASTQ analysis. WGA glycoRNA profiling
+selects types after testing and correction across the complete count background.</p>
 <h2 id="sample-fields">Sample fields<a class="headerlink" href="#sample-fields" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1701,44 +1720,50 @@
 <tr>
 <td><code>condition</code></td>
 <td>string</td>
-<td>Yes</td>
-<td>Native condition</td>
+<td>Varies</td>
+<td>Workflow-defined condition. AMOUR, SPCgRNA and TnORNA can derive it.</td>
 </tr>
 <tr>
-<td><code>cohort</code></td>
+<td><code>group</code></td>
 <td>string</td>
 <td>No</td>
-<td>Experimental source group</td>
+<td>Independent experimental group. <code>cohort</code> is a legacy alias.</td>
 </tr>
 <tr>
 <td><code>replicate</code></td>
 <td>string</td>
 <td>No</td>
-<td>Independent replicate label</td>
+<td>Biological library label within the group and condition. Omit to have the runtime assign one.</td>
 </tr>
 <tr>
 <td><code>template_role</code></td>
 <td>string</td>
-<td>Yes</td>
-<td>Native assay role from the selected template</td>
+<td>No</td>
+<td>Legacy role identifier accepted for older configurations.</td>
 </tr>
 <tr>
 <td><code>fastq1</code></td>
 <td>path/list</td>
 <td>Yes</td>
-<td>One or more R1 technical files</td>
+<td>Single-end or R1 files for one library, in technical run order.</td>
 </tr>
 <tr>
 <td><code>fastq2</code></td>
 <td>path/list</td>
 <td>No</td>
-<td>R2 technical files matching the native role</td>
+<td>R2 files in matching technical run order when the assay uses paired-end reads.</td>
 </tr>
 <tr>
 <td><code>assay</code></td>
 <td>string</td>
 <td>No</td>
-<td>Optional assertion checked against the native role</td>
+<td>Optional assay associated with the library.</td>
+</tr>
+<tr>
+<td><code>library_structure</code></td>
+<td>string</td>
+<td>No</td>
+<td>EV layout, <code>linker</code> or <code>illumina</code>, when needed to resolve the library.</td>
 </tr>
 <tr>
 <td><code>metadata</code></td>
@@ -1748,8 +1773,11 @@
 </tr>
 </tbody>
 </table>
+<p>Each sample row represents one independent library. Keep technical runs in the
+same row. The runtime binds sample roles for the selected workflow and species
+and validates conditions within each group, including when library counts differ.</p>
 <h2 id="motif-fields">Motif fields<a class="headerlink" href="#motif-fields" title="Permanent link">&para;</a></h2>
-<p>Use <code>motif</code> only with a site-level workflow such as Cell21.</p>
+<p>Use <code>motif</code> only with a site-level workflow such as GlycoRNA RT-stop mapping.</p>
 <table>
 <thead>
 <tr>
@@ -1800,7 +1828,14 @@
 </table>
 <h2 id="file-naming">File naming<a class="headerlink" href="#file-naming" title="Permanent link">&para;</a></h2>
 <p>Preserve original FASTQ filenames and canonical sample/run accessions. The
-package stores task-local aliases and associations in its normalized config.</p>
+package stores task-local aliases and associations in its normalized config.
+Ordinary filenames are associated manually through <code>fastq1</code> and <code>fastq2</code> in
+the YAML. Files named <code>sample=&lt;ID&gt;__group=&lt;ID&gt;__condition=&lt;condition&gt;__run=&lt;ID&gt;__read=&lt;SE|R1|R2&gt;.fastq.gz</code>
+use the WebServer contract: omit <code>condition</code> for AMOUR; <code>run</code> and <code>replicate</code>
+are optional (<code>replicate</code> precedes <code>run</code>). The package checks the encoded
+sample metadata and pairs mates by run ID. Use one naming convention per
+library. When full FASTQ validation is enabled, mate records are verified
+within each run, including for ordinary filenames paired in list order.</p>
 
 
 

@@ -482,7 +482,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -538,7 +538,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -566,7 +566,7 @@
   <span class="md-ellipsis">
     
   
-    N-糖基化 SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -594,7 +594,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -622,7 +622,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz 外泌体 ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -678,7 +678,7 @@
   <span class="md-ellipsis">
     
   
-    O-糖基化 TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -762,7 +762,7 @@
   <span class="md-ellipsis">
     
   
-    大囊泡 glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -790,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1192,7 +1192,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 完整 FASTQ
+    WGA glycoRNA profiling 完整 FASTQ
   
 
     
@@ -1220,7 +1220,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 完整 FASTQ
+    GlycoRNA RT-stop mapping 完整 FASTQ
   
 
     
@@ -1544,13 +1544,15 @@
 <p>下游工具读取已完成的结果目录或外部 FASTA 文件。</p>
 <h2 id="rna">从结果中选择 RNA<a class="headerlink" href="#rna" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--result<span class="w"> </span>/data/results/cell24<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--result<span class="w"> </span>/data/results/wga-glycorna<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--rna-id<span class="w"> </span>URS0001BC57AD_10090<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--blast<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--query<span class="w"> </span>query.fa<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>blast-result
 </code></pre></div>
-<p><code>--rna-name</code> 通过公开名称选择同一条记录。</p>
+<p><code>--rna-name</code> 也接受已保存的注释名称。可用 <code>--group</code> 限定分组；一个 RNA 对应多个候选片段时，用候选 ID 指定片段。
+WGA glycoRNA profiling 默认用 <code>--sequence-scope candidate</code> 选取精确候选片段。比较代表 RNA 的全长二级结构时，用 <code>--sequence-scope reference</code>，并提供结果目录和注释参考 ID；全长序列来自该任务选定的参考。</p>
+<p>位点结果中，同一 RNA 标识若有多个注释区间，可用 <code>--interval</code> 指定 RNA 区间，例如 <code>chr1:1000-1100(+)</code>。新旧结果均可按 Results 显示的分组名称选择。</p>
 <h2 id="blast">BLAST<a class="headerlink" href="#blast" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--blast<span class="w"> </span><span class="se">\</span>
@@ -1594,11 +1596,12 @@
 <h2 id="motif">Motif 分析<a class="headerlink" href="#motif" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--site-result<span class="w"> </span>results/cell21<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--cohort<span class="w"> </span>H9<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--site-result<span class="w"> </span>results/rt-stop-mapping<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--group<span class="w"> </span>H9<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-methods<span class="w"> </span>ame,fimo,streme<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>motif-result
 </code></pre></div>
+<p>支持新版分组归档，<code>--cohort</code> 仍可作为 <code>--group</code> 的别名。</p>
 <p>导出器读取任务原生的 <code>all-rtstop-sites.tsv</code>，在选定 cohort 内分开 <code>site_enriched=True</code> 与 <code>False</code>，再从任务参考中提取带方向信息的 51-nt 窗口。大组按固定随机种子采样并记录到 <code>site-motif-summary.json</code>。已知碱基少于 26 个的窗口会在原生解析前删除。</p>
 <p>方法：</p>
 <ul>

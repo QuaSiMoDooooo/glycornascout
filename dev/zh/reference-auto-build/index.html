@@ -482,7 +482,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -538,7 +538,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -566,7 +566,7 @@
   <span class="md-ellipsis">
     
   
-    N-糖基化 SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -594,7 +594,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -622,7 +622,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz 外泌体 ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -678,7 +678,7 @@
   <span class="md-ellipsis">
     
   
-    O-糖基化 TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -762,7 +762,7 @@
   <span class="md-ellipsis">
     
   
-    大囊泡 glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -790,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1247,7 +1247,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 完整 FASTQ
+    WGA glycoRNA profiling 完整 FASTQ
   
 
     
@@ -1275,7 +1275,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 完整 FASTQ
+    GlycoRNA RT-stop mapping 完整 FASTQ
   
 
     
@@ -1652,6 +1652,7 @@
 
 <h1 id="_1">参考数据自动构建<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>Auto-build 解析原始数据库来源，并在原生编译前记录每次下载。</p>
+<p><code>reference</code> 可为非核心物种准备参考包。<code>identify</code> 执行时，原生运行环境还必须接受自定义物种；当前 WebServer 注册表接受七个核心物种。遇到不受支持的物种时，软件会报告原因，不会替换为某个核心物种的参考。</p>
 <h2 id="prepared">Prepared 参考<a class="headerlink" href="#prepared" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared</span>
@@ -1675,7 +1676,7 @@
 </code></pre></div>
 <h2 id="_2">来源计划<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--workflow<span class="w"> </span>merr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"MERR HRP-seq"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>/data/references/human-merr<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--write-template<span class="w"> </span>auto-build.yml
@@ -1683,12 +1684,13 @@
 <p>该命令列出已知角色、URL、文件名和缺失原因。</p>
 <p>对于已登记核心物种，可直接执行原生来源编译器：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--workflow<span class="w"> </span>merr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"MERR HRP-seq"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>/data/references/human-merr<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build
 </code></pre></div>
 <p>该命令下载声明的原始来源，并写入可供任务使用的 <code>native-reference.zip</code>。Rfam 家族角色按完整 accession 文件集规划。RNAcentral 页面查询在编译前展开到全部页面。下载角色映射和来源回执保留在 auto-build 输出目录。</p>
+<p>rPAL-seq 的自动 RNAcentral 查询使用与 WebServer 一致的注释字段。全部页面通过记录唯一性、总条数和校验值核对后才供编译使用。设置 <code>allow_network: false</code> 可复用同一查询的已验证缓存。</p>
 <h2 id="ensembl">仅支持 Ensembl 的非核心流程<a class="headerlink" href="#ensembl" title="Permanent link">&para;</a></h2>
 <p>以下流程可以自动解析非核心物种的科学名或 Ensembl species slug：</p>
 <table>
@@ -1701,27 +1703,27 @@
 </thead>
 <tbody>
 <tr>
-<td><code>surface</code></td>
+<td>Surface-FISHseq</td>
 <td>genome、GTF</td>
 <td>genome、annotation、adapter</td>
 </tr>
 <tr>
-<td><code>merr</code></td>
+<td>MERR HRP-seq</td>
 <td>genome、GTF</td>
 <td>genome、annotation</td>
 </tr>
 <tr>
-<td><code>amour</code></td>
+<td>AMOUR</td>
 <td>genome、GTF、cDNA、ncRNA</td>
 <td>transcripts、tx2gene、tx2type</td>
 </tr>
 <tr>
-<td><code>scoops</code></td>
+<td>SCOOPS-seq</td>
 <td>genome、GTF、cDNA、ncRNA</td>
 <td>transcripts、tx2gene、tx2type</td>
 </tr>
 <tr>
-<td><code>ont</code></td>
+<td>GalNAz-ONT glycoRNA profiling</td>
 <td>genome、GTF、cDNA、ncRNA</td>
 <td>genome、transcripts、tx2gene</td>
 </tr>
@@ -1729,12 +1731,12 @@
 </table>
 <p>解析器在计划中记录官方科学名、assembly、assembly accession、Ensembl release 和 taxonomy ID。编译直接使用这些元数据，不从 FTP 文件名推断。</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--workflow<span class="w"> </span>amour<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"AMOUR"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span><span class="s2">"Canis lupus familiaris"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>/data/references/dog-amour<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build
 </code></pre></div>
-<p>未知物种或缺少 Ensembl 来源时返回可操作的错误。Cell21、rPAL、EV 和 VEGF 等跨数据库流程使用显式来源 YAML。</p>
+<p>未知物种或缺少 Ensembl 来源时返回可操作的错误。GlycoRNA RT-stop mapping、rPAL-seq、Large-EV glycoRNA profiling 和 VEGF-A165 RNA capture 等跨数据库流程使用显式来源 YAML。</p>
 <h2 id="_3">物种解析<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>解析器识别：</p>
 <ul>
@@ -1744,11 +1746,13 @@
 <li>YAML 中的显式提供程序链接。</li>
 </ul>
 <p>自动解析无法确定物种或流程专用数据库文件时，构建停止，并在错误中列出物种或来源角色。生成的 YAML 会记录需要 URL 的未解析角色。</p>
-<p>原生编译桥使用 7 个已登记核心物种的冻结来源合同。非核心 <code>surface</code>、<code>merr</code>、<code>amour</code>、<code>scoops</code> 和 <code>ont</code> 任务使用 Ensembl-only 编译器。其他非核心流程需要显式来源规格和完整流程专用编译器。</p>
+<p>原生编译桥使用 7 个已登记核心物种的冻结来源合同。非核心 Surface-FISHseq、MERR HRP-seq、AMOUR、SCOOPS-seq 和 GalNAz-ONT glycoRNA profiling 任务使用 Ensembl-only 编译器。其他非核心流程需要显式来源规格和完整流程专用编译器。</p>
 <h2 id="yaml">显式来源 YAML<a class="headerlink" href="#yaml" title="Permanent link">&para;</a></h2>
+<p>核心物种使用原始数据库来源时，显式 YAML 的组装版本必须与该物种的来源合同一致。分析默认采用参考 ZIP 的组装版本；如填写 <code>reference.assembly</code>，它用于检查一致性，不会覆盖 ZIP 的版本。</p>
+<p>显式来源列表可在 <code>source__rfam-family-fastas</code> 角色使用合并的 <code>Rfam.fa.gz</code>，在 <code>source__rnacentral-metadata-pages</code> 角色使用合并的 <code>RNAcentral.json.gz</code>。合并文件与对应角色的拆分原件二选一。单个本地文件或 URL 可填写 <code>sha256</code>，初次获取和复用缓存时均会核对。</p>
 <p>显式规格必须重复选定流程，并声明每个来源角色。Ensembl-only 构建必须包含科学身份字段：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">merr</span>
+<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MERR HRP-seq</span>
 <span class="nt">species</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Canis lupus familiaris</span>
 <span class="nt">assembly</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ROS_Cfam_1.0</span>
 <span class="nt">assembly_accession</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GCA_014441545.1</span>
@@ -1773,7 +1777,7 @@
 <h2 id="prepared-role">Prepared-role 显式链接<a class="headerlink" href="#prepared-role" title="Permanent link">&para;</a></h2>
 <p>跨数据库流程无法自动解析非核心物种时，通过 <code>provider: prepared-role</code> YAML 提供完整最终来源角色。该路径支持全部 12 套流程，并使用与 custom ZIP 相同的 source-only manifest 和原生索引构建器。</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rpal</span>
+<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">rPAL-seq</span>
 <span class="nt">species</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Canis lupus familiaris</span>
 <span class="nt">assembly</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ROS_Cfam_1.0</span>
 <span class="nt">provider</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared-role</span>
@@ -1803,43 +1807,43 @@
 </thead>
 <tbody>
 <tr>
-<td><code>cell21</code></td>
+<td>GlycoRNA RT-stop mapping</td>
 <td>repeat_fasta、trna_fasta、genome、annotation、metadata、compatible_annotation、reference_loci</td>
 </tr>
 <tr>
-<td><code>cell24</code></td>
+<td>WGA glycoRNA profiling</td>
 <td>adapters_fasta、ncrna_fasta、genome</td>
 </tr>
 <tr>
-<td><code>surface</code></td>
+<td>Surface-FISHseq</td>
 <td>genome、gtf、adapter</td>
 </tr>
 <tr>
-<td><code>merr</code></td>
+<td>MERR HRP-seq</td>
 <td>genome、gtf</td>
 </tr>
 <tr>
-<td><code>amour</code>、<code>scoops</code></td>
+<td>AMOUR、SCOOPS-seq</td>
 <td>transcripts、tx2gene、tx2type</td>
 </tr>
 <tr>
-<td><code>ont</code></td>
+<td>GalNAz-ONT glycoRNA profiling</td>
 <td>transcripts、genome、tx2gene</td>
 </tr>
 <tr>
-<td><code>spcgrna</code>、<code>tnorna</code></td>
+<td>SPCgRNA (N-glycoRNA)、TnORNA (Tn-type O-glycoRNA)</td>
 <td>blast_fasta、blast_metadata、mature、hairpin</td>
 </tr>
 <tr>
-<td><code>rpal</code></td>
+<td>rPAL-seq</td>
 <td>transcripts、transcript_family</td>
 </tr>
 <tr>
-<td><code>vegf</code></td>
+<td>VEGF-A165 RNA capture</td>
 <td>transcripts、transcripts_metadata</td>
 </tr>
 <tr>
-<td><code>ev</code></td>
+<td>Large-EV glycoRNA profiling</td>
 <td>genome、features、feature_map、assembly_report</td>
 </tr>
 </tbody>

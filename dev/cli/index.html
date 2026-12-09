@@ -480,7 +480,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -508,7 +508,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -536,7 +536,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -564,7 +564,7 @@
   <span class="md-ellipsis">
     
   
-    N-glycosylated SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -592,7 +592,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -620,7 +620,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz exosome ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -676,7 +676,7 @@
   <span class="md-ellipsis">
     
   
-    O-glycosylated TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -760,7 +760,7 @@
   <span class="md-ellipsis">
     
   
-    Large-EV glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -788,7 +788,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -983,6 +983,17 @@
     <span class="md-ellipsis">
       
         Reference
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export
       
     </span>
   </a>
@@ -1201,7 +1212,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 full FASTQ
+    WGA glycoRNA profiling full FASTQ
   
 
     
@@ -1229,7 +1240,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 full FASTQ
+    GlycoRNA RT-stop mapping full FASTQ
   
 
     
@@ -1519,6 +1530,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tool" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1582,9 +1604,15 @@ Use <code>--motif-methods</code>, <code>--motif-cohort</code>, <code>--motif-fla
 <p><code>reference</code> writes an auto-build source plan. Add <code>--download</code> to fetch every
 resolved URL. Add <code>--build</code> to fetch and compile a task-ready native reference
 ZIP. Core species use the frozen cross-database source contract. The
-<code>surface</code>, <code>merr</code>, <code>amour</code>, <code>scoops</code> and <code>ont</code> workflows can resolve non-core
+Surface-FISHseq, MERR HRP-seq, AMOUR, SCOOPS-seq and GalNAz-ONT glycoRNA profiling workflows can resolve non-core
 species through Ensembl. Use <code>--spec</code> for explicit provider links, especially
 when a workflow needs cross-database sources.</p>
+<h2 id="export">Export<a class="headerlink" href="#export" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--result<span class="w"> </span>results/wga-glycorna<span class="w"> </span>--kind<span class="w"> </span>alignment<span class="w"> </span>--out<span class="w"> </span>alignment.tsv
+</code></pre></div>
+<p>Choose <code>candidates</code>, <code>evidence</code>, <code>samples</code> or <code>alignment</code> for TSV; <code>annotations</code>,
+<code>distribution</code> or <code>reproduction</code> for JSON; and <code>native</code> for a native result
+archive. An existing output file is not overwritten.</p>
 <h2 id="tool">Tool<a class="headerlink" href="#tool" title="Permanent link">&para;</a></h2>
 <p>Select exactly one of:</p>
 <ul>

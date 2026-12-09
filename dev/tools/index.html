@@ -480,7 +480,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -508,7 +508,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -536,7 +536,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -564,7 +564,7 @@
   <span class="md-ellipsis">
     
   
-    N-glycosylated SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -592,7 +592,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -620,7 +620,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz exosome ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -676,7 +676,7 @@
   <span class="md-ellipsis">
     
   
-    O-glycosylated TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -760,7 +760,7 @@
   <span class="md-ellipsis">
     
   
-    Large-EV glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -788,7 +788,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1190,7 +1190,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 full FASTQ
+    WGA glycoRNA profiling full FASTQ
   
 
     
@@ -1218,7 +1218,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 full FASTQ
+    GlycoRNA RT-stop mapping full FASTQ
   
 
     
@@ -1542,13 +1542,21 @@
 <p>The tools consume a completed result or external FASTA files.</p>
 <h2 id="result-selection">Result selection<a class="headerlink" href="#result-selection" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--result<span class="w"> </span>/data/results/cell24<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--result<span class="w"> </span>/data/results/wga-glycorna<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--rna-id<span class="w"> </span>URS0001BC57AD_10090<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--blast<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--query<span class="w"> </span>query.fa<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>blast-result
 </code></pre></div>
-<p><code>--rna-name</code> selects the same record by public name.</p>
+<p><code>--rna-name</code> also accepts the saved annotation name. Use <code>--group</code> to select
+one group and a candidate ID when several fragments share the same RNA identity.
+<code>--sequence-scope candidate</code> selects the exact WGA glycoRNA profiling fragment and is the default.
+To compare the structure of the complete representative RNA, use
+<code>--sequence-scope reference</code> with the result and annotated reference ID. The
+complete sequence is resolved from the selected task reference.
+For site results, use <code>--interval</code> with an RNA occurrence such as
+<code>chr1:1000-1100(+)</code> when several annotated occurrences share an identifier.
+Group selectors use the saved public group names, including for older results.</p>
 <h2 id="blast">BLAST<a class="headerlink" href="#blast" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--blast<span class="w"> </span><span class="se">\</span>
@@ -1594,16 +1602,17 @@ RNAdistance tree and string metrics.</p>
 <h2 id="motif-analysis">Motif analysis<a class="headerlink" href="#motif-analysis" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--site-result<span class="w"> </span>results/cell21<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--cohort<span class="w"> </span>H9<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--site-result<span class="w"> </span>results/rt-stop-mapping<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--group<span class="w"> </span>H9<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-methods<span class="w"> </span>ame,fimo,streme<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>motif-result
 </code></pre></div>
 <p>The exporter reads the task's native <code>all-rtstop-sites.tsv</code>, separates
-<code>site_enriched=True</code> and <code>False</code> within the selected cohort, and extracts
+<code>site_enriched=True</code> and <code>False</code> within the selected group, and extracts
 oriented 51-nt windows from the task reference. Large groups are sampled with a
 fixed seed and recorded in <code>site-motif-summary.json</code>. Windows with fewer than
-26 known bases are removed before native parsing.</p>
+26 known bases are removed before native parsing.
+Grouped archives are supported, and <code>--cohort</code> remains an alias for <code>--group</code>.</p>
 <p>Methods:</p>
 <ul>
 <li>AME enrichment;</li>

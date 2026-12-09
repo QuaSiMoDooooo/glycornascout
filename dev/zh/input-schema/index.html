@@ -482,7 +482,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -538,7 +538,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -566,7 +566,7 @@
   <span class="md-ellipsis">
     
   
-    N-糖基化 SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -594,7 +594,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -622,7 +622,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz 外泌体 ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -678,7 +678,7 @@
   <span class="md-ellipsis">
     
   
-    O-糖基化 TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -762,7 +762,7 @@
   <span class="md-ellipsis">
     
   
-    大囊泡 glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -790,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1203,7 +1203,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 完整 FASTQ
+    WGA glycoRNA profiling 完整 FASTQ
   
 
     
@@ -1231,7 +1231,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 完整 FASTQ
+    GlycoRNA RT-stop mapping 完整 FASTQ
   
 
     
@@ -1565,7 +1565,7 @@
 <h1 id="_1">输入结构<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <h2 id="yaml">分析 YAML<a class="headerlink" href="#yaml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
-<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cell24</span>
+<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WGA glycoRNA profiling</span>
 <span class="nt">species</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mouse</span>
 <span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared</span>
@@ -1587,7 +1587,7 @@
 <span class="w">  </span><span class="nt">fdr</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.05</span>
 <span class="w">  </span><span class="nt">rpm_fold</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
 <span class="nt">motif</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
-<span class="nt">output_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">results/cell24-pmn</span>
+<span class="nt">output_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">results/wga-glycorna-pmn</span>
 <span class="nt">threads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32</span>
 <span class="nt">validate_fastq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -1613,7 +1613,7 @@
 <td><code>workflow</code></td>
 <td>string</td>
 <td>是</td>
-<td>12 个流程 ID 之一</td>
+<td><code>glycornascout catalog</code> 显示的正式流程名称</td>
 </tr>
 <tr>
 <td><code>mode</code></td>
@@ -1628,6 +1628,12 @@
 <td>核心物种、科学名或自定义物种</td>
 </tr>
 <tr>
+<td><code>analysis_name</code></td>
+<td>string</td>
+<td>否</td>
+<td>分析名称，最多 120 个字符</td>
+</tr>
+<tr>
 <td><code>reference</code></td>
 <td>object</td>
 <td>是</td>
@@ -1637,13 +1643,19 @@
 <td><code>samples</code></td>
 <td>list</td>
 <td>是</td>
-<td>原生样本角色实例</td>
+<td>独立测序文库</td>
 </tr>
 <tr>
 <td><code>parameters</code></td>
 <td>object</td>
 <td>否</td>
 <td>原生流程参数</td>
+</tr>
+<tr>
+<td><code>target_rna_types</code></td>
+<td>list</td>
+<td>否</td>
+<td>已登记流程及物种的 RNA 类型子集；省略时分析所有类型</td>
 </tr>
 <tr>
 <td><code>motif</code></td>
@@ -1683,6 +1695,9 @@
 </tr>
 </tbody>
 </table>
+<p><code>species</code> 填写物种名，不填写组装名称。若指定 <code>reference.assembly</code>，其值必须与所选参考声明的组装版本一致。
+请填写 <code>glycornascout catalog</code> 显示的完整名称。JSON 和分析记录中的内部 ID 不能作为配置值。</p>
+<p>使用 WebServer Analyze 中该流程和物种的 RNA 类型名称。例如，酵母 SPCgRNA 可填写 <code>target_rna_types: [snoRNA]</code>。列表不能为空，也不能重复。省略此字段或列出所有支持的类型时，按完整原生流程处理。选择子集时，自定义参考和自动构建参考必须使用统一参考合同；仅生成配置时也可能先解包并校验该任务的参考文件。WGA glycoRNA profiling 根据完整定量背景进行检验及多重校正后，再按所选类型输出候选。</p>
 <h2 id="_3">样本字段<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1703,44 +1718,50 @@
 <tr>
 <td><code>condition</code></td>
 <td>string</td>
-<td>是</td>
-<td>原生实验条件</td>
+<td>视流程而定</td>
+<td>流程定义的实验条件。AMOUR、SPCgRNA 和 TnORNA 可以自动填入。</td>
 </tr>
 <tr>
-<td><code>cohort</code></td>
+<td><code>group</code></td>
 <td>string</td>
 <td>否</td>
-<td>实验来源组</td>
+<td>独立实验组。旧字段 <code>cohort</code> 仍可读取。</td>
 </tr>
 <tr>
 <td><code>replicate</code></td>
 <td>string</td>
 <td>否</td>
-<td>独立重复标签</td>
+<td>组内同一条件下的生物文库标签，省略时由运行时分配。</td>
 </tr>
 <tr>
 <td><code>template_role</code></td>
 <td>string</td>
-<td>是</td>
-<td>选定模板中的原生 assay 角色</td>
+<td>否</td>
+<td>兼容旧配置的模板角色标识。</td>
 </tr>
 <tr>
 <td><code>fastq1</code></td>
 <td>path/list</td>
 <td>是</td>
-<td>一个或多个 R1 技术文件</td>
+<td>同一文库的单端或 R1 文件，按技术 Run 顺序列出。</td>
 </tr>
 <tr>
 <td><code>fastq2</code></td>
 <td>path/list</td>
 <td>否</td>
-<td>与原生角色匹配的 R2 技术文件</td>
+<td>双端流程的 R2 文件，技术 Run 顺序与 R1 对应。</td>
 </tr>
 <tr>
 <td><code>assay</code></td>
 <td>string</td>
 <td>否</td>
-<td>可选断言语义，按原生角色校验</td>
+<td>文库关联的测序实验类型。</td>
+</tr>
+<tr>
+<td><code>library_structure</code></td>
+<td>string</td>
+<td>否</td>
+<td>EV 文库需要显式区分时使用 <code>linker</code> 或 <code>illumina</code>。</td>
 </tr>
 <tr>
 <td><code>metadata</code></td>
@@ -1750,8 +1771,9 @@
 </tr>
 </tbody>
 </table>
+<p>每行代表一个独立文库，同一文库的技术 Run 写在同一行。运行时依据流程和物种绑定样本角色，并按组校验条件，允许各条件的文库数不相等。</p>
 <h2 id="motif">Motif 字段<a class="headerlink" href="#motif" title="Permanent link">&para;</a></h2>
-<p><code>motif</code> 只用于 Cell21 等位点级流程。</p>
+<p><code>motif</code> 只用于 GlycoRNA RT-stop mapping 等位点级流程。</p>
 <table>
 <thead>
 <tr>
@@ -1801,6 +1823,7 @@
 </tbody>
 </table>
 <h2 id="_4">文件命名<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>普通文件名通过 YAML 中的 <code>fastq1</code> 和 <code>fastq2</code> 手工关联。使用 <code>sample=&lt;ID&gt;__group=&lt;ID&gt;__condition=&lt;条件&gt;__run=&lt;ID&gt;__read=&lt;SE|R1|R2&gt;.fastq.gz</code> 时，包按 WebServer 合同核对文件名中的样本信息，并按 Run ID 配对。AMOUR 省略 <code>condition</code>；<code>run</code> 和 <code>replicate</code> 可省略，同时填写时须将 <code>replicate</code> 放在 <code>run</code> 前。同一文库使用同一种命名方式。启用完整 FASTQ 校验时，每个 Run 的双端记录独立核对；普通文件按列表顺序配对。</p>
 <p>保留原始 FASTQ 文件名以及规范样本和 run accession。package 在标准化配置中保存任务内别名和关联。</p>
 
 

@@ -482,7 +482,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -538,7 +538,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -566,7 +566,7 @@
   <span class="md-ellipsis">
     
   
-    N-糖基化 SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -594,7 +594,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -622,7 +622,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz 外泌体 ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -678,7 +678,7 @@
   <span class="md-ellipsis">
     
   
-    O-糖基化 TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -762,7 +762,7 @@
   <span class="md-ellipsis">
     
   
-    大囊泡 glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -790,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -985,6 +985,17 @@
     <span class="md-ellipsis">
       
         reference
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        export
       
     </span>
   </a>
@@ -1203,7 +1214,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 完整 FASTQ
+    WGA glycoRNA profiling 完整 FASTQ
   
 
     
@@ -1231,7 +1242,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 完整 FASTQ
+    GlycoRNA RT-stop mapping 完整 FASTQ
   
 
     
@@ -1521,6 +1532,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#export" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        export
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tool" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1577,7 +1599,11 @@ glycornascout doctor [--json]
 <h2 id="identify">identify<a class="headerlink" href="#identify" title="Permanent link">&para;</a></h2>
 <p><code>identify</code> 解析原生运行时并执行选定的流程。对于位点级流程，<code>--motif</code> 在鉴定后运行 AME/FIMO/STREME。使用 <code>--motif-methods</code>、<code>--motif-cohort</code>、<code>--motif-flank</code>、<code>--motif-max-per-label</code>、<code>--motif-reference-cache</code> 和 <code>--motif-resource-dir</code> 控制附加分析。</p>
 <h2 id="reference">reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h2>
-<p><code>reference</code> 写入 auto-build 来源计划。<code>--download</code> 下载全部已解析 URL，<code>--build</code> 下载并编译可供任务使用的原生参考 ZIP。核心物种使用冻结的跨数据库来源合同。<code>surface</code>、<code>merr</code>、<code>amour</code>、<code>scoops</code> 和 <code>ont</code> 可通过 Ensembl 解析非核心物种。<code>--spec</code> 用于显式提供程序链接，尤其适合需要跨数据库来源的流程。</p>
+<p><code>reference</code> 写入 auto-build 来源计划。<code>--download</code> 下载全部已解析 URL，<code>--build</code> 下载并编译可供任务使用的原生参考 ZIP。核心物种使用冻结的跨数据库来源合同。Surface-FISHseq、MERR HRP-seq、AMOUR、SCOOPS-seq 和 GalNAz-ONT glycoRNA profiling 可通过 Ensembl 解析非核心物种。<code>--spec</code> 用于显式提供程序链接，尤其适合需要跨数据库来源的流程。</p>
+<h2 id="export">export<a class="headerlink" href="#export" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--result<span class="w"> </span>results/wga-glycorna<span class="w"> </span>--kind<span class="w"> </span>alignment<span class="w"> </span>--out<span class="w"> </span>alignment.tsv
+</code></pre></div>
+<p><code>candidates</code>、<code>evidence</code>、<code>samples</code>、<code>alignment</code> 导出 TSV；<code>annotations</code>、<code>distribution</code>、<code>reproduction</code> 导出 JSON；<code>native</code> 导出原生结果归档。命令不会覆盖已存在的输出文件。</p>
 <h2 id="tool">tool<a class="headerlink" href="#tool" title="Permanent link">&para;</a></h2>
 <p>必须且只能选择一项：</p>
 <ul>

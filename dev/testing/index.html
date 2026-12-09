@@ -480,7 +480,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -508,7 +508,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -536,7 +536,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -564,7 +564,7 @@
   <span class="md-ellipsis">
     
   
-    N-glycosylated SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -592,7 +592,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -620,7 +620,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz exosome ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -676,7 +676,7 @@
   <span class="md-ellipsis">
     
   
-    O-glycosylated TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -760,7 +760,7 @@
   <span class="md-ellipsis">
     
   
-    Large-EV glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -788,7 +788,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1099,7 +1099,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 full FASTQ
+    WGA glycoRNA profiling full FASTQ
   
 
     
@@ -1127,7 +1127,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 full FASTQ
+    GlycoRNA RT-stop mapping full FASTQ
   
 
     
@@ -1681,8 +1681,8 @@ search indexes, and the <code>dev</code>, <code>0.1.0</code> and <code>latest</c
 <h2 id="full-fastq-acceptance">Full FASTQ acceptance<a class="headerlink" href="#full-fastq-acceptance" title="Permanent link">&para;</a></h2>
 <p>Two complete representative runs are required:</p>
 <ul>
-<li>Cell21 human: site-level identification and annotation;</li>
-<li>Cell24 mouse PMN Input/WGA: RNA-level identification and annotation.</li>
+<li>GlycoRNA RT-stop mapping human: site-level identification and annotation;</li>
+<li>WGA glycoRNA profiling mouse PMN Input/WGA: RNA-level identification and annotation.</li>
 </ul>
 <p>Each run compares its candidates, evidence, statistics, source annotations and
 count units with the accepted Web baseline.</p>
@@ -1690,20 +1690,20 @@ count units with the accepted Web baseline.</p>
 space:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/validate-identify-configuration.py<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--runtime<span class="w"> </span>/path/to/GlycoRNA_webserver<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--job<span class="w"> </span>/path/to/runtime/jobs/cell24_demo<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--out<span class="w"> </span>/path/to/new-cell24-run<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--job<span class="w"> </span>/path/to/saved-wga-result<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>/path/to/new-wga-glycorna-run<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--threads<span class="w"> </span><span class="m">32</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--validate-fastq<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--execute
 </code></pre></div>
 <p>Compare the package tables with the saved baseline:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/compare-e2e-result.py<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--package-result<span class="w"> </span>/path/to/new-cell24-run/task<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--baseline-job<span class="w"> </span>/path/to/runtime/jobs/cell24_demo<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--cell24-unified-reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--package-result<span class="w"> </span>/path/to/new-wga-glycorna-run/task<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--baseline-job<span class="w"> </span>/path/to/saved-wga-result<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--wga-glycorna-unified-reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output<span class="w"> </span>/path/to/comparison.json
 </code></pre></div>
-<p>The Cell24 mode verifies that sequence-level purified/Input counts and
+<p>The WGA glycoRNA profiling mode verifies that sequence-level purified/Input counts and
 selection decisions are identical, then independently recomputes RPM, fold,
 right-tail Fisher p-values, within-comparison BH and enrichment decisions from
 each run's own all-mapped denominators. It also verifies that each public
@@ -1720,12 +1720,12 @@ sequences outside Genome, so those historical counts are audit facts rather
 than constants for every reference release.</p>
 <p>The independent Fisher/BH recomputation uses NumPy and SciPy from the
 <code>workflows</code> optional dependency.</p>
-<p>For the unified Cell21 reference, run the source-site and annotation-expansion
+<p>For the unified GlycoRNA RT-stop mapping reference, run the source-site and annotation-expansion
 audit:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/compare-e2e-result.py<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--package-result<span class="w"> </span>/path/to/new-cell21-run/task<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--baseline-job<span class="w"> </span>/path/to/runtime/jobs/cell21_demo<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--cell21-unified-reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--package-result<span class="w"> </span>/path/to/new-rt-stop-mapping-run/task<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--baseline-job<span class="w"> </span>/path/to/saved-rt-stop-result<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--rt-stop-mapping-unified-reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--output<span class="w"> </span>/path/to/comparison.json
 </code></pre></div>
 <p>This mode retains the paper candidate count as historical context while
@@ -1736,9 +1736,9 @@ contract. Every public candidate ID is reconstructed from its projection and
 entity key, and every candidate/evidence field is compared with the native
 annotation evidence.</p>
 <h2 id="one-stop-motif-acceptance">One-stop motif acceptance<a class="headerlink" href="#one-stop-motif-acceptance" title="Permanent link">&para;</a></h2>
-<p>Run the Cell21 result path with <code>AnalysisConfig.motif</code> or:</p>
+<p>Run the GlycoRNA RT-stop mapping result path with <code>AnalysisConfig.motif</code> or:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--config<span class="w"> </span>cell21.yml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--config<span class="w"> </span>rt-stop-mapping.yml<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--mode<span class="w"> </span>site<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-cohort<span class="w"> </span>H9<span class="w"> </span><span class="se">\</span>

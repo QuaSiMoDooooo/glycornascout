@@ -31,7 +31,7 @@
     
     
       
-        <title>Cell24 完整 FASTQ - GlycoRNAScout</title>
+        <title>WGA glycoRNA profiling 完整 FASTQ - GlycoRNAScout</title>
       
     
     
@@ -86,7 +86,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#cell24-fastq" class="md-skip">
+        <a href="#wga-glycorna-profiling-fastq" class="md-skip">
           跳转至
         </a>
       
@@ -126,7 +126,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Cell24 完整 FASTQ
+              WGA glycoRNA profiling 完整 FASTQ
             
           </span>
         </div>
@@ -482,7 +482,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 RT-stop
+    GlycoRNA RT-stop mapping
   
 
     
@@ -510,7 +510,7 @@
   <span class="md-ellipsis">
     
   
-    Surface-seq
+    Surface-FISHseq
   
 
     
@@ -538,7 +538,7 @@
   <span class="md-ellipsis">
     
   
-    MERR-HRP-seq
+    MERR HRP-seq
   
 
     
@@ -566,7 +566,7 @@
   <span class="md-ellipsis">
     
   
-    N-糖基化 SPCgRNA
+    SPCgRNA (N-glycoRNA)
   
 
     
@@ -594,7 +594,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24
+    WGA glycoRNA profiling
   
 
     
@@ -622,7 +622,7 @@
   <span class="md-ellipsis">
     
   
-    GalNAz 外泌体 ONT
+    GalNAz-ONT glycoRNA profiling
   
 
     
@@ -678,7 +678,7 @@
   <span class="md-ellipsis">
     
   
-    O-糖基化 TnORNA
+    TnORNA (Tn-type O-glycoRNA)
   
 
     
@@ -762,7 +762,7 @@
   <span class="md-ellipsis">
     
   
-    大囊泡 glycoRNA
+    Large-EV glycoRNA profiling
   
 
     
@@ -790,7 +790,7 @@
   <span class="md-ellipsis">
     
   
-    VEGF-A
+    VEGF-A165 RNA capture
   
 
     
@@ -1112,7 +1112,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 完整 FASTQ
+    WGA glycoRNA profiling 完整 FASTQ
   
 
     
@@ -1130,7 +1130,7 @@
   <span class="md-ellipsis">
     
   
-    Cell24 完整 FASTQ
+    WGA glycoRNA profiling 完整 FASTQ
   
 
     
@@ -1222,7 +1222,7 @@
   <span class="md-ellipsis">
     
   
-    Cell21 完整 FASTQ
+    GlycoRNA RT-stop mapping 完整 FASTQ
   
 
     
@@ -1542,17 +1542,17 @@
   
 
 
-<h1 id="cell24-fastq">Cell24 完整 FASTQ 教程<a class="headerlink" href="#cell24-fastq" title="Permanent link">&para;</a></h1>
+<h1 id="wga-glycorna-profiling-fastq">WGA glycoRNA profiling 完整 FASTQ 教程<a class="headerlink" href="#wga-glycorna-profiling-fastq" title="Permanent link">&para;</a></h1>
 <h2 id="_1">输入<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ul>
-<li>参考 ZIP 或 prepared Cell24 参考；</li>
+<li>参考 ZIP 或 prepared WGA glycoRNA profiling 参考；</li>
 <li>完整 FASTQ 文件；</li>
 <li>每个来源 cohort 一个 Input 和一个纯化文库；</li>
 <li>YAML 设计。</li>
 </ul>
 <h2 id="_2">示例<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>cp<span class="w"> </span>examples/rna-analysis.yml<span class="w"> </span>cell24.yml
-glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>cell24.yml
+<div class="highlight"><pre><span></span><code>cp<span class="w"> </span>examples/rna-analysis.yml<span class="w"> </span>wga-glycorna.yml
+glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>wga-glycorna.yml
 </code></pre></div>
 <h2 id="_3">预期检查<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>原生配置记录：</p>
@@ -1566,7 +1566,7 @@ glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<sp
 <li>实际生效的 FDR 和 RPM fold 阈值。</li>
 </ul>
 <h2 id="_4">验收<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>Cell24 开发验收把 candidate 表、evidence 表、样本计数和原生鉴定产物与冻结 Web 基线比较。</p>
+<p>WGA glycoRNA profiling 开发验收把 candidate 表、evidence 表、样本计数和原生鉴定产物与冻结 Web 基线比较。</p>
 
 
 
@@ -1619,13 +1619,13 @@ glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<sp
         
         
           
-          <a href="../cell21/" class="md-footer__link md-footer__link--next" aria-label="下一页: Cell21 完整 FASTQ">
+          <a href="../cell21/" class="md-footer__link md-footer__link--next" aria-label="下一页: GlycoRNA RT-stop mapping 完整 FASTQ">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                Cell21 完整 FASTQ
+                GlycoRNA RT-stop mapping 完整 FASTQ
               </div>
             </div>
             <div class="md-footer__button md-icon">
