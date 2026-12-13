@@ -9,6 +9,12 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Seal the exact wheel and sdist that passed the shared Python 3.11-3.13 gate
+  with a source-bound SHA-256 receipt, and reject any release tag other than
+  `v0.1.0` before publication.
+- Keep Mike as the durable documentation version store while deploying `dev`,
+  released versions and `latest` through the official GitHub Pages artifact and
+  deployment actions after all strict checks pass.
 - Keep the `latest` documentation alias on the newest stable semantic release,
   use copied aliases in production, and reject canonical or language links
   that escape the selected release channel.

@@ -113,15 +113,15 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
         if isinstance(step, dict) and "name" in step
     }
     release = release_commands["Deploy version and latest after the wheel gate"]
-    assert 'mike deploy --push --update-aliases --alias-type copy "$version" latest' in release
+    assert 'mike deploy --push --alias-type copy "$version"' in release
     assert "mike set-default --push latest" in release
-    assert (
-        "sync-latest-doc-alias.py --repair"
-        in release_commands["Verify latest alias and bilingual release links"]
-    )
+    assert "sync-latest-doc-alias.py --repair" in release
     assert workflow["concurrency"] == {
         "group": "docs-gh-pages",
         "cancel-in-progress": False,
+    }
+    assert "actions/deploy-pages@v4" in {
+        step.get("uses") for step in steps if isinstance(step, dict)
     }
 
 

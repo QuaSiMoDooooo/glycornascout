@@ -1,5 +1,6 @@
 """Check executable documentation against the live CLI and configuration models."""
 
+import json
 import re
 import shlex
 import sys
@@ -18,6 +19,7 @@ from glycornascout.autobuild import AutoBuildManager, resolve_species
 from glycornascout.catalog import get_workflow
 from glycornascout.cli import _check_tool_options, _motif_methods, app
 from glycornascout.config import AnalysisConfig, ReferenceConfig
+from glycornascout.result_contract import COMPATIBILITY_MARKER
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = sorted([*ROOT.glob("README*.md"), *(ROOT / "docs").rglob("*.md")])
@@ -297,6 +299,18 @@ def test_structure_cli_selects_expected_sequence(scope, sequence, tmp_path, monk
     (result / "candidate-annotations.json").write_text(
         '{"candidates":{"URS1":{"reference_ids":["URS1"]}}}', encoding="utf-8"
     )
+    (tmp_path / COMPATIBILITY_MARKER).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "kind": "legacy-result",
+                "status": "committed",
+                "candidate_namespace": "native",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     (tmp_path / "config.yaml").write_text("web_design:\n  pipeline_id: cell24\n", encoding="utf-8")
     query = tmp_path / "query.fa"
     query.write_text(">query\nACGT\n", encoding="utf-8")
@@ -310,7 +324,8 @@ def test_structure_cli_selects_expected_sequence(scope, sequence, tmp_path, monk
         monkeypatch.setitem(sys.modules, module.__name__, module)
 
     def structure(_self, *, query, target, output_dir):
-        assert target.read_text(encoding="utf-8") == f">URS1\n{sequence}\n"
+        header = "Candidate-000001" if scope is None else "URS1"
+        assert target.read_text(encoding="utf-8") == f">{header}\n{sequence}\n"
         return {"selected_length": len(sequence)}
 
     monkeypatch.setattr("glycornascout.tools.SecondaryStructureTool.run", structure)

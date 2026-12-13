@@ -24,6 +24,7 @@ mypy src/
 mkdocs build --strict
 python -m build
 twine check dist/*
+python scripts/verify-release-artifacts.py --dist dist
 ```
 
 ## 版本化文档
@@ -35,19 +36,21 @@ python scripts/verify-versioned-docs.py
 ```
 
 该检查使用临时 Git 仓库构建 `0.1.0` 和指向它的 `latest` copy alias，将
-`latest` 设为默认版本，并确认两个版本路径都包含英文和中文页面。正式发布仍由
-release workflow 调用 `mike`；本地检查不会推送分支。
+`latest` 设为默认版本，并确认两个版本路径都包含英文和中文页面。本地检查不会
+推送分支。
 
-在获授权机器上发布时使用：
+Mike 在 `gh-pages` 中维护 `dev`、`0.1.0` 与历史版本的数据。工作流把这份数据
+安全导出为 `.pages-artifact`，再通过 `actions/upload-pages-artifact` 和
+`actions/deploy-pages` 正式部署。开发更新只重建 `dev`；别名修复会把 `latest`
+指向最新正式语义版本。
 
 ```bash
-mike deploy --push dev
-mike deploy --push --update-aliases 0.1.0 latest
-mike set-default --push latest
+python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
 ```
 
-验收确认 `versions.json` 列出正式版本，根页面重定向到 `latest/`，且渲染站点包含
-部署环境注入的仓库 URL。
+验收确认 `versions.json` 列出各正式版本，`latest` 只有一个正式版本所有者，英文
+与中文链接都留在对应版本通道内，并且只有严格文档检查与 wheel 合同全部通过后才
+启动官方 Pages 部署。
 
 ## 中英文文档
 
@@ -92,6 +95,22 @@ PYTHONPATH=src python scripts/check-web-authority-contract.py
 结果字段或工具合同。检查范围覆盖全部 12 套流程、公开参数投影、84 个流程／物种
 参考计划、数据库 release 与 assembly 身份、结果 schema、坐标口径、计量单位和
 Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录结果。
+
+## 发布工件回执
+
+复用 wheel 门禁会在 Python 3.11、3.12 和 3.13 下验证 wheel 与 sdist，再把完全
+相同的字节作为 `verified-dist` 上传，并生成绑定 `0.1.0`、源码提交和两个 SHA-256
+的回执：
+
+```bash
+python scripts/verify-release-artifacts.py \
+  --dist dist \
+  --write-receipt release-receipt/release-receipt.json \
+  --source-commit "$(git rev-parse HEAD)"
+```
+
+发布任务只下载已封存的工件与回执，拒绝 `v0.1.0` 之外的 tag，并在 PyPI action
+执行前再次核对哈希。本仓库的文档部署不执行 PyPI 上传。
 
 ## 完整 FASTQ 验收
 

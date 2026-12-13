@@ -19,6 +19,7 @@ pytest
 mkdocs build --strict
 python -m build
 twine check dist/*
+python scripts/verify-release-artifacts.py --dist dist
 ```
 
 更新 `pyproject.toml` 版本，然后更新 `CHANGELOG.md`、`CITATION.cff` 和 `recipes/meta.yaml`。
@@ -31,6 +32,14 @@ twine check dist/*
 git tag -a v0.1.0 -m "Release v0.1.0"
 git push origin v0.1.0
 ```
+
+候选版本保持 `0.1.0`，不增加预发行或补丁后缀。发布工作流只接受 `v0.1.0`，同时
+核对 wheel 文件名 `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`、
+sdist `glycornascout-0.1.0.tar.gz`、两份元数据和源码提交。
+
+复用 wheel 门禁在 Python 3.11、3.12、3.13 下执行；最后的封存任务上传
+`verified-dist` 和包含两个 SHA-256 的 JSON 回执。PyPI 任务只下载这些工件、重算
+哈希，然后调用 Trusted Publishing，不会再次构建发行物。
 
 ## PyPI Trusted Publishing
 
@@ -46,11 +55,20 @@ git push origin v0.1.0
 ## 文档版本
 
 ```bash
-mike deploy --push --update-aliases 0.1 latest
+mike deploy --push --alias-type copy 0.1.0
+python scripts/sync-latest-doc-alias.py --repair
 mike set-default --push latest
 ```
 
-文档 workflow 从主分支部署 `dev`。`v0.1.0` 等 tag 部署 `0.1.0`，更新 `latest` alias 并设为默认版本。Material 通过配置的 `mike` provider 读取当前版本。
+文档 workflow 从主分支部署 `dev`。`v0.1.0` 等 tag 只有在共享 wheel 门禁通过后
+才部署 `0.1.0`。随后别名修复把 `latest` 指向最新正式语义版本，防止旧 tag 把
+别名回滚。Material 通过配置的 `mike` provider 读取当前版本。
+
+Mike 的 `gh-pages` 分支是持久版本存储。工作流使用
+`scripts/export-pages-site.py` 导出该分支，再通过
+`actions/upload-pages-artifact` 与 `actions/deploy-pages` 正式部署。文档部署不
+依赖 PyPI 上传。构建、合同检查或工件校验失败时会在 Pages 部署前停止，当前线上
+站点保持不变。
 
 每个 Mike 版本同时包含根路径英文文档和 `/zh/` 中文文档。发布验收检查 `dev`、`0.1.0` 和 `latest` 中的语言切换、双语搜索和中文页面路由。
 
@@ -66,6 +84,10 @@ python scripts/verify-versioned-docs.py
 alias，将 `latest` 设为默认版本，并断言两个版本路径都包含英文和中文页面。检查不会
 向远端推送。同一检查在 CI 的 wheel 验证之前和文档部署 workflow 的 tag 发布之前
 运行。
+
+`dev`、`0.1.0` 和 `latest` 作为同一 GitHub Pages artifact 下的独立 Mike 版本
+保留。语言切换和 canonical 链接必须留在所选版本内；公开验收同时覆盖三个通道的
+中英文页面。
 
 ## Bioconda
 

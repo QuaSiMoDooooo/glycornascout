@@ -166,7 +166,7 @@ def test_release_workflows_trigger_glob_tags_and_validate_semver() -> None:
     publish = (ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8")
     assert expected in publish
     assert '"v[0-9]+.[0-9]+.[0-9]+*"' not in publish
-    assert "refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+" in publish
+    assert "verify-release-artifacts.py --tag" in publish
     assert "Deploy version and latest after the wheel gate" in publish
 
 

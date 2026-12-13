@@ -27,6 +27,7 @@ from glycornascout.config import (
 )
 from glycornascout.engine import WebserverEngine
 from glycornascout.errors import ResultError, ToolError, WorkflowError
+from glycornascout.result_contract import COMPATIBILITY_MARKER
 from glycornascout.task_plan import (
     ANALYSIS_RUN_LOCK,
     ANALYSIS_RUN_STATE,
@@ -1151,6 +1152,18 @@ def test_python_api_preflight_failures_leave_separate_plan_and_no_output(
     (result / "analysis/result").mkdir(parents=True)
     (result / "analysis/result/candidates.tsv").write_text("candidate_id\n", encoding="utf-8")
     (result / "config.yaml").write_bytes(b"\xff\xfe\x00invalid")
+    (result / COMPATIBILITY_MARKER).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "kind": "legacy-result",
+                "status": "committed",
+                "candidate_namespace": "native",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     export_output = tmp_path / "reproduction.json"
     export_plan = tmp_path / "plans/export"
     with pytest.raises(ResultError, match="saved task configuration") as captured:

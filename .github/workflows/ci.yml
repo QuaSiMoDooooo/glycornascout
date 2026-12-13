@@ -32,6 +32,12 @@ jobs:
         run: python scripts/verify-docs-i18n.py
       - name: Versioned documentation build
         run: python scripts/verify-versioned-docs.py
+      - name: Web science contracts
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/export-web-contract-snapshot.py --check
+          python scripts/check-web-authority-contract.py
 
   test:
     name: Test Python ${{ matrix.python-version }}
@@ -67,11 +73,15 @@ jobs:
       - name: Build
         run: python -m build
       - name: Validate
-        run: twine check dist/*
+        run: |
+          twine check dist/*
+          python scripts/verify-release-artifacts.py --dist dist
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
+          compression-level: 0
 
   release-gate:
     name: Release candidate gate

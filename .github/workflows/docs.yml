@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: docs-gh-pages
@@ -15,6 +17,9 @@ concurrency:
 jobs:
   docs:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     env:
       DOCS_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
       DOCS_REPO_NAME: ${{ github.repository }}
@@ -29,6 +34,9 @@ jobs:
           cache: pip
       - name: Install
         run: pip install -e ".[docs]"
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
       - name: Build strict
         run: mkdocs build --strict
       - name: Verify bilingual output and public workflow names
@@ -45,3 +53,12 @@ jobs:
         run: python scripts/sync-latest-doc-alias.py --repair
       - name: Publish immutable reference snapshots to fixed root URLs
         run: python scripts/publish-pages-root-assets.py
+      - name: Export Mike data branch as a Pages artifact
+        run: python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .pages-artifact
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

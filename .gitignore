@@ -10,6 +10,9 @@ build/
 dist/
 htmlcov/
 site/
+.pages-artifact/
+verified-dist/
+release-receipt/
 *.log
 *.part
 tmp/

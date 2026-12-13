@@ -47,7 +47,12 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
+          ruff check .
+          ruff format --check .
+          mypy src/
+          python scripts/check-release-metadata.py
           python scripts/export-web-contract-snapshot.py --check
+          python scripts/check-web-authority-contract.py
           python scripts/verify-docs-i18n.py
           python scripts/verify-versioned-docs.py
           python -m mkdocs build --strict
@@ -84,6 +89,9 @@ jobs:
             tests/test_source_lock.py \
             tests/test_adapter_contract.py \
             tests/test_analysis_offline_contract.py \
+            tests/test_release_workflows.py \
+            tests/test_result_commit_guards.py \
+            tests/test_web_authority_contract.py \
             tests/test_web_contract_snapshot.py
       - name: Wheel-installed bundled runtime integrity
         env:
@@ -169,3 +177,36 @@ jobs:
           assert all(row.get("remediation") for row in failed)
           print(f"doctor_failures={len(failed)}")
           PY
+
+  seal:
+    name: Seal exact gated artifacts
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: verified-dist/
+      - name: Create receipt from the exact verified bytes
+        run: |
+          python scripts/verify-release-artifacts.py \
+            --dist verified-dist \
+            --write-receipt release-receipt/release-receipt.json \
+            --source-commit "${GITHUB_SHA}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-dist
+          path: verified-dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-receipt
+          path: release-receipt/
+          if-no-files-found: error
+          retention-days: 7

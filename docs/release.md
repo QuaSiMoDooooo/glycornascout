@@ -19,6 +19,7 @@ pytest
 mkdocs build --strict
 python -m build
 twine check dist/*
+python scripts/verify-release-artifacts.py --dist dist
 ```
 
 Update the version in `pyproject.toml`, then update `CHANGELOG.md`,
@@ -36,6 +37,16 @@ git tag -a v0.1.0 -m "Release v0.1.0"
 git push origin v0.1.0
 ```
 
+The candidate remains `0.1.0`; no pre-release or patch suffix is introduced.
+The publication workflow accepts only `v0.1.0`. It verifies the exact wheel
+name `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`, the sdist
+`glycornascout-0.1.0.tar.gz`, both metadata records and the source commit.
+
+The reusable wheel gate runs on Python 3.11, 3.12 and 3.13. Its final seal job
+uploads `verified-dist` plus a JSON receipt containing both SHA-256 values. The
+PyPI job downloads those artifacts, recomputes the hashes and only then invokes
+Trusted Publishing. It never rebuilds a distribution.
+
 ## PyPI Trusted Publishing
 
 Configure:
@@ -50,14 +61,23 @@ No PyPI API token is stored in the repository.
 ## Documentation versions
 
 ```bash
-mike deploy --push --update-aliases 0.1 latest
+mike deploy --push --alias-type copy 0.1.0
+python scripts/sync-latest-doc-alias.py --repair
 mike set-default --push latest
 ```
 
 The documentation workflow deploys `dev` from the main branch. A tag such as
-`v0.1.0` deploys `0.1.0`, updates the `latest` alias and sets it as the default
-version. Material reads the active version through the configured `mike`
-provider.
+`v0.1.0` deploys `0.1.0` only after the shared wheel gate passes. Alias repair
+then points `latest` at the newest stable semantic release instead of allowing
+an older tag to roll the alias backward. Material reads the active version
+through the configured `mike` provider.
+
+Mike's `gh-pages` branch is the durable version store. The workflow exports
+that branch with `scripts/export-pages-site.py` and deploys the result through
+`actions/upload-pages-artifact` and `actions/deploy-pages`. Documentation
+deployment does not depend on PyPI publication. A failed build, contract check
+or artifact validation stops before the Pages deployment step, leaving the
+current public site in place.
 
 Each Mike version contains the English documentation at its root and Chinese
 documentation under `/zh/`. Release acceptance checks the language switch,
@@ -76,6 +96,11 @@ builds `0.1.0` with a `latest` copy alias, sets `latest` as the default, and
 asserts that both English and Chinese pages exist in both version paths. It
 does not push to a remote. The same check runs in CI before wheel validation and
 in the documentation deployment workflow before a tag can publish.
+
+`dev`, `0.1.0` and `latest` remain independent Mike versions under the same
+GitHub Pages artifact. The language switch and canonical links must stay within
+the selected version; the public check covers both languages for all three
+channels.
 
 ## Bioconda
 

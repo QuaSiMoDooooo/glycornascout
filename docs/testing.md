@@ -24,6 +24,7 @@ mypy src/
 mkdocs build --strict
 python -m build
 twine check dist/*
+python scripts/verify-release-artifacts.py --dist dist
 ```
 
 ## Versioned documentation
@@ -36,21 +37,22 @@ python scripts/verify-versioned-docs.py
 
 The check uses a temporary Git repository, builds `0.1.0` with a `latest` copy
 alias, sets `latest` as the default, and verifies the English and Chinese pages
-exist under both paths. Deployment still uses `mike` from the release workflow;
-the local check never pushes a branch.
+exist under both paths. The local check never pushes a branch.
 
-Manual release-channel commands, when publishing from an authorized machine,
-are:
+Mike maintains the `dev`, `0.1.0` and historical version data on `gh-pages`.
+The workflows export those exact files into `.pages-artifact` and deploy them
+with `actions/upload-pages-artifact` and `actions/deploy-pages`. Development
+updates only rebuild `dev`; the alias repair selects the newest stable semantic
+release for `latest`.
 
 ```bash
-mike deploy --push dev
-mike deploy --push --update-aliases 0.1.0 latest
-mike set-default --push latest
+python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
 ```
 
-Acceptance verifies `versions.json` lists the release, the root redirects to
-`latest/`, and the rendered site contains the repository URL injected from the
-deployment environment.
+Acceptance verifies `versions.json` lists each release, `latest` has exactly one
+stable owner, both languages remain inside the selected release channel, and
+the official Pages deployment starts only after strict documentation and wheel
+contract checks pass.
 
 ## Bilingual documentation
 
@@ -94,6 +96,24 @@ parameter projection, all 84 workflow/species reference plans, database release
 and assembly identities, result schema, coordinate basis, measure units and the
 Motif downstream contract. A package snapshot self-check and cross-repository
 parity check remain separate results.
+
+## Release artifact receipt
+
+The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12 and
+3.13, then uploads the same bytes as `verified-dist` together with a receipt
+bound to `0.1.0`, the source commit and both SHA-256 values:
+
+```bash
+python scripts/verify-release-artifacts.py \
+  --dist dist \
+  --write-receipt release-receipt/release-receipt.json \
+  --source-commit "$(git rev-parse HEAD)"
+```
+
+The publication job downloads only the sealed artifact and receipt, rejects any
+tag other than `v0.1.0`, and verifies the hashes immediately before the PyPI
+action. This repository does not upload to PyPI as part of documentation
+deployment.
 
 ## Full FASTQ acceptance
 

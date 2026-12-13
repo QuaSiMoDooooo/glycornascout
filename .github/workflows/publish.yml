@@ -9,24 +9,19 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Validate release tag
-        shell: bash
-        run: |
-          if [[ ! "${GITHUB_REF}" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+(a[0-9]*|b[0-9]*|rc[0-9]*|\.post[0-9]*)?$ ]]; then
-            echo "::error::Invalid release tag: ${GITHUB_REF}"
-            exit 1
-          fi
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Validate release metadata
-        run: python scripts/check-release-metadata.py
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
+      - name: Validate exact tag and version
+        run: python scripts/verify-release-artifacts.py --tag "${GITHUB_REF_NAME}"
+      - name: Validate release metadata
+        run: python scripts/check-release-metadata.py
       - name: Install
-        run: pip install -e ".[dev,docs]"
+        run: pip install -e ".[dev,docs,workflows]"
       - name: Validate
         run: |
           ruff check .
@@ -41,15 +36,19 @@ jobs:
           PYTHONPATH: src
         run: |
           python scripts/export-web-contract-snapshot.py --check
+          python scripts/check-web-authority-contract.py
           python scripts/verify-versioned-docs.py
       - name: Build
         run: |
           python -m build
           twine check dist/*
+          python scripts/verify-release-artifacts.py --dist dist --tag "${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
+          compression-level: 0
 
   release-gate:
     name: Release candidate gate
@@ -67,6 +66,11 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     env:
       DOCS_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
       DOCS_REPO_NAME: ${{ github.repository }}
@@ -79,8 +83,13 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+      - name: Verify requested release version
+        run: python scripts/verify-release-artifacts.py --tag "${GITHUB_REF_NAME}"
       - name: Install documentation dependencies
         run: pip install -e ".[docs]"
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
       - name: Verify release documentation
         run: |
           mkdocs build --strict
@@ -93,16 +102,20 @@ jobs:
       - name: Deploy version and latest after the wheel gate
         run: |
           version="${GITHUB_REF_NAME#v}"
-          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Release tag must be vMAJOR.MINOR.PATCH, got ${GITHUB_REF_NAME}" >&2
-            exit 1
-          fi
-          mike deploy --push --update-aliases --alias-type copy "$version" latest
+          mike deploy --push --alias-type copy "$version"
+          python scripts/sync-latest-doc-alias.py --repair
           mike set-default --push latest
-      - name: Verify latest alias and bilingual release links
-        run: python scripts/sync-latest-doc-alias.py --repair
       - name: Publish immutable reference snapshots to fixed root URLs
         run: python scripts/publish-pages-root-assets.py
+      - name: Export Mike data branch as a Pages artifact
+        run: python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .pages-artifact
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
 
   publish:
     name: Publish gated artifact to PyPI
@@ -113,9 +126,26 @@ jobs:
       id-token: write
       contents: read
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - uses: actions/download-artifact@v4
         with:
-          name: dist
-          path: dist/
+          name: verified-dist
+          path: verified-dist/
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-receipt
+          path: release-receipt/
+      - name: Verify the exact artifact set authorized by the release gate
+        run: |
+          python scripts/verify-release-artifacts.py \
+            --dist verified-dist \
+            --receipt release-receipt/release-receipt.json \
+            --tag "${GITHUB_REF_NAME}" \
+            --source-commit "${GITHUB_SHA}"
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: verified-dist/

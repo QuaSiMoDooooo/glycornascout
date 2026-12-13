@@ -8,6 +8,7 @@ import glycornascout.bootstrap as bootstrap_module
 from glycornascout import cli
 from glycornascout.cli import _motif_methods, app
 from glycornascout.errors import ReferenceError
+from glycornascout.result_contract import COMPATIBILITY_MARKER
 
 
 def test_catalog_json_does_not_need_native_runtime() -> None:
@@ -224,6 +225,18 @@ def test_export_reproduction_without_runtime(tmp_path) -> None:
         '{"workflow": "WGA-glycoRNA-profiling"}\n', encoding="utf-8"
     )
     (tmp_path / "task-binding.json").touch()
+    (tmp_path / COMPATIBILITY_MARKER).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "kind": "legacy-result",
+                "status": "committed",
+                "candidate_namespace": "native",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     output = tmp_path / "reproduction.json"
     args = ["export", "--result", str(tmp_path), "--kind", "reproduction", "--out", str(output)]
     runner = CliRunner()
