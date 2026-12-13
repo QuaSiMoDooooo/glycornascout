@@ -3,8 +3,6 @@ name: Documentation
 on:
   push:
     branches: [main]
-    tags:
-      - "v[0-9]*.[0-9]*.[0-9]*"
   workflow_dispatch:
 
 permissions:
@@ -42,16 +40,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Deploy development docs
-        if: github.ref_type != 'tag'
-        run: |
-          mike deploy --push dev
-      - name: Deploy release docs
-        if: github.ref_type == 'tag'
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
-            echo "Release tag must be vMAJOR.MINOR.PATCH, got ${GITHUB_REF_NAME}" >&2
-            exit 1
-          fi
-          mike deploy --push --update-aliases "$version" latest
-          mike set-default --push latest
+        run: mike deploy --push dev

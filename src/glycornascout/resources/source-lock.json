@@ -9,6 +9,12 @@
   "dynamic_sources": {
     "rnacentral-metadata-pages": {
       "arabidopsis": {
+        "archive": {
+          "bytes": 3874265,
+          "schema_version": 1,
+          "sha256": "15dc284f391f6a3da64704e82f7c3203585be20bbd027962b621b0c393913480",
+          "url": "https://quasimodooooo.github.io/glycornascout/assets/reference-snapshots/rpal/ebi-2026-11-07-v1/arabidopsis.json.gz"
+        },
         "fields": "description,rna_type,so_rna_type_name,length,expert_db,qc_warning,qc_warning_found,md5,gene,product,rfam_id,n_xrefs,organelle,active",
         "page_count": 100,
         "pages": [
@@ -720,6 +726,12 @@
         "taxid": 3702
       },
       "fruit-fly": {
+        "archive": {
+          "bytes": 281885,
+          "schema_version": 1,
+          "sha256": "1546612cf3c932fa0c9b6a1010a76aa2bc2a3afe6d73b3d0c64034882079b02a",
+          "url": "https://quasimodooooo.github.io/glycornascout/assets/reference-snapshots/rpal/ebi-2026-11-07-v1/fruit-fly.json.gz"
+        },
         "fields": "description,rna_type,so_rna_type_name,length,expert_db,qc_warning,qc_warning_found,md5,gene,product,rfam_id,n_xrefs,organelle,active",
         "page_count": 6,
         "pages": [
@@ -773,6 +785,12 @@
         "taxid": 7227
       },
       "human": {
+        "archive": {
+          "bytes": 3437767,
+          "schema_version": 1,
+          "sha256": "f36de2149fd6318f08c78b59502c130de3da56737bf5366c2e7aecbac6208205",
+          "url": "https://quasimodooooo.github.io/glycornascout/assets/reference-snapshots/rpal/ebi-2026-11-07-v1/human.json.gz"
+        },
         "fields": "description,rna_type,so_rna_type_name,length,expert_db,qc_warning,qc_warning_found,md5,gene,product,rfam_id,n_xrefs,organelle,active",
         "page_count": 80,
         "pages": [
@@ -1344,6 +1362,12 @@
         "taxid": 9606
       },
       "mouse": {
+        "archive": {
+          "bytes": 1352559,
+          "schema_version": 1,
+          "sha256": "54e9054d2ffabf0586fb28d93743cc11e31d03bdcfaa794df85b127dfd521d0b",
+          "url": "https://quasimodooooo.github.io/glycornascout/assets/reference-snapshots/rpal/ebi-2026-11-07-v1/mouse.json.gz"
+        },
         "fields": "description,rna_type,so_rna_type_name,length,expert_db,qc_warning,qc_warning_found,md5,gene,product,rfam_id,n_xrefs,organelle,active",
         "page_count": 30,
         "pages": [
@@ -1565,6 +1589,12 @@
         "taxid": 10090
       },
       "rat": {
+        "archive": {
+          "bytes": 1309455,
+          "schema_version": 1,
+          "sha256": "96622001cc7ca57a19d0b12dfcefff66aa0433c92397ad3943d5aaacbc4a0f31",
+          "url": "https://quasimodooooo.github.io/glycornascout/assets/reference-snapshots/rpal/ebi-2026-11-07-v1/rat.json.gz"
+        },
         "fields": "description,rna_type,so_rna_type_name,length,expert_db,qc_warning,qc_warning_found,md5,gene,product,rfam_id,n_xrefs,organelle,active",
         "page_count": 32,
         "pages": [
@@ -1800,6 +1830,12 @@
         "taxid": 10116
       },
       "yeast": {
+        "archive": {
+          "bytes": 290335,
+          "schema_version": 1,
+          "sha256": "53bbb9956a5adc5ac170bd63c7c1117a15ea688a666526595400fe4825f0a6a8",
+          "url": "https://quasimodooooo.github.io/glycornascout/assets/reference-snapshots/rpal/ebi-2026-11-07-v1/yeast.json.gz"
+        },
         "fields": "description,rna_type,so_rna_type_name,length,expert_db,qc_warning,qc_warning_found,md5,gene,product,rfam_id,n_xrefs,organelle,active",
         "page_count": 8,
         "pages": [
@@ -1867,6 +1903,12 @@
         "taxid": 4932
       },
       "zebrafish": {
+        "archive": {
+          "bytes": 765911,
+          "schema_version": 1,
+          "sha256": "c15d89ccaa5322606d71526f32520265a57affdbf8d11cf5473c5c8be2564a28",
+          "url": "https://quasimodooooo.github.io/glycornascout/assets/reference-snapshots/rpal/ebi-2026-11-07-v1/zebrafish.json.gz"
+        },
         "fields": "description,rna_type,so_rna_type_name,length,expert_db,qc_warning,qc_warning_found,md5,gene,product,rfam_id,n_xrefs,organelle,active",
         "page_count": 19,
         "pages": [

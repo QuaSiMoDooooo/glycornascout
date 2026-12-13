@@ -283,12 +283,24 @@ def _result_repository(monkeypatch) -> None:
             self.directory = directory
 
         def export_table(self, kind, destination):
-            destination.write_bytes((self.directory / f"analysis/result/{kind}.tsv").read_bytes())
+            if kind == "candidates":
+                destination.write_text(
+                    "candidate_id\trna_id\nCandidate-000001\tRNA1\n",
+                    encoding="utf-8",
+                )
+            else:
+                destination.write_text(
+                    "candidate_id\nCandidate-000001\n",
+                    encoding="utf-8",
+                )
             return destination
 
-        def export_artifact(self, kind, destination):
+        def export_artifact(self, kind, destination, *, candidate_aliases=None):
             assert kind == "annotations"
-            destination.write_text('{"candidates": {}}\n', encoding="utf-8")
+            destination.write_text(
+                '{"candidates": {"Candidate-000001": {}}}\n',
+                encoding="utf-8",
+            )
             return destination
 
         def sections(self):
@@ -618,7 +630,7 @@ def test_execution_and_atomic_publication(tmp_path: Path, monkeypatch, failure: 
             destination.write_bytes((output / f"analysis/result/{kind}.tsv").read_bytes())
             return destination
 
-        def export_artifact(self, kind, destination):
+        def export_artifact(self, kind, destination, *, candidate_aliases=None):
             assert kind == "annotations"
             if failure == "annotation":
                 raise WorkflowError("annotation export failed")

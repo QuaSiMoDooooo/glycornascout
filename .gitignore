@@ -14,3 +14,11 @@ site/
 *.part
 tmp/
 work/
+
+# The sealed runtime manifest includes these tiny source-work fixtures.
+!src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/
+!src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/**
+!src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/complete-source-upload-v2/26-NSMB-EV/source/tmp/
+!src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/complete-source-upload-v2/26-NSMB-EV/source/tmp/**
+!src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/isolated-v6/26-NSMB-EV/source/tmp/
+!src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/isolated-v6/26-NSMB-EV/source/tmp/**

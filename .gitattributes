@@ -1,2 +1,5 @@
 src/glycornascout/resources/native-runtime/web/runtime/rna-modifications/rna-modifications.tsv whitespace=-trailing-space
 src/glycornascout/resources/native-runtime/web/scripts/salmon-seed.patch whitespace=-trailing-space
+src/glycornascout/resources/adapters/cell21/cell21_cascade.py whitespace=-blank-at-eof
+src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/complete-source-upload-v2/21-Cell-GSE136967/main/src/cell21_cascade.py whitespace=-blank-at-eof
+src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/main/src/cell21_cascade.py whitespace=-blank-at-eof

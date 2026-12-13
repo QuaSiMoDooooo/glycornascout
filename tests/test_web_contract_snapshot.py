@@ -15,7 +15,7 @@ from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
 EXPORTER = ROOT / "scripts/export-web-contract-snapshot.py"
-SOURCE_LOCK_SHA256 = "d3ec977de863a1cf8ec118683b5ae752fdaf2faec476b07140c1e81c4b22e8b0"
+SOURCE_LOCK_SHA256 = "19aa051d6986b53c9c1aa075a7a5cf1410abb19904d2c322fd335fec71cc13d8"
 
 
 def _builder() -> Callable[[], dict[str, Any]]:

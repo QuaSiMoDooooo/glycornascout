@@ -2,12 +2,13 @@
 # Purpose: Freeze upstream source metadata and content digests into a reproducible lock
 # Created: 2026-12-12
 # Creator: Quasimodo
-# Last modified: 2026-12-12
+# Last modified: 2026-12-13
 """Generate the packaged reference-source lock from an immutable upstream cache."""
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -90,7 +91,44 @@ def _hash_rows(rows: list[dict[str, Any]], source_root: Path) -> dict[str, dict[
     return result
 
 
-def _rpal_snapshots(root: Path) -> dict[str, dict[str, Any]]:
+def _write_rpal_archive(
+    path: Path,
+    *,
+    species: str,
+    snapshot: str,
+    records: int,
+    pages: list[dict[str, Any]],
+) -> tuple[str, int]:
+    payload = {
+        "schema_version": 1,
+        "snapshot": snapshot,
+        "species": species,
+        "records": records,
+        "page_count": len(pages),
+        "pages": pages,
+    }
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with (
+        path.open("wb") as stream,
+        gzip.GzipFile(
+            filename="",
+            mode="wb",
+            fileobj=stream,
+            mtime=0,
+            compresslevel=9,
+        ) as archive,
+    ):
+        archive.write(raw)
+    data = path.read_bytes()
+    return hashlib.sha256(data).hexdigest(), len(data)
+
+
+def _rpal_snapshots(
+    root: Path,
+    archive_directory: Path,
+    archive_url_base: str,
+) -> dict[str, dict[str, Any]]:
     snapshots: dict[str, dict[str, Any]] = {}
     for directory in sorted(path for path in root.iterdir() if path.is_dir()):
         complete = directory / "complete.json"
@@ -102,6 +140,7 @@ def _rpal_snapshots(root: Path) -> dict[str, dict[str, Any]]:
         if not isinstance(identity, dict) or not isinstance(artifacts, dict):
             raise ValueError(f"invalid rPAL snapshot: {complete}")
         pages: list[dict[str, Any]] = []
+        page_payloads: list[dict[str, Any]] = []
         for name, artifact in sorted(artifacts.items()):
             if not isinstance(name, str) or not name.startswith("ebi-") or name == "complete.json":
                 continue
@@ -110,6 +149,9 @@ def _rpal_snapshots(root: Path) -> dict[str, dict[str, Any]]:
             page_path = directory / name
             if not page_path.is_file():
                 raise ValueError(f"rPAL snapshot page is missing: {page_path}")
+            page_payload = json.loads(page_path.read_text(encoding="utf-8"))
+            if not isinstance(page_payload, dict):
+                raise ValueError(f"rPAL snapshot page is not a JSON object: {page_path}")
             canonical_sha, canonical_bytes = _canonical_page_sha256(page_path)
             pages.append(
                 {
@@ -120,17 +162,36 @@ def _rpal_snapshots(root: Path) -> dict[str, dict[str, Any]]:
                     "canonical_bytes": canonical_bytes,
                 }
             )
+            page_payloads.append(page_payload)
         if not pages:
             raise ValueError(f"rPAL snapshot has no pages: {complete}")
-        snapshots[str(identity["species"])] = {
-            "snapshot": "ebi-2026-11-07-v1",
+        species = str(identity["species"])
+        snapshot = "ebi-2026-11-07-v1"
+        records = int(payload["records"])
+        archive_name = f"{species}.json.gz"
+        archive_path = archive_directory / archive_name
+        archive_sha, archive_bytes = _write_rpal_archive(
+            archive_path,
+            species=species,
+            snapshot=snapshot,
+            records=records,
+            pages=page_payloads,
+        )
+        snapshots[species] = {
+            "snapshot": snapshot,
             "revision": identity.get("revision", ""),
             "taxid": identity.get("taxid"),
             "query": identity.get("query", ""),
             "fields": identity.get("fields", ""),
-            "records": int(payload["records"]),
+            "records": records,
             "page_count": len(pages),
             "pages": pages,
+            "archive": {
+                "schema_version": 1,
+                "url": archive_url_base.rstrip("/") + "/" + archive_name,
+                "bytes": archive_bytes,
+                "sha256": archive_sha,
+            },
         }
     return snapshots
 
@@ -140,6 +201,8 @@ def main() -> None:
     parser.add_argument("--config-root", required=True, type=Path)
     parser.add_argument("--source-root", required=True, type=Path)
     parser.add_argument("--rpal-root", required=True, type=Path)
+    parser.add_argument("--rpal-archive-dir", required=True, type=Path)
+    parser.add_argument("--rpal-archive-url", required=True)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
 
@@ -176,7 +239,13 @@ def main() -> None:
             "families": {record["filename"]: record["sha256"] for record in family_rows.values()},
         },
         "sources": sources,
-        "dynamic_sources": {"rnacentral-metadata-pages": _rpal_snapshots(args.rpal_root.resolve())},
+        "dynamic_sources": {
+            "rnacentral-metadata-pages": _rpal_snapshots(
+                args.rpal_root.resolve(),
+                args.rpal_archive_dir.resolve(),
+                args.rpal_archive_url,
+            )
+        },
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(

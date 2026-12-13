@@ -852,7 +852,7 @@
     "web/glycoserver/source_compiler/rfam_subset.py": "786c561412f0496b110473ec09a09a2283f3659fe6964d0387e0421c717a226e",
     "web/glycoserver/source_compiler/source-adaptations.json": "02e78df1307bc9f6a1b2d041bb2ad4812ab4f3b9d2b2218292fc64b6ccb4f88c",
     "web/glycoserver/source_compiler/source-manifest.json": "117b1a2e41b522a9ef74db497533044c559e6710627abb0577ab3bd11cf4f2f4",
-    "web/glycoserver/source_compiler/source_contract.py": "d9cd3909d968dcd8f298207c66f3a91895a8d7262aef393a781f077e5d3dcfac",
+    "web/glycoserver/source_compiler/source_contract.py": "4d935a275f55ad1891e15dfb037396ef1609eca7745ec2da7f43429452568f37",
     "web/glycoserver/source_compiler/src/analchem_reference.py": "e54c7bfdf1318e96a88cc79b7e9ef302e4a9260a072358f4785e2cdcb70075ed",
     "web/glycoserver/source_compiler/src/ensembl_annotation.py": "10b1450e1d92d2e5c0444cf4c6749c0c00be3189588cb5df100479592aa96c42",
     "web/glycoserver/source_compiler/src/genome_aliases.py": "8f27c7951e416d2724ba62ee4aa3c71c072a666dc93cd50b53643aa446047f6a",

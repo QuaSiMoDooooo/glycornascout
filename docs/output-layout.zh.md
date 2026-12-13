@@ -81,8 +81,17 @@ fail-closed。`bound` 目录可按相同合同恢复，但只有已提交的
 - 原生运行时路径；
 - 任务配置路径；
 - candidate 路径；
+- candidate、evidence 与 annotation 产物的路径、大小、行数／记录数和 SHA-256；
+- 按顺序封存的 `Candidate-NNNNNN` 身份合同；
 - report 路径；
 - Python 运行时。
+
+对于带产物清单的 `schema_version: 2` 回执，结果读取器会拒绝缺失
+`committed` 状态、`staging` 回执、指向 `analysis/public` 之外的路径、大小或
+校验值不符、行数不符、非公开 candidate ID，以及引用未知 candidate 的注释。
+因此公开候选列表、查找、注释与导出共用回执封存的同一套有序命名空间。已有
+公开结果目录但缺少回执时直接拒绝；早期没有公开目录的旧任务仍可走显式兼容
+路径读取。
 
 对于 bundled 安装，`runtime.selection.unified_root` 与
 `runtime.selection.registry_directory` 指向由 wheel 解包并校验后的实际运行时；

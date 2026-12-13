@@ -20,6 +20,10 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Standardize workflow IDs in the CLI, Python API, result exports and reference
   plans. The catalog includes the stable public ID and display name.
 - Publish candidate, evidence and annotation projections under `analysis/public/`.
+- Seal committed results with a `schema_version: 2` artifact inventory and an
+  ordered `Candidate-NNNNNN` contract. Result reads reject staging receipts,
+  missing receipt status, path drift, size/checksum or row-count mismatches,
+  non-public candidate IDs and annotations that reference unknown candidates.
 - Apply the same public candidate mapping and evidence redaction when a saved
   native table is exported without eagerly discovering the native runtime.
 - Clarify exact candidate versus full-length representative RNA in downstream
@@ -75,6 +79,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Complete prepared-role auto-build fallback for explicit cross-database links
   across all twelve workflows.
 - Rfam multi-file, RNAcentral pagination and Surface adapter source resolution.
+- Use immutable versioned Pages archives for rPAL RNAcentral metadata cold
+  starts, with whole-archive and per-page integrity checks before compilation.
 - Candidate selection and FASTA export from result directories.
 - Public result tables, group-aware candidate selection and WGA glycoRNA profiling reference
   sequence selection. GlycoRNA RT-stop mapping motif analysis reads both grouped and historical

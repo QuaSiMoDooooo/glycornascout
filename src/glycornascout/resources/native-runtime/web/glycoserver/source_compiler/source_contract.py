@@ -1,7 +1,7 @@
 # Purpose: Declare upstream database inputs for unified reference compilation
 # Created: 2026-11-27
 # Creator: Quasimodo
-# Last modified: 2026-11-30
+# Last modified: 2026-12-13
 from pathlib import Path
 import hashlib
 import json
@@ -89,6 +89,22 @@ def _validate_source_lock(value):
             checksum = str(page.get('canonical_sha256') or '').casefold() if isinstance(page, dict) else ''
             if len(checksum) != 64 or any(character not in '0123456789abcdef' for character in checksum):
                 raise ValueError(f'The packaged rPAL snapshot has an invalid page checksum for {species}')
+        archive = snapshot.get('archive')
+        if not isinstance(archive, dict):
+            raise ValueError(f'The packaged rPAL snapshot has no archive for {species}')
+        url = archive.get('url')
+        archive_sha = str(archive.get('sha256') or '').casefold()
+        archive_bytes = archive.get('bytes')
+        if (
+            archive.get('schema_version') != 1
+            or not isinstance(url, str)
+            or not url.startswith(('https://', 'http://'))
+            or len(archive_sha) != 64
+            or any(character not in '0123456789abcdef' for character in archive_sha)
+            or type(archive_bytes) is not int
+            or archive_bytes < 1
+        ):
+            raise ValueError(f'The packaged rPAL snapshot has an invalid archive for {species}')
 
 
 @lru_cache(maxsize=1)
@@ -399,6 +415,14 @@ def requirements(pid, species, schema=MINIMAL_SCHEMA):
                     ],
                     'checksum_status': 'snapshot',
                 })
+                archive = dynamic.get('archive')
+                if isinstance(archive, dict):
+                    source.update({
+                        'archive_schema_version': archive.get('schema_version'),
+                        'archive_url': archive.get('url'),
+                        'archive_sha256': archive.get('sha256'),
+                        'archive_bytes': archive.get('bytes'),
+                    })
             path = source['path']
             category = ('Reference sequences' if any(path.lower().endswith(x) for x in
                 ('.fa', '.fa.gz', '.fasta', '.fasta.gz', '.fna', '.fna.gz', '.embl', '.embl.gz', '.gb', '.gb.gz', '.gbff', '.gbff.gz'))
@@ -411,7 +435,8 @@ def requirements(pid, species, schema=MINIMAL_SCHEMA):
             for field in (
                 'database', 'release', 'assembly', 'accession', 'snapshot',
                 'sha256', 'sha256_by_filename', 'sha256_by_index',
-                'expected_records', 'checksum_status',
+                'expected_records', 'checksum_status', 'archive_schema_version',
+                'archive_url', 'archive_sha256', 'archive_bytes',
             ):
                 if field in source and source[field] not in ('', None, {}, []):
                     row[field] = source[field]

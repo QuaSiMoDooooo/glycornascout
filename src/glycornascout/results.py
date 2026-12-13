@@ -10,7 +10,7 @@ import re
 import tarfile
 import tempfile
 from collections import Counter
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from pathlib import Path
 from typing import Any, BinaryIO, Literal, TextIO, cast
 
@@ -26,6 +26,7 @@ from glycornascout.execution import (
     require_regular_file,
     write_text_atomic,
 )
+from glycornascout.result_contract import resolve_result_receipt
 from glycornascout.runtime import (
     RuntimePaths,
     activated_runtime,
@@ -57,11 +58,43 @@ _INTERNAL_CANDIDATE = re.compile(
 _PUBLIC_CANDIDATE = re.compile(r"Candidate-\d{6}")
 
 
-def _public_annotation_aliases(records: dict[str, Any]) -> dict[str, str]:
+def _public_annotation_aliases(
+    records: dict[str, Any],
+    candidate_aliases: Mapping[str, str] | None,
+) -> dict[str, str]:
     """Map native annotation keys to the public candidate namespace once."""
     if records and all(_PUBLIC_CANDIDATE.fullmatch(str(key)) for key in records):
         return {str(key): str(key) for key in records}
-    return {str(key): f"Candidate-{index:06d}" for index, key in enumerate(records, start=1)}
+    preferred = {str(key): str(value) for key, value in (candidate_aliases or {}).items()}
+    aliases: dict[str, str] = {}
+    used: set[str] = set()
+    next_index = 1
+    for key, raw_annotation in records.items():
+        annotation = raw_annotation if isinstance(raw_annotation, dict) else {}
+        public_id = next(
+            (
+                preferred[value]
+                for value in (
+                    str(key),
+                    str(annotation.get("candidate_id") or ""),
+                    str(annotation.get("rna_id") or ""),
+                )
+                if value and value in preferred
+            ),
+            "",
+        )
+        if not public_id and candidate_aliases is not None:
+            raise ResultError(
+                "Candidate annotations contain an identifier absent from the candidate contract"
+            )
+        if public_id and public_id in used and candidate_aliases is not None:
+            raise ResultError("Candidate annotations map multiple records to one public candidate")
+        while not public_id or public_id in used:
+            public_id = f"Candidate-{next_index:06d}"
+            next_index += 1
+        aliases[str(key)] = public_id
+        used.add(public_id)
+    return aliases
 
 
 def _public_annotation_value(
@@ -85,7 +118,10 @@ def _public_annotation_value(
     return value
 
 
-def _public_annotation_payload(payload: dict[str, Any]) -> dict[str, Any]:
+def _public_annotation_payload(
+    payload: dict[str, Any],
+    candidate_aliases: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
     """Project saved native annotations without requiring native runtime discovery."""
     raw_candidates = payload.get("candidates")
     if not isinstance(raw_candidates, dict):
@@ -95,7 +131,7 @@ def _public_annotation_payload(payload: dict[str, Any]) -> dict[str, Any]:
             if key not in _PRIVATE_ANNOTATION_FIELDS
             and not _PRIVATE_ANNOTATION_FIELD.search(str(key))
         }
-    aliases = _public_annotation_aliases(raw_candidates)
+    aliases = _public_annotation_aliases(raw_candidates, candidate_aliases)
     candidates: dict[str, Any] = {}
     for internal_id, raw_annotation in raw_candidates.items():
         public_id = aliases[str(internal_id)]
@@ -227,7 +263,8 @@ class ResultRepository:
         )
         self._runtime = runtime
         self._runtime_factory = runtime_factory
-        self.result_dir = self.root / "analysis/result"
+        receipt = resolve_result_receipt(self.root)
+        self.result_dir = receipt.directory
         self.candidates_path = self.result_dir / "candidates.tsv"
         self.annotations_path = self.result_dir / "candidate-annotations.json"
         require_regular_file(
@@ -492,7 +529,13 @@ class ResultRepository:
             data["target_rna_types"] = design["target_rna_types"]
         return cast(dict[str, Any], public_native_record(data))
 
-    def export_artifact(self, name: PublicArtifact, destination: str | Path) -> Path:
+    def export_artifact(
+        self,
+        name: PublicArtifact,
+        destination: str | Path,
+        *,
+        candidate_aliases: Mapping[str, str] | None = None,
+    ) -> Path:
         """Write public annotation/quantification, reproduction, or native results."""
         output = normalize_absolute_path(
             destination,
@@ -511,7 +554,7 @@ class ResultRepository:
                         from glycoserver.result_annotations import load_annotations
 
                         payload = load_annotations(self.root, self._native_design())
-                data = public_native_record(_public_annotation_payload(payload))
+                data = public_native_record(_public_annotation_payload(payload, candidate_aliases))
             else:
                 if self.runtime is None:
                     raise ResultError("The native runtime is required to export this artifact")

@@ -99,9 +99,17 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
         if isinstance(step, dict) and "name" in step
     }
     development = commands["Deploy development docs"]
-    release = commands["Deploy release docs"]
     assert "mike deploy --push dev" in development
     assert "latest" not in development
+    publish = yaml.safe_load((ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8"))
+    release_job = publish["jobs"]["docs-release"]
+    assert "release-gate" in release_job["needs"]
+    release_commands = {
+        step["name"]: step.get("run", "")
+        for step in release_job["steps"]
+        if isinstance(step, dict) and "name" in step
+    }
+    release = release_commands["Deploy version and latest after the wheel gate"]
     assert 'mike deploy --push --update-aliases "$version" latest' in release
     assert "mike set-default --push latest" in release
     assert workflow["concurrency"] == {

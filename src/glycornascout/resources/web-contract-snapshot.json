@@ -52,10 +52,10 @@
     "source_artifact_validation": "84-profile catalogue plus fresh per-use Prepared source verification",
     "status": "verified_unified_bindings_pending_complete_production_acceptance"
   },
-  "native_runtime_manifest_sha256": "0858156d72c21d617bd926d4c2ccd92d3f3165cceb1b8e6ac3874238459f7fba",
+  "native_runtime_manifest_sha256": "431041e8b998ed4cb70c9f807561c3ac4e968eeff7108302b4639a06efc97790",
   "schema_version": 1,
   "snapshot_kind": "package-visible-web-science-contract",
-  "source_lock_sha256": "d3ec977de863a1cf8ec118683b5ae752fdaf2faec476b07140c1e81c4b22e8b0",
+  "source_lock_sha256": "19aa051d6986b53c9c1aa075a7a5cf1410abb19904d2c322fd335fec71cc13d8",
   "web_production_equivalence_verified": false,
   "workflow_contract_sha256": "772b91ec5ea5051cb163f7a980a59962f020a74b52ccee0f9715ab137f115e74",
   "workflows": [

@@ -9,6 +9,7 @@ from types import ModuleType
 import pytest
 
 from glycornascout.errors import ResultError
+from glycornascout.result_contract import build_artifact_inventory
 from glycornascout.results import ResultRepository
 
 
@@ -33,6 +34,135 @@ def test_result_repository_translates_path_resolution_failure(tmp_path: Path) ->
     loop.symlink_to(loop)
     with pytest.raises(ResultError, match="Could not normalize result directory"):
         ResultRepository(loop)
+
+
+def _committed_repository(tmp_path: Path) -> ResultRepository:
+    public = tmp_path / "analysis/public"
+    public.mkdir(parents=True)
+    (public / "candidates.tsv").write_text(
+        "candidate_id\trna_id\tsequence\n"
+        "Candidate-000001\tURS1\tACGU\n"
+        "Candidate-000002\tURS2\tUUAA\n",
+        encoding="utf-8",
+    )
+    (public / "evidence.tsv").write_text(
+        "candidate_id\tgroup_id\nCandidate-000001\tA\n",
+        encoding="utf-8",
+    )
+    (public / "candidate-annotations.json").write_text(
+        '{"candidates":{"Candidate-000001":{"reference_ids":["URS1"]}}}\n',
+        encoding="utf-8",
+    )
+    artifacts, contract = build_artifact_inventory(public, public)
+    (tmp_path / "glycornascout-run.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 2,
+                "status": "committed",
+                "artifacts": artifacts,
+                "candidate_contract": contract,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return ResultRepository(tmp_path)
+
+
+def test_committed_receipt_uses_and_validates_public_artifacts(tmp_path: Path) -> None:
+    repository = _committed_repository(tmp_path)
+    assert repository.result_dir == tmp_path / "analysis/public"
+    assert repository.candidates()[0]["candidate_id"] == "Candidate-000001"
+    assert list(repository.annotations()) == ["Candidate-000001"]
+
+
+def test_committed_receipt_rejects_tampered_artifact(tmp_path: Path) -> None:
+    repository = _committed_repository(tmp_path)
+    repository.candidates_path.write_text(
+        "candidate_id\trna_id\tsequence\n"
+        "Candidate-000001\tURS1\tAAAA\n"
+        "Candidate-000002\tURS2\tUUAA\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ResultError, match=r"size|SHA-256"):
+        ResultRepository(tmp_path)
+
+
+def test_non_committed_receipt_is_rejected_before_result_access(tmp_path: Path) -> None:
+    native = tmp_path / "analysis/result"
+    native.mkdir(parents=True)
+    (native / "candidates.tsv").write_text("candidate_id\n", encoding="utf-8")
+    (tmp_path / "glycornascout-run.json").write_text(
+        '{"schema_version": 2, "status": "staging"}\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ResultError, match="not committed"):
+        ResultRepository(tmp_path)
+
+
+def test_public_results_without_receipt_are_rejected(tmp_path: Path) -> None:
+    public = tmp_path / "analysis/public"
+    public.mkdir(parents=True)
+    (public / "candidates.tsv").write_text("candidate_id\n", encoding="utf-8")
+    with pytest.raises(ResultError, match="without a committed"):
+        ResultRepository(tmp_path)
+
+
+def test_annotation_export_uses_the_candidate_receipt_namespace(tmp_path: Path) -> None:
+    repository = _result(tmp_path)
+    repository.annotations_path.write_text(
+        '{"candidates":{"rna-b":{"candidate_id":"rna-b"},"rna-a":{"candidate_id":"rna-a"}}}\n',
+        encoding="utf-8",
+    )
+    output = repository.export_artifact(
+        "annotations",
+        tmp_path / "annotations.json",
+        candidate_aliases={
+            "rna-a": "Candidate-000001",
+            "rna-b": "Candidate-000002",
+        },
+    )
+    assert list(json.loads(output.read_text())["candidates"]) == [
+        "Candidate-000002",
+        "Candidate-000001",
+    ]
+
+
+def test_annotation_export_rejects_alias_collision(tmp_path: Path) -> None:
+    repository = _result(tmp_path)
+    repository.annotations_path.write_text(
+        '{"candidates":{"rna-b":{},"rna-a":{}}}\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(ResultError, match="map multiple records"):
+        repository.export_artifact(
+            "annotations",
+            tmp_path / "annotations.json",
+            candidate_aliases={
+                "rna-a": "Candidate-000001",
+                "rna-b": "Candidate-000001",
+            },
+        )
+    assert not (tmp_path / "annotations.json").exists()
+
+
+def test_native_to_public_candidate_alias_map_is_ordered(tmp_path: Path) -> None:
+    from glycornascout.engine import _candidate_alias_map
+
+    native = tmp_path / "native.tsv"
+    public = tmp_path / "public.tsv"
+    native.write_text(
+        "candidate_id\trna_id\ngroup-a:SEQ1\tRNA-A\ngroup-b:SEQ2\tRNA-B\n",
+        encoding="utf-8",
+    )
+    public.write_text(
+        "candidate_id\trna_id\nCandidate-000001\tRNA-A\nCandidate-000002\tRNA-B\n",
+        encoding="utf-8",
+    )
+    aliases = _candidate_alias_map(native, public)
+    assert aliases["group-a:SEQ1"] == "Candidate-000001"
+    assert aliases["group-b:SEQ2"] == "Candidate-000002"
+    assert aliases["RNA-B"] == "Candidate-000002"
 
 
 def test_find_by_public_id_and_name(tmp_path: Path) -> None:

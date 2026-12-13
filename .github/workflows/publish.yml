@@ -58,7 +58,47 @@ jobs:
     with:
       artifact-name: dist
 
+  docs-release:
+    name: Deploy gated release documentation
+    needs: [build, release-gate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      DOCS_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+      DOCS_REPO_NAME: ${{ github.repository }}
+      DOCS_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install documentation dependencies
+        run: pip install -e ".[docs]"
+      - name: Verify release documentation
+        run: |
+          mkdocs build --strict
+          python scripts/verify-docs-i18n.py
+          python scripts/verify-versioned-docs.py
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Deploy version and latest after the wheel gate
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Release tag must be vMAJOR.MINOR.PATCH, got ${GITHUB_REF_NAME}" >&2
+            exit 1
+          fi
+          mike deploy --push --update-aliases "$version" latest
+          mike set-default --push latest
+
   publish:
+    name: Publish gated artifact to PyPI
     needs: [build, release-gate]
     runs-on: ubuntu-latest
     environment: release

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import shutil
@@ -34,18 +35,24 @@ from glycornascout.errors import (
     ConfigurationError,
     GlycoRNAScoutError,
     ReferenceError,
+    ResultError,
     WorkflowError,
 )
 from glycornascout.execution import (
     OutputDirectoryLock,
     OutputDirectoryTransaction,
     normalize_absolute_path,
+    open_utf8_text,
     read_utf8_text,
     write_text_atomic,
 )
 from glycornascout.logging import get_logger
 from glycornascout.paths import assert_physical_paths_disjoint
 from glycornascout.report import generate_result_report
+from glycornascout.result_contract import (
+    PUBLIC_RESULT_DIRECTORY,
+    build_artifact_inventory,
+)
 from glycornascout.results import ResultRepository
 from glycornascout.runtime import (
     RuntimePaths,
@@ -81,7 +88,7 @@ LOGGER = get_logger("engine")
 _RUN_RECEIPT = ANALYSIS_RUN_RECEIPT
 _RUN_STATE = ANALYSIS_RUN_STATE
 _RUN_LOCK = ANALYSIS_RUN_LOCK
-_PUBLIC_RESULTS = Path("analysis/public")
+_PUBLIC_RESULTS = PUBLIC_RESULT_DIRECTORY
 _PUBLISH_TEMP_PREFIX = ".glycornascout-publish-"
 
 
@@ -578,21 +585,80 @@ def _stage_public_results(
     output: Path,
     repository: ResultRepository,
     staging: Path,
-) -> Path:
+) -> tuple[Path, dict[str, dict[str, Any]], dict[str, Any]]:
     """Stage all required public exports before the run can be committed."""
     for name in ("candidates.tsv", "evidence.tsv"):
         source = output / "analysis/result" / name
         if not source.is_file() or not source.stat().st_size:
             raise WorkflowError(f"Required result is missing or empty: {source}")
     staging.mkdir()
-    for path in (
-        repository.export_table("candidates", staging / "candidates.tsv"),
-        repository.export_table("evidence", staging / "evidence.tsv"),
-        repository.export_artifact("annotations", staging / "candidate-annotations.json"),
-    ):
+    native_candidates = output / "analysis/result/candidates.tsv"
+    candidates = repository.export_table("candidates", staging / "candidates.tsv")
+    aliases = _candidate_alias_map(native_candidates, candidates)
+    evidence = repository.export_table("evidence", staging / "evidence.tsv")
+    annotations = repository.export_artifact(
+        "annotations",
+        staging / "candidate-annotations.json",
+        candidate_aliases=aliases,
+    )
+    for path in (candidates, evidence, annotations):
         if not path.is_file() or not path.stat().st_size:
             raise WorkflowError(f"Required public result is missing or empty: {path.name}")
-    return staging
+    try:
+        artifacts, candidate_contract = build_artifact_inventory(
+            staging,
+            output / _PUBLIC_RESULTS,
+        )
+    except ResultError as error:
+        raise WorkflowError(
+            f"Could not validate staged public results: {public_native_label(str(error))}"
+        ) from None
+    return staging, artifacts, candidate_contract
+
+
+def _read_candidate_rows(path: Path) -> list[dict[str, str]]:
+    try:
+        with open_utf8_text(
+            path,
+            error_type=WorkflowError,
+            context="candidate table",
+            newline="",
+        ) as stream:
+            return list(csv.DictReader(stream, delimiter="\t"))
+    except (OSError, UnicodeError, csv.Error) as error:
+        raise WorkflowError(
+            f"Could not read candidate table: {public_native_label(str(error))}"
+        ) from None
+
+
+def _candidate_alias_map(native_path: Path, public_path: Path) -> dict[str, str]:
+    """Bind native join keys to the exact public IDs emitted in candidates.tsv."""
+    native_rows = _read_candidate_rows(native_path)
+    public_rows = _read_candidate_rows(public_path)
+    native_keys = list(
+        dict.fromkeys(row.get("candidate_id") or row.get("rna_id") or "" for row in native_rows)
+    )
+    if "" in native_keys:
+        raise WorkflowError("Candidate table contains a row without a candidate identifier")
+    public_ids = list(
+        dict.fromkeys(row.get("candidate_id") or row.get("rna_id") or "" for row in public_rows)
+    )
+    if "" in public_ids:
+        raise WorkflowError("Public candidate table contains a row without a candidate identifier")
+    if len(native_keys) != len(public_ids):
+        raise WorkflowError(
+            "Public candidate projection changed the number of candidate identities"
+        )
+    aliases: dict[str, str] = {}
+    for native_key, public_id in zip(native_keys, public_ids, strict=True):
+        aliases[native_key] = public_id
+    for row in native_rows:
+        native_key = row.get("candidate_id") or row.get("rna_id") or ""
+        public_id = aliases[native_key]
+        rna_id = row.get("rna_id") or ""
+        if rna_id:
+            aliases.setdefault(rna_id, public_id)
+    return aliases
 
 
 def _utc_timestamp() -> str:
@@ -1250,7 +1316,7 @@ class WebserverEngine:
                 prefix=_PUBLISH_TEMP_PREFIX,
                 dir=analysis_root,
             ) as temporary:
-                staged_public = _stage_public_results(
+                staged_public, artifacts, candidate_contract = _stage_public_results(
                     output,
                     repository,
                     Path(temporary) / "public",
@@ -1298,7 +1364,7 @@ class WebserverEngine:
                     False if config.keep_intermediates else _remove_intermediate_data(output)
                 )
                 payload = {
-                    "schema_version": 1,
+                    "schema_version": 2,
                     "status": "committed",
                     "workflow": config.workflow_id,
                     "species": public_species(config.species),
@@ -1321,6 +1387,8 @@ class WebserverEngine:
                     ),
                     "motif_receipt": (str(motif_receipt) if motif_receipt is not None else None),
                     "reference_build": public_native_record(reference_build),
+                    "artifacts": artifacts,
+                    "candidate_contract": candidate_contract,
                     "keep_intermediates": config.keep_intermediates,
                     "intermediates_removed": intermediates_removed,
                 }

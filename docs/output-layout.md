@@ -94,8 +94,20 @@ half-open coordinates with explicit strand.
 - native runtime paths;
 - task configuration path;
 - candidate path;
+- candidate, evidence and annotation artifact paths, sizes, row/record counts
+  and SHA-256 values;
+- the ordered `Candidate-NNNNNN` identity contract;
 - report path;
 - Python runtime.
+
+For receipts with artifact inventory (`schema_version: 2`), the result reader
+rejects a missing `committed` status, a staging receipt, a path outside
+`analysis/public`, a size or checksum mismatch, a row-count mismatch, a
+non-public candidate ID, or annotations that refer to unknown candidates.
+Public candidate list, lookup, annotations and export therefore share the one
+ordered namespace sealed into the receipt. A public result directory without a
+receipt is rejected; legacy tasks without a public directory remain readable
+through the explicit compatibility path.
 
 For a bundled installation, `runtime.selection.unified_root` and
 `runtime.selection.registry_directory` point to the verified runtime

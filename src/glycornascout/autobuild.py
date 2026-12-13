@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import fcntl
+import gzip
 import hashlib
 import json
 import re
@@ -157,6 +158,10 @@ def _source_identity(item: SourcePlanItem) -> str:
         "sha256_by_index": item.sha256_by_index,
         "expected_records": item.expected_records,
         "snapshot": item.snapshot,
+        "archive_schema_version": item.archive_schema_version,
+        "archive_url": item.archive_url,
+        "archive_sha256": item.archive_sha256,
+        "archive_bytes": item.archive_bytes,
     }
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
@@ -354,6 +359,10 @@ class SourcePlanItem:
     accession: str = ""
     snapshot: str = ""
     checksum_status: str = "unpinned"
+    archive_schema_version: int | None = None
+    archive_url: str = ""
+    archive_sha256: str = ""
+    archive_bytes: int | None = None
 
     @property
     def resolvable(self) -> bool:
@@ -694,6 +703,16 @@ class AutoBuildManager:
                             else "unpinned"
                         )
                     ),
+                    archive_schema_version=(
+                        int(row["archive_schema_version"])
+                        if row.get("archive_schema_version") is not None
+                        else None
+                    ),
+                    archive_url=str(row.get("archive_url") or ""),
+                    archive_sha256=str(row.get("archive_sha256") or ""),
+                    archive_bytes=(
+                        int(row["archive_bytes"]) if row.get("archive_bytes") is not None else None
+                    ),
                 )
                 if not item.resolvable:
                     missing.append(item.source_id)
@@ -971,6 +990,18 @@ class AutoBuildManager:
                 )
             if item.expected_records is not None and item.expected_records < 0:
                 raise ReferenceError(f"{item.source_id}: expected_records must be non-negative")
+            if item.archive_url or item.archive_sha256 or item.archive_bytes is not None:
+                archive_url = urlsplit(item.archive_url)
+                if (
+                    item.provider != "rnacentral-pages"
+                    or item.archive_schema_version != 1
+                    or archive_url.scheme not in {"http", "https"}
+                    or not archive_url.netloc
+                    or not re.fullmatch(r"[0-9a-fA-F]{64}", item.archive_sha256)
+                    or type(item.archive_bytes) is not int
+                    or item.archive_bytes < 1
+                ):
+                    raise ReferenceError(f"{item.source_id}: invalid immutable snapshot archive")
             if item.provider == "local":
                 if item.local_source is None:
                     raise ReferenceError(f"Local source is missing: {item.source_id}")
@@ -1044,6 +1075,7 @@ class AutoBuildManager:
                                 client,
                                 item,
                                 plan.output_dir,
+                                plan.species.canonical,
                                 overwrite,
                                 allow_network,
                             )
@@ -1148,6 +1180,7 @@ class AutoBuildManager:
         client: httpx.Client,
         item: SourcePlanItem,
         output_dir: Path,
+        species: str,
         overwrite: bool,
         allow_network: bool,
     ) -> list[Path]:
@@ -1187,24 +1220,111 @@ class AutoBuildManager:
         result: list[dict[str, str]] = []
         total = None
         seen: set[str] = set()
-        offset = 0
         try:
-            while total is None or offset < total:
+            if item.archive_url:
+                archive_bytes = bytearray()
+                expected_bytes = cast(int, item.archive_bytes)
                 try:
-                    page = client.get(page_url(offset)).raise_for_status().json()
-                except (httpx.HTTPError, ValueError) as error:
+                    with client.stream("GET", item.archive_url) as response:
+                        response.raise_for_status()
+                        for chunk in response.iter_bytes(8 * 1024 * 1024):
+                            archive_bytes.extend(chunk)
+                            if len(archive_bytes) > expected_bytes:
+                                raise ReferenceError(
+                                    "RNAcentral snapshot archive is larger than its lock"
+                                )
+                except httpx.HTTPError as error:
+                    message = public_native_label(_redact_url_text(str(error)))
                     raise ReferenceError(
-                        f"RNAcentral page at offset {offset} could not be read"
-                    ) from error
+                        f"Could not download the immutable RNAcentral snapshot: {message}"
+                    ) from None
+                if len(archive_bytes) != expected_bytes:
+                    raise ReferenceError("RNAcentral snapshot archive size differs from its lock")
+                observed_archive_sha = hashlib.sha256(archive_bytes).hexdigest()
+                if observed_archive_sha != item.archive_sha256.casefold():
+                    raise ReferenceError(
+                        "RNAcentral snapshot archive checksum differs from its lock"
+                    )
+                try:
+                    payload = json.loads(gzip.decompress(archive_bytes))
+                except (OSError, EOFError, ValueError) as error:
+                    raise ReferenceError(
+                        f"RNAcentral snapshot archive could not be decoded: "
+                        f"{public_native_label(str(error))}"
+                    ) from None
+                if (
+                    not isinstance(payload, dict)
+                    or payload.get("schema_version") != item.archive_schema_version
+                    or payload.get("snapshot") != item.snapshot
+                    or payload.get("species") != species
+                    or type(payload.get("records")) is not int
+                    or type(payload.get("page_count")) is not int
+                    or not isinstance(payload.get("pages"), list)
+                    or payload["page_count"] != len(payload["pages"])
+                ):
+                    raise ReferenceError("RNAcentral snapshot archive has an invalid manifest")
+                total = int(payload["records"])
+                if item.expected_records is not None and total != item.expected_records:
+                    raise ReferenceError(
+                        "RNAcentral snapshot archive record count differs from its lock"
+                    )
+                if item.sha256_by_index and len(payload["pages"]) != len(item.sha256_by_index):
+                    raise ReferenceError(
+                        "RNAcentral snapshot archive page count differs from its lock"
+                    )
+                page_rows = payload["pages"]
+                source_method = "immutable-archive"
+            else:
+                page_rows = []
+                offset = 0
+                while total is None or offset < total:
+                    try:
+                        page = client.get(page_url(offset)).raise_for_status().json()
+                    except (httpx.HTTPError, ValueError) as error:
+                        raise ReferenceError(
+                            f"RNAcentral page at offset {offset} could not be read"
+                        ) from error
+                    page_rows.append(page)
+                    if not isinstance(page, dict):
+                        raise ReferenceError(
+                            f"RNAcentral page at offset {offset} is not a JSON object"
+                        )
+                    hits = page.get("hitCount")
+                    if type(hits) is not int or hits < 1:
+                        raise ReferenceError(
+                            f"RNAcentral page at offset {offset} has an invalid hit count"
+                        )
+                    if total is None:
+                        total = hits
+                    elif hits != total:
+                        raise ReferenceError(
+                            "RNAcentral metadata membership changed during pagination"
+                        )
+                    if item.expected_records is not None and total != item.expected_records:
+                        raise ReferenceError(
+                            f"RNAcentral returned {total} records; the pinned snapshot "
+                            f"requires {item.expected_records}"
+                        )
+                    if not isinstance(page.get("entries"), list):
+                        raise ReferenceError(f"RNAcentral page at offset {offset} is invalid")
+                    if len(page["entries"]) != min(size, total - offset):
+                        raise ReferenceError(f"RNAcentral page at offset {offset} is incomplete")
+                    offset += size
+                source_method = "live-pagination"
+
+            for page_index, page in enumerate(page_rows):
+                if not isinstance(page, dict):
+                    raise ReferenceError(
+                        f"RNAcentral snapshot page {page_index} is not a JSON object"
+                    )
                 total = _metadata_page(
                     page,
                     seen,
                     total,
                     expected_records=item.expected_records,
                 )
-                if len(page["entries"]) != min(size, total - offset):
-                    raise ReferenceError(f"RNAcentral page at offset {offset} is incomplete")
-                page_index = len(result)
+                if len(page["entries"]) != min(size, total - page_index * size):
+                    raise ReferenceError(f"RNAcentral snapshot page {page_index} is incomplete")
                 expected_page = _expected_source_sha256(item, index=page_index)
                 if item.sha256_by_index and not expected_page:
                     raise ReferenceError(f"RNAcentral snapshot has no digest for page {page_index}")
@@ -1223,13 +1343,16 @@ class AutoBuildManager:
                         "canonical_sha256": canonical_sha,
                     }
                 )
-                offset += size
+            if total is None or len(seen) != total:
+                raise ReferenceError("RNAcentral metadata pagination is incomplete")
             receipt = {
                 "query_sha256": key,
                 "directory": generation.name,
                 "records": total,
                 "page_count": len(result),
                 "snapshot": item.snapshot,
+                "source_method": source_method,
+                "archive_sha256": item.archive_sha256 or None,
                 "pages": result,
             }
             with tempfile.NamedTemporaryFile(dir=directory, delete=False) as handle:
@@ -1254,6 +1377,12 @@ class AutoBuildManager:
             cache = json.loads(pointer.read_text(encoding="utf-8"))
             if cache["query_sha256"] != key:
                 raise ValueError("query key differs")
+            if item.archive_sha256 and cache.get("archive_sha256") != item.archive_sha256:
+                raise ValueError("archive identity differs")
+            if item.snapshot and cache.get("snapshot") != item.snapshot:
+                raise ValueError("snapshot identity differs")
+            if cache.get("page_count") != len(cache["pages"]):
+                raise ValueError("cached page count differs")
             folder = pointer.parent / _source_filename(cache["directory"])
             paths = []
             seen: set[str] = set()

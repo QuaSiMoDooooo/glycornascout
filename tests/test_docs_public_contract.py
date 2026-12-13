@@ -161,12 +161,13 @@ def test_python_minimum_matches_runtime_ci_packaging_and_docs() -> None:
 
 def test_release_workflows_trigger_glob_tags_and_validate_semver() -> None:
     expected = '"v[0-9]*.[0-9]*.[0-9]*"'
-    for relative in (".github/workflows/docs.yml", ".github/workflows/publish.yml"):
-        text = (ROOT / relative).read_text(encoding="utf-8")
-        assert expected in text
-        assert '"v[0-9]+.[0-9]+.[0-9]+*"' not in text
+    docs = (ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8")
+    assert "tags:" not in docs
     publish = (ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8")
+    assert expected in publish
+    assert '"v[0-9]+.[0-9]+.[0-9]+*"' not in publish
     assert "refs/tags/v[0-9]+\\.[0-9]+\\.[0-9]+" in publish
+    assert "Deploy version and latest after the wheel gate" in publish
 
 
 @pytest.mark.parametrize(

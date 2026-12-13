@@ -1,0 +1,14 @@
+{
+	"n_targets": 385659,
+	"n_bootstraps": 0,
+	"n_processed": 20000,
+	"n_pseudoaligned": 12395,
+	"n_unique": 7745,
+	"p_pseudoaligned": 62.0,
+	"p_unique": 38.7,
+	"kallisto_version": "0.51.1",
+	"index_version": 13,
+	"k-mer length": 31,
+	"start_time": "Wed Oct 28 09:28:31 2026",
+	"call": "kallisto quant -i /mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 25-MolCell-SCOOPS-seq/reference/gencode-v47.k31.idx -o /mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 25-MolCell-SCOOPS-seq/work/pilot/ERR14836186/quant -t 2 /mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 25-MolCell-SCOOPS-seq/work/pilot/ERR14836186/trim.1.fastq.gz /mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 25-MolCell-SCOOPS-seq/work/pilot/ERR14836186/trim.2.fastq.gz"
+}

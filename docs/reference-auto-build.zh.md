@@ -171,7 +171,13 @@ glycornascout reference \
 
 该命令下载声明的原始来源，并写入可供任务使用的 `public-reference.zip`。Rfam 家族角色按完整 accession 文件集规划。RNAcentral 页面查询在编译前展开到全部页面。下载角色映射和来源回执保留在 auto-build 输出目录。
 
-rPAL-seq 的自动 RNAcentral 查询使用与 WebServer 一致的注释字段。全部页面通过记录唯一性、总条数和校验值核对后才供编译使用。设置 `allow_network: false` 可复用同一查询的已验证缓存。
+rPAL-seq 的自动 RNAcentral 查询使用与 WebServer 一致的注释字段。冷启动时，
+package 从项目 GitHub Pages 下载带版本的不可变 gzip 快照，不直接请求可变的
+EBI 页面。package 在解压前核对归档大小与 SHA-256，随后校验 schema、物种类别、
+页数、记录数、ID 唯一性以及每页 canonical checksum。坏归档、物种不符、页数或
+记录数不一致、任一校验值不符都会在编译前 fail-closed。设置
+`allow_network: false` 时只复用通过同一套验签流程的缓存；缓存缺失或损坏会直接
+失败，且不会发起 HTTP 请求。
 
 ## 仅支持 Ensembl 的非核心流程
 

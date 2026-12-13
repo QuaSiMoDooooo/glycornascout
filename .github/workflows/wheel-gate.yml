@@ -80,10 +80,20 @@ jobs:
             tests/test_docs_public_contract.py \
             tests/test_docs_i18n.py \
             tests/test_examples.py \
+            tests/test_results.py \
             tests/test_source_lock.py \
             tests/test_adapter_contract.py \
             tests/test_analysis_offline_contract.py \
             tests/test_web_contract_snapshot.py
+      - name: Wheel-installed bundled runtime integrity
+        env:
+          PYTHONNOUSERSITE: "1"
+          PYTHONPATH: ""
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          /tmp/glycornascout-wheel/bin/python -m pytest \
+            -c pyproject.toml -o addopts='' -o pythonpath='' --no-cov -q \
+            tests/test_runtime.py::test_packaged_native_runtime_manifest_matches_every_file
       - name: Wheel-installed representative execution contracts
         env:
           PYTHONNOUSERSITE: "1"

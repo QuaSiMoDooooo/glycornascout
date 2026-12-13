@@ -38,8 +38,10 @@ later time; `--download` and `--build` still verify every response and checksum.
 Each generated Auto Build plan records the exact source ID, filename, format,
 database release, assembly, URL and expected checksum. Inspect it with
 `glycornascout reference --write-template`, then bind it with `--build`.
-Cyclic RNAcentral metadata pages found in rPAL plans use versioned page
-snapshots and canonical page checksums instead of mutable response bytes.
+Cyclic RNAcentral metadata pages found in rPAL plans use a versioned,
+immutable Pages-hosted archive. The package verifies the archive SHA-256,
+size, schema, species, page and record counts, unique IDs and every canonical
+page checksum; a cold online build does not query the mutable EBI pages.
 
 ## Non-core species
 

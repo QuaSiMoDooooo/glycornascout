@@ -190,9 +190,14 @@ before compilation. The downloaded role map and source receipt remain under the
 auto-build output directory.
 
 For rPAL-seq, the automatic RNAcentral query requests the same annotation
-fields as the WebServer. The complete page set is checked for duplicate IDs,
-missing records and changed page checksums. `allow_network: false` can reuse a
-verified cache for the same query.
+fields as the WebServer. A cold build downloads a versioned, immutable gzip
+snapshot from the project's GitHub Pages site rather than querying the mutable
+EBI pages. The package verifies the archive size and SHA-256 before decoding
+it, then checks its schema, species, page count, record count, unique IDs and
+every canonical page checksum. A malformed archive, wrong species, page-count
+mismatch, record-count mismatch or checksum mismatch stops before compilation.
+`allow_network: false` reuses only a cache that has passed the same validation;
+a missing or invalid cache fails closed without an HTTP request.
 
 An explicit YAML assembly must match the selected core source contract. The
 analysis inherits the assembly from its source ZIP; an explicit

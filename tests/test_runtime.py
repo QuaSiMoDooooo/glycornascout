@@ -21,6 +21,23 @@ from glycornascout.errors import DependencyError
 from glycornascout.runtime import RuntimePaths, activated_runtime, discover_runtime, doctor
 
 
+def test_packaged_native_runtime_manifest_matches_every_file() -> None:
+    package_root = Path(runtime_module.__file__).resolve().parent
+    runtime_root = package_root / "resources/native-runtime"
+    manifest = json.loads((runtime_root / "manifest.json").read_text(encoding="utf-8"))
+    missing = [
+        relative for relative in manifest["files"] if not (runtime_root / relative).is_file()
+    ]
+    mismatched = [
+        relative
+        for relative, expected in manifest["files"].items()
+        if (runtime_root / relative).is_file()
+        and hashlib.sha256((runtime_root / relative).read_bytes()).hexdigest() != expected
+    ]
+    assert missing == []
+    assert mismatched == []
+
+
 def _write_tar_gz(
     path: Path,
     members: list[tuple[tarfile.TarInfo, bytes | None]],

@@ -36,8 +36,9 @@ package 将选定 assembly 和来源角色写入 `auto-build.yml`。计划成功
 每个生成的 Auto Build 计划都会记录准确的 source ID、文件名、格式、数据库
 release、assembly、URL 与预期 checksum。先使用
 `glycornascout reference --write-template` 检查计划，再通过 `--build` 绑定和执行。
-rPAL 计划中的循环 RNAcentral metadata 页面使用带版本号页面快照与 canonical
-page checksum，而不是把可变响应字节当作稳定合同。
+rPAL 计划中的循环 RNAcentral metadata 页面使用托管在 Pages 上、带版本号的
+不可变归档。package 会核对归档 SHA-256、大小、schema、物种、页数与记录数、
+ID 唯一性以及每页 canonical checksum；冷启动在线构建不直接查询可变 EBI 页面。
 
 ## 非核心物种
 

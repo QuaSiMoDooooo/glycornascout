@@ -11,7 +11,7 @@ import pytest
 
 from glycornascout.runtime import activated_runtime, discover_runtime
 
-SOURCE_LOCK_SHA256 = "d3ec977de863a1cf8ec118683b5ae752fdaf2faec476b07140c1e81c4b22e8b0"
+SOURCE_LOCK_SHA256 = "19aa051d6986b53c9c1aa075a7a5cf1410abb19904d2c322fd335fec71cc13d8"
 
 
 def _source_contract():  # type: ignore[no-untyped-def]
@@ -93,6 +93,11 @@ def test_source_lock_contains_complete_reusable_rpal_snapshots() -> None:
         assert "TAXONOMY:" in snapshot["query"]
         assert "fields=" in snapshot["pages"][0]["url"]
         assert all(len(page["canonical_sha256"]) == 64 for page in snapshot["pages"])
+        archive = snapshot["archive"]
+        assert archive["schema_version"] == 1
+        assert archive["url"].endswith(f"/{species}.json.gz")
+        assert len(archive["sha256"]) == 64
+        assert archive["bytes"] > 0
 
 
 def test_source_lock_rejects_malformed_static_digest() -> None:
@@ -134,6 +139,10 @@ def test_public_source_requirement_uses_the_pinned_rpal_page_url() -> None:
     assert row["checksum_status"] == "snapshot"
     assert row["sha256_by_index"] == [page["canonical_sha256"] for page in snapshot["pages"]]
     assert row["expected_records"] == 79_663
+    assert row["archive_schema_version"] == 1
+    assert row["archive_url"] == snapshot["archive"]["url"]
+    assert row["archive_sha256"] == snapshot["archive"]["sha256"]
+    assert row["archive_bytes"] == snapshot["archive"]["bytes"]
 
 
 def test_source_lock_is_valid_json_with_the_expected_release_metadata() -> None:
