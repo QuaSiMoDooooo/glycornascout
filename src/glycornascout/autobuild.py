@@ -238,6 +238,14 @@ def _source_provenance(
         "accession": item.accession or None,
         "snapshot": item.snapshot or None,
         "checksum_status": item.checksum_status,
+        "archive": {
+            "schema_version": item.archive_schema_version,
+            "url": _redact_url(item.archive_url) if item.archive_url else None,
+            "sha256": item.archive_sha256 or None,
+            "bytes": item.archive_bytes,
+        }
+        if item.archive_url
+        else None,
     }
 
 
@@ -381,6 +389,113 @@ class SourcePlanItem:
         if self.sha256_by_index:
             return self.checksum_status in {"pinned", "snapshot"}
         return bool(self.sha256)
+
+
+def _rnacentral_archive_contract_errors(item: SourcePlanItem) -> list[str]:
+    """Return missing or malformed immutable snapshot fields."""
+    errors: list[str] = []
+    if item.archive_schema_version != 1:
+        errors.append("schema_version must be 1")
+    try:
+        archive_url = urlsplit(item.archive_url)
+        if archive_url.scheme not in {"http", "https"} or not archive_url.netloc:
+            errors.append("archive URL must be an HTTP(S) URL")
+    except ValueError:
+        errors.append("archive URL is invalid")
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", item.archive_sha256):
+        errors.append("archive SHA-256 must contain 64 hexadecimal digits")
+    if type(item.archive_bytes) is not int or item.archive_bytes < 1:
+        errors.append("archive size must be a positive integer")
+    return errors
+
+
+def _validate_rnacentral_snapshot_pages(
+    page_rows: list[dict[str, Any]],
+    item: SourcePlanItem,
+    *,
+    expected_records: int | None,
+    size: int,
+) -> tuple[int, list[str]]:
+    """Validate archive and cache page sets with one canonical contract."""
+    if expected_records is None or expected_records < 1:
+        raise ReferenceError(f"{item.source_id}: snapshot record count is missing or invalid")
+    if item.expected_records is not None and expected_records != item.expected_records:
+        raise ReferenceError(
+            f"{item.source_id}: snapshot contains {expected_records} records; "
+            f"the source lock requires {item.expected_records}"
+        )
+    if item.sha256_by_index and len(page_rows) != len(item.sha256_by_index):
+        raise ReferenceError(f"{item.source_id}: snapshot page count differs from the source lock")
+    seen: set[str] = set()
+    canonical: list[str] = []
+    for page_index, page in enumerate(page_rows):
+        total = _metadata_page(
+            page,
+            seen,
+            expected_records,
+            expected_records=item.expected_records,
+        )
+        if len(page.get("entries", [])) != min(size, total - page_index * size):
+            raise ReferenceError(f"{item.source_id}: snapshot page {page_index} is incomplete")
+        expected_page = _expected_source_sha256(item, index=page_index)
+        if item.sha256_by_index and not expected_page:
+            raise ReferenceError(
+                f"{item.source_id}: source lock has no digest for page {page_index}"
+            )
+        page_sha = _canonical_json_sha256(page)
+        if expected_page and page_sha != expected_page:
+            raise ReferenceError(
+                f"{item.source_id}: snapshot page {page_index} differs from the source lock"
+            )
+        canonical.append(page_sha)
+    if len(seen) != expected_records:
+        raise ReferenceError(
+            f"{item.source_id}: snapshot contains {len(seen)} records; "
+            f"the source lock requires {expected_records}"
+        )
+    return expected_records, canonical
+
+
+def _validate_rnacentral_snapshot_archive(
+    payload: object,
+    item: SourcePlanItem,
+    species: str,
+    *,
+    size: int,
+) -> tuple[list[dict[str, Any]], int, list[str]]:
+    """Validate the immutable archive manifest and all canonical page hashes."""
+    if not isinstance(payload, dict):
+        raise ReferenceError(f"{item.source_id}: snapshot archive has no JSON object manifest")
+    page_rows_raw = payload.get("pages")
+    records = payload.get("records")
+    page_count = payload.get("page_count")
+    if (
+        payload.get("schema_version") != item.archive_schema_version
+        or payload.get("snapshot") != item.snapshot
+        or payload.get("species") != species
+        or type(records) is not int
+        or type(page_count) is not int
+        or not isinstance(page_rows_raw, list)
+        or page_count != len(page_rows_raw)
+    ):
+        raise ReferenceError(
+            f"{item.source_id}: immutable snapshot manifest differs from its lock "
+            f"(snapshot={item.snapshot!r}, species={species!r})"
+        )
+    page_rows: list[dict[str, Any]] = []
+    for page_index, page in enumerate(page_rows_raw):
+        if not isinstance(page, dict):
+            raise ReferenceError(
+                f"{item.source_id}: snapshot page {page_index} is not a JSON object"
+            )
+        page_rows.append(page)
+    validated_records, canonical = _validate_rnacentral_snapshot_pages(
+        page_rows,
+        item,
+        expected_records=records,
+        size=size,
+    )
+    return page_rows, validated_records, canonical
 
 
 @dataclass
@@ -814,6 +929,26 @@ class AutoBuildManager:
                 raise ConfigurationError(
                     f"auto-build sources[{index}].expected_records must be a non-negative integer"
                 )
+            archive_schema_version = row.get("archive_schema_version")
+            if archive_schema_version is not None and type(archive_schema_version) is not int:
+                raise ConfigurationError(
+                    f"auto-build sources[{index}].archive_schema_version must be an integer"
+                )
+            archive_url = row.get("archive_url")
+            if archive_url is not None and not isinstance(archive_url, str):
+                raise ConfigurationError(
+                    f"auto-build sources[{index}].archive_url must be a string"
+                )
+            archive_sha256 = row.get("archive_sha256")
+            if archive_sha256 is not None and not isinstance(archive_sha256, str):
+                raise ConfigurationError(
+                    f"auto-build sources[{index}].archive_sha256 must be a string"
+                )
+            archive_bytes = row.get("archive_bytes")
+            if archive_bytes is not None and (type(archive_bytes) is not int or archive_bytes < 1):
+                raise ConfigurationError(
+                    f"auto-build sources[{index}].archive_bytes must be a positive integer"
+                )
             item = SourcePlanItem(
                 source_id=str(row.get("source_id") or f"source-{index}"),
                 role=str(row.get("role") or ""),
@@ -836,6 +971,10 @@ class AutoBuildManager:
                 accession=str(row.get("accession") or ""),
                 snapshot=str(row.get("snapshot") or ""),
                 checksum_status=str(row.get("checksum_status") or ""),
+                archive_schema_version=archive_schema_version,
+                archive_url=str(archive_url or ""),
+                archive_sha256=str(archive_sha256 or ""),
+                archive_bytes=archive_bytes,
             )
             if not item.resolvable:
                 missing.append(item.source_id)
@@ -908,6 +1047,10 @@ class AutoBuildManager:
                     "accession": item.accession,
                     "snapshot": item.snapshot,
                     "checksum_status": item.checksum_status,
+                    "archive_schema_version": item.archive_schema_version,
+                    "archive_url": item.archive_url,
+                    "archive_sha256": item.archive_sha256,
+                    "archive_bytes": item.archive_bytes,
                 }
                 for item in plan.sources
             ],
@@ -991,17 +1134,21 @@ class AutoBuildManager:
             if item.expected_records is not None and item.expected_records < 0:
                 raise ReferenceError(f"{item.source_id}: expected_records must be non-negative")
             if item.archive_url or item.archive_sha256 or item.archive_bytes is not None:
-                archive_url = urlsplit(item.archive_url)
-                if (
-                    item.provider != "rnacentral-pages"
-                    or item.archive_schema_version != 1
-                    or archive_url.scheme not in {"http", "https"}
-                    or not archive_url.netloc
-                    or not re.fullmatch(r"[0-9a-fA-F]{64}", item.archive_sha256)
-                    or type(item.archive_bytes) is not int
-                    or item.archive_bytes < 1
-                ):
-                    raise ReferenceError(f"{item.source_id}: invalid immutable snapshot archive")
+                archive_errors = _rnacentral_archive_contract_errors(item)
+                if item.provider != "rnacentral-pages" or archive_errors:
+                    detail = "; ".join(archive_errors) or "unsupported source provider"
+                    raise ReferenceError(
+                        f"{item.source_id}: invalid immutable snapshot archive ({detail})"
+                    )
+            if item.provider == "rnacentral-pages" and item.snapshot:
+                archive_errors = _rnacentral_archive_contract_errors(item)
+                if archive_errors:
+                    raise ReferenceError(
+                        f"{item.source_id}: locked snapshot {item.snapshot!r} requires an "
+                        "immutable archive; "
+                        + "; ".join(archive_errors)
+                        + ". Restore the locked public archive and retry."
+                    )
             if item.provider == "local":
                 if item.local_source is None:
                     raise ReferenceError(f"Local source is missing: {item.source_id}")
@@ -1219,7 +1366,7 @@ class AutoBuildManager:
         generation = Path(tempfile.mkdtemp(prefix="rnacentral-pages-", dir=directory))
         result: list[dict[str, str]] = []
         total = None
-        seen: set[str] = set()
+        canonical_pages: list[str] = []
         try:
             if item.archive_url:
                 archive_bytes = bytearray()
@@ -1236,43 +1383,37 @@ class AutoBuildManager:
                 except httpx.HTTPError as error:
                     message = public_native_label(_redact_url_text(str(error)))
                     raise ReferenceError(
-                        f"Could not download the immutable RNAcentral snapshot: {message}"
+                        f"Could not download immutable RNAcentral snapshot "
+                        f"{item.snapshot!r} for {item.source_id} from "
+                        f"{_redact_url(item.archive_url)}: {message}. Restore the locked "
+                        "public archive and retry with overwrite."
                     ) from None
                 if len(archive_bytes) != expected_bytes:
-                    raise ReferenceError("RNAcentral snapshot archive size differs from its lock")
+                    raise ReferenceError(
+                        f"{item.source_id}: immutable snapshot archive size differs from "
+                        f"the source lock; restore {item.snapshot!r} and retry with overwrite"
+                    )
                 observed_archive_sha = hashlib.sha256(archive_bytes).hexdigest()
                 if observed_archive_sha != item.archive_sha256.casefold():
                     raise ReferenceError(
-                        "RNAcentral snapshot archive checksum differs from its lock"
+                        f"{item.source_id}: immutable snapshot archive SHA-256 differs from "
+                        f"the source lock; restore {item.snapshot!r} and retry with overwrite"
                     )
                 try:
                     payload = json.loads(gzip.decompress(archive_bytes))
                 except (OSError, EOFError, ValueError) as error:
                     raise ReferenceError(
-                        f"RNAcentral snapshot archive could not be decoded: "
-                        f"{public_native_label(str(error))}"
+                        f"{item.source_id}: immutable snapshot archive for "
+                        f"{item.snapshot!r} could not be decoded: "
+                        f"{public_native_label(str(error))}; restore the locked archive "
+                        "and retry with overwrite"
                     ) from None
-                if (
-                    not isinstance(payload, dict)
-                    or payload.get("schema_version") != item.archive_schema_version
-                    or payload.get("snapshot") != item.snapshot
-                    or payload.get("species") != species
-                    or type(payload.get("records")) is not int
-                    or type(payload.get("page_count")) is not int
-                    or not isinstance(payload.get("pages"), list)
-                    or payload["page_count"] != len(payload["pages"])
-                ):
-                    raise ReferenceError("RNAcentral snapshot archive has an invalid manifest")
-                total = int(payload["records"])
-                if item.expected_records is not None and total != item.expected_records:
-                    raise ReferenceError(
-                        "RNAcentral snapshot archive record count differs from its lock"
-                    )
-                if item.sha256_by_index and len(payload["pages"]) != len(item.sha256_by_index):
-                    raise ReferenceError(
-                        "RNAcentral snapshot archive page count differs from its lock"
-                    )
-                page_rows = payload["pages"]
+                page_rows, total, canonical_pages = _validate_rnacentral_snapshot_archive(
+                    payload,
+                    item,
+                    species,
+                    size=size,
+                )
                 source_method = "immutable-archive"
             else:
                 page_rows = []
@@ -1312,27 +1453,24 @@ class AutoBuildManager:
                     offset += size
                 source_method = "live-pagination"
 
-            for page_index, page in enumerate(page_rows):
-                if not isinstance(page, dict):
-                    raise ReferenceError(
-                        f"RNAcentral snapshot page {page_index} is not a JSON object"
-                    )
-                total = _metadata_page(
-                    page,
-                    seen,
-                    total,
-                    expected_records=item.expected_records,
+            if source_method == "immutable-archive":
+                canonical_pages_for_write = canonical_pages
+            else:
+                validated_page_rows: list[dict[str, Any]] = []
+                for page in page_rows:
+                    if not isinstance(page, dict):
+                        raise ReferenceError("RNAcentral metadata page is not a JSON object")
+                    validated_page_rows.append(page)
+                page_rows = validated_page_rows
+                total, canonical_pages_for_write = _validate_rnacentral_snapshot_pages(
+                    page_rows,
+                    item,
+                    expected_records=total,
+                    size=size,
                 )
-                if len(page["entries"]) != min(size, total - page_index * size):
-                    raise ReferenceError(f"RNAcentral snapshot page {page_index} is incomplete")
-                expected_page = _expected_source_sha256(item, index=page_index)
-                if item.sha256_by_index and not expected_page:
-                    raise ReferenceError(f"RNAcentral snapshot has no digest for page {page_index}")
-                canonical_sha = _canonical_json_sha256(page)
-                if expected_page and canonical_sha != expected_page:
-                    raise ReferenceError(
-                        f"RNAcentral page {page_index} differs from the pinned snapshot"
-                    )
+
+            for page_index, page in enumerate(page_rows):
+                canonical_sha = canonical_pages_for_write[page_index]
                 target = generation / f"RNAcentral-response-pages-{len(result):04d}.json"
                 raw = (json.dumps(page, ensure_ascii=False) + "\n").encode("utf-8")
                 target.write_bytes(raw)
@@ -1343,7 +1481,7 @@ class AutoBuildManager:
                         "canonical_sha256": canonical_sha,
                     }
                 )
-            if total is None or len(seen) != total:
+            if total is None or not result or len(page_rows) != len(result):
                 raise ReferenceError("RNAcentral metadata pagination is incomplete")
             receipt = {
                 "query_sha256": key,
@@ -1377,6 +1515,8 @@ class AutoBuildManager:
             cache = json.loads(pointer.read_text(encoding="utf-8"))
             if cache["query_sha256"] != key:
                 raise ValueError("query key differs")
+            if item.snapshot and cache.get("source_method") != "immutable-archive":
+                raise ValueError("locked snapshot cache did not use the immutable archive")
             if item.archive_sha256 and cache.get("archive_sha256") != item.archive_sha256:
                 raise ValueError("archive identity differs")
             if item.snapshot and cache.get("snapshot") != item.snapshot:
@@ -1384,30 +1524,27 @@ class AutoBuildManager:
             if cache.get("page_count") != len(cache["pages"]):
                 raise ValueError("cached page count differs")
             folder = pointer.parent / _source_filename(cache["directory"])
-            paths = []
-            seen: set[str] = set()
-            for page_index, record in enumerate(cache["pages"]):
+            paths: list[Path] = []
+            page_rows: list[dict[str, Any]] = []
+            for _page_index, record in enumerate(cache["pages"]):
                 path = folder / _source_filename(record["file"])
                 raw = path.read_bytes()
                 if hashlib.sha256(raw).hexdigest() != record["sha256"]:
                     raise ValueError(f"page checksum differs: {path.name}")
                 page = json.loads(raw)
-                _metadata_page(
-                    page,
-                    seen,
-                    cache["records"],
-                    expected_records=item.expected_records,
-                )
-                expected_page = _expected_source_sha256(item, index=page_index)
-                if item.sha256_by_index and expected_page != _canonical_json_sha256(page):
-                    raise ValueError(f"page differs from pinned snapshot: {path.name}")
+                if not isinstance(page, dict):
+                    raise ValueError(f"cached page is not a JSON object: {path.name}")
+                page_rows.append(page)
                 paths.append(path)
-            if not paths or len(seen) != cache["records"]:
-                raise ValueError("record count differs")
-            if item.expected_records is not None and cache["records"] != item.expected_records:
-                raise ValueError("cached record count differs from the pinned snapshot")
-            if item.sha256_by_index and len(paths) != len(item.sha256_by_index):
-                raise ValueError("cached page count differs from the pinned snapshot")
+            if not paths:
+                raise ValueError("cached page list is empty")
+            query = dict(parse_qsl(urlsplit(item.urls[0]).query, keep_blank_values=True))
+            _validate_rnacentral_snapshot_pages(
+                page_rows,
+                item,
+                expected_records=cache["records"],
+                size=int(query.get("size", "1000")),
+            )
             return paths
         except (OSError, ValueError, KeyError, TypeError, ReferenceError) as error:
             message = public_native_label(_redact_url_text(str(error)))

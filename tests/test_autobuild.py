@@ -1069,7 +1069,186 @@ def test_rnacentral_immutable_archive_checksum_failure_leaves_no_output(
         "glycornascout.autobuild.httpx.Client",
         lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
     )
-    with pytest.raises(ReferenceError, match="checksum differs"):
+    with pytest.raises(ReferenceError, match="SHA-256 differs"):
+        AutoBuildManager(object()).download_plan(plan)
+    assert not output.exists()
+    assert not output.parent.exists()
+
+
+def test_locked_rnacentral_snapshot_requires_immutable_archive(tmp_path: Path) -> None:
+    source = SourcePlanItem(
+        "rnacentral-metadata-pages",
+        "source__rnacentral-metadata-pages",
+        "RNAcentral-response-pages.json",
+        "JSON",
+        ["https://example.invalid/search?query=test&size=2"],
+        multiple=True,
+        filenames=["RNAcentral-response-pages.json"],
+        provider="rnacentral-pages",
+        sha256_by_index=["0" * 64],
+        expected_records=1,
+        snapshot="ebi-test-v1",
+        checksum_status="snapshot",
+    )
+    plan = AutoBuildPlan(
+        "rPAL-seq",
+        resolve_species("human"),
+        "GRCh38",
+        tmp_path / "reference",
+        [source],
+    )
+    with pytest.raises(ReferenceError, match="requires an immutable archive"):
+        AutoBuildManager(object()).download_plan(plan, allow_network=False)
+    assert not plan.output_dir.exists()
+
+
+def test_rnacentral_archive_fields_roundtrip_through_spec_and_reuse_cache(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    pages = [
+        {"hitCount": 3, "entries": [{"id": "0"}, {"id": "1"}]},
+        {"hitCount": 3, "entries": [{"id": "2"}]},
+    ]
+    canonical = [
+        hashlib.sha256(
+            json.dumps(page, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        for page in pages
+    ]
+    envelope = {
+        "schema_version": 1,
+        "snapshot": "ebi-test-v1",
+        "species": "human",
+        "records": 3,
+        "page_count": 2,
+        "pages": pages,
+    }
+    archive = gzip.compress(
+        json.dumps(envelope, ensure_ascii=False, separators=(",", ":")).encode(),
+        mtime=0,
+    )
+    archive_sha = hashlib.sha256(archive).hexdigest()
+    source = SourcePlanItem(
+        "rnacentral-metadata-pages",
+        "source__rnacentral-metadata-pages",
+        "RNAcentral-response-pages.json",
+        "JSON",
+        ["https://example.invalid/search?query=test&start=0&size=2"],
+        multiple=True,
+        filenames=["RNAcentral-response-pages.json"],
+        provider="rnacentral-pages",
+        sha256_by_index=canonical,
+        expected_records=3,
+        snapshot="ebi-test-v1",
+        checksum_status="snapshot",
+        archive_schema_version=1,
+        archive_url="https://assets.invalid/rpal/human.json.gz",
+        archive_sha256=archive_sha,
+        archive_bytes=len(archive),
+    )
+    output = tmp_path / "reference"
+    original = AutoBuildPlan(
+        "rPAL-seq",
+        resolve_species("human"),
+        "GRCh38",
+        output,
+        [source],
+    )
+    manager = AutoBuildManager(object())
+    spec = tmp_path / "auto-build.yml"
+    manager.write_spec(original, spec)
+    restored = manager._explicit_plan(
+        "rPAL-seq",
+        resolve_species("human"),
+        output,
+        spec,
+    )
+    restored_source = restored.sources[0]
+    assert restored_source.archive_schema_version == 1
+    assert restored_source.archive_url == source.archive_url
+    assert restored_source.archive_sha256 == archive_sha
+    assert restored_source.archive_bytes == len(archive)
+
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        assert str(request.url) == source.archive_url
+        return httpx.Response(200, content=archive)
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        "glycornascout.autobuild.httpx.Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
+    )
+    mapping = manager.download_plan(restored)
+    assert calls == [source.archive_url]
+    assert manager.download_plan(restored, allow_network=False) == mapping
+    assert calls == [source.archive_url]
+    receipt = json.loads((output / "source-download.json").read_text(encoding="utf-8"))
+    archive_record = receipt["inputs"][0]["archive"]
+    assert archive_record == {
+        "schema_version": 1,
+        "url": source.archive_url,
+        "sha256": archive_sha,
+        "bytes": len(archive),
+    }
+
+
+def test_rnacentral_archive_rejects_page_digest_drift_without_build_receipt(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    page = {"hitCount": 1, "entries": [{"id": "0"}]}
+    envelope = {
+        "schema_version": 1,
+        "snapshot": "ebi-test-v1",
+        "species": "human",
+        "records": 1,
+        "page_count": 1,
+        "pages": [page],
+    }
+    archive = gzip.compress(
+        json.dumps(envelope, ensure_ascii=False, separators=(",", ":")).encode(),
+        mtime=0,
+    )
+    source = SourcePlanItem(
+        "rnacentral-metadata-pages",
+        "source__rnacentral-metadata-pages",
+        "RNAcentral-response-pages.json",
+        "JSON",
+        ["https://example.invalid/search?query=test&start=0&size=2"],
+        multiple=True,
+        filenames=["RNAcentral-response-pages.json"],
+        provider="rnacentral-pages",
+        sha256_by_index=["0" * 64],
+        expected_records=1,
+        snapshot="ebi-test-v1",
+        checksum_status="snapshot",
+        archive_schema_version=1,
+        archive_url="https://assets.invalid/rpal/human.json.gz",
+        archive_sha256=hashlib.sha256(archive).hexdigest(),
+        archive_bytes=len(archive),
+    )
+    output = tmp_path / "missing-parent" / "reference"
+    plan = AutoBuildPlan(
+        "rPAL-seq",
+        resolve_species("human"),
+        "GRCh38",
+        output,
+        [source],
+    )
+
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=archive)
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        "glycornascout.autobuild.httpx.Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
+    )
+    with pytest.raises(ReferenceError, match="page 0 differs from the source lock"):
         AutoBuildManager(object()).download_plan(plan)
     assert not output.exists()
     assert not output.parent.exists()
