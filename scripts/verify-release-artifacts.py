@@ -235,14 +235,48 @@ def verify_receipt(
     return payload
 
 
+def pages_candidate_directory(source_commit: str) -> Path:
+    """Return the immutable Pages directory for one source commit."""
+    if SOURCE_COMMIT.fullmatch(source_commit) is None:
+        raise ReleaseContractError(
+            f"source commit must be a lowercase 40-character SHA, found {source_commit!r}"
+        )
+    return PAGES_DIST_DIRECTORY / source_commit
+
+
+def _copy_verified_artifacts(
+    dist: Path,
+    destination: Path,
+    artifacts: list[ArtifactRecord],
+    *,
+    receipt: Path | None,
+) -> None:
+    destination.mkdir(parents=True, exist_ok=True)
+    for artifact in artifacts:
+        source = dist / artifact.filename
+        if source.stat().st_size != artifact.bytes:
+            raise ReleaseContractError(
+                f"verified artifact size changed before Pages staging: {source}"
+            )
+        if _sha256(source) != artifact.sha256:
+            raise ReleaseContractError(
+                f"verified artifact SHA-256 changed before Pages staging: {source}"
+            )
+        shutil.copy2(source, destination / artifact.filename)
+    if receipt is not None:
+        shutil.copy2(receipt, destination / "release-receipt.json")
+
+
 def stage_pages_artifacts(
     dist: Path,
     site: Path,
     artifacts: list[ArtifactRecord],
     *,
     receipt: Path | None = None,
-) -> Path:
-    """Copy the already verified artifacts to their public Pages install path."""
+    source_commit: str,
+) -> tuple[Path, Path]:
+    """Atomically stage fixed-version and immutable commit-scoped Pages assets."""
+    immutable = pages_candidate_directory(source_commit)
     site = site.resolve()
     if not site.is_dir():
         raise ReleaseContractError(f"Pages artifact directory does not exist: {site}")
@@ -252,6 +286,13 @@ def stage_pages_artifacts(
         raise ReleaseContractError(
             f"Pages distribution path is not a regular directory: {destination}"
         )
+
+    if destination.exists():
+        for existing in destination.rglob("*"):
+            if existing.is_symlink() or not (existing.is_file() or existing.is_dir()):
+                raise ReleaseContractError(
+                    f"Pages distribution contains an unsafe entry: {existing}"
+                )
 
     backup = destination.parent / f".{destination.name}.previous"
     if backup.exists() or backup.is_symlink():
@@ -265,19 +306,29 @@ def stage_pages_artifacts(
     )
     moved_existing = False
     try:
-        for artifact in artifacts:
-            source = dist / artifact.filename
-            if source.stat().st_size != artifact.bytes:
-                raise ReleaseContractError(
-                    f"verified artifact size changed before Pages staging: {source}"
-                )
-            if _sha256(source) != artifact.sha256:
-                raise ReleaseContractError(
-                    f"verified artifact SHA-256 changed before Pages staging: {source}"
-                )
-            shutil.copy2(source, staging / artifact.filename)
-        if receipt is not None:
-            shutil.copy2(receipt, staging / "release-receipt.json")
+        if destination.exists():
+            shutil.copytree(destination, staging, dirs_exist_ok=True)
+        for entry in list(staging.iterdir()):
+            if entry.name == immutable.name and entry.is_dir() and not entry.is_symlink():
+                shutil.rmtree(entry)
+            elif entry.is_file() or entry.is_symlink():
+                entry.unlink()
+            elif SOURCE_COMMIT.fullmatch(entry.name) is None:
+                shutil.rmtree(entry)
+
+        immutable_staging = staging / immutable.name
+        _copy_verified_artifacts(
+            dist,
+            immutable_staging,
+            artifacts,
+            receipt=receipt,
+        )
+        _copy_verified_artifacts(
+            dist,
+            staging,
+            artifacts,
+            receipt=receipt,
+        )
 
         if destination.exists():
             destination.replace(backup)
@@ -290,7 +341,7 @@ def stage_pages_artifacts(
         if moved_existing and backup.exists() and not destination.exists():
             backup.replace(destination)
         raise
-    return destination
+    return destination, site / immutable
 
 
 def verify(
@@ -320,7 +371,13 @@ def verify(
         if stage_pages_dir is not None:
             if source_commit is None:
                 raise ReleaseContractError("--source-commit is required with --stage-pages-dir")
-            stage_pages_artifacts(dist, stage_pages_dir, artifacts, receipt=receipt)
+            stage_pages_artifacts(
+                dist,
+                stage_pages_dir,
+                artifacts,
+                receipt=receipt,
+                source_commit=source_commit,
+            )
     elif stage_pages_dir is not None:
         raise ReleaseContractError("--receipt is required with --stage-pages-dir")
     if write_receipt_path is not None:

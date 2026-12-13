@@ -28,12 +28,17 @@ glycornascout --help
 `pip` 会按 package 元数据安装 Python 依赖。请将 package 安装在 virtual
 environment 或其他隔离 Python 环境中。
 
-PyPI 上传属于后续正式发布动作。在该动作完成前，上面固定的 Pages URL 是
-已审核 `0.1.0` 的安装通道。同一目录也发布与 wheel 配套的 source distribution：
+PyPI 上传属于后续正式发布动作。在该动作完成前，部署后的 `0.1.0` 与 `latest`
+页面是已审核 `0.1.0` 的安装通道。Pages 导出步骤会把上面的版本级 URL 改写为绑定本次
+源码提交的不可变候选目录，因此复制得到的命令始终指向一组明确的 wheel 与 sdist，
+不会因同版本重建而改变。同一候选目录也发布与 wheel 配套的 source distribution：
 
 ```text
 https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
 ```
+
+版本级路径继续作为兼容回执保留；公开 release 页面统一使用
+`assets/dist/0.1.0/<source-commit>/` 作为安装地址。
 
 ## 准备原生工具
 

@@ -134,6 +134,11 @@ jobs:
             --receipt release-receipt/release-receipt.json \
             --source-commit "${GITHUB_SHA}" \
             --stage-pages-dir .pages-artifact
+      - name: Rewrite installation links to immutable candidate assets
+        run: |
+          python scripts/rewrite-pages-candidate-links.py \
+            --site .pages-artifact \
+            --source-commit "${GITHUB_SHA}"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

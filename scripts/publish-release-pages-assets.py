@@ -58,7 +58,7 @@ def materialize_release_assets(
     checkout: Path,
     source_commit: str,
 ) -> bool:
-    """Verify the receipt and atomically replace the public fixed-version assets."""
+    """Verify the receipt and atomically publish fixed and immutable candidate assets."""
     contracts = _release_contracts()
     artifacts = cast(
         list[Any],
@@ -74,18 +74,22 @@ def materialize_release_assets(
         checkout,
         artifacts,
         receipt=receipt,
+        source_commit=source_commit,
     )
     destination = checkout / PAGES_DIST_RELATIVE
+    immutable = cast(Any, contracts).pages_candidate_directory(source_commit)
+    immutable_destination = checkout / immutable
     expected_names = {cast(str, item.filename) for item in artifacts}
     expected_names.add("release-receipt.json")
-    actual_names = {
-        path.name for path in destination.iterdir() if path.is_file() and not path.is_symlink()
-    }
-    if actual_names != expected_names:
-        raise PagesReleaseError(
-            "public release directory must contain exactly "
-            f"{sorted(expected_names)}, found {sorted(actual_names)}"
-        )
+    for label, directory in (("fixed", destination), ("immutable", immutable_destination)):
+        actual_names = {
+            path.name for path in directory.iterdir() if path.is_file() and not path.is_symlink()
+        }
+        if actual_names != expected_names:
+            raise PagesReleaseError(
+                f"{label} public release directory must contain exactly "
+                f"{sorted(expected_names)}, found {sorted(actual_names)}"
+            )
     status = _run(
         ["git", "status", "--porcelain=v1", "--", str(PAGES_DIST_RELATIVE)],
         cwd=checkout,

@@ -86,13 +86,15 @@ deployment does not depend on PyPI publication. A failed build, contract check
 or artifact validation stops before the Pages deployment step, leaving the
 current public site in place.
 
-The exact wheel and sdist sealed by the shared gate are persisted in
-`assets/dist/0.1.0/` on `gh-pages` only after their receipt, source commit, size
-and SHA-256 values are verified again. The same bytes and receipt are then
-exported into the official Pages artifact. Later `dev` deployments re-export
-the durable branch, so they preserve the fixed candidate URL instead of
-removing it. Public installation docs use that URL until a later PyPI
-publication action succeeds.
+The exact wheel and sdist sealed by the shared gate are persisted in both the
+version-level compatibility path `assets/dist/0.1.0/` and the immutable
+`assets/dist/0.1.0/<source-commit>/` path on `gh-pages`. Publication happens only
+after the receipt, source commit, size and SHA-256 values are verified again.
+The same bytes and receipt are then exported into the official Pages artifact.
+After export, every `dev`, `0.1.0` and `latest` installation command is rewritten
+to the commit-scoped path. Later deployments re-export the durable branch and
+repeat that rewrite. Public installation therefore identifies the exact source
+revision and artifact bytes until a later PyPI publication succeeds.
 
 Each Mike version contains the English documentation at its root and Chinese
 documentation under `/zh/`. Release acceptance checks the language switch,

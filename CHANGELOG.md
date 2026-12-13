@@ -18,9 +18,10 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Publish stable documentation from a version-matched `release/<version>`
   branch without creating a tag, and require the shared wheel gate before
   `latest` can change.
-- Persist the receipt-bound wheel and sdist under a fixed `gh-pages` candidate
-  URL so later `dev` deployments preserve them, and use that actual installation
-  channel until a later PyPI release.
+- Persist the receipt-bound wheel and sdist under both a version-level
+  compatibility path and an immutable source-commit path on `gh-pages`, and
+  rewrite rendered `dev`, `0.1.0` and `latest` installation commands to the exact
+  candidate revision.
 - Deploy Pages from the exact commit returned by the gated release publisher,
   preventing a stale remote-branch alias from replacing the active site with an
   older fixed-version receipt.

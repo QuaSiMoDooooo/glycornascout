@@ -32,12 +32,18 @@ the package inside a virtual environment or another isolated Python
 environment.
 
 PyPI publication is a later release action. Until that action completes, the
-fixed Pages URL above is the reviewed `0.1.0` installation channel. The same
-directory also publishes the matching source distribution:
+deployed `0.1.0` and `latest` pages are the reviewed installation channel. The
+Pages exporter rewrites the version-level URL shown above to the immutable
+commit-scoped candidate directory for the exact artifact set, so the copied
+command identifies one source revision even when `0.1.0` is rebuilt. The same
+candidate directory also publishes the matching source distribution:
 
 ```text
 https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
 ```
+
+The version-level path remains available as a compatibility receipt. Public
+release pages use `assets/dist/0.1.0/<source-commit>/` for installation.
 
 ## Prepare native tools
 

@@ -116,11 +116,15 @@ def test_release_artifacts_are_staged_to_pages_only_after_receipt_verification(
     )
 
     staged = site / "assets/dist/0.1.0"
-    assert sorted(path.name for path in staged.iterdir()) == sorted(
-        [record.filename for record in artifacts] + ["release-receipt.json"]
-    )
-    for artifact in artifacts:
-        assert (staged / artifact.filename).read_bytes() == (dist / artifact.filename).read_bytes()
+    expected_names = {record.filename for record in artifacts} | {"release-receipt.json"}
+    assert {path.name for path in staged.iterdir() if path.is_file()} == expected_names
+    immutable = staged / commit
+    assert {path.name for path in immutable.iterdir()} == expected_names
+    for directory in (staged, immutable):
+        for artifact in artifacts:
+            assert (directory / artifact.filename).read_bytes() == (
+                dist / artifact.filename
+            ).read_bytes()
 
     wheel = dist / "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
     with wheel.open("ab") as stream:
@@ -133,6 +137,66 @@ def test_release_artifacts_are_staged_to_pages_only_after_receipt_verification(
             source_commit=commit,
             stage_pages_dir=site,
         )
+
+
+def test_rendered_install_pages_use_the_receipt_bound_immutable_candidate(
+    tmp_path: Path,
+) -> None:
+    release_module = _script("verify-release-artifacts.py")
+    rewrite_module = _script("rewrite-pages-candidate-links.py")
+    dist = _write_release_fixture(tmp_path)
+    receipt = tmp_path / "release-receipt.json"
+    commit = "f" * 40
+    artifacts = release_module.verify_artifact_set(dist)
+    release_module.write_receipt(receipt, artifacts, source_commit=commit)
+    site = tmp_path / "site"
+    site.mkdir()
+    release_module.verify(
+        root=tmp_path,
+        dist=dist,
+        receipt=receipt,
+        source_commit=commit,
+        stage_pages_dir=site,
+    )
+
+    fixed_base = "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0"
+    for relative in (
+        "dev/index.html",
+        "0.1.0/installation/index.html",
+        "0.1.0/zh/installation/index.html",
+        "latest/installation/index.html",
+        "latest/zh/installation/index.html",
+    ):
+        page = site / relative
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(
+            (
+                '<a href="'
+                f"{fixed_base}/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+                '">wheel</a>'
+            ),
+            encoding="utf-8",
+        )
+
+    rewritten = rewrite_module.rewrite_pages_candidate_links(site)
+    assert {path.as_posix() for path in rewritten} == {
+        "dev/index.html",
+        "0.1.0/installation/index.html",
+        "0.1.0/zh/installation/index.html",
+        "latest/installation/index.html",
+        "latest/zh/installation/index.html",
+    }
+    immutable_base = f"{fixed_base}/{commit}"
+    for relative in (
+        "0.1.0/installation/index.html",
+        "0.1.0/zh/installation/index.html",
+        "latest/installation/index.html",
+        "latest/zh/installation/index.html",
+    ):
+        payload = (site / relative).read_text(encoding="utf-8")
+        assert immutable_base in payload
+        assert f"{fixed_base}/glycornascout" not in payload
+    assert rewrite_module.rewrite_pages_candidate_links(site) == ()
 
 
 @pytest.mark.parametrize(
@@ -344,8 +408,23 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     docs_steps = [step for step in docs_job["steps"] if isinstance(step, dict) and step.get("name")]
     positions = {step["name"]: index for index, step in enumerate(docs_steps)}
     assert positions["Build strict"] < positions["Deploy development docs"]
-    assert positions["Deploy development docs"] < positions["Upload Pages artifact"]
+    assert (
+        positions["Deploy development docs"]
+        < positions["Export Mike data branch as a Pages artifact"]
+    )
+    assert (
+        positions["Export Mike data branch as a Pages artifact"]
+        < positions["Rewrite installation links to immutable candidate assets"]
+    )
+    assert (
+        positions["Rewrite installation links to immutable candidate assets"]
+        < positions["Upload Pages artifact"]
+    )
     assert positions["Upload Pages artifact"] < positions["Deploy GitHub Pages"]
+    assert (
+        "--site .pages-artifact"
+        in _commands(docs_job)["Rewrite installation links to immutable candidate assets"]
+    )
     uses = {step.get("uses") for step in docs_steps}
     assert {
         "actions/configure-pages@v5",
@@ -397,6 +476,10 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
     )
     assert (
         positions["Verify and stage exact candidate distributions"]
+        < positions["Rewrite installation links to immutable candidate assets"]
+    )
+    assert (
+        positions["Rewrite installation links to immutable candidate assets"]
         < positions["Upload Pages artifact"]
     )
     assert positions["Upload Pages artifact"] < positions["Deploy GitHub Pages"]
@@ -411,6 +494,10 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
     assert (
         "--stage-pages-dir .pages-artifact"
         in commands["Verify and stage exact candidate distributions"]
+    )
+    assert (
+        '--source-commit "${GITHUB_SHA}"'
+        in commands["Rewrite installation links to immutable candidate assets"]
     )
     assert (
         'mike deploy --push --alias-type copy "${version}"'
@@ -438,6 +525,10 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
     assert (
         "--stage-pages-dir .pages-artifact"
         in publish_commands["Verify and stage exact candidate distributions"]
+    )
+    assert (
+        '--source-commit "${GITHUB_SHA}"'
+        in publish_commands["Rewrite installation links to immutable candidate assets"]
     )
     assert (
         '--commit-file "${RUNNER_TEMP}/pages-commit"'
@@ -505,13 +596,16 @@ def test_candidate_assets_survive_a_later_development_docs_deployment(
     output = pages / ".pages-artifact"
     export_module.export_ref("HEAD", output, root=pages)
     published = output / "assets/dist/0.1.0"
-    assert sorted(path.name for path in published.iterdir()) == sorted(
-        [
-            "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
-            "glycornascout-0.1.0.tar.gz",
-            "release-receipt.json",
-        ]
-    )
+    expected_names = {
+        "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+        "glycornascout-0.1.0.tar.gz",
+        "release-receipt.json",
+    }
+    assert {path.name for path in published.iterdir() if path.is_file()} == expected_names
+    immutable = published / commit
+    assert {path.name for path in immutable.iterdir()} == expected_names
+    for name in expected_names:
+        assert (published / name).read_bytes() == (immutable / name).read_bytes()
     assert not publish_module.materialize_release_assets(
         dist=dist,
         receipt=receipt,
