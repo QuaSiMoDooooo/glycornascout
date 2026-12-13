@@ -45,6 +45,11 @@ with `actions/upload-pages-artifact` and `actions/deploy-pages`. Development
 updates only rebuild `dev`; the alias repair selects the newest stable semantic
 release for `latest`.
 
+The `release/0.1.0` branch runs the same shared wheel gate before it can rebuild
+the stable documentation or move `latest`. Its tests reject a branch whose path
+does not match package metadata and place artifact staging after all strict
+documentation checks.
+
 ```bash
 python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
 ```
@@ -113,7 +118,16 @@ python scripts/verify-release-artifacts.py \
 The publication job downloads only the sealed artifact and receipt, rejects any
 tag other than `v0.1.0`, and verifies the hashes immediately before the PyPI
 action. This repository does not upload to PyPI as part of documentation
-deployment.
+deployment. The Pages release job repeats the receipt verification and stages
+the same bytes under `assets/dist/0.1.0/`:
+
+```bash
+python scripts/verify-release-artifacts.py \
+  --dist verified-dist \
+  --receipt release-receipt/release-receipt.json \
+  --source-commit "$(git rev-parse HEAD)" \
+  --stage-pages-dir .pages-artifact
+```
 
 ## Full FASTQ acceptance
 

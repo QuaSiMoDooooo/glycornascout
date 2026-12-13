@@ -19,17 +19,25 @@ the Web application runtime. The wheel contains the pinned native workflow
 runtime, its Python sources, the twelve-workflow registry and packaged helper
 binaries.
 
-## Install from PyPI
+## Install the reviewed candidate
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install glycornascout
+python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
 glycornascout --help
 ```
 
 The Python dependencies declared by the package are installed by `pip`. Keep
 the package inside a virtual environment or another isolated Python
 environment.
+
+PyPI publication is a later release action. Until that action completes, the
+fixed Pages URL above is the reviewed `0.1.0` installation channel. The same
+directory also publishes the matching source distribution:
+
+```text
+https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
+```
 
 ## Prepare native tools
 
@@ -153,7 +161,7 @@ prepare native tools:
 ```bash
 conda create -n glycornascout python=3.11
 conda activate glycornascout
-python -m pip install glycornascout
+python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
 glycornascout bootstrap --execute
 ```
 

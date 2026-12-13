@@ -17,16 +17,23 @@ package 不依赖 GlycoRNA_webserver、GlycoRNA_pipeline、MongoDB 或 Web
 应用运行时。wheel 内含固定版本的原生流程运行时、Python 源码、12 套流程注册表和
 随包辅助二进制。
 
-## 通过 PyPI 安装
+## 安装已审核候选包
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install glycornascout
+python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
 glycornascout --help
 ```
 
 `pip` 会按 package 元数据安装 Python 依赖。请将 package 安装在 virtual
 environment 或其他隔离 Python 环境中。
+
+PyPI 上传属于后续正式发布动作。在该动作完成前，上面固定的 Pages URL 是
+已审核 `0.1.0` 的安装通道。同一目录也发布与 wheel 配套的 source distribution：
+
+```text
+https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
+```
 
 ## 准备原生工具
 
@@ -136,7 +143,7 @@ Bioconda recipe 计划在后续版本提交。正式 recipe 通过审核前，�
 ```bash
 conda create -n glycornascout python=3.11
 conda activate glycornascout
-python -m pip install glycornascout
+python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
 glycornascout bootstrap --execute
 ```
 

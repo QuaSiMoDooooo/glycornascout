@@ -95,6 +95,46 @@ def test_release_artifact_contract_binds_exact_bytes_to_fixed_version(tmp_path: 
         module.verify_receipt(receipt, changed_artifacts)
 
 
+def test_release_artifacts_are_staged_to_pages_only_after_receipt_verification(
+    tmp_path: Path,
+) -> None:
+    module = _script("verify-release-artifacts.py")
+    dist = _write_release_fixture(tmp_path)
+    receipt = tmp_path / "release-receipt.json"
+    commit = "b" * 40
+    artifacts = module.verify_artifact_set(dist)
+    module.write_receipt(receipt, artifacts, source_commit=commit)
+    site = tmp_path / "site"
+    site.mkdir()
+
+    module.verify(
+        root=tmp_path,
+        dist=dist,
+        receipt=receipt,
+        source_commit=commit,
+        stage_pages_dir=site,
+    )
+
+    staged = site / "assets/dist/0.1.0"
+    assert sorted(path.name for path in staged.iterdir()) == sorted(
+        [record.filename for record in artifacts] + ["release-receipt.json"]
+    )
+    for artifact in artifacts:
+        assert (staged / artifact.filename).read_bytes() == (dist / artifact.filename).read_bytes()
+
+    wheel = dist / "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+    with wheel.open("ab") as stream:
+        stream.write(b"changed")
+    with pytest.raises(module.ReleaseContractError, match="does not match"):
+        module.verify(
+            root=tmp_path,
+            dist=dist,
+            receipt=receipt,
+            source_commit=commit,
+            stage_pages_dir=site,
+        )
+
+
 @pytest.mark.parametrize(
     ("tag", "message"),
     [
@@ -277,3 +317,141 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     assert deploy_line == 'mike deploy --push --alias-type copy "$version"'
     assert "sync-latest-doc-alias.py --repair" in deployment
     assert "publish" not in release_job["needs"]
+
+
+def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> None:
+    stable = _workflow("stable-docs.yml")
+    assert set(stable["jobs"]) == {"build", "release-gate", "docs-release"}
+    assert stable["concurrency"] == {
+        "group": "docs-gh-pages",
+        "cancel-in-progress": False,
+    }
+    assert stable["jobs"]["release-gate"]["uses"] == "./.github/workflows/wheel-gate.yml"
+    assert set(stable["jobs"]["docs-release"]["needs"]) == {"build", "release-gate"}
+
+    all_steps = [step for step in stable["jobs"]["docs-release"]["steps"] if isinstance(step, dict)]
+    steps = [step for step in all_steps if step.get("name")]
+    positions = {step["name"]: index for index, step in enumerate(steps)}
+    assert (
+        positions["Verify stable documentation"]
+        < positions["Deploy stable version and latest after the wheel gate"]
+    )
+    assert (
+        positions["Deploy stable version and latest after the wheel gate"]
+        < positions["Persist receipt-bound candidate distributions"]
+    )
+    assert (
+        positions["Persist receipt-bound candidate distributions"]
+        < positions["Export Mike data branch as a Pages artifact"]
+    )
+    assert (
+        positions["Export Mike data branch as a Pages artifact"]
+        < positions["Verify and stage exact candidate distributions"]
+    )
+    assert (
+        positions["Verify and stage exact candidate distributions"]
+        < positions["Upload Pages artifact"]
+    )
+    assert positions["Upload Pages artifact"] < positions["Deploy GitHub Pages"]
+
+    downloads = {
+        step["with"]["name"]
+        for step in all_steps
+        if str(step.get("uses", "")).startswith("actions/download-artifact")
+    }
+    assert downloads == {"verified-dist", "release-receipt"}
+    commands = _commands(stable["jobs"]["docs-release"])
+    assert (
+        "--stage-pages-dir .pages-artifact"
+        in commands["Verify and stage exact candidate distributions"]
+    )
+    assert (
+        'mike deploy --push --alias-type copy "${version}"'
+        in commands["Deploy stable version and latest after the wheel gate"]
+    )
+    assert (
+        '--source-commit "${GITHUB_SHA}"'
+        in commands["Persist receipt-bound candidate distributions"]
+    )
+
+    publish = _workflow("publish.yml")
+    publish_commands = _commands(publish["jobs"]["docs-release"])
+    assert (
+        '--source-commit "${GITHUB_SHA}"'
+        in publish_commands["Persist receipt-bound candidate distributions"]
+    )
+    assert (
+        "--stage-pages-dir .pages-artifact"
+        in publish_commands["Verify and stage exact candidate distributions"]
+    )
+
+
+def test_candidate_assets_survive_a_later_development_docs_deployment(
+    tmp_path: Path,
+) -> None:
+    release_module = _script("verify-release-artifacts.py")
+    publish_module = _script("publish-release-pages-assets.py")
+    export_module = _script("export-pages-site.py")
+    dist = _write_release_fixture(tmp_path)
+    commit = "c" * 40
+    receipt = tmp_path / "release-receipt.json"
+    artifacts = release_module.verify_artifact_set(dist)
+    release_module.write_receipt(receipt, artifacts, source_commit=commit)
+
+    pages = tmp_path / "pages"
+    pages.mkdir()
+    for relative in (
+        "index.html",
+        "versions.json",
+        "dev/index.html",
+        "0.1.0/index.html",
+        "0.1.0/zh/index.html",
+        "latest/index.html",
+        "latest/zh/index.html",
+    ):
+        path = pages / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(relative, encoding="utf-8")
+    subprocess.run(("git", "init", "-q"), cwd=pages, check=True)
+    subprocess.run(("git", "config", "user.name", "release test"), cwd=pages, check=True)
+    subprocess.run(
+        ("git", "config", "user.email", "release-test@localhost"),
+        cwd=pages,
+        check=True,
+    )
+    subprocess.run(("git", "add", "."), cwd=pages, check=True)
+    subprocess.run(("git", "commit", "-qm", "initial pages"), cwd=pages, check=True)
+
+    assert publish_module.materialize_release_assets(
+        dist=dist,
+        receipt=receipt,
+        checkout=pages,
+        source_commit=commit,
+    )
+    subprocess.run(
+        ("git", "add", "--", "assets/dist/0.1.0"),
+        cwd=pages,
+        check=True,
+    )
+    subprocess.run(("git", "commit", "-qm", "publish candidate"), cwd=pages, check=True)
+
+    (pages / "dev/index.html").write_text("new development docs", encoding="utf-8")
+    subprocess.run(("git", "add", "--", "dev/index.html"), cwd=pages, check=True)
+    subprocess.run(("git", "commit", "-qm", "deploy development docs"), cwd=pages, check=True)
+
+    output = pages / ".pages-artifact"
+    export_module.export_ref("HEAD", output, root=pages)
+    published = output / "assets/dist/0.1.0"
+    assert sorted(path.name for path in published.iterdir()) == sorted(
+        [
+            "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "glycornascout-0.1.0.tar.gz",
+            "release-receipt.json",
+        ]
+    )
+    assert not publish_module.materialize_release_assets(
+        dist=dist,
+        receipt=receipt,
+        checkout=pages,
+        source_commit=commit,
+    )

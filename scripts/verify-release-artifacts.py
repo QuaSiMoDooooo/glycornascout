@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import tarfile
 import tempfile
 import tomllib
@@ -24,6 +25,7 @@ from typing import Any
 PACKAGE_NAME = "glycornascout"
 EXPECTED_VERSION = "0.1.0"
 WHEEL_TAG = "py3-none-manylinux_2_39_x86_64"
+PAGES_DIST_DIRECTORY = Path("assets/dist") / EXPECTED_VERSION
 SOURCE_COMMIT = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -233,6 +235,64 @@ def verify_receipt(
     return payload
 
 
+def stage_pages_artifacts(
+    dist: Path,
+    site: Path,
+    artifacts: list[ArtifactRecord],
+    *,
+    receipt: Path | None = None,
+) -> Path:
+    """Copy the already verified artifacts to their public Pages install path."""
+    site = site.resolve()
+    if not site.is_dir():
+        raise ReleaseContractError(f"Pages artifact directory does not exist: {site}")
+    destination = site / PAGES_DIST_DIRECTORY
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if destination.is_symlink() or (destination.exists() and not destination.is_dir()):
+        raise ReleaseContractError(
+            f"Pages distribution path is not a regular directory: {destination}"
+        )
+
+    backup = destination.parent / f".{destination.name}.previous"
+    if backup.exists() or backup.is_symlink():
+        raise ReleaseContractError(f"stale Pages staging backup exists: {backup}")
+
+    staging = Path(
+        tempfile.mkdtemp(
+            prefix=f".{destination.name}.",
+            dir=destination.parent,
+        )
+    )
+    moved_existing = False
+    try:
+        for artifact in artifacts:
+            source = dist / artifact.filename
+            if source.stat().st_size != artifact.bytes:
+                raise ReleaseContractError(
+                    f"verified artifact size changed before Pages staging: {source}"
+                )
+            if _sha256(source) != artifact.sha256:
+                raise ReleaseContractError(
+                    f"verified artifact SHA-256 changed before Pages staging: {source}"
+                )
+            shutil.copy2(source, staging / artifact.filename)
+        if receipt is not None:
+            shutil.copy2(receipt, staging / "release-receipt.json")
+
+        if destination.exists():
+            destination.replace(backup)
+            moved_existing = True
+        staging.replace(destination)
+        if moved_existing:
+            shutil.rmtree(backup)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        if moved_existing and backup.exists() and not destination.exists():
+            backup.replace(destination)
+        raise
+    return destination
+
+
 def verify(
     *,
     root: Path,
@@ -241,6 +301,7 @@ def verify(
     receipt: Path | None = None,
     write_receipt_path: Path | None = None,
     source_commit: str | None = None,
+    stage_pages_dir: Path | None = None,
 ) -> dict[str, Any] | None:
     """Validate the selected release contract surfaces."""
     version = project_version(root)
@@ -256,6 +317,12 @@ def verify(
     artifacts = verify_artifact_set(dist, version=version)
     if receipt is not None:
         verify_receipt(receipt, artifacts, source_commit=source_commit)
+        if stage_pages_dir is not None:
+            if source_commit is None:
+                raise ReleaseContractError("--source-commit is required with --stage-pages-dir")
+            stage_pages_artifacts(dist, stage_pages_dir, artifacts, receipt=receipt)
+    elif stage_pages_dir is not None:
+        raise ReleaseContractError("--receipt is required with --stage-pages-dir")
     if write_receipt_path is not None:
         if source_commit is None:
             raise ReleaseContractError("--source-commit is required with --write-receipt")
@@ -274,6 +341,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--receipt", type=Path, help="Receipt produced after the shared wheel gate")
     parser.add_argument("--write-receipt", type=Path, help="Write a receipt for the verified bytes")
     parser.add_argument("--source-commit", help="40-character source commit bound into the receipt")
+    parser.add_argument(
+        "--stage-pages-dir",
+        type=Path,
+        help="Copy the receipt-bound wheel and sdist into an exported Pages site",
+    )
     args = parser.parse_args(argv)
     try:
         result = verify(
@@ -285,8 +357,17 @@ def main(argv: list[str] | None = None) -> int:
                 args.write_receipt.resolve() if args.write_receipt is not None else None
             ),
             source_commit=args.source_commit,
+            stage_pages_dir=(
+                args.stage_pages_dir.resolve() if args.stage_pages_dir is not None else None
+            ),
         )
-    except (OSError, ReleaseContractError, tarfile.TarError, zipfile.BadZipFile) as error:
+    except (
+        OSError,
+        ReleaseContractError,
+        shutil.Error,
+        tarfile.TarError,
+        zipfile.BadZipFile,
+    ) as error:
         print(f"release artifact contract failed: {error}")
         return 1
     if result is None:

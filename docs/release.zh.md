@@ -64,11 +64,21 @@ mike set-default --push latest
 才部署 `0.1.0`。随后别名修复把 `latest` 指向最新正式语义版本，防止旧 tag 把
 别名回滚。Material 通过配置的 `mike` provider 读取当前版本。
 
+同一套受门禁保护的正式文档也可以在不创建或移动 tag 的情况下重建：推送路径与
+package 版本完全一致的 `release/0.1.0` 分支即可。workflow 会拒绝版本与分支路径
+不一致的请求，先执行共享 wheel 门禁，之后才更新 `0.1.0`、修复 `latest` 并部署
+正式 Pages artifact。这样文档修复不必提前触发 PyPI tag。
+
 Mike 的 `gh-pages` 分支是持久版本存储。工作流使用
 `scripts/export-pages-site.py` 导出该分支，再通过
 `actions/upload-pages-artifact` 与 `actions/deploy-pages` 正式部署。文档部署不
 依赖 PyPI 上传。构建、合同检查或工件校验失败时会在 Pages 部署前停止，当前线上
 站点保持不变。
+
+共享门禁封存的 wheel 与 sdist 只有在再次核对回执、源码提交、大小和 SHA-256 后，
+才会持久写入 `gh-pages` 的 `assets/dist/0.1.0/`。同一批字节与回执随后进入正式
+Pages artifact。后续 `dev` 部署会重新导出持久分支，因此不会移除固定候选包 URL。
+后续 PyPI 发布成功前，公开安装文档使用这个 URL。
 
 每个 Mike 版本同时包含根路径英文文档和 `/zh/` 中文文档。发布验收检查 `dev`、`0.1.0` 和 `latest` 中的语言切换、双语搜索和中文页面路由。
 

@@ -72,12 +72,27 @@ then points `latest` at the newest stable semantic release instead of allowing
 an older tag to roll the alias backward. Material reads the active version
 through the configured `mike` provider.
 
+The same gated release documentation can be rebuilt without creating or moving
+a tag by pushing the exact `release/0.1.0` branch. That workflow rejects a
+branch whose final path segment differs from `pyproject.toml`, runs the shared
+wheel gate, and only then updates `0.1.0`, repairs `latest`, and deploys the
+official Pages artifact. This path exists so documentation fixes do not force
+an early PyPI tag.
+
 Mike's `gh-pages` branch is the durable version store. The workflow exports
 that branch with `scripts/export-pages-site.py` and deploys the result through
 `actions/upload-pages-artifact` and `actions/deploy-pages`. Documentation
 deployment does not depend on PyPI publication. A failed build, contract check
 or artifact validation stops before the Pages deployment step, leaving the
 current public site in place.
+
+The exact wheel and sdist sealed by the shared gate are persisted in
+`assets/dist/0.1.0/` on `gh-pages` only after their receipt, source commit, size
+and SHA-256 values are verified again. The same bytes and receipt are then
+exported into the official Pages artifact. Later `dev` deployments re-export
+the durable branch, so they preserve the fixed candidate URL instead of
+removing it. Public installation docs use that URL until a later PyPI
+publication action succeeds.
 
 Each Mike version contains the English documentation at its root and Chinese
 documentation under `/zh/`. Release acceptance checks the language switch,

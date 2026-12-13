@@ -18,10 +18,14 @@ Linux x86-64, glibc 2.39 or newer and Python 3.11 through 3.13. `pip` rejects
 unsupported platforms and Python 3.10 before native execution.
 
 ```bash
-python -m pip install glycornascout
+python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
 glycornascout bootstrap --execute
 glycornascout doctor
 ```
+
+PyPI publication is a later release action. The reviewed `0.1.0` candidate is
+available from the fixed Pages asset path above so the install command in this
+documentation is usable before that publication step.
 
 The first bootstrap requires network access to configured Conda channels. Its
 default prefix is `~/.local/share/glycornascout`. Set
@@ -187,7 +191,7 @@ is the complete representative RNA from the bound task reference.
 ## Documentation
 
 ```bash
-python -m pip install "glycornascout[docs]"
+python -m pip install -e ".[docs]"
 mkdocs serve
 ```
 
@@ -198,8 +202,10 @@ The public site provides:
 - immutable release pages at `/<version>/`;
 - Chinese pages under `/zh/`, with language switching on every page.
 
-Main-branch builds update the development version only. Version tags publish a
-fixed version and promote `latest` after the same strict documentation checks.
+Main-branch builds update the development version only. A
+`release/<version>` branch rebuilds that stable documentation and promotes
+`latest` only after the shared wheel gate passes. Version tags use the same
+checks before PyPI publication.
 
 ## Development
 

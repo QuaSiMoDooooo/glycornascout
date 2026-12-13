@@ -44,6 +44,10 @@ Mike 在 `gh-pages` 中维护 `dev`、`0.1.0` 与历史版本的数据。工作�
 `actions/deploy-pages` 正式部署。开发更新只重建 `dev`；别名修复会把 `latest`
 指向最新正式语义版本。
 
+`release/0.1.0` 分支也必须先通过同一共享 wheel 门禁，之后才能重建正式文档或移动
+`latest`。测试会拒绝路径与 package 元数据不一致的分支，并确认工件暂存发生在全部
+严格文档检查之后。
+
 ```bash
 python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
 ```
@@ -110,7 +114,16 @@ python scripts/verify-release-artifacts.py \
 ```
 
 发布任务只下载已封存的工件与回执，拒绝 `v0.1.0` 之外的 tag，并在 PyPI action
-执行前再次核对哈希。本仓库的文档部署不执行 PyPI 上传。
+执行前再次核对哈希。本仓库的文档部署不执行 PyPI 上传。Pages 发布任务会再次核对
+回执，并把完全相同的字节写入 `assets/dist/0.1.0/`：
+
+```bash
+python scripts/verify-release-artifacts.py \
+  --dist verified-dist \
+  --receipt release-receipt/release-receipt.json \
+  --source-commit "$(git rev-parse HEAD)" \
+  --stage-pages-dir .pages-artifact
+```
 
 ## 完整 FASTQ 验收
 

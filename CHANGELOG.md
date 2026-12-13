@@ -15,6 +15,12 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Keep Mike as the durable documentation version store while deploying `dev`,
   released versions and `latest` through the official GitHub Pages artifact and
   deployment actions after all strict checks pass.
+- Publish stable documentation from a version-matched `release/<version>`
+  branch without creating a tag, and require the shared wheel gate before
+  `latest` can change.
+- Persist the receipt-bound wheel and sdist under a fixed `gh-pages` candidate
+  URL so later `dev` deployments preserve them, and use that actual installation
+  channel until a later PyPI release.
 - Keep the `latest` documentation alias on the newest stable semantic release,
   use copied aliases in production, and reject canonical or language links
   that escape the selected release channel.
@@ -36,6 +42,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   ordered `Candidate-NNNNNN` contract. Result reads reject staging receipts,
   missing receipt status, path drift, size/checksum or row-count mismatches,
   non-public candidate IDs and annotations that reference unknown candidates.
+- Permit an audited schema-1 committed lifecycle only through the explicit
+  `legacy-result` compatibility marker, preferring its preserved native result
+  files over ambiguous public annotation aliases.
 - Apply the same public candidate mapping and evidence redaction when a saved
   native table is exported without eagerly discovering the native runtime.
 - Clarify exact candidate versus full-length representative RNA in downstream
@@ -93,6 +102,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Rfam multi-file, RNAcentral pagination and Surface adapter source resolution.
 - Use immutable versioned Pages archives for rPAL RNAcentral metadata cold
   starts, with whole-archive and per-page integrity checks before compilation.
+- Disable HTTP transfer compression for source downloads so Range offsets, persisted bytes
+  and checksums share one byte representation, with bounded resume and atomic commit.
 - Candidate selection and FASTA export from result directories.
 - Public result tables, group-aware candidate selection and WGA glycoRNA profiling reference
   sequence selection. GlycoRNA RT-stop mapping motif analysis reads both grouped and historical
