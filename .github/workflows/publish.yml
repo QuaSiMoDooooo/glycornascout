@@ -97,8 +97,10 @@ jobs:
             echo "Release tag must be vMAJOR.MINOR.PATCH, got ${GITHUB_REF_NAME}" >&2
             exit 1
           fi
-          mike deploy --push --update-aliases "$version" latest
+          mike deploy --push --update-aliases --alias-type copy "$version" latest
           mike set-default --push latest
+      - name: Verify latest alias and bilingual release links
+        run: python scripts/sync-latest-doc-alias.py --repair
       - name: Publish immutable reference snapshots to fixed root URLs
         run: python scripts/publish-pages-root-assets.py
 

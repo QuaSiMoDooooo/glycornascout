@@ -89,6 +89,13 @@ def _assert_tree(
             )
             assert len(canonical) == 1, relative
             assert f"/{version}/" in urlsplit(canonical[0]).path, (relative, canonical[0])
+            alternates = re.findall(
+                r'<link[^>]+rel="alternate"[^>]+href="([^"]+)"[^>]+hreflang="(en|zh)"',
+                html,
+            )
+            assert {locale for _, locale in alternates} == {"en", "zh"}, relative
+            for href, locale in alternates:
+                assert f"/{version}/" in urlsplit(href).path, (relative, locale, href)
 
 
 def main() -> int:

@@ -9,6 +9,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Keep the `latest` documentation alias on the newest stable semantic release,
+  use copied aliases in production, and reject canonical or language links
+  that escape the selected release channel.
 - Publish the seven verified rPAL archive snapshots to immutable root-level
   Pages asset URLs and fail closed if an existing snapshot at the same
   versioned path differs from the checked-in source.

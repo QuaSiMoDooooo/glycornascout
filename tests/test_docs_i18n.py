@@ -101,6 +101,9 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
     development = commands["Deploy development docs"]
     assert "mike deploy --push dev" in development
     assert "latest" not in development
+    assert (
+        "sync-latest-doc-alias.py --repair" in commands["Keep latest on the newest stable release"]
+    )
     publish = yaml.safe_load((ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8"))
     release_job = publish["jobs"]["docs-release"]
     assert "release-gate" in release_job["needs"]
@@ -110,12 +113,42 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
         if isinstance(step, dict) and "name" in step
     }
     release = release_commands["Deploy version and latest after the wheel gate"]
-    assert 'mike deploy --push --update-aliases "$version" latest' in release
+    assert 'mike deploy --push --update-aliases --alias-type copy "$version" latest' in release
     assert "mike set-default --push latest" in release
+    assert (
+        "sync-latest-doc-alias.py --repair"
+        in release_commands["Verify latest alias and bilingual release links"]
+    )
     assert workflow["concurrency"] == {
         "group": "docs-gh-pages",
         "cancel-in-progress": False,
     }
+
+
+def test_latest_alias_targets_only_the_newest_stable_release() -> None:
+    module = runpy.run_path(str(ROOT / "scripts/sync-latest-doc-alias.py"))
+    versions = [
+        {"version": "dev", "aliases": []},
+        {"version": "0.1.0", "aliases": []},
+        {"version": "0.2.0", "aliases": ["latest"]},
+    ]
+    assert module["_stable_release"](versions) == "0.2.0"
+    assert module["_latest_owners"](versions) == ["0.2.0"]
+
+
+def test_documentation_language_links_preserve_the_release_channel() -> None:
+    module = runpy.run_path(str(ROOT / "scripts/sync-latest-doc-alias.py"))
+    valid = """
+    <link rel="canonical" href="https://example.test/glycornascout/0.1.0/">
+    <link rel="alternate" href="/glycornascout/0.1.0/" hreflang="en">
+    <link rel="alternate" href="/glycornascout/0.1.0/zh/" hreflang="zh">
+    """
+    module["_assert_html_contract"](valid, version="0.1.0")
+    with pytest.raises(RuntimeError, match="alternate escapes release"):
+        module["_assert_html_contract"](
+            valid.replace("/glycornascout/0.1.0/zh/", "/glycornascout/dev/zh/"),
+            version="0.1.0",
+        )
 
 
 def test_all_public_workflow_names_match_navigation_and_bilingual_pages() -> None:
