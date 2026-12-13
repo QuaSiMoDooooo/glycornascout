@@ -118,9 +118,13 @@ jobs:
           python scripts/publish-release-pages-assets.py \
             --dist verified-dist \
             --receipt release-receipt/release-receipt.json \
-            --source-commit "${GITHUB_SHA}"
+            --source-commit "${GITHUB_SHA}" \
+            --commit-file "${RUNNER_TEMP}/pages-commit"
       - name: Export Mike data branch as a Pages artifact
-        run: python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
+        run: |
+          python scripts/export-pages-site.py \
+            --revision "$(cat "${RUNNER_TEMP}/pages-commit")" \
+            --output .pages-artifact
       - name: Verify and stage exact candidate distributions
         run: |
           python scripts/verify-release-artifacts.py \

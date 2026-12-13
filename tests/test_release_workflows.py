@@ -210,6 +210,53 @@ def test_pages_export_rejects_traversal_and_materializes_a_clean_tree(tmp_path: 
     assert not (output / ".git").exists()
 
 
+def test_pages_export_uses_the_exact_published_revision(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("export-pages-site.py")
+    repository = tmp_path / "repository"
+    repository.mkdir()
+    for relative in (
+        "index.html",
+        "versions.json",
+        "dev/index.html",
+        "0.1.0/index.html",
+        "0.1.0/zh/index.html",
+        "latest/index.html",
+        "latest/zh/index.html",
+    ):
+        path = repository / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(relative, encoding="utf-8")
+    subprocess.run(("git", "init", "-q"), cwd=repository, check=True)
+    subprocess.run(("git", "config", "user.name", "release test"), cwd=repository, check=True)
+    subprocess.run(
+        ("git", "config", "user.email", "release-test@localhost"),
+        cwd=repository,
+        check=True,
+    )
+    subprocess.run(("git", "add", "."), cwd=repository, check=True)
+    subprocess.run(("git", "commit", "-qm", "initial pages"), cwd=repository, check=True)
+
+    (repository / "dev/index.html").write_text("exact published revision", encoding="utf-8")
+    subprocess.run(("git", "add", "dev/index.html"), cwd=repository, check=True)
+    subprocess.run(("git", "commit", "-qm", "new published revision"), cwd=repository, check=True)
+    revision = subprocess.run(
+        ("git", "rev-parse", "HEAD"),
+        cwd=repository,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+
+    output = repository / ".pages-artifact"
+    monkeypatch.setattr(module, "ROOT", repository)
+
+    assert module.main(["--revision", revision, "--output", str(output)]) == 0
+    assert (output / "dev/index.html").read_text(encoding="utf-8") == "exact published revision"
+
+
 def test_ci_and_publish_run_the_root_format_gate() -> None:
     ci = _workflow("ci.yml")
     quality = _commands(ci["jobs"]["quality"])
@@ -373,6 +420,14 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
         '--source-commit "${GITHUB_SHA}"'
         in commands["Persist receipt-bound candidate distributions"]
     )
+    assert (
+        '--commit-file "${RUNNER_TEMP}/pages-commit"'
+        in commands["Persist receipt-bound candidate distributions"]
+    )
+    assert (
+        '--revision "$(cat "${RUNNER_TEMP}/pages-commit")"'
+        in commands["Export Mike data branch as a Pages artifact"]
+    )
 
     publish = _workflow("publish.yml")
     publish_commands = _commands(publish["jobs"]["docs-release"])
@@ -383,6 +438,14 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
     assert (
         "--stage-pages-dir .pages-artifact"
         in publish_commands["Verify and stage exact candidate distributions"]
+    )
+    assert (
+        '--commit-file "${RUNNER_TEMP}/pages-commit"'
+        in publish_commands["Persist receipt-bound candidate distributions"]
+    )
+    assert (
+        '--revision "$(cat "${RUNNER_TEMP}/pages-commit")"'
+        in publish_commands["Export Mike data branch as a Pages artifact"]
     )
 
 
@@ -488,3 +551,31 @@ def test_publish_returns_the_git_revision_when_pages_assets_are_unchanged(
 
     assert published == commit
     assert ["git", "rev-parse", "HEAD"] in calls
+
+
+def test_publish_writes_the_exact_revision_for_the_pages_exporter(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("publish-release-pages-assets.py")
+    commit = "e" * 40
+    commit_file = tmp_path / "pages-commit"
+
+    monkeypatch.setattr(module, "_publish", lambda **kwargs: commit)
+
+    assert (
+        module.main(
+            [
+                "--dist",
+                str(tmp_path / "dist"),
+                "--receipt",
+                str(tmp_path / "release-receipt.json"),
+                "--source-commit",
+                commit,
+                "--commit-file",
+                str(commit_file),
+            ]
+        )
+        == 0
+    )
+    assert commit_file.read_text(encoding="utf-8") == f"{commit}\n"

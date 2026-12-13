@@ -158,6 +158,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--branch", default="gh-pages")
     parser.add_argument("--remote", default="origin")
+    parser.add_argument(
+        "--commit-file",
+        type=Path,
+        help="Write the exact published Pages commit for the deployment exporter.",
+    )
     args = parser.parse_args(argv)
     try:
         commit = _publish(
@@ -167,6 +172,10 @@ def main(argv: list[str] | None = None) -> int:
             branch=args.branch,
             remote=args.remote,
         )
+        if args.commit_file is not None:
+            commit_file = args.commit_file.resolve()
+            commit_file.parent.mkdir(parents=True, exist_ok=True)
+            commit_file.write_text(f"{commit}\n", encoding="utf-8")
         print(f"published receipt-bound 0.1.0 assets on Pages commit {commit}")
     except (
         OSError,

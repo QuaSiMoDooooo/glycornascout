@@ -21,6 +21,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Persist the receipt-bound wheel and sdist under a fixed `gh-pages` candidate
   URL so later `dev` deployments preserve them, and use that actual installation
   channel until a later PyPI release.
+- Deploy Pages from the exact commit returned by the gated release publisher,
+  preventing a stale remote-branch alias from replacing the active site with an
+  older fixed-version receipt.
 - Keep the `latest` documentation alias on the newest stable semantic release,
   use copied aliases in production, and reject canonical or language links
   that escape the selected release channel.

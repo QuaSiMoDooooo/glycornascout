@@ -104,19 +104,36 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--branch", default="gh-pages")
     parser.add_argument("--remote", default="origin")
+    parser.add_argument(
+        "--revision",
+        help="Export this exact commit instead of resolving the remote branch alias.",
+    )
     parser.add_argument("--output", type=Path, default=Path(".pages-artifact"))
     args = parser.parse_args(argv)
-    completed = subprocess.run(
-        ("git", "fetch", args.remote, args.branch),
-        cwd=ROOT,
-        check=False,
-        capture_output=True,
-    )
-    if completed.returncode != 0:
-        message = completed.stderr.decode("utf-8", errors="replace").strip()
-        raise SystemExit(f"could not fetch {args.remote}/{args.branch}: {message}")
-    ref = f"{args.remote}/{args.branch}"
-    export_ref(ref, args.output)
+    if args.revision:
+        completed = subprocess.run(
+            ("git", "rev-parse", "--verify", f"{args.revision}^{{commit}}"),
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        if completed.returncode != 0:
+            message = completed.stderr.strip()
+            raise SystemExit(f"could not resolve Pages revision {args.revision!r}: {message}")
+        ref = completed.stdout.strip()
+    else:
+        completed = subprocess.run(
+            ("git", "fetch", args.remote, args.branch),
+            cwd=ROOT,
+            check=False,
+            capture_output=True,
+        )
+        if completed.returncode != 0:
+            message = completed.stderr.decode("utf-8", errors="replace").strip()
+            raise SystemExit(f"could not fetch {args.remote}/{args.branch}: {message}")
+        ref = f"{args.remote}/{args.branch}"
+    export_ref(ref, args.output, root=ROOT)
     print(f"exported Pages artifact {ref} to {args.output}")
     return 0
 
