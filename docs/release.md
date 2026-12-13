@@ -86,6 +86,11 @@ deployment does not depend on PyPI publication. A failed build, contract check
 or artifact validation stops before the Pages deployment step, leaving the
 current public site in place.
 
+Before uploading the official Pages artifact, the deployment job removes any
+`github-pages` artifact left by an earlier attempt of the same workflow run.
+This keeps retries idempotent: `actions/deploy-pages` always sees exactly one
+artifact and cannot fail because a successful upload appears twice.
+
 The exact wheel and sdist sealed by the shared gate are persisted in both the
 version-level compatibility path `assets/dist/0.1.0/` and the immutable
 `assets/dist/0.1.0/<source-commit>/` path on `gh-pages`. Publication happens only

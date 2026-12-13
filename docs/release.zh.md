@@ -75,6 +75,10 @@ Mike 的 `gh-pages` 分支是持久版本存储。工作流使用
 依赖 PyPI 上传。构建、合同检查或工件校验失败时会在 Pages 部署前停止，当前线上
 站点保持不变。
 
+上传正式 Pages artifact 前，部署任务会删除同一 workflow run 早先尝试遗留的
+`github-pages` artifact。由此重跑保持幂等，`actions/deploy-pages` 每次只会看到
+一个同名 artifact，不会因重复上传而失败。
+
 共享门禁封存的 wheel 与 sdist 只有在再次核对回执、源码提交、大小和 SHA-256 后，
 才会同时写入 `gh-pages` 的版本级兼容路径 `assets/dist/0.1.0/` 和不可变路径
 `assets/dist/0.1.0/<source-commit>/`。同一批字节与回执随后进入正式 Pages

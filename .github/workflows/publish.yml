@@ -65,6 +65,7 @@ jobs:
       group: docs-gh-pages
       cancel-in-progress: false
     permissions:
+      actions: write
       contents: write
       pages: write
       id-token: write
@@ -139,6 +140,10 @@ jobs:
           python scripts/rewrite-pages-candidate-links.py \
             --site .pages-artifact \
             --source-commit "${GITHUB_SHA}"
+      - name: Prune stale Pages artifacts from earlier attempts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/prune-pages-artifacts.py
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -15,6 +15,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Keep Mike as the durable documentation version store while deploying `dev`,
   released versions and `latest` through the official GitHub Pages artifact and
   deployment actions after all strict checks pass.
+- Remove stale `github-pages` artifacts from earlier attempts of the same
+  workflow run before uploading the current Pages artifact, so an otherwise
+  valid deployment can be retried without duplicate-artifact failures.
 - Publish stable documentation from a version-matched `release/<version>`
   branch without creating a tag, and require the shared wheel gate before
   `latest` can change.

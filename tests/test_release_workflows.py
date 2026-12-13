@@ -396,6 +396,7 @@ def test_shared_wheel_gate_builds_docs_before_i18n_verification() -> None:
 def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     docs = _workflow("docs.yml")
     assert docs["permissions"] == {
+        "actions": "write",
         "contents": "write",
         "pages": "write",
         "id-token": "write",
@@ -418,6 +419,10 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     )
     assert (
         positions["Rewrite installation links to immutable candidate assets"]
+        < positions["Prune stale Pages artifacts from earlier attempts"]
+    )
+    assert (
+        positions["Prune stale Pages artifacts from earlier attempts"]
         < positions["Upload Pages artifact"]
     )
     assert positions["Upload Pages artifact"] < positions["Deploy GitHub Pages"]
@@ -431,6 +436,13 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
         "actions/upload-pages-artifact@v3",
         "actions/deploy-pages@v4",
     } <= uses
+    prune = next(
+        step
+        for step in docs_steps
+        if step.get("name") == "Prune stale Pages artifacts from earlier attempts"
+    )
+    assert prune["run"] == "python scripts/prune-pages-artifacts.py"
+    assert prune["env"]["GITHUB_TOKEN"] == "${{ github.token }}"
 
     publish = _workflow("publish.yml")
     release_job = publish["jobs"]["docs-release"]
@@ -480,6 +492,10 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
     )
     assert (
         positions["Rewrite installation links to immutable candidate assets"]
+        < positions["Prune stale Pages artifacts from earlier attempts"]
+    )
+    assert (
+        positions["Prune stale Pages artifacts from earlier attempts"]
         < positions["Upload Pages artifact"]
     )
     assert positions["Upload Pages artifact"] < positions["Deploy GitHub Pages"]
@@ -515,6 +531,7 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
         '--revision "$(cat "${RUNNER_TEMP}/pages-commit")"'
         in commands["Export Mike data branch as a Pages artifact"]
     )
+    assert stable["permissions"]["actions"] == "write"
 
     publish = _workflow("publish.yml")
     publish_commands = _commands(publish["jobs"]["docs-release"])
@@ -538,6 +555,60 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
         '--revision "$(cat "${RUNNER_TEMP}/pages-commit")"'
         in publish_commands["Export Mike data branch as a Pages artifact"]
     )
+    assert publish["jobs"]["docs-release"]["permissions"]["actions"] == "write"
+
+
+def test_pages_artifact_prune_removes_rerun_duplicates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("prune-pages-artifacts.py")
+    listings = iter(
+        [
+            [
+                {"id": 11, "name": "github-pages"},
+                {"id": 12, "name": "github-pages"},
+                {"id": 13, "name": "verified-dist"},
+            ],
+            [{"id": 13, "name": "verified-dist"}],
+        ]
+    )
+    deleted: list[int] = []
+
+    monkeypatch.setattr(module, "list_artifacts", lambda **kwargs: next(listings))
+    monkeypatch.setattr(
+        module,
+        "delete_artifact",
+        lambda **kwargs: deleted.append(kwargs["artifact_id"]),
+    )
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+
+    assert module.prune_artifact_name(
+        repository="owner/repository",
+        run_id="123",
+        token="token",
+    ) == [11, 12]
+    assert deleted == [11, 12]
+
+
+def test_pages_artifact_prune_fails_closed_when_duplicate_persists(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("prune-pages-artifacts.py")
+    monkeypatch.setattr(
+        module,
+        "list_artifacts",
+        lambda **kwargs: [{"id": 11, "name": "github-pages"}],
+    )
+    monkeypatch.setattr(module, "delete_artifact", lambda **kwargs: None)
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+
+    with pytest.raises(module.PagesArtifactPruneError, match="still exists"):
+        module.prune_artifact_name(
+            repository="owner/repository",
+            run_id="123",
+            token="token",
+            max_attempts=2,
+        )
 
 
 def test_candidate_assets_survive_a_later_development_docs_deployment(

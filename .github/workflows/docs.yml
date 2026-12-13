@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write
   contents: write
   pages: write
   id-token: write
@@ -57,6 +58,10 @@ jobs:
         run: python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
       - name: Rewrite installation links to immutable candidate assets
         run: python scripts/rewrite-pages-candidate-links.py --site .pages-artifact
+      - name: Prune stale Pages artifacts from earlier attempts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python scripts/prune-pages-artifacts.py
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
