@@ -1793,6 +1793,7 @@ pytest
 mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
 python<span class="w"> </span>-m<span class="w"> </span>build
 twine<span class="w"> </span>check<span class="w"> </span>dist/*
+python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span>--dist<span class="w"> </span>dist
 </code></pre></div>
 <p>Update the version in <code>pyproject.toml</code>, then update <code>CHANGELOG.md</code>,
 <code>CITATION.cff</code> and <code>recipes/meta.yaml</code>.</p>
@@ -1804,6 +1805,14 @@ remain.</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v0.1.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Release v0.1.0"</span>
 git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v0.1.0
 </code></pre></div>
+<p>The candidate remains <code>0.1.0</code>; no pre-release or patch suffix is introduced.
+The publication workflow accepts only <code>v0.1.0</code>. It verifies the exact wheel
+name <code>glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl</code>, the sdist
+<code>glycornascout-0.1.0.tar.gz</code>, both metadata records and the source commit.</p>
+<p>The reusable wheel gate runs on Python 3.11, 3.12 and 3.13. Its final seal job
+uploads <code>verified-dist</code> plus a JSON receipt containing both SHA-256 values. The
+PyPI job downloads those artifacts, recomputes the hashes and only then invokes
+Trusted Publishing. It never rebuilds a distribution.</p>
 <h2 id="pypi-trusted-publishing">PyPI Trusted Publishing<a class="headerlink" href="#pypi-trusted-publishing" title="Permanent link">&para;</a></h2>
 <p>Configure:</p>
 <ul>
@@ -1814,13 +1823,21 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 </ul>
 <p>No PyPI API token is stored in the repository.</p>
 <h2 id="documentation-versions">Documentation versions<a class="headerlink" href="#documentation-versions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>mike<span class="w"> </span>deploy<span class="w"> </span>--push<span class="w"> </span>--update-aliases<span class="w"> </span><span class="m">0</span>.1<span class="w"> </span>latest
+<div class="highlight"><pre><span></span><code>mike<span class="w"> </span>deploy<span class="w"> </span>--push<span class="w"> </span>--alias-type<span class="w"> </span>copy<span class="w"> </span><span class="m">0</span>.1.0
+python<span class="w"> </span>scripts/sync-latest-doc-alias.py<span class="w"> </span>--repair
 mike<span class="w"> </span>set-default<span class="w"> </span>--push<span class="w"> </span>latest
 </code></pre></div>
 <p>The documentation workflow deploys <code>dev</code> from the main branch. A tag such as
-<code>v0.1.0</code> deploys <code>0.1.0</code>, updates the <code>latest</code> alias and sets it as the default
-version. Material reads the active version through the configured <code>mike</code>
-provider.</p>
+<code>v0.1.0</code> deploys <code>0.1.0</code> only after the shared wheel gate passes. Alias repair
+then points <code>latest</code> at the newest stable semantic release instead of allowing
+an older tag to roll the alias backward. Material reads the active version
+through the configured <code>mike</code> provider.</p>
+<p>Mike's <code>gh-pages</code> branch is the durable version store. The workflow exports
+that branch with <code>scripts/export-pages-site.py</code> and deploys the result through
+<code>actions/upload-pages-artifact</code> and <code>actions/deploy-pages</code>. Documentation
+deployment does not depend on PyPI publication. A failed build, contract check
+or artifact validation stops before the Pages deployment step, leaving the
+current public site in place.</p>
 <p>Each Mike version contains the English documentation at its root and Chinese
 documentation under <code>/zh/</code>. Release acceptance checks the language switch,
 bilingual search and localized navigation in <code>dev</code>, <code>0.1.0</code> and <code>latest</code>.</p>
@@ -1833,6 +1850,10 @@ builds <code>0.1.0</code> with a <code>latest</code> copy alias, sets <code>late
 asserts that both English and Chinese pages exist in both version paths. It
 does not push to a remote. The same check runs in CI before wheel validation and
 in the documentation deployment workflow before a tag can publish.</p>
+<p><code>dev</code>, <code>0.1.0</code> and <code>latest</code> remain independent Mike versions under the same
+GitHub Pages artifact. The language switch and canonical links must stay within
+the selected version; the public check covers both languages for all three
+channels.</p>
 <h2 id="bioconda">Bioconda<a class="headerlink" href="#bioconda" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Publish the reviewed source distribution to PyPI.</li>

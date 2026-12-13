@@ -1515,7 +1515,7 @@
   <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        依赖倒置
+        跨仓库科学合同
       
     </span>
   </a>
@@ -1524,6 +1524,17 @@
       
         <li class="md-nav__item">
   <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        依赖倒置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         数据完整性
@@ -1718,7 +1729,7 @@
   <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        依赖倒置
+        跨仓库科学合同
       
     </span>
   </a>
@@ -1727,6 +1738,17 @@
       
         <li class="md-nav__item">
   <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        依赖倒置
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         数据完整性
@@ -1850,14 +1872,31 @@
 <code>--write-template</code>、<code>--download</code> 和 <code>--build</code> 会显式进入执行。</p>
 <h2 id="_6">唯一事实来源<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <p>原生算法、参考角色和样本角色合同保留在已验收 GlycoRNA 运行时中。package 不另建计数单位、统计检验或参考身份。</p>
-<h2 id="_7">依赖倒置<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<h2 id="_7">跨仓库科学合同<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>两层合同保持 package 行为与 Web 基线一致：</p>
+<ul>
+<li><code>src/glycornascout/resources/web-contract-snapshot.json</code> 是 package 侧用于发行测试的
+  确定性快照；</li>
+<li><code>contracts/web-authority/2026-12-13/f1a17d4e/contract.json</code> 记录完整 Web 审阅基线，
+  覆盖流程、公开参数、84 个参考计划、结果字段、坐标与计量单位、下游工具和有意差异。</li>
+</ul>
+<p>权威合同同时记录固定提交中的源码哈希、当前工作树哈希和已审阅工作树补丁摘要。
+因此，开发分支可以准确表达实际审阅的 Web 状态，而不会把它伪装成干净提交。wheel
+继续只使用 package 快照，不读取 Web 工作树。</p>
+<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
+<span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/check-web-authority-contract.py
+</code></pre></div>
+<p>第一条命令确认 package 快照可由内置合同确定性地重新生成。第二条命令逐字段比较
+package 快照与版本化 Web 权威合同。<code>production_cutover</code> 和
+<code>production_equivalence_verified</code> 继续作为独立证据状态记录。</p>
+<h2 id="_8">依赖倒置<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>WebserverEngine</code> 依赖运行时路径和显式注册表状态。</li>
 <li>工具适配器依赖公开结果文件和原生可调用接口。</li>
 <li>网络访问隔离在执行阶段。</li>
 <li>测试使用纯转换和 fixture 替代外部执行。</li>
 </ul>
-<h2 id="_8">数据完整性<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h2 id="_9">数据完整性<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <p>package 校验：</p>
 <ul>
 <li>流程与路线一致性；</li>

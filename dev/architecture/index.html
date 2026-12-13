@@ -1510,6 +1510,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cross-repository-science-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-repository science contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dependency-inversion" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1713,6 +1724,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cross-repository-science-contract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cross-repository science contract
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dependency-inversion" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1857,6 +1879,28 @@ native preparation path. Auto-build and all network access occur only here.</p>
 <p>Native algorithms, reference roles and sample-role contracts remain in the
 validated GlycoRNA runtime. The package does not fork count units, statistical
 tests or reference identities.</p>
+<h2 id="cross-repository-science-contract">Cross-repository science contract<a class="headerlink" href="#cross-repository-science-contract" title="Permanent link">&para;</a></h2>
+<p>Two layers keep package behavior aligned with the Web baseline:</p>
+<ul>
+<li><code>src/glycornascout/resources/web-contract-snapshot.json</code> is the deterministic
+  package-side snapshot used by release tests;</li>
+<li><code>contracts/web-authority/2026-12-13/f1a17d4e/contract.json</code> records the full
+  reviewed Web baseline for workflows, public parameters, 84 reference plans,
+  result fields, coordinate and unit rules, downstream tools and intentional
+  differences.</li>
+</ul>
+<p>The authority document records the committed source hashes, the current
+worktree hashes and a digest of the reviewed worktree patch. This permits a
+development-branch contract to represent the exact reviewed Web state without
+mislabeling it as a clean commit. The wheel continues to use the package
+snapshot and never reads the Web checkout.</p>
+<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
+<span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/check-web-authority-contract.py
+</code></pre></div>
+<p>The first command verifies the package snapshot can be regenerated from bundled
+contracts. The second compares the snapshot field by field with the versioned
+Web authority. <code>production_cutover</code> and
+<code>production_equivalence_verified</code> remain separate evidence flags.</p>
 <h2 id="dependency-inversion">Dependency inversion<a class="headerlink" href="#dependency-inversion" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>WebserverEngine</code> depends on runtime paths and explicit registry state.</li>

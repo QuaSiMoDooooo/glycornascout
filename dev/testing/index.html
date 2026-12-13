@@ -1538,6 +1538,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#web-authority-parity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web authority parity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-artifact-receipt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release artifact receipt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#full-fastq-acceptance" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1724,6 +1746,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#web-authority-parity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Web authority parity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-artifact-receipt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release artifact receipt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#full-fastq-acceptance" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1796,6 +1840,7 @@ mypy<span class="w"> </span>src/
 mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
 python<span class="w"> </span>-m<span class="w"> </span>build
 twine<span class="w"> </span>check<span class="w"> </span>dist/*
+python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span>--dist<span class="w"> </span>dist
 </code></pre></div>
 <h2 id="versioned-documentation">Versioned documentation<a class="headerlink" href="#versioned-documentation" title="Permanent link">&para;</a></h2>
 <p>Build and inspect a temporary versioned site without pushing:</p>
@@ -1803,17 +1848,18 @@ twine<span class="w"> </span>check<span class="w"> </span>dist/*
 </code></pre></div>
 <p>The check uses a temporary Git repository, builds <code>0.1.0</code> with a <code>latest</code> copy
 alias, sets <code>latest</code> as the default, and verifies the English and Chinese pages
-exist under both paths. Deployment still uses <code>mike</code> from the release workflow;
-the local check never pushes a branch.</p>
-<p>Manual release-channel commands, when publishing from an authorized machine,
-are:</p>
-<div class="highlight"><pre><span></span><code>mike<span class="w"> </span>deploy<span class="w"> </span>--push<span class="w"> </span>dev
-mike<span class="w"> </span>deploy<span class="w"> </span>--push<span class="w"> </span>--update-aliases<span class="w"> </span><span class="m">0</span>.1.0<span class="w"> </span>latest
-mike<span class="w"> </span>set-default<span class="w"> </span>--push<span class="w"> </span>latest
+exist under both paths. The local check never pushes a branch.</p>
+<p>Mike maintains the <code>dev</code>, <code>0.1.0</code> and historical version data on <code>gh-pages</code>.
+The workflows export those exact files into <code>.pages-artifact</code> and deploy them
+with <code>actions/upload-pages-artifact</code> and <code>actions/deploy-pages</code>. Development
+updates only rebuild <code>dev</code>; the alias repair selects the newest stable semantic
+release for <code>latest</code>.</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/export-pages-site.py<span class="w"> </span>--branch<span class="w"> </span>gh-pages<span class="w"> </span>--output<span class="w"> </span>.pages-artifact
 </code></pre></div>
-<p>Acceptance verifies <code>versions.json</code> lists the release, the root redirects to
-<code>latest/</code>, and the rendered site contains the repository URL injected from the
-deployment environment.</p>
+<p>Acceptance verifies <code>versions.json</code> lists each release, <code>latest</code> has exactly one
+stable owner, both languages remain inside the selected release channel, and
+the official Pages deployment starts only after strict documentation and wheel
+contract checks pass.</p>
 <h2 id="bilingual-documentation">Bilingual documentation<a class="headerlink" href="#bilingual-documentation" title="Permanent link">&para;</a></h2>
 <p><code>mkdocs-static-i18n</code> builds English pages at the version root and Chinese pages
 under <code>/zh/</code> with separate search indexes:</p>
@@ -1834,6 +1880,31 @@ search indexes, and the <code>dev</code>, <code>0.1.0</code> and <code>latest</c
 <li>tool request/result compatibility;</li>
 <li>auto-build source-template generation.</li>
 </ul>
+<h2 id="web-authority-parity">Web authority parity<a class="headerlink" href="#web-authority-parity" title="Permanent link">&para;</a></h2>
+<p>Run both contract layers:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
+<span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/check-web-authority-contract.py
+</code></pre></div>
+<p>Tests mutate the Web authority baseline one field at a time and require a
+failure path that names the drifted workflow, parameter, source, result field
+or tool contract. The checked scope includes all 12 workflows, the public
+parameter projection, all 84 workflow/species reference plans, database release
+and assembly identities, result schema, coordinate basis, measure units and the
+Motif downstream contract. A package snapshot self-check and cross-repository
+parity check remain separate results.</p>
+<h2 id="release-artifact-receipt">Release artifact receipt<a class="headerlink" href="#release-artifact-receipt" title="Permanent link">&para;</a></h2>
+<p>The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12 and
+3.13, then uploads the same bytes as <code>verified-dist</code> together with a receipt
+bound to <code>0.1.0</code>, the source commit and both SHA-256 values:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dist<span class="w"> </span>dist<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--write-receipt<span class="w"> </span>release-receipt/release-receipt.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span>
+</code></pre></div>
+<p>The publication job downloads only the sealed artifact and receipt, rejects any
+tag other than <code>v0.1.0</code>, and verifies the hashes immediately before the PyPI
+action. This repository does not upload to PyPI as part of documentation
+deployment.</p>
 <h2 id="full-fastq-acceptance">Full FASTQ acceptance<a class="headerlink" href="#full-fastq-acceptance" title="Permanent link">&para;</a></h2>
 <p>Two complete representative runs are required:</p>
 <ul>

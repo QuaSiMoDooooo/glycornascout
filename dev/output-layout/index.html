@@ -1763,9 +1763,20 @@ rejects a missing <code>committed</code> status, a staging receipt, a path outsi
 <code>analysis/public</code>, a size or checksum mismatch, a row-count mismatch, a
 non-public candidate ID, or annotations that refer to unknown candidates.
 Public candidate list, lookup, annotations and export therefore share the one
-ordered namespace sealed into the receipt. A public result directory without a
-receipt is rejected; legacy tasks without a public directory remain readable
-through the explicit compatibility path.</p>
+ordered namespace sealed into the receipt. A task that uses
+<code>.glycornascout-run-state.json</code> is readable publicly only after a committed
+receipt validates every public artifact. <code>failed</code> and <code>staging</code> tasks are
+rejected even when candidate tables remain on disk; the engine alone may read a
+<code>staging</code> result before publication.</p>
+<p>A public result directory without a receipt is rejected. Supported compatibility
+paths are explicit: an older receipt without a status field remains readable,
+and a receipt-free native result requires
+<code>.glycornascout-result-compatibility.json</code> with
+<code>kind: legacy-result</code> and <code>candidate_namespace: native</code>. The bundled example is
+materialized with a checksum-pinned <code>kind: packaged-example</code> marker. Native
+candidate connection keys from either path are projected once, in candidate-row
+order, to the same <code>Candidate-NNNNNN</code> namespace used by lookup, annotations,
+evidence and exports.</p>
 <p>For a bundled installation, <code>runtime.selection.unified_root</code> and
 <code>runtime.selection.registry_directory</code> point to the verified runtime
 materialized from the wheel. <code>source_unified_root</code> and
