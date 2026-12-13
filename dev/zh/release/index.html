@@ -1835,10 +1835,15 @@ package 版本完全一致的 <code>release/0.1.0</code> 分支即可。workflow
 <code>actions/upload-pages-artifact</code> 与 <code>actions/deploy-pages</code> 正式部署。文档部署不
 依赖 PyPI 上传。构建、合同检查或工件校验失败时会在 Pages 部署前停止，当前线上
 站点保持不变。</p>
+<p>上传正式 Pages artifact 前，部署任务会删除同一 workflow run 早先尝试遗留的
+<code>github-pages</code> artifact。由此重跑保持幂等，<code>actions/deploy-pages</code> 每次只会看到
+一个同名 artifact，不会因重复上传而失败。</p>
 <p>共享门禁封存的 wheel 与 sdist 只有在再次核对回执、源码提交、大小和 SHA-256 后，
-才会持久写入 <code>gh-pages</code> 的 <code>assets/dist/0.1.0/</code>。同一批字节与回执随后进入正式
-Pages artifact。后续 <code>dev</code> 部署会重新导出持久分支，因此不会移除固定候选包 URL。
-后续 PyPI 发布成功前，公开安装文档使用这个 URL。</p>
+才会同时写入 <code>gh-pages</code> 的版本级兼容路径 <code>assets/dist/0.1.0/</code> 和不可变路径
+<code>assets/dist/0.1.0/&lt;source-commit&gt;/</code>。同一批字节与回执随后进入正式 Pages
+artifact。导出完成后，<code>dev</code>、<code>0.1.0</code> 与 <code>latest</code> 中的安装命令统一改写为源码提交级
+路径；后续部署重新导出持久分支时也会重复该改写。因此公开安装命令能够明确指向
+同一源码修订与同一组工件字节，直到后续 PyPI 发布成功。</p>
 <p>每个 Mike 版本同时包含根路径英文文档和 <code>/zh/</code> 中文文档。发布验收检查 <code>dev</code>、<code>0.1.0</code> 和 <code>latest</code> 中的语言切换、双语搜索和中文页面路由。</p>
 <h2 id="_5">版本化文档门禁<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>发布前运行自包含的版本化站点检查：</p>

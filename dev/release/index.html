@@ -1844,13 +1844,19 @@ that branch with <code>scripts/export-pages-site.py</code> and deploys the resul
 deployment does not depend on PyPI publication. A failed build, contract check
 or artifact validation stops before the Pages deployment step, leaving the
 current public site in place.</p>
-<p>The exact wheel and sdist sealed by the shared gate are persisted in
-<code>assets/dist/0.1.0/</code> on <code>gh-pages</code> only after their receipt, source commit, size
-and SHA-256 values are verified again. The same bytes and receipt are then
-exported into the official Pages artifact. Later <code>dev</code> deployments re-export
-the durable branch, so they preserve the fixed candidate URL instead of
-removing it. Public installation docs use that URL until a later PyPI
-publication action succeeds.</p>
+<p>Before uploading the official Pages artifact, the deployment job removes any
+<code>github-pages</code> artifact left by an earlier attempt of the same workflow run.
+This keeps retries idempotent: <code>actions/deploy-pages</code> always sees exactly one
+artifact and cannot fail because a successful upload appears twice.</p>
+<p>The exact wheel and sdist sealed by the shared gate are persisted in both the
+version-level compatibility path <code>assets/dist/0.1.0/</code> and the immutable
+<code>assets/dist/0.1.0/&lt;source-commit&gt;/</code> path on <code>gh-pages</code>. Publication happens only
+after the receipt, source commit, size and SHA-256 values are verified again.
+The same bytes and receipt are then exported into the official Pages artifact.
+After export, every <code>dev</code>, <code>0.1.0</code> and <code>latest</code> installation command is rewritten
+to the commit-scoped path. Later deployments re-export the durable branch and
+repeat that rewrite. Public installation therefore identifies the exact source
+revision and artifact bytes until a later PyPI publication succeeds.</p>
 <p>Each Mike version contains the English documentation at its root and Chinese
 documentation under <code>/zh/</code>. Release acceptance checks the language switch,
 bilingual search and localized navigation in <code>dev</code>, <code>0.1.0</code> and <code>latest</code>.</p>

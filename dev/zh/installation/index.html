@@ -1821,10 +1821,14 @@ glycornascout<span class="w"> </span>--help
 </code></pre></div>
 <p><code>pip</code> 会按 package 元数据安装 Python 依赖。请将 package 安装在 virtual
 environment 或其他隔离 Python 环境中。</p>
-<p>PyPI 上传属于后续正式发布动作。在该动作完成前，上面固定的 Pages URL 是
-已审核 <code>0.1.0</code> 的安装通道。同一目录也发布与 wheel 配套的 source distribution：</p>
+<p>PyPI 上传属于后续正式发布动作。在该动作完成前，部署后的 <code>0.1.0</code> 与 <code>latest</code>
+页面是已审核 <code>0.1.0</code> 的安装通道。Pages 导出步骤会把上面的版本级 URL 改写为绑定本次
+源码提交的不可变候选目录，因此复制得到的命令始终指向一组明确的 wheel 与 sdist，
+不会因同版本重建而改变。同一候选目录也发布与 wheel 配套的 source distribution：</p>
 <div class="highlight"><pre><span></span><code>https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
 </code></pre></div>
+<p>版本级路径继续作为兼容回执保留；公开 release 页面统一使用
+<code>assets/dist/0.1.0/&lt;source-commit&gt;/</code> 作为安装地址。</p>
 <h2 id="_4">准备原生工具<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>首次准备会创建默认 prefix，并在安装完成后运行 <code>doctor</code>：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
