@@ -72,13 +72,22 @@ def _public_annotation_aliases(
     next_index = 1
     for key, raw_annotation in records.items():
         annotation = raw_annotation if isinstance(raw_annotation, dict) else {}
+        reference_ids = annotation.get("reference_ids")
+        reference_values = (
+            [str(value) for value in reference_ids if value]
+            if isinstance(reference_ids, list)
+            else []
+        )
         public_id = next(
             (
                 preferred[value]
                 for value in (
-                    str(key),
-                    str(annotation.get("candidate_id") or ""),
-                    str(annotation.get("rna_id") or ""),
+                    *(
+                        str(key),
+                        str(annotation.get("candidate_id") or ""),
+                        str(annotation.get("rna_id") or ""),
+                    ),
+                    *reference_values,
                 )
                 if value and value in preferred
             ),

@@ -404,9 +404,18 @@ def resolve_result_receipt(
 
     if artifacts is None:
         schema_version = payload.get("schema_version")
-        if lifecycle is not None or (type(schema_version) is int and schema_version >= 2):
+        if type(schema_version) is int and schema_version >= 2:
             raise ResultError("Committed analysis run receipt has no complete artifact inventory")
-        directory = public_directory if public_directory.is_dir() else native_directory
+        if lifecycle is not None:
+            if _compatibility_kind(root) != "legacy-result":
+                raise ResultError(
+                    "Committed analysis run receipt has no complete artifact inventory; "
+                    "add the explicit legacy-result compatibility marker only after auditing "
+                    "the saved result"
+                )
+            directory = native_directory if native_directory.is_dir() else public_directory
+        else:
+            directory = public_directory if public_directory.is_dir() else native_directory
         return ResultReceipt(
             directory=directory,
             legacy=True,

@@ -7,6 +7,7 @@ from glycornascout.errors import ResultError
 from glycornascout.examples import materialize_example
 from glycornascout.result_contract import (
     COMPATIBILITY_MARKER,
+    RUN_RECEIPT,
     RUN_STATE,
     build_artifact_inventory,
 )
@@ -123,6 +124,102 @@ def test_committed_lifecycle_without_receipt_is_rejected(tmp_path: Path) -> None
     _lifecycle(tmp_path, "committed")
     with pytest.raises(ResultError, match="no committed run receipt"):
         ResultRepository(tmp_path)
+
+
+def test_legacy_schema_one_committed_lifecycle_requires_an_explicit_marker(
+    tmp_path: Path,
+) -> None:
+    _native_files(tmp_path)
+    _lifecycle(tmp_path, "committed")
+    (tmp_path / RUN_RECEIPT).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "status": "committed",
+                "workflow": "WGA-glycoRNA-profiling",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ResultError, match="explicit legacy-result compatibility marker"):
+        ResultRepository(tmp_path)
+
+    (tmp_path / COMPATIBILITY_MARKER).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "kind": "legacy-result",
+                "status": "committed",
+                "candidate_namespace": "native",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    repository = ResultRepository(tmp_path)
+    assert repository.result_dir == tmp_path / "analysis/result"
+    assert repository.candidates()[0]["candidate_id"] == "Candidate-000001"
+
+
+def test_explicit_legacy_annotations_join_by_unique_reference_accession(
+    tmp_path: Path,
+) -> None:
+    public = tmp_path / "analysis/public"
+    public.mkdir(parents=True)
+    (public / "candidates.tsv").write_text(
+        "candidate_id\trna_id\tsequence\n"
+        "Candidate-000001\tURS00027E1AA4_10090\tAAATCGGTCGTCCGACC\n",
+        encoding="utf-8",
+    )
+    (public / "evidence.tsv").write_text(
+        "candidate_id\tgroup_id\nCandidate-000001\tpMN\n",
+        encoding="utf-8",
+    )
+    (public / "candidate-annotations.json").write_text(
+        json.dumps(
+            {
+                "candidates": {
+                    "SEQ_9b1a1ae8af798079ff2015d2": {
+                        "candidate_id": "SEQ_9b1a1ae8af798079ff2015d2",
+                        "rna_id": "SEQ_9b1a1ae8af798079ff2015d2",
+                        "reference_ids": ["URS00027E1AA4_10090"],
+                    }
+                }
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (tmp_path / RUN_RECEIPT).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "status": "committed",
+                "workflow": "WGA-glycoRNA-profiling",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    _lifecycle(tmp_path, "committed")
+    (tmp_path / COMPATIBILITY_MARKER).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "kind": "legacy-result",
+                "status": "committed",
+                "candidate_namespace": "native",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    repository = ResultRepository(tmp_path)
+    annotation = repository.annotations()["Candidate-000001"]
+    assert annotation["candidate_id"] == "Candidate-000001"
+    assert annotation["reference_ids"] == ["URS00027E1AA4_10090"]
 
 
 def test_inconsistent_receipt_is_rejected_before_export(tmp_path: Path) -> None:
