@@ -78,6 +78,23 @@ The package must cover:
 - tool request/result compatibility;
 - auto-build source-template generation.
 
+## Web authority parity
+
+Run both contract layers:
+
+```bash
+PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
+PYTHONPATH=src python scripts/check-web-authority-contract.py
+```
+
+Tests mutate the Web authority baseline one field at a time and require a
+failure path that names the drifted workflow, parameter, source, result field
+or tool contract. The checked scope includes all 12 workflows, the public
+parameter projection, all 84 workflow/species reference plans, database release
+and assembly identities, result schema, coordinate basis, measure units and the
+Motif downstream contract. A package snapshot self-check and cross-repository
+parity check remain separate results.
+
 ## Full FASTQ acceptance
 
 Two complete representative runs are required:

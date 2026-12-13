@@ -74,6 +74,33 @@ Native algorithms, reference roles and sample-role contracts remain in the
 validated GlycoRNA runtime. The package does not fork count units, statistical
 tests or reference identities.
 
+## Cross-repository science contract
+
+Two layers keep package behavior aligned with the Web baseline:
+
+- `src/glycornascout/resources/web-contract-snapshot.json` is the deterministic
+  package-side snapshot used by release tests;
+- `contracts/web-authority/2026-12-13/f1a17d4e/contract.json` records the full
+  reviewed Web baseline for workflows, public parameters, 84 reference plans,
+  result fields, coordinate and unit rules, downstream tools and intentional
+  differences.
+
+The authority document records the committed source hashes, the current
+worktree hashes and a digest of the reviewed worktree patch. This permits a
+development-branch contract to represent the exact reviewed Web state without
+mislabeling it as a clean commit. The wheel continues to use the package
+snapshot and never reads the Web checkout.
+
+```bash
+PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
+PYTHONPATH=src python scripts/check-web-authority-contract.py
+```
+
+The first command verifies the package snapshot can be regenerated from bundled
+contracts. The second compares the snapshot field by field with the versioned
+Web authority. `production_cutover` and
+`production_equivalence_verified` remain separate evidence flags.
+
 ## Dependency inversion
 
 - `WebserverEngine` depends on runtime paths and explicit registry state.

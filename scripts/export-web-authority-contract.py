@@ -1,0 +1,699 @@
+#!/usr/bin/env python3
+# Purpose: Capture a versioned public science contract from the GlycoRNA Web checkout
+# Created: 2026-12-13
+# Creator: Quasimodo
+# Last modified: 2026-12-13
+"""Capture a versioned public science contract from the GlycoRNA Web checkout."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import types
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+from glycornascout.adapter_contract import adapter_registry
+from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
+from glycornascout.runtime import discover_runtime
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUTPUT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
+WEB_SOURCE_FILES = (
+    "main/webserver/glycoserver/literature.py",
+    "main/webserver/glycoserver/motif_analysis.py",
+    "main/webserver/glycoserver/motif_api.py",
+    "main/webserver/glycoserver/parameter_contract.py",
+    "main/webserver/glycoserver/parameters.py",
+    "main/webserver/glycoserver/public_results.py",
+    "main/webserver/glycoserver/reference_contracts.py",
+    "main/webserver/glycoserver/result_annotations.py",
+    "main/webserver/glycoserver/result_distributions.py",
+    "main/webserver/glycoserver/sample_schema.py",
+    "main/webserver/glycoserver/workflow.py",
+    "main/webserver/glycoserver/source_compiler/source_contract.py",
+    "main/webserver/glycoserver/source_compiler/config/cell21-repeat-filter-policy.json",
+    "main/webserver/glycoserver/source_compiler/config/cell24-precursor-sources.json",
+    "main/webserver/glycoserver/source_compiler/config/ncbi-gene-sources.json",
+    "main/webserver/glycoserver/source_compiler/config/rfam-required-families.json",
+    "main/webserver/glycoserver/source_compiler/config/rfam-sources.json",
+    "main/webserver/glycoserver/source_compiler/config/sources.json",
+    "main/webserver/glycoserver/source_compiler/config/species.json",
+)
+NATIVE_SOURCE_FILES = (
+    "glycoserver/literature.py",
+    "glycoserver/motif_analysis.py",
+    "glycoserver/parameters.py",
+    "glycoserver/parameter_contract.py",
+    "glycoserver/public_results.py",
+    "glycoserver/result_annotations.py",
+    "glycoserver/result_distributions.py",
+    "glycoserver/sample_schema.py",
+    "glycoserver/workflow.py",
+    "glycoserver/source_compiler/source_contract.py",
+)
+RPAL_SNAPSHOT = "ebi-2026-11-07-v1"
+RFAM_FAMILY_SOURCE = re.compile(r"rfam-(RF\d{5})")
+PARAMETER_FIELDS = (
+    "label",
+    "kind",
+    "default",
+    "minimum",
+    "maximum",
+    "exclusive_min",
+    "options",
+    "formats",
+    "group",
+)
+
+
+def _sha256(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _canonical_sha256(payload: object) -> str:
+    encoded = json.dumps(
+        payload,
+        ensure_ascii=True,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("ascii")
+    return _sha256(encoded)
+
+
+def _run(*arguments: str, cwd: Path) -> str:
+    completed = subprocess.run(
+        arguments,
+        cwd=cwd,
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    return completed.stdout.strip()
+
+
+def _git_blob(web_root: Path, commit: str, relative: str) -> bytes | None:
+    completed = subprocess.run(
+        ("git", "show", f"{commit}:{relative}"),
+        cwd=web_root,
+        check=False,
+        capture_output=True,
+    )
+    return completed.stdout if completed.returncode == 0 else None
+
+
+def _verify_authority_tree(web_root: Path, source_root: Path, commit: str) -> None:
+    actual = _run("git", "rev-parse", "HEAD", cwd=web_root)
+    if actual != commit:
+        raise ValueError(f"Web HEAD is {actual}, expected {commit}")
+    if source_root != web_root:
+        raise ValueError(
+            "The Web authority contract must be imported from the exact Web checkout; "
+            "--source-root must equal --web-root"
+        )
+    missing = [relative for relative in WEB_SOURCE_FILES if not (web_root / relative).is_file()]
+    if missing:
+        raise ValueError("Web authority source file is missing: " + ", ".join(missing))
+
+
+def _module(web_root: Path, name: str) -> ModuleType:
+    import_root = web_root / "main/webserver"
+    value = str(import_root)
+    if value not in sys.path:
+        sys.path.insert(0, value)
+    package = sys.modules.get("glycoserver")
+    package_path = Path(str(getattr(package, "__path__", [""])[0])).resolve()
+    expected = (import_root / "glycoserver").resolve()
+    if package is None or package_path != expected:
+        isolated = types.ModuleType("glycoserver")
+        isolated.__path__ = [str(expected)]  # type: ignore[attr-defined]
+        isolated.__package__ = "glycoserver"
+        isolated.__file__ = str(expected / "__init__.py")
+        sys.modules["glycoserver"] = isolated
+    return importlib.import_module(name)
+
+
+def _parameter_contract(raw: dict[str, Any]) -> dict[str, object]:
+    return {field: raw[field] for field in PARAMETER_FIELDS if field in raw}
+
+
+def _source_record(
+    identifier: str,
+    *,
+    pid: str,
+    species: str,
+    species_record: dict[str, Any],
+    specifications: dict[str, dict[str, Any]],
+) -> dict[str, object]:
+    if identifier == "adapter":
+        return {
+            "source_id": identifier,
+            "role": "source__adapter",
+            "format": "FASTA",
+            "provider": "local",
+            "database": "",
+            "release": "",
+            "assembly": "",
+            "accession": "",
+            "snapshot": "",
+            "checksum_status": "unpinned",
+        }
+    if identifier == "rnacentral-metadata-pages":
+        return {
+            "source_id": identifier,
+            "role": "source__rnacentral-metadata-pages",
+            "format": "json",
+            "provider": "rnacentral-pages",
+            "database": "RNAcentral EBI Search",
+            "release": RPAL_SNAPSHOT,
+            "assembly": "",
+            "accession": "",
+            "snapshot": RPAL_SNAPSHOT,
+            "checksum_status": "snapshot",
+        }
+    source = specifications[identifier]
+    return {
+        "source_id": identifier,
+        "role": f"source__{identifier}",
+        "format": str(source.get("format") or ""),
+        "provider": "url" if source.get("url") else "local",
+        "database": str(source.get("database") or ""),
+        "release": str(source.get("release") or ""),
+        "assembly": str(source.get("assembly") or ""),
+        "accession": str(source.get("accession") or ""),
+        "snapshot": str(source.get("snapshot") or ""),
+        "checksum_status": "pinned",
+    }
+
+
+def _rfam_aggregate_source(
+    identifiers: list[str],
+    specifications: dict[str, dict[str, Any]],
+) -> dict[str, object]:
+    family_ids = sorted(
+        match.group(1)
+        for identifier in identifiers
+        if (match := RFAM_FAMILY_SOURCE.fullmatch(identifier))
+    )
+    representation = specifications[identifiers[0]]
+    return {
+        "source_id": "rfam-family-fastas",
+        "role": "source__rfam-family-fastas",
+        "format": "FASTA.GZ",
+        "provider": "rfam",
+        "database": str(representation.get("database") or "Rfam"),
+        "release": str(representation.get("release") or "15.1"),
+        "assembly": "",
+        "accession": "",
+        "snapshot": f"rfam-{representation.get('release') or '15.1'}",
+        "checksum_status": "pinned",
+        "member_source_count": len(family_ids),
+        "member_source_ids_sha256": _canonical_sha256(family_ids),
+    }
+
+
+def _reference_contract(
+    source_contract: ModuleType,
+    *,
+    pid: str,
+    species: str,
+) -> dict[str, object]:
+    species_record = source_contract.species_spec(species)
+    specifications = source_contract.specifications()
+    identifiers = [
+        identifier
+        for values in source_contract.input_groups(pid, species).values()
+        for identifier in values
+    ]
+    family_ids = [
+        identifier for identifier in identifiers if RFAM_FAMILY_SOURCE.fullmatch(identifier)
+    ]
+    sources = [
+        _source_record(
+            identifier,
+            pid=pid,
+            species=species,
+            species_record=species_record,
+            specifications=specifications,
+        )
+        for identifier in identifiers
+        if not RFAM_FAMILY_SOURCE.fullmatch(identifier)
+    ]
+    if family_ids:
+        sources.append(_rfam_aggregate_source(family_ids, specifications))
+    return {
+        "assembly": str(species_record["assembly"]),
+        "assembly_accession": str(species_record.get("assembly_accession") or ""),
+        "reference_snapshot": str(species_record["snapshot"]),
+        "sources": sorted(sources, key=lambda row: str(row["source_id"])),
+    }
+
+
+def _result_contract(result_distributions: ModuleType) -> dict[str, object]:
+    public_by_engine = {
+        spec.engine_key: spec.public_id for spec in adapter_registry().workflows.values()
+    }
+    units = {
+        public_by_engine[pid]: unit for pid, (unit, _title) in result_distributions.METRICS.items()
+    }
+    return {
+        "annotation_key_fields": ["candidate_id"],
+        "candidate_join_fields": ["candidate_id", "rna_id"],
+        "candidate_namespace": {
+            "field": "candidate_id",
+            "pattern": "^Candidate-\\d{6}$",
+            "start": 1,
+            "width": 6,
+        },
+        "contract_kind": "public-result-v1",
+        "coordinate_contract": {
+            "genomic_fields": ["chromosome", "start", "end", "strand"],
+            "strand_values": ["+", "-", "."],
+            "system": "0-based half-open",
+        },
+        "distribution_contract": {
+            "unit_field": "aligned_read_unit",
+            "range_field": "aligned_read_range",
+            "left_series": "rna_category_counts",
+            "right_series": "rna_category_counts",
+        },
+        "evidence_join_fields": ["candidate_id", "rna_id"],
+        "measure_units": units,
+        "schema_version": 1,
+    }
+
+
+def _motif_contract(motif_analysis: ModuleType) -> dict[str, object]:
+    return {
+        "motif": {
+            "web_modes": ["site"],
+            "methods": list(motif_analysis.METHODS),
+            "max_bytes": int(motif_analysis.MAX_BYTES),
+            "max_sites": int(motif_analysis.MAX_SITES),
+            "parameters": motif_analysis.PARAMETERS,
+            "package_extensions": {
+                "motif_rna_mode": {
+                    "inputs": [
+                        "positive_fasta",
+                        "control_fasta",
+                        "motif_annotations",
+                    ],
+                    "intentional_difference_id": "motif-rna-level-extension",
+                }
+            },
+        }
+    }
+
+
+def _worktree_patch_digest(
+    web_root: Path,
+    records: list[dict[str, object]],
+) -> str:
+    completed = subprocess.run(
+        ("git", "diff", "--binary", "HEAD", "--", *WEB_SOURCE_FILES),
+        cwd=web_root,
+        check=True,
+        capture_output=True,
+    )
+    untracked = _run(
+        "git",
+        "ls-files",
+        "--others",
+        "--exclude-standard",
+        "--",
+        *WEB_SOURCE_FILES,
+        cwd=web_root,
+    )
+    untracked_records = [
+        {
+            "path": relative,
+            "sha256": next(
+                str(record["worktree_sha256"]) for record in records if record["path"] == relative
+            ),
+        }
+        for relative in untracked.splitlines()
+        if relative
+    ]
+    auxiliary = json.dumps(
+        untracked_records,
+        ensure_ascii=True,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("ascii")
+    return _sha256(completed.stdout + b"\0" + auxiliary)
+
+
+def _source_files(
+    web_root: Path,
+    commit: str,
+) -> tuple[list[dict[str, object]], dict[str, bytes], str, list[str]]:
+    records: list[dict[str, object]] = []
+    payloads: dict[str, bytes] = {}
+    for relative in WEB_SOURCE_FILES:
+        committed = _git_blob(web_root, commit, relative)
+        worktree = (web_root / relative).read_bytes()
+        payloads[relative] = worktree
+        records.append(
+            {
+                "path": relative,
+                "committed_sha256": _sha256(committed) if committed is not None else None,
+                "committed_state": "present" if committed is not None else "untracked",
+                "worktree_sha256": _sha256(worktree),
+                "worktree_modified": committed != worktree,
+            }
+        )
+    status = _run(
+        "git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all",
+        "--",
+        *WEB_SOURCE_FILES,
+        cwd=web_root,
+    )
+    return (
+        records,
+        payloads,
+        _worktree_patch_digest(web_root, records),
+        status.splitlines(),
+    )
+
+
+def _native_sources(payloads: dict[str, bytes]) -> dict[str, dict[str, str]]:
+    pipeline_root = os.environ.pop("GLYCO_PIPELINE_ROOT", None)
+    try:
+        runtime = discover_runtime()
+    finally:
+        if pipeline_root is not None:
+            os.environ["GLYCO_PIPELINE_ROOT"] = pipeline_root
+    result: dict[str, dict[str, str]] = {}
+    for relative in NATIVE_SOURCE_FILES:
+        web_relative = f"main/webserver/{relative}"
+        web_sha256 = _sha256(payloads[web_relative])
+        package_sha256 = _sha256((runtime.webserver_root / relative).read_bytes())
+        record = {
+            "web_sha256": web_sha256,
+            "package_sha256": package_sha256,
+        }
+        if relative == "glycoserver/source_compiler/source_contract.py":
+            record["intentional_difference_id"] = "offline-source-compiler-adaptations"
+        elif relative == "glycoserver/result_annotations.py":
+            record["intentional_difference_id"] = "public-identity-redaction"
+        elif package_sha256 != web_sha256:
+            raise ValueError(
+                f"Unexpected package source mismatch: {relative}; "
+                f"Web={web_sha256}; package={package_sha256}"
+            )
+        result[relative] = record
+    return result
+
+
+def _comparison_cases() -> list[dict[str, object]]:
+    examples = ROOT / "examples/results/wga-pmn-real-subset"
+    result_files = {
+        name: {
+            "sha256": _sha256((examples / name).read_bytes()),
+            "bytes": (examples / name).stat().st_size,
+        }
+        for name in (
+            "candidate-annotations.json",
+            "candidates.tsv",
+            "evidence.tsv",
+        )
+    }
+    return [
+        {
+            "id": "rna-level-wga-frozen-example",
+            "kind": "rna-workflow",
+            "public_id": "WGA-glycoRNA-profiling",
+            "pipeline_id": "cell24",
+            "species": "mouse",
+            "reference_snapshot": "unified-2026-11-07-v1",
+            "parameters": {
+                "counts_per_library": 30,
+                "fdr": 0.05,
+                "rpm_fold": 4,
+                "seed_length": 18,
+                "seed_mismatches": 0,
+            },
+            "inputs": result_files,
+            "comparison_rule": (
+                "Compare public Candidate-* identity, result columns, candidate counts, "
+                "reference identity and measure unit against the frozen accepted example."
+            ),
+            "measured_differences": [],
+            "status": "frozen-output-contract-comparison",
+        },
+        {
+            "id": "site-level-rt-stop-fixed-contract",
+            "kind": "site-workflow",
+            "public_id": "GlycoRNA-RT-stop-mapping",
+            "pipeline_id": "cell21",
+            "species": "human",
+            "reference_snapshot": "unified-2026-11-07-v1",
+            "parameters": {
+                "log2fc_strict_threshold": 1,
+                "mapq": 30,
+                "pseudocount": 0.001,
+                "quality_percent": 80,
+                "quality_phred": 25,
+            },
+            "inputs": {
+                "site-analysis.yml": {
+                    "sha256": _sha256((ROOT / "examples/site-analysis.yml").read_bytes()),
+                    "bytes": (ROOT / "examples/site-analysis.yml").stat().st_size,
+                }
+            },
+            "comparison_rule": (
+                "Compare the fixed submission parameters, public route, source roles, "
+                "assembly, coordinate contract and RT-stop unit. A full cross-runtime "
+                "scientific rerun remains a separate production-equivalence test."
+            ),
+            "measured_differences": [],
+            "status": "contract-only-not-recomputed",
+        },
+        {
+            "id": "motif-fixed-window-parser",
+            "kind": "downstream-tool",
+            "tool": "motif",
+            "mode": "site",
+            "species": "human",
+            "parameters": {
+                "methods": ["ame", "fimo", "streme"],
+                "window_nt": 51,
+                "coordinate_basis": ("1-based position in the supplied 5-prime to 3-prime FASTA"),
+            },
+            "inputs": {
+                "motif-sequences.fa": {
+                    "sha256": _sha256(
+                        (ROOT / "tests/fixtures/web-authority/motif-sequences.fa").read_bytes()
+                    ),
+                    "bytes": (ROOT / "tests/fixtures/web-authority/motif-sequences.fa")
+                    .stat()
+                    .st_size,
+                },
+                "motif-sites.tsv": {
+                    "sha256": _sha256(
+                        (ROOT / "tests/fixtures/web-authority/motif-sites.tsv").read_bytes()
+                    ),
+                    "bytes": (ROOT / "tests/fixtures/web-authority/motif-sites.tsv").stat().st_size,
+                },
+            },
+            "comparison_rule": (
+                "Run the Web and bundled native prepare_windows() implementations on the "
+                "same fixed FASTA/sites and compare records and summary exactly."
+            ),
+            "measured_differences": [],
+            "status": "parser-contract-compared",
+        },
+    ]
+
+
+def build_contract(web_root: Path, source_root: Path, commit: str) -> dict[str, object]:
+    """Build the authority contract from the exact Web source checkout."""
+    web_root = web_root.resolve()
+    source_root = source_root.resolve()
+    _verify_authority_tree(web_root, source_root, commit)
+    literature = _module(source_root, "glycoserver.literature")
+    parameter_contract = _module(source_root, "glycoserver.parameter_contract")
+    result_distributions = _module(source_root, "glycoserver.result_distributions")
+    motif_analysis = _module(source_root, "glycoserver.motif_analysis")
+    source_contract = _module(
+        source_root,
+        "glycoserver.source_compiler.source_contract",
+    )
+    public_by_engine = {
+        spec.engine_key: spec.public_id for spec in adapter_registry().workflows.values()
+    }
+    if len(public_by_engine) != len(WORKFLOWS):
+        raise ValueError("Adapter registry must contain twelve public workflows")
+    source_files, payloads, worktree_patch_sha256, worktree_status = _source_files(
+        web_root,
+        commit,
+    )
+    workflows: dict[str, object] = {}
+    public_parameters = parameter_contract.parameter_specs(literature.PARAMETERS)
+    for pid in literature.PARAMETERS:
+        parameters = public_parameters[pid]
+        public_id = public_by_engine[pid]
+        workflows[public_id] = {
+            "pipeline_id": pid,
+            "web_label": literature.workflow_name(pid),
+            "route": "site" if pid == "cell21" else "rna",
+            "parameters": {
+                name: _parameter_contract(spec) for name, spec in sorted(parameters.items())
+            },
+            "parameter_defaults": {
+                name: spec["default"] for name, spec in sorted(parameters.items())
+            },
+            "reference_matrix": {
+                species: _reference_contract(
+                    source_contract,
+                    pid=pid,
+                    species=species,
+                )
+                for species in CORE_SPECIES
+            },
+        }
+    return {
+        "schema_version": 1,
+        "contract_kind": "web-authority-public-science-contract",
+        "authority": {
+            "repository": "GlycoRNA_webserver",
+            "commit": commit,
+            "captured_at": "2026-12-13T00:00:00+08:00",
+            "worktree_state": (
+                "modified"
+                if any(record["worktree_modified"] is True for record in source_files)
+                or worktree_status
+                else "clean"
+            ),
+            "worktree_patch_sha256": worktree_patch_sha256,
+            "worktree_patch_scope": list(WEB_SOURCE_FILES),
+            "worktree_status": worktree_status,
+            "source_files": source_files,
+            "production_cutover": False,
+            "production_equivalence_verified": False,
+            "production_activation_note": (
+                "This contract records a reviewed Web source baseline. It does not assert "
+                "that the production Web service is activated on the same commit."
+            ),
+        },
+        "workflows": workflows,
+        "result_contract": _result_contract(result_distributions),
+        "downstream_tools": _motif_contract(motif_analysis),
+        "native_sources": _native_sources(payloads),
+        "comparison_cases": _comparison_cases(),
+        "intentional_differences": [
+            {
+                "id": "public-identity-redaction",
+                "scope": "all workflows",
+                "reason": (
+                    "CLI, API, reports and errors expose public_id/display_name; "
+                    "pipeline_id remains internal."
+                ),
+            },
+            {
+                "id": "package-owned-adapter-overlays",
+                "scope": "adapter contract",
+                "reason": (
+                    "The wheel replaces only declared task-local files after template "
+                    "provenance checks."
+                ),
+            },
+            {
+                "id": "offline-source-compiler-adaptations",
+                "scope": "source compiler",
+                "reason": (
+                    "The declared offline adaptations are hash-locked and scoped to "
+                    "source preparation."
+                ),
+            },
+            {
+                "id": "cell21-optional-prepared-roles",
+                "scope": "GlycoRNA-RT-stop-mapping",
+                "reason": (
+                    "Prepared-role authoring requires the seven core roles; bundled Web "
+                    "references may additionally supply reference_catalog and rna_fasta."
+                ),
+            },
+            {
+                "id": "motif-rna-level-extension",
+                "scope": "Motif tool",
+                "reason": (
+                    "The package retains the validated site-window analysis and adds "
+                    "complete-RNA positive/control analysis through the same native module."
+                ),
+            },
+            {
+                "id": "rpal-immutable-page-snapshot",
+                "scope": "rPAL RNAcentral metadata",
+                "reason": (
+                    "The package consumes the fixed ebi-2026-11-07-v1 page archive and "
+                    "validates every page instead of relying on mutable online pagination."
+                ),
+            },
+            {
+                "id": "rfam-family-package-materialization",
+                "scope": "SPCgRNA-N-glycoRNA and TnORNA-Tn-type-O-glycoRNA",
+                "reason": (
+                    "The package preserves the validated Rfam 15.1 family set as one "
+                    "hash-locked multi-file source plan instead of repeated per-family "
+                    "source records."
+                ),
+            },
+        ],
+    }
+
+
+def _atomic_json(path: Path, payload: object) -> None:
+    encoded = json.dumps(payload, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        "w",
+        encoding="utf-8",
+        dir=path.parent,
+        prefix=f".{path.name}.",
+        delete=False,
+    ) as stream:
+        temporary = Path(stream.name)
+        stream.write(encoded)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(path)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--web-root", type=Path, required=True)
+    parser.add_argument(
+        "--source-root",
+        type=Path,
+        help="Optional verification path; must equal --web-root.",
+    )
+    parser.add_argument("--web-commit", required=True)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    args = parser.parse_args(argv)
+    source_root = args.source_root or args.web_root
+    contract = build_contract(args.web_root, source_root, args.web_commit)
+    _atomic_json(args.output, contract)
+    workflows = contract["workflows"]
+    if not isinstance(workflows, dict):
+        raise ValueError("Generated authority contract has no workflow object")
+    print(
+        f"wrote Web authority {args.web_commit} with {len(workflows)} workflows "
+        f"and {len(workflows) * len(CORE_SPECIES)} reference contracts to {args.output}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

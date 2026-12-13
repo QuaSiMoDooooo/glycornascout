@@ -116,6 +116,11 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   family files and 275 RNAcentral/rPAL metadata pages.
 - A checked-in Web science-contract snapshot with an explicit list of intended
   package adaptations and a fail-closed drift test.
+- A versioned Web-authority contract covering all 12 workflows, public
+  parameters, 84 workflow/species reference plans, result fields, coordinate
+  and measure-unit rules, and downstream tool inputs. Provenance records the
+  committed source, reviewed worktree state and patch digest separately from
+  production equivalence.
 - Real, de-identified WGA candidate, evidence and annotation example outputs in
   the wheel and on the documentation site.
 - A reusable release-candidate wheel gate shared by CI and PyPI tag publication,

@@ -2,19 +2,21 @@
 # Purpose: Freeze package-visible Web workflow and reference contracts for drift checks
 # Created: 2026-12-12
 # Creator: Quasimodo
-# Last modified: 2026-12-12
+# Last modified: 2026-12-13
 """Generate or verify the internal Web-contract compatibility snapshot."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 import tempfile
 from importlib.resources import files
 from pathlib import Path
-from typing import Any
+from types import ModuleType
+from typing import Any, cast
 
 from glycornascout.adapter_contract import AdapterSpec, adapter_registry
 from glycornascout.autobuild import AutoBuildManager, SourcePlanItem
@@ -25,6 +27,18 @@ from glycornascout.runtime import discover_runtime, engine_key, native_assay
 DEFAULT_OUTPUT = Path("src/glycornascout/resources/web-contract-snapshot.json")
 SOURCE_COMPILER_ADAPTATIONS = Path(
     "native-runtime/web/glycoserver/source_compiler/source-adaptations.json"
+)
+NATIVE_SOURCE_PATHS = (
+    "glycoserver/literature.py",
+    "glycoserver/motif_analysis.py",
+    "glycoserver/parameter_contract.py",
+    "glycoserver/parameters.py",
+    "glycoserver/public_results.py",
+    "glycoserver/result_annotations.py",
+    "glycoserver/result_distributions.py",
+    "glycoserver/sample_schema.py",
+    "glycoserver/workflow.py",
+    "glycoserver/source_compiler/source_contract.py",
 )
 
 
@@ -87,7 +101,7 @@ def _source_record(item: SourcePlanItem) -> dict[str, object]:
         )
     elif item.sha256:
         artifacts.append({"sha256": item.sha256})
-    return {
+    record: dict[str, object] = {
         "source_id": item.source_id,
         "role": item.role,
         "format": item.format,
@@ -101,6 +115,19 @@ def _source_record(item: SourcePlanItem) -> dict[str, object]:
         "artifact_count": len(artifacts),
         "artifact_contract_sha256": _sha256_bytes(_canonical_bytes(artifacts)),
     }
+    if item.source_id == "rfam-family-fastas":
+        family_ids = sorted(
+            str(artifact["filename"]).removesuffix(".fa.gz")
+            for artifact in artifacts
+            if "filename" in artifact
+        )
+        if len(family_ids) != len(artifacts) or not family_ids:
+            raise ValueError("Rfam family source plan has no complete filename inventory")
+        record.update(
+            member_source_count=len(family_ids),
+            member_source_ids_sha256=_sha256_bytes(_canonical_bytes(family_ids)),
+        )
+    return record
 
 
 def _reference_record(reference: dict[str, Any]) -> dict[str, object]:
@@ -130,11 +157,96 @@ def _reference_record(reference: dict[str, Any]) -> dict[str, object]:
     }
 
 
+def _parameter_contracts() -> dict[str, object]:
+    contract = _resource_json("workflow-contract.json")
+    workflows = contract.get("workflows")
+    if not isinstance(workflows, dict):
+        raise ValueError("Packaged workflow contract has no workflows object")
+    result: dict[str, object] = {}
+    for public_id, raw in workflows.items():
+        if not isinstance(raw, dict) or not isinstance(raw.get("parameters"), dict):
+            raise ValueError(f"Packaged workflow contract has no parameters: {public_id}")
+        result[str(public_id)] = {
+            "parameters": raw["parameters"],
+            "parameter_defaults": raw.get("parameter_defaults", {}),
+        }
+    return result
+
+
+def _species_records() -> dict[str, dict[str, Any]]:
+    payload = json.loads(
+        _resource_bytes("native-runtime/web/glycoserver/source_compiler/config/species.json")
+    )
+    records: dict[str, dict[str, Any]] = {}
+    rows = payload if isinstance(payload, list) else [payload]
+    for row in rows:
+        if isinstance(row, dict) and row.get("core") is True and row.get("species"):
+            records[str(row["species"])] = row
+    return records
+
+
+def _motif_module(runtime: Any) -> ModuleType:
+    path = runtime.webserver_root / "glycoserver/motif_analysis.py"
+    specification = importlib.util.spec_from_file_location(
+        "glycornascout_contract_motif_analysis",
+        path,
+    )
+    if specification is None or specification.loader is None:
+        raise ValueError(f"Could not load bundled motif contract: {path}")
+    module = importlib.util.module_from_spec(specification)
+    specification.loader.exec_module(module)
+    return module
+
+
+def _module_constant(module: ModuleType, name: str) -> object:
+    if not hasattr(module, name):
+        raise ValueError(f"Bundled motif contract has no {name} constant")
+    return getattr(module, name)
+
+
+def _downstream_tool_contracts(runtime: Any) -> dict[str, object]:
+    motif = _motif_module(runtime)
+    parameters = _module_constant(motif, "PARAMETERS")
+    methods = _module_constant(motif, "METHODS")
+    if not isinstance(parameters, dict):
+        raise ValueError("Bundled motif contract has no parameter object")
+    if not isinstance(methods, list | tuple):
+        raise ValueError("Bundled motif contract has no method list")
+    return {
+        "motif": {
+            "web_modes": ["site"],
+            "methods": list(methods),
+            "max_bytes": int(str(_module_constant(motif, "MAX_BYTES"))),
+            "max_sites": int(str(_module_constant(motif, "MAX_SITES"))),
+            "parameters": parameters,
+            "package_extensions": {
+                "motif_rna_mode": {
+                    "inputs": [
+                        "positive_fasta",
+                        "control_fasta",
+                        "motif_annotations",
+                    ],
+                    "intentional_difference_id": "motif-rna-level-extension",
+                }
+            },
+        }
+    }
+
+
+def _native_source_hashes(runtime: Any) -> dict[str, str]:
+    result: dict[str, str] = {}
+    for relative in NATIVE_SOURCE_PATHS:
+        path = runtime.webserver_root / relative
+        result[relative] = _sha256_bytes(path.read_bytes())
+    return result
+
+
 def build_snapshot() -> dict[str, object]:
     """Build a deterministic snapshot from the package's bundled contracts."""
     runtime = discover_runtime()
     registry_bytes = _resource_bytes("native-runtime/registry/registry.json")
     registry = _resource_json("native-runtime/registry/registry.json")
+    species_records = _species_records()
     adapter = adapter_registry()
     native_by_pipeline = {
         str(item["pipeline_id"]): item
@@ -177,6 +289,8 @@ def build_snapshot() -> dict[str, object]:
                     )
                 source_plans[species] = {
                     "assembly": plan.assembly,
+                    "assembly_accession": species_records[species].get("assembly_accession"),
+                    "reference_snapshot": species_records[species].get("snapshot"),
                     "source_count": integrity["source_count"],
                     "static_pinned_count": integrity["static_pinned_count"],
                     "dynamic_snapshot_count": integrity["dynamic_snapshot_count"],
@@ -229,6 +343,10 @@ def build_snapshot() -> dict[str, object]:
             "contract_sha256": _sha256_bytes(_resource_bytes("adapter-contract.json")),
         },
         "source_lock_sha256": _sha256_bytes(_resource_bytes("source-lock.json")),
+        "parameter_contracts": _parameter_contracts(),
+        "result_contract": cast(dict[str, Any], _resource_json("result-contract.json")),
+        "downstream_tools": _downstream_tool_contracts(runtime),
+        "native_source_hashes": _native_source_hashes(runtime),
         "native_runtime_manifest_sha256": _sha256_bytes(
             _resource_bytes("native-runtime/manifest.json")
         ),
@@ -272,6 +390,31 @@ def build_snapshot() -> dict[str, object]:
                 ),
                 "package_required_roles": list(REQUIRED_ROLES["GlycoRNA-RT-stop-mapping"]),
                 "optional_extra_roles": ["reference_catalog", "rna_fasta"],
+            },
+            {
+                "id": "motif-rna-level-extension",
+                "scope": "Motif tool",
+                "reason": (
+                    "The package retains the validated site-window analysis and adds "
+                    "complete-RNA positive/control analysis through the same native module."
+                ),
+            },
+            {
+                "id": "rpal-immutable-page-snapshot",
+                "scope": "rPAL RNAcentral metadata",
+                "reason": (
+                    "The package consumes the fixed ebi-2026-11-07-v1 page archive and "
+                    "validates every page instead of relying on mutable online pagination."
+                ),
+            },
+            {
+                "id": "rfam-family-package-materialization",
+                "scope": "SPCgRNA-N-glycoRNA and TnORNA-Tn-type-O-glycoRNA",
+                "reason": (
+                    "The package preserves the validated Rfam 15.1 family set as one "
+                    "hash-locked multi-file source plan instead of repeated per-family "
+                    "source records."
+                ),
             },
         ],
         "workflows": workflows,

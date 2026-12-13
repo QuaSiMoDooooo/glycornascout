@@ -3,6 +3,50 @@
     "contract_sha256": "fa6a214d501a043dd085ad6d3be581a47d775637dd0ee9229e32f229af8761ca",
     "contract_version": "unified-native-adapters-2026-12-10"
   },
+  "downstream_tools": {
+    "motif": {
+      "max_bytes": 20971520,
+      "max_sites": 20000,
+      "methods": [
+        "ame",
+        "fimo",
+        "streme"
+      ],
+      "package_extensions": {
+        "motif_rna_mode": {
+          "inputs": [
+            "positive_fasta",
+            "control_fasta",
+            "motif_annotations"
+          ],
+          "intentional_difference_id": "motif-rna-level-extension"
+        }
+      },
+      "parameters": {
+        "ame_method": "fisher",
+        "ame_position_evidence": "FIMO on positive windows at hit P <= 0.0001",
+        "ame_scoring": "totalhits",
+        "ame_significance": "E-value < 0.05 (partition- and motif-adjusted)",
+        "coordinate_basis": "1-based position in the supplied 5-prime to 3-prime FASTA",
+        "dedup_identity": 0.9,
+        "dedup_parameters": "-c 0.90 -n 8 -G 1 -g 1 -d 0 -M 1024 -T 2",
+        "fimo_correction": "Bonferroni and Benjamini-Hochberg across all tested motifs",
+        "fimo_enrichment_test": "one-sided Fisher; motif-bearing sequences",
+        "fimo_hit_p": 0.0001,
+        "known_motif_alphabet": "DNA equivalent (U to T)",
+        "known_motif_strands": "both",
+        "seed": 20261120,
+        "streme_alphabet": "RNA",
+        "streme_maxw": 12,
+        "streme_minw": 4,
+        "streme_significance": "held-out test E-value < 0.05",
+        "window_nt": 51
+      },
+      "web_modes": [
+        "site"
+      ]
+    }
+  },
   "intentional_differences": [
     {
       "id": "public-identity-redaction",
@@ -41,6 +85,21 @@
       ],
       "reason": "Prepared-role authoring requires the seven core roles; bundled Web references may additionally supply reference_catalog and rna_fasta.",
       "scope": "GlycoRNA-RT-stop-mapping"
+    },
+    {
+      "id": "motif-rna-level-extension",
+      "reason": "The package retains the validated site-window analysis and adds complete-RNA positive/control analysis through the same native module.",
+      "scope": "Motif tool"
+    },
+    {
+      "id": "rpal-immutable-page-snapshot",
+      "reason": "The package consumes the fixed ebi-2026-11-07-v1 page archive and validates every page instead of relying on mutable online pagination.",
+      "scope": "rPAL RNAcentral metadata"
+    },
+    {
+      "id": "rfam-family-package-materialization",
+      "reason": "The package preserves the validated Rfam 15.1 family set as one hash-locked multi-file source plan instead of repeated per-family source records.",
+      "scope": "SPCgRNA-N-glycoRNA and TnORNA-Tn-type-O-glycoRNA"
     }
   ],
   "native_registry": {
@@ -53,11 +112,1020 @@
     "status": "verified_unified_bindings_pending_complete_production_acceptance"
   },
   "native_runtime_manifest_sha256": "431041e8b998ed4cb70c9f807561c3ac4e968eeff7108302b4639a06efc97790",
+  "native_source_hashes": {
+    "glycoserver/literature.py": "8d9366c5de8559d1aa29bfa1effb6ac4e7641f1350600c450617bf63a7126183",
+    "glycoserver/motif_analysis.py": "a3ccbfaa27966ee5655825cdbd74066f47dce7de72d5b42cfe9a8e892a8c7eb7",
+    "glycoserver/parameter_contract.py": "a2cd67a11f9cb2b859c22cc574c0149994692f266d9151da0aa44dc24d94d79c",
+    "glycoserver/parameters.py": "81c79b973f850354b55de615b36d0bb3ca583ea64a55993dc70f86a575d24368",
+    "glycoserver/public_results.py": "1697c8fb5cb8367e807f277e0f44ee6862c80a97019c086eaf45ac1cc1a4a36f",
+    "glycoserver/result_annotations.py": "de53ec5e1e0ea53bff3e9ece145a360096055227f7e7a9cbccf05d0378472449",
+    "glycoserver/result_distributions.py": "22b5fa3fba0f1f0b10e82c5f8a0eacafc2771f8efa9ddcd117451d7fd3f4a5ed",
+    "glycoserver/sample_schema.py": "f4fe0d05c3ffd8b4902b239a4026c77bd49d6e9afe94bee880412caa00b2b66b",
+    "glycoserver/source_compiler/source_contract.py": "4d935a275f55ad1891e15dfb037396ef1609eca7745ec2da7f43429452568f37",
+    "glycoserver/workflow.py": "4f737571e8bd44d4a08ae08c13056675f3f05d074300dec31e02b69a5637ab17"
+  },
+  "parameter_contracts": {
+    "AMOUR": {
+      "parameter_defaults": {
+        "fragment_mean": 30,
+        "fragment_sd": 10,
+        "tpm": 50
+      },
+      "parameters": {
+        "fragment_mean": {
+          "default": 30,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "Set this from the library fragment distribution.",
+            "default_reason": "The selected unified template uses 30.",
+            "purpose": "Mean fragment length used by single-end Kallisto quantification."
+          },
+          "kind": "integer",
+          "label": "Single-end mean fragment length (nt)",
+          "maximum": 1000,
+          "minimum": 1
+        },
+        "fragment_sd": {
+          "default": 10,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "Use the measured library dispersion.",
+            "default_reason": "The selected unified template uses 10.",
+            "purpose": "Fragment length standard deviation for single-end Kallisto."
+          },
+          "kind": "integer",
+          "label": "Single-end fragment length SD (nt)",
+          "maximum": 1000,
+          "minimum": 1
+        },
+        "tpm": {
+          "default": 50,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select more abundant surface RNAs.",
+            "default_reason": "The selected unified template uses 50.",
+            "purpose": "Select transcripts exceeding this TPM in at least one replicate within a cohort."
+          },
+          "kind": "number",
+          "label": "Transcript TPM threshold (strictly greater than)",
+          "maximum": 1000000,
+          "minimum": 0
+        }
+      }
+    },
+    "GalNAz-ONT-glycoRNA-profiling": {
+      "parameter_defaults": {
+        "fdr": 0.05,
+        "log2fc": 4,
+        "min_count": 1,
+        "secondary": 100
+      },
+      "parameters": {
+        "fdr": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Lower for stronger adjusted significance; native complete test tables are preserved.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Sets the FDR cutoff for enriched transcript candidates."
+          },
+          "kind": "number",
+          "label": "Transcript edgeR FDR cutoff",
+          "maximum": 1,
+          "minimum": 1e-06
+        },
+        "log2fc": {
+          "default": 4,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise for stronger IP/negative-control changes. All native gene, label and filterByExpr tables remain downloadable.",
+            "default_reason": "The selected unified template uses 4.",
+            "purpose": "Sets the minimum log\u2082 fold change for enriched transcript candidates."
+          },
+          "kind": "number",
+          "label": "Transcript log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "min_count": {
+          "default": 1,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "statistics",
+          "help": {
+            "adjustment": "The nonzero branch and filterByExpr branch are both exported.",
+            "default_reason": "The selected unified template uses 1.",
+            "purpose": "Sets the minimum read count for the filterByExpr sensitivity analysis."
+          },
+          "kind": "number",
+          "label": "filterByExpr minimum count",
+          "maximum": 1000,
+          "minimum": 0
+        },
+        "secondary": {
+          "default": 100,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "Raise to retain more alternative transcript alignments.",
+            "default_reason": "The selected unified template uses 100.",
+            "purpose": "Maximum secondary transcript alignments in map-ont."
+          },
+          "kind": "integer",
+          "label": "Minimap2 secondary alignments",
+          "maximum": 1000,
+          "minimum": 1
+        }
+      }
+    },
+    "GlycoRNA-RT-stop-mapping": {
+      "parameter_defaults": {
+        "log2fc_strict_threshold": 1,
+        "mapq": 30,
+        "pseudocount": 0.001,
+        "quality_percent": 80,
+        "quality_phred": 25
+      },
+      "parameters": {
+        "log2fc_strict_threshold": {
+          "default": 1,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Keep the validated value for direct comparison with the source analysis.",
+            "default_reason": "The selected unified template uses 1.",
+            "purpose": "Sets the minimum log\u2082 enrichment for candidate RT-stop sites."
+          },
+          "kind": "number",
+          "label": "RT-stop log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "mapq": {
+          "default": 30,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "MAPQ 42 selects more stringent source alignments.",
+            "default_reason": "The selected unified template uses 30.",
+            "purpose": "Sets the minimum mapping quality for reads used to count RT-stops."
+          },
+          "kind": "choice",
+          "label": "Minimum mapping quality",
+          "maximum": 42,
+          "minimum": 30,
+          "options": [
+            30,
+            42
+          ]
+        },
+        "pseudocount": {
+          "default": 0.001,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "statistics",
+          "help": {
+            "adjustment": "Keep the validated value for direct comparison with the source analysis.",
+            "default_reason": "The selected unified template uses 0.001.",
+            "purpose": "Add this RPM pseudocount to numerator and denominator before log2 fold calculation."
+          },
+          "kind": "number",
+          "label": "RPM pseudocount",
+          "maximum": 100,
+          "minimum": 1e-06
+        },
+        "quality_percent": {
+          "default": 80,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise to require more passing bases per read.",
+            "default_reason": "The selected unified template uses 80.",
+            "purpose": "Percentage of bases that must pass the Phred threshold."
+          },
+          "kind": "integer",
+          "label": "Required passing bases (%)",
+          "maximum": 100,
+          "minimum": 1
+        },
+        "quality_phred": {
+          "default": 25,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise to require higher-quality reads.",
+            "default_reason": "The selected unified template uses 25.",
+            "purpose": "FASTX base quality threshold before sequence collapsing."
+          },
+          "kind": "integer",
+          "label": "Minimum base Phred score",
+          "maximum": 40,
+          "minimum": 0
+        }
+      }
+    },
+    "Large-EV-glycoRNA-profiling": {
+      "parameter_defaults": {
+        "adapter_overlap": 8,
+        "log2fc": 2.5,
+        "minimum_length": 15,
+        "p_value": 0.05
+      },
+      "parameters": {
+        "adapter_overlap": {
+          "default": 8,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise for more specific clipping.",
+            "default_reason": "The selected unified template uses 8.",
+            "purpose": "Minimum overlap for linker or Illumina adapter matching."
+          },
+          "kind": "integer",
+          "label": "Adapter overlap (nt)",
+          "maximum": 30,
+          "minimum": 1
+        },
+        "log2fc": {
+          "default": 2.5,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select larger changes; native two-sided regulation tables are preserved.",
+            "default_reason": "The selected unified template uses 2.5.",
+            "purpose": "Sets the minimum log\u2082 fold change for enriched RNA calls."
+          },
+          "kind": "number",
+          "label": "edgeR log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "minimum_length": {
+          "default": 15,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise to remove shorter reads.",
+            "default_reason": "The selected unified template uses 15.",
+            "purpose": "Minimum read length after library-specific adapter clipping."
+          },
+          "kind": "integer",
+          "label": "Minimum clipped length (nt)",
+          "maximum": 100,
+          "minimum": 10
+        },
+        "p_value": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Lower to require stronger raw significance.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Sets the raw P-value cutoff for differential abundance calls."
+          },
+          "kind": "number",
+          "label": "edgeR raw P-value cutoff",
+          "maximum": 1,
+          "minimum": 1e-06
+        }
+      }
+    },
+    "MERR-HRP-seq": {
+      "parameter_defaults": {
+        "adapter_error": 0.1,
+        "adapter_overlap": 3,
+        "fdr": 0.05,
+        "p_value": 0.05,
+        "small_log2fc": 2,
+        "total_log2fc": 4
+      },
+      "parameters": {
+        "adapter_error": {
+          "default": 0.1,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Lower values make matching more stringent.",
+            "default_reason": "The selected unified template uses 0.1.",
+            "purpose": "Maximum adapter error fraction on paired reads."
+          },
+          "kind": "number",
+          "label": "Paired adapter error rate",
+          "maximum": 0.5,
+          "minimum": 0
+        },
+        "adapter_overlap": {
+          "default": 3,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise for more specific adapter matching.",
+            "default_reason": "The selected unified template uses 3.",
+            "purpose": "Minimum cutadapt overlap for paired reads."
+          },
+          "kind": "integer",
+          "label": "Minimum paired adapter overlap (nt)",
+          "maximum": 30,
+          "minimum": 1
+        },
+        "fdr": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Sets the FDR cutoff for the total-RNA comparison."
+          },
+          "kind": "number",
+          "label": "Total-RNA diagnostic FDR cutoff",
+          "maximum": 1,
+          "minimum": 1e-06
+        },
+        "p_value": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Sets the raw P-value cutoff for the small-RNA comparison."
+          },
+          "kind": "number",
+          "label": "Small-RNA raw P-value cutoff",
+          "maximum": 1,
+          "minimum": 1e-06
+        },
+        "small_log2fc": {
+          "default": 2,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
+            "default_reason": "The selected unified template uses 2.",
+            "purpose": "Sets the log\u2082 fold change threshold for the small-RNA comparison."
+          },
+          "kind": "number",
+          "label": "Small-RNA log2 fold threshold",
+          "maximum": 20,
+          "minimum": 1e-06
+        },
+        "total_log2fc": {
+          "default": 4,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
+            "default_reason": "The selected unified template uses 4.",
+            "purpose": "Sets the log\u2082 fold change threshold for the total-RNA comparison."
+          },
+          "kind": "number",
+          "label": "Total-RNA diagnostic log2 fold threshold",
+          "maximum": 20,
+          "minimum": 1e-06
+        }
+      }
+    },
+    "SCOOPS-seq": {
+      "parameter_defaults": {
+        "log2fc": 2,
+        "replicate_count": 32
+      },
+      "parameters": {
+        "log2fc": {
+          "default": 2,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select stronger capture enrichment.",
+            "default_reason": "The selected unified template uses 2.",
+            "purpose": "Sets the minimum log\u2082 enrichment of SCOOPS over Input within each group."
+          },
+          "kind": "number",
+          "label": "SCOOPS log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "replicate_count": {
+          "default": 32,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to require stronger support in each capture library.",
+            "default_reason": "The selected unified template uses 32.",
+            "purpose": "Every SCOOPS library in the group must exceed this normalized count."
+          },
+          "kind": "number",
+          "label": "Minimum normalized SCOOPS abundance",
+          "maximum": 10000,
+          "minimum": 0
+        }
+      }
+    },
+    "SPCgRNA-N-glycoRNA": {
+      "parameter_defaults": {
+        "adapter_error": 0.1,
+        "adapter_overlap": 8,
+        "minimum_count": 0,
+        "minimum_length": 17
+      },
+      "parameters": {
+        "adapter_error": {
+          "default": 0.1,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Lower values make adapter matching more stringent.",
+            "default_reason": "The selected unified template uses 0.1.",
+            "purpose": "Maximum cutadapt adapter error fraction."
+          },
+          "kind": "number",
+          "label": "Adapter error rate",
+          "maximum": 0.5,
+          "minimum": 0
+        },
+        "adapter_overlap": {
+          "default": 8,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise for more specific clipping.",
+            "default_reason": "The selected unified template uses 8.",
+            "purpose": "Minimum cutadapt adapter overlap."
+          },
+          "kind": "integer",
+          "label": "Minimum adapter overlap (nt)",
+          "maximum": 30,
+          "minimum": 3
+        },
+        "minimum_count": {
+          "default": 0,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "This is an abundance filter on independently counted classes; all class normalization tables are exported.",
+            "default_reason": "The selected unified template uses 0.",
+            "purpose": "Display RNA identities with a positive count above this threshold in at least one sample."
+          },
+          "kind": "integer",
+          "label": "Minimum identified count (strictly greater than)",
+          "maximum": 1000000,
+          "minimum": 0
+        },
+        "minimum_length": {
+          "default": 17,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Increase to remove shorter reads from both independent counting branches.",
+            "default_reason": "The selected unified template uses 17.",
+            "purpose": "Minimum retained read length in Trimmomatic and cutadapt."
+          },
+          "kind": "integer",
+          "label": "Minimum trimmed length (nt)",
+          "maximum": 100,
+          "minimum": 10
+        }
+      }
+    },
+    "Surface-FISHseq": {
+      "parameter_defaults": {
+        "pbmc_alpha": 0.15,
+        "pbmc_log2fc": 1,
+        "trim_window_quality": 15
+      },
+      "parameters": {
+        "pbmc_alpha": {
+          "default": 0.15,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "statistics",
+          "help": {
+            "adjustment": "Lower values select stronger adjusted significance.",
+            "default_reason": "The validated Test vs Control analysis uses 0.15.",
+            "purpose": "Sets the FDR cutoff used for DESeq2 independent filtering and candidate selection."
+          },
+          "kind": "number",
+          "label": "FDR cutoff",
+          "maximum": 1,
+          "minimum": 1e-06
+        },
+        "pbmc_log2fc": {
+          "default": 1,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select a larger effect within this assay.",
+            "default_reason": "The validated Test vs Control analysis uses 1.",
+            "purpose": "Sets the minimum log\u2082 fold change for Test vs Control candidates."
+          },
+          "kind": "number",
+          "label": "Minimum log\u2082 fold change",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "trim_window_quality": {
+          "default": 15,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise to trim lower-quality tails more aggressively.",
+            "default_reason": "The selected unified template uses 15.",
+            "purpose": "Mean Phred cutoff in a four-base Trimmomatic window."
+          },
+          "kind": "integer",
+          "label": "Trimming window mean Phred score",
+          "maximum": 40,
+          "minimum": 0
+        }
+      }
+    },
+    "TnORNA-Tn-type-O-glycoRNA": {
+      "parameter_defaults": {
+        "adapter_error": 0.1,
+        "adapter_overlap": 8,
+        "minimum_count": 0,
+        "minimum_length": 17
+      },
+      "parameters": {
+        "adapter_error": {
+          "default": 0.1,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Lower values make adapter matching more stringent.",
+            "default_reason": "The selected unified template uses 0.1.",
+            "purpose": "Maximum cutadapt adapter error fraction."
+          },
+          "kind": "number",
+          "label": "Adapter error rate",
+          "maximum": 0.5,
+          "minimum": 0
+        },
+        "adapter_overlap": {
+          "default": 8,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise for more specific clipping.",
+            "default_reason": "The selected unified template uses 8.",
+            "purpose": "Minimum cutadapt adapter overlap."
+          },
+          "kind": "integer",
+          "label": "Minimum adapter overlap (nt)",
+          "maximum": 30,
+          "minimum": 3
+        },
+        "minimum_count": {
+          "default": 0,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "This is an abundance filter on independently counted classes; all class normalization tables are exported.",
+            "default_reason": "The selected unified template uses 0.",
+            "purpose": "Display RNA identities with a positive count above this threshold in at least one sample."
+          },
+          "kind": "integer",
+          "label": "Minimum identified count (strictly greater than)",
+          "maximum": 1000000,
+          "minimum": 0
+        },
+        "minimum_length": {
+          "default": 17,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Increase to remove shorter reads from both independent counting branches.",
+            "default_reason": "The selected unified template uses 17.",
+            "purpose": "Minimum retained read length in Trimmomatic and cutadapt."
+          },
+          "kind": "integer",
+          "label": "Minimum trimmed length (nt)",
+          "maximum": 100,
+          "minimum": 10
+        }
+      }
+    },
+    "VEGF-A165-RNA-capture": {
+      "parameter_defaults": {
+        "adapter_overlap": 5,
+        "fdr": 0.05,
+        "log2fc": 0.5
+      },
+      "parameters": {
+        "adapter_overlap": {
+          "default": 5,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise for more specific final clipping.",
+            "default_reason": "The selected unified template uses 5.",
+            "purpose": "Overlap for the final adapter clipping pass."
+          },
+          "kind": "integer",
+          "label": "Adapter overlap (nt)",
+          "maximum": 30,
+          "minimum": 1
+        },
+        "fdr": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Lower to require stronger support in both contrasts.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Require adjusted significance in IP/Input and corrected IP/Control contrasts."
+          },
+          "kind": "number",
+          "label": "Dual-contrast adjusted P-value cutoff",
+          "maximum": 1,
+          "minimum": 1e-06
+        },
+        "log2fc": {
+          "default": 0.5,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select stronger IP enrichment.",
+            "default_reason": "The selected unified template uses 0.5.",
+            "purpose": "Require IP/Input log2 fold above this threshold in the dual-contrast candidate call."
+          },
+          "kind": "number",
+          "label": "IP/Input log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        }
+      }
+    },
+    "WGA-glycoRNA-profiling": {
+      "parameter_defaults": {
+        "counts_per_library": 30,
+        "fdr": 0.05,
+        "rpm_fold": 4,
+        "seed_length": 18,
+        "seed_mismatches": 0
+      },
+      "parameters": {
+        "counts_per_library": {
+          "default": 30,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "statistics",
+          "help": {
+            "adjustment": "Raise to require stronger pooled support before testing; all mapped reads remain the RPM denominator.",
+            "default_reason": "The selected unified template uses 30.",
+            "purpose": "Tests sequences with pooled counts above this value times the number of libraries."
+          },
+          "kind": "integer",
+          "label": "Minimum pooled counts per input library",
+          "maximum": 1000000,
+          "minimum": 0
+        },
+        "fdr": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Lower values require stronger statistical support.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Retains candidate RNAs with BH-adjusted P-values below this cutoff."
+          },
+          "kind": "number",
+          "label": "BH FDR cutoff",
+          "maximum": 1,
+          "minimum": 1e-06
+        },
+        "rpm_fold": {
+          "default": 4,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select larger enrichment changes.",
+            "default_reason": "The selected unified template uses 4.",
+            "purpose": "Sets the minimum ratio of capture RPM to Input RPM."
+          },
+          "kind": "number",
+          "label": "Minimum RPM fold enrichment",
+          "maximum": 1000,
+          "minimum": 1
+        },
+        "seed_length": {
+          "default": 18,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "Shorter seeds increase sensitivity and mapping work.",
+            "default_reason": "The selected unified template uses 18.",
+            "purpose": "Seed length for ncRNA and genome alignments."
+          },
+          "kind": "integer",
+          "label": "Bowtie2 seed length",
+          "maximum": 32,
+          "minimum": 4
+        },
+        "seed_mismatches": {
+          "default": 0,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "One mismatch increases seed sensitivity.",
+            "default_reason": "The selected unified template uses 0.",
+            "purpose": "Allowed mismatches per Bowtie2 seed."
+          },
+          "kind": "integer",
+          "label": "Bowtie2 seed mismatches",
+          "maximum": 1,
+          "minimum": 0
+        }
+      }
+    },
+    "rPAL-seq": {
+      "parameter_defaults": {
+        "adapter_overlap": 12,
+        "fdr": 0.05,
+        "log2fc": 0.5,
+        "umi_iterations": 30,
+        "umi_tolerance": 0.001
+      },
+      "parameters": {
+        "adapter_overlap": {
+          "default": 12,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise for more specific final clipping.",
+            "default_reason": "The selected unified template uses 12.",
+            "purpose": "Overlap for the final adapter clipping pass."
+          },
+          "kind": "integer",
+          "label": "Adapter overlap (nt)",
+          "maximum": 30,
+          "minimum": 1
+        },
+        "fdr": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Lower to require stronger support in both contrasts.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Require adjusted significance in IP/Input and corrected IP/Control contrasts."
+          },
+          "kind": "number",
+          "label": "Dual-contrast adjusted P-value cutoff",
+          "maximum": 1,
+          "minimum": 1e-06
+        },
+        "log2fc": {
+          "default": 0.5,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select stronger IP enrichment.",
+            "default_reason": "The selected unified template uses 0.5.",
+            "purpose": "Require IP/Input log2 fold above this threshold in the dual-contrast candidate call."
+          },
+          "kind": "number",
+          "label": "IP/Input log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "umi_iterations": {
+          "default": 30,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "statistics",
+          "help": {
+            "adjustment": "Increase if assignment needs more iterations to converge.",
+            "default_reason": "The selected unified template uses 30.",
+            "purpose": "Maximum iterations in abundance-weighted UMI assignment."
+          },
+          "kind": "integer",
+          "label": "UMI assignment iterations",
+          "maximum": 200,
+          "minimum": 1
+        },
+        "umi_tolerance": {
+          "default": 0.001,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "statistics",
+          "help": {
+            "adjustment": "Lower values require closer convergence.",
+            "default_reason": "The selected unified template uses 0.001.",
+            "purpose": "Convergence tolerance for abundance-weighted UMI assignment."
+          },
+          "kind": "number",
+          "label": "UMI convergence tolerance",
+          "maximum": 0.1,
+          "minimum": 1e-06
+        }
+      }
+    }
+  },
+  "result_contract": {
+    "annotation_key_fields": [
+      "candidate_id"
+    ],
+    "candidate_join_fields": [
+      "candidate_id",
+      "rna_id"
+    ],
+    "candidate_namespace": {
+      "field": "candidate_id",
+      "pattern": "^Candidate-\\d{6}$",
+      "start": 1,
+      "width": 6
+    },
+    "contract_kind": "public-result-v1",
+    "coordinate_contract": {
+      "genomic_fields": [
+        "chromosome",
+        "start",
+        "end",
+        "strand"
+      ],
+      "strand_values": [
+        "+",
+        "-",
+        "."
+      ],
+      "system": "0-based half-open"
+    },
+    "distribution_contract": {
+      "left_series": "rna_category_counts",
+      "range_field": "aligned_read_range",
+      "right_series": "rna_category_counts",
+      "unit_field": "aligned_read_unit"
+    },
+    "evidence_join_fields": [
+      "candidate_id",
+      "rna_id"
+    ],
+    "measure_units": {
+      "AMOUR": "estimated_reads",
+      "GalNAz-ONT-glycoRNA-profiling": "estimated_reads",
+      "GlycoRNA-RT-stop-mapping": "rt_stop_reads",
+      "Large-EV-glycoRNA-profiling": "assigned_counts",
+      "MERR-HRP-seq": "assigned_counts",
+      "SCOOPS-seq": "estimated_fragments",
+      "SPCgRNA-N-glycoRNA": "assigned_counts",
+      "Surface-FISHseq": "assigned_counts",
+      "TnORNA-Tn-type-O-glycoRNA": "assigned_counts",
+      "VEGF-A165-RNA-capture": "assigned_counts",
+      "WGA-glycoRNA-profiling": "weighted_reads",
+      "rPAL-seq": "weighted_reads"
+    },
+    "schema_version": 1
+  },
   "schema_version": 1,
   "snapshot_kind": "package-visible-web-science-contract",
   "source_lock_sha256": "19aa051d6986b53c9c1aa075a7a5cf1410abb19904d2c322fd335fec71cc13d8",
   "web_production_equivalence_verified": false,
-  "workflow_contract_sha256": "772b91ec5ea5051cb163f7a980a59962f020a74b52ccee0f9715ab137f115e74",
+  "workflow_contract_sha256": "a07604208b8ea709b3031bc476e9d6d7fd8b2f3dff0909e1212bb8c223bd8ba4",
   "workflows": [
     {
       "adapter": {
@@ -569,8 +1637,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -775,8 +1845,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -981,8 +2053,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 13,
           "sources": [
             {
@@ -1173,8 +2247,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 13,
           "sources": [
             {
@@ -1365,8 +2441,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 13,
           "sources": [
             {
@@ -1557,8 +2635,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 10,
           "sources": [
             {
@@ -1707,8 +2787,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 13,
           "sources": [
             {
@@ -2125,8 +3207,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 3,
           "sources": [
             {
@@ -2177,8 +3261,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -2243,8 +3329,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 3,
           "sources": [
             {
@@ -2295,8 +3383,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 3,
           "sources": [
             {
@@ -2347,8 +3437,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 3,
           "sources": [
             {
@@ -2399,8 +3491,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 3,
           "sources": [
             {
@@ -2451,8 +3545,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 3,
           "sources": [
             {
@@ -2690,8 +3786,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 2,
           "sources": [
             {
@@ -2728,8 +3826,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 3,
           "sources": [
             {
@@ -2780,8 +3880,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 2,
           "sources": [
             {
@@ -2818,8 +3920,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 2,
           "sources": [
             {
@@ -2856,8 +3960,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 2,
           "sources": [
             {
@@ -2894,8 +4000,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 2,
           "sources": [
             {
@@ -2932,8 +4040,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 2,
           "sources": [
             {
@@ -3281,8 +4391,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -3433,6 +4545,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 118,
+              "member_source_ids_sha256": "341862107a9f821c8ec6752bb97a2204dd456c57def117fb299b87ca8e524efd",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -3487,8 +4601,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -3639,6 +4755,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 40,
+              "member_source_ids_sha256": "a3185775a1c2a9500ffbacdcc16e3d0079494d9ed76bf75a5863ac227d59d860",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -3693,8 +4811,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -3845,6 +4965,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 206,
+              "member_source_ids_sha256": "b70b6b66c1da0e00d44d8cd79a429e2790f99d02cc5514f444705a7bd1d67c2a",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -3899,8 +5021,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -4051,6 +5175,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 197,
+              "member_source_ids_sha256": "c02f5593baeeb281b3c17aabf85fbbdaeff7de253090f38e44f5324183c5aa63",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -4105,8 +5231,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -4257,6 +5385,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 196,
+              "member_source_ids_sha256": "9e25e2563a80f81e7d4aaf069b53f8ba33c2682b36876c03f5b428d2b55bef68",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -4311,8 +5441,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 7,
           "sources": [
             {
@@ -4407,6 +5539,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 74,
+              "member_source_ids_sha256": "bd13de48039271f35fa6539898073f554668917d8407deb37daab2aa44095892",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -4419,8 +5553,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -4571,6 +5707,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 100,
+              "member_source_ids_sha256": "1c5fcf9d443e7f08b46644c1986ff74f81c9c18e6d9a866f061759a3ee8323b5",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -4937,8 +6075,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 12,
           "sources": [
             {
@@ -5115,8 +6255,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 12,
           "sources": [
             {
@@ -5293,8 +6435,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 11,
           "sources": [
             {
@@ -5457,8 +6601,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 11,
           "sources": [
             {
@@ -5621,8 +6767,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 11,
           "sources": [
             {
@@ -5785,8 +6933,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 11,
           "sources": [
             {
@@ -5949,8 +7099,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 11,
           "sources": [
             {
@@ -6340,8 +7492,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -6406,8 +7560,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 5,
           "sources": [
             {
@@ -6486,8 +7642,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -6552,8 +7710,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -6618,8 +7778,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -6684,8 +7846,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -6750,8 +7914,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -7128,8 +8294,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 1,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 15,
           "sources": [
             {
@@ -7348,8 +8516,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 1,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 15,
           "sources": [
             {
@@ -7568,8 +8738,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 1,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -7774,8 +8946,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 1,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -7980,8 +9154,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 1,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -8186,8 +9362,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 1,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 11,
           "sources": [
             {
@@ -8350,8 +9528,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 1,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -8867,8 +10047,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -9019,6 +10201,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 118,
+              "member_source_ids_sha256": "341862107a9f821c8ec6752bb97a2204dd456c57def117fb299b87ca8e524efd",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -9073,8 +10257,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -9225,6 +10411,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 40,
+              "member_source_ids_sha256": "a3185775a1c2a9500ffbacdcc16e3d0079494d9ed76bf75a5863ac227d59d860",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -9279,8 +10467,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -9431,6 +10621,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 206,
+              "member_source_ids_sha256": "b70b6b66c1da0e00d44d8cd79a429e2790f99d02cc5514f444705a7bd1d67c2a",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -9485,8 +10677,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -9637,6 +10831,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 197,
+              "member_source_ids_sha256": "c02f5593baeeb281b3c17aabf85fbbdaeff7de253090f38e44f5324183c5aa63",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -9691,8 +10887,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -9843,6 +11041,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 196,
+              "member_source_ids_sha256": "9e25e2563a80f81e7d4aaf069b53f8ba33c2682b36876c03f5b428d2b55bef68",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -9897,8 +11097,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 7,
           "sources": [
             {
@@ -9993,6 +11195,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 74,
+              "member_source_ids_sha256": "bd13de48039271f35fa6539898073f554668917d8407deb37daab2aa44095892",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -10005,8 +11209,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -10157,6 +11363,8 @@
               "checksum_status": "pinned",
               "database": "Rfam",
               "format": "FASTA.GZ",
+              "member_source_count": 100,
+              "member_source_ids_sha256": "1c5fcf9d443e7f08b46644c1986ff74f81c9c18e6d9a866f061759a3ee8323b5",
               "provider": "rfam",
               "release": "15.1",
               "role": "source__rfam-family-fastas",
@@ -10478,8 +11686,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -10544,8 +11754,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 5,
           "sources": [
             {
@@ -10624,8 +11836,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -10690,8 +11904,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -10756,8 +11972,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -10822,8 +12040,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -10888,8 +12108,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -11222,8 +12444,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -11288,8 +12512,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 5,
           "sources": [
             {
@@ -11368,8 +12594,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -11434,8 +12662,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -11500,8 +12730,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -11566,8 +12798,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -11632,8 +12866,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 4,
           "sources": [
             {
@@ -11979,8 +13215,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 13,
           "sources": [
             {
@@ -12171,8 +13409,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 13,
           "sources": [
             {
@@ -12363,8 +13603,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 12,
           "sources": [
             {
@@ -12541,8 +13783,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 12,
           "sources": [
             {
@@ -12719,8 +13963,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 12,
           "sources": [
             {
@@ -12897,8 +14143,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 10,
           "sources": [
             {
@@ -13047,8 +14295,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 12,
           "sources": [
             {
@@ -13493,8 +14743,10 @@
       "source_plans": {
         "arabidopsis": {
           "assembly": "TAIR10",
+          "assembly_accession": "GCA_000001735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 18,
           "sources": [
             {
@@ -13755,8 +15007,10 @@
         },
         "fruit-fly": {
           "assembly": "BDGP6.54",
+          "assembly_accession": "GCA_000001215.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 18,
           "sources": [
             {
@@ -14017,8 +15271,10 @@
         },
         "human": {
           "assembly": "GRCh38.p14",
+          "assembly_accession": "GCA_000001405.29",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 19,
           "sources": [
             {
@@ -14293,8 +15549,10 @@
         },
         "mouse": {
           "assembly": "GRCm39",
+          "assembly_accession": "GCA_000001635.9",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 17,
           "sources": [
             {
@@ -14541,8 +15799,10 @@
         },
         "rat": {
           "assembly": "GRCr8",
+          "assembly_accession": "GCA_036323735.1",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 16,
           "sources": [
             {
@@ -14775,8 +16035,10 @@
         },
         "yeast": {
           "assembly": "R64-1-1",
+          "assembly_accession": "GCA_000146045.2",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 14,
           "sources": [
             {
@@ -14981,8 +16243,10 @@
         },
         "zebrafish": {
           "assembly": "GRCz11",
+          "assembly_accession": "GCA_000002035.4",
           "dynamic_observed_count": 0,
           "dynamic_snapshot_count": 0,
+          "reference_snapshot": "unified-2026-11-07-v1",
           "source_count": 17,
           "sources": [
             {

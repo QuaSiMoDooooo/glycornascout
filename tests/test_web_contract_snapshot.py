@@ -88,6 +88,9 @@ def test_snapshot_declares_every_reviewed_web_adaptation(
         "package-owned-adapter-overlays",
         "offline-source-compiler-adaptations",
         "cell21-optional-prepared-roles",
+        "motif-rna-level-extension",
+        "rpal-immutable-page-snapshot",
+        "rfam-family-package-materialization",
     ]
     offline = next(
         item for item in differences if item["id"] == "offline-source-compiler-adaptations"

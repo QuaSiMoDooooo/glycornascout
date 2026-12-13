@@ -27,6 +27,7 @@ from glycornascout.execution import (
     write_text_atomic,
 )
 from glycornascout.result_contract import resolve_result_receipt
+from glycornascout.result_schema import CANDIDATE_ID_PATTERN
 from glycornascout.runtime import (
     RuntimePaths,
     activated_runtime,
@@ -55,7 +56,7 @@ _INTERNAL_CANDIDATE = re.compile(
     r"(?<![A-Za-z0-9])(?:SEQ|RNA|sequence|sha256)[_:-][A-Fa-f0-9]{16,64}(?![A-Za-z0-9])",
     re.IGNORECASE,
 )
-_PUBLIC_CANDIDATE = re.compile(r"Candidate-\d{6}")
+_PUBLIC_CANDIDATE = CANDIDATE_ID_PATTERN
 
 
 def _public_annotation_aliases(

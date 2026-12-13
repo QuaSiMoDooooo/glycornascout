@@ -19,6 +19,7 @@ _REQUIRED_RESOURCES = (
     f"{_PACKAGE_ROOT}/py.typed",
     f"{_PACKAGE_ROOT}/resources/adapter-contract.json",
     f"{_PACKAGE_ROOT}/resources/source-lock.json",
+    f"{_PACKAGE_ROOT}/resources/result-contract.json",
     f"{_PACKAGE_ROOT}/resources/native-tools/manifest.json",
     f"{_PACKAGE_ROOT}/resources/workflow-contract.json",
     f"{_PACKAGE_ROOT}/resources/web-contract-snapshot.json",

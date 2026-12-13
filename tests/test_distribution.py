@@ -26,6 +26,7 @@ def _write_wheel(
     omit_bootstrap_recipe: bool = False,
     omit_bootstrap_lock: bool = False,
     omit_web_snapshot: bool = False,
+    omit_result_contract: bool = False,
     bytecode_in_manifest: bool = False,
     unmanifested_bytecode: bool = False,
     unsupported_elf_glibc: bool = False,
@@ -80,6 +81,8 @@ def _write_wheel(
         archive.writestr("glycornascout/py.typed", b"")
         archive.writestr("glycornascout/resources/adapter-contract.json", b"{}\n")
         archive.writestr("glycornascout/resources/source-lock.json", b"{}\n")
+        if not omit_result_contract:
+            archive.writestr("glycornascout/resources/result-contract.json", b"{}\n")
         archive.writestr("glycornascout/resources/bootstrap/environment.yml", b"name: tools\n")
         if not omit_bootstrap_lock:
             archive.writestr(
@@ -165,6 +168,14 @@ def test_distribution_requires_the_web_contract_snapshot(tmp_path: Path) -> None
     _write_wheel(wheel, omit_web_snapshot=True)
 
     with pytest.raises(DistributionError, match=r"web-contract-snapshot\.json"):
+        verify_wheel_runtime(wheel)
+
+
+def test_distribution_requires_the_public_result_contract(tmp_path: Path) -> None:
+    wheel = tmp_path / "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+    _write_wheel(wheel, omit_result_contract=True)
+
+    with pytest.raises(DistributionError, match=r"result-contract\.json"):
         verify_wheel_runtime(wheel)
 
 

@@ -79,6 +79,20 @@ package 必须覆盖：
 - 工具请求与结果兼容性；
 - auto-build 来源模板生成。
 
+## Web 权威合同一致性
+
+同时运行两层合同检查：
+
+```bash
+PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
+PYTHONPATH=src python scripts/check-web-authority-contract.py
+```
+
+测试会逐字段修改 Web 权威基线，并要求失败信息指出发生漂移的流程、参数、来源、
+结果字段或工具合同。检查范围覆盖全部 12 套流程、公开参数投影、84 个流程／物种
+参考计划、数据库 release 与 assembly 身份、结果 schema、坐标口径、计量单位和
+Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录结果。
+
 ## 完整 FASTQ 验收
 
 需要两次完整代表性运行：

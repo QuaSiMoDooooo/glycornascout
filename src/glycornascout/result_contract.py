@@ -17,6 +17,7 @@ from glycornascout.execution import (
     read_utf8_text,
     require_regular_file,
 )
+from glycornascout.result_schema import CANDIDATE_ID_PATTERN
 from glycornascout.runtime import public_native_label
 
 RUN_RECEIPT = "glycornascout-run.json"
@@ -30,7 +31,7 @@ ARTIFACT_FILES = {
     "evidence": "evidence.tsv",
     "annotations": "candidate-annotations.json",
 }
-_PUBLIC_CANDIDATE = re.compile(r"Candidate-\d{6}")
+_PUBLIC_CANDIDATE = CANDIDATE_ID_PATTERN
 
 
 @dataclass(frozen=True)

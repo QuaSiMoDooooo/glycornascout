@@ -1,0 +1,55 @@
+{
+  "annotation_key_fields": [
+    "candidate_id"
+  ],
+  "candidate_join_fields": [
+    "candidate_id",
+    "rna_id"
+  ],
+  "candidate_namespace": {
+    "field": "candidate_id",
+    "pattern": "^Candidate-\\d{6}$",
+    "start": 1,
+    "width": 6
+  },
+  "contract_kind": "public-result-v1",
+  "coordinate_contract": {
+    "genomic_fields": [
+      "chromosome",
+      "start",
+      "end",
+      "strand"
+    ],
+    "strand_values": [
+      "+",
+      "-",
+      "."
+    ],
+    "system": "0-based half-open"
+  },
+  "distribution_contract": {
+    "unit_field": "aligned_read_unit",
+    "range_field": "aligned_read_range",
+    "left_series": "rna_category_counts",
+    "right_series": "rna_category_counts"
+  },
+  "evidence_join_fields": [
+    "candidate_id",
+    "rna_id"
+  ],
+  "measure_units": {
+    "AMOUR": "estimated_reads",
+    "GalNAz-ONT-glycoRNA-profiling": "estimated_reads",
+    "GlycoRNA-RT-stop-mapping": "rt_stop_reads",
+    "Large-EV-glycoRNA-profiling": "assigned_counts",
+    "MERR-HRP-seq": "assigned_counts",
+    "SPCgRNA-N-glycoRNA": "assigned_counts",
+    "SCOOPS-seq": "estimated_fragments",
+    "Surface-FISHseq": "assigned_counts",
+    "TnORNA-Tn-type-O-glycoRNA": "assigned_counts",
+    "VEGF-A165-RNA-capture": "assigned_counts",
+    "WGA-glycoRNA-profiling": "weighted_reads",
+    "rPAL-seq": "weighted_reads"
+  },
+  "schema_version": 1
+}
