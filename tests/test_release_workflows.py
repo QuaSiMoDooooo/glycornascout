@@ -455,3 +455,36 @@ def test_candidate_assets_survive_a_later_development_docs_deployment(
         checkout=pages,
         source_commit=commit,
     )
+
+
+def test_publish_returns_the_git_revision_when_pages_assets_are_unchanged(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("publish-release-pages-assets.py")
+    commit = "d" * 40
+    calls: list[list[str]] = []
+
+    def fake_run(arguments: list[str], *, cwd: Path) -> str:
+        del cwd
+        calls.append(arguments)
+        return f"{commit}\n" if arguments == ["git", "rev-parse", "HEAD"] else ""
+
+    def fake_remove(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        del args, kwargs
+        return subprocess.CompletedProcess([], 0, "", "")
+
+    monkeypatch.setattr(module, "_run", fake_run)
+    monkeypatch.setattr(module, "materialize_release_assets", lambda **kwargs: False)
+    monkeypatch.setattr(module.subprocess, "run", fake_remove)
+
+    published = module._publish(
+        dist=tmp_path / "dist",
+        receipt=tmp_path / "release-receipt.json",
+        source_commit=commit,
+        branch="gh-pages",
+        remote="origin",
+    )
+
+    assert published == commit
+    assert ["git", "rev-parse", "HEAD"] in calls

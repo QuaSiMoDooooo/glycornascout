@@ -140,7 +140,7 @@ def _publish(
                     ["git", "push", remote, f"HEAD:{branch}"],
                     cwd=checkout,
                 )
-            return _run(["git", "rev-parse", "HEAD"], cwd=checkout).stdout.strip()
+            return _run(["git", "rev-parse", "HEAD"], cwd=checkout).strip()
         finally:
             subprocess.run(
                 ["git", "worktree", "remove", "--force", str(checkout)],
