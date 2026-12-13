@@ -1823,10 +1823,15 @@ glycornascout<span class="w"> </span>--help
 the package inside a virtual environment or another isolated Python
 environment.</p>
 <p>PyPI publication is a later release action. Until that action completes, the
-fixed Pages URL above is the reviewed <code>0.1.0</code> installation channel. The same
-directory also publishes the matching source distribution:</p>
+deployed <code>0.1.0</code> and <code>latest</code> pages are the reviewed installation channel. The
+Pages exporter rewrites the version-level URL shown above to the immutable
+commit-scoped candidate directory for the exact artifact set, so the copied
+command identifies one source revision even when <code>0.1.0</code> is rebuilt. The same
+candidate directory also publishes the matching source distribution:</p>
 <div class="highlight"><pre><span></span><code>https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
 </code></pre></div>
+<p>The version-level path remains available as a compatibility receipt. Public
+release pages use <code>assets/dist/0.1.0/&lt;source-commit&gt;/</code> for installation.</p>
 <h2 id="prepare-native-tools">Prepare native tools<a class="headerlink" href="#prepare-native-tools" title="Permanent link">&para;</a></h2>
 <p>The first environment preparation creates the default prefix and runs <code>doctor</code>
 after installation:</p>
