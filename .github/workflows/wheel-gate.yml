@@ -42,6 +42,8 @@ jobs:
           tr '\n' ' ' < /tmp/auditwheel-show.txt |
             tr -s ' ' |
             grep -F 'consistent with the following platform tag: "manylinux_2_39_x86_64"'
+      - name: Build strict documentation
+        run: python -m mkdocs build --strict
       - name: Verify checked-in release contracts
         if: matrix.python-version == '3.11'
         env:
@@ -55,7 +57,6 @@ jobs:
           python scripts/check-web-authority-contract.py
           python scripts/verify-docs-i18n.py
           python scripts/verify-versioned-docs.py
-          python -m mkdocs build --strict
       - name: Create isolated wheel environment
         run: |
           python -m venv /tmp/glycornascout-wheel

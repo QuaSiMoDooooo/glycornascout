@@ -223,6 +223,25 @@ def test_shared_wheel_gate_seals_the_only_artifact_set_used_by_publish() -> None
     assert upload["with"]["packages-dir"] == "verified-dist/"
 
 
+def test_shared_wheel_gate_builds_docs_before_i18n_verification() -> None:
+    gate = _workflow("wheel-gate.yml")
+    verify_steps = [
+        step
+        for step in gate["jobs"]["verify"]["steps"]
+        if isinstance(step, dict) and step.get("name")
+    ]
+    positions = {step["name"]: index for index, step in enumerate(verify_steps)}
+    assert (
+        positions["Build strict documentation"] < positions["Verify checked-in release contracts"]
+    )
+    commands = _commands(gate["jobs"]["verify"])
+    assert commands["Build strict documentation"] == "python -m mkdocs build --strict"
+    contracts = commands["Verify checked-in release contracts"]
+    assert "python scripts/verify-docs-i18n.py" in contracts
+    assert "python scripts/verify-versioned-docs.py" in contracts
+    assert "python -m mkdocs build --strict" not in contracts
+
+
 def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     docs = _workflow("docs.yml")
     assert docs["permissions"] == {
