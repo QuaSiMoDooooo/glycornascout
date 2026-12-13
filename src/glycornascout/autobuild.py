@@ -77,6 +77,7 @@ COMBINED_SOURCES = {
     "source__rfam-family-fastas": "rfam.fa.gz",
     "source__rnacentral-metadata-pages": "rnacentral.json.gz",
 }
+DOWNLOAD_MAX_ATTEMPTS = 5
 
 
 def _canonical_json_sha256(value: object) -> str:
@@ -1178,7 +1179,10 @@ class AutoBuildManager:
                 with httpx.Client(
                     follow_redirects=True,
                     timeout=httpx.Timeout(120.0),
-                    headers={"User-Agent": "GlycoRNAScout/0.1"},
+                    headers={
+                        "User-Agent": "GlycoRNAScout/0.1",
+                        "Accept-Encoding": "identity",
+                    },
                 ) as client:
                     for item in plan.sources:
                         if item.provider == "local":
@@ -1304,19 +1308,56 @@ class AutoBuildManager:
             partial = target.with_name(f".{target.name}.part")
             with OutputDirectoryTransaction(target.parent, error_type=ReferenceError):
                 try:
-                    with client.stream("GET", url) as response:
-                        response.raise_for_status()
-                        with partial.open("wb") as stream:
-                            for chunk in response.iter_bytes(8 * 1024 * 1024):
-                                stream.write(chunk)
-                    _verify_source(partial, item, filename=filename, index=index)
-                    partial.replace(target)
-                    _write_source_provenance(item, target, _sha256(target))
-                except (httpx.HTTPError, OSError) as error:
-                    message = public_native_label(_redact_url_text(str(error)))
-                    raise ReferenceError(
-                        f"Download failed for {item.source_id}: {message}"
-                    ) from None
+                    last_error: httpx.HTTPError | OSError | None = None
+                    attempts_made = 0
+                    for attempt in range(1, DOWNLOAD_MAX_ATTEMPTS + 1):
+                        attempts_made = attempt
+                        offset = partial.stat().st_size if partial.is_file() else 0
+                        headers = {"Range": f"bytes={offset}-"} if offset else {}
+                        try:
+                            with client.stream("GET", url, headers=headers) as response:
+                                response.raise_for_status()
+                                append = (
+                                    offset > 0
+                                    and response.status_code == httpx.codes.PARTIAL_CONTENT
+                                )
+                                if append:
+                                    content_range = response.headers.get("Content-Range", "")
+                                    match = re.fullmatch(
+                                        r"bytes ([0-9]+)-([0-9]+)/([0-9]+|\*)",
+                                        content_range,
+                                    )
+                                    if match is None or int(match.group(1)) != offset:
+                                        raise ReferenceError(
+                                            f"{item.source_id}: range response does not "
+                                            f"resume at byte {offset}"
+                                        )
+                                with partial.open("ab" if append else "wb") as stream:
+                                    if response.is_stream_consumed:
+                                        stream.write(response.content)
+                                    else:
+                                        for chunk in response.iter_raw():
+                                            stream.write(chunk)
+                            _verify_source(partial, item, filename=filename, index=index)
+                            partial.replace(target)
+                            _write_source_provenance(item, target, _sha256(target))
+                            last_error = None
+                            break
+                        except httpx.HTTPStatusError as error:
+                            last_error = error
+                            status = error.response.status_code
+                            if status not in {429, 500, 502, 503, 504}:
+                                break
+                        except (httpx.TransportError, OSError) as error:
+                            last_error = error
+                        if attempt == DOWNLOAD_MAX_ATTEMPTS:
+                            break
+                    if last_error is not None:
+                        message = public_native_label(_redact_url_text(str(last_error)))
+                        raise ReferenceError(
+                            f"Download failed for {item.source_id} after "
+                            f"{attempts_made} attempt(s): {message}"
+                        ) from None
                 finally:
                     partial.unlink(missing_ok=True)
             result.append(target)

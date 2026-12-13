@@ -246,12 +246,13 @@ def test_download_uses_atomic_destination(tmp_path: Path, monkeypatch) -> None:
     plan = AutoBuildPlan("MERR-HRP-seq", species, "GRCh38", tmp_path / "output", [source])
 
     def handler(request: httpx.Request) -> httpx.Response:
+        assert request.headers["Accept-Encoding"] == "identity"
         return httpx.Response(200, content=b"ACGT")
 
     real_client = httpx.Client
 
     def client_factory(**kwargs):
-        return real_client(transport=httpx.MockTransport(handler))
+        return real_client(transport=httpx.MockTransport(handler), **kwargs)
 
     monkeypatch.setattr("glycornascout.autobuild.httpx.Client", client_factory)
     paths = manager.download(plan)
@@ -724,6 +725,64 @@ def test_partial_http_failure_leaves_no_output_or_partial_file(
         AutoBuildManager(object()).download_plan(plan)
     assert not output.exists()
     assert not output.parent.exists()
+
+
+def test_interrupted_source_download_resumes_from_the_partial_byte_offset(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    payload = b">genome\nACGT\n"
+    split = 8
+    source = SourcePlanItem(
+        "genome",
+        "source__genome",
+        "genome.fa",
+        "FASTA",
+        ["https://example.invalid/genome.fa"],
+        sha256=hashlib.sha256(payload).hexdigest(),
+        filenames=["genome.fa"],
+    )
+    plan = AutoBuildPlan(
+        "MERR-HRP-seq",
+        resolve_species("human"),
+        "GRCh38",
+        tmp_path,
+        [source],
+    )
+
+    class BrokenStream(httpx.SyncByteStream):
+        def __iter__(self):
+            yield payload[:split]
+            raise httpx.ReadError("connection closed")
+
+    class RemainingStream(httpx.SyncByteStream):
+        def __iter__(self):
+            yield payload[split:]
+
+    ranges: list[str | None] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        byte_range = request.headers.get("Range")
+        ranges.append(byte_range)
+        if byte_range is None:
+            return httpx.Response(200, stream=BrokenStream())
+        assert byte_range == f"bytes={split}-"
+        return httpx.Response(
+            206,
+            headers={"Content-Range": f"bytes {split}-{len(payload) - 1}/{len(payload)}"},
+            stream=RemainingStream(),
+        )
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        "glycornascout.autobuild.httpx.Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
+    )
+    mapping = AutoBuildManager(object()).download_plan(plan)
+    target = mapping["source__genome"]
+    assert target.read_bytes() == payload
+    assert ranges == [None, f"bytes={split}-"]
+    assert not target.with_name(f".{target.name}.part").exists()
 
 
 def test_offline_rnacentral_cache_miss_leaves_no_output(tmp_path: Path) -> None:
