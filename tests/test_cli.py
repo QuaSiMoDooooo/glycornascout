@@ -1,18 +1,13 @@
 import json
-import re
 
 import pytest
+from typer.main import get_command
 from typer.testing import CliRunner
 
 import glycornascout.bootstrap as bootstrap_module
 from glycornascout import cli
 from glycornascout.cli import _motif_methods, app
 from glycornascout.errors import ReferenceError
-
-
-def _plain_output(value: str) -> str:
-    without_ansi = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", value)
-    return " ".join(without_ansi.split())
 
 
 def test_catalog_json_does_not_need_native_runtime() -> None:
@@ -161,13 +156,19 @@ def test_identify_exposes_one_stop_motif_options() -> None:
         env={"COLUMNS": "200", "NO_COLOR": "1", "TERM": "dumb"},
     )
     assert result.exit_code == 0
-    identify_help = _plain_output(result.stdout)
-    assert "--mode" in identify_help
-    assert "--motif" in identify_help
-    assert "--motif-methods" in identify_help
-    assert "default: ame,fimo,streme" in identify_help
-    assert "default: 25" in identify_help
-    assert "default: 10000" in identify_help
+    identify = get_command(app).commands["identify"]
+    identify_params = {parameter.name: parameter for parameter in identify.params}
+    identify_options = {
+        option for parameter in identify.params for option in getattr(parameter, "opts", ())
+    }
+    assert {"--mode", "--motif", "--motif-methods"} <= identify_options
+    assert identify_params["motif_methods"].default == "ame,fimo,streme"
+    assert "default: ame,fimo,streme" in identify_params["motif_methods"].help.casefold()
+    assert identify_params["motif_flank"].default == 25
+    assert "default: 25" in identify_params["motif_flank"].help.casefold()
+    assert identify_params["motif_max_per_label"].default == 10000
+    assert "default: 10000" in identify_params["motif_max_per_label"].help.casefold()
+
     tool_result = CliRunner().invoke(
         app,
         ["tool", "--help"],
@@ -175,20 +176,35 @@ def test_identify_exposes_one_stop_motif_options() -> None:
         env={"COLUMNS": "200", "NO_COLOR": "1", "TERM": "dumb"},
     )
     assert tool_result.exit_code == 0
-    help_text = _plain_output(tool_result.stdout).casefold()
-    assert "--sequence-scope" in help_text
-    assert "default: candidate" in help_text
-    assert "default: blastn-short" in help_text
-    assert "default: 10" in help_text
-    assert "default: 25" in help_text
-    assert "default: 10000" in help_text
-    assert "default: ame,fimo,streme" in help_text
-    assert "--motif-mode" in help_text
-    assert "--positive-fasta" in help_text
-    assert "--control-fasta" in help_text
-    assert "--motif-annotations" in help_text
-    assert "default: site" in help_text
-    assert "51-nt" in help_text
+    tool = get_command(app).commands["tool"]
+    tool_params = {parameter.name: parameter for parameter in tool.params}
+    tool_options = {
+        option for parameter in tool.params for option in getattr(parameter, "opts", ())
+    }
+    assert {
+        "--sequence-scope",
+        "--blast-task",
+        "--motif-methods",
+        "--motif-mode",
+        "--positive-fasta",
+        "--control-fasta",
+        "--motif-annotations",
+    } <= tool_options
+    assert tool_params["sequence_scope"].default == "candidate"
+    assert "default: candidate" in tool_params["sequence_scope"].help.casefold()
+    assert tool_params["blast_task"].default == "blastn-short"
+    assert "default: blastn-short" in tool_params["blast_task"].help.casefold()
+    assert tool_params["evalue"].default == 10
+    assert "default: 10" in tool_params["evalue"].help.casefold()
+    assert tool_params["flank"].default == 25
+    assert "default: 25" in tool_params["flank"].help.casefold()
+    assert tool_params["max_per_label"].default == 10000
+    assert "default: 10000" in tool_params["max_per_label"].help.casefold()
+    assert tool_params["motif_methods"].default == "ame,fimo,streme"
+    assert "default: ame,fimo,streme" in tool_params["motif_methods"].help.casefold()
+    assert tool_params["motif_mode"].default == "site"
+    assert "default: site" in tool_params["motif_mode"].help.casefold()
+    assert "51-nt" in tool_params["flank"].help
     assert _motif_methods("ame,STREME") == ("ame", "streme")
 
     with pytest.raises(Exception, match="comma-separated subset"):
