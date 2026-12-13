@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+# Purpose: Freeze package-visible Web workflow and reference contracts for drift checks
+# Created: 2026-12-12
+# Creator: Quasimodo
+# Last modified: 2026-12-12
+"""Generate or verify the internal Web-contract compatibility snapshot."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import tempfile
+from importlib.resources import files
+from pathlib import Path
+from typing import Any
+
+from glycornascout.adapter_contract import AdapterSpec, adapter_registry
+from glycornascout.autobuild import AutoBuildManager, SourcePlanItem
+from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
+from glycornascout.prepared_roles import REQUIRED_ROLES
+from glycornascout.runtime import discover_runtime, engine_key, native_assay
+
+DEFAULT_OUTPUT = Path("src/glycornascout/resources/web-contract-snapshot.json")
+SOURCE_COMPILER_ADAPTATIONS = Path(
+    "native-runtime/web/glycoserver/source_compiler/source-adaptations.json"
+)
+
+
+def _canonical_bytes(payload: object) -> bytes:
+    return json.dumps(
+        payload,
+        ensure_ascii=True,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("utf-8")
+
+
+def _sha256_bytes(payload: bytes) -> str:
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _resource_bytes(relative: str) -> bytes:
+    return files("glycornascout").joinpath("resources", *relative.split("/")).read_bytes()
+
+
+def _resource_json(relative: str) -> dict[str, Any]:
+    payload = json.loads(_resource_bytes(relative))
+    if not isinstance(payload, dict):
+        raise ValueError(f"Packaged resource must be a JSON object: {relative}")
+    return payload
+
+
+def _adapter_record(spec: AdapterSpec) -> dict[str, object]:
+    resources = [
+        {
+            "source": resource.source,
+            "target": resource.target,
+            "sha256": resource.sha256,
+            "template_sha256": resource.template_sha256,
+        }
+        for resource in spec.resources
+    ]
+    return {
+        "engine_key": spec.engine_key,
+        "template_revision": spec.template_revision,
+        "template_provenance_sha256": spec.template_provenance_sha256,
+        "replicate_mode": spec.replicate_mode,
+        "defaults": spec.defaults,
+        "resource_count": len(resources),
+        "resource_contract_sha256": _sha256_bytes(_canonical_bytes(resources)),
+    }
+
+
+def _source_record(item: SourcePlanItem) -> dict[str, object]:
+    artifacts: list[dict[str, str]] = []
+    if item.sha256_by_filename:
+        artifacts.extend(
+            {"filename": filename, "sha256": item.sha256_by_filename[filename]}
+            for filename in sorted(item.sha256_by_filename)
+        )
+    elif item.sha256_by_index:
+        artifacts.extend(
+            {"index": str(index), "sha256": checksum}
+            for index, checksum in enumerate(item.sha256_by_index)
+        )
+    elif item.sha256:
+        artifacts.append({"sha256": item.sha256})
+    return {
+        "source_id": item.source_id,
+        "role": item.role,
+        "format": item.format,
+        "provider": item.provider,
+        "database": item.database,
+        "release": item.release,
+        "assembly": item.assembly,
+        "accession": item.accession,
+        "snapshot": item.snapshot,
+        "checksum_status": item.checksum_status,
+        "artifact_count": len(artifacts),
+        "artifact_contract_sha256": _sha256_bytes(_canonical_bytes(artifacts)),
+    }
+
+
+def _reference_record(reference: dict[str, Any]) -> dict[str, object]:
+    raw_files = reference.get("files")
+    if not isinstance(raw_files, list):
+        raise ValueError("Native reference files must be a list")
+    reference_files = []
+    for row in raw_files:
+        if not isinstance(row, dict):
+            raise ValueError("Native reference file records must be objects")
+        reference_files.append(
+            {
+                "role": str(row.get("role") or ""),
+                "format": str(row.get("format") or ""),
+                "required": bool(row.get("required", False)),
+                "sha256": str(row.get("sha256") or ""),
+            }
+        )
+    return {
+        "assembly": str(reference.get("assembly") or ""),
+        "reference_snapshot": str(reference.get("reference_snapshot") or ""),
+        "reference_revision": reference.get("reference_revision"),
+        "native_manifest_sha256": str(reference.get("native_manifest_sha256") or ""),
+        "source_manifest_sha256": str(reference.get("source_manifest_sha256") or ""),
+        "bundle_complete_sha256": str(reference.get("bundle_complete_sha256") or ""),
+        "files": sorted(reference_files, key=lambda item: str(item["role"])),
+    }
+
+
+def build_snapshot() -> dict[str, object]:
+    """Build a deterministic snapshot from the package's bundled contracts."""
+    runtime = discover_runtime()
+    registry_bytes = _resource_bytes("native-runtime/registry/registry.json")
+    registry = _resource_json("native-runtime/registry/registry.json")
+    adapter = adapter_registry()
+    native_by_pipeline = {
+        str(item["pipeline_id"]): item
+        for item in registry.get("workflows", [])
+        if isinstance(item, dict) and item.get("pipeline_id")
+    }
+    if len(native_by_pipeline) != len(WORKFLOWS):
+        raise ValueError("Bundled native registry must contain twelve workflows")
+
+    manager = AutoBuildManager(runtime)
+    workflows: list[dict[str, object]] = []
+    with tempfile.TemporaryDirectory(prefix="glycornascout-web-contract-") as temporary:
+        root = Path(temporary)
+        for workflow in WORKFLOWS:
+            native_key = engine_key(workflow.public_id)
+            spec = adapter.workflows[native_key]
+            native = native_by_pipeline[native_key]
+            references = native.get("references")
+            if not isinstance(references, dict):
+                raise ValueError(f"Native workflow has no reference matrix: {native_key}")
+            reference_matrix = {
+                species: _reference_record(references[species]) for species in CORE_SPECIES
+            }
+            source_plans: dict[str, object] = {}
+            for species in CORE_SPECIES:
+                plan = manager.plan(
+                    workflow.public_id,
+                    species,
+                    root / workflow.public_id / species,
+                    allow_network=False,
+                )
+                if not plan.executable or plan.manual_required:
+                    raise ValueError(
+                        f"Core plan is not self-contained: {workflow.public_id}/{species}"
+                    )
+                integrity = plan.integrity
+                if integrity["unpinned_count"] != 0:
+                    raise ValueError(
+                        f"Core plan contains unpinned sources: {workflow.public_id}/{species}"
+                    )
+                source_plans[species] = {
+                    "assembly": plan.assembly,
+                    "source_count": integrity["source_count"],
+                    "static_pinned_count": integrity["static_pinned_count"],
+                    "dynamic_snapshot_count": integrity["dynamic_snapshot_count"],
+                    "dynamic_observed_count": integrity["dynamic_observed_count"],
+                    "unpinned_count": integrity["unpinned_count"],
+                    "sources": [
+                        _source_record(item)
+                        for item in sorted(plan.sources, key=lambda row: row.role)
+                    ],
+                }
+            workflows.append(
+                {
+                    "public_id": workflow.public_id,
+                    "display_name": workflow.display_name,
+                    "native_assay": native_assay(workflow.public_id),
+                    "route": workflow.route,
+                    "pipeline_id": native_key,
+                    "adapter": _adapter_record(spec),
+                    "native_template": {
+                        "delivery_revision": native.get("delivery_template", {}).get("revision"),
+                        "delivery_provenance_sha256": native.get("delivery_template", {}).get(
+                            "provenance_sha256"
+                        ),
+                        "execution_revision": native.get("execution_template", {}).get("revision"),
+                        "execution_provenance_sha256": native.get("execution_template", {}).get(
+                            "provenance_sha256"
+                        ),
+                    },
+                    "reference_matrix": reference_matrix,
+                    "source_plans": source_plans,
+                }
+            )
+
+    adaptations = _resource_json(SOURCE_COMPILER_ADAPTATIONS.as_posix())
+    return {
+        "schema_version": 1,
+        "snapshot_kind": "package-visible-web-science-contract",
+        "native_registry": {
+            "schema_version": registry.get("schema_version"),
+            "status": registry.get("status"),
+            "production_cutover": registry.get("production_cutover"),
+            "profiles": registry.get("profiles"),
+            "reference_snapshot": registry.get("reference_snapshot"),
+            "source_artifact_validation": registry.get("source_artifact_validation"),
+            "registry_sha256": _sha256_bytes(registry_bytes),
+        },
+        "workflow_contract_sha256": _sha256_bytes(_resource_bytes("workflow-contract.json")),
+        "adapter_contract": {
+            "contract_version": adapter.contract_version,
+            "contract_sha256": _sha256_bytes(_resource_bytes("adapter-contract.json")),
+        },
+        "source_lock_sha256": _sha256_bytes(_resource_bytes("source-lock.json")),
+        "native_runtime_manifest_sha256": _sha256_bytes(
+            _resource_bytes("native-runtime/manifest.json")
+        ),
+        "web_production_equivalence_verified": False,
+        "intentional_differences": [
+            {
+                "id": "public-identity-redaction",
+                "scope": "all workflows",
+                "reason": (
+                    "CLI, API, reports and errors expose public_id/display_name; "
+                    "pipeline_id remains internal."
+                ),
+            },
+            {
+                "id": "package-owned-adapter-overlays",
+                "scope": "adapter contract",
+                "reason": (
+                    "The wheel replaces only declared task-local files after template "
+                    "provenance checks."
+                ),
+            },
+            {
+                "id": "offline-source-compiler-adaptations",
+                "scope": "source compiler",
+                "reason": (
+                    "The declared offline adaptations are hash-locked and scoped to "
+                    "source preparation."
+                ),
+                "paths": [
+                    str(item.get("path"))
+                    for item in adaptations.get("adaptations", [])
+                    if isinstance(item, dict)
+                ],
+            },
+            {
+                "id": "cell21-optional-prepared-roles",
+                "scope": "GlycoRNA-RT-stop-mapping",
+                "reason": (
+                    "Prepared-role authoring requires the seven core roles; bundled Web references "
+                    "may additionally supply reference_catalog and rna_fasta."
+                ),
+                "package_required_roles": list(REQUIRED_ROLES["GlycoRNA-RT-stop-mapping"]),
+                "optional_extra_roles": ["reference_catalog", "rna_fasta"],
+            },
+        ],
+        "workflows": workflows,
+    }
+
+
+def _atomic_json(path: Path, payload: object) -> None:
+    encoded = json.dumps(payload, ensure_ascii=True, indent=2, sort_keys=True) + "\n"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        "w",
+        encoding="utf-8",
+        dir=path.parent,
+        prefix=f".{path.name}.",
+        delete=False,
+    ) as stream:
+        temporary = Path(stream.name)
+        stream.write(encoded)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(path)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Fail if the checked-in snapshot differs from the package contracts.",
+    )
+    args = parser.parse_args(argv)
+    expected = build_snapshot()
+    if args.check:
+        if not args.output.is_file():
+            print(f"Web contract snapshot is missing: {args.output}")
+            return 1
+        current = json.loads(args.output.read_text(encoding="utf-8"))
+        if current != expected:
+            print(
+                "Web contract snapshot drift detected. Run "
+                f"`python {Path(__file__).as_posix()} --output {args.output.as_posix()}`."
+            )
+            return 1
+        print(f"verified Web contract snapshot: {args.output}")
+        return 0
+    _atomic_json(args.output, expected)
+    workflows = expected["workflows"]
+    if not isinstance(workflows, list):
+        raise ValueError("Generated Web contract snapshot has no workflow list")
+    print(
+        f"wrote {len(workflows)} workflows and "
+        f"{len(workflows) * len(CORE_SPECIES)} core source plans to {args.output}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

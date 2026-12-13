@@ -2,7 +2,7 @@
 # Purpose: Check package inputs and task bindings against the active WebServer registry
 # Created: 2026-12-09
 # Creator: Quasimodo
-# Last modified: 2026-12-09
+# Last modified: 2026-12-10
 """Check all registered workflow/species designs; optionally build native task configurations."""
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from glycornascout.catalog import supported_combinations
 from glycornascout.config import AnalysisConfig, SampleConfig
 from glycornascout.contract import workflow_contract
 from glycornascout.engine import WebserverEngine, _bind_fastq_names, build_design
-from glycornascout.runtime import activated_runtime, discover_runtime
+from glycornascout.runtime import activated_runtime, discover_runtime, engine_key
 
 OVERRIDES = {
     "amour": {"tpm": 45},
@@ -140,23 +140,29 @@ def main() -> int:
             entry = current_entry()
             if entry is None:
                 raise RuntimeError("No active unified WebServer registry")
-            for pid, species in supported_combinations():
-                contract = workflow_contract(pid)
+            for public_id, species in supported_combinations():
+                native_key = engine_key(public_id)
+                contract = workflow_contract(public_id)
                 bind = args.bind == "all" or (
                     args.bind == "examples" and species == contract.example_species
                 )
-                folder = root / pid / species
+                folder = root / public_id / species
                 if bind:
                     (folder / "fastq").mkdir(parents=True)
-                template = entry.template(pid, species, example=False, include_downloads=False)
-                schema = sample_schema_for_profile(pid, species)
-                samples = _samples(pid, schema, folder / "fastq", write=bind)
+                template = entry.template(
+                    native_key, species, example=False, include_downloads=False
+                )
+                schema = sample_schema_for_profile(native_key, species)
+                samples = _samples(native_key, schema, folder / "fastq", write=bind)
                 record: dict[str, Any] = {
-                    "workflow": pid,
+                    "workflow": public_id,
                     "species": species,
                     "assembly": template["assembly"],
                 }
-                for settings, overrides in (("defaults", {}), ("overrides", OVERRIDES[pid])):
+                for settings, overrides in (
+                    ("defaults", {}),
+                    ("overrides", OVERRIDES[native_key]),
+                ):
                     config = AnalysisConfig(
                         workflow=contract.name,
                         species=species,
@@ -190,28 +196,38 @@ def main() -> int:
                             assert missing["group_id"] in str(error)
                             record["incomplete_group_rejected"] = True
                         else:
-                            raise AssertionError(f"{pid}/{species}: incomplete group was accepted")
+                            raise AssertionError(
+                                f"{public_id}/{species}: incomplete group was accepted"
+                            )
                     assert {
                         key: design["analysis_parameters"][key] for key in config.parameters
                     } == config.parameters
                     if bind and settings == "overrides":
                         result = WebserverEngine(runtime).run(config)
-                        saved = yaml.safe_load(result.configuration.read_text(encoding="utf-8"))
+                        native_configuration = result.job_directory / "config.yaml"
+                        saved = yaml.safe_load(native_configuration.read_text(encoding="utf-8"))
+                        effective = json.loads(
+                            (result.job_directory / "effective.json").read_text(encoding="utf-8")
+                        )
+                        assert effective["schema_version"] == 1
+                        assert effective["status"] == "bound"
+                        assert effective["parameters"] == overrides
                         for key, value in overrides.items():
-                            assert saved["parameters"]["web_parameters"][key] == value
+                            assert effective["adapter_parameters"][key] == value
+                        assert "web_parameters" not in saved["parameters"]
                         binding = json.loads(
                             (result.job_directory / "task-binding.json").read_text(encoding="utf-8")
                         )
                         assert (
                             binding["config_sha256"]
-                            == hashlib.sha256(result.configuration.read_bytes()).hexdigest()
+                            == hashlib.sha256(native_configuration.read_bytes()).hexdigest()
                         )
                         group_runs = (
                             prepare(result.job_directory, saved["web_design"])
                             if requires_fanout(saved["web_design"])
                             else []
                         )
-                        assert len(group_runs) == (0 if pid == "scoops" else 2)
+                        assert len(group_runs) == (0 if native_key == "scoops" else 2)
                         record["task_binding"] = {
                             "group_runs": len(group_runs),
                             "parameters": overrides,
@@ -225,7 +241,7 @@ def main() -> int:
                 record["source_roles"] = [item.role for item in plan.sources]
                 receipt.append(record)
                 print(
-                    f"{pid}/{species}: {len(samples)} libraries, "
+                    f"{public_id}/{species}: {len(samples)} libraries, "
                     f"{len(plan.sources)} source roles; bound={bind}",
                     flush=True,
                 )

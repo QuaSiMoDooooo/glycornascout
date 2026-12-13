@@ -1,0 +1,22 @@
+name: glycorna
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - hisat2=2.2.1
+  - samtools=1.24
+  - cutadapt=5.2
+  - htseq=2.1.2
+  - fastqc=0.12.1
+  - multiqc=1.35
+  - bioconductor-deseq2=1.50.2
+  - pandas
+  - numpy
+  - scipy
+  - openpyxl
+  - matplotlib
+  - requests
+  - pigz
+# Minimal analysis environment specification; actual versions are recorded in
+# software-versions.json, pip-freeze.txt, and per-fit R-sessionInfo.txt.

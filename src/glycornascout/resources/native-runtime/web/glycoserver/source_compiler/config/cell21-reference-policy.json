@@ -1,0 +1,15 @@
+{
+  "revision": "direct-sources-v2",
+  "pipeline_id": "cell21",
+  "allowed_rna_types": ["RNase_P_RNA", "SRP_RNA", "YRNA", "Y_RNA", "miRNA", "ncRNA", "pre_miRNA", "rRNA", "scaRNA", "snRNA", "snoRNA", "tRNA", "telomerase_RNA"],
+  "repeat_types": ["snRNA", "snoRNA", "rRNA", "SRP_RNA", "YRNA", "Y_RNA"],
+  "trna_selection": "explicit GTRNADB tRNA membership in pinned RNAcentral provider mapping",
+  "rrna_selection": "all source-typed rRNA in the pinned whole species library; no historical curated ID whitelist",
+  "annotation_sources": ["RNAcentral 28 direct-joined-v2", "miRBase 23.1 direct-v1"],
+  "exact_representative": "source priority RNAcentral then miRBase; exact complete sequence SHA256; source ID lexical order; no sample dependence",
+  "projection": "same-assembly direct exon blocks with verified complete source sequence identity only",
+  "unlocated_rnas": "retain alignment sequences and source reasons; never manufacture genomic loci",
+  "native_cascade": ["repeat", "trna", "genome"],
+  "human_viral_filters": "must be separately sourced and verified before a complete human workflow bundle is published",
+  "genome_mask": false
+}

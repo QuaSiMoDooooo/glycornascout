@@ -1,0 +1,32 @@
+{
+  "sources": [
+    {
+      "id": "cell21-human-filter-DV",
+      "path": "cell21-human-filter-DV/U87411.1.fa",
+      "sha256": "34de03a0655ea359ba15f6b22d6c7b4fc815f5d1c30aa91e48ba6d23933029b2",
+      "source_url": "https://www.ebi.ac.uk/ena/browser/api/fasta/U87411.1?download=false",
+      "scientific_use": "Fixed human Cell21 read-filter source; independent of user RNA reference construction"
+    },
+    {
+      "id": "cell21-human-filter-ZV",
+      "path": "cell21-human-filter-ZV/KU501215.1.fa",
+      "sha256": "b046895358204aead463fac61aeb5a66f563db265915bd0c79e56d771402a69c",
+      "source_url": "https://www.ebi.ac.uk/ena/browser/api/fasta/KU501215.1?download=false",
+      "scientific_use": "Fixed human Cell21 read-filter source; independent of user RNA reference construction"
+    },
+    {
+      "id": "cell21-human-filter-HCV_JFH1",
+      "path": "cell21-human-filter-HCV_JFH1/AB047639.1.fa",
+      "sha256": "bc5c34269d9ae1b0b8bcf44a1ec08a1c9df74b56c4839ff8a2b117075dff62df",
+      "source_url": "https://www.ebi.ac.uk/ena/browser/api/fasta/AB047639.1?download=false",
+      "scientific_use": "Fixed human Cell21 read-filter source; independent of user RNA reference construction"
+    },
+    {
+      "id": "dfam-human-consensus",
+      "path": "dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+      "sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+      "source_url": "https://dfam.org/releases/Dfam_4.0/families/Dfam-curated_only-1.embl.gz",
+      "scientific_use": "Fixed human Cell21 read-filter source; independent of user RNA reference construction"
+    }
+  ]
+}

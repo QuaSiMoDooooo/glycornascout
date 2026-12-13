@@ -1,0 +1,134 @@
+{
+  "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source",
+  "source_resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source",
+  "files": [
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/01-preprocess/script/capture-provenance.py",
+      "sha256": "f3b31f96e1e1cb70636b66079620b9aae1823e6c0a58e3723db368eaee4d810a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/01-preprocess/script/verify-inputs.py",
+      "sha256": "e68657c745f6bba514b79fc66e99605a021a34869a0f3209a2deebab3927ddab"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/control-library-io.py",
+      "sha256": "3b763940105282ffea1767350545b22287b01548948756c903b581e45cba7ec9"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/diagnose-run-dedup.py",
+      "sha256": "8a691145c5cbf58099eb4cfd0542fbc2f546b64d20ba0400f8523ee01d870779"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/recovery_gates.py",
+      "sha256": "f227bf0bb16e8492bde6f3305656dfbe0da10ab03d0986b91fe71ba6dc5e6e8c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/repair-hard-bam.py",
+      "sha256": "853a229ac14152e1bf3eba0327f791ef47ce07181dc7bc855eea9da12c30361e"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/reprocess-sort-collisions.py",
+      "sha256": "c798a5a4c2326a30bc081176a62d07e3c3b88de353396a3c81c5859bb0ba4320"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/run-libraries.py",
+      "sha256": "3c351c7575ce287b1c5cfb69b11f56a120b6ef168a58248e2ab8823de777a63c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/run-pileups.py",
+      "sha256": "050e934c54b98f83d973725c05453791aada9da044a5f81e4f5af0889366cbfb"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/scheduled-monitor.py",
+      "sha256": "af3b69e8a9c4da2b79afc1ea535c708ef6b4a67b350fcde8d166e02f2fc90db2"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/umi-em-dedup.py",
+      "sha256": "eeba9069dd72805a65f27b7883c433f42d719203bf2714910c95b6939b38c254"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/verify-cache-optimization.py",
+      "sha256": "90d5fd3f50bc8a6eb8393720a104ab5c4a96d59af006529a8b59391e3d52294e"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/verify-checkpoint-recovery.py",
+      "sha256": "d0b51cf612da3d20cfbee63571eee2b4bbd100c9031499966927503b639b793f"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/verify-streamed-sort.py",
+      "sha256": "c06bdd416ffaf7d5f312ee3d50c9c0eab084afbcb92a25363ac0f7bae63d9d7e"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/02-align-quantify/script/verify-umi-cases.py",
+      "sha256": "84f560796e7fd38a8c1de6b6315c14bc9f3462706db200ed071f49d4e78c91a5"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/03-differential-compare/script/finish-active-run.py",
+      "sha256": "4f302472e5d96e78b2c17cdc266c7fe9fc0ff1397fbdaa0c9c5675a5f0da450f"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/03-differential-compare/script/prepare-variant-matrices.py",
+      "sha256": "1b84025495f44dbed55cec0242e55d440b54d71d6b81022bdfb646c7d6335444"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/03-differential-compare/script/run-clustering.R",
+      "sha256": "37668d8d091e2efcd5f146cbc3ac8c1a98d3499b623fa9330022e94d3cf2000d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/03-differential-compare/script/run-enrichment.R",
+      "sha256": "f847abdec10700356ce1730f1f369142f9a436eb01d5661419f7c4e08729cb1c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/03-differential-compare/script/run-sequence-context.py",
+      "sha256": "663d0018f95b639b7eac044779be24e497d430250d96d57e74cade45508b2b85"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/03-differential-compare/script/run-variants.R",
+      "sha256": "174603d30970fc16bbe5762e2e80351509b84eacad03e3be0185c405564b538d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/03-differential-compare/script/summarize-and-compare.py",
+      "sha256": "7149497cc0ee20cf127f78e909744b6c45c02aa4b7817f8d098c900e39780333"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/03-differential-compare/script/verify-completion.py",
+      "sha256": "60cae937ea1f5b62a2ab8cb709102bacf24b9a4eca4f7373705413fbf759dd98"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/03-differential-compare/script/write-report.py",
+      "sha256": "e3b5d515fdd440bf42be23e2ada5676c6be55cd468aa540b29d9c22ea6fc3cfc"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/config/em-adaptations.json",
+      "sha256": "85657a298217a6c691a8bfbd4519621cec7c444367daf088393e9b8b0a1df43b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/config/parameters.json",
+      "sha256": "eabcb89b871b236dda2b5cda57176c7e3e398e70b0ac3806ee22fcea85bdac60"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/config/resume-execution.json",
+      "sha256": "251ff6e820a73ab063a8aa3eaccb3fc319466883085bc6437d57af6f7fb5215a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/config/samples.json",
+      "sha256": "2da2eae56e1602c817bb4f6e37c736ae95f7e5abc9876de86e4766bdc850e055"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/config/software-version-details.json",
+      "sha256": "090ba58b51eacbe88f277ecb7d8557315846eea446c7a79c70e058623838e7d1"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/config/streamed-sort-fixture.json",
+      "sha256": "fff50898ad6d998813d15dbde15b45652ce9b4203e7dd65cdf93bc3c59a12774"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/config/tail-execution.json",
+      "sha256": "044b8c480ca58cb071c18962ff99a1bdd0b22a6ce1c8f696bd124ac3013005ca"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source/main/run-all.sh",
+      "sha256": "5e133dcfc0eb44b70f356fde54d25d61a7dae27c1051b5a5798140a3dd7e0e44"
+    }
+  ]
+}

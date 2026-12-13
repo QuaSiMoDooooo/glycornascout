@@ -1,0 +1,98 @@
+# Purpose: Run the human GlycoRNA workflow for one service task
+# Created: 2026-10-11
+# Creator: Quasimodo
+# Last modified: 2026-10-15
+"""General human input branches; archived computational core remains immutable."""
+from pathlib import Path
+import subprocess
+import sys
+
+OUT = Path(config['output_dir'])
+ROOT = Path(workflow.basedir)
+ARCHIVE = Path(config['archive_root'])
+DESIGN = config['design']
+FMT = DESIGN['input_format']
+FILES = config['files']
+RUNS = {s['run_id']: s for s in DESIGN['samples']}
+STAGES = tuple(stage['name'] for stage in config.get('references', {}).get('stages', [])) or ('DV', 'ZV', 'HCV_JFH1', 'repeat', 'retroviral', 'trna', 'genome')
+STEPS = ARCHIVE / 'workflow/scripts/human_steps.py'
+GENERAL = ROOT / 'general.py'
+REF = (ARCHIVE / config['references']['root']).resolve() if 'root' in config['references'] else None
+RESULT = str(OUT / 'result/candidates.tsv')
+EVIDENCE = str(OUT / 'result/evidence.tsv')
+QC = str(OUT / 'result/qc.tsv')
+COMPARISON = str(OUT / 'result/archive-comparison.json')
+SIGNAL_TABLE = str(OUT / 'result/signals.tsv')
+
+rule all:
+    input: [RESULT, EVIDENCE, QC, COMPARISON] + ([SIGNAL_TABLE] if FMT != 'count_table' else [])
+
+if FMT == 'count_table':
+    rule count_table:
+        input: FILES['matrix']
+        output: RESULT, EVIDENCE, QC, COMPARISON
+        run:
+            subprocess.run([sys.executable, str(GENERAL), 'count-table',
+                            '--config', workflow.configfiles[0], '--output', str(OUT)], check=True)
+else:
+    def run_file(wc):
+        return FILES[RUNS[wc.run]['file_key']]
+
+    if FMT in {'fastq', 'collapsed_fasta'}:
+        rule prepare:
+            input: run_file
+            output: str(OUT / 'preprocess/{run}/ready.fastq')
+            wildcard_constraints: run='|'.join(RUNS)
+            run:
+                subprocess.run([sys.executable, str(GENERAL), 'prepare', '--config', workflow.configfiles[0],
+                                '--run', wildcards.run, '--output', output[0]], check=True)
+
+        def stage_input(wc):
+            if wc.stage == STAGES[0]:
+                return str(OUT / f'preprocess/{wc.run}/ready.fastq')
+            previous = STAGES[STAGES.index(wc.stage)-1]
+            return str(OUT / f'mapping/{wc.run}/{previous}.unaligned.fastq.gz')
+
+        rule stage:
+            input:
+                reads=stage_input,
+                reference_manifest=lambda wc: [config['references']['manifest']] if config['design'].get('reference_source') in {'catalog', 'custom'} else []
+            output:
+                signal=str(OUT / 'mapping/{run}/{stage}.signal.json.gz'),
+                unaligned=str(OUT / 'mapping/{run}/{stage}.unaligned.fastq.gz'),
+                accounting=str(OUT / 'mapping/{run}/{stage}.accounting.tsv')
+            wildcard_constraints: run='|'.join(RUNS), stage='|'.join(STAGES)
+            threads: config['mapping']['threads_per_job']
+            run:
+                subprocess.run([sys.executable, str(GENERAL), 'stage', '--config', workflow.configfiles[0],
+                                '--run', wildcards.run, '--stage', wildcards.stage, '--input', input.reads,
+                                '--signal', output.signal, '--unaligned', output.unaligned,
+                                '--accounting', output.accounting, '--threads', str(threads)], check=True)
+
+        SIGNALS = expand(str(OUT / f'mapping/{{run}}/{STAGES[-1]}.signal.json.gz'), run=RUNS)
+        def signals(wc):
+            return SIGNALS
+    else:
+        rule bam_signal:
+            input: bam=run_file, bai=lambda wc: FILES[f"{RUNS[wc.run]['file_key']}_bai"]
+            output: str(OUT / 'mapping/{run}/genome.signal.json.gz')
+            wildcard_constraints: run='|'.join(RUNS)
+            run:
+                subprocess.run([sys.executable, str(GENERAL), 'bam-signal', '--config', workflow.configfiles[0],
+                                '--run', wildcards.run, '--output', output[0]], check=True)
+        SIGNALS = expand(str(OUT / 'mapping/{run}/genome.signal.json.gz'), run=RUNS)
+        def signals(wc):
+            return SIGNALS
+
+    def summary_inputs(wc):
+        files = [*signals(wc), str(ROOT / 'site_statistics.py')]
+        if DESIGN.get('reference_source') in {'catalog', 'custom'}:
+            files += [config['references']['manifest'], str(ROOT / 'generic_site.py')]
+        return files
+
+    rule summarize:
+        input: summary_inputs
+        output: RESULT, EVIDENCE, QC, COMPARISON, SIGNAL_TABLE
+        run:
+            subprocess.run([sys.executable, str(GENERAL), 'summarize', '--config', workflow.configfiles[0],
+                            '--output', str(OUT)], check=True)

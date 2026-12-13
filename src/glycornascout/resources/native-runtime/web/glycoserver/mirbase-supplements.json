@@ -1,0 +1,82 @@
+{
+  "release": "22.1",
+  "sources": {
+    "mature": {
+      "path": "runtime/reference-sources/mirbase/22.1/mature.fa",
+      "url": "https://www.mirbase.org/download_version_files/22.1/mature.fa",
+      "sha256": "3c521fc9bea3c7993e71cf188b11caf73e2d40ac83454e32876455317cc6d342"
+    },
+    "hairpin": {
+      "path": "runtime/reference-sources/mirbase/22.1/hairpin.fa",
+      "url": "https://www.mirbase.org/download_version_files/22.1/hairpin.fa",
+      "sha256": "57419931ac0421c5dcbe871128b48d4b2ee1af219313f6183388be8da9b52517"
+    },
+    "dat": {
+      "path": "runtime/reference-sources/mirbase/22.1/miRNA.dat",
+      "url": "https://www.mirbase.org/download_version_files/22.1/miRNA.dat",
+      "sha256": "a88a764bbb468963314c0af4f3df1b57c88c0de73354808222aae22937377e4a"
+    }
+  },
+  "species": {
+    "human": {
+      "prefix": "hsa",
+      "assembly": "GRCh38",
+      "assembly_accession": "NCBI_Assembly:GCA_000001405.15",
+      "gff": {
+        "path": "runtime/reference-sources/mirbase/22.1/hsa.gff3",
+        "url": "https://www.mirbase.org/download_version_genome_files/22.1/hsa.gff3",
+        "sha256": "d02c0b4e9a401e66240418a572a10732b103dd64acfd10f59df171bcbbd40f59"
+      }
+    },
+    "mouse": {
+      "prefix": "mmu",
+      "assembly": "GRCm38",
+      "assembly_accession": "NCBI_Assembly:GCA_000001635.2",
+      "gff": {
+        "path": "runtime/reference-sources/mirbase/22.1/mmu.gff3",
+        "url": "https://www.mirbase.org/download_version_genome_files/22.1/mmu.gff3",
+        "sha256": "3d56be0a52a93131cae3fdccb7aad7694c615f9ac6890a287e64ac488285f1c1"
+      }
+    },
+    "rat": {
+      "prefix": "rno",
+      "assembly": "Rnor_6.0",
+      "assembly_accession": "NCBI_Assembly:GCA_000001895.4",
+      "gff": {
+        "path": "runtime/reference-sources/mirbase/22.1/rno.gff3",
+        "url": "https://www.mirbase.org/download_version_genome_files/22.1/rno.gff3",
+        "sha256": "9f74993095c70597cc4bf3a892b39b656c15907e03991ac834960a4083d7b8d2"
+      }
+    },
+    "fruit-fly": {
+      "prefix": "dme",
+      "assembly": "Release_6",
+      "assembly_accession": "NCBI_Assembly:GCA_000001215.4",
+      "gff": {
+        "path": "runtime/reference-sources/mirbase/22.1/dme.gff3",
+        "url": "https://www.mirbase.org/download_version_genome_files/22.1/dme.gff3",
+        "sha256": "bce0b78d963a571b437824cca7eb38098cd1c55f9ba7afd29c049e2b331600af"
+      }
+    },
+    "zebrafish": {
+      "prefix": "dre",
+      "assembly": "GRCz11",
+      "assembly_accession": "NCBI_Assembly:GCA_000002035.4",
+      "gff": {
+        "path": "runtime/reference-sources/mirbase/22.1/dre.gff3",
+        "url": "https://www.mirbase.org/download_version_genome_files/22.1/dre.gff3",
+        "sha256": "e432ae6ce1b71d44a0d952ed5e85131163589a4cd5129b0313071d2f2d370911"
+      }
+    },
+    "arabidopsis": {
+      "prefix": "ath",
+      "assembly": "TAIR10",
+      "assembly_accession": "NCBI_Assembly:GCA_000001735.1",
+      "gff": {
+        "path": "runtime/reference-sources/mirbase/22.1/ath.gff3",
+        "url": "https://www.mirbase.org/download_version_genome_files/22.1/ath.gff3",
+        "sha256": "5731e9ee61be6e7368b5ed2b0f6294b48539d55a03697f50808ba5cfcd92bd60"
+      }
+    }
+  }
+}

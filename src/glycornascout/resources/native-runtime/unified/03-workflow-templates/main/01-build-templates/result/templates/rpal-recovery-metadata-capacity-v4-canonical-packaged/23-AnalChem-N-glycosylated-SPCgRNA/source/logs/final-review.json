@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "workflow_scripts": 15,
+  "O_source_files_unchanged": 10,
+  "local_markdown_links": "PASS",
+  "python_syntax": "PASS",
+  "candidate_records": 4598,
+  "candidate_class_id_union": 2554,
+  "old_full_blast_and_literal_outputs_removed": true,
+  "original_staged_diff_unchanged": true,
+  "full_workflow_exit_code": 0,
+  "full_execution_validation": "PASS",
+  "blocked_git_large_files": 117
+}

@@ -1,0 +1,6 @@
+{
+  "fisher_test_tables": 6,
+  "hypergeom_matches_scipy_fisher": true,
+  "BH_matches_R_p_adjust": true,
+  "BH_ties_zeros_ones_checked": true
+}

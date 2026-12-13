@@ -1,0 +1,16 @@
+{
+  "inputs": {
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/script/build-selected-web-registry-v2.py": "84080ac610da7f6c4f678604f9e2621a39a3d5632910d6c257d4e51fd5e97214",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/src/unified-workflow-registry-v2.py": "4ef451f0e81e16863da295d5628519a2b8cedea3395f0165e7556c469502c3a0",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/src/unified-workflow-registry.py": "e9dc30e453a64a62e0f0366e3e4fb25185fd49c10a61eae4e180cf57581fd1e1",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/script/bind-metadata-capacity-templates.py": "6b08f9d491864e37e04dee3eb8d70b40b5643165cf4ebefdb6eebd55f537404a",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/src/metadata-template-contract.py": "649544223477b57f1c3cea73cd692a5d23ac48f1f429f03d8e10c42023d643b5",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/config/web-workflow-selection-rpal-recovery-metadata-capacity-v4-canonical-packaged.json": "71eb01257563016b27d59403cd6deef6bb9d10a568f93ce362e81c5c11d5160c",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/config/workflows.json": "7d9a81ac0f61ccbc42d9cd085d89cc6d83f61dd7e6416dc4ae7653e7d80f574e",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/config/structure-reference-selection.json": "2fdbddf68df7472e5910db296363c9bd72b37adcbc9bebaf1861dcfd402c31fe",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/config/species.json": "099ffc0a645918cec0424b4389b48715cd00f26c2ddca54c0875f31a1edd6a26",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/04-validation/main/01-evaluate/result/prepared-source-catalogues/manifest-v1/catalogue.json": "aa973629c393e56d9cab7655ddf27126bf7b3fd030ae02fc56433e324a2e0c81"
+  },
+  "preflight": false,
+  "started_at": "2026-11-13T19:52:14.406854+00:00"
+}

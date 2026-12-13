@@ -1,0 +1,1392 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-11-06T17:16:55.266633+00:00",
+  "policy": "legacy baseline only; never a unified reference fallback",
+  "core_reference_combinations": 84,
+  "extra_reference_combinations": 1,
+  "source_commits": {
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline": "3d8661fda78ece5ccf65485e5808ab8880a95c99",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver": "1191ccf76e7798e82112594c8669ce33989a449c"
+  },
+  "workflows": [
+    {
+      "pipeline_id": "surface",
+      "workflow_name": "20-GB-Surface-seq",
+      "source_name": "20 GB Surface-seq",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/20 GB Surface-seq",
+      "legacy_config": {
+        "study": "20 GB Surface-seq",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/20 GB Surface-seq",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/mouse-offical",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/human"
+        },
+        "parameters": {},
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/mouse-offical",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/mouse-offical",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/human",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/20 GB Surface-seq/human",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/20 GB Surface-seq/samples.tsv",
+      "sample_selection_sha256": "bb383e65b48878853ba8c2794788b708725e4389d8b8875d0763a90947b270cd",
+      "selected_samples": "01-test-analysis/main/config/surface/samples.tsv",
+      "selected_samples_sha256": "d17ce9044aaf8c268f2ff10159756443feee3798365da8373c567ee2d8468503",
+      "samples": 14,
+      "analysis_unit": "gene",
+      "method": "STAR / featureCounts / DESeq2; EL4 and PBMC contrasts",
+      "parameters": {
+        "el4_alpha": 0.05,
+        "pbmc_alpha": 0.15,
+        "trim_window_quality": 15,
+        "el4_log2fc": 1,
+        "pbmc_log2fc": 1
+      },
+      "selected_samples_original_crlf_sha256": "4ae7a3f049acc9d3c5908f45bb1ab31ac4364332c957b3f6097b78b3da4331fa",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "cell21",
+      "workflow_name": "21-Cell-GSE136967",
+      "source_name": "21-Cell-GSE136967",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/21-Cell-GSE136967",
+      "legacy_config": {
+        "study": "21-Cell-GSE136967",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/21-Cell-GSE136967",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/mouse",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/human-official-original"
+        },
+        "parameters": {
+          "taxid": 9606,
+          "assembly_label": "GRCh38",
+          "annotation_release": "RNAcentral 28.0",
+          "allowed_rna_types": [
+            "RNase_P_RNA",
+            "SRP_RNA",
+            "YRNA",
+            "Y_RNA",
+            "miRNA",
+            "ncRNA",
+            "pre_miRNA",
+            "rRNA",
+            "scaRNA",
+            "snRNA",
+            "snoRNA",
+            "tRNA",
+            "telomerase_RNA"
+          ],
+          "repeat_types": [
+            "snRNA",
+            "snoRNA",
+            "rRNA",
+            "SRP_RNA",
+            "YRNA",
+            "Y_RNA"
+          ],
+          "rrna_policy": "VEGF_frozen_human_curated20_for_reference_and_annotation_including_rRNA_identity_in_ncRNA_descriptions",
+          "tRNA_source": "RNAcentral28_GTRNADB_taxid9606_type_tRNA",
+          "genome_mask": false,
+          "mapq_min": 30,
+          "signal_weight": "collapsed_record_1",
+          "rtstop_rule": "plus=start-1;minus=end+1",
+          "run_pair_merge": "both_ge1_then_sum",
+          "repeat_trna_rpm_denominator": "branch_cell_condition_both_strands",
+          "genome_rpm_denominator": "cell_condition_per_strand",
+          "round_decimals": 2,
+          "pseudocount": 0.001,
+          "log2fc_strict_threshold": 1,
+          "annotation_overlap": "same_strand_1nt_exon_overlap_all_targets",
+          "projection": "RNAcentral28_source_BED12_all_length_compatible_loci",
+          "comparison_gate": "only_after_identification_frozen_and_validated",
+          "threads_per_job": 16,
+          "jobs": 8,
+          "adapter": "AGATCGGAAGAGCGGTTCAGCAGGAATGCCGAGACCGATCTCGTATGCCGTCTTCTGCTTG"
+        },
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/mouse",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/mouse",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/human-official-original",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/21-Cell-GSE136967/human-official-original",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/21-Cell-GSE136967/samples.tsv",
+      "sample_selection_sha256": "357452be22825a975f5c146bee0b2b9f578a51287242366d3bea63013ad518c3",
+      "selected_samples": "01-test-analysis/main/config/cell21/samples.tsv",
+      "selected_samples_sha256": "357452be22825a975f5c146bee0b2b9f578a51287242366d3bea63013ad518c3",
+      "samples": 8,
+      "analysis_unit": "rt-stop-site",
+      "method": "Cascade mapping / repeat, tRNA and genome RT-stops / RNAcentral 28 projection",
+      "parameters": {
+        "log2fc_strict_threshold": 1,
+        "pseudocount": 0.001,
+        "quality_phred": 25,
+        "quality_percent": 80,
+        "mapq": 30
+      },
+      "selected_samples_original_crlf_sha256": "8c7a086df968f4b956f2af9a0ace2360049c3ef59740765cdb312f355e02d689",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "merr",
+      "workflow_name": "23-AcsBiochem-MERR-HRP-seq",
+      "source_name": "23-AcsBiochem-MERR-HRP-seq",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AcsBiochem-MERR-HRP-seq",
+      "legacy_config": {
+        "study": "23-AcsBiochem-MERR-HRP-seq",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AcsBiochem-MERR-HRP-seq",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/rat-offical",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/mouse",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/human-offical"
+        },
+        "parameters": {
+          "cutadapt": {
+            "adapter_r1": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCA",
+            "adapter_r2": "AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT",
+            "error_rate": 0.1,
+            "overlap": 3,
+            "quality_trim": null,
+            "minimum_length": null,
+            "provenance": "Adapter removal published; adapter sequences and full CLI unpublished. Standard NEBNext Illumina read-through adapters, raw-read evidence audited."
+          },
+          "hisat2": {
+            "threads": 20,
+            "options": "defaults; genome-only fresh index; no strandness or supplied splice sites",
+            "human": "GRCh38.p13 primary assembly; GENCODE v38",
+            "rat": "Rnor_6.0 toplevel; Ensembl 104 chr annotation"
+          },
+          "htseq": {
+            "stranded": "no",
+            "order": "name",
+            "format": "bam",
+            "mode": "union",
+            "type": "exon",
+            "idattr": "gene_id",
+            "minaqual": 10,
+            "nonunique": "none"
+          },
+          "DESeq2": {
+            "design": "~condition",
+            "test": "Wald",
+            "small_threshold": "log2FoldChange > 2 and pvalue < 0.05",
+            "human_total": "enriched vs input diagnostic contrast; APEX2-ERM absent"
+          }
+        },
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/rat-offical",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/rat-offical",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/mouse",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/mouse",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/human-offical",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AcsBiochem-MERR-HRP-seq/human-offical",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/23-AcsBiochem-MERR-HRP-seq/samples.tsv",
+      "sample_selection_sha256": "5e80e26af2a8877f72312bdb05c622f486b005a1736fda0479038ec2b61630cc",
+      "selected_samples": "01-test-analysis/main/config/merr/samples.tsv",
+      "selected_samples_sha256": "47baa71853ba687eccee4d78c77726adf3c30e89c0cbdfb7e9a7bea4802f9b92",
+      "samples": 8,
+      "analysis_unit": "gene",
+      "method": "HISAT2 / HTSeq / DESeq2; assay-specific contrasts",
+      "parameters": {
+        "small_log2fc": 2,
+        "p_value": 0.05,
+        "total_log2fc": 4,
+        "fdr": 0.05,
+        "adapter_overlap": 3,
+        "adapter_error": 0.1
+      },
+      "selected_samples_original_crlf_sha256": "168cfd24f25815dea8af7031acbd7f8dc96ee6e39d15cdaaa06653a4d05230e9",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "spcgrna",
+      "workflow_name": "23-AnalChem-N-glycosylated-SPCgRNA",
+      "source_name": "23-AnalChem-N-glycosylated-SPCgRNA",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA",
+      "legacy_config": {
+        "study": "23-AnalChem-N-glycosylated-SPCgRNA",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/mouse",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/human-offical"
+        },
+        "parameters": {},
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/mouse",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/mouse",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/human-offical",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/23-AnalChem-N-glycosylated-SPCgRNA/human-offical",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/23-AnalChem-N-glycosylated-SPCgRNA/samples.tsv",
+      "sample_selection_sha256": "b68b08cebde427cb922acaaac2451354413a40f96ac0a3e0862b17d69e8a8adf",
+      "selected_samples": "01-test-analysis/main/config/spcgrna/samples.tsv",
+      "selected_samples_sha256": "b68b08cebde427cb922acaaac2451354413a40f96ac0a3e0862b17d69e8a8adf",
+      "samples": 2,
+      "analysis_unit": "native-rna-identity",
+      "method": "miRNA alignment and targeted BLAST; class-specific TPM, CPM and RPKM",
+      "parameters": {
+        "minimum_length": 17,
+        "adapter_overlap": 8,
+        "adapter_error": 0.1,
+        "minimum_count": 0
+      },
+      "selected_samples_original_crlf_sha256": "114103d4d9c0b94e839414e46b949e98238403c6d4cbffc43eb68b63af18a72b",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "cell24",
+      "workflow_name": "24-Cell-rerun-GSE224128",
+      "source_name": "24-Cell-rerun-GSE224128",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128",
+      "legacy_config": {
+        "study": "24-Cell-rerun-GSE224128",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/mouse-offical",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/human"
+        },
+        "parameters": {},
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        },
+        "allowed_assays": [
+          "cell24-small"
+        ]
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/mouse-offical",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/mouse-offical",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/human",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/human",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "mouse",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/03-execution/result/cell24-thresholds-2026-11-06/pmn-pair/samples.tsv",
+      "sample_selection_sha256": "a83259677339c3a31b7ef5634a432a6ea09aa8c1d5d26253093236a27d1f1123",
+      "selected_samples": "01-test-analysis/main/config/cell24/samples.tsv",
+      "selected_samples_sha256": "a83259677339c3a31b7ef5634a432a6ea09aa8c1d5d26253093236a27d1f1123",
+      "samples": 2,
+      "analysis_unit": "exact-sequence",
+      "method": "GlycoRNA enrichment / matched capture-Input right-tail Fisher test / BH / RNA-type annotation",
+      "parameters": {
+        "counts_per_library": 30,
+        "fdr": 0.05,
+        "rpm_fold": 4,
+        "seed_length": 18,
+        "seed_mismatches": 0
+      },
+      "selected_samples_original_crlf_sha256": "9129c15ca11dac6dbbfcaa95b62e1dea95732cb642a1013112a6d5568fc761df",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "ont",
+      "workflow_name": "25-NCB-GalNAz-seq-exosome-ONT",
+      "source_name": "25 NCB GalNAz-seq exosome ONT",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT",
+      "legacy_config": {
+        "study": "25 NCB GalNAz-seq exosome ONT",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/mouse",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/human-offical"
+        },
+        "parameters": {},
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/mouse",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/mouse",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/human-offical",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 NCB GalNAz-seq exosome ONT/human-offical",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/25 NCB GalNAz-seq exosome ONT/samples.tsv",
+      "sample_selection_sha256": "856802d3fbc33d1b68b7991393fd367e39a1cd550349f74dc38a4cada061d063",
+      "selected_samples": "01-test-analysis/main/config/ont/samples.tsv",
+      "selected_samples_sha256": "856802d3fbc33d1b68b7991393fd367e39a1cd550349f74dc38a4cada061d063",
+      "samples": 12,
+      "analysis_unit": "native-rna-identity",
+      "method": "Minimap2 / Salmon ONT / edgeR; transcript, gene and label results",
+      "parameters": {
+        "log2fc": 4,
+        "fdr": 0.05,
+        "secondary": 100,
+        "min_count": 1
+      },
+      "selected_samples_original_crlf_sha256": "98970fe2341c6098df61cccc769bfe551d59d629a987305a13e553d7f658bb18",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "rpal",
+      "workflow_name": "25-biorixv-rPAL-seq",
+      "source_name": "25 biorixv rPAL-seq",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 biorixv rPAL-seq",
+      "legacy_config": {
+        "study": "25 biorixv rPAL-seq",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 biorixv rPAL-seq",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/mouse-official-original",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/human-official-original",
+          "dog": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/dog-official-original"
+        },
+        "parameters": {
+          "raw_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata/25 biorixv rPAL-seq",
+          "upstream_commit": "05c7163d947b0d46336adc27ccdcb60dfcdb8b72",
+          "cutadapt_pass1": [
+            "-u",
+            "12",
+            "--rename",
+            "{id}_{cut_prefix}",
+            "-a",
+            "A{10}",
+            "-a",
+            "G{10}",
+            "-e",
+            "0.2",
+            "-O",
+            "8",
+            "-q",
+            "20",
+            "-m",
+            "15"
+          ],
+          "cutadapt_pass2": [
+            "-u",
+            "3",
+            "-a",
+            "AGATCGGAAGAG",
+            "-e",
+            "0.1",
+            "-O",
+            "12",
+            "-q",
+            "20",
+            "-m",
+            "15"
+          ],
+          "bowtie2": [
+            "--very-sensitive-local",
+            "-k",
+            "10",
+            "--norc",
+            "--no-unal",
+            "--seed",
+            "0"
+          ],
+          "umi_em": {
+            "beta": 0.1,
+            "gamma": 1.0,
+            "max_iters": 30,
+            "tol": 0.001,
+            "perread_delta_as": 2,
+            "perread_topk": 0,
+            "umi_length": 12,
+            "min_mapq": 0
+          },
+          "mpileup": [
+            "-d",
+            "10000",
+            "-Q",
+            "10",
+            "--reverse-del"
+          ],
+          "workers": 24,
+          "threads_per_library": 4,
+          "date": "2026-10-23",
+          "deseq2": {
+            "design": "~ replicate + condition",
+            "fitType": "local",
+            "min_nonzero_input": 2,
+            "min_nonzero_ip": 2,
+            "normalization": "long rRNA UMI total / mean total",
+            "long_rrna_families": [
+              "45S ribosomal RNA",
+              "45S pre-ribosomal RNA",
+              "28S ribosomal RNA",
+              "28S pre-ribosomal RNA",
+              "18S ribosomal RNA",
+              "18S pre-ribosomal RNA",
+              "l-rRNA",
+              "s-rRNA"
+            ],
+            "offset": "mean of replicate log2(sf_IP/sf_Control)",
+            "strict": "LFC_pI>0.5 & padj_pI<0.05 & z_delta>0 & padj_delta<0.05",
+            "directional": "LFC_pI>0.5 & z_delta>0 & padj_delta<0.05"
+          },
+          "variants": {
+            "total_min_depth_both": 20,
+            "total_min_pairs": 4,
+            "sgid_min_denominator_both": 1,
+            "sgid_min_pairs": 2,
+            "pseudo_count": 0.5,
+            "weight": "mean(N_input*p_input*(1-p_input), N_ip*p_ip*(1-p_ip))",
+            "limma_trend": true,
+            "limma_legacy": true,
+            "fdr": 0.05,
+            "total_effect": "log(2)",
+            "sgidshare_effect": "log(1.25)"
+          },
+          "clustering": {
+            "min_presence": 4,
+            "standardization": "per transcript",
+            "distance": "pairwise cosine, ignoring missing values",
+            "mds_max_dimensions": 9,
+            "umap_min_dist": 0.22,
+            "umap_n_neighbors": "min(10,n_groups-1)",
+            "seed": 42,
+            "kmeans_centers": 2,
+            "kmeans_nstart": 25
+          },
+          "sequence_context": {
+            "k": 11,
+            "matching": "exact numeric transcript position",
+            "bootstrap": 500,
+            "permutations": 500,
+            "seed": 42,
+            "implementation": "numpy.default_rng PCG64; same algorithm, different RNG stream from R",
+            "motif_epsilon": 1e-06
+          },
+          "execution_profile": {
+            "main_workers": 24,
+            "tail_workers": 24,
+            "max_concurrent_libraries": 48,
+            "tail_manifest": "main/config/tail-execution.json",
+            "scientific_parameters_identical": true,
+            "resume_workers": 48,
+            "resume_first": true,
+            "resume_manifest": "main/config/resume-execution.json"
+          }
+        },
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/mouse-official-original",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/mouse-official-original",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/human-official-original",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/human-official-original",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "dog",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/dog-official-original",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25 biorixv rPAL-seq/dog-official-original",
+          "exists": true,
+          "role": "legacy-extra-species"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/25 biorixv rPAL-seq/samples.tsv",
+      "sample_selection_sha256": "fba9bfa8e293b3c60439a9505d4af120b9e8b84f886fb7b03c4087075e40280e",
+      "selected_samples": "01-test-analysis/main/config/rpal/samples.tsv",
+      "selected_samples_sha256": "fba9bfa8e293b3c60439a9505d4af120b9e8b84f886fb7b03c4087075e40280e",
+      "samples": 12,
+      "analysis_unit": "native-rna-identity",
+      "method": "UMI assignment / long-rRNA normalization / paired DESeq2 contrasts",
+      "parameters": {
+        "log2fc": 0.5,
+        "fdr": 0.05,
+        "adapter_overlap": 12,
+        "umi_iterations": 30,
+        "umi_tolerance": 0.001
+      },
+      "selected_samples_original_crlf_sha256": "85235d0701ada09cd7b3d4ed9c182d45c0a4b89ba4841c5b37dc426fad2f404a",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "tnorna",
+      "workflow_name": "25-AnalChem-O-Glycosylated-TnORNA",
+      "source_name": "25-AnalChem-O‑Glycosylated-TnORNA",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-AnalChem-O‑Glycosylated-TnORNA",
+      "legacy_config": {
+        "study": "25-AnalChem-O‑Glycosylated-TnORNA",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-AnalChem-O‑Glycosylated-TnORNA",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/mouse",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/human-offical"
+        },
+        "parameters": {},
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/mouse",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/mouse",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/human-offical",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-AnalChem-O‑Glycosylated-TnORNA/human-offical",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/25-AnalChem-O‑Glycosylated-TnORNA/samples.tsv",
+      "sample_selection_sha256": "3c044d606234a20256806be67c6610ff767210e0bd564ef1a3ab5543652e9425",
+      "selected_samples": "01-test-analysis/main/config/tnorna/samples.tsv",
+      "selected_samples_sha256": "3c044d606234a20256806be67c6610ff767210e0bd564ef1a3ab5543652e9425",
+      "samples": 2,
+      "analysis_unit": "native-rna-identity",
+      "method": "miRNA alignment and targeted BLAST; class-specific TPM, CPM and RPKM",
+      "parameters": {
+        "minimum_length": 17,
+        "adapter_overlap": 8,
+        "adapter_error": 0.1,
+        "minimum_count": 0
+      },
+      "selected_samples_original_crlf_sha256": "1ddbcbfbb59d9748dcb787702d350ee09ad3bf4a24d70f07b00c8a58796d0988",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "scoops",
+      "workflow_name": "25-MolCell-SCOOPS-seq",
+      "source_name": "25-MolCell-SCOOPS-seq",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-MolCell-SCOOPS-seq",
+      "legacy_config": {
+        "study": "25-MolCell-SCOOPS-seq",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-MolCell-SCOOPS-seq",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/mouse",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/human-offical"
+        },
+        "parameters": {
+          "raw_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata-csRNA/25-MolCell-SCOOPS-seq",
+          "reference": "GENCODE v47 comprehensive GRCh38",
+          "umi_pattern": "NNNNN",
+          "umi_read": "R1; operational assumption because publication lacks exact command",
+          "R1_adapter": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC",
+          "R2_adapter": "GATCGTCGGACTGTAGAACTCTGAACGTGTAGATCTCGGTGGTCGCCGTATCATT",
+          "kallisto_k": 31,
+          "strand": "unstranded default; not specified in paper",
+          "background_filter": "mean(WT)<mean(KO)/2 AND all four SCOOPS abundances>=32, in the units of the selected normalization branch",
+          "high_confidence": "log2(mean(corrected WT)/(mean(corrected KO)+1))>2; equation verified against Table S6",
+          "threads_per_sample": 8,
+          "rna_parallel_samples": 4,
+          "no_umi_deduplication": true,
+          "high_confidence_S6": "log2(mean(corrected WT)/(mean(corrected KO)+1))>2 AND both corrected WT replicate abundances>32; exact S6 reconstruction from S5",
+          "normalization_primary": {
+            "measurement": "integerized fragment counts / independent all-eight-library DESeq2-style size factor",
+            "integerization": "numpy round nearest-even",
+            "library_size_factor": "exp(median(log(count_ij) - mean_j(log(count_ij)))) over transcripts positive in all 8 samples",
+            "evidence": "S5 positive values exactly lie on per-sample integer grids; inferred eight factors exactly recovered from S5 rounded-count reconstruction; max relative error <2.6e-15",
+            "independent_inference": true,
+            "author_factors_injected_into_new_data": false
+          },
+          "normalization_sensitivity": "standard RPM = estimated_count/sum(all estimated_count)*1e6",
+          "recovery": {
+            "ERR14836181": "first UMI extraction terminated with signal 9 before full output; rerun complete raw inputs as 8 ordered paired shards; concatenate gzip members; downstream full pair counts verified",
+            "ERR14836182_83_84": "UMI-tools log complete; driver stalled; independent pigz -t and seqkit exact read counts used to verify and finalize markers",
+            "file_overwrites": "only this task incomplete generated outputs replaced; raw inputs never modified"
+          }
+        },
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        },
+        "allowed_assays": [
+          "scoops"
+        ]
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/mouse",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/mouse",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/human-offical",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-MolCell-SCOOPS-seq/human-offical",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/25-MolCell-SCOOPS-seq/samples.tsv",
+      "sample_selection_sha256": "52e09e48143ee044efa30596746910562fc41e0ab5bb722e28cfacc701ea3adb",
+      "selected_samples": "01-test-analysis/main/config/scoops/samples.tsv",
+      "selected_samples_sha256": "52e09e48143ee044efa30596746910562fc41e0ab5bb722e28cfacc701ea3adb",
+      "samples": 8,
+      "analysis_unit": "native-rna-identity",
+      "method": "Kallisto / eight-library normalization / background correction / high-confidence calls",
+      "parameters": {
+        "background_count": 32,
+        "background_ratio": 2,
+        "log2fc": 2,
+        "replicate_count": 32
+      },
+      "selected_samples_original_crlf_sha256": "90aed25918fb921bb3689adaf90c7df240d8dc4c0c40b5bcb8b4952e9e475623",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "amour",
+      "workflow_name": "25-proteincell-AMOUR",
+      "source_name": "25-proteincell-AMOUR",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR",
+      "legacy_config": {
+        "study": "25-proteincell-AMOUR",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/mouse-offical",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/human"
+        },
+        "parameters": {},
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/.conda/envs/glycorna/bin/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/mouse-offical",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/mouse-offical",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/human",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/25-proteincell-AMOUR/human",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "mouse",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/25-proteincell-AMOUR/samples.tsv",
+      "sample_selection_sha256": "ee39ced02841b3210eb10e04486af4132c2ca26d4d6a39c9c09222b44fb1f8cb",
+      "selected_samples": "01-test-analysis/main/config/amour/samples.tsv",
+      "selected_samples_sha256": "ee39ced02841b3210eb10e04486af4132c2ca26d4d6a39c9c09222b44fb1f8cb",
+      "samples": 10,
+      "analysis_unit": "native-rna-identity",
+      "method": "Clumpify / Kallisto / transcript TPM selection",
+      "parameters": {
+        "tpm": 50,
+        "fragment_mean": 30,
+        "fragment_sd": 10
+      },
+      "selected_samples_original_crlf_sha256": "b75803c5068be667451d7669c712204999e23696e456f1bfdc47f3b0d0db2870",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "ev",
+      "workflow_name": "26-NSMB-EV",
+      "source_name": "26 NSMB EV",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 NSMB EV",
+      "legacy_config": {
+        "study": "26 NSMB EV",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 NSMB EV",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/mouse",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/human"
+        },
+        "parameters": {},
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/mouse",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/mouse",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 NSMB EV/human",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/ds1017 - 26 NSMB EV(4)",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/26 NSMB EV/samples.tsv",
+      "sample_selection_sha256": "bbb09c43eafd4d739658ac4540c00570003913222f58164b53e0d0ee2a140455",
+      "selected_samples": "01-test-analysis/main/config/ev/samples.tsv",
+      "selected_samples_sha256": "bbb09c43eafd4d739658ac4540c00570003913222f58164b53e0d0ee2a140455",
+      "samples": 4,
+      "analysis_unit": "native-rna-identity",
+      "method": "Bowtie2 / strand-aware feature counting / edgeR",
+      "parameters": {
+        "log2fc": 2.5,
+        "p_value": 0.05,
+        "minimum_length": 15,
+        "adapter_overlap": 8
+      },
+      "selected_samples_original_crlf_sha256": "ea1c4e445ecc00b6d8c0c659f118428376fe390a75c0d7884405a0d2a275fb36",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    },
+    {
+      "pipeline_id": "vegf",
+      "workflow_name": "26-Nature-VEGF",
+      "source_name": "26 Nature VEGF",
+      "legacy_template": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF",
+      "legacy_config": {
+        "study": "26 Nature VEGF",
+        "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF",
+        "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+        "threads": 4,
+        "references": {
+          "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/rat",
+          "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/zebrafish",
+          "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/fruit-fly",
+          "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/yeast",
+          "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/arabidopsis",
+          "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/mouse",
+          "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/human-official-original"
+        },
+        "parameters": {},
+        "tools": {
+          "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+          "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+        }
+      },
+      "references": [
+        {
+          "species": "rat",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/rat",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/rat",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "zebrafish",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/zebrafish",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/zebrafish",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "fruit-fly",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/fruit-fly",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/fruit-fly",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "yeast",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/yeast",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/yeast",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "arabidopsis",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/arabidopsis",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/arabidopsis",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "mouse",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/mouse",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/mouse",
+          "exists": true,
+          "role": "core"
+        },
+        {
+          "species": "human",
+          "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/human-official-original",
+          "resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/26 Nature VEGF/human-official-original",
+          "exists": true,
+          "role": "core"
+        }
+      ],
+      "test_species": "human",
+      "sample_selection_source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/result/sample-selection/26 Nature VEGF/samples.tsv",
+      "sample_selection_sha256": "6fd06c4453361dbc8834d76532127107042b4e8bfcc68bed6a068955e9fc4b73",
+      "selected_samples": "01-test-analysis/main/config/vegf/samples.tsv",
+      "selected_samples_sha256": "036e6a100fe22c068cb399d4a2732bf04335dfe701ea4b93f435a57e54e6fda7",
+      "samples": 9,
+      "analysis_unit": "native-rna-identity",
+      "method": "Bowtie2 / UMI deduplication / DESeq2 / centered IP-control contrast",
+      "parameters": {
+        "log2fc": 0.5,
+        "fdr": 0.05,
+        "adapter_overlap": 5
+      },
+      "selected_samples_original_crlf_sha256": "93bb063debedddaa58518cf0e423a2033616455ff562c6d6d4ab8168c96b0245",
+      "selected_samples_storage": "LF; original frozen CRLF differs only in line endings"
+    }
+  ]
+}

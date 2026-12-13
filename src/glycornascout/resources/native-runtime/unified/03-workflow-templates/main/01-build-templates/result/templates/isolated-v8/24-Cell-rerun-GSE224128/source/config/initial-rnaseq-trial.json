@@ -1,0 +1,10 @@
+{
+  "status": "superseded",
+  "reason": "unconverted M21 accession contigs omitted 86 genes; corrected four-library full rerun is final",
+  "completed_controls": [
+    "SRR23286303",
+    "SRR23286302"
+  ],
+  "treatment_trials": "stopped after corrected production rerun validated; logs retained",
+  "final_source": "data/rnaseq-ucsc"
+}

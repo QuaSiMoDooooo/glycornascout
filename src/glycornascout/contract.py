@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import math
-import warnings
 from collections.abc import Sequence
 from functools import lru_cache
 from importlib.resources import files
@@ -13,12 +12,8 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from glycornascout.catalog import workflow_by_id
 from glycornascout.errors import ConfigurationError
-
-RETIRED_PARAMETERS = {
-    "surface": frozenset({"el4_alpha", "el4_log2fc"}),
-    "scoops": frozenset({"background_count", "background_ratio"}),
-}
 
 
 class SampleRoleInput(Protocol):
@@ -27,6 +22,7 @@ class SampleRoleInput(Protocol):
     template_role: str | None
     condition: str | None
     assay: str | None
+    library_structure: Literal["linker", "illumina"] | None
 
     @property
     def fastq2_files(self) -> list[Path]:
@@ -120,23 +116,15 @@ class WorkflowContract(BaseModel):
         )
 
     def effective_parameters(
-        self, given: dict[str, int | float | str], *, workflow_id: str = ""
+        self, given: dict[str, int | float | str]
     ) -> dict[str, int | float | str]:
         """Merge package overrides with the exact unified template defaults."""
-        retired = RETIRED_PARAMETERS.get(workflow_id, frozenset()) & given.keys()
-        unknown = set(given) - set(self.parameters) - retired
+        unknown = set(given) - set(self.parameters)
         if unknown:
             raise ConfigurationError("Unknown workflow parameters: " + ", ".join(sorted(unknown)))
-        if retired:
-            warnings.warn(
-                f"Ignored retired {workflow_id} parameters: {', '.join(sorted(retired))}",
-                UserWarning,
-                stacklevel=2,
-            )
         result = dict(self.parameter_defaults)
         for name, value in given.items():
-            if name not in retired:
-                result[name] = self.parameters[name].checked(name, value)
+            result[name] = self.parameters[name].checked(name, value)
         missing = set(self.parameter_defaults) - set(result)
         if missing:
             raise ConfigurationError(
@@ -160,7 +148,17 @@ class WorkflowContract(BaseModel):
             assay = sample.assay
             if assay is not None and assay != role.assay:
                 raise ConfigurationError(
-                    f"{template_role}: assay {assay!r} differs from native assay {role.assay!r}"
+                    f"{template_role}: assay must match the public assay ID {role.assay!r}"
+                )
+            structure = sample.library_structure
+            if (
+                structure is not None
+                and role.library_structure
+                and structure != role.library_structure
+            ):
+                raise ConfigurationError(
+                    f"{template_role}: library_structure {structure!r} differs from native "
+                    f"value {role.library_structure!r}"
                 )
             fastq2 = sample.fastq2_files
             if bool(fastq2) != role.paired_end:
@@ -194,10 +192,11 @@ def contract_document() -> WorkflowContractDocument:
 
 
 def workflow_contract(workflow_id: str) -> WorkflowContract:
-    """Return one frozen workflow contract."""
+    """Return the frozen contract for a public workflow ID."""
+    workflow = workflow_by_id(workflow_id)
     try:
-        return contract_document().workflows[workflow_id]
+        return contract_document().workflows[workflow.public_id]
     except KeyError as error:
         raise ConfigurationError(
-            f"Workflow {workflow_id!r} is absent from the package contract"
+            f"Workflow {workflow.public_id!r} is absent from the package contract"
         ) from error

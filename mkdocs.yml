@@ -73,6 +73,7 @@ plugins:
             Quick start: 快速开始
             Workflows: 分析流程
             Selection guide: 流程选择指南
+            Supported species and sources: 支持物种与数据源
             Identify: 鉴定
             Reference auto-build: 参考数据自动构建
             Tools: 下游工具
@@ -81,7 +82,10 @@ plugins:
             Input schema: 输入结构
             Parameters and sample roles: 参数与样本角色
             Output layout: 输出目录
+            Troubleshooting: 故障排查
             Tutorials: 实战教程
+            Examples: 示例结果
+            WGA public result: WGA 公开示例结果
             WGA glycoRNA profiling full FASTQ: WGA glycoRNA profiling 完整 FASTQ
             GlycoRNA RT-stop mapping full FASTQ: GlycoRNA RT-stop mapping 完整 FASTQ
             Result-linked tools: 结果联动工具
@@ -114,18 +118,19 @@ nav:
   - Quick start: quickstart.md
   - Workflows:
       - Selection guide: workflows/index.md
-      - GlycoRNA RT-stop mapping: workflows/cell21.md
-      - Surface-FISHseq: workflows/surface.md
-      - MERR HRP-seq: workflows/merr.md
-      - SPCgRNA (N-glycoRNA): workflows/spcgrna.md
-      - WGA glycoRNA profiling: workflows/cell24.md
-      - GalNAz-ONT glycoRNA profiling: workflows/ont.md
-      - rPAL-seq: workflows/rpal.md
-      - TnORNA (Tn-type O-glycoRNA): workflows/tnorna.md
-      - SCOOPS-seq: workflows/scoops.md
+      - Supported species and sources: support-matrix.md
+      - GlycoRNA RT-stop mapping: workflows/glycorna-rt-stop-mapping.md
+      - Surface-FISHseq: workflows/surface-fishseq.md
+      - MERR HRP-seq: workflows/merr-hrp-seq.md
+      - SPCgRNA (N-glycoRNA): workflows/spcgrna-n-glycorna.md
+      - WGA glycoRNA profiling: workflows/wga-glycorna-profiling.md
+      - GalNAz-ONT glycoRNA profiling: workflows/galnaz-ont-glycorna-profiling.md
+      - rPAL-seq: workflows/rpal-seq.md
+      - TnORNA (Tn-type O-glycoRNA): workflows/tnorna-tn-type-o-glycorna.md
+      - SCOOPS-seq: workflows/scoops-seq.md
       - AMOUR: workflows/amour.md
-      - Large-EV glycoRNA profiling: workflows/ev.md
-      - VEGF-A165 RNA capture: workflows/vegf.md
+      - Large-EV glycoRNA profiling: workflows/large-ev-glycorna-profiling.md
+      - VEGF-A165 RNA capture: workflows/vegf-a165-rna-capture.md
   - Identify: identify.md
   - Reference auto-build: reference-auto-build.md
   - Tools: tools.md
@@ -134,9 +139,12 @@ nav:
   - Input schema: input-schema.md
   - Parameters and sample roles: parameters.md
   - Output layout: output-layout.md
+  - Troubleshooting: troubleshooting.md
+  - Examples:
+      - WGA public result: examples/wga-pmn-real-subset.md
   - Tutorials:
-      - WGA glycoRNA profiling full FASTQ: tutorials/cell24.md
-      - GlycoRNA RT-stop mapping full FASTQ: tutorials/cell21.md
+      - WGA glycoRNA profiling full FASTQ: tutorials/wga-glycorna-profiling.md
+      - GlycoRNA RT-stop mapping full FASTQ: tutorials/glycorna-rt-stop-mapping.md
       - Result-linked tools: tutorials/tools.md
   - Development:
       - Architecture: architecture.md

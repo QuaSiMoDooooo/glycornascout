@@ -2,23 +2,212 @@
 
 from __future__ import annotations
 
+import copy
 import csv
+import io
 import json
-import shutil
+import re
+import tarfile
+import tempfile
 from collections import Counter
-from collections.abc import Callable, Iterator
-from contextlib import suppress
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Any, BinaryIO, Literal, TextIO, cast
 
 import yaml
 
-from glycornascout.catalog import workflow_by_id
-from glycornascout.errors import ConfigurationError, ResultError
-from glycornascout.runtime import RuntimePaths, activated_runtime
+from glycornascout.catalog import WGA
+from glycornascout.errors import ResultError
+from glycornascout.execution import (
+    normalize_absolute_path,
+    open_utf8_text,
+    publish_stream_atomic,
+    read_utf8_text,
+    require_regular_file,
+    write_text_atomic,
+)
+from glycornascout.runtime import (
+    RuntimePaths,
+    activated_runtime,
+    call_native_design_workflow,
+    native_workflow_for_design,
+    native_workflow_matches,
+    public_field_name,
+    public_native_identifier,
+    public_native_label,
+    public_native_record,
+    workflow_parent_sequence,
+    workflow_reference_groups,
+)
 
 PublicTable = Literal["candidates", "evidence", "samples", "alignment"]
 PublicArtifact = Literal["annotations", "distribution", "reproduction", "native"]
+_FASTA_HEADER = re.compile(r"^(>\S+)(\s*)(.*)$")
+_PRIVATE_ANNOTATION_FIELDS = {"source_sha256", "input_signature", "version"}
+_PRIVATE_ANNOTATION_FIELD = re.compile(
+    r"sha-?256|checksum|digest|hash|fingerprint|input_signature|pipeline_version|"
+    r"workflow_revision|snapshot|reference_revision|contract_version|schema_version|"
+    r"source_sha256|provenance",
+    re.IGNORECASE,
+)
+_INTERNAL_CANDIDATE = re.compile(
+    r"(?<![A-Za-z0-9])(?:SEQ|RNA|sequence|sha256)[_:-][A-Fa-f0-9]{16,64}(?![A-Za-z0-9])",
+    re.IGNORECASE,
+)
+_PUBLIC_CANDIDATE = re.compile(r"Candidate-\d{6}")
+
+
+def _public_annotation_aliases(records: dict[str, Any]) -> dict[str, str]:
+    """Map native annotation keys to the public candidate namespace once."""
+    if records and all(_PUBLIC_CANDIDATE.fullmatch(str(key)) for key in records):
+        return {str(key): str(key) for key in records}
+    return {str(key): f"Candidate-{index:06d}" for index, key in enumerate(records, start=1)}
+
+
+def _public_annotation_value(
+    value: Any,
+    aliases: dict[str, str],
+) -> Any:
+    """Remove private metadata and replace generated candidate IDs recursively."""
+    if isinstance(value, dict):
+        return {
+            str(key): _public_annotation_value(item, aliases)
+            for key, item in value.items()
+            if not _PRIVATE_ANNOTATION_FIELD.search(str(key))
+        }
+    if isinstance(value, list):
+        return [_public_annotation_value(item, aliases) for item in value]
+    if isinstance(value, str):
+        return _INTERNAL_CANDIDATE.sub(
+            lambda match: aliases.get(match.group(), "Candidate"),
+            value,
+        )
+    return value
+
+
+def _public_annotation_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Project saved native annotations without requiring native runtime discovery."""
+    raw_candidates = payload.get("candidates")
+    if not isinstance(raw_candidates, dict):
+        return {
+            str(key): _public_annotation_value(item, {})
+            for key, item in payload.items()
+            if key not in _PRIVATE_ANNOTATION_FIELDS
+            and not _PRIVATE_ANNOTATION_FIELD.search(str(key))
+        }
+    aliases = _public_annotation_aliases(raw_candidates)
+    candidates: dict[str, Any] = {}
+    for internal_id, raw_annotation in raw_candidates.items():
+        public_id = aliases[str(internal_id)]
+        annotation = _public_annotation_value(raw_annotation, aliases)
+        if not isinstance(annotation, dict):
+            annotation = {}
+        annotation["rna_id"] = public_id
+        annotation["candidate_id"] = public_id
+        candidates[public_id] = annotation
+    projected = {
+        str(key): _public_annotation_value(value, aliases)
+        for key, value in payload.items()
+        if key != "candidates"
+        and key not in _PRIVATE_ANNOTATION_FIELDS
+        and not _PRIVATE_ANNOTATION_FIELD.search(str(key))
+    }
+    projected["candidates"] = candidates
+    return projected
+
+
+def _public_fasta_header(line: str) -> str:
+    match = _FASTA_HEADER.match(line)
+    if match is None:
+        return line
+    return public_native_identifier(match[1]) + match[2] + public_native_label(match[3])
+
+
+def _write_public_tsv(source: Iterable[str], target: TextIO, *, delimiter: str = "\t") -> None:
+    reader = csv.DictReader(source, delimiter=delimiter)
+    writer = csv.DictWriter(
+        target,
+        fieldnames=[
+            projected
+            for key in reader.fieldnames or []
+            if (projected := public_field_name(key)) is not None
+        ],
+        delimiter=delimiter,
+        lineterminator="\n",
+    )
+    writer.writeheader()
+    for row in reader:
+        writer.writerow(public_native_record(row))
+
+
+def _write_public_archive(source: BinaryIO, target: BinaryIO) -> None:
+    # Project member names and FASTA headers without unpacking the scientific archive.
+    with (
+        tarfile.open(fileobj=source, mode="r:gz") as native,
+        tarfile.open(fileobj=target, mode="w:gz") as exported,
+    ):
+        for member in native:
+            public = copy.copy(member)
+            public.name = public_native_identifier(member.name)
+            if public.linkname:
+                public.linkname = public_native_identifier(member.linkname)
+            public.pax_headers = {
+                key: value
+                for key, value in member.pax_headers.items()
+                if key not in {"path", "linkpath", "size"}
+            }
+            stream = native.extractfile(member) if member.isfile() else None
+            suffix = Path(member.name).suffix.lower()
+            if stream is None:
+                exported.addfile(public)
+                continue
+            with stream:
+                if suffix not in {
+                    ".tsv",
+                    ".csv",
+                    ".json",
+                    ".yaml",
+                    ".yml",
+                    ".fa",
+                    ".fasta",
+                    ".fna",
+                    ".txt",
+                    ".log",
+                }:
+                    exported.addfile(public, stream)
+                    continue
+                with tempfile.TemporaryFile(mode="w+b") as projected:
+                    with io.TextIOWrapper(stream, encoding="utf-8", newline="") as text:
+                        out = io.TextIOWrapper(projected, encoding="utf-8", newline="")
+                        if suffix in {".tsv", ".csv"}:
+                            _write_public_tsv(
+                                text, out, delimiter="\t" if suffix == ".tsv" else ","
+                            )
+                        elif suffix == ".json":
+                            json.dump(
+                                public_native_record(json.load(text)), out, ensure_ascii=False
+                            )
+                            out.write("\n")
+                        elif suffix in {".yaml", ".yml"}:
+                            yaml.safe_dump(
+                                public_native_record(yaml.safe_load(text)),
+                                out,
+                                allow_unicode=True,
+                                sort_keys=False,
+                            )
+                        elif suffix in {".txt", ".log"}:
+                            for line in text:
+                                out.write(public_native_label(line))
+                        else:
+                            for line in text:
+                                out.write(
+                                    _public_fasta_header(line) if line.startswith(">") else line
+                                )
+                        out.flush()
+                        out.detach()
+                    public.size = projected.tell()
+                    projected.seek(0)
+                    exported.addfile(public, projected)
 
 
 class ResultRepository:
@@ -29,14 +218,37 @@ class ResultRepository:
         result_directory: str | Path,
         *,
         runtime: RuntimePaths | None = None,
+        runtime_factory: Callable[[], RuntimePaths | None] | None = None,
     ) -> None:
-        self.root = Path(result_directory).expanduser().resolve()
-        self.runtime = runtime
+        self.root = normalize_absolute_path(
+            result_directory,
+            error_type=ResultError,
+            context="result directory",
+        )
+        self._runtime = runtime
+        self._runtime_factory = runtime_factory
         self.result_dir = self.root / "analysis/result"
         self.candidates_path = self.result_dir / "candidates.tsv"
         self.annotations_path = self.result_dir / "candidate-annotations.json"
-        if not self.candidates_path.is_file():
-            raise ResultError(f"Candidates table does not exist: {self.candidates_path}")
+        require_regular_file(
+            self.candidates_path,
+            error_type=ResultError,
+            context="candidates table",
+        )
+
+    @property
+    def runtime(self) -> RuntimePaths | None:
+        """Resolve the native runtime only when a selected result operation needs it."""
+        if self._runtime is None and self._runtime_factory is not None:
+            self._runtime = self._runtime_factory()
+            self._runtime_factory = None
+        return self._runtime
+
+    @runtime.setter
+    def runtime(self, value: RuntimePaths | None) -> None:
+        """Allow callers and legacy integrations to inject a resolved runtime."""
+        self._runtime = value
+        self._runtime_factory = None
 
     @classmethod
     def from_job(cls, runtime_jobs: str | Path, job_id: str) -> ResultRepository:
@@ -45,23 +257,77 @@ class ResultRepository:
 
     def candidates(self) -> list[dict[str, str]]:
         """Read the candidate table as a list of dictionaries."""
-        return list(self._candidate_rows())
+        return cast(list[dict[str, str]], public_native_record(list(self._candidate_rows())))
 
     def _candidate_rows(self) -> Iterator[dict[str, str]]:
         try:
-            with self.candidates_path.open(encoding="utf-8", newline="") as stream:
+            with open_utf8_text(
+                self.candidates_path,
+                error_type=ResultError,
+                context="candidates table",
+                newline="",
+            ) as stream:
                 yield from csv.DictReader(stream, delimiter="\t")
         except (OSError, UnicodeError, csv.Error) as error:
-            raise ResultError(f"Could not read candidates table: {error}") from error
+            message = public_native_label(str(error))
+            raise ResultError(f"Could not read candidates table: {message}") from None
+
+    def _requires_native_table_projection(self) -> bool:
+        """Return whether saved candidate data still contains native identifiers."""
+        try:
+            with open_utf8_text(
+                self.candidates_path,
+                error_type=ResultError,
+                context="candidates table",
+                newline="",
+            ) as stream:
+                reader = csv.DictReader(stream, delimiter="\t")
+                if any(
+                    _PRIVATE_ANNOTATION_FIELD.search(field) or public_field_name(field) != field
+                    for field in reader.fieldnames or []
+                ):
+                    return True
+                for row in reader:
+                    candidate_id = row.get("candidate_id") or row.get("rna_id") or ""
+                    if candidate_id and not _PUBLIC_CANDIDATE.fullmatch(candidate_id):
+                        return True
+                    if any(
+                        _PRIVATE_ANNOTATION_FIELD.search(str(key))
+                        or _INTERNAL_CANDIDATE.search(str(value))
+                        for key, value in row.items()
+                    ):
+                        return True
+                return False
+        except (OSError, UnicodeError, csv.Error) as error:
+            message = public_native_label(str(error))
+            raise ResultError(
+                f"Could not inspect candidates table for public projection: {message}"
+            ) from None
 
     def annotations(self) -> dict[str, Any]:
         """Read candidate annotations when the workflow produced them."""
+        return cast(dict[str, Any], public_native_record(self._annotations()))
+
+    def _annotation_payload(self) -> dict[str, Any]:
         if not self.annotations_path.is_file():
             return {}
         try:
-            payload = json.loads(self.annotations_path.read_text(encoding="utf-8"))
+            payload = json.loads(
+                read_utf8_text(
+                    self.annotations_path,
+                    error_type=ResultError,
+                    context="candidate annotations",
+                )
+            )
         except (OSError, UnicodeError, json.JSONDecodeError) as error:
-            raise ResultError(f"Could not read candidate annotations: {error}") from error
+            message = public_native_label(str(error))
+            raise ResultError(f"Could not read candidate annotations: {message}") from None
+        if not isinstance(payload, dict):
+            raise ResultError("Candidate annotations are not a JSON object")
+        return payload
+
+    def _annotations(self) -> dict[str, Any]:
+        payload = self._annotation_payload()
         candidates = payload.get("candidates") if isinstance(payload, dict) else None
         return candidates if isinstance(candidates, dict) else {}
 
@@ -70,15 +336,25 @@ class ResultRepository:
         if not path.is_file():
             raise ResultError(f"Saved task configuration does not exist: {path}")
         try:
-            payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+            payload = yaml.safe_load(
+                read_utf8_text(
+                    path,
+                    error_type=ResultError,
+                    context="saved task configuration",
+                )
+            )
         except (OSError, UnicodeError, yaml.YAMLError) as error:
-            raise ResultError(f"Could not read saved task design: {error}") from error
+            message = public_native_label(str(error))
+            raise ResultError(f"Could not read saved task design: {message}") from None
         if not isinstance(payload, dict):
             raise ResultError("Saved task configuration is not a YAML mapping")
         return payload
 
     def design(self) -> dict[str, Any]:
-        """Return the saved Web design from a task directory."""
+        """Return the saved design with public workflow identifiers."""
+        return cast(dict[str, Any], public_native_record(self._native_design()))
+
+    def _native_design(self) -> dict[str, Any]:
         design = self._configuration().get("web_design")
         if not isinstance(design, dict):
             raise ResultError("Saved task configuration has no web_design object")
@@ -91,17 +367,16 @@ class ResultRepository:
         with activated_runtime(self.runtime):
             from glycoserver.result_sections import payload
 
-            design = self.design()
+            design = self._native_design()
             sections = cast(dict[str, Any], payload({"design": design}, self.root))
-            if design.get("pipeline_id") == "cell24" and sections.get("evidence") is not None:
-                _, groups = self._cell24_reference_counts(design)
+            if native_workflow_matches(design, WGA) and sections.get("evidence") is not None:
+                _, groups = self._wga_reference_counts(design)
                 sections["evidence"]["rna_candidates_by_group"] = groups
-            return sections
+            return cast(dict[str, Any], public_native_record(sections))
 
-    def _cell24_reference_counts(
+    def _wga_reference_counts(
         self, design: dict[str, Any]
     ) -> tuple[list[dict[str, Any]], dict[str, int]]:
-        from glycoserver.cell24_results import reference_groups
         from glycoserver.result_annotations import annotate_summaries, annotations_for_display
         from glycoserver.result_groups import evidence_groups
         from glycoserver.rna_views import rna_summaries
@@ -109,24 +384,33 @@ class ResultRepository:
         grouping = evidence_groups(design)
         group_names = grouping.groups
         path = self.result_dir / "evidence.tsv"
-        with path.open(encoding="utf-8", newline="") as stream:
-            evidence = (
-                entry
-                for row in csv.DictReader(stream, delimiter="\t")
-                for entry in grouping.project_many(row)
-            )
-            rows = rna_summaries(
-                self.candidates(),
-                evidence,
-                group_names,
-                site_route=False,
-                rna_route=True,
-                public_groups=True,
-            )
+        try:
+            with open_utf8_text(
+                path,
+                error_type=ResultError,
+                context="evidence table",
+                newline="",
+            ) as stream:
+                evidence = (
+                    entry
+                    for row in csv.DictReader(stream, delimiter="\t")
+                    for entry in grouping.project_many(row)
+                )
+                rows = rna_summaries(
+                    self.candidates(),
+                    evidence,
+                    group_names,
+                    site_route=False,
+                    rna_route=True,
+                    public_groups=True,
+                )
+        except (OSError, UnicodeError, csv.Error) as error:
+            message = public_native_label(str(error))
+            raise ResultError(f"Could not read evidence table: {message}") from None
         annotate_summaries(
             self.root, design, rows, annotations=annotations_for_display(self.root, design)
         )
-        parents = reference_groups(rows).values()
+        parents = workflow_reference_groups(WGA, rows).values()
         categories = Counter(items[0]["rna_type"] for items in parents)
         groups = {
             group: sum(
@@ -147,16 +431,16 @@ class ResultRepository:
             from glycoserver.public_results import public_json_document
             from glycoserver.result_distributions import METRICS, load_distribution
 
-            design = self.design()
+            design = self._native_design()
             categories = None
-            if design.get("pipeline_id") == "cell24" and "samples" in design:
-                categories, _ = self._cell24_reference_counts(design)
+            if native_workflow_matches(design, WGA) and "samples" in design:
+                categories, _ = self._wga_reference_counts(design)
             try:
                 data = load_distribution(self.root, design)
             except (OSError, ValueError, KeyError, TypeError):
-                unit, title = METRICS.get(
-                    design.get("pipeline_id"), ("assigned_counts", "Assigned counts")
-                )
+                unit, title = call_native_design_workflow(
+                    design, METRICS.get, ("assigned_counts", "Assigned counts")
+                ) or ("assigned_counts", "Assigned counts")
                 data = {
                     "aligned_read_status": "unavailable",
                     "aligned_read_categories": [],
@@ -167,87 +451,119 @@ class ResultRepository:
                 data = dict(data, final_rna_categories=categories)
             return cast(
                 dict[str, Any],
-                public_json_document(
-                    {
-                        key: value
-                        for key, value in data.items()
-                        if key not in {"input_signature", "sample_support"}
-                    }
+                public_native_record(
+                    public_json_document(
+                        {
+                            key: value
+                            for key, value in data.items()
+                            if key not in {"input_signature", "sample_support"}
+                        }
+                    )
                 ),
             )
 
     def reproduction(self) -> dict[str, Any]:
-        """Return recorded effective settings and task-local reproduction files."""
-        design = self.design()
+        """Return effective settings and paths to public reproduction records."""
+        design = self._native_design()
         parameters = self._configuration().get("parameters") or {}
-        groups = sorted(self.root.glob("analysis/groups/*/config.yaml"))
         paths = [
             self.root / name
             for name in (
-                "config.yaml",
-                "task-binding.json",
+                "config.json",
+                "effective.json",
                 "glycornascout-run.json",
                 "reference-build.json",
-                "reference-source-binding.json",
             )
         ]
-        workflow_id = design.get("pipeline_id")
+        workflow = native_workflow_for_design(design)
         data = {
-            "workflow": workflow_id,
+            "workflow": workflow.public_id if workflow else None,
             "species": design.get("species"),
             "assembly": design.get("assembly"),
             "analysis_parameters": design.get("analysis_parameters")
-            or parameters.get("web_parameters")
+            or parameters.get("adapter_parameters")
             or {},
             "comparison_plan": design.get("comparison_plan", []),
-            "records": [
-                path.relative_to(self.root).as_posix()
-                for path in [*paths, *groups]
-                if path.is_file()
-            ],
+            "records": [path.relative_to(self.root).as_posix() for path in paths if path.is_file()],
         }
-        if isinstance(workflow_id, str):
-            with suppress(ConfigurationError):
-                data["workflow_name"] = workflow_by_id(workflow_id).name
+        if workflow:
+            data["workflow_name"] = workflow.display_name
         if "target_rna_types" in design:
             data["target_rna_types"] = design["target_rna_types"]
-        return data
+        return cast(dict[str, Any], public_native_record(data))
 
     def export_artifact(self, name: PublicArtifact, destination: str | Path) -> Path:
         """Write public annotation/quantification, reproduction, or native results."""
-        output = Path(destination).expanduser().resolve()
-        if name == "reproduction":
-            data = self.reproduction()
-        else:
-            if self.runtime is None:
-                raise ResultError("The native runtime is required to export this artifact")
-            if name == "distribution":
-                data = self.distribution()
+        output = normalize_absolute_path(
+            destination,
+            error_type=ResultError,
+            context=f"result artifact {name} destination",
+        )
+        try:
+            if name == "reproduction":
+                data = self.reproduction()
+            elif name == "annotations":
+                payload = self._annotation_payload() if self.annotations_path.is_file() else None
+                if payload is None:
+                    if self.runtime is None:
+                        raise ResultError("The native runtime is required to export this artifact")
+                    with activated_runtime(self.runtime):
+                        from glycoserver.result_annotations import load_annotations
+
+                        payload = load_annotations(self.root, self._native_design())
+                data = public_native_record(_public_annotation_payload(payload))
             else:
-                with activated_runtime(self.runtime):
-                    if name == "native":
-                        from glycoserver.public_results import public_native_archive
+                if self.runtime is None:
+                    raise ResultError("The native runtime is required to export this artifact")
+                if name == "distribution":
+                    data = self.distribution()
+                else:
+                    with activated_runtime(self.runtime):
+                        if name == "native":
+                            from glycoserver.public_results import public_native_archive
 
-                        archive = self.result_dir / "native-results.tar.gz"
-                        if not archive.is_file():
-                            raise ResultError("The saved native result archive is unavailable")
-                        projected = public_native_archive(archive, self.candidates_path)
-                        with (
-                            projected if projected is not None else archive.open("rb") as source,
-                            output.open("xb") as target,
-                        ):
-                            shutil.copyfileobj(source, target)
-                        return output
-                    if name != "annotations":
+                            archive = self.result_dir / "native-results.tar.gz"
+                            if not archive.is_file():
+                                raise ResultError("The saved native result archive is unavailable")
+                            projected = public_native_archive(archive, self.candidates_path)
+                            with tempfile.TemporaryFile(mode="w+b") as staging:
+                                with (
+                                    projected
+                                    if projected is not None
+                                    else archive.open("rb") as source
+                                ):
+                                    _write_public_archive(source, staging)
+                                staging.seek(0)
+                                return publish_stream_atomic(
+                                    staging,
+                                    output,
+                                    error_type=ResultError,
+                                    context="native result export",
+                                )
                         raise ResultError(f"Unknown result artifact: {name}")
-                    from glycoserver.public_results import public_annotation_document
-                    from glycoserver.result_annotations import load_annotations
-
-                    data = public_annotation_document(load_annotations(self.root, self.design()))
-        with output.open("x", encoding="utf-8", newline="\n") as target:
-            json.dump(data, target, ensure_ascii=False, indent=2, allow_nan=False)
-            target.write("\n")
-        return output
+            rendered = json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
+            return write_text_atomic(
+                output,
+                rendered,
+                error_type=ResultError,
+                context=f"result artifact {name}",
+                overwrite=False,
+            )
+        except ResultError:
+            raise
+        except (
+            OSError,
+            UnicodeError,
+            tarfile.TarError,
+            csv.Error,
+            json.JSONDecodeError,
+            yaml.YAMLError,
+            KeyError,
+            TypeError,
+            ValueError,
+        ) as error:
+            message = public_native_label(str(error))
+            raise ResultError(f"Could not export {name} artifact: {message}") from None
 
     def export_table(
         self,
@@ -255,36 +571,87 @@ class ResultRepository:
         destination: str | Path,
     ) -> Path:
         """Export a public TSV without replacing any saved native output."""
-        if self.runtime is None:
-            raise ResultError("The native runtime is required to export public tables")
-        output = Path(destination).expanduser().resolve()
-        design = self.design()
-        with activated_runtime(self.runtime):
-            if name in {"candidates", "evidence"}:
-                from glycoserver.public_results import public_result_table
+        output = normalize_absolute_path(
+            destination,
+            error_type=ResultError,
+            context=f"public {name} table destination",
+        )
+        try:
+            with tempfile.TemporaryFile(mode="w+b") as staging:
+                if name in {"candidates", "evidence"}:
+                    source_path = self.result_dir / f"{name}.tsv"
+                    runtime = self._runtime
+                    requires_projection = self._requires_native_table_projection()
+                    if runtime is None and (requires_projection or not source_path.is_file()):
+                        runtime = self.runtime
+                    if runtime is not None and (self.root / "config.yaml").is_file():
+                        design = self._native_design()
+                        with activated_runtime(runtime):
+                            from glycoserver.public_results import public_result_table
 
-                with (
-                    public_result_table(self.root, design, name + ".tsv") as source,
-                    output.open("xb") as target,
-                ):
-                    shutil.copyfileobj(source, target)
-            else:
-                if name == "samples":
-                    from glycoserver.result_sections import samples_tsv
-
-                    text = samples_tsv({"design": design}, self.root)
-                elif name == "alignment":
-                    from glycoserver.result_alignment import alignment_tsv, payload
-
-                    alignment = payload(self.root, design)
-                    text = alignment_tsv(alignment) if alignment is not None else None
+                            projected = public_result_table(self.root, design, f"{name}.tsv")
+                        with (
+                            projected,
+                            io.TextIOWrapper(
+                                projected, encoding="utf-8", newline=""
+                            ) as native_text,
+                        ):
+                            out = io.TextIOWrapper(staging, encoding="utf-8", newline="")
+                            _write_public_tsv(native_text, out)
+                            out.flush()
+                            out.detach()
+                    else:
+                        if requires_projection:
+                            raise ResultError(
+                                "The native runtime is required to project saved candidate "
+                                "identifiers into the public namespace"
+                            )
+                        with open_utf8_text(
+                            source_path,
+                            error_type=ResultError,
+                            context=f"{name} table",
+                            newline="",
+                        ) as native_text:
+                            out = io.TextIOWrapper(staging, encoding="utf-8", newline="")
+                            _write_public_tsv(native_text, out)
+                            out.flush()
+                            out.detach()
                 else:
-                    raise ResultError(f"Unknown public table: {name}")
-                if text is None:
-                    raise ResultError(f"The saved task does not provide a {name} table")
-                with output.open("x", encoding="utf-8", newline="") as target:
-                    target.write(text)
-        return output
+                    if self.runtime is None:
+                        raise ResultError(
+                            f"The native runtime is required to export the {name} table"
+                        )
+                    design = self._native_design()
+                    with activated_runtime(self.runtime):
+                        if name == "samples":
+                            from glycoserver.result_sections import samples_tsv
+
+                            text = samples_tsv({"design": design}, self.root)
+                        elif name == "alignment":
+                            from glycoserver.result_alignment import alignment_tsv, payload
+
+                            alignment = payload(self.root, design)
+                            text = alignment_tsv(alignment) if alignment is not None else None
+                        else:
+                            raise ResultError(f"Unknown public table: {name}")
+                    if text is None:
+                        raise ResultError(f"The saved task does not provide a {name} table")
+                    out = io.TextIOWrapper(staging, encoding="utf-8", newline="")
+                    _write_public_tsv(text.splitlines(keepends=True), out)
+                    out.flush()
+                    out.detach()
+                staging.seek(0)
+                return publish_stream_atomic(
+                    staging,
+                    output,
+                    error_type=ResultError,
+                    context=f"public {name} table",
+                )
+        except ResultError:
+            raise
+        except (OSError, UnicodeError, csv.Error, KeyError, TypeError, ValueError) as error:
+            message = public_native_label(str(error))
+            raise ResultError(f"Could not export public {name} table: {message}") from None
 
     def _result_group_keys(self, group: str) -> set[str]:
         """Match the group used by Results rather than a native contrast label."""
@@ -304,13 +671,22 @@ class ResultRepository:
         path: Path, group: str, project: Callable[[dict[str, str]], list[dict[str, str]]]
     ) -> set[str]:
         result: set[str] = set()
-        with path.open(encoding="utf-8", newline="") as stream:
-            for row in csv.DictReader(stream, delimiter="\t"):
-                result.update(
-                    entry["candidate_id"]
-                    for entry in project(row)
-                    if entry.get("group_id") == group and entry.get("candidate_id")
-                )
+        try:
+            with open_utf8_text(
+                path,
+                error_type=ResultError,
+                context="evidence table",
+                newline="",
+            ) as stream:
+                for row in csv.DictReader(stream, delimiter="\t"):
+                    result.update(
+                        entry["candidate_id"]
+                        for entry in project(row)
+                        if entry.get("group_id") == group and entry.get("candidate_id")
+                    )
+        except (OSError, UnicodeError, csv.Error) as error:
+            message = public_native_label(str(error))
+            raise ResultError(f"Could not read evidence table: {message}") from None
         return result
 
     def find(
@@ -322,7 +698,21 @@ class ResultRepository:
         interval: str | None = None,
         scope: Literal["candidate", "reference"] = "candidate",
     ) -> dict[str, str]:
-        """Find one candidate by public RNA ID/name or native candidate ID."""
+        """Find one candidate by RNA ID, name or candidate ID."""
+        row = self._find_native(
+            rna_id=rna_id, rna_name=rna_name, group=group, interval=interval, scope=scope
+        )
+        return cast(dict[str, str], public_native_record(row))
+
+    def _find_native(
+        self,
+        *,
+        rna_id: str | None,
+        rna_name: str | None,
+        group: str | None,
+        interval: str | None,
+        scope: Literal["candidate", "reference"],
+    ) -> dict[str, str]:
         if not rna_id and not rna_name:
             raise ResultError("Provide rna_id or rna_name")
         wanted_id = rna_id.casefold() if rna_id else ""
@@ -331,7 +721,7 @@ class ResultRepository:
         identity = None
         ambiguous = False
         count = 0
-        annotations = self.annotations()
+        annotations = self._annotations()
         aliases: dict[str, str] = {}
         group_keys = self._result_group_keys(group) if group is not None else set()
         for row in self._candidate_rows():
@@ -360,7 +750,12 @@ class ResultRepository:
                 row.get("gene_name", ""),
                 annotation.get("rna_name", ""),
             }
-            if wanted_id and wanted_id not in {value.casefold() for value in ids if value}:
+            if wanted_id and wanted_id not in {
+                name.casefold()
+                for value in ids
+                if value
+                for name in (value, public_native_identifier(value))
+            }:
                 continue
             if wanted_name and wanted_name not in {value.casefold() for value in names if value}:
                 continue
@@ -378,7 +773,7 @@ class ResultRepository:
                 ambiguous = True
         if selected is None:
             selector = rna_id or rna_name
-            raise ResultError(f"No candidate matched {selector!r}")
+            raise ResultError(f"No candidate matched {public_native_identifier(selector or '')!r}")
         if ambiguous:
             raise ResultError(
                 f"Selector matched {count} candidates; specify a group or a candidate ID, "
@@ -405,19 +800,19 @@ class ResultRepository:
         sequence = row.get("sequence", "").strip().upper().replace("U", "T")
         identifier = row.get("rna_id") or row.get("candidate_id") or "candidate"
         if scope == "candidate" and sequence:
-            return sequence, identifier
+            return sequence, public_native_identifier(identifier)
         if self.runtime is not None and (self.root / "config.yaml").is_file():
             try:
                 with activated_runtime(self.runtime):
                     from glycoserver.literature_results import sequence_for
 
-                    design = self.design()
-                    if scope == "reference" and design["pipeline_id"] == "cell24":
-                        from glycoserver.cell24_results import parent_sequence
-
-                        references = self.annotation(row).get("reference_ids") or []
+                    design = self._native_design()
+                    if scope == "reference" and native_workflow_matches(design, WGA):
+                        references = (
+                            self._annotation(row, self._annotations()).get("reference_ids") or []
+                        )
                         parent = (
-                            parent_sequence(self.root, design, references[0])
+                            workflow_parent_sequence(WGA, self.root, design, references[0])
                             if references
                             else None
                         )
@@ -429,15 +824,16 @@ class ResultRepository:
                     else:
                         resolved, _source = sequence_for(self.root, design, row)
             except Exception as error:
-                raise ResultError(f"Could not resolve the saved RNA sequence: {error}") from error
+                message = public_native_label(str(error))
+                raise ResultError(f"Could not resolve the saved RNA sequence: {message}") from None
             if resolved:
-                return resolved.upper().replace("U", "T"), identifier
-        annotation = self.annotation(row)
+                return resolved.upper().replace("U", "T"), public_native_identifier(identifier)
+        annotation = self._annotation(row, self._annotations())
         reference_id = next(iter(annotation.get("reference_ids", [])), "")
         raise ResultError(
             "This result row does not store an extractable sequence in candidates.tsv. "
             "Provide the native runtime and a task-bound reference to extract it"
-            + (f" for {reference_id}." if reference_id else ".")
+            + (f" for {public_native_identifier(reference_id)}." if reference_id else ".")
         )
 
     def fasta(
@@ -450,7 +846,7 @@ class ResultRepository:
         scope: Literal["candidate", "reference"] = "candidate",
     ) -> str:
         """Return one selected result sequence in FASTA format."""
-        row = self.find(
+        row = self._find_native(
             rna_id=rna_id, rna_name=rna_name, group=group, interval=interval, scope=scope
         )
         sequence, identifier = self.sequence(row, scope=scope)

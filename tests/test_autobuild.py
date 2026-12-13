@@ -1,5 +1,8 @@
 import hashlib
+import json
 import sys
+import threading
+import zipfile
 from contextlib import nullcontext
 from pathlib import Path
 from types import ModuleType
@@ -29,6 +32,60 @@ def test_unknown_species_becomes_safe_custom_slug() -> None:
     result = resolve_species("Canis lupus familiaris")
     assert result.canonical == "canis_lupus_familiaris"
     assert result.core is False
+
+
+def test_offline_non_core_plan_reuses_existing_auto_build_yaml(tmp_path: Path) -> None:
+    output = tmp_path / "reference"
+    output.mkdir()
+    (output / "auto-build.yml").write_text(
+        """
+schema_version: 1
+workflow: MERR HRP-seq
+species: Canis lupus familiaris
+assembly: ROS_Cfam_1.0
+sources:
+  - source_id: genome
+    role: source__genome
+    name: genome.fa.gz
+    format: FASTA.GZ
+    urls:
+      - https://example.invalid/genome.fa.gz
+    destination: source/genome.fa.gz
+""".strip()
+        + "\n",
+        encoding="utf-8",
+    )
+    manager = AutoBuildManager.__new__(AutoBuildManager)
+    manager.runtime = None
+    plan = manager.plan(
+        "MERR HRP-seq",
+        "Canis lupus familiaris",
+        output,
+        allow_network=False,
+    )
+    assert plan.assembly == "ROS_Cfam_1.0"
+    assert plan.sources[0].source_id == "genome"
+
+
+def test_offline_non_core_plan_without_spec_fails_before_network(tmp_path: Path) -> None:
+    manager = AutoBuildManager.__new__(AutoBuildManager)
+    manager.runtime = None
+    with pytest.raises(ReferenceError, match="Offline Ensembl planning"):
+        manager.plan(
+            "MERR HRP-seq",
+            "Canis lupus familiaris",
+            tmp_path / "reference",
+            allow_network=False,
+        )
+
+
+def test_auto_build_plan_translates_output_path_failure(tmp_path: Path) -> None:
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    manager = AutoBuildManager.__new__(AutoBuildManager)
+    manager.runtime = None
+    with pytest.raises(ReferenceError, match="Could not normalize auto-build output directory"):
+        manager.plan("WGA-glycoRNA-profiling", "human", loop)
 
 
 def test_manager_species_resolution_does_not_require_native_runtime() -> None:
@@ -67,7 +124,7 @@ sources:
     )
     manager = AutoBuildManager.__new__(AutoBuildManager)
     plan = manager._explicit_plan(
-        "merr",
+        "MERR-HRP-seq",
         resolve_species("human"),
         tmp_path / "output",
         spec,
@@ -76,14 +133,31 @@ sources:
     assert plan.assembly == "GRCh38"
     assert len(plan.sources) == 2
     with pytest.raises(ConfigurationError, match="species differs"):
-        manager._explicit_plan("merr", resolve_species("mouse"), tmp_path, spec)
+        manager._explicit_plan("MERR-HRP-seq", resolve_species("mouse"), tmp_path, spec)
+
+
+def test_explicit_auto_build_bad_utf8_fails_before_output_exists(tmp_path: Path) -> None:
+    spec = tmp_path / "sources.yml"
+    spec.write_bytes(b"\xff\xfe\x00invalid")
+    output = tmp_path / "missing-parent" / "output"
+    manager = AutoBuildManager.__new__(AutoBuildManager)
+    with pytest.raises(ConfigurationError, match="Could not read") as captured:
+        manager._explicit_plan(
+            "MERR-HRP-seq",
+            resolve_species("human"),
+            output,
+            spec,
+        )
+    assert "UnicodeDecodeError" not in str(captured.value)
+    assert not output.exists()
+    assert not output.parent.exists()
 
 
 @pytest.mark.parametrize(
     ("filename", "workflow", "species"),
     [
-        ("auto-build.yml", "merr", "Mus musculus"),
-        ("auto-build-ensembl-non-core.yml", "merr", "Canis lupus familiaris"),
+        ("auto-build.yml", "MERR-HRP-seq", "Mus musculus"),
+        ("auto-build-ensembl-non-core.yml", "MERR-HRP-seq", "Canis lupus familiaris"),
     ],
 )
 def test_packaged_auto_build_examples_preserve_source_metadata(
@@ -114,15 +188,17 @@ def test_manual_template_can_be_written(tmp_path: Path) -> None:
     plan_dir.mkdir()
     from glycornascout.autobuild import AutoBuildPlan
 
-    plan = AutoBuildPlan("merr", species, "custom", plan_dir, rows)
+    plan = AutoBuildPlan("MERR-HRP-seq", species, "custom", plan_dir, rows)
     target = tmp_path / "auto-build.yml"
     manager.write_spec(plan, target)
     text = target.read_text(encoding="utf-8")
-    assert "workflow: MERR HRP-seq" in text
-    assert manager._explicit_plan("merr", species, plan_dir, target).workflow == "merr"
-    target.write_text(text.replace("MERR HRP-seq", "merr"), encoding="utf-8")
+    assert "workflow: MERR-HRP-seq" in text
+    assert (
+        manager._explicit_plan("MERR-HRP-seq", species, plan_dir, target).workflow == "MERR-HRP-seq"
+    )
+    target.write_text(text.replace("MERR-HRP-seq", "merr"), encoding="utf-8")
     with pytest.raises(ConfigurationError, match="current workflow name"):
-        manager._explicit_plan("merr", species, plan_dir, target)
+        manager._explicit_plan("MERR-HRP-seq", species, plan_dir, target)
     assert "provider not mapped" in text
 
 
@@ -166,7 +242,7 @@ def test_download_uses_atomic_destination(tmp_path: Path, monkeypatch) -> None:
         sha256=hashlib.sha256(b"ACGT").hexdigest(),
         destination="source/genome.fa.gz",
     )
-    plan = AutoBuildPlan("merr", species, "GRCh38", tmp_path / "output", [source])
+    plan = AutoBuildPlan("MERR-HRP-seq", species, "GRCh38", tmp_path / "output", [source])
 
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, content=b"ACGT")
@@ -195,7 +271,7 @@ def test_download_rejects_unresolved_plan(tmp_path: Path) -> None:
     manager = AutoBuildManager.__new__(AutoBuildManager)
     species = resolve_species("human")
     plan = AutoBuildPlan(
-        "merr",
+        "MERR-HRP-seq",
         species,
         "GRCh38",
         tmp_path,
@@ -265,6 +341,81 @@ def test_core_species_plan_reads_frozen_source_contract(tmp_path: Path, monkeypa
     assert plan.manual_required == ["gtf"]
 
 
+def test_core_plan_resolves_rnacentral_and_adapter_inside_runtime_scope(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import sys
+
+    active = False
+
+    class RuntimeScope:
+        def __enter__(self):
+            nonlocal active
+            active = True
+            return self
+
+        def __exit__(self, *args):
+            nonlocal active
+            active = False
+            return False
+
+    parent = ModuleType("glycoserver")
+    parent.__path__ = []
+    compiler = ModuleType("glycoserver.source_compiler")
+    compiler.__path__ = []
+    contract = ModuleType("glycoserver.source_compiler.source_contract")
+    contract.species_spec = lambda value: {"assembly": "GRCh38"}
+    contract.requirements = lambda workflow, species: [
+        {
+            "source_id": "rnacentral-metadata-pages",
+            "role": "source__rnacentral-metadata-pages",
+            "name": "RNAcentral.json.gz",
+            "format": "JSON.GZ",
+            "source_url": "",
+            "multiple": True,
+        },
+        {
+            "source_id": "adapter",
+            "role": "source__adapter",
+            "name": "adapter.fa",
+            "format": "FASTA",
+            "source_url": "",
+            "multiple": False,
+        },
+    ]
+    compiler.source_contract = contract
+    rfam_module = ModuleType("glycoserver.rfam_sources")
+    rfam_module.family_details = lambda workflow, species: []
+    rfam_module.DIRECTORY_URL = "https://example.invalid/rfam/"
+    rnacentral = ModuleType("glycoserver.rnacentral_sources")
+
+    def source_url(species):
+        assert active
+        return "https://example.invalid/RNAcentral"
+
+    rnacentral.source_url = source_url
+    for module in (parent, compiler, contract, rfam_module, rnacentral):
+        monkeypatch.setitem(sys.modules, module.__name__, module)
+    monkeypatch.setattr("glycornascout.autobuild.activated_runtime", lambda runtime: RuntimeScope())
+
+    plan = AutoBuildManager(object()).plan(
+        "Surface-FISHseq",
+        "human",
+        tmp_path / "reference",
+    )
+
+    assert plan.executable is True
+    assert {item.source_id for item in plan.sources} == {
+        "rnacentral-metadata-pages",
+        "adapter",
+    }
+    assert plan.sources[0].urls == ["https://example.invalid/RNAcentral"]
+    adapter = plan.sources[1].local_source
+    assert adapter is not None
+    assert Path(adapter).is_file()
+    assert Path(adapter).name == "surface-seq-adapter.fa"
+
+
 def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> None:
     class NullContext:
         def __enter__(self):
@@ -274,7 +425,7 @@ def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> No
             return False
 
     local = tmp_path / "genome.raw"
-    local.write_bytes(b"ACGT")
+    local.write_text(">genome\nACGT\n", encoding="utf-8")
     source = SourcePlanItem(
         source_id="genome",
         role="source__genome",
@@ -286,7 +437,7 @@ def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> No
         local_source=str(local),
     )
     plan = AutoBuildPlan(
-        "merr",
+        "MERR-HRP-seq",
         resolve_species("human"),
         "GRCh38",
         tmp_path / "auto",
@@ -300,7 +451,9 @@ def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> No
     def normalize_direct(directory, design, sources):
         captured.update(directory=directory, design=design, sources=sources)
         path = tmp_path / "native-reference.zip"
-        path.write_bytes(b"zip")
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("web-reference.json", json.dumps({"pipeline_id": "merr"}))
+            archive.writestr("source/genome.fa", ">genome\nACGT\n")
         return {"reference_bundle": str(path)}
 
     raw.normalize_direct = normalize_direct
@@ -320,9 +473,26 @@ def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> No
         lambda runtime: NullContext(),
     )
     result = AutoBuildManager(object()).build(plan)
-    assert result.read_bytes() == b"zip"
+    assert result == tmp_path / "auto/public-reference.zip"
+    with zipfile.ZipFile(result) as archive:
+        assert json.loads(archive.read("web-reference.json")) == {"workflow_id": "MERR-HRP-seq"}
+    with zipfile.ZipFile(tmp_path / "native-reference.zip") as archive:
+        assert json.loads(archive.read("web-reference.json")) == {"pipeline_id": "merr"}
+    build_receipt = json.loads((tmp_path / "auto/reference-build.json").read_text())
+    assert (
+        build_receipt["public_bundle"]["sha256"] == hashlib.sha256(result.read_bytes()).hexdigest()
+    )
+    assert (
+        build_receipt["native_bundle"]["sha256"]
+        == hashlib.sha256((tmp_path / "native-reference.zip").read_bytes()).hexdigest()
+    )
     assert captured["design"]["reference_input_schema"] == "original-files-v2"
-    assert captured["sources"] == {"source__genome": tmp_path / "auto/source/genome.fa"}
+    staged_source = captured["sources"]["source__genome"]
+    assert staged_source.name == "genome.fa"
+    assert staged_source.read_text(encoding="utf-8") == ">genome\nACGT\n"
+    assert AutoBuildManager(object()).build(plan) == result
+    with zipfile.ZipFile(tmp_path / "native-reference.zip") as archive:
+        assert json.loads(archive.read("web-reference.json")) == {"pipeline_id": "merr"}
     plan.sources.clear()
     with pytest.raises(ReferenceError, match="Missing original files: source__genome"):
         AutoBuildManager(object()).build(plan)
@@ -352,7 +522,9 @@ def test_combined_sources_are_expanded_for_one_compile(tmp_path: Path, monkeypat
         assert set(sources) == {role_families, role_metadata}
         assert all(value[0].read_bytes() == b"expanded" for value in sources.values())
         path = directory / "native-reference.zip"
-        path.write_bytes(b"zip")
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("web-reference.json", json.dumps({"pipeline_id": "rpal"}))
+            archive.writestr("source/reference.fa", ">reference\nACGT\n")
         return {"reference_bundle": str(path)}
 
     rfam.family_details = lambda workflow, species: [{"filename": "RF00001.fa.gz"}]
@@ -363,14 +535,20 @@ def test_combined_sources_are_expanded_for_one_compile(tmp_path: Path, monkeypat
         monkeypatch.setitem(sys.modules, module.__name__, module)
     monkeypatch.setattr("glycornascout.autobuild.activated_runtime", lambda runtime: nullcontext())
     manager = AutoBuildManager(object())
-    plan = AutoBuildPlan("rpal", resolve_species("human"), "GRCh38", tmp_path, [])
+    plan = AutoBuildPlan("rPAL-seq", resolve_species("human"), "GRCh38", tmp_path, [])
     sources = {
         role_families: [tmp_path / "Rfam.fa.gz"],
         role_metadata: tmp_path / "RNAcentral.json.gz",
     }
     result = manager._compile_core_sources(plan, sources)
-    assert result.read_bytes() == b"zip"
-    assert sorted(path.name for path in result.parent.iterdir()) == [result.name]
+    with zipfile.ZipFile(result) as archive:
+        assert json.loads(archive.read("web-reference.json")) == {"workflow_id": "rPAL-seq"}
+    assert sorted(path.name for path in result.parent.iterdir()) == [
+        "native-reference.zip",
+        "public-reference.zip",
+    ]
+    with zipfile.ZipFile(result.parent / "native-reference.zip") as archive:
+        assert json.loads(archive.read("web-reference.json")) == {"pipeline_id": "rpal"}
     assert calls == [("Rfam.fa.gz", "RF00001.fa.gz"), ("RNAcentral.json.gz", "RNAcentral.json")]
     sources[role_families].append(tmp_path / "RF00001.fa.gz")
     with pytest.raises(ReferenceError, match="or separate originals"):
@@ -379,7 +557,7 @@ def test_combined_sources_are_expanded_for_one_compile(tmp_path: Path, monkeypat
 
 def test_non_core_cross_database_build_is_rejected(tmp_path: Path) -> None:
     plan = AutoBuildPlan(
-        "rpal",
+        "rPAL-seq",
         resolve_species("Canis lupus familiaris"),
         "custom",
         tmp_path,
@@ -399,17 +577,224 @@ def test_cached_sources_can_be_resolved_offline(tmp_path: Path, monkeypatch) -> 
         filenames=["genome.fa.gz"],
     )
     plan = AutoBuildPlan(
-        "merr",
+        "MERR-HRP-seq",
         resolve_species("human"),
         "GRCh38",
         tmp_path,
         [source],
     )
-    target = tmp_path / "source/genome.fa.gz"
-    target.parent.mkdir()
-    target.write_bytes(b"cached")
-    mapping = AutoBuildManager(object()).download_plan(plan, allow_network=False)
-    assert mapping["source__genome"] == target
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b"cached")
+
+    real_client = httpx.Client
+
+    def client_factory(**kwargs):
+        return real_client(transport=httpx.MockTransport(handler))
+
+    monkeypatch.setattr("glycornascout.autobuild.httpx.Client", client_factory)
+    mapping = AutoBuildManager(object()).download_plan(plan)
+    target = mapping["source__genome"]
+    assert target.read_bytes() == b"cached"
+    assert AutoBuildManager(object()).download_plan(plan, allow_network=False) == mapping
+
+
+def test_same_filename_from_different_origins_uses_distinct_caches(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    def plan(url: str, source_id: str) -> AutoBuildPlan:
+        return AutoBuildPlan(
+            "MERR-HRP-seq",
+            resolve_species("human"),
+            "GRCh38",
+            tmp_path,
+            [
+                SourcePlanItem(
+                    source_id,
+                    f"source__{source_id}",
+                    "source.fa.gz",
+                    "FASTA.GZ",
+                    [url],
+                    filenames=["source.fa.gz"],
+                )
+            ],
+        )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            content=b"first" if "first" in str(request.url) else b"second",
+        )
+
+    real_client = httpx.Client
+
+    def client_factory(**kwargs):
+        return real_client(transport=httpx.MockTransport(handler))
+
+    monkeypatch.setattr("glycornascout.autobuild.httpx.Client", client_factory)
+    manager = AutoBuildManager(object())
+    first = manager.download_plan(plan("https://example.invalid/first/source.fa.gz", "genome"))
+    second = manager.download_plan(plan("https://example.invalid/second/source.fa.gz", "genome"))
+    first_path = first["source__genome"]
+    second_path = second["source__genome"]
+    assert first_path != second_path
+    assert first_path.read_bytes() == b"first"
+    assert second_path.read_bytes() == b"second"
+    assert (
+        manager.download_plan(
+            plan("https://example.invalid/first/source.fa.gz", "genome"),
+            allow_network=False,
+        )
+        == first
+    )
+
+
+def test_source_receipts_redact_url_credentials_and_query(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    source = SourcePlanItem(
+        "archive",
+        "source__archive",
+        "archive.fa",
+        "FASTA",
+        ["https://user:secret@example.invalid/archive.fa?token=super-secret#fragment"],
+        filenames=["archive.fa"],
+    )
+    plan = AutoBuildPlan(
+        "MERR-HRP-seq",
+        resolve_species("human"),
+        "GRCh38",
+        tmp_path / "reference",
+        [source],
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b">archive\nACGT\n")
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        "glycornascout.autobuild.httpx.Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
+    )
+    mapping = AutoBuildManager(object()).download_plan(plan)
+    target = mapping["source__archive"]
+    receipt = (plan.output_dir / "source-download.json").read_text(encoding="utf-8")
+    provenance = target.with_name(f"{target.name}.source.json").read_text(encoding="utf-8")
+    public_plan = json.dumps(plan.as_dict(), sort_keys=True)
+    for payload in (receipt, provenance, public_plan):
+        assert "secret" not in payload
+        assert "super-secret" not in payload
+        assert "fragment" not in payload
+        assert "https://example.invalid/archive.fa" in payload
+
+
+def test_partial_http_failure_leaves_no_output_or_partial_file(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    source = SourcePlanItem(
+        "genome",
+        "source__genome",
+        "genome.fa",
+        "FASTA",
+        ["https://example.invalid/genome.fa"],
+        filenames=["genome.fa"],
+    )
+    output = tmp_path / "missing-parent" / "reference"
+    plan = AutoBuildPlan(
+        "MERR-HRP-seq",
+        resolve_species("human"),
+        "GRCh38",
+        output,
+        [source],
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, content=b"unavailable")
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        "glycornascout.autobuild.httpx.Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
+    )
+    with pytest.raises(ReferenceError, match="Download failed"):
+        AutoBuildManager(object()).download_plan(plan)
+    assert not output.exists()
+    assert not output.parent.exists()
+
+
+def test_offline_rnacentral_cache_miss_leaves_no_output(tmp_path: Path) -> None:
+    source = SourcePlanItem(
+        "rnacentral-metadata-pages",
+        "source__rnacentral-metadata-pages",
+        "RNAcentral-response-pages.json",
+        "JSON",
+        ["https://example.invalid/search?query=test&start=0&size=2"],
+        multiple=True,
+        filenames=["RNAcentral-response-pages.json"],
+        provider="rnacentral-pages",
+    )
+    output = tmp_path / "missing-parent" / "reference"
+    plan = AutoBuildPlan(
+        "rPAL-seq",
+        resolve_species("human"),
+        "GRCh38",
+        output,
+        [source],
+    )
+    with pytest.raises(ReferenceError, match="no complete cache"):
+        AutoBuildManager(object()).download_plan(plan, allow_network=False)
+    assert not output.exists()
+    assert not output.parent.exists()
+
+
+def test_concurrent_source_requests_reuse_one_download(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    source = SourcePlanItem(
+        "genome",
+        "source__genome",
+        "genome.fa",
+        "FASTA",
+        ["https://example.invalid/genome.fa"],
+        filenames=["genome.fa"],
+    )
+    plan = AutoBuildPlan(
+        "MERR-HRP-seq",
+        resolve_species("human"),
+        "GRCh38",
+        tmp_path,
+        [source],
+    )
+    barrier = threading.Barrier(2)
+    calls = 0
+    calls_lock = threading.Lock()
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        with calls_lock:
+            calls += 1
+        return httpx.Response(200, content=b">genome\nACGT\n")
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        "glycornascout.autobuild.httpx.Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
+    )
+
+    def worker() -> None:
+        barrier.wait()
+        AutoBuildManager(object()).download_plan(plan)
+
+    threads = [threading.Thread(target=worker) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert calls == 1
 
 
 def test_uncached_source_rejects_disabled_network(tmp_path: Path) -> None:
@@ -422,7 +807,7 @@ def test_uncached_source_rejects_disabled_network(tmp_path: Path) -> None:
         filenames=["genome.fa.gz"],
     )
     plan = AutoBuildPlan(
-        "merr",
+        "MERR-HRP-seq",
         resolve_species("human"),
         "GRCh38",
         tmp_path,
@@ -430,6 +815,83 @@ def test_uncached_source_rejects_disabled_network(tmp_path: Path) -> None:
     )
     with pytest.raises(ReferenceError, match="not cached"):
         AutoBuildManager(object()).download_plan(plan, allow_network=False)
+
+
+@pytest.mark.parametrize("mode", ["bad-utf8", "missing"])
+def test_local_reference_preflight_failure_leaves_no_output(
+    tmp_path: Path,
+    mode: str,
+) -> None:
+    source_path = tmp_path / "local-genome.fa"
+    if mode == "bad-utf8":
+        source_path.write_bytes(b"\xff\xfe\x00invalid")
+    source = SourcePlanItem(
+        source_id="genome",
+        role="source__genome",
+        name="genome.fa",
+        format="FASTA",
+        filenames=["genome.fa"],
+        provider="local",
+        local_source=str(source_path),
+    )
+    output = tmp_path / "missing-parent" / "reference"
+    plan = AutoBuildPlan(
+        "MERR-HRP-seq",
+        resolve_species("human"),
+        "GRCh38",
+        output,
+        [source],
+    )
+    with pytest.raises(ReferenceError):
+        AutoBuildManager(object()).download_plan(plan, allow_network=False)
+    assert not output.exists()
+    assert not output.parent.exists()
+
+
+@pytest.mark.parametrize("source_format", ["ZIP", "TAR.GZ"])
+def test_local_binary_source_is_not_decoded_as_utf8(
+    tmp_path: Path,
+    source_format: str,
+) -> None:
+    source_path = tmp_path / "source.bin"
+    source_path.write_bytes(b"\xff\xfe\x00binary")
+    source = SourcePlanItem(
+        source_id="archive",
+        role="source__archive",
+        name="source.bin",
+        format=source_format,
+        filenames=["source.bin"],
+        provider="local",
+        local_source=str(source_path),
+    )
+    output = tmp_path / "reference"
+    plan = AutoBuildPlan(
+        "MERR-HRP-seq",
+        resolve_species("human"),
+        "GRCh38",
+        output,
+        [source],
+    )
+    mapping = AutoBuildManager(object()).download_plan(plan, allow_network=False)
+    assert mapping["source__archive"].read_bytes() == b"\xff\xfe\x00binary"
+
+
+def test_ensembl_missing_metadata_fails_before_stage_creation(tmp_path: Path) -> None:
+    from glycornascout.ensembl_autobuild import EnsemblOnlyBuilder
+
+    output = tmp_path / "missing-parent" / "reference"
+    plan = AutoBuildPlan(
+        "MERR-HRP-seq",
+        resolve_species("Canis lupus familiaris"),
+        "ROS_Cfam_1.0",
+        output,
+        [],
+        source_metadata={},
+    )
+    with pytest.raises(ReferenceError, match="assembly_accession and release"):
+        EnsemblOnlyBuilder(object()).build(plan, {})
+    assert not output.exists()
+    assert not output.parent.exists()
 
 
 def test_rnacentral_pages_are_expanded(tmp_path: Path, monkeypatch) -> None:
@@ -444,7 +906,7 @@ def test_rnacentral_pages_are_expanded(tmp_path: Path, monkeypatch) -> None:
         provider="rnacentral-pages",
     )
     plan = AutoBuildPlan(
-        "rpal",
+        "rPAL-seq",
         resolve_species("human"),
         "GRCh38",
         tmp_path,

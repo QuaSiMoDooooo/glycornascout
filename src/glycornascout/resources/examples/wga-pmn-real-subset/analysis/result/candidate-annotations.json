@@ -1,0 +1,1301 @@
+{
+  "workflow_id": "WGA-glycoRNA-profiling",
+  "annotation_quality": {
+    "total": 39,
+    "multiple_primary_ids": 0,
+    "with_genomic_location": 0,
+    "with_rna_reference_only": 0,
+    "without_location": 39,
+    "with_alternate_names": 6
+  },
+  "species": "mouse",
+  "assembly": "GRCm39",
+  "coordinate_system": "0-based, half-open; strand explicit",
+  "candidates": {
+    "Candidate-000001": {
+      "rna_id": "Candidate-000001",
+      "reference_ids": [
+        "URS00027E1AA4_10090"
+      ],
+      "rna_name": "URS00027E1AA4_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 17,
+      "sequence_lengths": [
+        17
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000001"
+    },
+    "Candidate-000002": {
+      "rna_id": "Candidate-000002",
+      "reference_ids": [
+        "URS000066DC72_10090"
+      ],
+      "rna_name": "URS000066DC72_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 24,
+      "sequence_lengths": [
+        24
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000002"
+    },
+    "Candidate-000003": {
+      "rna_id": "Candidate-000003",
+      "reference_ids": [
+        "URS0000099058_10090"
+      ],
+      "rna_name": "URS0000099058_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 24,
+      "sequence_lengths": [
+        24
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000003"
+    },
+    "Candidate-000004": {
+      "rna_id": "Candidate-000004",
+      "reference_ids": [
+        "NR_046233.2"
+      ],
+      "rna_name": "pre rRNA",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [
+        "pre_rRNA_NR_046233.2"
+      ],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 23,
+      "sequence_lengths": [
+        23
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000004"
+    },
+    "Candidate-000005": {
+      "rna_id": "Candidate-000005",
+      "reference_ids": [
+        "URS00008D1C87_10090"
+      ],
+      "rna_name": "URS00008D1C87_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 29,
+      "sequence_lengths": [
+        29
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000005"
+    },
+    "Candidate-000006": {
+      "rna_id": "Candidate-000006",
+      "reference_ids": [
+        "NR_046233.2"
+      ],
+      "rna_name": "pre rRNA",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [
+        "pre_rRNA_NR_046233.2"
+      ],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 16,
+      "sequence_lengths": [
+        16
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000006"
+    },
+    "Candidate-000007": {
+      "rna_id": "Candidate-000007",
+      "reference_ids": [],
+      "rna_name": "circRNA__URS00034F5F7A_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 53,
+      "sequence_lengths": [
+        53
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "unavailable",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000007"
+    },
+    "Candidate-000008": {
+      "rna_id": "Candidate-000008",
+      "reference_ids": [
+        "URS00006DD47C_10090"
+      ],
+      "rna_name": "URS00006DD47C_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 61,
+      "sequence_lengths": [
+        61
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000008"
+    },
+    "Candidate-000009": {
+      "rna_id": "Candidate-000009",
+      "reference_ids": [
+        "URS000223D66A_10090"
+      ],
+      "rna_name": "URS000223D66A_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 24,
+      "sequence_lengths": [
+        24
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000009"
+    },
+    "Candidate-000010": {
+      "rna_id": "Candidate-000010",
+      "reference_ids": [
+        "URS00008D1C87_10090"
+      ],
+      "rna_name": "URS00008D1C87_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 31,
+      "sequence_lengths": [
+        31
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000010"
+    },
+    "Candidate-000011": {
+      "rna_id": "Candidate-000011",
+      "reference_ids": [
+        "URS00008D1C87_10090"
+      ],
+      "rna_name": "URS00008D1C87_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 18,
+      "sequence_lengths": [
+        18
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000011"
+    },
+    "Candidate-000012": {
+      "rna_id": "Candidate-000012",
+      "reference_ids": [
+        "NR_046233.2"
+      ],
+      "rna_name": "pre rRNA",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [
+        "pre_rRNA_NR_046233.2"
+      ],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 22,
+      "sequence_lengths": [
+        22
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000012"
+    },
+    "Candidate-000013": {
+      "rna_id": "Candidate-000013",
+      "reference_ids": [
+        "URS00008D1C87_10090"
+      ],
+      "rna_name": "URS00008D1C87_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 30,
+      "sequence_lengths": [
+        30
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000013"
+    },
+    "Candidate-000014": {
+      "rna_id": "Candidate-000014",
+      "reference_ids": [
+        "NR_046233.2"
+      ],
+      "rna_name": "pre rRNA",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [
+        "pre_rRNA_NR_046233.2"
+      ],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 17,
+      "sequence_lengths": [
+        17
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000014"
+    },
+    "Candidate-000015": {
+      "rna_id": "Candidate-000015",
+      "reference_ids": [
+        "URS000056F567_10090"
+      ],
+      "rna_name": "URS000056F567_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 16,
+      "sequence_lengths": [
+        16
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000015"
+    },
+    "Candidate-000016": {
+      "rna_id": "Candidate-000016",
+      "reference_ids": [
+        "URS00006DD47C_10090"
+      ],
+      "rna_name": "URS00006DD47C_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 28,
+      "sequence_lengths": [
+        28
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000016"
+    },
+    "Candidate-000017": {
+      "rna_id": "Candidate-000017",
+      "reference_ids": [
+        "URS000002B0D5_10090"
+      ],
+      "rna_name": "URS000002B0D5_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 95,
+      "sequence_lengths": [
+        95
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000017"
+    },
+    "Candidate-000018": {
+      "rna_id": "Candidate-000018",
+      "reference_ids": [
+        "URS000042BEA6_10090"
+      ],
+      "rna_name": "URS000042BEA6_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 17,
+      "sequence_lengths": [
+        17
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000018"
+    },
+    "Candidate-000019": {
+      "rna_id": "Candidate-000019",
+      "reference_ids": [
+        "URS00008D1C87_10090"
+      ],
+      "rna_name": "URS00008D1C87_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 101,
+      "sequence_lengths": [
+        101
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000019"
+    },
+    "Candidate-000020": {
+      "rna_id": "Candidate-000020",
+      "reference_ids": [],
+      "rna_name": "circRNA__URS00035CB123_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 54,
+      "sequence_lengths": [
+        54
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "unavailable",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000020"
+    },
+    "Candidate-000021": {
+      "rna_id": "Candidate-000021",
+      "reference_ids": [
+        "URS000092C52C_10090"
+      ],
+      "rna_name": "URS000092C52C_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 61,
+      "sequence_lengths": [
+        61
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000021"
+    },
+    "Candidate-000022": {
+      "rna_id": "Candidate-000022",
+      "reference_ids": [
+        "URS00003C9A26_10090"
+      ],
+      "rna_name": "URS00003C9A26_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 28,
+      "sequence_lengths": [
+        28
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000022"
+    },
+    "Candidate-000023": {
+      "rna_id": "Candidate-000023",
+      "reference_ids": [
+        "URS00002504CA_10090"
+      ],
+      "rna_name": "URS00002504CA_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 28,
+      "sequence_lengths": [
+        28
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000023"
+    },
+    "Candidate-000024": {
+      "rna_id": "Candidate-000024",
+      "reference_ids": [
+        "NR_046233.2"
+      ],
+      "rna_name": "pre rRNA",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [
+        "pre_rRNA_NR_046233.2"
+      ],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 21,
+      "sequence_lengths": [
+        21
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000024"
+    },
+    "Candidate-000025": {
+      "rna_id": "Candidate-000025",
+      "reference_ids": [
+        "URS00008D1C87_10090"
+      ],
+      "rna_name": "URS00008D1C87_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 19,
+      "sequence_lengths": [
+        19
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000025"
+    },
+    "Candidate-000026": {
+      "rna_id": "Candidate-000026",
+      "reference_ids": [
+        "NR_046233.2"
+      ],
+      "rna_name": "pre rRNA",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [
+        "pre_rRNA_NR_046233.2"
+      ],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 21,
+      "sequence_lengths": [
+        21
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000026"
+    },
+    "Candidate-000027": {
+      "rna_id": "Candidate-000027",
+      "reference_ids": [
+        "URS0000065A6E_10090"
+      ],
+      "rna_name": "URS0000065A6E_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 16,
+      "sequence_lengths": [
+        16
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000027"
+    },
+    "Candidate-000028": {
+      "rna_id": "Candidate-000028",
+      "reference_ids": [],
+      "rna_name": "circRNA__URS0003587941_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 41,
+      "sequence_lengths": [
+        41
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "unavailable",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000028"
+    },
+    "Candidate-000029": {
+      "rna_id": "Candidate-000029",
+      "reference_ids": [],
+      "rna_name": "circRNA__URS0003504686_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 19,
+      "sequence_lengths": [
+        19
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "unavailable",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000029"
+    },
+    "Candidate-000030": {
+      "rna_id": "Candidate-000030",
+      "reference_ids": [],
+      "rna_name": "circRNA__URS00035EED36_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 18,
+      "sequence_lengths": [
+        18
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "unavailable",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000030"
+    },
+    "Candidate-000031": {
+      "rna_id": "Candidate-000031",
+      "reference_ids": [
+        "URS000056F567_10090"
+      ],
+      "rna_name": "URS000056F567_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 19,
+      "sequence_lengths": [
+        19
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000031"
+    },
+    "Candidate-000032": {
+      "rna_id": "Candidate-000032",
+      "reference_ids": [],
+      "rna_name": "circRNA__URS0003811B1E_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 52,
+      "sequence_lengths": [
+        52
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "unavailable",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000032"
+    },
+    "Candidate-000033": {
+      "rna_id": "Candidate-000033",
+      "reference_ids": [],
+      "rna_name": "circRNA__URS00035DBC17_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 16,
+      "sequence_lengths": [
+        16
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "unavailable",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000033"
+    },
+    "Candidate-000034": {
+      "rna_id": "Candidate-000034",
+      "reference_ids": [
+        "URS00006DA595_10090"
+      ],
+      "rna_name": "URS00006DA595_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 29,
+      "sequence_lengths": [
+        29
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000034"
+    },
+    "Candidate-000035": {
+      "rna_id": "Candidate-000035",
+      "reference_ids": [
+        "URS00006DA595_10090"
+      ],
+      "rna_name": "URS00006DA595_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 40,
+      "sequence_lengths": [
+        40
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000035"
+    },
+    "Candidate-000036": {
+      "rna_id": "Candidate-000036",
+      "reference_ids": [
+        "URS00006DD47C_10090"
+      ],
+      "rna_name": "URS00006DD47C_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 17,
+      "sequence_lengths": [
+        17
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000036"
+    },
+    "Candidate-000037": {
+      "rna_id": "Candidate-000037",
+      "reference_ids": [
+        "URS00000F9D45_10090"
+      ],
+      "rna_name": "URS00000F9D45_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 101,
+      "sequence_lengths": [
+        101
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000037"
+    },
+    "Candidate-000038": {
+      "rna_id": "Candidate-000038",
+      "reference_ids": [
+        "URS000002B0D5_10090"
+      ],
+      "rna_name": "URS000002B0D5_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 101,
+      "sequence_lengths": [
+        101
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000038"
+    },
+    "Candidate-000039": {
+      "rna_id": "Candidate-000039",
+      "reference_ids": [
+        "URS00006B18D5_10090"
+      ],
+      "rna_name": "URS00006B18D5_10090",
+      "alternate_reference_ids": [],
+      "alternate_rna_names": [],
+      "name_policy": "WGA-glycoRNA-profiling-first-sequence-representative-v1",
+      "source_records": [],
+      "genomic_mapping_records": [],
+      "location_notes": [],
+      "genomic_intervals": [],
+      "reference_intervals": [],
+      "sequence_length": 95,
+      "sequence_lengths": [
+        95
+      ],
+      "gene_ids": [],
+      "annotation_sources": [
+        "Native candidate sequence"
+      ],
+      "location_assemblies": [],
+      "location_scopes": [],
+      "annotation_status": "available",
+      "location_status": "not_provided",
+      "reference_location_kind": "rna_reference",
+      "reference_source_ids": [],
+      "reference_location_scope": "",
+      "location_reason": "No verified genomic mapping is supplied for the selected RefSeq RNA accession; RNA-reference fragment coordinates are retained",
+      "length_basis": "Candidate sequence",
+      "candidate_id": "Candidate-000039"
+    }
+  }
+}

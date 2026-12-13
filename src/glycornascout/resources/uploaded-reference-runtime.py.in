@@ -1,0 +1,58 @@
+"""Load reference assets from the task upload, not the prepared reference catalog."""
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+
+here = Path(__file__).resolve().parent
+source = here / 'uploaded-native-runtime.py'
+spec = importlib.util.spec_from_file_location('glycornascout_uploaded_native_runtime', source)
+if spec is None or spec.loader is None:
+    raise RuntimeError('Cannot load the verified native entry for an uploaded reference')
+native = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = native
+spec.loader.exec_module(native)
+
+
+def resolve_assets(study, reference, species):
+    config = json.loads((here.parent / 'config/config.json').read_text(encoding='utf-8'))
+    binding = config['uploaded_reference']
+    root = Path(reference).resolve()
+    project = Path(config['project_root']).resolve()
+    staging = project / 'custom-reference'
+    if (binding.get('schema_version') != 1 or binding['species'] != species
+            or project != here.parents[2] or staging.is_symlink()
+            or root != Path(binding['root']).resolve() or not root.is_relative_to(staging)):
+        raise ValueError('Reference is not the configured task upload')
+    manifest = root / 'web-assets.json'
+    if manifest.is_symlink():
+        raise ValueError('Uploaded reference asset manifest must be task-local')
+    payload = json.loads(manifest.read_text(encoding='utf-8'))
+    if (payload.get('pipeline_id') != binding['workflow'] or payload.get('species') != species
+            or payload.get('reference_snapshot') != binding['snapshot']):
+        raise ValueError('Uploaded reference assets differ from the task reference identity')
+    assets = {}
+    for role, value in payload['assets'].items():
+        path = Path(value)
+        if path.is_absolute() or '..' in path.parts or not (root / path).resolve().is_relative_to(root):
+            raise ValueError('Uploaded reference asset leaves its task reference')
+        assets[role] = str(root / path)
+    return assets
+
+
+native.resolve_assets = resolve_assets
+selector = getattr(native, 'web_rna_types', None)
+if selector is not None:
+    native.resolve_assets = lambda study, reference, species: selector.filter_assets(
+        selector.policy()['pipeline_id'], resolve_assets(study, reference, species)
+    )
+
+
+def __getattr__(name):
+    return getattr(native, name)
+
+
+if __name__ == '__main__':
+    native.main()

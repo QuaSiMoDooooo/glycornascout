@@ -15,13 +15,19 @@ from glycornascout.site_evidence import (
 )
 
 
-def _row(index: int, enriched: bool) -> dict[str, str]:
+def _row(
+    index: int,
+    enriched: bool,
+    *,
+    branch: str = "repeat",
+    reference_position: str = "100",
+) -> dict[str, str]:
     return {
         "site_id": f"SITE_{index:09d}",
         "cohort": "H9",
-        "branch": "repeat",
+        "branch": branch,
         "reference_id": "Repeat_regions",
-        "reference_position": "100",
+        "reference_position": reference_position,
         "strand": "+" if index % 2 else "-",
         "reads_input": "10",
         "RPM_input": "1.0",
@@ -32,26 +38,43 @@ def _row(index: int, enriched: bool) -> dict[str, str]:
     }
 
 
-def _task(tmp_path: Path, *, grouped: bool = False) -> Path:
+def _task(
+    tmp_path: Path,
+    *,
+    grouped: bool = False,
+    branch: str = "repeat",
+    reference_position: str = "100",
+    assembly: str | None = None,
+) -> Path:
     task = tmp_path / "task"
     task.mkdir()
+    design = {
+        "pipeline_id": "cell21",
+        "species": "human",
+        "reference_source": "literature",
+    }
+    if assembly is not None:
+        design["assembly"] = assembly
     (task / "config.yaml").write_text(
-        yaml.safe_dump(
-            {
-                "web_design": {
-                    "pipeline_id": "cell21",
-                    "species": "human",
-                    "reference_source": "literature",
-                }
-            }
-        ),
+        yaml.safe_dump({"web_design": design}),
         encoding="utf-8",
     )
     result = task / "analysis/result"
     result.mkdir(parents=True)
     with tarfile.open(result / "native-results.tar.gz", "w:gz") as archive:
         for group in ["H9", "Other group"] if grouped else ["H9"]:
-            rows = [dict(_row(index, index < 10), cohort=group) for index in range(20)]
+            rows = [
+                dict(
+                    _row(
+                        index,
+                        index < 10,
+                        branch=branch,
+                        reference_position=reference_position,
+                    ),
+                    cohort=group,
+                )
+                for index in range(20)
+            ]
             payload = io.StringIO()
             writer = csv.DictWriter(payload, fieldnames=list(rows[0]), delimiter="\t")
             writer.writeheader()
@@ -134,3 +157,98 @@ def test_prepare_site_motif_inputs_from_native_archive(
     assert {row["position"] for row in rows} == {"26"}
     summary = json.loads(prepared.summary.read_text(encoding="utf-8"))
     assert summary["coordinate_system"]["genomic_interval"] == "0-based half-open"
+
+
+def test_prepare_site_motif_inputs_adds_genome_assembly_and_interval(
+    tmp_path: Path, monkeypatch
+) -> None:
+    task = _task(tmp_path, branch="genome", assembly="GRCh38.p14")
+    genome = tmp_path / "genome.fa"
+    genome.write_text(">chr1\n" + "ACGT" * 100 + "\n", encoding="utf-8")
+    monkeypatch.setattr(
+        "glycornascout.site_evidence._source_paths",
+        lambda task, config, design, needed_roles: {"genome": genome},
+    )
+    monkeypatch.setattr(
+        "glycornascout.site_evidence._genome_windows",
+        lambda rows, genome, flank, runtime, cache: {
+            row["site_id"]: "ACGT" * 12 + "A" for row in rows
+        },
+    )
+    monkeypatch.setattr(
+        "glycornascout.site_evidence.activated_runtime",
+        lambda runtime: NullContext(),
+    )
+
+    prepared = prepare_site_motif_inputs(
+        task,
+        runtime=object(),
+        output_dir=tmp_path / "motif-genome",
+        cohort="H9",
+        flank=25,
+    )
+    with prepared.sites.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    assert len(rows) == 20
+    assert {row["assembly"] for row in rows} == {"GRCh38.p14"}
+    assert {row["chrom"] for row in rows} == {"Repeat_regions"}
+    assert {(row["start0"], row["end0"]) for row in rows} == {("99", "100")}
+
+
+def test_prepare_site_motif_inputs_rejects_genome_without_assembly(
+    tmp_path: Path, monkeypatch
+) -> None:
+    task = _task(tmp_path, branch="genome")
+    genome = tmp_path / "genome.fa"
+    genome.write_text(">chr1\n" + "ACGT" * 100 + "\n", encoding="utf-8")
+    monkeypatch.setattr(
+        "glycornascout.site_evidence._source_paths",
+        lambda task, config, design, needed_roles: {"genome": genome},
+    )
+    monkeypatch.setattr(
+        "glycornascout.site_evidence.activated_runtime",
+        lambda runtime: NullContext(),
+    )
+    output = tmp_path / "motif-missing-assembly"
+
+    with pytest.raises(Exception, match="assembly label"):
+        prepare_site_motif_inputs(
+            task,
+            runtime=object(),
+            output_dir=output,
+            cohort="H9",
+            flank=25,
+        )
+    assert not output.exists()
+
+
+def test_prepare_site_motif_inputs_rejects_nonpositive_genome_position(
+    tmp_path: Path, monkeypatch
+) -> None:
+    task = _task(
+        tmp_path,
+        branch="genome",
+        reference_position="0",
+        assembly="GRCh38.p14",
+    )
+    genome = tmp_path / "genome.fa"
+    genome.write_text(">chr1\n" + "ACGT" * 100 + "\n", encoding="utf-8")
+    monkeypatch.setattr(
+        "glycornascout.site_evidence._source_paths",
+        lambda task, config, design, needed_roles: {"genome": genome},
+    )
+    monkeypatch.setattr(
+        "glycornascout.site_evidence.activated_runtime",
+        lambda runtime: NullContext(),
+    )
+    output = tmp_path / "motif-bad-coordinate"
+
+    with pytest.raises(Exception, match="positive 1-based reference position"):
+        prepare_site_motif_inputs(
+            task,
+            runtime=object(),
+            output_dir=output,
+            cohort="H9",
+            flank=25,
+        )
+    assert not output.exists()

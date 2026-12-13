@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "amour"
+  ],
+  "retained": "15 个 AMOUR 表面 RNA 文库，按细胞类型保留至少两个已有重复",
+  "excluded": "9 个 PBMC total RNA 及其它非 AMOUR 常规转录组已未纳入；常规表达辅助分支不作为 csRNA 鉴定要求",
+  "evidence": "README.md §1.3、§3.6"
+}

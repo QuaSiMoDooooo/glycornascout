@@ -1,0 +1,154 @@
+[
+  {
+    "path": "main/01-preprocess/README.md",
+    "bytes": 136
+  },
+  {
+    "path": "main/01-preprocess/data/README.md",
+    "bytes": 156
+  },
+  {
+    "path": "main/01-preprocess/result/README.md",
+    "bytes": 125
+  },
+  {
+    "path": "main/01-preprocess/script/README.md",
+    "bytes": 171
+  },
+  {
+    "path": "main/01-preprocess/script/run-pipeline.py",
+    "bytes": 11184
+  },
+  {
+    "path": "main/02-align-count/README.md",
+    "bytes": 154
+  },
+  {
+    "path": "main/02-align-count/data/README.md",
+    "bytes": 121
+  },
+  {
+    "path": "main/02-align-count/result/README.md",
+    "bytes": 161
+  },
+  {
+    "path": "main/02-align-count/script/README.md",
+    "bytes": 163
+  },
+  {
+    "path": "main/02-align-count/script/check-count-boundaries.py",
+    "bytes": 2536
+  },
+  {
+    "path": "main/02-align-count/script/download-buffered.py",
+    "bytes": 4512
+  },
+  {
+    "path": "main/02-align-count/script/prepare-reference.py",
+    "bytes": 3205
+  },
+  {
+    "path": "main/03-differential-compare/README.md",
+    "bytes": 173
+  },
+  {
+    "path": "main/03-differential-compare/figure/README.md",
+    "bytes": 125
+  },
+  {
+    "path": "main/03-differential-compare/result/README.md",
+    "bytes": 209
+  },
+  {
+    "path": "main/03-differential-compare/script/README.md",
+    "bytes": 198
+  },
+  {
+    "path": "main/03-differential-compare/script/audit-task-git.py",
+    "bytes": 1316
+  },
+  {
+    "path": "main/03-differential-compare/script/compare-results.py",
+    "bytes": 12335
+  },
+  {
+    "path": "main/03-differential-compare/script/fit-deseq2.R",
+    "bytes": 2521
+  },
+  {
+    "path": "main/03-differential-compare/script/prepare-tables.py",
+    "bytes": 3705
+  },
+  {
+    "path": "main/03-differential-compare/script/write-report.py",
+    "bytes": 11693
+  },
+  {
+    "path": "main/README.md",
+    "bytes": 192
+  },
+  {
+    "path": "main/config/README.md",
+    "bytes": 201
+  },
+  {
+    "path": "main/config/downloads.aria2",
+    "bytes": 602
+  },
+  {
+    "path": "main/config/environment.yml",
+    "bytes": 450
+  },
+  {
+    "path": "main/config/parameters.json",
+    "bytes": 1040
+  },
+  {
+    "path": "main/config/pip-freeze.txt",
+    "bytes": 16363
+  },
+  {
+    "path": "main/config/reference-checksums.tsv",
+    "bytes": 1065
+  },
+  {
+    "path": "main/config/references.tsv",
+    "bytes": 641
+  },
+  {
+    "path": "main/config/samples.tsv",
+    "bytes": 6800
+  },
+  {
+    "path": "main/config/software-versions.json",
+    "bytes": 4007
+  },
+  {
+    "path": "main/src/README.md",
+    "bytes": 233
+  },
+  {
+    "path": "main/src/direct-io.py",
+    "bytes": 1417
+  },
+  {
+    "path": "main/src/memory-index.c",
+    "bytes": 4063
+  },
+  {
+    "path": "README.md",
+    "bytes": 2924
+  },
+  {
+    "path": ".gitignore",
+    "bytes": 167
+  },
+  {
+    "path": "docs/PROCESS.md",
+    "bytes": 1335
+  },
+  {
+    "path": "docs/README.md",
+    "bytes": 50
+  }
+]

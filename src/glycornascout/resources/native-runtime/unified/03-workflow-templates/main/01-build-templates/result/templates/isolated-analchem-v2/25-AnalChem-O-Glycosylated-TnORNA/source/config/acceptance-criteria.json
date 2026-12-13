@@ -1,0 +1,10 @@
+{
+  "execution": "all full FASTQ reads validated, both Trimmomatic passes and both BLAST plus miRDeep2 quantifications finish successfully",
+  "numerical_equivalence": {
+    "author_id_recall_min": 0.9,
+    "spearman_log1p_counts_min": 0.9,
+    "fraction_author_rows_count_within_5pct_min": 0.9
+  },
+  "strict_equivalence": "all author IDs, Counts and TPM exactly reproduced",
+  "missing_author_values": "absent original IDs are not assumed to be measured biological zeros; zero-filled values only for computational concordance metrics"
+}

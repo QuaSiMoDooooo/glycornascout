@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "tnorna"
+  ],
+  "retained": "结直肠癌/癌旁 O-glycoRNA 富集文库",
+  "excluded": "不把普通组织 RNA-seq 纳入",
+  "evidence": "README.md 样本与实验设计"
+}

@@ -1,0 +1,263 @@
+{
+  "schema_version": 2,
+  "environments": {
+    "primary": {
+      "relative_prefix": ".",
+      "recipe": "environment.yml"
+    },
+    "rt_stop_bowtie2": {
+      "relative_prefix": "native/rt-stop-bowtie2-2.4.4",
+      "recipe": "rt-stop-bowtie2-2.4.4.yml"
+    },
+    "salmon": {
+      "relative_prefix": "native/salmon-1.10.0",
+      "recipe": "salmon-1.10.0.yml"
+    }
+  },
+  "package_tools": {
+    "wga_collapse": {
+      "mode": "package",
+      "resource": "native-tools/wga-collapse-fastq/collapse-fastq",
+      "sha256": "488cd619d34ebab510019826f1a09721ff0eda2f63cd5a336bf7c0260ff0edf9",
+      "executable": "collapse-fastq"
+    }
+  },
+  "external_tools": {
+    "rt_stop_bowtie2": {
+      "mode": "bootstrap",
+      "environment": "rt_stop_bowtie2",
+      "relative_executable": "bin/bowtie2",
+      "executable": "bowtie2",
+      "version": "2.4.4",
+      "version_args": ["--version"],
+      "version_regex": "version\\s+(2\\.4\\.4)\\b"
+    },
+    "rt_stop_bowtie2_build": {
+      "mode": "bootstrap",
+      "environment": "rt_stop_bowtie2",
+      "relative_executable": "bin/bowtie2-build",
+      "executable": "bowtie2-build",
+      "version": "2.4.4",
+      "version_args": ["--version"],
+      "version_regex": "version\\s+(2\\.4\\.4)\\b"
+    },
+    "bowtie2": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "bowtie2",
+      "version": "2.5.5",
+      "version_args": ["--version"],
+      "version_regex": "version\\s+(2\\.5\\.5)\\b"
+    },
+    "kallisto": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "kallisto",
+      "version": "0.51.1",
+      "version_args": ["version"],
+      "version_regex": "(0\\.51\\.1)"
+    },
+    "salmon": {
+      "mode": "bootstrap",
+      "environment": "salmon",
+      "relative_executable": "bin/salmon",
+      "version": "1.10.0",
+      "version_args": ["--version"],
+      "version_regex": "(1\\.10\\.0)"
+    },
+    "snakemake": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "snakemake",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "bowtie": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "bowtie",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "samtools": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "samtools",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "blastn": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "blastn",
+      "version": null,
+      "version_args": ["-version"]
+    },
+    "makeblastdb": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "makeblastdb",
+      "version": null,
+      "version_args": ["-version"]
+    },
+    "STAR": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "STAR",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "hisat2": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "hisat2",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "minimap2": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "minimap2",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "cutadapt": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "cutadapt",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "trimmomatic": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "trimmomatic",
+      "version": null,
+      "version_args": ["-version"]
+    },
+    "umi_tools": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "umi_tools",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "featureCounts": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "featureCounts",
+      "version": null,
+      "version_args": ["-v"]
+    },
+    "htseq-count": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "htseq-count",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "fastx_collapser": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "fastx_collapser",
+      "version": null,
+      "version_args": ["-h"]
+    },
+    "clumpify.sh": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "clumpify.sh",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "bedtools": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "bedtools",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "rsem-calculate-expression": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "rsem-calculate-expression",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "quantifier.pl": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "quantifier.pl",
+      "version": "2.0.1.3",
+      "required_prefix_file": {
+        "path": "install_successful",
+        "schema": "glycornascout-prefix-install/v1",
+        "tool": "mirdeep2"
+      }
+    },
+    "RNAfold": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "RNAfold",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "RNAforester": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "RNAforester",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "RNAdistance": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "RNAdistance",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "ame": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "ame",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "cd-hit-est": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "cd-hit-est",
+      "version": "4.8.1",
+      "version_args": ["--version"],
+      "version_regex": "version\\s+(4\\.8\\.1)"
+    },
+    "fimo": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "fimo",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "streme": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "streme",
+      "version": null,
+      "version_args": ["--version"]
+    },
+    "meme": {
+      "mode": "bootstrap",
+      "environment": "primary",
+      "executable": "meme",
+      "version": null,
+      "version_args": ["-version"]
+    }
+  },
+  "bindings": {
+    "cell21_bowtie2": "rt_stop_bowtie2",
+    "cell21_bowtie2_build": "rt_stop_bowtie2_build",
+    "cell24_collapse": "wga_collapse",
+    "kallisto": "kallisto",
+    "salmon": "salmon"
+  }
+}

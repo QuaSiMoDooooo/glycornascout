@@ -12,28 +12,37 @@ import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
-from glycornascout.catalog import WORKFLOWS
+from glycornascout.catalog import WGA, WORKFLOWS
 
 OBSOLETE = re.compile(
     r"(?<![a-z0-9])(?:cell[\s_-]*(?:21|24)|(?:21|24)[\s_-]+cell|"
-    r"surface[\s-]+seq|merr-hrp-seq|galnaz (?:exosome )?ont|"
+    r"surface[\s-]+seq|galnaz (?:exosome )?ont|"
     r"[no]-glycosylated (?:spcgrna|tnorna))(?![a-z0-9])",
     re.IGNORECASE,
 )
 
 
 class _VisibleText(HTMLParser):
-    """Read rendered strings without treating hrefs or scripts as visible labels."""
+    """Read rendered strings, ids and links without treating scripts as content."""
 
     def __init__(self) -> None:
         super().__init__()
         self.parts: list[str] = []
+        self.ids: set[str] = set()
+        self.links: list[str] = []
         self.skip: str | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in {"script", "style"}:
             self.skip = tag
+        attributes = dict(attrs)
+        identifier = attributes.get("id")
+        if identifier:
+            self.ids.add(identifier)
+        if tag == "a" and attributes.get("href"):
+            self.links.append(str(attributes["href"]))
 
     def handle_endtag(self, tag: str) -> None:
         if tag == self.skip:
@@ -54,6 +63,62 @@ def _check_visible_names(label: str, content: str) -> None:
 
 def _default_pages(docs: Path) -> list[Path]:
     return sorted(path for path in docs.rglob("*.md") if not path.name.endswith(".zh.md"))
+
+
+def _site_relative_path(site: Path, page: Path, value: str) -> tuple[Path, str | None] | None:
+    split = urlsplit(value)
+    if split.scheme or split.netloc or split.path.startswith(("mailto:", "tel:", "data:")):
+        return None
+    path = unquote(split.path)
+    if not path:
+        target = page
+    elif path.startswith("/"):
+        relative = path.lstrip("/")
+        first, _, remainder = relative.partition("/")
+        if first == "glycornascout":
+            relative = remainder
+        target = site / relative
+    else:
+        target = page.parent / path
+    target = target.resolve()
+    try:
+        target.relative_to(site.resolve())
+    except ValueError:
+        _fail(f"internal link escapes the documentation site: {page}: {value}")
+    if target.is_dir() or path.endswith("/") or not target.suffix:
+        target = target / "index.html"
+    return target, unquote(split.fragment) or None
+
+
+def _check_internal_links(site: Path) -> int:
+    checked = 0
+    parsed_pages: dict[Path, _VisibleText] = {}
+    html_pages = sorted(path for path in site.rglob("*.html") if path.is_file())
+    for page in html_pages:
+        parser = _VisibleText()
+        parser.feed(page.read_text(encoding="utf-8"))
+        parsed_pages[page.resolve()] = parser
+    for page, parser in parsed_pages.items():
+        for link in parser.links:
+            selected = _site_relative_path(site, page, link)
+            if selected is None:
+                continue
+            target, fragment = selected
+            checked += 1
+            if not target.is_file():
+                _fail(f"broken internal link in {page.relative_to(site)}: {link} -> {target}")
+            if fragment is not None:
+                target_parser = parsed_pages.get(target.resolve())
+                if target_parser is None:
+                    target_parser = _VisibleText()
+                    target_parser.feed(target.read_text(encoding="utf-8"))
+                    parsed_pages[target.resolve()] = target_parser
+                if fragment not in target_parser.ids:
+                    _fail(
+                        f"missing anchor in {target.relative_to(site)}: "
+                        f"{link} (expected #{fragment})"
+                    )
+    return checked
 
 
 def _page_url(docs: Path, page: Path) -> Path:
@@ -105,7 +170,7 @@ def main() -> int:
     titles = {entry.get("location"): entry.get("title") for entry in payload.get("docs", [])}
     for workflow in WORKFLOWS:
         for prefix in ("", "zh/"):
-            location = f"{prefix}workflows/{workflow.id}/"
+            location = f"{prefix}workflows/{workflow.public_id.lower()}/"
             page = (args.site / location / "index.html").read_text(encoding="utf-8")
             heading = re.search(r"<h1\b[^>]*>\s*([^<]+)", page)
             if not heading or heading.group(1).strip() != workflow.name:
@@ -118,13 +183,17 @@ def main() -> int:
     if 'hreflang="zh"' not in english_home or 'hreflang="en"' not in chinese_home:
         _fail("homepage language-switch metadata is incomplete")
 
-    sample = Path("workflows/cell24/index.html")
+    sample = Path(f"workflows/{WGA.lower()}/index.html")
     english_sample = (args.site / sample).read_text(encoding="utf-8")
     chinese_sample = (args.site / "zh" / sample).read_text(encoding="utf-8")
     if 'hreflang="zh"' not in english_sample or 'hreflang="en"' not in chinese_sample:
         _fail("WGA glycoRNA profiling page does not switch to its translated counterpart")
 
-    print(f"Verified {len(english_pages)} English and Chinese documentation pages")
+    link_count = _check_internal_links(args.site)
+    print(
+        f"Verified {len(english_pages)} English and Chinese documentation pages "
+        f"and {link_count} internal links"
+    )
     return 0
 
 

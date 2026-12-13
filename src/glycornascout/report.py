@@ -7,13 +7,14 @@ import json
 import tempfile
 from collections import Counter
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from html import escape
 from pathlib import Path
 from typing import Any
 
 from glycornascout.catalog import workflow_by_id
 from glycornascout.errors import ResultError
+from glycornascout.runtime import public_native_record
 
 COLORS = (
     "#1976D2",
@@ -149,7 +150,9 @@ def generate_result_report(
     displayed = []
     for row in preview:
         key = row.get("candidate_id", "")
-        item = _display(row, annotations.get(row.get("rna_id", ""), annotations.get(key, {})))
+        item = public_native_record(
+            _display(row, annotations.get(row.get("rna_id", ""), annotations.get(key, {})))
+        )
         if public_text is not None:
             for field in ("rna_id", "rna_name", "location", "evidence"):
                 item[field] = public_text(item[field], aliases)
@@ -159,7 +162,9 @@ def generate_result_report(
     distribution = distribution or {}
     categories = distribution.get("final_rna_categories")
     types = (
-        Counter({item["name"]: item["value"] for item in categories})
+        Counter(
+            {public_native_record(item["name"], field="name"): item["value"] for item in categories}
+        )
         if categories is not None
         else Counter(row.get("rna_type") or "Unspecified" for row in candidates)
     )
@@ -179,7 +184,7 @@ def generate_result_report(
         "</tr>"
         for row in displayed
     )
-    generated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    generated = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     target_meta = f"{escape(workflow.target)} · {escape(species)} · {escape(workflow.route)} level"
     publication_meta = f"{escape(workflow.publication)} · {escape(workflow.venue)} {workflow.year}"
     headings = "".join(
@@ -192,6 +197,9 @@ def generate_result_report(
     )
     sections = sections or {}
     samples = sections.get("samples") or {}
+    samples = public_native_record(samples)
+    comparisons = public_native_record(sections.get("comparisons") or {})
+    public_distribution = public_native_record(distribution)
     sample_section = _section(
         "Samples",
         [(col["key"], col["label"]) for col in samples.get("columns", [])],
@@ -200,12 +208,12 @@ def generate_result_report(
     comparison_section = _section(
         "Comparisons",
         [("group", "Group"), ("name", "Comparison"), ("method", "Method"), ("status", "Status")],
-        (sections.get("comparisons") or {}).get("rows", []),
+        comparisons.get("rows", []),
     )
     quantification_section = _section(
-        str(distribution.get("aligned_read_title", "Candidate-associated counts")),
+        str(public_distribution.get("aligned_read_title", "Candidate-associated counts")),
         [("name", "RNA type"), ("value", "Count")],
-        distribution.get("aligned_read_categories", []),
+        public_distribution.get("aligned_read_categories", []),
     )
     document = f"""<!doctype html>
 <html lang="en">

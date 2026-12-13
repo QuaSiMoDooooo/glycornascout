@@ -1,0 +1,926 @@
+{
+  "common_resources": [
+    {
+      "sha256": "55d48ad151f0ac02a70e579c5327aac5f7d5ce450bc9cfde9a2ee12693bf7a7a",
+      "source": "web_adapter_config.py",
+      "target": "main/src/web_adapter_config.py",
+      "template_sha256": null
+    },
+    {
+      "sha256": "be6557ce7bdfee6541634c860404ac9eaa909da6add02dcb80afbb7edf75ca41",
+      "source": "web_adapter_config.R",
+      "target": "main/src/web_adapter_config.R",
+      "template_sha256": null
+    }
+  ],
+  "contract_version": "unified-native-adapters-2026-12-10",
+  "schema_version": 1,
+  "workflows": {
+    "amour": {
+      "defaults": {
+        "fragment_mean": 30,
+        "fragment_sd": 10,
+        "tpm": 50
+      },
+      "display_name": "AMOUR",
+      "public_id": "AMOUR",
+      "replicate_mode": "cohort_single_end_kallisto",
+      "resources": [
+        {
+          "sha256": "b6a36a75fef3a644c45f39b62fac14e4fd4bca51fe33c0cf1a7e3bad94d0dba5",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "ff1f8f64339b45582cc4268e59099c925c37af20ecc6e79c3a2b97e4c156887c"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "90a96aae867e0b9e2c38db8c70ab839f0833e18ea6ee3398954dc019fe09e239",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "c01d94e2225e1db5f78df7f3c33d116fb16dcd790de49f84673db25fd9d5fdec"
+        }
+      ],
+      "template_provenance_sha256": "c1553d69e68318cb1f8b2159b5d672458b311a09f8664ed77721aff670e33545",
+      "template_revision": "deterministic-v2"
+    },
+    "cell21": {
+      "defaults": {
+        "log2fc_strict_threshold": 1,
+        "mapq": 30,
+        "pseudocount": 0.001,
+        "quality_percent": 80,
+        "quality_phred": 25
+      },
+      "display_name": "GlycoRNA RT-stop mapping",
+      "public_id": "GlycoRNA-RT-stop-mapping",
+      "replicate_mode": "single_library_site_cascade",
+      "resources": [
+        {
+          "sha256": "b229488065699fad562f5b19cd425f6f16d1d20a9e965806b7ef046dbc97db00",
+          "source": "cell21-analysis.py",
+          "target": "main/src/cell21-analysis.py",
+          "template_sha256": "8fca087dc46dabbd61753019941b1d5de913c08226d30807db65cb154ed2f355"
+        },
+        {
+          "sha256": "f511c6df90e5c06f9151acd10320dd87ae658fafc93b9b194a132cb247ea4a82",
+          "source": "cell21_cascade.py",
+          "target": "main/src/cell21_cascade.py",
+          "template_sha256": "f511c6df90e5c06f9151acd10320dd87ae658fafc93b9b194a132cb247ea4a82"
+        },
+        {
+          "sha256": "d49a72887f78bd389b844eea19ec7fb4520be4242b45dca444c5229916816818",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "cdb05120098c33e2f426634fd03a499da22b0f2e17f55a1da7b98072bf53e9f9"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "49733e5dee09f45040f568ecee5200ed15492be8c5c1a851c2c5a71938db4ebb",
+          "source": "fasta_to_fastq.pl",
+          "target": "main/src/fasta_to_fastq.pl",
+          "template_sha256": "49733e5dee09f45040f568ecee5200ed15492be8c5c1a851c2c5a71938db4ebb"
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f5d7d74ec776b689768bd7c17f48b1b6dbe2c77d95f28731ed8eba20c496321e",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "d99464eb927b6d8f897815a60e470c10bf752ed1e136d5b18f0b20d2a8b293ac"
+        }
+      ],
+      "template_provenance_sha256": "d22e7949760aefbd24d1190c87cfade0c43294846266c93c6e4af135ae54fa21",
+      "template_revision": "complete-source-upload-v2"
+    },
+    "cell24": {
+      "defaults": {
+        "counts_per_library": 30,
+        "fdr": 0.05,
+        "rpm_fold": 4,
+        "seed_length": 18,
+        "seed_mismatches": 0
+      },
+      "display_name": "WGA glycoRNA profiling",
+      "public_id": "WGA-glycoRNA-profiling",
+      "replicate_mode": "sequence_capture_vs_input_dynamic_library_count",
+      "resources": [
+        {
+          "sha256": "74f19995c73852bd2138830466b65cf11138e3fdaca7033094e595d44dd13917",
+          "source": "cell21-analysis.py",
+          "target": "main/src/cell21-analysis.py",
+          "template_sha256": "74f19995c73852bd2138830466b65cf11138e3fdaca7033094e595d44dd13917"
+        },
+        {
+          "sha256": "5db619cce9bfe7e09e6d0dd30cefc9d501cc1ac62f912bc3b200b350e1519271",
+          "source": "cell24-analysis.py",
+          "target": "main/src/cell24-analysis.py",
+          "template_sha256": "e14915895b3b9ef005c618583031a32c020151385c222e3951633063696d0ff4"
+        },
+        {
+          "sha256": "9a01a13ea1ae7ab9468c5468762eff15acb965e3a0a2e68fc98e18359b8a00e3",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "1e905e79f315d38911d08c84def8e3c8950d1b38a439f5bf63deb0ed4df5d306"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383",
+          "source": "probability.R",
+          "target": "main/src/probability.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "26ea0450b3de80f5a3672c16aab871d86fdce05f4587c401f605e217b2f393aa",
+          "source": "replicate-cell24.R",
+          "target": "main/src/replicate-cell24.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "cf8f70cc50cee1abb489151760a6460d14ccf6d26f9d0c5d423cbbe79eb9d2f7",
+          "source": "web_cell24_annotations.py",
+          "target": "main/src/web_cell24_annotations.py",
+          "template_sha256": "e733ba916e684cb21bff308339c7613a6b58d2da63e5a7a3557fa9091247a3d4"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "590f289b65e52b264855325f016d826b7d304a0b87777d44076f72a3fd3b851c",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "590f289b65e52b264855325f016d826b7d304a0b87777d44076f72a3fd3b851c"
+        }
+      ],
+      "template_provenance_sha256": "9282ddc3c67c874c0e24cdc90ec8eb7abd7c3d36bbaff9a6f17eca7fac76a45d",
+      "template_revision": "isolated-v8"
+    },
+    "ev": {
+      "defaults": {
+        "adapter_overlap": 8,
+        "log2fc": 2.5,
+        "minimum_length": 15,
+        "p_value": 0.05
+      },
+      "display_name": "Large-EV glycoRNA profiling",
+      "public_id": "Large-EV-glycoRNA-profiling",
+      "replicate_mode": "stranded_edgeR",
+      "resources": [
+        {
+          "sha256": "bb4f8599b0ee158200899776f50f7f4285591ae615dfd8714097d96a300bd30b",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "df7e9ee52627bfea145b5d669272481422dedb5e717e4d6a47b4cc9aa745ec9b"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "a3d1e67212b9e355083eef084f5f4d73a6fb30b5f94e174c6cc1adf5730e15db",
+          "source": "ev-coordinate-aliases.py",
+          "target": "main/src/ev-coordinate-aliases.py",
+          "template_sha256": "a3d1e67212b9e355083eef084f5f4d73a6fb30b5f94e174c6cc1adf5730e15db"
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383",
+          "source": "probability.R",
+          "target": "main/src/probability.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "667e23125a9aacaeacaf8954d593a056dae1d2c9b556e204ab179deb7aa79bb4",
+          "source": "replicate-edger.R",
+          "target": "main/src/replicate-edger.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fa8baa4b4267fbc8721abb1527e27f31faf5ac992d3d8221932cb782ac16bf5d",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "4805a4e2aeab189ead5cbc094c7fb6e47f568a8952220c0dfc2a0fc9c07403f6"
+        }
+      ],
+      "template_provenance_sha256": "8c7db31aaac8ffd151c76df4e52f878798c4117006e8b1a6cc48456772e5ceab",
+      "template_revision": "complete-source-upload-v2"
+    },
+    "merr": {
+      "defaults": {
+        "adapter_error": 0.1,
+        "adapter_overlap": 3,
+        "fdr": 0.05,
+        "p_value": 0.05,
+        "small_log2fc": 2,
+        "total_log2fc": 4
+      },
+      "display_name": "MERR HRP-seq",
+      "public_id": "MERR-HRP-seq",
+      "replicate_mode": "paired_small_and_total_rna_deseq2",
+      "resources": [
+        {
+          "sha256": "74f19995c73852bd2138830466b65cf11138e3fdaca7033094e595d44dd13917",
+          "source": "cell21-analysis.py",
+          "target": "main/src/cell21-analysis.py",
+          "template_sha256": "74f19995c73852bd2138830466b65cf11138e3fdaca7033094e595d44dd13917"
+        },
+        {
+          "sha256": "625f54e3a5f65bea811450e166a9b7924259947a92465e2a4db3621347c44c88",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "4219d70181ca09493bd8582110b733dcc7a4def2f6599ba0aaf9dfd9d7665e67"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "9f449b6407beda01a0d6801635c23fc3785c69601cce0e2accfd7559e5076731",
+          "source": "merr-deseq2.R",
+          "target": "main/src/merr-deseq2.R",
+          "template_sha256": "efebf2da73bf50fc518e2f1b822b92463ae804da51b29ec113b38f434b641ac7"
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383",
+          "source": "probability.R",
+          "target": "main/src/probability.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "dd8cd4b6772fca042dc8b21bbd572a124b5c383b18418e91a6d03df306f60be4",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "5637e5c7ffb72e05bd00db9c47c01c5956327f3262437a34e194bd1ff88f9054"
+        }
+      ],
+      "template_provenance_sha256": "2f02a8989ecc350a6864cdaee95477094aa32b48a9d396fcceee84081a3e3474",
+      "template_revision": "deterministic-v2"
+    },
+    "ont": {
+      "defaults": {
+        "fdr": 0.05,
+        "log2fc": 4,
+        "min_count": 1,
+        "secondary": 100
+      },
+      "display_name": "GalNAz-ONT glycoRNA profiling",
+      "public_id": "GalNAz-ONT-glycoRNA-profiling",
+      "replicate_mode": "transcript_edger_nonzero_and_filter_by_expression",
+      "resources": [
+        {
+          "sha256": "f64b773fe3a7fa934e9bbf47f51f9058b1376a54af6f168c8f5fe26a96d3a1f2",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "23469d39431c0da94fb6fc66b3217609c009d52f05e6cc88a00f28a8ad2acd7f"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "1aaae6bb6ec0c28dfebfbcd64064a811f5d8b42955656209923d3a4531fc7b89",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383",
+          "source": "probability.R",
+          "target": "main/src/probability.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "0f1e9f261082c5bcf251191a79fbbe5bdc3c3b8064c42407efe0ad8d98e94e03",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "99ff1e799e858b1e047109ce5e68561cae9959abef56b3708be76047f1b2380e"
+        }
+      ],
+      "template_provenance_sha256": "bdfd0b7a92762eef820593685772aa1a266859ab048b60e561402f5643b055d1",
+      "template_revision": "serial-ont-v1"
+    },
+    "rpal": {
+      "defaults": {
+        "adapter_overlap": 12,
+        "fdr": 0.05,
+        "log2fc": 0.5,
+        "umi_iterations": 30,
+        "umi_tolerance": 0.001
+      },
+      "display_name": "rPAL-seq",
+      "public_id": "rPAL-seq",
+      "replicate_mode": "paired_site_umi_enrichment",
+      "resources": [
+        {
+          "sha256": "30735c589940e5754e26bbd4e2c3b8457692db3899fc559a19d3a064cde284b9",
+          "source": "cell21-analysis.py",
+          "target": "main/src/cell21-analysis.py",
+          "template_sha256": "30735c589940e5754e26bbd4e2c3b8457692db3899fc559a19d3a064cde284b9"
+        },
+        {
+          "sha256": "579132d363b8fbff29eeb5fe0d98ae58d96592281ba6cf169d42252ea75072cd",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "586a4f206b6c2070538959ca02df77360caa2a72509b3e41ddb56d485dc450af"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383",
+          "source": "probability.R",
+          "target": "main/src/probability.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "30387f2b5fcd815fdcab3d85f6bd1ff56dbc1c6472ff5448363804c7d576d7a5",
+          "source": "rpal-enrichment.R",
+          "target": "main/src/rpal-enrichment.R",
+          "template_sha256": "75b1ac7fd04e9448d34e62a694008c21e0c0ba2fd5ec3a4fe595c5ea34cf10f4"
+        },
+        {
+          "sha256": "49e0f69f4810f0b896a4a7342b2e53de352405c79d85952e11a0a195c4a42a11",
+          "source": "rpal-sites.R",
+          "target": "main/src/rpal-sites.R",
+          "template_sha256": "dffd045095f907a471dc3422f39d4dcd5d6a054382b097d57dbac42387177669"
+        },
+        {
+          "sha256": "165588faa6d013b3855fa4bc6b2f77f68f1c0ae1a3fac52356e486bd1d3ae6fa",
+          "source": "rpal-sites.py",
+          "target": "main/src/rpal-sites.py",
+          "template_sha256": "ae985a9af4292570de022640110b3b5227625839bea6eb0ca23f64dc2645db0e"
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "c825c5eb215fc02a40874d1ae74e3551d7abd64bedc544e00002423ed9514ea8",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "09a555d80d6c4d39278f821b3536bf244faf379b80ad248753259304c0dc9a2d"
+        }
+      ],
+      "template_provenance_sha256": "752c1b4cc1d0f2b99febc29b9b2dde6e77820f832302e835cccdebd2098e95d8",
+      "template_revision": "isolated-rpal-v4"
+    },
+    "scoops": {
+      "defaults": {
+        "log2fc": 2,
+        "replicate_count": 32
+      },
+      "display_name": "SCOOPS-seq",
+      "public_id": "SCOOPS-seq",
+      "replicate_mode": "four_condition_two_replicate_matrix",
+      "resources": [
+        {
+          "sha256": "da25146fc9b0bf3c08f4690e2f2db9e2e4cc00b031cef55f3ca2c888d968fd4d",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "c25b2755b5d9e2069e5443216705509f8751f3514a5e0e17c838c9735fd700bd"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "84ee6826c83a86bd42e0578b88e4daee3bdb2b1025808547f16dc88fce52c8f2",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "84ee6826c83a86bd42e0578b88e4daee3bdb2b1025808547f16dc88fce52c8f2",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "05ac9718c030bebabdccdf0ad16b67c84e149bc6261b4dcf3d7fc19dc8e2ef85",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "54ee9fa14d2f8ac62d70c74b8cfd46f9374d472707a20feaed597e270cff1d99"
+        }
+      ],
+      "template_provenance_sha256": "590239d1cb96ff9f22b09d61ed7058fcfae9c5a2583102a304defcd31470a14d",
+      "template_revision": "deterministic-v2"
+    },
+    "spcgrna": {
+      "defaults": {
+        "adapter_error": 0.1,
+        "adapter_overlap": 8,
+        "minimum_count": 0,
+        "minimum_length": 17
+      },
+      "display_name": "SPCgRNA (N-glycoRNA)",
+      "public_id": "SPCgRNA-N-glycoRNA",
+      "replicate_mode": "library_wise_blast_and_normalization",
+      "resources": [
+        {
+          "sha256": "ada922420361d17c517d3c120c5308929213c836fcba938c5e7cb9e77abaa254",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "86fc833ea71ebd8fd33536db560b02dbe6a58faf38faeef72cb60b684f1178f3"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "b2480f8970a7574a17e133ca2c130f87aad447c073e6c02feb96568ad7d5eb65",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "abd76c871ee1398403891b8e3dbcc3ed80dab6e3e6a6e742aa6733aeac946c99"
+        }
+      ],
+      "template_provenance_sha256": "489f01d867ab021e25d2d3f3e14cb6ab9d21225721a80721d28822e923bf446f",
+      "template_revision": "rpal-recovery-metadata-capacity-v4-canonical-packaged"
+    },
+    "surface": {
+      "defaults": {
+        "pbmc_alpha": 0.15,
+        "pbmc_log2fc": 1,
+        "trim_window_quality": 15
+      },
+      "display_name": "Surface-FISHseq",
+      "public_id": "Surface-FISHseq",
+      "replicate_mode": "fishseq_pairwise_deseq2",
+      "resources": [
+        {
+          "sha256": "0487108a8a180ca786d70368b5ca4f7e22d8b577c7aa8bbdb17cd942d1e288b6",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "544e809516d6924a0686b27d85a5a861533c33d7d14480665eced03cb4339406"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383",
+          "source": "probability.R",
+          "target": "main/src/probability.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "ff34d36c8c3db06a9f49f7f9417615f8a8803d3e3e0d75b9b4b9d66d13fa365b",
+          "source": "replicate-fishseq.R",
+          "target": "main/src/replicate-fishseq.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "82487a3390e3a1de4f5e7e5b7fd6b13f6de8855a66299bad518a5e8d8882def0",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "246142fce753cc0b89398b029ee8484185bbafcd61e7304470259dfe05650d97"
+        }
+      ],
+      "template_provenance_sha256": "6808844c3ae5b65b6b5b4e551a9763fa0cebf9c3c483beb60b0e918cccf4580a",
+      "template_revision": "isolated-v4"
+    },
+    "tnorna": {
+      "defaults": {
+        "adapter_error": 0.1,
+        "adapter_overlap": 8,
+        "minimum_count": 0,
+        "minimum_length": 17
+      },
+      "display_name": "TnORNA (Tn-type O-glycoRNA)",
+      "public_id": "TnORNA-Tn-type-O-glycoRNA",
+      "replicate_mode": "library_wise_blast_and_normalization",
+      "resources": [
+        {
+          "sha256": "ada922420361d17c517d3c120c5308929213c836fcba938c5e7cb9e77abaa254",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "86fc833ea71ebd8fd33536db560b02dbe6a58faf38faeef72cb60b684f1178f3"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "ab2aeca54172f8a5b338e9f68ccf69c6e770cbb1ff3f36bd2de446b2d58238a0",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "69d0566ac903beff1682fa71c62802d9c6d1cd5ea105b6eaa14270b12fbdf9ca"
+        }
+      ],
+      "template_provenance_sha256": "de8e36ffccfb616fda02ecea4216857d4f790f487e7e879431ab76f1ccfc90c5",
+      "template_revision": "rpal-recovery-metadata-capacity-v4-canonical-packaged"
+    },
+    "vegf": {
+      "defaults": {
+        "adapter_overlap": 5,
+        "fdr": 0.05,
+        "log2fc": 0.5
+      },
+      "display_name": "VEGF-A165 RNA capture",
+      "public_id": "VEGF-A165-RNA-capture",
+      "replicate_mode": "three_condition_deseq2",
+      "resources": [
+        {
+          "sha256": "e1f98ca0b703c50f8e8a56eef15b69edc820683e5cceabb2eae6bec638c48b10",
+          "source": "cohort-analysis.py",
+          "target": "main/src/cohort-analysis.py",
+          "template_sha256": "8316d8b6e581230e612f8c36d61b418eb6883c073d6797332fe0dbcdcbef7bc8"
+        },
+        {
+          "sha256": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4",
+          "source": "effect_size.py",
+          "target": "main/src/effect_size.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+          "source": "ont-edger.R",
+          "target": "main/src/ont-edger.R",
+          "template_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+        },
+        {
+          "sha256": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383",
+          "source": "probability.R",
+          "target": "main/src/probability.R",
+          "template_sha256": null
+        },
+        {
+          "sha256": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29",
+          "source": "probability.py",
+          "target": "main/src/probability.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "replicate_runtime.py",
+          "target": "main/src/replicate_runtime.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "c3b5083c0b8bdf6386b390c2d6344e8947657f33d18688826138005a1a418aa6",
+          "source": "vegf-counts.py",
+          "target": "main/src/vegf-counts.py",
+          "template_sha256": "c3b5083c0b8bdf6386b390c2d6344e8947657f33d18688826138005a1a418aa6"
+        },
+        {
+          "sha256": "087b63ab086bac93cc0d4ae161c5a3f6aba3be37796597a0b32d85399b437499",
+          "source": "vegf-deseq2.R",
+          "target": "main/src/vegf-deseq2.R",
+          "template_sha256": "79e70a73ff6b30205b8723bf134698201d8faf54be475dd81e46ca1e616dc6a6"
+        },
+        {
+          "sha256": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6",
+          "source": "web_replicates.py",
+          "target": "main/src/web_replicates.py",
+          "template_sha256": null
+        },
+        {
+          "sha256": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235",
+          "source": "web_reproducibility.py",
+          "target": "main/src/web_reproducibility.py",
+          "template_sha256": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235"
+        },
+        {
+          "sha256": "5c67e0662b41c93bda110ab2df0c43428aeee5584b8e11235050d805448e68c8",
+          "source": "workflow-runtime.py",
+          "target": "main/src/workflow-runtime.py",
+          "template_sha256": "d270621ac456ad438dac077ddff18b1108f6c864abd45bfb24f4a0b7eb908732"
+        }
+      ],
+      "template_provenance_sha256": "a445c96a13b32b3fb1dbe2a69eb4a1e8c2c1b9de4d1ee1560e32b64f6b96b443",
+      "template_revision": "isolated-v9"
+    }
+  }
+}

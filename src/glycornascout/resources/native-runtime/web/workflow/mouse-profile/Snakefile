@@ -1,0 +1,219 @@
+# Purpose: Run RNA enrichment analyses with the archived mouse reference and methods
+# Created: 2026-10-11
+# Creator: Quasimodo
+# Last modified: 2026-10-12
+
+from pathlib import Path
+import json
+import re
+import subprocess
+import sys
+
+
+BASE = Path(workflow.basedir).resolve()
+OUT = (BASE / config["output_dir"]).resolve()
+STEPS = BASE / "workflow/scripts/mouse_steps.py"
+STATISTICS = BASE / "workflow/scripts/statistics_core.py"
+COMPARISON = BASE / "workflow/scripts/comparison_core.py"
+STAT_CONFIG = (BASE / config["statistics"]["config"]).resolve()
+SAMPLES = list(config["fastq"])
+MODE = config["input_mode"]
+
+if MODE not in {"raw_fastq", "prepared_fastq"}:
+    raise ValueError("input_mode must be raw_fastq or prepared_fastq")
+if len(SAMPLES) < 2 or len(set(SAMPLES)) != len(SAMPLES):
+    raise ValueError("RNA enrichment requires at least two unique sequencing runs")
+if any(re.fullmatch(r"[A-Za-z0-9._-]+", sample) is None for sample in SAMPLES):
+    raise ValueError("Sample IDs must be safe filesystem names")
+if set(config["sample_prefix"]) != set(SAMPLES) or len(set(config["sample_prefix"].values())) != len(SAMPLES):
+    raise ValueError("Provide a unique collapse prefix for every sample")
+if not 10 <= int(config["preprocess"]["minimum_length"]) <= 50:
+    raise ValueError("minimum_length must be 10–50 nt")
+with STAT_CONFIG.open(encoding="utf-8") as handle:
+    STAT = json.load(handle)
+if list(STAT["samples"].values()) != SAMPLES:
+    raise ValueError("FASTQ order and statistics sample order differ")
+if not STAT["comparisons"] or any(left not in STAT["samples"] or right not in STAT["samples"]
+                               for left, right in STAT["comparisons"]):
+    raise ValueError("Provide at least one comparison between configured samples")
+if STAT["minimum_length"] != config["preprocess"]["minimum_length"]:
+    raise ValueError("Preprocessing and statistics minimum_length differ")
+
+
+def path(value):
+    candidate = Path(value)
+    return str(candidate.resolve() if candidate.is_absolute() else (BASE / candidate).resolve())
+
+
+REF = config["references"]
+RNA_FASTA = path(REF["ncrna_fasta"])
+RNA_INDEX = path(REF["ncrna_index"])
+GENOME_INDEX = path(REF["genome_index"])
+def index_files(prefix):
+    for extension in ('bt2', 'bt2l'):
+        files = [f"{prefix}.{suffix}.{extension}" for suffix in ('1', '2', '3', '4', 'rev.1', 'rev.2')]
+        if all(Path(file).is_file() for file in files):
+            return files
+    raise FileNotFoundError(f'Incomplete Bowtie2 index: {prefix}')
+
+INDEX_FILES = [file for prefix in (RNA_INDEX, GENOME_INDEX) for file in index_files(prefix)]
+REFERENCE_CHECK = str(OUT / "reference-check.json")
+MERGED_DB = str(OUT / "counts/site-counts.sqlite")
+ACCOUNTING = str(OUT / "counts/accounting.tsv")
+FILTERED = str(OUT / "result/filtered-site-matrix.tsv.gz")
+SITES = str(OUT / "result/glycorna-sites.tsv")
+RNA = str(OUT / "result/glycorna-rna.tsv")
+SUMMARY = str(OUT / "result/summary.json")
+COMPARISON_PREFIX = str(OUT / "validation/comparison")
+COMPARISON_JSON = COMPARISON_PREFIX + ".json"
+COMPARISON_ID = COMPARISON_PREFIX + "-identities.tsv"
+COMPARISON_TYPES = COMPARISON_PREFIX + "-by-type.tsv"
+COMPARISON_RNA_PNG = str(OUT / "validation/rna-comparison.png")
+COMPARISON_SITE_PNG = str(OUT / "validation/site-comparison.png")
+
+
+def original_fastq(wildcards):
+    return path(config["fastq"][wildcards.sample])
+
+
+def mapping_fastq(wildcards):
+    if MODE == "prepared_fastq":
+        return original_fastq(wildcards)
+    return str(OUT / "preprocess" / wildcards.sample / "collapsed.fastq.gz")
+
+
+def run_logged(command, log_path):
+    target = Path(log_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("w", encoding="utf-8") as handle:
+        subprocess.run(command, check=True, stdout=handle, stderr=subprocess.STDOUT)
+
+
+targets = [SITES, RNA, SUMMARY]
+if config["validation"]["enabled"]:
+    targets += [COMPARISON_JSON, COMPARISON_ID, COMPARISON_TYPES,
+                COMPARISON_RNA_PNG, COMPARISON_SITE_PNG]
+
+
+rule all:
+    input: targets
+
+
+rule check_references:
+    input:
+        fasta=RNA_FASTA,
+        indexes=INDEX_FILES,
+        steps=str(STEPS),
+    output: REFERENCE_CHECK
+    log: str(OUT / "logs/reference-check.log")
+    run:
+        run_logged([sys.executable, str(STEPS), "check-references",
+                    "--ncrna-fasta", input.fasta,
+                    "--ncrna-sha256", REF["ncrna_sha256"],
+                    "--ncrna-index", RNA_INDEX, "--genome-index", GENOME_INDEX,
+                    "--output", output[0]], log[0])
+
+
+if MODE == "raw_fastq":
+    rule preprocess:
+        input:
+            fastq=original_fastq,
+            script=str(STEPS),
+            clip=str(BASE / "workflow/scripts/DeepSeq_clip_adaptors.pl"),
+            collapse=str(BASE / "workflow/scripts/DeepSeq_collapse_reads.pl"),
+        output: str(OUT / "preprocess/{sample}/collapsed.fastq.gz")
+        wildcard_constraints: sample="|".join(map(re.escape, SAMPLES))
+        threads: 1
+        log: str(OUT / "logs/{sample}.preprocess.log")
+        run:
+            run_logged([sys.executable, str(STEPS), "preprocess", "--input", input.fastq,
+                        "--output", output[0], "--prefix", config["sample_prefix"][wildcards.sample],
+                        "--adapter", config["preprocess"]["adapter"],
+                        "--minimum-length", str(config["preprocess"]["minimum_length"])], log[0])
+
+
+rule map_sample:
+    input:
+        fastq=mapping_fastq,
+        reference=rules.check_references.output,
+        script=str(STEPS),
+        core=str(BASE / "workflow/scripts/mapper_core.py"),
+    output:
+        db=str(OUT / "mapping/{sample}/site-counts.sqlite"),
+        accounting=str(OUT / "mapping/{sample}/accounting.tsv"),
+    wildcard_constraints: sample="|".join(map(re.escape, SAMPLES))
+    threads: int(config["mapping"]["threads_per_job"])
+    resources: mem_mb=4096
+    log: str(OUT / "logs/{sample}.mapping.log")
+    run:
+        command = [sys.executable, str(STEPS), "map-sample", "--sample", wildcards.sample,
+                   "--input", input.fastq, "--ncrna-index", RNA_INDEX,
+                   "--genome-index", GENOME_INDEX,
+                   "--minimum-length", str(config["preprocess"]["minimum_length"]),
+                   "--threads", str(threads), "--output", output.db,
+                   "--accounting", output.accounting]
+        if "aligner_args" in config["mapping"]:
+            command.extend(["--aligner-config", json.dumps(config["mapping"]["aligner_args"])])
+        run_logged(command, log[0])
+
+
+rule merge_site_counts:
+    input:
+        databases=expand(str(OUT / "mapping/{sample}/site-counts.sqlite"), sample=SAMPLES),
+        accounting=expand(str(OUT / "mapping/{sample}/accounting.tsv"), sample=SAMPLES),
+        script=str(STEPS),
+    output:
+        database=MERGED_DB,
+        accounting=ACCOUNTING,
+    threads: 1
+    resources: mem_mb=2048
+    log: str(OUT / "logs/merge.log")
+    run:
+        run_logged([sys.executable, str(STEPS), "merge", "--samples", *SAMPLES,
+                    "--databases", *input.databases, "--output", output.database,
+                    "--accounting", output.accounting], log[0])
+
+
+rule call_glycorna_candidates:
+    input:
+        database=rules.merge_site_counts.output.database,
+        accounting=rules.merge_site_counts.output.accounting,
+        config=str(STAT_CONFIG),
+        script=str(STATISTICS),
+    output:
+        filtered=FILTERED,
+        sites=SITES,
+        rna=RNA,
+        summary=SUMMARY,
+    threads: 1
+    resources: mem_mb=8192
+    log: str(OUT / "logs/statistics.log")
+    run:
+        run_logged([sys.executable, str(STATISTICS), "--config", input.config,
+                    "--database", input.database, "--accounting", input.accounting,
+                    "--filtered", output.filtered, "--final", output.sites,
+                    "--rna-final", output.rna, "--summary", output.summary], log[0])
+
+
+rule compare_historical:
+    input:
+        rna=rules.call_glycorna_candidates.output.rna,
+        sites=rules.call_glycorna_candidates.output.sites,
+        database=rules.merge_site_counts.output.database,
+        historical_rna=str(BASE / "resources/validation/history/abundance.xlsx"),
+        historical_sites=str(BASE / "resources/validation/history/ncRNA_enriched_expression.csv"),
+        script=str(COMPARISON),
+    output:
+        summary=COMPARISON_JSON,
+        identities=COMPARISON_ID,
+        types=COMPARISON_TYPES,
+        rna_figure=COMPARISON_RNA_PNG,
+        site_figure=COMPARISON_SITE_PNG,
+    threads: 1
+    resources: mem_mb=8192
+    log: str(OUT / "logs/compare.log")
+    run:
+        run_logged([sys.executable, str(COMPARISON), "--rna", input.rna,
+                    "--sites", input.sites, "--database", input.database,
+                    "--prefix", COMPARISON_PREFIX, "--figure", output.rna_figure,
+                    "--site-figure", output.site_figure], log[0])

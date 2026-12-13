@@ -3,6 +3,7 @@ import json
 import pytest
 from typer.testing import CliRunner
 
+import glycornascout.bootstrap as bootstrap_module
 from glycornascout import cli
 from glycornascout.cli import _motif_methods, app
 from glycornascout.errors import ReferenceError
@@ -13,8 +14,9 @@ def test_catalog_json_does_not_need_native_runtime() -> None:
     assert result.exit_code == 0
     payload = json.loads(result.stdout)
     assert len(payload) == 12
-    assert payload[0]["id"] == "cell21"
+    assert payload[0]["id"] == payload[0]["public_id"] == "GlycoRNA-RT-stop-mapping"
     assert payload[0]["name"] == "GlycoRNA RT-stop mapping"
+    assert all("engine_key" not in workflow for workflow in payload)
     assert all("source_directory" not in workflow for workflow in payload)
 
 
@@ -23,7 +25,115 @@ def test_catalog_route_filter() -> None:
     assert result.exit_code == 0
     assert "GlycoRNA RT-stop mapping" in result.stdout
     assert "WGA glycoRNA profiling" not in result.stdout
-    assert "cell21" not in result.stdout.casefold()
+    assert "GlycoRNA-RT-stop-mapping" not in result.stdout.casefold()
+
+
+def test_bootstrap_defaults_to_packaged_explicit_lock(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(
+        bootstrap_module.shutil,
+        "which",
+        lambda name: f"/bin/{name}",
+    )
+    prefix = tmp_path / "native-tools"
+
+    result = CliRunner().invoke(
+        app,
+        [
+            "bootstrap",
+            "--prefix",
+            str(prefix),
+            "--solver",
+            "mamba",
+            "--json",
+        ],
+    )
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.stdout)
+    assert payload["environment_file"].endswith("environment-linux-64.lock")
+    assert payload["environments"][0]["command"][:4] == [
+        "mamba",
+        "create",
+        "--yes",
+        "--prefix",
+    ]
+    assert not prefix.exists()
+
+
+def test_reference_dry_run_records_offline_policy(tmp_path) -> None:
+    output = tmp_path / "reference"
+    result = CliRunner().invoke(
+        app,
+        [
+            "reference",
+            "--workflow",
+            "MERR HRP-seq",
+            "--species",
+            "human",
+            "--out",
+            str(output),
+            "--dry-run",
+            "--offline",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    effective = json.loads((output / "plan/effective.json").read_text(encoding="utf-8"))
+    assert effective["allow_network"] is False
+    config = json.loads((output / "plan/config.json").read_text(encoding="utf-8"))
+    assert config["allow_network"] is False
+    payload = json.loads(result.stdout)
+    assert payload["operation"] == "reference"
+
+
+def test_reference_offline_execution_forwards_network_policy(
+    monkeypatch,
+    tmp_path,
+) -> None:
+    calls: dict[str, object] = {}
+
+    class FakePlan:
+        def as_dict(self) -> dict[str, object]:
+            return {"workflow": "MERR-HRP-seq"}
+
+    class FakeManager:
+        def __init__(self, runtime) -> None:
+            calls["runtime"] = runtime
+
+        def plan(self, workflow, species, output_dir, **kwargs):
+            calls["workflow"] = workflow
+            calls["species"] = species
+            calls["output_dir"] = output_dir
+            calls["plan_kwargs"] = kwargs
+            return FakePlan()
+
+        def write_spec(self, plan, destination):
+            calls["write_spec"] = destination
+            return destination
+
+        def build(self, plan, **kwargs):
+            calls["build_kwargs"] = kwargs
+            return tmp_path / "native-reference"
+
+    output = tmp_path / "reference"
+    monkeypatch.setattr(cli, "_runtime", lambda project_root: object())
+    monkeypatch.setattr(cli, "AutoBuildManager", FakeManager)
+    result = CliRunner().invoke(
+        app,
+        [
+            "reference",
+            "--workflow",
+            "MERR HRP-seq",
+            "--species",
+            "human",
+            "--out",
+            str(output),
+            "--build",
+            "--offline",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    assert calls["plan_kwargs"] == {"spec_file": None, "allow_network": False}
+    assert calls["build_kwargs"] == {"allow_network": False}
 
 
 def test_main_reports_domain_errors_without_a_traceback(monkeypatch, capsys) -> None:
@@ -48,6 +158,32 @@ def test_identify_exposes_one_stop_motif_options() -> None:
     assert "--mode" in result.stdout
     assert "--motif" in result.stdout
     assert "--motif-methods" in result.stdout
+    assert "default: ame,fimo,streme" in result.stdout
+    assert "default: 25" in result.stdout
+    assert "default: 10000" in result.stdout
+    help_text = (
+        CliRunner()
+        .invoke(
+            app,
+            ["tool", "--help"],
+            color=False,
+            env={"COLUMNS": "200", "NO_COLOR": "1", "TERM": "dumb"},
+        )
+        .stdout.casefold()
+    )
+    assert "--sequence-scope" in help_text
+    assert "default: candidate" in help_text
+    assert "default: blastn-short" in help_text
+    assert "default: 10" in help_text
+    assert "default: 25" in help_text
+    assert "default: 10000" in help_text
+    assert "default: ame,fimo,streme" in help_text
+    assert "--motif-mode" in help_text
+    assert "--positive-fasta" in help_text
+    assert "--control-fasta" in help_text
+    assert "--motif-annotations" in help_text
+    assert "default: site" in help_text
+    assert "51-nt" in help_text
     assert _motif_methods("ame,STREME") == ("ame", "streme")
 
     with pytest.raises(Exception, match="comma-separated subset"):
@@ -63,14 +199,19 @@ def test_export_reproduction_without_runtime(tmp_path) -> None:
         "  analysis_parameters:\n    rpm_fold: 4\n",
         encoding="utf-8",
     )
+    (tmp_path / "config.json").write_text(
+        '{"workflow": "WGA-glycoRNA-profiling"}\n', encoding="utf-8"
+    )
+    (tmp_path / "task-binding.json").touch()
     output = tmp_path / "reproduction.json"
     args = ["export", "--result", str(tmp_path), "--kind", "reproduction", "--out", str(output)]
     runner = CliRunner()
     assert runner.invoke(app, args).exit_code == 0
     receipt = json.loads(output.read_text(encoding="utf-8"))
     assert receipt["analysis_parameters"] == {"rpm_fold": 4}
+    assert receipt["workflow"] == "WGA-glycoRNA-profiling"
     assert receipt["workflow_name"] == "WGA glycoRNA profiling"
-    assert receipt["records"] == ["config.yaml"]
+    assert receipt["records"] == ["config.json"]
     duplicate = runner.invoke(app, args)
     assert duplicate.exit_code != 0
     assert "already exists" in duplicate.output

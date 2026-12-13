@@ -1,0 +1,11 @@
+{
+  "execution": "All raw N FASTQ inputs and copied references pass size/SHA256 verification; adapter+miRDeep2 and author-ID-targeted blastn-short+unique finish successfully for both complete libraries.",
+  "numerical_equivalence": {
+    "author_id_recall_min": 0.9,
+    "spearman_counts_min": 0.9,
+    "fraction_author_rows_count_within_5pct_min": 0.9
+  },
+  "strict_equivalence": "Author and reproduced positive ID sets, Counts and reported normalization values all match exactly.",
+  "reference_scope": "Author ID union determines the snoRNA/tRNA target scope; sequences are extracted from independent Rfam14.0 + Ensembl112 reference, without author-sequence fallback or author-count-based assignment.",
+  "missing_author_values": "An absent author-table ID is NA, not a measured biological zero; zero for reproduced misses is used only for computational concordance."
+}

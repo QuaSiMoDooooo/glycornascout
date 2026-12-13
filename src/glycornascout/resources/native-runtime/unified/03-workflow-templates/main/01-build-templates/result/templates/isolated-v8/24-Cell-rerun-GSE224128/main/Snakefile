@@ -1,0 +1,149 @@
+# Purpose: Orchestrate one published RNA identification workflow across species
+# Created: 2026-10-30
+# Creator: Quasimodo
+# Last modified: 2026-11-06
+
+import csv
+import json
+from pathlib import Path
+
+ROOT=Path(workflow.basedir).parent
+DEFAULT=ROOT/'main/config/config.json'
+with DEFAULT.open() as handle:
+    SETTINGS=json.load(handle)
+SETTINGS.update(config)
+SAMPLES_PATH=Path(SETTINGS.get('samples',ROOT/'main/config/samples.tsv')).absolute()
+OUT=Path(SETTINGS.get('output',ROOT/'main/02-analysis/result')).absolute()
+CONFIG_PATH=OUT/'config/effective.json'
+RUNTIME=ROOT/'main/src/workflow-runtime.py'
+COHORT=ROOT/'main/src/cohort-analysis.py'
+IDENTIFICATION_PRODUCTS=[str(OUT/'cohort'/name) for name in [
+    'glycorna-candidates.tsv','glycorna-by-type.tsv','glycorna-comparisons.tsv',
+    'glycorna-identification.json','glycorna-author-by-type.tsv',
+    'glycorna-author-details.tsv','glycorna-author-summary.json','small-rna-annotations.tsv'
+]] if SETTINGS['study']=='24-Cell-rerun-GSE224128' else []
+with SAMPLES_PATH.open() as handle:
+    ROWS=list(csv.DictReader(handle,delimiter='\t'))
+IDS=[r['sample'] for r in ROWS]
+if not IDS or len(IDS)!=len(set(x.lower() for x in IDS)):
+    raise ValueError('Sample identifiers must be nonempty and unique')
+if SETTINGS.get('species'):
+    if SETTINGS['species'] not in SETTINGS['references']:
+        raise ValueError('Unknown configured species')
+for r in ROWS:
+    scope_path=ROOT/'main/config/assay-scope.json'
+    if scope_path.is_file():
+        allowed=json.loads(scope_path.read_text())['allowed']
+        if r['assay'] not in allowed:
+            raise ValueError('Not a target-RNA identification assay: '+r['assay'])
+    if SETTINGS.get('allowed_assays') and r['assay'] not in SETTINGS['allowed_assays']:
+        raise ValueError('Assay excluded from this identification template: '+r['assay'])
+    for k in ['fastq1','fastq2']:
+        for path in r[k].split(';'):
+            if path and not Path(path).is_file():raise FileNotFoundError(path)
+    if (SETTINGS.get('species') or r['species']) not in SETTINGS['references']:
+        raise ValueError('No reference configured for '+r['species'])
+BY_ID={r['sample']:r for r in ROWS}
+THREADS=int(SETTINGS.get('threads',4))
+PYTHON=str(Path(SETTINGS['environment_prefix'])/'bin/python')
+shell.executable('/bin/bash')
+
+wildcard_constraints:
+    sample='[A-Za-z0-9._-]+'
+
+rule all:
+    input:
+        str(OUT/'cohort/complete.json'), IDENTIFICATION_PRODUCTS
+
+rule quantify_all:
+    input:
+        expand(str(OUT/'samples/{sample}/quantification.json'),sample=IDS)
+
+rule effective_configuration:
+    input:
+        str(DEFAULT)
+    output:
+        str(CONFIG_PATH)
+    params:
+        snapshot=lambda wildcards:json.dumps(SETTINGS,sort_keys=True)
+    run:
+        CONFIG_PATH.parent.mkdir(parents=True,exist_ok=True)
+        temporary=CONFIG_PATH.with_suffix('.json.part')
+        temporary.write_text(json.dumps(SETTINGS,ensure_ascii=False,indent=2)+'\n')
+        temporary.replace(CONFIG_PATH)
+
+rule preprocess:
+    input:
+        fastqs=lambda w:[p for k in ['fastq1','fastq2'] for p in BY_ID[w.sample][k].split(';') if p],
+        source=RUNTIME,
+        configuration=CONFIG_PATH,
+        samples=SAMPLES_PATH
+    output:
+        report=str(OUT/'samples/{sample}/preprocess.json')
+    log:
+        str(OUT/'logs/{sample}.preprocess.log')
+    threads: THREADS
+    resources:
+        mem_mb=52000
+    benchmark:
+        str(OUT/'benchmarks/{sample}.preprocess.tsv')
+    conda:
+        'envs/glycorna.yaml'
+    params:
+        python=PYTHON,runtime=str(RUNTIME),output=str(OUT)
+    shell:
+        '{params.python:q} {params.runtime:q} --config {input.configuration:q} --samples {input.samples:q} '
+        '--sample {wildcards.sample:q} --output {params.output:q} --threads {threads} --stage preprocess > {log:q} 2>&1'
+
+rule quantify:
+    input:
+        preprocess=str(OUT/'samples/{sample}/preprocess.json'),
+        source=RUNTIME,
+        configuration=CONFIG_PATH,
+        samples=SAMPLES_PATH
+    output:
+        counts=str(OUT/'samples/{sample}/counts.tsv'),
+        report=str(OUT/'samples/{sample}/quantification.json')
+    log:
+        str(OUT/'logs/{sample}.quantification.log')
+    threads: THREADS
+    resources:
+        mem_mb=64000
+    benchmark:
+        str(OUT/'benchmarks/{sample}.quantification.tsv')
+    conda:
+        'envs/glycorna.yaml'
+    params:
+        python=PYTHON,runtime=str(RUNTIME),output=str(OUT)
+    shell:
+        '{params.python:q} {params.runtime:q} --config {input.configuration:q} --samples {input.samples:q} '
+        '--sample {wildcards.sample:q} --output {params.output:q} --threads {threads} --stage quantify > {log:q} 2>&1'
+
+rule identify:
+    input:
+        counts=expand(str(OUT/'samples/{sample}/counts.tsv'),sample=IDS),
+        reports=expand(str(OUT/'samples/{sample}/quantification.json'),sample=IDS),
+        configuration=CONFIG_PATH,
+        samples=SAMPLES_PATH,
+        source=COHORT,
+        adapters=[str(COHORT.with_name(name)) for name in
+            ["merr-deseq2.R","surface-el4.R","rpal-enrichment.R","ont-edger.R","cell21-analysis.py","vegf-deseq2.R","cell24-analysis.py"]
+            if COHORT.with_name(name).is_file()],
+        identification_settings=str(SETTINGS.get('cell24_identification_file',ROOT/'main/config/cell24-identification.json'))
+    output:
+        report=str(OUT/'cohort/complete.json'), products=IDENTIFICATION_PRODUCTS
+    log:
+        str(OUT/'logs/cohort.log')
+    threads: 1
+    resources:
+        mem_mb=32000
+    benchmark:
+        str(OUT/'benchmarks/cohort.tsv')
+    conda:
+        'envs/glycorna.yaml'
+    params:
+        python=PYTHON,cohort=str(COHORT),output=str(OUT),
+        settings_args=['--cell24-settings',str(SETTINGS.get('cell24_identification_file',ROOT/'main/config/cell24-identification.json'))]
+    shell:
+        '{params.python:q} {params.cohort:q} --config {input.configuration:q} --samples {input.samples:q} '
+        '--output {params.output:q} {params.settings_args:q} > {log:q} 2>&1'

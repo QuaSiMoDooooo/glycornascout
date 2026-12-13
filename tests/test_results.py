@@ -1,6 +1,7 @@
 import io
 import json
 import sys
+import tarfile
 from contextlib import nullcontext
 from pathlib import Path
 from types import ModuleType
@@ -25,6 +26,13 @@ def _result(tmp_path: Path) -> ResultRepository:
         encoding="utf-8",
     )
     return ResultRepository(tmp_path)
+
+
+def test_result_repository_translates_path_resolution_failure(tmp_path: Path) -> None:
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    with pytest.raises(ResultError, match="Could not normalize result directory"):
+        ResultRepository(loop)
 
 
 def test_find_by_public_id_and_name(tmp_path: Path) -> None:
@@ -132,7 +140,7 @@ def test_web_result_sections_and_public_exports_preserve_native_files(
     sections.payload = lambda job, root: {"design": job["design"], "alignment": None}
     sections.samples_tsv = lambda job, root: "sample_id\tspecies\nA\tmouse\n"
     projection = ModuleType("glycoserver.public_results")
-    projection.public_result_table = lambda root, design, name: io.BytesIO(name.encode())
+    projection.public_result_table = lambda root, design, name: io.BytesIO((name + "\n").encode())
     alignment = ModuleType("glycoserver.result_alignment")
     alignment.payload = lambda root, design: None
     alignment.alignment_tsv = lambda data: "sample_id\tstage\nA\tTrim\n"
@@ -143,12 +151,12 @@ def test_web_result_sections_and_public_exports_preserve_native_files(
     with pytest.raises(ResultError, match="native runtime"):
         repo.export_table("samples", tmp_path / "samples.tsv")
     repo.runtime = object()
-    assert repo.sections()["design"]["pipeline_id"] == "cell24"
+    assert repo.sections()["design"]["workflow_id"] == "WGA-glycoRNA-profiling"
     assert (
-        repo.export_table("evidence", tmp_path / "projection.tsv").read_bytes() == b"evidence.tsv"
+        repo.export_table("evidence", tmp_path / "projection.tsv").read_bytes() == b"evidence.tsv\n"
     )
     assert repo.export_table("samples", tmp_path / "samples.tsv").read_text().endswith("A\tmouse\n")
-    with pytest.raises(FileExistsError):
+    with pytest.raises(ResultError, match="already exists"):
         repo.export_table("candidates", repo.candidates_path)
     with pytest.raises(ResultError, match="does not provide"):
         repo.export_table("alignment", tmp_path / "alignment.tsv")
@@ -198,9 +206,17 @@ def test_result_artifacts_reuse_public_projection(tmp_path: Path, monkeypatch) -
     original.write_bytes(b"original native archive")
     monkeypatch.setattr("glycornascout.results.activated_runtime", lambda runtime: nullcontext())
     projection = ModuleType("glycoserver.public_results")
-    projection.public_annotation_document = lambda data: {"public": data}
+    projection.public_annotation_document = lambda data: data
     projection.public_json_document = dict
-    projection.public_native_archive = lambda path, candidates: io.BytesIO(b"public native archive")
+    public_archive = io.BytesIO()
+    with tarfile.open(fileobj=public_archive, mode="w:gz") as archive:
+        data = b'{"workflow":"cell24"}'
+        member = tarfile.TarInfo("summary.json")
+        member.size = len(data)
+        archive.addfile(member, io.BytesIO(data))
+    projection.public_native_archive = lambda path, candidates: io.BytesIO(
+        public_archive.getvalue()
+    )
     annotation = ModuleType("glycoserver.result_annotations")
     annotation.load_annotations = lambda path, design: {"candidates": {}}
     counts = ModuleType("glycoserver.result_distributions")
@@ -216,10 +232,21 @@ def test_result_artifacts_reuse_public_projection(tmp_path: Path, monkeypatch) -
         monkeypatch.setitem(sys.modules, module.__name__, module)
     repo.runtime = object()
     native = repo.export_artifact("native", tmp_path / "native.tar.gz")
-    assert native.read_bytes() == b"public native archive"
+    with tarfile.open(native) as archive:
+        assert json.load(archive.extractfile("summary.json")) == {
+            "workflow": "WGA-glycoRNA-profiling"
+        }
     assert original.read_bytes() == b"original native archive"
     annotations = repo.export_artifact("annotations", tmp_path / "annotations.json")
-    assert json.loads(annotations.read_text()) == {"public": {"candidates": {}}}
+    assert json.loads(annotations.read_text()) == {
+        "candidates": {
+            "Candidate-000001": {
+                "candidate_id": "Candidate-000001",
+                "rna_id": "Candidate-000001",
+                "reference_ids": ["URS1"],
+            }
+        }
+    }
     data = repo.distribution()
     assert data["selected_total"] == 0 and "input_signature" not in data
 
@@ -230,3 +257,59 @@ def test_result_artifacts_reuse_public_projection(tmp_path: Path, monkeypatch) -
     missing = repo.export_artifact("distribution", tmp_path / "distribution.json")
     data = json.loads(missing.read_text())
     assert data["aligned_read_status"] == "unavailable" and "selected_total" not in data
+
+
+def test_export_table_bad_utf8_or_missing_source_leaves_no_output(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    repo = _result(tmp_path)
+    (tmp_path / "config.yaml").write_text(
+        "web_design:\n  pipeline_id: cell24\n",
+        encoding="utf-8",
+    )
+    repo.runtime = object()
+    monkeypatch.setattr("glycornascout.results.activated_runtime", lambda runtime: nullcontext())
+    projection = ModuleType("glycoserver.public_results")
+    monkeypatch.setitem(sys.modules, projection.__name__, projection)
+
+    output = tmp_path / "missing-parent" / "candidates.tsv"
+    projection.public_result_table = lambda *args: io.BytesIO(b"\xff\xfe\x00invalid")
+    with pytest.raises(ResultError, match="Could not export") as captured:
+        repo.export_table("candidates", output)
+    assert "UnicodeDecodeError" not in str(captured.value)
+    assert not output.exists()
+    assert not output.parent.exists()
+
+    def missing_source(*args):
+        raise FileNotFoundError("native candidates table is missing")
+
+    projection.public_result_table = missing_source
+    with pytest.raises(ResultError, match="Could not export") as captured:
+        repo.export_table("candidates", output)
+    assert "FileNotFoundError" not in str(captured.value)
+    assert not output.exists()
+    assert not output.parent.exists()
+
+
+def test_artifact_bad_utf8_leaves_no_output(tmp_path: Path) -> None:
+    repo = _result(tmp_path)
+    (tmp_path / "config.yaml").write_text(
+        "web_design:\n  pipeline_id: cell24\n",
+        encoding="utf-8",
+    )
+    repo.annotations_path.write_bytes(b"\xff\xfe\x00invalid")
+    output = tmp_path / "missing-parent" / "annotations.json"
+    with pytest.raises(ResultError, match="Could not read candidate annotations") as captured:
+        repo.export_artifact("annotations", output)
+    assert "UnicodeDecodeError" not in str(captured.value)
+    assert not output.exists()
+    assert not output.parent.exists()
+
+
+def test_candidate_bad_utf8_is_translated_without_private_exception_name(tmp_path: Path) -> None:
+    repo = _result(tmp_path)
+    repo.candidates_path.write_bytes(b"\xff\xfe\x00invalid")
+    with pytest.raises(ResultError, match="Could not read candidates") as captured:
+        repo.candidates()
+    assert "UnicodeDecodeError" not in str(captured.value)

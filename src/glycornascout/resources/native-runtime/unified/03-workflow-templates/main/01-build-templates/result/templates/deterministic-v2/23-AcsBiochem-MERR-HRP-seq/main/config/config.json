@@ -1,0 +1,55 @@
+{
+  "study": "23-AcsBiochem-MERR-HRP-seq",
+  "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source",
+  "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+  "threads": 4,
+  "references": {
+    "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/merr/rat",
+    "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/merr/zebrafish",
+    "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/merr/fruit-fly",
+    "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/merr/yeast",
+    "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/merr/arabidopsis",
+    "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/merr/mouse",
+    "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/merr/human"
+  },
+  "parameters": {
+    "cutadapt": {
+      "adapter_r1": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCA",
+      "adapter_r2": "AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT",
+      "error_rate": 0.1,
+      "overlap": 3,
+      "quality_trim": null,
+      "minimum_length": null,
+      "provenance": "Adapter removal published; adapter sequences and full CLI unpublished. Standard NEBNext Illumina read-through adapters, raw-read evidence audited."
+    },
+    "hisat2": {
+      "threads": 20,
+      "options": "defaults; genome-only fresh index; no strandness or supplied splice sites",
+      "human": "GRCh38.p13 primary assembly; GENCODE v38",
+      "rat": "Rnor_6.0 toplevel; Ensembl 104 chr annotation"
+    },
+    "htseq": {
+      "stranded": "no",
+      "order": "name",
+      "format": "bam",
+      "mode": "union",
+      "type": "exon",
+      "idattr": "gene_id",
+      "minaqual": 10,
+      "nonunique": "none"
+    },
+    "DESeq2": {
+      "design": "~condition",
+      "test": "Wald",
+      "small_threshold": "log2FoldChange > 2 and pvalue < 0.05",
+      "human_total": "enriched vs input diagnostic contrast; APEX2-ERM absent"
+    }
+  },
+  "tools": {
+    "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+    "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+  },
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "reference_policy": "unified reference; original paper references are download-only after cutover"
+}

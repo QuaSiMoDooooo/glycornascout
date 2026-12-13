@@ -1,0 +1,33 @@
+{
+  "study": "25-proteincell-AMOUR",
+  "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source",
+  "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+  "threads": 4,
+  "references": {
+    "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/amour/rat",
+    "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/amour/zebrafish",
+    "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/amour/fruit-fly",
+    "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/amour/yeast",
+    "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/amour/arabidopsis",
+    "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/amour/mouse",
+    "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/amour/human"
+  },
+  "parameters": {},
+  "tools": {
+    "kallisto": "/mnt/raid/wutian/.conda/envs/glycorna/bin/kallisto",
+    "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+  },
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "reference_policy": "unified reference; original paper references are download-only after cutover",
+  "reproducibility": {
+    "version": "native-deterministic-v1",
+    "kallisto_quant_threads": 1,
+    "clumpify": {
+      "threads": 1,
+      "fetchthreads": 1,
+      "seed": 1,
+      "entryfilter": true
+    }
+  }
+}

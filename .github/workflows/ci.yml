@@ -24,10 +24,14 @@ jobs:
         run: ruff format --check .
       - name: Mypy
         run: mypy src/
+      - name: Release metadata
+        run: python scripts/check-release-metadata.py
       - name: Documentation
         run: mkdocs build --strict
       - name: Bilingual documentation and public workflow names
         run: python scripts/verify-docs-i18n.py
+      - name: Versioned documentation build
+        run: python scripts/verify-versioned-docs.py
 
   test:
     name: Test Python ${{ matrix.python-version }}
@@ -35,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -57,18 +61,21 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install build tools
-        run: pip install build twine
+        run: |
+          pip install build twine
+          pip install -e .
       - name: Build
         run: python -m build
       - name: Validate
         run: twine check dist/*
-      - name: Verify typed marker
-        run: unzip -l dist/*.whl | grep "glycornascout/py.typed"
-      - name: Verify packaged resources
-        run: |
-          unzip -l dist/*.whl | grep "glycornascout/resources/workflow-contract.json"
-          unzip -l dist/*.whl | grep "glycornascout/resources/surface-seq-adapter.fa"
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
+
+  release-gate:
+    name: Release candidate gate
+    needs: build
+    uses: ./.github/workflows/wheel-gate.yml
+    with:
+      artifact-name: dist

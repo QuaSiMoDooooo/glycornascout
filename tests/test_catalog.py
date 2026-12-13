@@ -10,6 +10,7 @@ from glycornascout.catalog import (
 )
 from glycornascout.contract import workflow_contract
 from glycornascout.errors import ConfigurationError
+from glycornascout.runtime import engine_key
 
 
 def test_catalog_contains_twelve_unique_workflows() -> None:
@@ -35,8 +36,8 @@ def test_every_workflow_has_literature_and_dataset_metadata() -> None:
 
 
 def test_workflow_by_id_uses_canonical_id() -> None:
-    assert workflow_by_id("cell24").route == "rna"
-    assert workflow_by_id("cell21").route == "site"
+    assert workflow_by_id("WGA-glycoRNA-profiling").route == "rna"
+    assert workflow_by_id("GlycoRNA-RT-stop-mapping").route == "site"
 
 
 def test_public_names_match_the_exported_webserver_contract() -> None:
@@ -45,4 +46,4 @@ def test_public_names_match_the_exported_webserver_contract() -> None:
         assert workflow.name == workflow_contract(workflow.id).name
         assert get_workflow(workflow.name) == workflow_by_id(workflow.id)
         with pytest.raises(ConfigurationError, match="current workflow name"):
-            get_workflow(workflow.id)
+            get_workflow(engine_key(workflow.public_id))

@@ -1,0 +1,20 @@
+{
+  "adaptations": [
+    {
+      "path": "01-build-reference/script/augment-ev-sequence-sources.py",
+      "original_sha256": "f02c31544cca92e001c4f9453185b02e2cf939a04e33412be46377c670831db6",
+      "adapted_sha256": "98717a94c3164a0b443432cb5f38c90ee121e2fe34c3ca2fc47300b456e6dc4e"
+    },
+    {
+      "path": "01-build-reference/script/fetch-rpal-metadata.py",
+      "original_sha256": "0c139c4f1c98b299423cb8a112f15099d847210ff4c23d9fa7591885c09f7f49",
+      "adapted_sha256": "2d6887c5cda4c34bf9fd04524f16b7a67d3f480d64a9508d396695df3bd4d7e4"
+    },
+    {
+      "path": "01-build-reference/script/prepare-rfam-library.py",
+      "original_sha256": "54300ca2d65080416f81d1d4f4f1c8a05786082353522103de3b536507ec06d9",
+      "adapted_sha256": "40826b2d3cc99eef362346383937f033d816e737662203b0f3ed232e40f84c10"
+    }
+  ],
+  "policy": "Original source manifest records imported code; changes are maintained as Webserver-owned offline adaptations"
+}

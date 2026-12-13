@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "ont"
+  ],
+  "retained": "HeLa/HEK293T/HeLaExosome GalNAz glycoRNA IP 与未标记 negCtrl",
+  "excluded": "不因采用 ONT cDNA 建库而误判为普通转录组",
+  "evidence": "README.md §3、§4"
+}

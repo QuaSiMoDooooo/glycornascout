@@ -1,0 +1,84 @@
+{
+  "status": "task_configuration_bound_not_scientific_execution_accepted",
+  "pipeline_id": "tnorna",
+  "species": "human",
+  "mode": "prepared",
+  "source_manifest_sha256": "e049bea876ff6e8f8f149ad02adc19f36254c666f52f92fe2a08828c6fca7d5e",
+  "native_reference": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/tnorna/native-target-v2/human",
+  "template": {
+    "path": "03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/25-AnalChem-O-Glycosylated-TnORNA",
+    "revision": "rpal-recovery-metadata-capacity-v4-canonical-packaged",
+    "provenance_sha256": "e5a62ea82e9c919297297d980e3f7ac5f0d811da53f9a74a92963756a05f1ce8",
+    "payload_files": 31,
+    "provenance_schema": 2,
+    "frozen_samples_sha256": "3c044d606234a20256806be67c6610ff767210e0bd564ef1a3ab5543652e9425",
+    "pipeline_id": "tnorna"
+  },
+  "config_sha256": "92afb7bf69fc0d74a477be3ec70a19c28f250c7dd83ac6bde3b7604ec1139c60",
+  "samples_sha256": "b9ff9691eccca9b2303b135ae3bebdc61cf1bc0486014740bd0bcb261c878a8f",
+  "parameter_patches": [],
+  "task_changes": {
+    "main/config/source-workflow.json": {
+      "before": "fbbe91ac38b021b246c4bb53b2e2cbe0386d2498f735783c9ebc18430a9f0144",
+      "after": "a3f678010b104979939aa66980996c5730bd72c9ec92506fa3ae9e3b76e77a2a"
+    },
+    "main/config/references.json": {
+      "before": "01a015d255d39d1c158c1238fb024b38759879350caf7c6ea8f380361dbd9e54",
+      "after": "f347dfd900fc3da45f9320c5b1e5f540d3c2b29d1b9c895a7aae81172ef12a2f"
+    },
+    "main/config/samples.tsv": {
+      "before": "3c044d606234a20256806be67c6610ff767210e0bd564ef1a3ab5543652e9425",
+      "after": "b9ff9691eccca9b2303b135ae3bebdc61cf1bc0486014740bd0bcb261c878a8f"
+    },
+    "main/config/config.json": {
+      "before": "59bd2f91ec59b5bd9869aa0f4fd48120c54d5f4dc179ed95cb0d9aa3ef5892ab",
+      "after": "79871e0ec6505f22c125b0dcd4a04252a0ef73155277adf48f99a854640365c9"
+    },
+    "main/src/web_replicates.py": {
+      "before": null,
+      "after": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6"
+    },
+    "main/src/cohort-analysis.py": {
+      "before": "86fc833ea71ebd8fd33536db560b02dbe6a58faf38faeef72cb60b684f1178f3",
+      "after": "1fcf0f20d834b3245329f12715fc7977d365d57c120b3463333a0c51cb9fb9fb"
+    },
+    "main/src/replicate_runtime.py": {
+      "before": null,
+      "after": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6"
+    },
+    "main/src/probability.py": {
+      "before": null,
+      "after": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29"
+    },
+    "main/src/effect_size.py": {
+      "before": null,
+      "after": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4"
+    },
+    "main/src/workflow-runtime.py": {
+      "before": "69d0566ac903beff1682fa71c62802d9c6d1cd5ea105b6eaa14270b12fbdf9ca",
+      "after": "fec9fd65ea86f3a8718f6c2e6cea9bb5d4ddd6c35ce72b5dc96b89a675ba3336"
+    }
+  },
+  "source_binding": {
+    "path": "reference-source-binding.json",
+    "sha256": "07423aee4526562e2aed7f63f48006a008017d944d1538631f880f44317f6cb3",
+    "manifest_sha256": "e049bea876ff6e8f8f149ad02adc19f36254c666f52f92fe2a08828c6fca7d5e"
+  },
+  "source_runtime": {
+    "schema_version": 2,
+    "directory": "reference-runtime",
+    "entry": "unified-job-runtime.py",
+    "sha256": {
+      "unified-job-runtime.py": "f11086778302f54b21227f694a1c868679f638ae8245c4654062233c8c978d2e",
+      "unified-job-sources.py": "11957f0daeadc2559dc897f753740b69aedfeccc21327a62f56fbcbe0c84030f",
+      "prepared-reference-contract.py": "25b94d1a5592c4b0887c066a99ca3dd5265bb87fb8952e467f431ce733547e86",
+      "unified-example-results.py": "042f1cf5a54c1b2bd319c5faf7dc229caa443ad7991d9da86ffe109e91fa6e18",
+      "unified-result-runtime.py": "697c223c3fe3ed0dc96bcab25169d0e8bea05e97e1f4f72a619053563d650956",
+      "reference-rna-categories.py": "204c083b2d27010a94389a737d6e11092b171dcd93e5b733390013811c796e3f",
+      "ev-result-annotations.py": "be5ac5bd05c4cbab88c7f0c6989d6e2ec1faa72667e35b918415c34527539e60",
+      "reference-gene-labels.py": "e27a120c8da071f077304494899dbf1d0585d38fef376c7b44992b0e28ee2106",
+      "reference-coordinate-labels.py": "646dd2fb494c100aeb583f14b9d2adad33a0e09f0f97941c685905e750aadf9b"
+    }
+  },
+  "production_cutover": false
+}

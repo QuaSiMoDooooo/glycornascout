@@ -33,7 +33,7 @@ def test_report_is_self_contained_and_uses_public_identifiers(tmp_path: Path) ->
     )
     report = generate_result_report(
         tmp_path,
-        workflow_id="cell24",
+        workflow_id="WGA-glycoRNA-profiling",
         species="mouse",
         project_evidence=lambda row: [dict(row, group_id="pMN")],
         public_text=lambda value, aliases: aliases[value] if value.startswith("SEQ_") else value,

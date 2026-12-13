@@ -1,0 +1,5494 @@
+{
+  "schema_version": 1,
+  "policy_id": "vegf-native-curated-v1",
+  "normalization": "uppercase_U_to_T",
+  "sequence_deduplication": "global_exact_full_sequence",
+  "representative_priority": [
+    "canonical_gene",
+    "native_type_priority",
+    "has_gene_name",
+    "genomic_contig_and_start",
+    "stable_source_id"
+  ],
+  "human_author_sequence_inheritance": false,
+  "miRNA_sources": "miRBase 23.1 mature and hairpin; RNAcentral records with matching exact accession and sequence may share direct loci",
+  "provenance": {
+    "test/reference-rebuild/26 Nature VEGF/human-official/main/config/type-map.tsv": "aa6461f1d3dc4911e52435d6703b24f22031e65d38e13684e3dc860770b5bcd6",
+    "test/reference-rebuild/26 Nature VEGF/human-official/main/config/canonical-genes.tsv": "752a970457942e6edca3e338df134c09d57cb63fbb70aed79af4504ee2b71063",
+    "test/reference-rebuild/26 Nature VEGF/human-official/main/config/curation-rules.tsv": "d9bcdf2bf7291e4d54d1400680b1a3b13607b9d38b7bb1d11b34620ce74f6d77",
+    "test/reference-rebuild/26 Nature VEGF/human-official/main/config/metadata-authority.tsv": "2c47a05625d3f8fa2ee4841925d02dbdb391d4966f719204e232769db3426047",
+    "test/reference-rebuild/26 Nature VEGF/mouse/main/config/type-map.tsv": "aa6461f1d3dc4911e52435d6703b24f22031e65d38e13684e3dc860770b5bcd6",
+    "test/reference-rebuild/26 Nature VEGF/mouse/main/config/canonical-genes.tsv": "45c316e99a5000e6ca837950bbdd298227bc21507ff38a46750423f8571fb8a0",
+    "test/reference-rebuild/26 Nature VEGF/mouse/main/config/curation-rules.tsv": "1cd8b548ff0ec277c04a151aaa1d625dbd453320314366e94d09ebbc5e972c20",
+    "test/reference-rebuild/26 Nature VEGF/mouse/main/config/metadata-authority.tsv": "e300a484e31a5ecdbaa5e66e3464c0849cc4772de5fc6747604bbf082cbb39af",
+    "test/reference-rebuild/26 Nature VEGF/rat/main/config/type-map.tsv": "aa6461f1d3dc4911e52435d6703b24f22031e65d38e13684e3dc860770b5bcd6",
+    "test/reference-rebuild/26 Nature VEGF/rat/main/config/canonical-genes.tsv": "45c316e99a5000e6ca837950bbdd298227bc21507ff38a46750423f8571fb8a0",
+    "test/reference-rebuild/26 Nature VEGF/rat/main/config/curation-rules.tsv": "c5d49c3ae3ea0e5ae300a1cb1e34905a026936556e8452670fe2eaf3484244c9",
+    "test/reference-rebuild/26 Nature VEGF/rat/main/config/metadata-authority.tsv": "e300a484e31a5ecdbaa5e66e3464c0849cc4772de5fc6747604bbf082cbb39af",
+    "test/reference-rebuild/26 Nature VEGF/zebrafish/main/config/type-map.tsv": "aa6461f1d3dc4911e52435d6703b24f22031e65d38e13684e3dc860770b5bcd6",
+    "test/reference-rebuild/26 Nature VEGF/zebrafish/main/config/canonical-genes.tsv": "45c316e99a5000e6ca837950bbdd298227bc21507ff38a46750423f8571fb8a0",
+    "test/reference-rebuild/26 Nature VEGF/zebrafish/main/config/curation-rules.tsv": "619d12dc6385a3c1a4c1bdc8578a9991a6a8eb51155eab625802df1f562180b8",
+    "test/reference-rebuild/26 Nature VEGF/zebrafish/main/config/metadata-authority.tsv": "e300a484e31a5ecdbaa5e66e3464c0849cc4772de5fc6747604bbf082cbb39af",
+    "test/reference-rebuild/26 Nature VEGF/fruit-fly/main/config/type-map.tsv": "aa6461f1d3dc4911e52435d6703b24f22031e65d38e13684e3dc860770b5bcd6",
+    "test/reference-rebuild/26 Nature VEGF/fruit-fly/main/config/canonical-genes.tsv": "45c316e99a5000e6ca837950bbdd298227bc21507ff38a46750423f8571fb8a0",
+    "test/reference-rebuild/26 Nature VEGF/fruit-fly/main/config/curation-rules.tsv": "c5d49c3ae3ea0e5ae300a1cb1e34905a026936556e8452670fe2eaf3484244c9",
+    "test/reference-rebuild/26 Nature VEGF/fruit-fly/main/config/metadata-authority.tsv": "e300a484e31a5ecdbaa5e66e3464c0849cc4772de5fc6747604bbf082cbb39af",
+    "test/reference-rebuild/26 Nature VEGF/yeast/main/config/type-map.tsv": "aa6461f1d3dc4911e52435d6703b24f22031e65d38e13684e3dc860770b5bcd6",
+    "test/reference-rebuild/26 Nature VEGF/yeast/main/config/canonical-genes.tsv": "45c316e99a5000e6ca837950bbdd298227bc21507ff38a46750423f8571fb8a0",
+    "test/reference-rebuild/26 Nature VEGF/yeast/main/config/curation-rules.tsv": "c5d49c3ae3ea0e5ae300a1cb1e34905a026936556e8452670fe2eaf3484244c9",
+    "test/reference-rebuild/26 Nature VEGF/yeast/main/config/metadata-authority.tsv": "e300a484e31a5ecdbaa5e66e3464c0849cc4772de5fc6747604bbf082cbb39af",
+    "test/reference-rebuild/26 Nature VEGF/arabidopsis/main/config/type-map.tsv": "aa6461f1d3dc4911e52435d6703b24f22031e65d38e13684e3dc860770b5bcd6",
+    "test/reference-rebuild/26 Nature VEGF/arabidopsis/main/config/canonical-genes.tsv": "45c316e99a5000e6ca837950bbdd298227bc21507ff38a46750423f8571fb8a0",
+    "test/reference-rebuild/26 Nature VEGF/arabidopsis/main/config/curation-rules.tsv": "17f14d5aa87cb349f96acb3b6153edcf84f95429a70037ae18e3aa084930e275",
+    "test/reference-rebuild/26 Nature VEGF/arabidopsis/main/config/metadata-authority.tsv": "e300a484e31a5ecdbaa5e66e3464c0849cc4772de5fc6747604bbf082cbb39af",
+    "test/reference-rebuild/26 Nature VEGF/mouse/main/02-build/script/reference_build.py": "a291ea32ad7221b3809404e5a6d1f1a472f071143b7d22c1070b335a62045662",
+    "test/reference-rebuild/26 Nature VEGF/human-official/main/02-build/script/reference_build.py": "dfebe400d929bae5a5a4e5df4fc0ff4af9d36933012c505de95ed0eb60e8214d"
+  },
+  "species": {
+    "human": {
+      "types": [
+        {
+          "rnacentral_type": "pre_miRNA",
+          "output_type": "premiRNA",
+          "condition": "",
+          "notes": "author db has pre-miRNA, not mature miRNA"
+        },
+        {
+          "rnacentral_type": "snoRNA",
+          "output_type": "snoRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "tRNA",
+          "output_type": "tRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "snRNA",
+          "output_type": "snRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scaRNA",
+          "output_type": "scaRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "rRNA",
+          "output_type": "rRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "vault_RNA",
+          "output_type": "vault-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "Y_RNA",
+          "output_type": "Y-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scRNA",
+          "output_type": "scRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "telomerase_RNA",
+          "output_type": "telomerase-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_MRP_RNA",
+          "output_type": "RNase-MRP-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_P_RNA",
+          "output_type": "RNase-P-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "scRNA",
+          "condition": "geneName in RN7SL1,RN7SL2,RN7SL3 or product contains \"signal recognition particle 7SL\"",
+          "notes": "only canonical 7SL; other SRP_RNA excluded"
+        },
+        {
+          "rnacentral_type": "miRNA",
+          "output_type": "miRNA",
+          "condition": "",
+          "notes": "mature miRNA included (user request)"
+        },
+        {
+          "rnacentral_type": "piRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "lncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "circRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "non-7SL entries"
+        },
+        {
+          "rnacentral_type": "misc_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "ncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "antisense_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "precursor_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        }
+      ],
+      "canonical": [
+        {
+          "pattern": "^RN7SL[123]$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author scRNA 7SL1/2/3; RNAcentral types RN7SL1/3 as circRNA, RN7SL2 as SRP_RNA"
+        },
+        {
+          "pattern": "^MASCRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "MALAT1-associated small cytoplasmic RNA"
+        },
+        {
+          "pattern": "^RNY[1345]$",
+          "output_type": "Y-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author Y-RNA RNY1/3/4/5; RNY3/4 are circRNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^VTRNA(1-[123]|2-1)$",
+          "output_type": "vault-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author vault RNA 1-1/1-2/1-3/2-1"
+        },
+        {
+          "pattern": "^TERC$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RMRP$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RPPH1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU105[BC]$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author snoRNA; RNAcentral 28 types RNU105B/C as lncRNA"
+        },
+        {
+          "pattern": "^RNA5S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA5-8S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5-8SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA(18S|28S|45S)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNR[12]$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "mitochondrial s-rRNA/l-rRNA"
+        },
+        {
+          "pattern": "^SCARNA[A-Z0-9._-]*$",
+          "output_type": "scaRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU1(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "U1; does not match RNU11/RNU12/RNU105"
+        },
+        {
+          "pattern": "^RNU2(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU5",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU7(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU11$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU12$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^SNORA[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical H/ACA snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNORD[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical C/D snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNAR-[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "small NF90(ILF3)-associated RNA"
+        },
+        {
+          "pattern": "^RNU[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "U-series snRNA; RNU105B/C exact rule takes precedence"
+        },
+        {
+          "pattern": "^MIR(?!.*HG$)[A-Z0-9._-]*$",
+          "output_type": "premiRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "miRNA precursor; exclude MIR*HG host genes"
+        },
+        {
+          "pattern": "^MT-T[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA"
+        },
+        {
+          "pattern": "^TRNAV$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^TRN[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA gene symbols"
+        },
+        {
+          "pattern": "^TR[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "nuclear tRNA GtRNAdb-style symbol"
+        }
+      ],
+      "curation": [
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_keywords",
+          "value": "pseudogene|partial|fragment|related",
+          "action": "exclude",
+          "notes": "canonical rRNA only"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_symbol_regex",
+          "value": "^(RNA5S[0-9]+|RNA5-8S[0-9]+|RNA(18S|28S|45S)[0-9]*|RNR[12])$",
+          "action": "keep",
+          "notes": "canonical symbol allowlist"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "loc_exact_product",
+          "value": "5S ribosomal RNA||5.8S ribosomal RNA",
+          "action": "keep",
+          "notes": "LOC entries only if product exactly matches"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": "keep rare pseudogene (author SNORD3P3)"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "require_crossref",
+          "value": "GTRNADB",
+          "action": "keep",
+          "notes": "canonical GtRNAdb tRNA"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_pre_miRNA",
+          "action": "keep",
+          "notes": "miRBase pre-miRNA"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": "keep U1/U2/U4/U5/U6/U7/U11/U12/variants"
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": "keep SCARNA genes"
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "canonical_genes",
+          "value": "VTRNA1-1|VTRNA1-2|VTRNA1-3|VTRNA2-1",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "canonical_genes",
+          "value": "RNY1|RNY3|RNY4|RNY5",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "canonical_genes",
+          "value": "MASCRNA|RN7SL1|RN7SL2|RN7SL3",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "canonical_genes",
+          "value": "TERC",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "canonical_genes",
+          "value": "RMRP",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "canonical_genes",
+          "value": "RPPH1",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "require_location",
+          "value": "",
+          "action": "",
+          "notes": "keep",
+          "null": [
+            "at least one GRCh38 location in curated core"
+          ]
+        },
+        {
+          "output_type": "all",
+          "rule": "min_length",
+          "value": "10",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "sequence_alphabet",
+          "value": "ACGTN",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_miRNA",
+          "action": "keep",
+          "notes": "miRBase mature miRNA"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": ""
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "min_length",
+          "value": "15",
+          "action": "keep",
+          "notes": "mature miRNA lower bound"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "max_length",
+          "value": "40",
+          "action": "keep",
+          "notes": "mature miRNA upper bound (exclude pri-miRNA/stem-loop)"
+        }
+      ],
+      "authority": [
+        {
+          "output_type": "tRNA",
+          "gene_name_order": "GTRNADB,NCBI_SYMBOL,HGNC,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "author tRNA names are GtRNAdb style (TRN-GTT5, TRNAV)"
+        },
+        {
+          "output_type": "premiRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,HGNC,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "rRNA",
+          "gene_name_order": "NCBI_SYMBOL,HGNC,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "NCBI symbol prefix allowlist in curation-rules"
+        },
+        {
+          "output_type": "snoRNA",
+          "gene_name_order": "HGNC,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "gene_name_order": "HGNC,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "gene_name_order": "NCBI_SYMBOL,HGNC,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "author includes U1/U2/U4/U5/U6/U7/U11/U12 variants"
+        },
+        {
+          "output_type": "scRNA",
+          "gene_name_order": "HGNC,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "7SL and MASCRNA"
+        },
+        {
+          "output_type": "Y-RNA",
+          "gene_name_order": "HGNC,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "gene_name_order": "HGNC,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "gene_name_order": "HGNC,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "gene_name_order": "HGNC,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "gene_name_order": "HGNC,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "miRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,HGNC,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "mature miRNA"
+        }
+      ],
+      "species": {
+        "require_gtrnadb": "yes",
+        "require_mirbase": "yes"
+      }
+    },
+    "mouse": {
+      "types": [
+        {
+          "rnacentral_type": "pre_miRNA",
+          "output_type": "premiRNA",
+          "condition": "",
+          "notes": "author db has pre-miRNA, not mature miRNA"
+        },
+        {
+          "rnacentral_type": "snoRNA",
+          "output_type": "snoRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "tRNA",
+          "output_type": "tRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "snRNA",
+          "output_type": "snRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scaRNA",
+          "output_type": "scaRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "rRNA",
+          "output_type": "rRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "vault_RNA",
+          "output_type": "vault-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "Y_RNA",
+          "output_type": "Y-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scRNA",
+          "output_type": "scRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "telomerase_RNA",
+          "output_type": "telomerase-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_MRP_RNA",
+          "output_type": "RNase-MRP-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_P_RNA",
+          "output_type": "RNase-P-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "scRNA",
+          "condition": "geneName in RN7SL1,RN7SL2,RN7SL3 or product contains \"signal recognition particle 7SL\"",
+          "notes": "only canonical 7SL; other SRP_RNA excluded"
+        },
+        {
+          "rnacentral_type": "miRNA",
+          "output_type": "miRNA",
+          "condition": "",
+          "notes": "mature miRNA included (user request)"
+        },
+        {
+          "rnacentral_type": "piRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "lncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "circRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "non-7SL entries"
+        },
+        {
+          "rnacentral_type": "misc_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "ncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "antisense_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "precursor_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        }
+      ],
+      "canonical": [
+        {
+          "pattern": "^RN7SL[123]$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author scRNA 7SL1/2/3; RNAcentral types RN7SL1/3 as circRNA, RN7SL2 as SRP_RNA"
+        },
+        {
+          "pattern": "^MASCRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "MALAT1-associated small cytoplasmic RNA"
+        },
+        {
+          "pattern": "^RNY[1345]$",
+          "output_type": "Y-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author Y-RNA RNY1/3/4/5; RNY3/4 are circRNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^VTRNA(1-[123]|2-1)$",
+          "output_type": "vault-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author vault RNA 1-1/1-2/1-3/2-1"
+        },
+        {
+          "pattern": "^TERC$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RMRP$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RPPH1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU105[BC]$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author snoRNA; RNAcentral 28 types RNU105B/C as lncRNA"
+        },
+        {
+          "pattern": "^RNA5S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA5-8S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5-8SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA(18S|25S|28S|45S)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNR[12]$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "mitochondrial s-rRNA/l-rRNA"
+        },
+        {
+          "pattern": "^SCARNA[A-Z0-9._-]*$",
+          "output_type": "scaRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU1(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "U1; does not match RNU11/RNU12/RNU105"
+        },
+        {
+          "pattern": "^RNU2(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU5",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU7(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU11$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU12$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^SNORA[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical H/ACA snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNORD[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical C/D snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNAR-[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "small NF90(ILF3)-associated RNA"
+        },
+        {
+          "pattern": "^RNU[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "U-series snRNA; RNU105B/C exact rule takes precedence"
+        },
+        {
+          "pattern": "^MIR(?!.*HG$)[A-Z0-9._-]*$",
+          "output_type": "premiRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "miRNA precursor; exclude MIR*HG host genes"
+        },
+        {
+          "pattern": "^MT-T[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA"
+        },
+        {
+          "pattern": "^TRNAV$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^TRN[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA gene symbols"
+        },
+        {
+          "pattern": "^TR[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "nuclear tRNA GtRNAdb-style symbol"
+        },
+        {
+          "pattern": "^RDN(18|25|5|58)-[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "yeast canonical rRNA (RDN18/RDN25/RDN5/RDN58)"
+        },
+        {
+          "pattern": "^RDN[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast rRNA gene cluster"
+        },
+        {
+          "pattern": "^SNR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (SNR...)"
+        },
+        {
+          "pattern": "^snR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (snR...)"
+        },
+        {
+          "pattern": "^snoR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "plant/other snoRNA"
+        },
+        {
+          "pattern": "^U[0-9]+[A-Z]?$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "generic U-series snRNA symbol"
+        },
+        {
+          "pattern": "^TRN[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "GtRNAdb-style tRNA symbol"
+        },
+        {
+          "pattern": "^tRNA-[A-Za-z0-9._-]+$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "GtRNAdb long tRNA name"
+        },
+        {
+          "pattern": "^TLC1$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast telomerase RNA"
+        },
+        {
+          "pattern": "^SCR1$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast signal recognition particle RNA"
+        },
+        {
+          "pattern": "^RPR1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase P RNA"
+        },
+        {
+          "pattern": "^NME1$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase MRP RNA"
+        },
+        {
+          "pattern": "^7SLRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "plant 7SL RNA"
+        },
+        {
+          "pattern": "(?i)^(Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "rodent/zebrafish canonical rRNA"
+        }
+      ],
+      "curation": [
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_keywords",
+          "value": "pseudogene|partial|fragment|related",
+          "action": "exclude",
+          "notes": "canonical rRNA only"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_description_regex",
+          "value": "(5s|5\\.8s|18s|25s|28s|45s) ribosomal|rrna",
+          "action": "keep",
+          "notes": "description-based canonical rRNA across species"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "require_crossref",
+          "value": "GTRNADB",
+          "action": "keep",
+          "notes": "canonical GtRNAdb tRNA; skipped if species has no GtRNAdb crossref"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_pre_miRNA",
+          "action": "keep",
+          "notes": "miRBase pre-miRNA; skipped if species has no miRBase crossref"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "require_location",
+          "value": "",
+          "action": "",
+          "notes": "keep",
+          "null": [
+            "at least one assembly location"
+          ]
+        },
+        {
+          "output_type": "all",
+          "rule": "allow_no_location_genes",
+          "value": "Rn28s1|Rn45s",
+          "action": "keep",
+          "notes": "RNAcentral 28.0 FASTA-only; no GRCm39 coordinate (see README); display location as \"not available\""
+        },
+        {
+          "output_type": "all",
+          "rule": "min_length",
+          "value": "10",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "sequence_alphabet",
+          "value": "ACGTN",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_symbol_regex",
+          "value": "(?i)^(RNA5S[0-9]+|RNA5-8S[0-9]+|RNA(18S|25S|28S|45S)[0-9]*|RNR[12]|RDN(18|25|5|58)-[0-9]+|RDN[0-9]+|Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)$",
+          "action": "keep",
+          "notes": "species-general canonical rRNA gene symbols"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_length_ranges",
+          "value": "5S:90-180|5.8S:140-190|18S:1600-2100|25S/28S:2800-6000|45S:9000-16000|12S:800-1100|16S:1400-1800",
+          "action": "keep",
+          "notes": "canonical rRNA length classes"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_miRNA",
+          "action": "keep",
+          "notes": "miRBase mature miRNA"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": ""
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "min_length",
+          "value": "15",
+          "action": "keep",
+          "notes": "mature miRNA lower bound"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "max_length",
+          "value": "40",
+          "action": "keep",
+          "notes": "mature miRNA upper bound (exclude pri-miRNA/stem-loop)"
+        }
+      ],
+      "authority": [
+        {
+          "output_type": "tRNA",
+          "gene_name_order": "GTRNADB,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "GtRNAdb name preferred"
+        },
+        {
+          "output_type": "premiRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "miRBase pre-miRNA preferred"
+        },
+        {
+          "output_type": "rRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "canonical description regex in curation-rules"
+        },
+        {
+          "output_type": "snoRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "miRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "mature miRNA"
+        }
+      ],
+      "species": {
+        "require_gtrnadb": "yes",
+        "require_mirbase": "yes",
+        "rrna_description_regex": "(5s|5\\.8s|18s|28s|45s) ribosomal|mitochondrial (s|12s|l|16s) ribosomal"
+      }
+    },
+    "rat": {
+      "types": [
+        {
+          "rnacentral_type": "pre_miRNA",
+          "output_type": "premiRNA",
+          "condition": "",
+          "notes": "author db has pre-miRNA, not mature miRNA"
+        },
+        {
+          "rnacentral_type": "snoRNA",
+          "output_type": "snoRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "tRNA",
+          "output_type": "tRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "snRNA",
+          "output_type": "snRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scaRNA",
+          "output_type": "scaRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "rRNA",
+          "output_type": "rRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "vault_RNA",
+          "output_type": "vault-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "Y_RNA",
+          "output_type": "Y-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scRNA",
+          "output_type": "scRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "telomerase_RNA",
+          "output_type": "telomerase-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_MRP_RNA",
+          "output_type": "RNase-MRP-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_P_RNA",
+          "output_type": "RNase-P-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "scRNA",
+          "condition": "geneName in RN7SL1,RN7SL2,RN7SL3 or product contains \"signal recognition particle 7SL\"",
+          "notes": "only canonical 7SL; other SRP_RNA excluded"
+        },
+        {
+          "rnacentral_type": "miRNA",
+          "output_type": "miRNA",
+          "condition": "",
+          "notes": "mature miRNA included (user request)"
+        },
+        {
+          "rnacentral_type": "piRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "lncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "circRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "non-7SL entries"
+        },
+        {
+          "rnacentral_type": "misc_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "ncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "antisense_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "precursor_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        }
+      ],
+      "canonical": [
+        {
+          "pattern": "^RN7SL[123]$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author scRNA 7SL1/2/3; RNAcentral types RN7SL1/3 as circRNA, RN7SL2 as SRP_RNA"
+        },
+        {
+          "pattern": "^MASCRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "MALAT1-associated small cytoplasmic RNA"
+        },
+        {
+          "pattern": "^RNY[1345]$",
+          "output_type": "Y-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author Y-RNA RNY1/3/4/5; RNY3/4 are circRNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^VTRNA(1-[123]|2-1)$",
+          "output_type": "vault-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author vault RNA 1-1/1-2/1-3/2-1"
+        },
+        {
+          "pattern": "^TERC$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RMRP$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RPPH1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU105[BC]$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author snoRNA; RNAcentral 28 types RNU105B/C as lncRNA"
+        },
+        {
+          "pattern": "^RNA5S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA5-8S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5-8SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA(18S|25S|28S|45S)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNR[12]$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "mitochondrial s-rRNA/l-rRNA"
+        },
+        {
+          "pattern": "^SCARNA[A-Z0-9._-]*$",
+          "output_type": "scaRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU1(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "U1; does not match RNU11/RNU12/RNU105"
+        },
+        {
+          "pattern": "^RNU2(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU5",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU7(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU11$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU12$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^SNORA[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical H/ACA snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNORD[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical C/D snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNAR-[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "small NF90(ILF3)-associated RNA"
+        },
+        {
+          "pattern": "^RNU[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "U-series snRNA; RNU105B/C exact rule takes precedence"
+        },
+        {
+          "pattern": "^MIR(?!.*HG$)[A-Z0-9._-]*$",
+          "output_type": "premiRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "miRNA precursor; exclude MIR*HG host genes"
+        },
+        {
+          "pattern": "^MT-T[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA"
+        },
+        {
+          "pattern": "^TRNAV$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^TRN[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA gene symbols"
+        },
+        {
+          "pattern": "^TR[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "nuclear tRNA GtRNAdb-style symbol"
+        },
+        {
+          "pattern": "^RDN(18|25|5|58)-[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "yeast canonical rRNA (RDN18/RDN25/RDN5/RDN58)"
+        },
+        {
+          "pattern": "^RDN[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast rRNA gene cluster"
+        },
+        {
+          "pattern": "^SNR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (SNR...)"
+        },
+        {
+          "pattern": "^snR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (snR...)"
+        },
+        {
+          "pattern": "^snoR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "plant/other snoRNA"
+        },
+        {
+          "pattern": "^U[0-9]+[A-Z]?$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "generic U-series snRNA symbol"
+        },
+        {
+          "pattern": "^TRN[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "GtRNAdb-style tRNA symbol"
+        },
+        {
+          "pattern": "^tRNA-[A-Za-z0-9._-]+$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "GtRNAdb long tRNA name"
+        },
+        {
+          "pattern": "^TLC1$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast telomerase RNA"
+        },
+        {
+          "pattern": "^SCR1$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast signal recognition particle RNA"
+        },
+        {
+          "pattern": "^RPR1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase P RNA"
+        },
+        {
+          "pattern": "^NME1$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase MRP RNA"
+        },
+        {
+          "pattern": "^7SLRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "plant 7SL RNA"
+        },
+        {
+          "pattern": "(?i)^(Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "rodent/zebrafish canonical rRNA"
+        }
+      ],
+      "curation": [
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_keywords",
+          "value": "pseudogene|partial|fragment|related",
+          "action": "exclude",
+          "notes": "canonical rRNA only"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_description_regex",
+          "value": "(5s|5\\.8s|18s|25s|28s|45s) ribosomal|rrna",
+          "action": "keep",
+          "notes": "description-based canonical rRNA across species"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "require_crossref",
+          "value": "GTRNADB",
+          "action": "keep",
+          "notes": "canonical GtRNAdb tRNA; skipped if species has no GtRNAdb crossref"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_pre_miRNA",
+          "action": "keep",
+          "notes": "miRBase pre-miRNA; skipped if species has no miRBase crossref"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "require_location",
+          "value": "",
+          "action": "",
+          "notes": "keep",
+          "null": [
+            "at least one assembly location"
+          ]
+        },
+        {
+          "output_type": "all",
+          "rule": "min_length",
+          "value": "10",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "sequence_alphabet",
+          "value": "ACGTN",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_symbol_regex",
+          "value": "(?i)^(RNA5S[0-9]+|RNA5-8S[0-9]+|RNA(18S|25S|28S|45S)[0-9]*|RNR[12]|RDN(18|25|5|58)-[0-9]+|RDN[0-9]+|Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)$",
+          "action": "keep",
+          "notes": "species-general canonical rRNA gene symbols"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_length_ranges",
+          "value": "5S:90-180|5.8S:140-190|18S:1600-2100|25S/28S:2800-6000|45S:9000-16000|12S:800-1100|16S:1400-1800",
+          "action": "keep",
+          "notes": "canonical rRNA length classes"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_miRNA",
+          "action": "keep",
+          "notes": "miRBase mature miRNA"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": ""
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "min_length",
+          "value": "15",
+          "action": "keep",
+          "notes": "mature miRNA lower bound"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "max_length",
+          "value": "40",
+          "action": "keep",
+          "notes": "mature miRNA upper bound (exclude pri-miRNA/stem-loop)"
+        }
+      ],
+      "authority": [
+        {
+          "output_type": "tRNA",
+          "gene_name_order": "GTRNADB,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "GtRNAdb name preferred"
+        },
+        {
+          "output_type": "premiRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "miRBase pre-miRNA preferred"
+        },
+        {
+          "output_type": "rRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "canonical description regex in curation-rules"
+        },
+        {
+          "output_type": "snoRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "miRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "mature miRNA"
+        }
+      ],
+      "species": {
+        "require_gtrnadb": "yes",
+        "require_mirbase": "yes",
+        "rrna_description_regex": "(5s|5\\.8s|18s|28s|45s) ribosomal|mitochondrial (s|12s|l|16s) ribosomal"
+      }
+    },
+    "zebrafish": {
+      "types": [
+        {
+          "rnacentral_type": "pre_miRNA",
+          "output_type": "premiRNA",
+          "condition": "",
+          "notes": "author db has pre-miRNA, not mature miRNA"
+        },
+        {
+          "rnacentral_type": "snoRNA",
+          "output_type": "snoRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "tRNA",
+          "output_type": "tRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "snRNA",
+          "output_type": "snRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scaRNA",
+          "output_type": "scaRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "rRNA",
+          "output_type": "rRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "vault_RNA",
+          "output_type": "vault-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "Y_RNA",
+          "output_type": "Y-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scRNA",
+          "output_type": "scRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "telomerase_RNA",
+          "output_type": "telomerase-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_MRP_RNA",
+          "output_type": "RNase-MRP-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_P_RNA",
+          "output_type": "RNase-P-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "scRNA",
+          "condition": "geneName in RN7SL1,RN7SL2,RN7SL3 or product contains \"signal recognition particle 7SL\"",
+          "notes": "only canonical 7SL; other SRP_RNA excluded"
+        },
+        {
+          "rnacentral_type": "miRNA",
+          "output_type": "miRNA",
+          "condition": "",
+          "notes": "mature miRNA included (user request)"
+        },
+        {
+          "rnacentral_type": "piRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "lncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "circRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "non-7SL entries"
+        },
+        {
+          "rnacentral_type": "misc_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "ncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "antisense_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "precursor_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        }
+      ],
+      "canonical": [
+        {
+          "pattern": "^RN7SL[123]$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author scRNA 7SL1/2/3; RNAcentral types RN7SL1/3 as circRNA, RN7SL2 as SRP_RNA"
+        },
+        {
+          "pattern": "^MASCRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "MALAT1-associated small cytoplasmic RNA"
+        },
+        {
+          "pattern": "^RNY[1345]$",
+          "output_type": "Y-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author Y-RNA RNY1/3/4/5; RNY3/4 are circRNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^VTRNA(1-[123]|2-1)$",
+          "output_type": "vault-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author vault RNA 1-1/1-2/1-3/2-1"
+        },
+        {
+          "pattern": "^TERC$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RMRP$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RPPH1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU105[BC]$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author snoRNA; RNAcentral 28 types RNU105B/C as lncRNA"
+        },
+        {
+          "pattern": "^RNA5S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA5-8S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5-8SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA(18S|25S|28S|45S)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNR[12]$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "mitochondrial s-rRNA/l-rRNA"
+        },
+        {
+          "pattern": "^SCARNA[A-Z0-9._-]*$",
+          "output_type": "scaRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU1(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "U1; does not match RNU11/RNU12/RNU105"
+        },
+        {
+          "pattern": "^RNU2(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU5",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU7(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU11$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU12$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^SNORA[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical H/ACA snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNORD[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical C/D snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNAR-[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "small NF90(ILF3)-associated RNA"
+        },
+        {
+          "pattern": "^RNU[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "U-series snRNA; RNU105B/C exact rule takes precedence"
+        },
+        {
+          "pattern": "^MIR(?!.*HG$)[A-Z0-9._-]*$",
+          "output_type": "premiRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "miRNA precursor; exclude MIR*HG host genes"
+        },
+        {
+          "pattern": "^MT-T[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA"
+        },
+        {
+          "pattern": "^TRNAV$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^TRN[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA gene symbols"
+        },
+        {
+          "pattern": "^TR[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "nuclear tRNA GtRNAdb-style symbol"
+        },
+        {
+          "pattern": "^RDN(18|25|5|58)-[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "yeast canonical rRNA (RDN18/RDN25/RDN5/RDN58)"
+        },
+        {
+          "pattern": "^RDN[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast rRNA gene cluster"
+        },
+        {
+          "pattern": "^SNR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (SNR...)"
+        },
+        {
+          "pattern": "^snR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (snR...)"
+        },
+        {
+          "pattern": "^snoR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "plant/other snoRNA"
+        },
+        {
+          "pattern": "^U[0-9]+[A-Z]?$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "generic U-series snRNA symbol"
+        },
+        {
+          "pattern": "^TRN[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "GtRNAdb-style tRNA symbol"
+        },
+        {
+          "pattern": "^tRNA-[A-Za-z0-9._-]+$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "GtRNAdb long tRNA name"
+        },
+        {
+          "pattern": "^TLC1$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast telomerase RNA"
+        },
+        {
+          "pattern": "^SCR1$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast signal recognition particle RNA"
+        },
+        {
+          "pattern": "^RPR1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase P RNA"
+        },
+        {
+          "pattern": "^NME1$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase MRP RNA"
+        },
+        {
+          "pattern": "^7SLRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "plant 7SL RNA"
+        },
+        {
+          "pattern": "(?i)^(Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "rodent/zebrafish canonical rRNA"
+        }
+      ],
+      "curation": [
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_keywords",
+          "value": "pseudogene|partial|fragment|related",
+          "action": "exclude",
+          "notes": "canonical rRNA only"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_description_regex",
+          "value": "(5s|5\\.8s|18s|25s|28s|45s) ribosomal|rrna",
+          "action": "keep",
+          "notes": "description-based canonical rRNA across species"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "require_crossref",
+          "value": "GTRNADB",
+          "action": "keep",
+          "notes": "canonical GtRNAdb tRNA; skipped if species has no GtRNAdb crossref"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_pre_miRNA",
+          "action": "keep",
+          "notes": "miRBase pre-miRNA; skipped if species has no miRBase crossref"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "require_location",
+          "value": "",
+          "action": "",
+          "notes": "keep",
+          "null": [
+            "at least one assembly location"
+          ]
+        },
+        {
+          "output_type": "all",
+          "rule": "allow_generic_name_urs",
+          "value": "URS0000668FC4|URS00023359DF",
+          "action": "keep",
+          "notes": "PDB 7OYB 18S/28S; generic-name 例外（见 README）"
+        },
+        {
+          "output_type": "all",
+          "rule": "min_length",
+          "value": "10",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "sequence_alphabet",
+          "value": "ACGTN",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_symbol_regex",
+          "value": "(?i)^(RNA5S[0-9]+|RNA5-8S[0-9]+|RNA(18S|25S|28S|45S)[0-9]*|RNR[12]|RDN(18|25|5|58)-[0-9]+|RDN[0-9]+|Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)$",
+          "action": "keep",
+          "notes": "species-general canonical rRNA gene symbols"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_length_ranges",
+          "value": "5S:90-180|5.8S:140-190|18S:1600-2100|25S/28S:2800-6000|45S:9000-16000|12S:800-1100|16S:1400-1800",
+          "action": "keep",
+          "notes": "canonical rRNA length classes"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_miRNA",
+          "action": "keep",
+          "notes": "miRBase mature miRNA"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": ""
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "min_length",
+          "value": "15",
+          "action": "keep",
+          "notes": "mature miRNA lower bound"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "max_length",
+          "value": "40",
+          "action": "keep",
+          "notes": "mature miRNA upper bound (exclude pri-miRNA/stem-loop)"
+        }
+      ],
+      "authority": [
+        {
+          "output_type": "tRNA",
+          "gene_name_order": "GTRNADB,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "GtRNAdb name preferred"
+        },
+        {
+          "output_type": "premiRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "miRBase pre-miRNA preferred"
+        },
+        {
+          "output_type": "rRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "canonical description regex in curation-rules"
+        },
+        {
+          "output_type": "snoRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "miRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "mature miRNA"
+        }
+      ],
+      "species": {
+        "require_gtrnadb": "yes",
+        "require_mirbase": "yes",
+        "rrna_description_regex": "(5s|5\\.8s|18s|28s|45s) ribosomal|mitochondrial (s|12s|l|16s) ribosomal"
+      }
+    },
+    "fruit-fly": {
+      "types": [
+        {
+          "rnacentral_type": "pre_miRNA",
+          "output_type": "premiRNA",
+          "condition": "",
+          "notes": "author db has pre-miRNA, not mature miRNA"
+        },
+        {
+          "rnacentral_type": "snoRNA",
+          "output_type": "snoRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "tRNA",
+          "output_type": "tRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "snRNA",
+          "output_type": "snRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scaRNA",
+          "output_type": "scaRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "rRNA",
+          "output_type": "rRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "vault_RNA",
+          "output_type": "vault-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "Y_RNA",
+          "output_type": "Y-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scRNA",
+          "output_type": "scRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "telomerase_RNA",
+          "output_type": "telomerase-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_MRP_RNA",
+          "output_type": "RNase-MRP-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_P_RNA",
+          "output_type": "RNase-P-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "scRNA",
+          "condition": "geneName in RN7SL1,RN7SL2,RN7SL3 or product contains \"signal recognition particle 7SL\"",
+          "notes": "only canonical 7SL; other SRP_RNA excluded"
+        },
+        {
+          "rnacentral_type": "miRNA",
+          "output_type": "miRNA",
+          "condition": "",
+          "notes": "mature miRNA included (user request)"
+        },
+        {
+          "rnacentral_type": "piRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "lncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "circRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "non-7SL entries"
+        },
+        {
+          "rnacentral_type": "misc_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "ncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "antisense_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "precursor_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        }
+      ],
+      "canonical": [
+        {
+          "pattern": "^RN7SL[123]$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author scRNA 7SL1/2/3; RNAcentral types RN7SL1/3 as circRNA, RN7SL2 as SRP_RNA"
+        },
+        {
+          "pattern": "^MASCRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "MALAT1-associated small cytoplasmic RNA"
+        },
+        {
+          "pattern": "^RNY[1345]$",
+          "output_type": "Y-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author Y-RNA RNY1/3/4/5; RNY3/4 are circRNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^VTRNA(1-[123]|2-1)$",
+          "output_type": "vault-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author vault RNA 1-1/1-2/1-3/2-1"
+        },
+        {
+          "pattern": "^TERC$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RMRP$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RPPH1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU105[BC]$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author snoRNA; RNAcentral 28 types RNU105B/C as lncRNA"
+        },
+        {
+          "pattern": "^RNA5S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA5-8S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5-8SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA(18S|25S|28S|45S)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNR[12]$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "mitochondrial s-rRNA/l-rRNA"
+        },
+        {
+          "pattern": "^SCARNA[A-Z0-9._-]*$",
+          "output_type": "scaRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU1(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "U1; does not match RNU11/RNU12/RNU105"
+        },
+        {
+          "pattern": "^RNU2(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU5",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU7(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU11$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU12$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^SNORA[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical H/ACA snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNORD[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical C/D snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNAR-[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "small NF90(ILF3)-associated RNA"
+        },
+        {
+          "pattern": "^RNU[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "U-series snRNA; RNU105B/C exact rule takes precedence"
+        },
+        {
+          "pattern": "^MIR(?!.*HG$)[A-Z0-9._-]*$",
+          "output_type": "premiRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "miRNA precursor; exclude MIR*HG host genes"
+        },
+        {
+          "pattern": "^MT-T[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA"
+        },
+        {
+          "pattern": "^TRNAV$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^TRN[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA gene symbols"
+        },
+        {
+          "pattern": "^TR[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "nuclear tRNA GtRNAdb-style symbol"
+        },
+        {
+          "pattern": "^RDN(18|25|5|58)-[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "yeast canonical rRNA (RDN18/RDN25/RDN5/RDN58)"
+        },
+        {
+          "pattern": "^RDN[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast rRNA gene cluster"
+        },
+        {
+          "pattern": "^SNR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (SNR...)"
+        },
+        {
+          "pattern": "^snR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (snR...)"
+        },
+        {
+          "pattern": "^snoR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "plant/other snoRNA"
+        },
+        {
+          "pattern": "^U[0-9]+[A-Z]?$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "generic U-series snRNA symbol"
+        },
+        {
+          "pattern": "^TRN[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "GtRNAdb-style tRNA symbol"
+        },
+        {
+          "pattern": "^tRNA-[A-Za-z0-9._-]+$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "GtRNAdb long tRNA name"
+        },
+        {
+          "pattern": "^TLC1$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast telomerase RNA"
+        },
+        {
+          "pattern": "^SCR1$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast signal recognition particle RNA"
+        },
+        {
+          "pattern": "^RPR1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase P RNA"
+        },
+        {
+          "pattern": "^NME1$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase MRP RNA"
+        },
+        {
+          "pattern": "^7SLRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "plant 7SL RNA"
+        },
+        {
+          "pattern": "(?i)^(Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "rodent/zebrafish canonical rRNA"
+        }
+      ],
+      "curation": [
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_keywords",
+          "value": "pseudogene|partial|fragment|related",
+          "action": "exclude",
+          "notes": "canonical rRNA only"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_description_regex",
+          "value": "(5s|5\\.8s|18s|25s|28s|45s) ribosomal|rrna",
+          "action": "keep",
+          "notes": "description-based canonical rRNA across species"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "require_crossref",
+          "value": "GTRNADB",
+          "action": "keep",
+          "notes": "canonical GtRNAdb tRNA; skipped if species has no GtRNAdb crossref"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_pre_miRNA",
+          "action": "keep",
+          "notes": "miRBase pre-miRNA; skipped if species has no miRBase crossref"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "require_location",
+          "value": "",
+          "action": "",
+          "notes": "keep",
+          "null": [
+            "at least one assembly location"
+          ]
+        },
+        {
+          "output_type": "all",
+          "rule": "min_length",
+          "value": "10",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "sequence_alphabet",
+          "value": "ACGTN",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_symbol_regex",
+          "value": "(?i)^(RNA5S[0-9]+|RNA5-8S[0-9]+|RNA(18S|25S|28S|45S)[0-9]*|RNR[12]|RDN(18|25|5|58)-[0-9]+|RDN[0-9]+|Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)$",
+          "action": "keep",
+          "notes": "species-general canonical rRNA gene symbols"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_length_ranges",
+          "value": "5S:90-180|5.8S:140-190|18S:1600-2100|25S/28S:2800-6000|45S:9000-16000|12S:800-1100|16S:1400-1800",
+          "action": "keep",
+          "notes": "canonical rRNA length classes"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_miRNA",
+          "action": "keep",
+          "notes": "miRBase mature miRNA"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": ""
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "min_length",
+          "value": "15",
+          "action": "keep",
+          "notes": "mature miRNA lower bound"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "max_length",
+          "value": "40",
+          "action": "keep",
+          "notes": "mature miRNA upper bound (exclude pri-miRNA/stem-loop)"
+        }
+      ],
+      "authority": [
+        {
+          "output_type": "tRNA",
+          "gene_name_order": "GTRNADB,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "GtRNAdb name preferred"
+        },
+        {
+          "output_type": "premiRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "miRBase pre-miRNA preferred"
+        },
+        {
+          "output_type": "rRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "canonical description regex in curation-rules"
+        },
+        {
+          "output_type": "snoRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "miRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "mature miRNA"
+        }
+      ],
+      "species": {
+        "require_gtrnadb": "yes",
+        "require_mirbase": "yes",
+        "rrna_description_regex": "(5s|5\\.8s|18s|28s) ribosomal"
+      }
+    },
+    "yeast": {
+      "types": [
+        {
+          "rnacentral_type": "pre_miRNA",
+          "output_type": "premiRNA",
+          "condition": "",
+          "notes": "author db has pre-miRNA, not mature miRNA"
+        },
+        {
+          "rnacentral_type": "snoRNA",
+          "output_type": "snoRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "tRNA",
+          "output_type": "tRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "snRNA",
+          "output_type": "snRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scaRNA",
+          "output_type": "scaRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "rRNA",
+          "output_type": "rRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "vault_RNA",
+          "output_type": "vault-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "Y_RNA",
+          "output_type": "Y-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scRNA",
+          "output_type": "scRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "telomerase_RNA",
+          "output_type": "telomerase-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_MRP_RNA",
+          "output_type": "RNase-MRP-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_P_RNA",
+          "output_type": "RNase-P-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "scRNA",
+          "condition": "geneName in RN7SL1,RN7SL2,RN7SL3 or product contains \"signal recognition particle 7SL\"",
+          "notes": "only canonical 7SL; other SRP_RNA excluded"
+        },
+        {
+          "rnacentral_type": "miRNA",
+          "output_type": "miRNA",
+          "condition": "",
+          "notes": "mature miRNA included (user request)"
+        },
+        {
+          "rnacentral_type": "piRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "lncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "circRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "non-7SL entries"
+        },
+        {
+          "rnacentral_type": "misc_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "ncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "antisense_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "precursor_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        }
+      ],
+      "canonical": [
+        {
+          "pattern": "^RN7SL[123]$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author scRNA 7SL1/2/3; RNAcentral types RN7SL1/3 as circRNA, RN7SL2 as SRP_RNA"
+        },
+        {
+          "pattern": "^MASCRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "MALAT1-associated small cytoplasmic RNA"
+        },
+        {
+          "pattern": "^RNY[1345]$",
+          "output_type": "Y-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author Y-RNA RNY1/3/4/5; RNY3/4 are circRNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^VTRNA(1-[123]|2-1)$",
+          "output_type": "vault-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author vault RNA 1-1/1-2/1-3/2-1"
+        },
+        {
+          "pattern": "^TERC$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RMRP$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RPPH1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU105[BC]$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author snoRNA; RNAcentral 28 types RNU105B/C as lncRNA"
+        },
+        {
+          "pattern": "^RNA5S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA5-8S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5-8SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA(18S|25S|28S|45S)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNR[12]$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "mitochondrial s-rRNA/l-rRNA"
+        },
+        {
+          "pattern": "^SCARNA[A-Z0-9._-]*$",
+          "output_type": "scaRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU1(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "U1; does not match RNU11/RNU12/RNU105"
+        },
+        {
+          "pattern": "^RNU2(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU5",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU7(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU11$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU12$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^SNORA[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical H/ACA snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNORD[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical C/D snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNAR-[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "small NF90(ILF3)-associated RNA"
+        },
+        {
+          "pattern": "^RNU[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "U-series snRNA; RNU105B/C exact rule takes precedence"
+        },
+        {
+          "pattern": "^MIR(?!.*HG$)[A-Z0-9._-]*$",
+          "output_type": "premiRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "miRNA precursor; exclude MIR*HG host genes"
+        },
+        {
+          "pattern": "^MT-T[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA"
+        },
+        {
+          "pattern": "^TRNAV$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^TRN[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA gene symbols"
+        },
+        {
+          "pattern": "^TR[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "nuclear tRNA GtRNAdb-style symbol"
+        },
+        {
+          "pattern": "^RDN(18|25|5|58)-[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "yeast canonical rRNA (RDN18/RDN25/RDN5/RDN58)"
+        },
+        {
+          "pattern": "^RDN[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast rRNA gene cluster"
+        },
+        {
+          "pattern": "^SNR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (SNR...)"
+        },
+        {
+          "pattern": "^snR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (snR...)"
+        },
+        {
+          "pattern": "^snoR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "plant/other snoRNA"
+        },
+        {
+          "pattern": "^U[0-9]+[A-Z]?$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "generic U-series snRNA symbol"
+        },
+        {
+          "pattern": "^TRN[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "GtRNAdb-style tRNA symbol"
+        },
+        {
+          "pattern": "^tRNA-[A-Za-z0-9._-]+$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "GtRNAdb long tRNA name"
+        },
+        {
+          "pattern": "^TLC1$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast telomerase RNA"
+        },
+        {
+          "pattern": "^SCR1$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast signal recognition particle RNA"
+        },
+        {
+          "pattern": "^RPR1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase P RNA"
+        },
+        {
+          "pattern": "^NME1$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase MRP RNA"
+        },
+        {
+          "pattern": "^7SLRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "plant 7SL RNA"
+        },
+        {
+          "pattern": "(?i)^(Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "rodent/zebrafish canonical rRNA"
+        }
+      ],
+      "curation": [
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_keywords",
+          "value": "pseudogene|partial|fragment|related",
+          "action": "exclude",
+          "notes": "canonical rRNA only"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_description_regex",
+          "value": "(5s|5\\.8s|18s|25s|28s|45s) ribosomal|rrna",
+          "action": "keep",
+          "notes": "description-based canonical rRNA across species"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "require_crossref",
+          "value": "GTRNADB",
+          "action": "keep",
+          "notes": "canonical GtRNAdb tRNA; skipped if species has no GtRNAdb crossref"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_pre_miRNA",
+          "action": "keep",
+          "notes": "miRBase pre-miRNA; skipped if species has no miRBase crossref"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "require_location",
+          "value": "",
+          "action": "",
+          "notes": "keep",
+          "null": [
+            "at least one assembly location"
+          ]
+        },
+        {
+          "output_type": "all",
+          "rule": "min_length",
+          "value": "10",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "sequence_alphabet",
+          "value": "ACGTN",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_symbol_regex",
+          "value": "(?i)^(RNA5S[0-9]+|RNA5-8S[0-9]+|RNA(18S|25S|28S|45S)[0-9]*|RNR[12]|RDN(18|25|5|58)-[0-9]+|RDN[0-9]+|Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)$",
+          "action": "keep",
+          "notes": "species-general canonical rRNA gene symbols"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_length_ranges",
+          "value": "5S:90-180|5.8S:140-190|18S:1600-2100|25S/28S:2800-6000|45S:9000-16000|12S:800-1100|16S:1400-1800",
+          "action": "keep",
+          "notes": "canonical rRNA length classes"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_miRNA",
+          "action": "keep",
+          "notes": "miRBase mature miRNA"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": ""
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "min_length",
+          "value": "15",
+          "action": "keep",
+          "notes": "mature miRNA lower bound"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "max_length",
+          "value": "40",
+          "action": "keep",
+          "notes": "mature miRNA upper bound (exclude pri-miRNA/stem-loop)"
+        }
+      ],
+      "authority": [
+        {
+          "output_type": "tRNA",
+          "gene_name_order": "GTRNADB,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "GtRNAdb name preferred"
+        },
+        {
+          "output_type": "premiRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "miRBase pre-miRNA preferred"
+        },
+        {
+          "output_type": "rRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "canonical description regex in curation-rules"
+        },
+        {
+          "output_type": "snoRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "miRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "mature miRNA"
+        }
+      ],
+      "species": {
+        "require_gtrnadb": "yes",
+        "require_mirbase": "no",
+        "rrna_description_regex": "(5s|5\\.8s|18s|25s) ribosomal"
+      }
+    },
+    "arabidopsis": {
+      "types": [
+        {
+          "rnacentral_type": "pre_miRNA",
+          "output_type": "premiRNA",
+          "condition": "",
+          "notes": "author db has pre-miRNA, not mature miRNA"
+        },
+        {
+          "rnacentral_type": "snoRNA",
+          "output_type": "snoRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "tRNA",
+          "output_type": "tRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "snRNA",
+          "output_type": "snRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scaRNA",
+          "output_type": "scaRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "rRNA",
+          "output_type": "rRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "vault_RNA",
+          "output_type": "vault-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "Y_RNA",
+          "output_type": "Y-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "scRNA",
+          "output_type": "scRNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "telomerase_RNA",
+          "output_type": "telomerase-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_MRP_RNA",
+          "output_type": "RNase-MRP-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "RNase_P_RNA",
+          "output_type": "RNase-P-RNA",
+          "condition": null,
+          "notes": null
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "scRNA",
+          "condition": "geneName in RN7SL1,RN7SL2,RN7SL3 or product contains \"signal recognition particle 7SL\"",
+          "notes": "only canonical 7SL; other SRP_RNA excluded"
+        },
+        {
+          "rnacentral_type": "miRNA",
+          "output_type": "miRNA",
+          "condition": "",
+          "notes": "mature miRNA included (user request)"
+        },
+        {
+          "rnacentral_type": "piRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "lncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "circRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "SRP_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "non-7SL entries"
+        },
+        {
+          "rnacentral_type": "misc_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": "canonical override may still admit specific genes"
+        },
+        {
+          "rnacentral_type": "ncRNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "antisense_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        },
+        {
+          "rnacentral_type": "precursor_RNA",
+          "output_type": "EXCLUDE",
+          "condition": "",
+          "notes": null
+        }
+      ],
+      "canonical": [
+        {
+          "pattern": "^RN7SL[123]$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author scRNA 7SL1/2/3; RNAcentral types RN7SL1/3 as circRNA, RN7SL2 as SRP_RNA"
+        },
+        {
+          "pattern": "^MASCRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "MALAT1-associated small cytoplasmic RNA"
+        },
+        {
+          "pattern": "^RNY[1345]$",
+          "output_type": "Y-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author Y-RNA RNY1/3/4/5; RNY3/4 are circRNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^VTRNA(1-[123]|2-1)$",
+          "output_type": "vault-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author vault RNA 1-1/1-2/1-3/2-1"
+        },
+        {
+          "pattern": "^TERC$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RMRP$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RPPH1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU105[BC]$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "author snoRNA; RNAcentral 28 types RNU105B/C as lncRNA"
+        },
+        {
+          "pattern": "^RNA5S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA5-8S[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "exclude RNA5-8SP pseudogenes"
+        },
+        {
+          "pattern": "^RNA(18S|25S|28S|45S)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNR[12]$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "mitochondrial s-rRNA/l-rRNA"
+        },
+        {
+          "pattern": "^SCARNA[A-Z0-9._-]*$",
+          "output_type": "scaRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU1(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "U1; does not match RNU11/RNU12/RNU105"
+        },
+        {
+          "pattern": "^RNU2(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU4(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU5",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6ATAC$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU6(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU7(-|$)",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU11$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^RNU12$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^SNORA[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical H/ACA snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNORD[A-Z0-9._-]*$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "canonical C/D snoRNA; may be typed lncRNA/misc_RNA in RNAcentral 28"
+        },
+        {
+          "pattern": "^SNAR-[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "small NF90(ILF3)-associated RNA"
+        },
+        {
+          "pattern": "^RNU[A-Z0-9._-]*$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "U-series snRNA; RNU105B/C exact rule takes precedence"
+        },
+        {
+          "pattern": "^MIR(?!.*HG$)[A-Z0-9._-]*$",
+          "output_type": "premiRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "miRNA precursor; exclude MIR*HG host genes"
+        },
+        {
+          "pattern": "^MT-T[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA"
+        },
+        {
+          "pattern": "^TRNAV$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": null
+        },
+        {
+          "pattern": "^TRN[A-Z]$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "mitochondrial tRNA gene symbols"
+        },
+        {
+          "pattern": "^TR[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "nuclear tRNA GtRNAdb-style symbol"
+        },
+        {
+          "pattern": "^RDN(18|25|5|58)-[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "yeast canonical rRNA (RDN18/RDN25/RDN5/RDN58)"
+        },
+        {
+          "pattern": "^RDN[0-9]+$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast rRNA gene cluster"
+        },
+        {
+          "pattern": "^SNR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (SNR...)"
+        },
+        {
+          "pattern": "^snR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "yeast snoRNA (snR...)"
+        },
+        {
+          "pattern": "^snoR[0-9]+$",
+          "output_type": "snoRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "plant/other snoRNA"
+        },
+        {
+          "pattern": "^U[0-9]+[A-Z]?$",
+          "output_type": "snRNA",
+          "match": "regex",
+          "priority": "40",
+          "notes": "generic U-series snRNA symbol"
+        },
+        {
+          "pattern": "^TRN[A-Z]-[A-Z]{3}[0-9]*$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "GtRNAdb-style tRNA symbol"
+        },
+        {
+          "pattern": "^tRNA-[A-Za-z0-9._-]+$",
+          "output_type": "tRNA",
+          "match": "regex",
+          "priority": "30",
+          "notes": "GtRNAdb long tRNA name"
+        },
+        {
+          "pattern": "^TLC1$",
+          "output_type": "telomerase-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast telomerase RNA"
+        },
+        {
+          "pattern": "^SCR1$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast signal recognition particle RNA"
+        },
+        {
+          "pattern": "^RPR1$",
+          "output_type": "RNase-P-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase P RNA"
+        },
+        {
+          "pattern": "^NME1$",
+          "output_type": "RNase-MRP-RNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "yeast RNase MRP RNA"
+        },
+        {
+          "pattern": "^7SLRNA$",
+          "output_type": "scRNA",
+          "match": "regex",
+          "priority": "10",
+          "notes": "plant 7SL RNA"
+        },
+        {
+          "pattern": "(?i)^(Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)[0-9]*$",
+          "output_type": "rRNA",
+          "match": "regex",
+          "priority": "20",
+          "notes": "rodent/zebrafish canonical rRNA"
+        }
+      ],
+      "curation": [
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_keywords",
+          "value": "pseudogene|partial|fragment|related",
+          "action": "exclude",
+          "notes": "canonical rRNA only"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_description_regex",
+          "value": "(5s|5\\.8s|18s|25s|28s|45s) ribosomal|rrna",
+          "action": "keep",
+          "notes": "description-based canonical rRNA across species"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "require_crossref",
+          "value": "GTRNADB",
+          "action": "keep",
+          "notes": "canonical GtRNAdb tRNA; skipped if species has no GtRNAdb crossref"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_pre_miRNA",
+          "action": "keep",
+          "notes": "miRBase pre-miRNA; skipped if species has no miRBase crossref"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_keywords",
+          "value": "related|partial|fragment",
+          "action": "exclude",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "require_location",
+          "value": "",
+          "action": "",
+          "notes": "keep",
+          "null": [
+            "at least one assembly location"
+          ]
+        },
+        {
+          "output_type": "all",
+          "rule": "allow_generic_name_urs",
+          "value": "URS0003B1AE91|URS0003BEA159|URS0003C0E0D3",
+          "action": "keep",
+          "notes": "3 条 thale cress 25S rRNA; generic-name 例外（见 README）"
+        },
+        {
+          "output_type": "all",
+          "rule": "min_length",
+          "value": "10",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "all",
+          "rule": "sequence_alphabet",
+          "value": "ACGTN",
+          "action": "keep",
+          "notes": null
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_symbol_regex",
+          "value": "(?i)^(RNA5S[0-9]+|RNA5-8S[0-9]+|RNA(18S|25S|28S|45S)[0-9]*|RNR[12]|RDN(18|25|5|58)-[0-9]+|RDN[0-9]+|Rn5s|Rn5-8s|Rn18s|Rn28s|Rn45s|Rn4\\.5s)$",
+          "action": "keep",
+          "notes": "species-general canonical rRNA gene symbols"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "canonical_length_ranges",
+          "value": "5S:90-180|5.8S:140-190|18S:1600-2100|25S/28S:2800-6000|45S:9000-16000|12S:800-1100|16S:1400-1800",
+          "action": "keep",
+          "notes": "canonical rRNA length classes"
+        },
+        {
+          "output_type": "rRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "snoRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "tRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "premiRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scaRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "vault-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "Y-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "scRNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "rule": "exclude_generic_name",
+          "value": "(?i)^(human|house mouse|mouse|Norway rat|Rattus norvegicus|rat|zebrafish|Danio rerio|fruit fly|Drosophila melanogaster|yeast|Saccharomyces cerevisiae|baker's yeast|budding yeast|thale cress|mouse-ear cress|Arabidopsis thaliana|multiple genes|PDB .*|URS.*|ENSG.*|[0-9]+-MER)$",
+          "action": "exclude",
+          "notes": "drop generic sequence-database names from curated"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "require_crossref",
+          "value": "MIRBASE_miRNA",
+          "action": "keep",
+          "notes": "miRBase mature miRNA"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "exclude_keywords",
+          "value": "partial|fragment",
+          "action": "exclude",
+          "notes": ""
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "min_length",
+          "value": "15",
+          "action": "keep",
+          "notes": "mature miRNA lower bound"
+        },
+        {
+          "output_type": "miRNA",
+          "rule": "max_length",
+          "value": "40",
+          "action": "keep",
+          "notes": "mature miRNA upper bound (exclude pri-miRNA/stem-loop)"
+        }
+      ],
+      "authority": [
+        {
+          "output_type": "tRNA",
+          "gene_name_order": "GTRNADB,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "GtRNAdb name preferred"
+        },
+        {
+          "output_type": "premiRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "miRBase pre-miRNA preferred"
+        },
+        {
+          "output_type": "rRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "canonical description regex in curation-rules"
+        },
+        {
+          "output_type": "snoRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scaRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "snRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "scRNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "Y-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "vault-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "telomerase-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-MRP-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "RNase-P-RNA",
+          "gene_name_order": "NCBI_SYMBOL,REFSEQ_GENE,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": null
+        },
+        {
+          "output_type": "miRNA",
+          "gene_name_order": "MIRBASE_GENE,NCBI_SYMBOL,URS",
+          "product_order": "NCBI_DESCRIPTION,RNACENTRAL_DESCRIPTION",
+          "notes": "mature miRNA"
+        }
+      ],
+      "species": {
+        "require_gtrnadb": "yes",
+        "require_mirbase": "yes",
+        "rrna_description_regex": "(5s|5\\.8s|18s|25s|45s) ribosomal"
+      }
+    }
+  }
+}

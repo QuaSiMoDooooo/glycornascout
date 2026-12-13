@@ -4,11 +4,15 @@ on:
   push:
     branches: [main]
     tags:
-      - "v[0-9]+.[0-9]+.[0-9]+*"
+      - "v[0-9]*.[0-9]*.[0-9]*"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: docs-gh-pages
+  cancel-in-progress: false
 
 jobs:
   docs:
@@ -31,6 +35,8 @@ jobs:
         run: mkdocs build --strict
       - name: Verify bilingual output and public workflow names
         run: python scripts/verify-docs-i18n.py
+      - name: Verify versioned documentation build
+        run: python scripts/verify-versioned-docs.py
       - name: Configure Git
         run: |
           git config user.name "github-actions[bot]"
@@ -38,11 +44,14 @@ jobs:
       - name: Deploy development docs
         if: github.ref_type != 'tag'
         run: |
-          mike deploy --push --update-aliases dev latest
-          mike set-default --push latest
+          mike deploy --push dev
       - name: Deploy release docs
         if: github.ref_type == 'tag'
         run: |
           version="${GITHUB_REF_NAME#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Release tag must be vMAJOR.MINOR.PATCH, got ${GITHUB_REF_NAME}" >&2
+            exit 1
+          fi
           mike deploy --push --update-aliases "$version" latest
           mike set-default --push latest

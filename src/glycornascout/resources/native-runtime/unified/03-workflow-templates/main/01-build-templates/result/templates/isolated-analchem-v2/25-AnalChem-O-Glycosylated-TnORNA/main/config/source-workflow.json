@@ -1,0 +1,86 @@
+{
+  "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source",
+  "source_resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source",
+  "files": [
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/config/acceptance-criteria.json",
+      "sha256": "71474b64afb4dbf509cf0d1335c976df805b55774714b1a8d2d151567aac5b8c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/config/environment.yml",
+      "sha256": "0d731eaf38e9c5afc15245bdc96e39a8bd75a25d8fba2487a87a2e25c722bda9"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/config/mirna-reference.json",
+      "sha256": "bed0301e3aef7bd28bdcd49b00505be5922993abae72144541a430e693ba2a72"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/logs/git-candidate-audit.json",
+      "sha256": "7d4fe53d9c1451f5e5a2012ff0a72952e89e550b3fce18fb5acd22f895b00828"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/audit-normalization.py",
+      "sha256": "a487adf888a448bbb0c54ec0559cacbaf8375e4809f9da43c91b61c6e438b348"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/audit-reference.py",
+      "sha256": "4dac2bbe1da1429eb0780eec3a572bd4f5c77d0d6820efdd11876a08fc7ba54c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/collapse-reads.py",
+      "sha256": "944156f76fa947512723e7ec7458c82b4f3db42a6c77250e9bd021aea6186c54"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/compare-results.py",
+      "sha256": "9e6dc6ecd0fb66265d45ddd95e20cbf9976270063b01b21fc8402e1ac4c99a5c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/compare-short-unique.py",
+      "sha256": "6ca4610a65ed421beadedf2d4d19fe3f22132a9609fa4cafe5ec78c24c2d6357"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/download-rfam.py",
+      "sha256": "7c85c1743270656b3a1ae158efb87ba24f6952038d438b0552b81c7c2cb01c26"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/fetch-reference.sh",
+      "sha256": "8c7352c2393c8c2fc763616fd84ae034d306bb030b0c06f804094a2059b6dbc6"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/prepare-mirna-reference.py",
+      "sha256": "b3bc29cbcfbeea898dbc7fff7f9e9e70c4460d68f2c4d815b070890e92a2d7de"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/prepare-reference.py",
+      "sha256": "032fa98dab849bb3a208cf21a0f684b55735765dd1c68d956a051fd7524b5e5b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/prepare-short-target.py",
+      "sha256": "4c708a6292627c8df040c13bb406798dae692de325c04e6780f84a73dbed62cb"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/reproduce.sh",
+      "sha256": "eb24b33818a2855a6c13c04857fe49521da51cc66ae1e20659341b4ee124c638"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/run-blast-short-unique.py",
+      "sha256": "0f2f4158f8ef5806f8eda9797be608bf518ca0aef5aec8720c940d9bcd2f9d5d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/run-blast.py",
+      "sha256": "b0f3b3f34add86ef0c01503928df5d9185efdf51b6c1a12c10e11757dfc8894a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/run-mirdeep.py",
+      "sha256": "8a746b4da75737f197cb0921ecaa44b47cfeea1b891ec59e0113461b0029be96"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/summarize-mainline.py",
+      "sha256": "df15c9c425b8a5d3fe5daf629ebada67a2efd5368993ef3d0cd085874b75b4b5"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-analchem-v2/25-AnalChem-O-Glycosylated-TnORNA/source/script/validate-results.py",
+      "sha256": "51167a49269fcd3eb680606a77fe06291a6d41e8b06ee5f8e2fd00b0153f8a55"
+    }
+  ]
+}

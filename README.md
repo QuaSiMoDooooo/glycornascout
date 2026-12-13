@@ -1,39 +1,83 @@
 # GlycoRNAScout
 
-GlycoRNAScout is a Python API and command-line interface for reproducible
-glycoRNA, cell-surface RNA and ER-RNA identification. It exposes the twelve
-validated workflows used by the GlycoRNAScout Web server and connects selected
-RNA or site results to BLAST, RNA secondary-structure comparison, and motif
-analysis.
+GlycoRNAScout is an independently installable Python package for reproducible
+glycoRNA, cell-surface RNA and ER-RNA analysis. It provides a command-line
+interface and Python API for twelve identification workflows, reference
+auto-build, result export, BLAST, RNA secondary-structure comparison, and
+site-level or RNA-level motif analysis.
 
-The package drives a pinned native workflow runtime. `glycornascout doctor`
-checks that runtime, the unified reference registry and required external
-programs are available before an analysis starts.
+The package does not require the GlycoRNA Web application, MongoDB, a Web
+runtime checkout, or an adjacent pipeline working tree. A pinned native
+workflow runtime is included in the wheel. Native programs and R analysis
+dependencies are prepared in an isolated prefix by the `bootstrap` command.
 
 ## Install
 
+The release artifact is tagged `py3-none-manylinux_2_39_x86_64` and requires
+Linux x86-64, glibc 2.39 or newer and Python 3.11 through 3.13. `pip` rejects
+unsupported platforms and Python 3.10 before native execution.
+
 ```bash
-pip install glycornascout
+python -m pip install glycornascout
+glycornascout bootstrap --execute
 glycornascout doctor
 ```
 
-For a source checkout:
+The first bootstrap requires network access to configured Conda channels. Its
+default prefix is `~/.local/share/glycornascout`. Set
+`GLYCORNASCOUT_TOOL_PREFIX` before installing or bootstrapping to use another
+prefix. On Linux x86-64 the primary environment is installed from a packaged
+explicit package lock, so bootstrap does not solve the large dependency graph
+again. A completed prefix can be reused without network access:
 
 ```bash
-pip install -e ".[dev,docs,workflows]"
-pytest
+glycornascout bootstrap --offline --execute
+glycornascout doctor --json
 ```
+
+The wheel uses a bounded cache for its packaged runtime:
+`GLYCORNASCOUT_HOME`, then `$XDG_CACHE_HOME/glycornascout`, then
+`~/.cache/glycornascout`. The runtime is materialized once and checked against
+the inventory shipped in the package.
 
 ## Quick start
 
-Create an analysis file:
+Verify the wheel immediately with the packaged real WGA public result:
+
+```bash
+glycornascout example --out quickstart-result
+glycornascout export \
+  --result quickstart-result \
+  --kind candidates \
+  --out quickstart-candidates.tsv
+```
+
+This needs no native tools, Web checkout, MongoDB, reference download or network
+access and must export 39 candidates. The full FASTQ path follows.
+
+Build a source-only reference for the selected workflow and scientific species.
+The first build downloads the original database files and compiles a reusable
+reference package; its bandwidth, disk and runtime cost is substantially
+larger than later analyses:
+
+```bash
+glycornascout reference \
+  --workflow "WGA glycoRNA profiling" \
+  --species mouse \
+  --out references/mouse-wga \
+  --build
+```
+
+The build writes `references/mouse-wga/public-reference.zip` and
+`source-download.json`. Create `analysis.yml` using that generated bundle:
 
 ```yaml
 schema_version: 1
 workflow: WGA glycoRNA profiling
 species: mouse
 reference:
-  mode: prepared
+  mode: custom
+  bundle: references/mouse-wga/public-reference.zip
 samples:
   - sample_id: pMN_Input
     condition: Input
@@ -49,101 +93,125 @@ parameters:
   rpm_fold: 4
 output_dir: /data/results/pmn
 threads: 32
+execute: true
 ```
 
-Run it:
+Plan first, then run in the same output directory:
 
 ```bash
+glycornascout identify --config analysis.yml --dry-run
 glycornascout identify --config analysis.yml
 ```
 
-Call the same workflow from Python:
+The same analysis from Python:
 
 ```python
 from glycornascout import GlycoRNAScout, load_analysis_config
 
-client = GlycoRNAScout("/path/to/GlycoRNA_webserver")
+client = GlycoRNAScout()
 result = client.identify(load_analysis_config("analysis.yml"))
 print(result.candidates)
 print(result.report)
 ```
 
-## Workflows
+`GlycoRNAScout()` discovers the bundled runtime. Passing an external path is a
+development-only override and is not required by third-party users.
 
-`glycornascout catalog` lists one site-level workflow and eleven RNA-level
-workflows. The catalog includes the source publication, dataset accession,
-biological object, library strategy, native analysis and evidence unit.
+`reference.mode: prepared` is reserved for references already staged by the
+original Web application. The wheel does not contain those external reference
+payloads, so clean third-party installations must use a generated
+`custom` bundle, an existing local `custom root`, or `auto-build`.
+
+## References
+
+All twelve workflows have a tested planning path for the seven registered core
+species: human, mouse, rat, zebrafish, fruit-fly, yeast and Arabidopsis.
 
 ```bash
-glycornascout catalog --route site
-glycornascout catalog --route rna --json
+glycornascout reference \
+  --workflow "GlycoRNA RT-stop mapping" \
+  --species human \
+  --out references/human-rt-stop \
+  --build
 ```
+
+`reference` is a pure planning command by default. `--write-template`,
+`--download` and `--build` enter execution. `--spec` accepts an explicit source
+YAML. `--offline` forbids species-resolution and source-network access and
+requires either `--spec` or a previously written
+`<out>/auto-build.yml` plus a verified local cache.
+
+Custom and auto-build reference modes are the supported third-party routes.
+`prepared` is a Web-integration compatibility mode and requires references
+that the Web deployment has already staged. Surface-FISHseq, MERR HRP-seq,
+AMOUR, SCOOPS-seq and GalNAz-ONT glycoRNA profiling can plan non-core Ensembl
+references directly. Cross-database workflows use a complete explicit source
+specification for non-core species.
 
 ## Tools
 
-Select a sequence from a completed result:
-
 ```bash
 glycornascout tool \
-  --result /data/results/pmn \
-  --rna-id URS0001BC57AD_10090 \
+  --result results/wga-glycorna \
+  --rna-id URS000062D1CA_10090 \
   --blast \
   --query query.fa \
   --out blast-result
 ```
 
-The same selector feeds BLAST and secondary-structure comparison:
-
 ```bash
 glycornascout tool \
-  --result /data/results/pmn \
-  --rna-name "RNA one" \
+  --result results/wga-glycorna \
+  --rna-id URS000062D1CA_10090 \
   --secondary-structure \
+  --sequence-scope reference \
   --query query.fa \
   --out structure-result
 ```
 
-Site-level motif analysis accepts a sequences FASTA and a site design TSV:
-
 ```bash
 glycornascout tool \
   --motif \
-  --workflow "GlycoRNA RT-stop mapping" \
+  --motif-mode rna \
   --species human \
-  --sequences sequences.fa \
-  --sites sites.tsv \
-  --out motif-result
+  --positive-fasta positive.fa \
+  --control-fasta control.fa \
+  --motif-annotations annotations.tsv \
+  --out rna-motif-result
 ```
+
+The default secondary-structure scope is `candidate`, which uses the exact
+candidate sequence. Use `--sequence-scope reference` when the intended target
+is the complete representative RNA from the bound task reference.
 
 ## Documentation
 
-Build the documentation locally:
-
 ```bash
-pip install -e ".[docs]"
+python -m pip install "glycornascout[docs]"
 mkdocs serve
 ```
 
-The site includes workflow selection guidance, CLI and Python API references,
-YAML schemas, output fields, tutorials, and release instructions. English is
-served from the version root, Chinese is available under `/zh/`, and the
-language switch preserves the current page.
+The public site provides:
 
-Completed analyses also write a self-contained `report.html` with candidate,
-evidence and RNA-type summaries.
+- English pages at `https://quasimodooooo.github.io/glycornascout/`;
+- the current release at `/latest/`;
+- immutable release pages at `/<version>/`;
+- Chinese pages under `/zh/`, with language switching on every page.
 
-## Distribution
+Main-branch builds update the development version only. Version tags publish a
+fixed version and promote `latest` after the same strict documentation checks.
 
-- PyPI: wheel and source distribution built with Hatchling.
-- Conda/Bioconda: recipe under `recipes/`.
-- Container: `Dockerfile`.
-- Documentation: bilingual MkDocs Material with versioned deployments through `mike`.
-- CI: GitHub Actions for tests, documentation, build checks and Trusted Publishing.
+## Development
 
-## Citation
+```bash
+python -m venv .venv
+. .venv/bin/activate
+python -m pip install -e ".[dev,docs,workflows]"
+pytest
+```
 
-Use `CITATION.cff`. Cite the source publication for the workflow used in an
-analysis and include the generated `glycornascout-run.json` with the result.
+See `docs/testing.md` for the complete verification commands and
+`docs/architecture.md` for execution boundaries and provenance.
 
 ## License
 

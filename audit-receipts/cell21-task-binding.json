@@ -1,0 +1,103 @@
+{
+  "status": "task_configuration_bound_not_scientific_execution_accepted",
+  "pipeline_id": "cell21",
+  "species": "human",
+  "mode": "prepared",
+  "source_manifest_sha256": "a220497c670b2dc1d18032bcce1848afc2685e9485ea6d6c52d64d59bb0fe66c",
+  "native_reference": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell21/human",
+  "template": {
+    "path": "03-workflow-templates/main/01-build-templates/result/templates/complete-source-upload-v2/21-Cell-GSE136967",
+    "revision": "complete-source-upload-v2",
+    "provenance_sha256": "d2d7b101608da887dd4a848046362d00603d1233df1055ade62b8f8771a9fa71",
+    "payload_files": 32,
+    "provenance_schema": 2,
+    "frozen_samples_sha256": "357452be22825a975f5c146bee0b2b9f578a51287242366d3bea63013ad518c3",
+    "pipeline_id": "cell21"
+  },
+  "config_sha256": "e8f80c47d58c5a83bed8d6c443aee013167e3632cb32b7bd0cebe3ade191cac6",
+  "samples_sha256": "92191fab3e62ffa6993e59f0f56e78b7a21bb5b24d5a8a6aafac9ec1476c7a9e",
+  "parameter_patches": [
+    {
+      "parameter": "mapq",
+      "file": "main/src/workflow-runtime.py",
+      "matches": 1,
+      "before": "d99464eb927b6d8f897815a60e470c10bf752ed1e136d5b18f0b20d2a8b293ac",
+      "after": "9881cf4c983d5b1e37a851bfc29ee89002863cb668fd46d989f1d7a6560c916b"
+    },
+    {
+      "parameter": "mapq",
+      "file": "main/src/cell21-analysis.py",
+      "matches": 1,
+      "before": "8fca087dc46dabbd61753019941b1d5de913c08226d30807db65cb154ed2f355",
+      "after": "1d930b65b623126648f7f316988be6a44471419175bf83e6af5bec6f2e899489"
+    }
+  ],
+  "task_changes": {
+    "main/config/source-workflow.json": {
+      "before": "11947f7ff1975cd4d728ced640ebcb9778900678bab6d7914c150a91234e273a",
+      "after": "32b5af8a2bc770efd22d85db7c46b1b284b1527baa954bbcb5f323b61001d346"
+    },
+    "main/config/references.json": {
+      "before": "30e0282430d7475d0d2a3241a5b588dbb5ee57bdf060fe6897c8ff1f1fc7f2e8",
+      "after": "2a81b3819a2c5a323e5a749d5baabb534ddf8ce12aea4b11bb662a75e3233207"
+    },
+    "main/config/samples.tsv": {
+      "before": "357452be22825a975f5c146bee0b2b9f578a51287242366d3bea63013ad518c3",
+      "after": "92191fab3e62ffa6993e59f0f56e78b7a21bb5b24d5a8a6aafac9ec1476c7a9e"
+    },
+    "main/config/config.json": {
+      "before": "8700c92654bdd65a12b8bde7ad63fbdd1c3d19baf6add05617c39c4877ebd52f",
+      "after": "d6d333abec6777f190063507527dc2a433f4850e1e88d58d3ca54d970d14116b"
+    },
+    "main/src/cell21-analysis.py": {
+      "before": "8fca087dc46dabbd61753019941b1d5de913c08226d30807db65cb154ed2f355",
+      "after": "78ae4614bfdd45c0927e261a4fd1fb39543bd935b0264aa64499438de977fe5e"
+    },
+    "main/src/web_replicates.py": {
+      "before": null,
+      "after": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6"
+    },
+    "main/src/workflow-runtime.py": {
+      "before": "d99464eb927b6d8f897815a60e470c10bf752ed1e136d5b18f0b20d2a8b293ac",
+      "after": "9881cf4c983d5b1e37a851bfc29ee89002863cb668fd46d989f1d7a6560c916b"
+    },
+    "main/src/cohort-analysis.py": {
+      "before": "cdb05120098c33e2f426634fd03a499da22b0f2e17f55a1da7b98072bf53e9f9",
+      "after": "d49a72887f78bd389b844eea19ec7fb4520be4242b45dca444c5229916816818"
+    },
+    "main/src/replicate_runtime.py": {
+      "before": null,
+      "after": "f0f804f49a2c33de17a38f2a624248ee7938c9768d0f461a41c5d8ca50b18bf6"
+    },
+    "main/src/probability.py": {
+      "before": null,
+      "after": "773ae71dd7dfa103a99ea6215d1504133134085ab24e69637fb13f3232675c29"
+    },
+    "main/src/effect_size.py": {
+      "before": null,
+      "after": "8173d966a1b1afcaa15c2074f07ae7cd79004ce0e6220d2d17bcc3fc8f5b85f4"
+    }
+  },
+  "source_binding": {
+    "path": "reference-source-binding.json",
+    "sha256": "d5579d99c8cf8fbbe96fbb2384fdb630f33f9c574a5e7983d2bf1592ba61d892",
+    "manifest_sha256": "a220497c670b2dc1d18032bcce1848afc2685e9485ea6d6c52d64d59bb0fe66c"
+  },
+  "source_runtime": {
+    "schema_version": 2,
+    "directory": "reference-runtime",
+    "entry": "unified-job-runtime.py",
+    "sha256": {
+      "unified-job-runtime.py": "f11086778302f54b21227f694a1c868679f638ae8245c4654062233c8c978d2e",
+      "unified-job-sources.py": "11957f0daeadc2559dc897f753740b69aedfeccc21327a62f56fbcbe0c84030f",
+      "prepared-reference-contract.py": "25b94d1a5592c4b0887c066a99ca3dd5265bb87fb8952e467f431ce733547e86",
+      "unified-example-results.py": "042f1cf5a54c1b2bd319c5faf7dc229caa443ad7991d9da86ffe109e91fa6e18",
+      "unified-result-runtime.py": "697c223c3fe3ed0dc96bcab25169d0e8bea05e97e1f4f72a619053563d650956",
+      "reference-rna-categories.py": "204c083b2d27010a94389a737d6e11092b171dcd93e5b733390013811c796e3f",
+      "ev-result-annotations.py": "be5ac5bd05c4cbab88c7f0c6989d6e2ec1faa72667e35b918415c34527539e60",
+      "reference-gene-labels.py": "e27a120c8da071f077304494899dbf1d0585d38fef376c7b44992b0e28ee2106",
+      "reference-coordinate-labels.py": "646dd2fb494c100aeb583f14b9d2adad33a0e09f0f97941c685905e750aadf9b"
+    }
+  },
+  "production_cutover": false
+}

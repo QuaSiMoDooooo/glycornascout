@@ -1,0 +1,11 @@
+{
+  "frozen_date": "2026-11-06",
+  "path": "data/pmn-baseline-1915.tsv",
+  "source": "result/pmn-glycorna-candidates.tsv",
+  "sha256": "f817513005207355471353d009d4ec7482102cd0a31cf713512036e5f7fa30f0",
+  "bytes": 446468,
+  "sequence_isoforms": 1915,
+  "role": "prior result of this same rerun, not an independent published author truth set",
+  "contrast": "pMN_WGA versus pMN_Input",
+  "definition": "nine-library total count >100; right-tail Fisher/BH FDR<0.05; RPM fold>=4"
+}

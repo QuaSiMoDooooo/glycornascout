@@ -1,0 +1,69 @@
+{
+  "study": "21-Cell-GSE136967",
+  "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source",
+  "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+  "threads": 4,
+  "references": {
+    "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell21/rat",
+    "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell21/zebrafish",
+    "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell21/fruit-fly",
+    "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell21/yeast",
+    "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell21/arabidopsis",
+    "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell21/mouse",
+    "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell21/human"
+  },
+  "parameters": {
+    "taxid": 9606,
+    "assembly_label": "GRCh38",
+    "annotation_release": "RNAcentral 28.0; unified-2026-11-07-v1",
+    "allowed_rna_types": [
+      "RNase_P_RNA",
+      "SRP_RNA",
+      "YRNA",
+      "Y_RNA",
+      "miRNA",
+      "ncRNA",
+      "pre_miRNA",
+      "rRNA",
+      "scaRNA",
+      "snRNA",
+      "snoRNA",
+      "tRNA",
+      "telomerase_RNA"
+    ],
+    "repeat_types": [
+      "snRNA",
+      "snoRNA",
+      "rRNA",
+      "SRP_RNA",
+      "YRNA",
+      "Y_RNA"
+    ],
+    "rrna_policy": "complete selected unified RNA library; no legacy curated20 lookup",
+    "tRNA_source": "RNAcentral28_GTRNADB_taxid9606_type_tRNA",
+    "genome_mask": false,
+    "mapq_min": 30,
+    "signal_weight": "collapsed_record_1",
+    "rtstop_rule": "plus=start-1;minus=end+1",
+    "run_pair_merge": "both_ge1_then_sum",
+    "repeat_trna_rpm_denominator": "branch_cell_condition_both_strands",
+    "genome_rpm_denominator": "cell_condition_per_strand",
+    "round_decimals": 2,
+    "pseudocount": 0.001,
+    "log2fc_strict_threshold": 1,
+    "annotation_overlap": "same_strand_1nt_exon_overlap_all_targets",
+    "projection": "selected unified reference direct same-assembly exon maps",
+    "comparison_gate": "only_after_identification_frozen_and_validated",
+    "threads_per_job": 16,
+    "jobs": 8,
+    "adapter": "AGATCGGAAGAGCGGTTCAGCAGGAATGCCGAGACCGATCTCGTATGCCGTCTTCTGCTTG"
+  },
+  "tools": {
+    "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+    "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon",
+    "cell21_bowtie2": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/software/bowtie2-2.4.4/bowtie2"
+  },
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "reference_policy": "unified reference; original paper references are download-only after cutover"
+}

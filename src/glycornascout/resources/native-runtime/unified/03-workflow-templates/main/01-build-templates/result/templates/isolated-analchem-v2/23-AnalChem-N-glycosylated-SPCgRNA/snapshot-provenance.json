@@ -1,0 +1,460 @@
+{
+  "build_adapters": [
+    {
+      "adapter": "plain-and-mixed-fastq-inputs",
+      "source_sha256": "b0b36f1550363f5a5d55a990a5c40287cc5b4029d9253b5ac9628101360f0efd"
+    }
+  ],
+  "builder_sources": {
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/01-test-analysis/main/01-run-analysis/script/run-workflow.py": "7e6e636017e2504b0316bc1a1e86ed4fdb94d9424958abe5886edc6dfb74a92d",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/script/build-templates.py": "7368c3cff3e1282261f64f74081eb4688cfa0b645ab538827da285553a67207f",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/script/template-bindings.py": "b0b36f1550363f5a5d55a990a5c40287cc5b4029d9253b5ac9628101360f0efd",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/cell24_bindings.py": "3c835958a2904ea5564b900305a7243e2ce897e56cf3258ce2092621cc878fd0",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/cohort_bindings.py": "038b8ab96ffd8331fbb19377679248f956d44479805c93e0755782e741877bc1",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/literature.py": "00abb7a64bd5785e74b6d6843135c7ecb28bfaad31e77a962849e7638e798062",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/reproducibility.py": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235"
+  },
+  "created_at": "2026-11-07T12:48:05.114150+00:00",
+  "files": [
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/Snakefile",
+      "snapshot": "main/Snakefile",
+      "snapshot_sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465",
+      "source_sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/config/assay-scope.json",
+      "snapshot": "main/config/assay-scope.json",
+      "snapshot_sha256": "8f8290159215976c985e1448a70e68ca7b37767c80716eabad728fb67fce554c",
+      "source_sha256": "8f8290159215976c985e1448a70e68ca7b37767c80716eabad728fb67fce554c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/config/config.json",
+      "snapshot": "main/config/config.json",
+      "snapshot_sha256": "0ad81280889b32429f672f9ad826777cb28c6235ab7e4542cbf937c461cbaffd",
+      "source_sha256": "1e44326fbab4220278209c7e66a05669380db2cef2c9b4af11c9ae6d1c3ebc63"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/config/references.json",
+      "snapshot": "main/config/references.json",
+      "snapshot_sha256": "1e1189d722e4679fd7faf23f544d544fb252c70780cab9dcfbd7536f51427fe2",
+      "source_sha256": "4eae214a7b844fffc93b63f0e033ce97e1c70b45919d0811240ffb5869bad3a9"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/config/source-workflow.json",
+      "snapshot": "main/config/source-workflow.json",
+      "snapshot_sha256": "8b27f490d1d8fcdcfc08e8ea2007360033898997c1bbba557bbd1d5ad1aab062",
+      "source_sha256": "8314429a945e6930e7067e69a2de0df48c9b6b405738e00e8a042e9557a378db"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/envs/glycorna.yaml",
+      "snapshot": "main/envs/glycorna.yaml",
+      "snapshot_sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb",
+      "source_sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/src/cohort-analysis.py",
+      "snapshot": "main/src/cohort-analysis.py",
+      "snapshot_sha256": "86fc833ea71ebd8fd33536db560b02dbe6a58faf38faeef72cb60b684f1178f3",
+      "source_sha256": "86fc833ea71ebd8fd33536db560b02dbe6a58faf38faeef72cb60b684f1178f3"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/src/ont-edger.R",
+      "snapshot": "main/src/ont-edger.R",
+      "snapshot_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+      "source_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/src/vegf-counts.py",
+      "snapshot": "main/src/vegf-counts.py",
+      "snapshot_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+      "source_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA/main/src/workflow-runtime.py",
+      "snapshot": "main/src/workflow-runtime.py",
+      "snapshot_sha256": "56dd955dd8e976b9306ef444644dc966fcd6563efefd144fa276e7e700f16f21",
+      "source_sha256": "4f43add47b48aaa481cc5c257301b7680a0c4c82a3d739a896edc5a27529261f"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/config/acceptance-criteria.json",
+      "snapshot": "source/config/acceptance-criteria.json",
+      "snapshot_sha256": "6c8e77b6b562e0ca2ea95f589b676663333a5a530072ed16204d33d031313801",
+      "source_sha256": "6c8e77b6b562e0ca2ea95f589b676663333a5a530072ed16204d33d031313801"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/config/environment.yml",
+      "snapshot": "source/config/environment.yml",
+      "snapshot_sha256": "08602d5aa5fc573ee988899b534ad5a36c7d0ceca5ee7b20d69ab7374a81203e",
+      "source_sha256": "08602d5aa5fc573ee988899b534ad5a36c7d0ceca5ee7b20d69ab7374a81203e"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/config/mirna-reference.json",
+      "snapshot": "source/config/mirna-reference.json",
+      "snapshot_sha256": "bed0301e3aef7bd28bdcd49b00505be5922993abae72144541a430e693ba2a72",
+      "source_sha256": "bed0301e3aef7bd28bdcd49b00505be5922993abae72144541a430e693ba2a72"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/logs/conda-list.json",
+      "snapshot": "source/logs/conda-list.json",
+      "snapshot_sha256": "b7a0f86d81aacd546ffe50a5cfb573d821b3d523c9fbea54e0c270c9ecd5f23e",
+      "source_sha256": "b7a0f86d81aacd546ffe50a5cfb573d821b3d523c9fbea54e0c270c9ecd5f23e"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/logs/final-review.json",
+      "snapshot": "source/logs/final-review.json",
+      "snapshot_sha256": "d49953644230859cb8ff303de8e33b737970d375653705b5903a1e7370636f2c",
+      "source_sha256": "d49953644230859cb8ff303de8e33b737970d375653705b5903a1e7370636f2c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/logs/preservation-validation.json",
+      "snapshot": "source/logs/preservation-validation.json",
+      "snapshot_sha256": "364959448911f9b3bbbaa83d6a73294dba4d3cf6b18a1fa0d43651775d61d62a",
+      "source_sha256": "364959448911f9b3bbbaa83d6a73294dba4d3cf6b18a1fa0d43651775d61d62a"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/audit-normalization.py",
+      "snapshot": "source/script/audit-normalization.py",
+      "snapshot_sha256": "9fb95b4050dc0a494b952ee6cccac12e644b68cd7b623aa679fe6447a7989752",
+      "source_sha256": "9fb95b4050dc0a494b952ee6cccac12e644b68cd7b623aa679fe6447a7989752"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/audit-reference.py",
+      "snapshot": "source/script/audit-reference.py",
+      "snapshot_sha256": "cba6a30eddf0921d5ef5c989625ab54fb4f88d7147403253ebf1f4aaee62924c",
+      "source_sha256": "cba6a30eddf0921d5ef5c989625ab54fb4f88d7147403253ebf1f4aaee62924c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/build-target-db.py",
+      "snapshot": "source/script/build-target-db.py",
+      "snapshot_sha256": "478e3989f57d9d7a168d9f74d762d452964e5883347835c647e8ab8c3dac24f1",
+      "source_sha256": "478e3989f57d9d7a168d9f74d762d452964e5883347835c647e8ab8c3dac24f1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/collapse-reads.py",
+      "snapshot": "source/script/collapse-reads.py",
+      "snapshot_sha256": "944156f76fa947512723e7ec7458c82b4f3db42a6c77250e9bd021aea6186c54",
+      "source_sha256": "944156f76fa947512723e7ec7458c82b4f3db42a6c77250e9bd021aea6186c54"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/compare-mirna.py",
+      "snapshot": "source/script/compare-mirna.py",
+      "snapshot_sha256": "a02a586ae8b31a4320830439d802ff53255f176309249f5cee70d3be95bc3955",
+      "source_sha256": "a02a586ae8b31a4320830439d802ff53255f176309249f5cee70d3be95bc3955"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/compare-short-unique.py",
+      "snapshot": "source/script/compare-short-unique.py",
+      "snapshot_sha256": "5739cd0ab36fcff0d4fc829f12c5dc77c8bb9c0a70b5e057d6c36041198dfe1b",
+      "source_sha256": "5739cd0ab36fcff0d4fc829f12c5dc77c8bb9c0a70b5e057d6c36041198dfe1b"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/prepare-mirna-reference.py",
+      "snapshot": "source/script/prepare-mirna-reference.py",
+      "snapshot_sha256": "1178a60bc249d47065445903dd1ad414ad738b9dd0a754c1b004c2fc5903be46",
+      "source_sha256": "1178a60bc249d47065445903dd1ad414ad738b9dd0a754c1b004c2fc5903be46"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/prepare-short-target.py",
+      "snapshot": "source/script/prepare-short-target.py",
+      "snapshot_sha256": "51784cca124c27baccfddb8a4b2a439faa6cda61e872091b580f27924f23df78",
+      "source_sha256": "51784cca124c27baccfddb8a4b2a439faa6cda61e872091b580f27924f23df78"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/report-mainline.py",
+      "snapshot": "source/script/report-mainline.py",
+      "snapshot_sha256": "ce283a89305936aa43e2ff9eb438830440e68e1359c37bc401754b922e658cbb",
+      "source_sha256": "ce283a89305936aa43e2ff9eb438830440e68e1359c37bc401754b922e658cbb"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/reproduce.sh",
+      "snapshot": "source/script/reproduce.sh",
+      "snapshot_sha256": "f0d0e3d0a43e809cdc752aeaffa7d9f96e10ebf682f51452fc10e6977f0b3c79",
+      "source_sha256": "f0d0e3d0a43e809cdc752aeaffa7d9f96e10ebf682f51452fc10e6977f0b3c79"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/run-blast-short-unique.py",
+      "snapshot": "source/script/run-blast-short-unique.py",
+      "snapshot_sha256": "b2b895752c6613cac28d32d2d019b4253b99e42e85d3fc17c1e6724f470424d3",
+      "source_sha256": "b2b895752c6613cac28d32d2d019b4253b99e42e85d3fc17c1e6724f470424d3"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/run-mirdeep.py",
+      "snapshot": "source/script/run-mirdeep.py",
+      "snapshot_sha256": "f6f41331a1862c9f3e0ffa23bc8abd7d0a7699ba0e89071d7e7ac1baaf3ffa0c",
+      "source_sha256": "f6f41331a1862c9f3e0ffa23bc8abd7d0a7699ba0e89071d7e7ac1baaf3ffa0c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/summarize-mainline.py",
+      "snapshot": "source/script/summarize-mainline.py",
+      "snapshot_sha256": "d9ab24a4b5f2568abb39d4716c06e92f8303ebf6cf1b68e793de52c4b76e4e8d",
+      "source_sha256": "d9ab24a4b5f2568abb39d4716c06e92f8303ebf6cf1b68e793de52c4b76e4e8d"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/validate-results.py",
+      "snapshot": "source/script/validate-results.py",
+      "snapshot_sha256": "d0f126ec6f2879004e36f8be43dcb0f34d03eafc2965a7e1d07a5a40f27a2239",
+      "source_sha256": "d0f126ec6f2879004e36f8be43dcb0f34d03eafc2965a7e1d07a5a40f27a2239"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/23-AnalChem-N-glycosylated-SPCgRNA/script/verify-inputs.py",
+      "snapshot": "source/script/verify-inputs.py",
+      "snapshot_sha256": "32c02a026c502d7c38085929cc7557589305d93490cce02bafd6dffcb0acc3f0",
+      "source_sha256": "32c02a026c502d7c38085929cc7557589305d93490cce02bafd6dffcb0acc3f0"
+    }
+  ],
+  "original_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/23-AnalChem-N-glycosylated-SPCgRNA",
+  "payload": [
+    {
+      "bytes": 5096,
+      "executable": false,
+      "path": "main/Snakefile",
+      "sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465"
+    },
+    {
+      "bytes": 198,
+      "executable": false,
+      "path": "main/config/assay-scope.json",
+      "sha256": "8f8290159215976c985e1448a70e68ca7b37767c80716eabad728fb67fce554c"
+    },
+    {
+      "bytes": 2288,
+      "executable": false,
+      "path": "main/config/config.json",
+      "sha256": "0ad81280889b32429f672f9ad826777cb28c6235ab7e4542cbf937c461cbaffd"
+    },
+    {
+      "bytes": 4942,
+      "executable": false,
+      "path": "main/config/references.json",
+      "sha256": "1e1189d722e4679fd7faf23f544d544fb252c70780cab9dcfbd7536f51427fe2"
+    },
+    {
+      "bytes": 2476,
+      "executable": false,
+      "path": "main/config/samples.tsv",
+      "sha256": "b68b08cebde427cb922acaaac2451354413a40f96ac0a3e0862b17d69e8a8adf"
+    },
+    {
+      "bytes": 7900,
+      "executable": false,
+      "path": "main/config/source-workflow.json",
+      "sha256": "8b27f490d1d8fcdcfc08e8ea2007360033898997c1bbba557bbd1d5ad1aab062"
+    },
+    {
+      "bytes": 391,
+      "executable": false,
+      "path": "main/envs/glycorna.yaml",
+      "sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb"
+    },
+    {
+      "bytes": 22646,
+      "executable": false,
+      "path": "main/src/cohort-analysis.py",
+      "sha256": "86fc833ea71ebd8fd33536db560b02dbe6a58faf38faeef72cb60b684f1178f3"
+    },
+    {
+      "bytes": 3792,
+      "executable": false,
+      "path": "main/src/ont-edger.R",
+      "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "bytes": 1302,
+      "executable": false,
+      "path": "main/src/vegf-counts.py",
+      "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+    },
+    {
+      "bytes": 32408,
+      "executable": false,
+      "path": "main/src/workflow-runtime.py",
+      "sha256": "56dd955dd8e976b9306ef444644dc966fcd6563efefd144fa276e7e700f16f21"
+    },
+    {
+      "bytes": 874,
+      "executable": false,
+      "path": "source/config/acceptance-criteria.json",
+      "sha256": "6c8e77b6b562e0ca2ea95f589b676663333a5a530072ed16204d33d031313801"
+    },
+    {
+      "bytes": 20448,
+      "executable": false,
+      "path": "source/config/environment.yml",
+      "sha256": "08602d5aa5fc573ee988899b534ad5a36c7d0ceca5ee7b20d69ab7374a81203e"
+    },
+    {
+      "bytes": 514,
+      "executable": false,
+      "path": "source/config/mirna-reference.json",
+      "sha256": "bed0301e3aef7bd28bdcd49b00505be5922993abae72144541a430e693ba2a72"
+    },
+    {
+      "bytes": 254894,
+      "executable": false,
+      "path": "source/logs/conda-list.json",
+      "sha256": "b7a0f86d81aacd546ffe50a5cfb573d821b3d523c9fbea54e0c270c9ecd5f23e"
+    },
+    {
+      "bytes": 410,
+      "executable": false,
+      "path": "source/logs/final-review.json",
+      "sha256": "d49953644230859cb8ff303de8e33b737970d375653705b5903a1e7370636f2c"
+    },
+    {
+      "bytes": 166,
+      "executable": false,
+      "path": "source/logs/preservation-validation.json",
+      "sha256": "364959448911f9b3bbbaa83d6a73294dba4d3cf6b18a1fa0d43651775d61d62a"
+    },
+    {
+      "bytes": 1632,
+      "executable": false,
+      "path": "source/script/audit-normalization.py",
+      "sha256": "9fb95b4050dc0a494b952ee6cccac12e644b68cd7b623aa679fe6447a7989752"
+    },
+    {
+      "bytes": 3886,
+      "executable": false,
+      "path": "source/script/audit-reference.py",
+      "sha256": "cba6a30eddf0921d5ef5c989625ab54fb4f88d7147403253ebf1f4aaee62924c"
+    },
+    {
+      "bytes": 1547,
+      "executable": false,
+      "path": "source/script/build-target-db.py",
+      "sha256": "478e3989f57d9d7a168d9f74d762d452964e5883347835c647e8ab8c3dac24f1"
+    },
+    {
+      "bytes": 2081,
+      "executable": false,
+      "path": "source/script/collapse-reads.py",
+      "sha256": "944156f76fa947512723e7ec7458c82b4f3db42a6c77250e9bd021aea6186c54"
+    },
+    {
+      "bytes": 9669,
+      "executable": false,
+      "path": "source/script/compare-mirna.py",
+      "sha256": "a02a586ae8b31a4320830439d802ff53255f176309249f5cee70d3be95bc3955"
+    },
+    {
+      "bytes": 9754,
+      "executable": false,
+      "path": "source/script/compare-short-unique.py",
+      "sha256": "5739cd0ab36fcff0d4fc829f12c5dc77c8bb9c0a70b5e057d6c36041198dfe1b"
+    },
+    {
+      "bytes": 4265,
+      "executable": false,
+      "path": "source/script/prepare-mirna-reference.py",
+      "sha256": "1178a60bc249d47065445903dd1ad414ad738b9dd0a754c1b004c2fc5903be46"
+    },
+    {
+      "bytes": 4993,
+      "executable": false,
+      "path": "source/script/prepare-short-target.py",
+      "sha256": "51784cca124c27baccfddb8a4b2a439faa6cda61e872091b580f27924f23df78"
+    },
+    {
+      "bytes": 5390,
+      "executable": false,
+      "path": "source/script/report-mainline.py",
+      "sha256": "ce283a89305936aa43e2ff9eb438830440e68e1359c37bc401754b922e658cbb"
+    },
+    {
+      "bytes": 2687,
+      "executable": false,
+      "path": "source/script/reproduce.sh",
+      "sha256": "f0d0e3d0a43e809cdc752aeaffa7d9f96e10ebf682f51452fc10e6977f0b3c79"
+    },
+    {
+      "bytes": 7980,
+      "executable": false,
+      "path": "source/script/run-blast-short-unique.py",
+      "sha256": "b2b895752c6613cac28d32d2d019b4253b99e42e85d3fc17c1e6724f470424d3"
+    },
+    {
+      "bytes": 3339,
+      "executable": false,
+      "path": "source/script/run-mirdeep.py",
+      "sha256": "f6f41331a1862c9f3e0ffa23bc8abd7d0a7699ba0e89071d7e7ac1baaf3ffa0c"
+    },
+    {
+      "bytes": 7581,
+      "executable": false,
+      "path": "source/script/summarize-mainline.py",
+      "sha256": "d9ab24a4b5f2568abb39d4716c06e92f8303ebf6cf1b68e793de52c4b76e4e8d"
+    },
+    {
+      "bytes": 8269,
+      "executable": false,
+      "path": "source/script/validate-results.py",
+      "sha256": "d0f126ec6f2879004e36f8be43dcb0f34d03eafc2965a7e1d07a5a40f27a2239"
+    },
+    {
+      "bytes": 1311,
+      "executable": false,
+      "path": "source/script/verify-inputs.py",
+      "sha256": "32c02a026c502d7c38085929cc7557589305d93490cce02bafd6dffcb0acc3f0"
+    }
+  ],
+  "pipeline_id": "spcgrna",
+  "reference_bindings": {
+    "arabidopsis": {
+      "artifacts": 27,
+      "assets_manifest_sha256": "941ca15c324caa9db2ddbcb1f16024ea52004f7f549e5c814ce6d7cad2aa4a97",
+      "manifest_sha256": "e62f56adfaa4e43feb515af1b4f5a0a669f0f84ca1b843543a6dbe2df5a811e6",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/arabidopsis",
+      "reference_revision": "native-target-v2"
+    },
+    "fruit-fly": {
+      "artifacts": 27,
+      "assets_manifest_sha256": "2197ba9a19d0219b5a31c7a7d98e18ace2e61ed0ae47fce2885b28541a45ce5b",
+      "manifest_sha256": "0b9a1404a38a4c7582fbc6dba4195f7575026619366f8d0757843cf2775a3d1e",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/fruit-fly",
+      "reference_revision": "native-target-v2"
+    },
+    "human": {
+      "artifacts": 27,
+      "assets_manifest_sha256": "6ba1dc70693ee0a1973c98a2a880a04d8d94b2eba62e027f126bbfe45cbac66b",
+      "manifest_sha256": "dfa00a28daf113f522ff13cfc666befc72165578de658c2b634c5611a7092e00",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/human",
+      "reference_revision": "native-target-v2"
+    },
+    "mouse": {
+      "artifacts": 27,
+      "assets_manifest_sha256": "3e96a31740a219ec18e4cb7d9e5f857a85448b48b647aea34ce4bb2755702cda",
+      "manifest_sha256": "ec60a0ca0004c6a07e74f793915c243c991c679711a081459c15302f2c7f57f1",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/mouse",
+      "reference_revision": "native-target-v2"
+    },
+    "rat": {
+      "artifacts": 27,
+      "assets_manifest_sha256": "9aaef26bc8cb2144c338f76ea91acd815210faefbc832b2d5f986164c6dcc174",
+      "manifest_sha256": "77520cc7cfe66a60d93d522228332eef068263305025517e4ad01736e182e27e",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/rat",
+      "reference_revision": "native-target-v2"
+    },
+    "yeast": {
+      "artifacts": 19,
+      "assets_manifest_sha256": "6b2e1c56dc4616a314ab08cef27a16be4926d73a6ce9b82b05dd76ecf3f78e29",
+      "manifest_sha256": "e9754b2af6e7655b2ff09a6e3305a1871f6ea21b9b2121abe2fbaf7bf8d0f092",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/yeast",
+      "reference_revision": "native-target-v2"
+    },
+    "zebrafish": {
+      "artifacts": 27,
+      "assets_manifest_sha256": "940ea3e9e3a2c52a852fef985eeb25768d17fcdc8d4ebc905c5f985baaf4297b",
+      "manifest_sha256": "2077c33889b990f89fb6180673f36126d651f1ccd54fabb8414bf1ec667aedbf",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/zebrafish",
+      "reference_revision": "native-target-v2"
+    }
+  },
+  "reference_combinations": 7,
+  "reference_revision": "native-target-v2",
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "schema_version": 2,
+  "source_webserver": "/mnt/raid/wutian/project/GlycoRNA_webserver",
+  "status": "source_snapshot_created_not_execution_accepted",
+  "template_revision": "isolated-analchem-v2"
+}

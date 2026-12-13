@@ -1,0 +1,200 @@
+{
+  "origin": "GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main",
+  "files": [
+    {
+      "path": "01-build-reference/script/prepare-ensembl.py",
+      "origin": "01-build-reference/script/prepare-ensembl.py",
+      "sha256": "be268fd8e9e09ccdde730279579c5a398ee19155f820bfd031550172aef7a16c"
+    },
+    {
+      "path": "01-build-reference/script/prepare-rnacentral.py",
+      "origin": "01-build-reference/script/prepare-rnacentral.py",
+      "sha256": "e7e8fca7eab15e165325f3b74bcc087ce92045e862635750e55a3bbbba69cf9e"
+    },
+    {
+      "path": "01-build-reference/script/join-direct-source-annotations.py",
+      "origin": "01-build-reference/script/join-direct-source-annotations.py",
+      "sha256": "742c7f4d188a9af7377f201308d08bbce3c4af810f298720befa50c64821c3f4"
+    },
+    {
+      "path": "01-build-reference/script/prepare-mirbase.py",
+      "origin": "01-build-reference/script/prepare-mirbase.py",
+      "sha256": "facf15e093d793bfef74dc392fa80ace762a23e753518da08bca3a345f51121c"
+    },
+    {
+      "path": "01-build-reference/script/prepare-cell21-sources.py",
+      "origin": "01-build-reference/script/prepare-cell21-sources.py",
+      "sha256": "76eb699c8497c6bac67f92be2c41c0c2e8870e0211eddfb312de33f3cb27ac3f"
+    },
+    {
+      "path": "01-build-reference/script/prepare-cell21-repeat-filter.py",
+      "origin": "01-build-reference/script/prepare-cell21-repeat-filter.py",
+      "sha256": "20398dd72fcb3dc8acc98452eff33b2cf549aeb9be30f4664979340d98731bae"
+    },
+    {
+      "path": "01-build-reference/script/build-ensembl-workflow-references.py",
+      "origin": "01-build-reference/script/build-ensembl-workflow-references.py",
+      "sha256": "eb9627d90a7b7f3093bb9f7948e4ac188f75441c9a4a9b750584b5088a21dc6c"
+    },
+    {
+      "path": "01-build-reference/script/build-cell24-workflow-references.py",
+      "origin": "01-build-reference/script/build-cell24-workflow-references.py",
+      "sha256": "d86087e281e9c29fb4afcde5aeeefd8c394324f41c4d7acaa081de8d4e23f31c"
+    },
+    {
+      "path": "01-build-reference/script/build-ev-workflow-references.py",
+      "origin": "01-build-reference/script/build-ev-workflow-references.py",
+      "sha256": "57fbf511feefc08b79166a346f5355162d7c9eab260bf4471b74470a4b42bc91"
+    },
+    {
+      "path": "01-build-reference/script/prepare-ev-gene-aggregation.py",
+      "origin": "01-build-reference/script/prepare-ev-gene-aggregation.py",
+      "sha256": "3734019be358d517351e2053e6fc19c7a4e45a23cc9604dd5c8f5250a7aae717"
+    },
+    {
+      "path": "01-build-reference/script/augment-ev-sequence-sources.py",
+      "origin": "01-build-reference/script/augment-ev-sequence-sources.py",
+      "sha256": "f02c31544cca92e001c4f9453185b02e2cf939a04e33412be46377c670831db6"
+    },
+    {
+      "path": "01-build-reference/script/build-rpal-supported-references.py",
+      "origin": "01-build-reference/script/build-rpal-supported-references.py",
+      "sha256": "44e51d99630e9ebf3b2b6816093486dc9e1499f2754ebed8f8cd6b4acadf3829"
+    },
+    {
+      "path": "01-build-reference/script/build-rpal-workflow-references.py",
+      "origin": "01-build-reference/script/build-rpal-workflow-references.py",
+      "sha256": "20234ca6fbefe19dafbe09b927caee9a62773f04d9b7e8281e295546d518c22e"
+    },
+    {
+      "path": "01-build-reference/script/fetch-rpal-metadata.py",
+      "origin": "01-build-reference/script/fetch-rpal-metadata.py",
+      "sha256": "0c139c4f1c98b299423cb8a112f15099d847210ff4c23d9fa7591885c09f7f49"
+    },
+    {
+      "path": "01-build-reference/script/prepare-vegf-metadata.py",
+      "origin": "01-build-reference/script/prepare-vegf-metadata.py",
+      "sha256": "143898f0095f2fca4faea0028c352fda9d22772a2f5e28a338ada5b92cb99609"
+    },
+    {
+      "path": "01-build-reference/script/build-vegf-workflow-references.py",
+      "origin": "01-build-reference/script/build-vegf-workflow-references.py",
+      "sha256": "ba3da224b90e79177b4a1783ee2382d87debedc8021c328318f77b6eab1ff592"
+    },
+    {
+      "path": "01-build-reference/script/prepare-rfam-library.py",
+      "origin": "01-build-reference/script/prepare-rfam-library.py",
+      "sha256": "54300ca2d65080416f81d1d4f4f1c8a05786082353522103de3b536507ec06d9"
+    },
+    {
+      "path": "01-build-reference/script/prepare-rfam-metadata.py",
+      "origin": "01-build-reference/script/prepare-rfam-metadata.py",
+      "sha256": "25a94ffd586cc63d07f54d406d7b1f6c0707c820359a5cc5c3610b3ead5d6f77"
+    },
+    {
+      "path": "01-build-reference/script/join-rfam-source-origins.py",
+      "origin": "01-build-reference/script/join-rfam-source-origins.py",
+      "sha256": "ad7bc8747cc0a9111b74b0ed6cde19d7e8861122a22e3a90ddfba44d75d46f56"
+    },
+    {
+      "path": "01-build-reference/script/build-analchem-workflow-references.py",
+      "origin": "01-build-reference/script/build-analchem-workflow-references.py",
+      "sha256": "08d924203e03c8f39d7c81220b18fd8e0de7719a72daa7058dc6976fcf9994b9"
+    },
+    {
+      "path": "01-build-reference/script/export-upload-bundle.py",
+      "origin": "01-build-reference/script/export-upload-bundle.py",
+      "sha256": "e24ad1532f026aeaee4f71de32f4be9716dd99f197ba8e690878d5f007542112"
+    },
+    {
+      "path": "src/vegf_gene_aliases.py",
+      "origin": "src/vegf_gene_aliases.py",
+      "sha256": "f671f7cafd1bc8c0d9b0d9f97515d57252f4d9ec439bd28bc3332820c71ec50f"
+    },
+    {
+      "path": "src/rpal_mirbase_evidence.py",
+      "origin": "src/rpal_mirbase_evidence.py",
+      "sha256": "cf90add0cf582fed9ea6ff0bbabe4a1cfea0e8da0c7c49b68b46ffd4ce55ea65"
+    },
+    {
+      "path": "src/reference_model.py",
+      "origin": "src/reference_model.py",
+      "sha256": "f52720e511cca314f9383bfb113e6f4ca99ab5c3d624cb5f2961901d1594a046"
+    },
+    {
+      "path": "src/vegf_source_policy.py",
+      "origin": "src/vegf_source_policy.py",
+      "sha256": "fa61733e4741ec7ef3cdd72f0d411d539d5ea220e34f6973125f134dea16b1a4"
+    },
+    {
+      "path": "src/analchem_reference.py",
+      "origin": "src/analchem_reference.py",
+      "sha256": "e54c7bfdf1318e96a88cc79b7e9ef302e4a9260a072358f4785e2cdcb70075ed"
+    },
+    {
+      "path": "src/ensembl_annotation.py",
+      "origin": "src/ensembl_annotation.py",
+      "sha256": "10b1450e1d92d2e5c0444cf4c6749c0c00be3189588cb5df100479592aa96c42"
+    },
+    {
+      "path": "src/genome_aliases.py",
+      "origin": "src/genome_aliases.py",
+      "sha256": "8f27c7951e416d2724ba62ee4aa3c71c072a666dc93cd50b53643aa446047f6a"
+    },
+    {
+      "path": "src/rpal_source_policy.py",
+      "origin": "src/rpal_source_policy.py",
+      "sha256": "4da9ac0ff5470a3ff5baf79099fbc1a1ef6b17a7c16e149a5ede532ef780cdb5"
+    },
+    {
+      "path": "config/sources.json",
+      "origin": "config/sources.json",
+      "sha256": "984e192e2d98400c78a23c55dc6710f28cf97d0840d3043527778c6a690cc887"
+    },
+    {
+      "path": "config/species.json",
+      "origin": "config/species.json",
+      "sha256": "099ffc0a645918cec0424b4389b48715cd00f26c2ddca54c0875f31a1edd6a26"
+    },
+    {
+      "path": "config/cell21-reference-policy.json",
+      "origin": "config/cell21-reference-policy.json",
+      "sha256": "b1efeebfc2ff3afd97e6d3bfe7f2e6316b9a8ca40564e3859eb5fcbe6fd4215a"
+    },
+    {
+      "path": "config/cell21-repeat-filter-policy.json",
+      "origin": "config/cell21-repeat-filter-policy.json",
+      "sha256": "35ab80b776d9592814ce9a787dc94abe06ab0220892728d7926db58406569ee5"
+    },
+    {
+      "path": "config/rpal-reference-policy.json",
+      "origin": "config/rpal-reference-policy.json",
+      "sha256": "87e57ccb0bdbb574a9d990d43665e4d1c0eb451ffc361ca369e96c41e92e59d5"
+    },
+    {
+      "path": "config/vegf-reference-policy.json",
+      "origin": "config/vegf-reference-policy.json",
+      "sha256": "42495058055a5a056505d1e1ba03855e6a953e80a655a3a6e1fe72e8902ae0ba"
+    },
+    {
+      "path": "config/ncbi-gene-sources.json",
+      "origin": "config/ncbi-gene-sources.json",
+      "sha256": "c1b6608dc9a64a6d579e4140ab1f1ab7bf5e37b18a8cfa56b06826da13ef5ee7"
+    },
+    {
+      "path": "config/cell24-precursor-sources.json",
+      "origin": "config/cell24-precursor-sources.json",
+      "sha256": "a07ae1b80a625595f0dfa979719096d17de912ba531110060a5f6f3918db065e"
+    },
+    {
+      "path": "config/rfam-sources.json",
+      "origin": "config/rfam-sources.json",
+      "sha256": "9b71836bab40e015c35370dc4ceb0912282872b566d9f8c13af30f458ad6e293"
+    },
+    {
+      "path": "config/cell24-adapters.fa",
+      "origin": "config/cell24-adapters.fa",
+      "sha256": "8d9d3781c3d9d6c53073587443d3cc66325902924dac6c4ef6b99772d0357a75"
+    }
+  ]
+}

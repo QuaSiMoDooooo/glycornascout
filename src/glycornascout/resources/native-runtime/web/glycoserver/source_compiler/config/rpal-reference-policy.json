@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "policy_id": "unified-rpal-source-supported-v1",
+  "rnacentral_release": "28.0",
+  "normalization": "uppercase_U_to_T",
+  "output_mode": "single_main_library",
+  "admission": {
+    "typed_ncrna": [
+      "snRNA",
+      "snoRNA",
+      "scaRNA",
+      "rRNA",
+      "SRP RNA",
+      "Y RNA",
+      "vault RNA",
+      "RNase P RNA",
+      "RNase MRP RNA",
+      "hammerhead ribozyme",
+      "telomerase RNA",
+      "scRNA"
+    ],
+    "tRNA_support": "GtRNAdb_or_standard_amino_acid_name_or_mitochondrial_tRNA_annotation",
+    "generic_ncrna_description_patterns": [],
+    "generic_require_rfam": true,
+    "exclude_transcript_regulatory_elements": true,
+    "mature_mirna_databases": [
+      "MIRBASE",
+      "MIRGENEDB",
+      "REFSEQ"
+    ],
+    "mature_mirna_max_length": 30,
+    "precursor_databases": [
+      "ENSEMBL",
+      "MIRBASE",
+      "MIRGENEDB"
+    ]
+  },
+  "qc": {
+    "reject_warnings": [
+      "possible_contamination",
+      "incomplete_sequence"
+    ],
+    "reject_explicit_partial": true,
+    "missing_rfam_match": "allow_supported_tRNA_or_nonpartial_rRNA_with_ENA_or_RefSeq_and_subunit",
+    "orf_warnings": [
+      "possible_orf_tcode",
+      "possible_orf_stopfree",
+      "possible_orf"
+    ],
+    "orf_policy": "allow_defined_ncrna_category_and_single_rfam_match",
+    "unknown_warning": "error",
+    "ambiguous_bases": "exclude",
+    "uniform_length_cutoff": null,
+    "non_iupac_bases": "exclude_with_source_characters_recorded"
+  },
+  "deduplication": {
+    "exact": "global_sequence_preserve_all_annotations",
+    "near_metric": "same_length_single_substitution",
+    "within_function_group_only": true,
+    "unknown_or_conflicting_identity": "exact_only",
+    "transitive_chaining": false,
+    "priority": [
+      "qc_no_warning_first",
+      "no_partial_first",
+      "category_specific_database_rank",
+      "n_xrefs_desc",
+      "stable_id"
+    ],
+    "database_rank_tRNA": [
+      "GTRNADB",
+      "REFSEQ",
+      "ENSEMBL",
+      "ENA",
+      "RFAM"
+    ],
+    "database_rank_miRNA": [
+      "MIRGENEDB",
+      "MIRBASE",
+      "REFSEQ",
+      "ENSEMBL",
+      "RFAM"
+    ],
+    "database_rank_other": [
+      "REFSEQ",
+      "ENSEMBL",
+      "ENA",
+      "RFAM"
+    ]
+  },
+  "resources": {
+    "threads": 4,
+    "max_cpu_fraction": 0.8,
+    "blas_threads": 1
+  },
+  "interpretation": "Dog-derived class QC and family-aware deduplication; mature miRNA support generalised to all families/species; curated precursor support plus Rfam; no author sequence/ID inputs or dog named generic whitelist.",
+  "provenance": {
+    "original_policy": "test/reference-rebuild/25 biorixv rPAL-seq/mouse/main/config/build-policy.json",
+    "original_policy_sha256": "14672c92f6210fed8b5fddb49a8ab839ce235a4db2daf5134e75f6d6317142e8",
+    "original_implementation": "test/reference-rebuild/25 biorixv rPAL-seq/main/src/rna-policy.py",
+    "original_implementation_sha256": "4da9ac0ff5470a3ff5baf79099fbc1a1ef6b17a7c16e149a5ede532ef780cdb5",
+    "scope": "The existing source-supported species extension policy applied to all seven core species; not an assertion of unpublished author QC details."
+  }
+}

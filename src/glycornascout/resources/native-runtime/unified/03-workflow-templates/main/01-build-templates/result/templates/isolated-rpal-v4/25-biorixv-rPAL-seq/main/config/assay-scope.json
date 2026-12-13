@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "rpal"
+  ],
+  "retained": "细胞、低输入及胞外组分 glycoRNA IP、Control、Input；低输入匹配标准 Input",
+  "excluded": "不追加普通表达或细胞身份实验",
+  "evidence": "README.md §1、§3 RNA/site 分析"
+}

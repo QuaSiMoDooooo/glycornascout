@@ -1,0 +1,10 @@
+{
+  "scoops:human": {
+    "path": "runtime/reference-sources/scoops/human/annotation/gencode.v47.annotation.gtf.gz",
+    "url": "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/release_47/gencode.v47.annotation.gtf.gz",
+    "source_page": "https://www.gencodegenes.org/human/release_47.html",
+    "sha256": "df11938c66d2b39f8ebbdb5f1720919321f9cf9d58f02b019753f6a24ca3db24",
+    "assembly": "GRCh38.p14",
+    "transcripts_basename": "gencode.v47.transcripts.fa.gz"
+  }
+}

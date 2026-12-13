@@ -1,0 +1,33 @@
+{
+  "cutadapt": {
+    "adapter_r1": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCA",
+    "adapter_r2": "AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT",
+    "error_rate": 0.1,
+    "overlap": 3,
+    "quality_trim": null,
+    "minimum_length": null,
+    "provenance": "Adapter removal published; adapter sequences and full CLI unpublished. Standard NEBNext Illumina read-through adapters, raw-read evidence audited."
+  },
+  "hisat2": {
+    "threads": 20,
+    "options": "defaults; genome-only fresh index; no strandness or supplied splice sites",
+    "human": "GRCh38.p13 primary assembly; GENCODE v38",
+    "rat": "Rnor_6.0 toplevel; Ensembl 104 chr annotation"
+  },
+  "htseq": {
+    "stranded": "no",
+    "order": "name",
+    "format": "bam",
+    "mode": "union",
+    "type": "exon",
+    "idattr": "gene_id",
+    "minaqual": 10,
+    "nonunique": "none"
+  },
+  "DESeq2": {
+    "design": "~condition",
+    "test": "Wald",
+    "small_threshold": "log2FoldChange > 2 and pvalue < 0.05",
+    "human_total": "enriched vs input diagnostic contrast; APEX2-ERM absent"
+  }
+}

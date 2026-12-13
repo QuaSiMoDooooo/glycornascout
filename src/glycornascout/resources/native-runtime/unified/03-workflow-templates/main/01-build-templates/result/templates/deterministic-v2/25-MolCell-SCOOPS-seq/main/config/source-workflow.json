@@ -1,0 +1,238 @@
+{
+  "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source",
+  "source_resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source",
+  "files": [
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/config/parameters.json",
+      "sha256": "9d2ac6780ff3fb67b0e6d4eb301bfab7e5d99f7f9a4685f60ead5b7cfd487fca"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/config/software-versions.json",
+      "sha256": "cb0a31dea99bd614b8072160c262e17bc3ba589ccd1eabe4e8480b3211d3e4c6"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/docs/kallisto-release.json",
+      "sha256": "e8fdb424e0b87f17955e557504b3f3c9062598518b559fee8e6de03293cbeaca"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/docs/pinapl-search.json",
+      "sha256": "aee58b4a0e1508a92136cc07bdad714be55e43708dda495220aaca7f96a00310"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/docs/pinapl-site-tree.json",
+      "sha256": "78a4f32c2ab25ede41dd74b9c82b30dcbeed944df83d6efc2b4dfced3718a5f5"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/docs/pinapl-tree.json",
+      "sha256": "191ba3098988fa6073bc859761d030b46f1adc78d2e7fcbe8bff3d98719e3e88"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14836181.cutadapt.json",
+      "sha256": "fc18ec125c5191e863596409381a7e274d8983413ea733368ce0ce8a2d894477"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14836182.cutadapt.json",
+      "sha256": "f2e986006bfa4fc2958ddf1d2b602df51c29d6b710d4f976f16a2b68131e3978"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14836183.cutadapt.json",
+      "sha256": "ae6e84324a87d86a74774a06d817d17d7b28fcd1591bfb888f8d0ba62d06bd63"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14836184.cutadapt.json",
+      "sha256": "9c34cdf6b3ed4f4ae7d279c0d102d9223b0e45f4262c9ddc1d7c0abc6c2b6e3d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14836185.cutadapt.json",
+      "sha256": "f3e6a51ff95fc8d3523a4baee82cfae229ca99b4356aeeb538c29992faf107c3"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14836186.cutadapt.json",
+      "sha256": "5f2f4a965cbdcbae109a10555f985879e49879921baec4cfb8e953f17f272e7b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14836187.cutadapt.json",
+      "sha256": "2974c9ded4e682bdd59f28d64eec30636acecee5b596807bc0139a0fbd5180ef"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14836188.cutadapt.json",
+      "sha256": "051fa109e58188a07fef070c4328c41b7e6f78b098dc167ef66d31c1f4890945"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14838495.crispr-cutadapt.json",
+      "sha256": "7313f5909161e0931e8ca6788ac41ff4b010a33d71be779548bd5c379f91b49c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14838496.crispr-cutadapt.json",
+      "sha256": "893c298323da4c0ba58c30621ea965879c3a5ec3a7ec54a96ba02d3f345f4c89"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14838497.crispr-cutadapt.json",
+      "sha256": "deaf3b7a75509db6efceac96a2a445df77665b5cb827f515291849b8d87937b9"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14838498.crispr-cutadapt.json",
+      "sha256": "efec2faefb1e074dfb9c4111bf35eda36d731545de28d82980402fdeb6b71e6b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14838499.crispr-cutadapt.json",
+      "sha256": "f610897748351c5ceacdb42751f964135ab398640276ab5674675d6efa4a135a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/ERR14838500.crispr-cutadapt.json",
+      "sha256": "f9413c1bde9f5ea7ff100685bb6b2fb354ceb1220ba5752a72cbca99254f1d60"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/git-source-audit.json",
+      "sha256": "79cba141e69614a04ada9a09e39aeb31345de13437ce3cc998aa987d4c406374"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/logs/git-source-paths.json",
+      "sha256": "1dd2bf2e06b88c8bb239577f9e149da779506f42d4efd169f338ec616adc125c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/cache-author-s5.py",
+      "sha256": "38b6bd1c97a49f5f23bd4e1930618af9db6d6d0128e0c3c457b51d588fa4524c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/compare-crispr.py",
+      "sha256": "5446940b2cd54e0d5c61f7b312e2782839bf1763bf893c7546b3e7bdebed862a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/compare-rna.py",
+      "sha256": "aee5402323e45d6a122d56a19d1fb9ca31e305f22718837834b65785a39ff086"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/diagnose-crispr-labels.py",
+      "sha256": "6388fbfdc687376139055b7e3b7ee8dce1e726671b4b249e30c965660a274993"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/diagnose-rna-differences.py",
+      "sha256": "cc6ce2ddbfbfc906777c6feb2bc61ad0da9185c5bb005037e8bf200d8c713518"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/extract-umi-shards.py",
+      "sha256": "6d6daef8e32906d248eab4a597861c61a6a5e9b2ef6cad815070deff46c3462b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/extract-umi.py",
+      "sha256": "33cc78809d77a6dd5b9668416a0dcdbaddb57f934b6513fc8b5d9ca635302ce7"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/finish-reproduction.py",
+      "sha256": "f1ba36ead0d48b6b96f25a90ec4e41fd2936252662a3ad9db787b9d0c7fa68f1"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/manifest-results.py",
+      "sha256": "3de12b141effb41604b9d058260e40d174c343a2b7498eaa9a36c79c68701076"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/pilot-rna.py",
+      "sha256": "dc30e5038f165c374145c0e855b8f166e36a52f50cbc77ba5c8c8723c9de1515"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/pilot-umi-sensitivity.py",
+      "sha256": "dfcca4ab5efba4c11381dd38f97559b0d871f079ef3e8dae3d675f5b03169a5b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/reconstruct-author-tables.py",
+      "sha256": "454033fa9703da022a1d1a9d5bbfee392e7df36bd168cc06a1990b86ba91627d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/run-crispr.py",
+      "sha256": "08c9ee067904e75f3f26b35e8bcb1de1f2d17b009c9501d449b1b7a45e65dacf"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/run-rna.py",
+      "sha256": "1c87689091c260050e94373863155c0e5c752103292211e0abbbb3b2604a3239"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/validate-crispr.py",
+      "sha256": "b44903ea3d652871a7d556045f11e0a4141536ece1b2413104df71fd6823246c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/validate-rna.py",
+      "sha256": "6aefffdb6a9d5ba47c82286fa234d7a451e4211f6c2e1006bafc4a2c854e7e21"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/verify-inputs.py",
+      "sha256": "3e88804575d6db0c08e164d90c5a3dc227daedb95be244bd500477718e08e82d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/scripts/write-readme.py",
+      "sha256": "fcbefc26551d5f93c38e0ed3ab0a24924652f4e856ad360dc5594cd8ba5a6e61"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/crispr-bowtie-default-failed/ERR14838495.qc.json",
+      "sha256": "f1739bf69fad3536dbb95692721ea1868d88c0510b0bdc33bc810cfe9defe9bb"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/crispr-bowtie-default-failed/ERR14838496.qc.json",
+      "sha256": "b3d8034c6b9ddfd6caa3f80dda2d5128ca59830b93129481942cb5eaffb9e58f"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/crispr-bowtie-default-failed/ERR14838497.qc.json",
+      "sha256": "40fb0465b50dcb15235188e7fbc070ccd5b18a495e50128b98a6b6ec7e2f5175"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/crispr-bowtie-default-failed/ERR14838498.qc.json",
+      "sha256": "daaca6ace1aa1e8cc75132fa431f36992a3f25584211ea24f220035ccb608370"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/crispr-bowtie-default-failed/ERR14838499.qc.json",
+      "sha256": "7bea2494394e9159cf76076c6a4c33b65346e79e287371b9c1533c38dbdbf09c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/crispr-bowtie-default-failed/ERR14838500.qc.json",
+      "sha256": "b161945da3e1c5d440f78023da34cbebee2f4fde7624d3ecb20614df075d91c8"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836181/quant/run_info.json",
+      "sha256": "8e9e82d7a5b3b0d67ecda415a51f0fa34a4aded4e0ddc36c4daa76b6d9079f7d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836182/quant/run_info.json",
+      "sha256": "8ce67dd00cf7e4f8663e3dec17b000644a57559b61a9a068bd1c62f496dcad48"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836183/quant/run_info.json",
+      "sha256": "e4e09cb991dffcf30e34d99b1a84f521f083e8bda2775d3d3673a78c0cf660f7"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836184/quant/run_info.json",
+      "sha256": "7bd84d274b8b94fffb17eafa8b400c6d80dca26e676f00958ac223804d45ebfd"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836185/R1_umi_adapter_symmetric/quant/run_info.json",
+      "sha256": "93573a6acb0eb4bb63422ce77cd186d3b63ddf044118b074ae6c330642139596"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836185/R2_umi/quant/run_info.json",
+      "sha256": "9ad2b2e9d03a2e5e897a6abaf97c93c3619bd5bc5366e96aa822b73ab903e23b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836185/both_umi/quant/run_info.json",
+      "sha256": "779197c28c4e715a8520b0e2a29c75ca39e197fede9937ba4c2385587d328f9a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836185/no_umi/quant/run_info.json",
+      "sha256": "141a39f61cce536c1f02fc43539dec5b6e5aee83809a75e923093d8c5db3a2f3"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836185/quant/run_info.json",
+      "sha256": "354ab5feedfa5a10001cdd83825d49a59a318c84f131aa15a3f731a7f22c310f"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836186/quant/run_info.json",
+      "sha256": "939de9851e599f792ebee7c8653fa19cceaed5b4bcdd3db1c9f46b00cc71a6a6"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836187/quant/run_info.json",
+      "sha256": "15933f6a77bef25ad228bbdb2a07facd33344945da9d4a891a4dd6b4fc28efc0"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/pilot/ERR14836188/quant/run_info.json",
+      "sha256": "908327ba52b799c125d6fd2d395f69765b5c479a0337e7920f4fd3f519504ae5"
+    }
+  ]
+}

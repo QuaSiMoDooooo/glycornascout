@@ -1,0 +1,64 @@
+{
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "references": {
+    "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/rat",
+    "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/zebrafish",
+    "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/fruit-fly",
+    "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/yeast",
+    "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/arabidopsis",
+    "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/mouse",
+    "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/human"
+  },
+  "reference_revision": "native-target-v2",
+  "reference_bindings": {
+    "rat": {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/rat",
+      "manifest_sha256": "77520cc7cfe66a60d93d522228332eef068263305025517e4ad01736e182e27e",
+      "artifacts": 27,
+      "reference_revision": "native-target-v2",
+      "assets_manifest_sha256": "9aaef26bc8cb2144c338f76ea91acd815210faefbc832b2d5f986164c6dcc174"
+    },
+    "zebrafish": {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/zebrafish",
+      "manifest_sha256": "2077c33889b990f89fb6180673f36126d651f1ccd54fabb8414bf1ec667aedbf",
+      "artifacts": 27,
+      "reference_revision": "native-target-v2",
+      "assets_manifest_sha256": "940ea3e9e3a2c52a852fef985eeb25768d17fcdc8d4ebc905c5f985baaf4297b"
+    },
+    "fruit-fly": {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/fruit-fly",
+      "manifest_sha256": "0b9a1404a38a4c7582fbc6dba4195f7575026619366f8d0757843cf2775a3d1e",
+      "artifacts": 27,
+      "reference_revision": "native-target-v2",
+      "assets_manifest_sha256": "2197ba9a19d0219b5a31c7a7d98e18ace2e61ed0ae47fce2885b28541a45ce5b"
+    },
+    "yeast": {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/yeast",
+      "manifest_sha256": "e9754b2af6e7655b2ff09a6e3305a1871f6ea21b9b2121abe2fbaf7bf8d0f092",
+      "artifacts": 19,
+      "reference_revision": "native-target-v2",
+      "assets_manifest_sha256": "6b2e1c56dc4616a314ab08cef27a16be4926d73a6ce9b82b05dd76ecf3f78e29"
+    },
+    "arabidopsis": {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/arabidopsis",
+      "manifest_sha256": "e62f56adfaa4e43feb515af1b4f5a0a669f0f84ca1b843543a6dbe2df5a811e6",
+      "artifacts": 27,
+      "reference_revision": "native-target-v2",
+      "assets_manifest_sha256": "941ca15c324caa9db2ddbcb1f16024ea52004f7f549e5c814ce6d7cad2aa4a97"
+    },
+    "mouse": {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/mouse",
+      "manifest_sha256": "ec60a0ca0004c6a07e74f793915c243c991c679711a081459c15302f2c7f57f1",
+      "artifacts": 27,
+      "reference_revision": "native-target-v2",
+      "assets_manifest_sha256": "3e96a31740a219ec18e4cb7d9e5f857a85448b48b647aea34ce4bb2755702cda"
+    },
+    "human": {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/spcgrna/native-target-v2/human",
+      "manifest_sha256": "dfa00a28daf113f522ff13cfc666befc72165578de658c2b634c5611a7092e00",
+      "artifacts": 27,
+      "reference_revision": "native-target-v2",
+      "assets_manifest_sha256": "6ba1dc70693ee0a1973c98a2a880a04d8d94b2eba62e027f126bbfe45cbac66b"
+    }
+  }
+}

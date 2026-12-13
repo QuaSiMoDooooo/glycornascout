@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from glycornascout.runtime import activated_runtime, discover_runtime
+from glycornascout.runtime import activated_runtime, discover_runtime, workflow_from_engine
 
 
 def _atomic_json(path: Path, payload: dict[str, object]) -> None:
@@ -34,7 +34,7 @@ def _atomic_json(path: Path, payload: dict[str, object]) -> None:
     temporary.replace(path)
 
 
-def _sample_roles(template: dict[str, object]) -> list[dict[str, object]]:
+def _sample_roles(template: dict[str, object], public_id: str) -> list[dict[str, object]]:
     rows = template.get("samples")
     if not isinstance(rows, list):
         raise ValueError("Native template samples must be a list")
@@ -46,7 +46,7 @@ def _sample_roles(template: dict[str, object]) -> list[dict[str, object]]:
         value = {
             "template_role": role,
             "condition": str(row["condition"]),
-            "assay": str(row.get("assay") or ""),
+            "assay": public_id,
             "library_structure": str(row.get("library_structure") or ""),
             "paired_end": bool(row.get("read2_keys")),
         }
@@ -63,7 +63,6 @@ def export(runtime_root: str | Path | None, output: Path) -> dict[str, object]:
     with activated_runtime(runtime):
         from flask import Flask
         from glycoserver.parameter_contract import parameter_specs
-        from glycoserver.workflow_identity import workflow_name
         from glycoserver.workflow_selection import current_entry
 
         app = Flask("glycornascout-contract-export")
@@ -80,22 +79,23 @@ def export(runtime_root: str | Path | None, output: Path) -> dict[str, object]:
             public_specs = parameter_specs(entry.specs)
             workflows: dict[str, object] = {}
             for item in catalogue:
-                workflow_id = str(item["id"])
+                native_key = str(item["id"])
+                workflow = workflow_from_engine(native_key)
                 example_species = str(item["example_species"][0])
                 template = entry.template(
-                    workflow_id,
+                    native_key,
                     example_species,
                     example=False,
                     include_downloads=False,
                 )
-                specs = public_specs[workflow_id]
-                workflows[workflow_id] = {
-                    "name": workflow_name(workflow_id),
+                specs = public_specs[native_key]
+                workflows[workflow.public_id] = {
+                    "name": workflow.display_name,
                     "route": str(item["route"]),
                     "example_species": example_species,
                     "species": list(item["species"]),
-                    "sample_roles": _sample_roles(template),
-                    "parameter_defaults": {key: entry.defaults[workflow_id][key] for key in specs},
+                    "sample_roles": _sample_roles(template, workflow.public_id),
+                    "parameter_defaults": {key: entry.defaults[native_key][key] for key in specs},
                     "parameters": specs,
                 }
     selection = runtime.metadata().get("selection", {})

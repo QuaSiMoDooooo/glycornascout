@@ -1,0 +1,130 @@
+{
+  "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source",
+  "source_resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source",
+  "files": [
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/01_build_el4_index.sh",
+      "sha256": "36c0539df0f7bab69f9d69e82075bb56cee27875d530859e4c4b8449661279ff"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/02_validate_fastq.sh",
+      "sha256": "742f130fc54930672b32bd5ddcf91af3fae8f21fd6fbbfa5bf33d829c90518bb"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/03_fastqc.sh",
+      "sha256": "98cafe2fb45d4e923d0363a011813ec5724d4fbe1aeac68b305dabe7574243fa"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/04_process_el4_sample.sh",
+      "sha256": "5107d7a8fd74bf1caf83a471a0ca917d27a2f2e9b518c847d31cfb32c0e2eb8a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/04b_process_el4_unsorted.sh",
+      "sha256": "fc732dc58fb82a9d90c5d1c22ca11f3f390cbab5b29fe5d819b70589e4970727"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/04d_process_el4_shm.sh",
+      "sha256": "b2f56aaab4586aa3107c4eb300ac7019682105c41aed1d6439888b4b8f4f5893"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/05_run_el4_all.sh",
+      "sha256": "47a08b1b616a065136b914704395728cf98c47776d068393c0035cd0a6684559"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/06_deseq2_el4.R",
+      "sha256": "a94077d77d039def5bffadf7909591b538ceb9abe9119091af6bf11d6a747a2d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/07_build_human_index.sh",
+      "sha256": "aa00db5d85348c7080a5846f9e427eb8721bc07c132da3389f5c40c13b177b6f"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/08_summarize_fastqc.py",
+      "sha256": "4bf7baae6f98a802e4a7c71e946b0546a1a2cdc4be4ff9ddc5b3193bbf25d353"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/10_deseq2_pbmc.R",
+      "sha256": "a7101443a1c625276fb3b24cbb3782b1fa84c1edfd2ce59857c75590ffb5c537"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/11_process_pbmc_sample.sh",
+      "sha256": "1bb99405b7f41b05fe0b5870970129c062cfac8a63ad1c4efbbf361b2afecdc3"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/12_run_pbmc_all.sh",
+      "sha256": "6bbb1292aaf2e7e859b2ee14029614df34441ddc52af1b4d9573b1d5c807e46b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/12a_trim_pbmc.sh",
+      "sha256": "cfae5becd20ea4e5d033070b8d59694140f1d0691fc99648e3ec5a93330ce94f"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/13_compare_el4.R",
+      "sha256": "590c579a8e4f13f230132f2c9351bee403d069c669e94cd9dbb6e6300d0b5ad1"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/14_analyze_10x_matrices.py",
+      "sha256": "0594d911e1188f66ca2b59fb28e07858a5ecbd7aeb644070af8c1239ff0934b3"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/15_make_pbmc_manifests.sh",
+      "sha256": "1f06d6a5a3891a2a4d8af5933ca74e7a6bedd9432aba1b09897d9faa1ad50600"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/16_compare_pbmc.R",
+      "sha256": "4616193c66e9328487de225866fd3647ff6a70b5f0f76635c89bd1622f30fe22"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/17_pbmc_count_correlation.R",
+      "sha256": "beae91fbb44aabfebb0c5d07eeec7d1156fbdad3678cc8c10266bad875402d9d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/18_pbmc_v29_v33.R",
+      "sha256": "213ecefa57613acffcaad76e1e6d2c3b37d1ca199dea671a318e1f7a0e5b7c55"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/19_run_el4_de.sh",
+      "sha256": "413a39595f810b033df256a8ea5e90e61ecda032fa32c46a4dd4a268d32f88a1"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/20_run_el4_downstream.sh",
+      "sha256": "2cbcead96bcf102833d825fad019a8eed5c3228bfbb90b9097d9fea20ac09fbd"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/20_run_pbmc_de.sh",
+      "sha256": "81fb184e42c668ffd75eec60df3d27bec3edfeb27d1fd01cd0519666d2094b81"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/21_run_pbmc_downstream.sh",
+      "sha256": "82769c3d0dabb3c04c9339c226aed289d50b0cd63cabd4a7bb7b27c4e03e6cd6"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/22_process_el4_unsorted.sh",
+      "sha256": "c670a590991eb8429860cbc148fbf6d8c7d02209e724fd5b0204445ccefe4477"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/23_watch_and_run_el4.sh",
+      "sha256": "b8745d82c56301d13f2003e961c45866dd8f6a696f29b106da5a0a7fac7c79bd"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/24_process_el4_chunked.sh",
+      "sha256": "85845731841f04528d799e7b9bba50909b8f8215c5ba4b4345f73d6c26b5a834"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/25_process_el4_genecounts.sh",
+      "sha256": "f091e8cefdd8a7739b3f7970a676f766a92c724df5630484f39a66677612b131"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/26_fill_readme.py",
+      "sha256": "8bf5c013030d52d72cd89d0ca73205286242e8920dc018fa9d63e84761d13106"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/27_final_verification.py",
+      "sha256": "c24b3eea6f1cbc9172297d0c914d1b0fbe95c1ca800982a7565b4b3ded740885"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/20-GB-Surface-seq/source/scripts/common.sh",
+      "sha256": "a8afea4648b9857b7f06604f0b6b547291effe20218bb8e39812c96701bcbf6a"
+    }
+  ]
+}

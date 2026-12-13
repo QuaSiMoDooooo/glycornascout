@@ -8,10 +8,15 @@ import zipfile
 from pathlib import Path
 
 from glycornascout.autobuild import AutoBuildPlan
+from glycornascout.catalog import RT_STOP, WGA
 from glycornascout.errors import ReferenceError
 
+COORDINATE_REQUIRED = frozenset(
+    {"AMOUR", "SCOOPS-seq", "SPCgRNA-N-glycoRNA", "TnORNA-Tn-type-O-glycoRNA"}
+)
+
 REQUIRED_ROLES: dict[str, tuple[str, ...]] = {
-    "cell21": (
+    RT_STOP: (
         "repeat_fasta",
         "trna_fasta",
         "genome",
@@ -20,18 +25,21 @@ REQUIRED_ROLES: dict[str, tuple[str, ...]] = {
         "compatible_annotation",
         "reference_loci",
     ),
-    "cell24": ("adapters_fasta", "ncrna_fasta", "genome"),
-    "surface": ("genome", "gtf", "adapter"),
-    "merr": ("genome", "gtf"),
-    "amour": ("transcripts", "tx2gene", "tx2type"),
-    "scoops": ("transcripts", "tx2gene", "tx2type"),
-    "ont": ("transcripts", "genome", "tx2gene"),
-    "spcgrna": ("blast_fasta", "blast_metadata", "mature", "hairpin"),
-    "tnorna": ("blast_fasta", "blast_metadata", "mature", "hairpin"),
-    "rpal": ("transcripts", "transcript_family"),
-    "vegf": ("transcripts", "transcripts_metadata"),
-    "ev": ("genome", "features", "feature_map", "assembly_report"),
+    WGA: ("adapters_fasta", "ncrna_fasta", "genome"),
+    "Surface-FISHseq": ("genome", "gtf", "adapter"),
+    "MERR-HRP-seq": ("genome", "gtf"),
+    "AMOUR": ("transcripts", "tx2gene", "tx2type"),
+    "SCOOPS-seq": ("transcripts", "tx2gene", "tx2type"),
+    "GalNAz-ONT-glycoRNA-profiling": ("transcripts", "genome", "tx2gene"),
+    "SPCgRNA-N-glycoRNA": ("blast_fasta", "blast_metadata", "mature", "hairpin"),
+    "TnORNA-Tn-type-O-glycoRNA": ("blast_fasta", "blast_metadata", "mature", "hairpin"),
+    "rPAL-seq": ("transcripts", "transcript_family"),
+    "VEGF-A165-RNA-capture": ("transcripts", "transcripts_metadata"),
+    "Large-EV-glycoRNA-profiling": ("genome", "features", "feature_map", "assembly_report"),
 }
+for _workflow in COORDINATE_REQUIRED:
+    REQUIRED_ROLES[_workflow] += ("rna_coordinates",)
+
 FASTA_ROLES = {
     "genome",
     "transcripts",
@@ -90,7 +98,7 @@ class PreparedRoleBuilder:
         """Validate all required roles and write a source-only native manifest."""
         required = REQUIRED_ROLES.get(plan.workflow)
         if required is None:
-            raise ReferenceError(f"Unknown prepared-role workflow: {plan.workflow}")
+            raise ReferenceError("Unknown prepared-role workflow. See 'glycornascout catalog'.")
         if not plan.assembly.strip():
             raise ReferenceError("Prepared-role auto-build requires an assembly")
 
@@ -134,7 +142,7 @@ class PreparedRoleBuilder:
             )
         manifest = {
             "contract_version": 3,
-            "pipeline_id": plan.workflow,
+            "workflow_id": plan.workflow,
             "species": "custom",
             "assembly": plan.assembly,
             "reference_root": "reference",

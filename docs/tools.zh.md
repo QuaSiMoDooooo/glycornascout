@@ -2,12 +2,25 @@
 
 下游工具读取已完成的结果目录或外部 FASTA 文件。
 
+如需只校验工具请求，不发现原生运行时、也不启动子进程，可加 `--dry-run`。
+命令只在 `<out>/.plan` 或 `--plan-dir` 指定目录写入 `config.json` 和
+`effective.json`：
+
+```bash
+glycornascout tool \
+  --blast \
+  --query query.fa \
+  --target target.fa \
+  --out blast-result \
+  --dry-run
+```
+
 ## 从结果中选择 RNA
 
 ```bash
 glycornascout tool \
   --result /data/results/wga-glycorna \
-  --rna-id URS0001BC57AD_10090 \
+  --rna-id URS000062D1CA_10090 \
   --blast \
   --query query.fa \
   --out blast-result
@@ -17,6 +30,9 @@ glycornascout tool \
 WGA glycoRNA profiling 默认用 `--sequence-scope candidate` 选取精确候选片段。比较代表 RNA 的全长二级结构时，用 `--sequence-scope reference`，并提供结果目录和注释参考 ID；全长序列来自该任务选定的参考。
 
 位点结果中，同一 RNA 标识若有多个注释区间，可用 `--interval` 指定 RNA 区间，例如 `chr1:1000-1100(+)`。新旧结果均可按 Results 显示的分组名称选择。
+区间为 0-based 半开基因组坐标，须包括链方向。BLAST 和结构比较可从结果目录选择目标，或通过 `--target` 指定目标 FASTA。
+使用 BLAST 或结构比较时，`--sequence-scope` 默认是 `candidate`；需要完整代表 RNA
+时必须显式传入 `--sequence-scope reference`。
 
 ## BLAST
 
@@ -35,7 +51,7 @@ glycornascout tool \
 | 选项 | 默认值 | 含义 |
 | --- | --- | --- |
 | `--blast-task` | `blastn-short` | 短序列或标准核酸检索 |
-| `--evalue` | `10` | 最大期望值 |
+| `--evalue` | `10` | 最大期望值，范围 `1e-20` 至 `100` |
 
 结果包含 HSP 坐标、一致性、gap、链方向、query 覆盖度、比对序列和可执行程序溯源。
 
@@ -53,9 +69,15 @@ glycornascout tool \
 
 ## Motif 分析
 
+Motif 分析同时支持位点级窗口和 RNA 级完整序列。`--motif-mode site` 是默认模式，
+因此已有位点级命令的行为保持不变。
+
+### 位点级 motif 分析
+
 ```bash
 glycornascout tool \
   --motif \
+  --motif-mode site \
   --site-result results/rt-stop-mapping \
   --group H9 \
   --motif-methods ame,fimo,streme \
@@ -63,8 +85,38 @@ glycornascout tool \
 ```
 
 支持新版分组归档，`--cohort` 仍可作为 `--group` 的别名。
+位点级分析需要 bootstrap 提供的 `cd-hit-est`。选择 `ame` 时，即使
+`--motif-methods` 未显式列出 `fimo`，package 也需要 MEME 的 `fimo`
+来生成 AME 位置证据。运行前的 `doctor` 会报告这些依赖。
 
 导出器读取任务原生的 `all-rtstop-sites.tsv`，在选定 cohort 内分开 `site_enriched=True` 与 `False`，再从任务参考中提取带方向信息的 51-nt 窗口。大组按固定随机种子采样并记录到 `site-motif-summary.json`。已知碱基少于 26 个的窗口会在原生解析前删除。
+从保存结果提取时，`--flank` 默认为中心两侧各 25 nt，`--max-per-label` 默认为过滤前每种标签最多 10,000 个位点。
+motif 打分固定使用 51 nt 窗口，默认方法为 `ame,fimo,streme`。
+
+直接提供位点级输入时，须同时给出 `--workflow "GlycoRNA RT-stop mapping"`、
+`--species`、`--sequences` 和 `--sites`。工作流必须属于位点级 GlycoRNA RT-stop mapping 路线。
+
+### RNA 级 motif 分析
+
+RNA 级分析比较正向组和对照组的完整 RNA FASTA。每组先按完全相同序列去重，
+去重后至少需要 5 条不同序列。`--workflow`、`--sites`、`--sequences` 和
+`--site-result` 不适用于该模式。
+
+```bash
+glycornascout tool \
+  --motif \
+  --motif-mode rna \
+  --species human \
+  --positive-fasta positive.fa \
+  --control-fasta control.fa \
+  --motif-annotations annotations.tsv \
+  --motif-methods ame,fimo,streme \
+  --out rna-motif-result
+```
+
+`--motif-annotations` 为可选项。TSV 必须包含 `label` 与 `sequence_id`，
+还可提供 `rna_id`、`rna_name` 和 `rna_type`。原生结果写入 `mode: "rna"`、
+完整 RNA 的 5′ 到 3′ 坐标、精确去重统计，以及显著 motif 在正向 RNA 上的位置。
 
 方法：
 

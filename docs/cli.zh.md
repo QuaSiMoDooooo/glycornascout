@@ -1,27 +1,116 @@
 # 命令行
 
-```text
+```bash
 glycornascout --help
-glycornascout catalog [--route site|rna] [--json]
+glycornascout bootstrap --execute
+glycornascout bootstrap --offline --execute
+glycornascout doctor --json
+glycornascout catalog --route site --json
+glycornascout example --out quickstart-result
+glycornascout export --result quickstart-result --kind candidates --out quickstart-candidates.tsv
 glycornascout identify --config analysis.yml
-glycornascout identify --config analysis.yml --mode site --motif --motif-cohort H9
-glycornascout reference --workflow WORKFLOW --species SPECIES --out DIR [--build]
-glycornascout tool --result DIR --rna-id ID --blast --query QUERY --out DIR
-glycornascout tool --site-result DIR --cohort NAME --motif --out DIR
-glycornascout doctor [--json]
+glycornascout identify --config analysis.yml --dry-run
+glycornascout identify --config rt-stop-mapping.yml --mode site --motif --motif-cohort H9
+glycornascout reference --workflow MERR-HRP-seq --species human --out references/human
+glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --dry-run
+glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --build --offline
+glycornascout tool --result results/wga-glycorna --rna-id URS000062D1CA_10090 --blast --query query.fa --out blast-result
+glycornascout tool --site-result results/rt-stop-mapping --group H9 --motif --out motif-result
+glycornascout tool --motif --motif-mode rna --species human --positive-fasta positive.fa --control-fasta control.fa --motif-annotations annotations.tsv --out rna-motif-result
 ```
+
+使用 `glycornascout <command> --help` 查看权威参数列表、当前默认值和约束。
+
+## bootstrap
+
+`bootstrap` 在专用 prefix 中准备外部原生程序和 R 库。默认 prefix 为
+`~/.local/share/glycornascout`；可通过 `--prefix` 或
+`GLYCORNASCOUT_TOOL_PREFIX` 覆盖。
+
+```bash
+glycornascout bootstrap --json
+glycornascout bootstrap --write-script bootstrap.sh
+glycornascout bootstrap --execute
+```
+
+`--json` 输出可复核计划；`--write-script` 只写入 shell 脚本，不执行；
+`--execute` 使用选定求解器创建主环境、Salmon 1.10.0 环境与 GlycoRNA
+RT-stop Bowtie2 环境，并把 `bootstrap-receipt.json` 写入工具 prefix 同级的
+隐藏生命周期目录。该回执不写入 Conda 环境根目录。
+
+三个环境均已完成时：
+
+```bash
+glycornascout bootstrap --offline --execute
+```
+
+离线复用不需要求解器，也不会从网络更新。prefix 不完整时直接失败，不会回退到
+未经校验的宿主环境。
+
+## doctor
+
+```bash
+glycornascout doctor
+glycornascout doctor --json
+```
+
+`doctor` 检查：
+
+- 配置的 Python 解释器；
+- 必需 Python imports；
+- bundled 或显式请求的原生运行时；
+- 工具 prefix 与 bootstrap receipt；
+- 参考选择清单；
+- 每个注册 package/bootstrap 工具的可执行权限和预期版本。
+
+每个 JSON 行包含 `name`、`status`、`detail` 和 `remediation`。任一行不是
+`ok` 时，进程返回状态 1。
 
 ## catalog
 
-`catalog` 不需要原生运行时。
+`catalog` 不需要原生运行时。JSON 同时提供稳定的 `public_id`、便于阅读的
+`display_name`、路线、研究对象和论文元数据。`--workflow` 或 YAML 的
+`workflow` 可填写其中任一完整值；运行记录只使用公开 ID。
+
+## example
+
+`example` 展开 wheel 内带固定 checksum 的 WGA 公开结果，不需要原生工具或网络；
+当 `--out` 不是新目录或空目录时 fail-closed。
+
+```bash
+glycornascout example --out quickstart-result
+```
+
+展开目录是标准 result job，可直接用于 `export`、Python API 结果读取和公开示例文档。
 
 ## identify
 
-`identify` 解析原生运行时并执行选定的流程。对于位点级流程，`--motif` 在鉴定后运行 AME/FIMO/STREME。使用 `--motif-methods`、`--motif-cohort`、`--motif-flank`、`--motif-max-per-label`、`--motif-reference-cache` 和 `--motif-resource-dir` 控制附加分析。
+`identify` 在发现运行时之前先物化任务合同。`--dry-run` 只写入 `config.json`
+和 `effective.json`。执行阶段先校验输入并创建任务私有原生模板，再启动流程。
+
+位点级流程可通过 `--motif` 附加 AME/FIMO/STREME 分析。使用
+`--motif-methods` 控制方法；使用 `--motif-cohort`、`--motif-flank`、
+`--motif-max-per-label`、`--motif-reference-cache` 和
+`--motif-resource-dir` 控制提取与过滤。
+
+只有当除执行状态外的全部字段相同时，同一输出目录才可从 dry-run 计划升级为执行。
+输入或参数变化会作为合同差异报告，不会被覆盖。
 
 ## reference
 
-`reference` 写入 auto-build 来源计划。`--download` 下载全部已解析 URL，`--build` 下载并编译可供任务使用的原生参考 ZIP。核心物种使用冻结的跨数据库来源合同。Surface-FISHseq、MERR HRP-seq、AMOUR、SCOOPS-seq 和 GalNAz-ONT glycoRNA profiling 可通过 Ensembl 解析非核心物种。`--spec` 用于显式提供程序链接，尤其适合需要跨数据库来源的流程。
+`reference` 默认是纯规划命令，只在 `<out>/plan` 或 `--plan-dir` 指定目录写入
+`config.json` 和 `effective.json`。
+
+阶段：
+
+- `--write-template`：解析并写入完整来源计划，不下载载荷；
+- `--download`：获取并校验全部来源；
+- `--build`：下载并编译任务可用参考 ZIP；
+- `--dry-run`：停留在规划阶段，不能与动作参数组合；
+- `--offline`：禁止全部物种解析和来源网络访问。
+
+`--download` 与 `--build` 互斥。离线执行时请提供 `--spec`，或复用已有
+`<out>/auto-build.yml` 及其已验证来源缓存。
 
 ## export
 
@@ -29,7 +118,11 @@ glycornascout doctor [--json]
 glycornascout export --result results/wga-glycorna --kind alignment --out alignment.tsv
 ```
 
-`candidates`、`evidence`、`samples`、`alignment` 导出 TSV；`annotations`、`distribution`、`reproduction` 导出 JSON；`native` 导出原生结果归档。命令不会覆盖已存在的输出文件。
+`candidates`、`evidence`、`samples` 和 `alignment` 导出 TSV；
+`annotations`、`distribution` 和 `reproduction` 导出 JSON；`native` 导出
+原生结果归档。已存在输出文件不会被覆盖。
+
+使用 `--dry-run` 时，`export` 只写入计划 JSON，不打开结果目录，也不发现运行时。
 
 ## tool
 
@@ -39,6 +132,12 @@ glycornascout export --result results/wga-glycorna --kind alignment --out alignm
 - `--secondary-structure`
 - `--motif`
 
-## doctor
+`--dry-run` 只校验选定输入形式并写入计划文件。它不准备输入、不选择结果 FASTA、
+不发现运行时，也不启动子进程。
 
-`doctor` 为运行时组件或外部可执行程序输出一行状态。任一检查失败时进程返回状态 1。
+使用 `--motif` 时，默认 `--motif-mode site`。RNA 级分析要求
+`--motif-mode rna`、`--species`、`--positive-fasta` 和 `--control-fasta`。
+`--motif-annotations` 可选。位点级与 RNA 级输入形式互斥。
+
+使用 `--secondary-structure` 时，默认 `--sequence-scope candidate`，分析精确候选
+序列。传入 `--sequence-scope reference` 可分析绑定参考中的完整代表 RNA。

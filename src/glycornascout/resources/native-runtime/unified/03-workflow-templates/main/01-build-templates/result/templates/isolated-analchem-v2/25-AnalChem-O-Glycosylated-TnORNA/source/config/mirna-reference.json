@@ -1,0 +1,15 @@
+{
+  "release": "22.1",
+  "sources": {
+    "mature": {
+      "path": "reference/mirbase-22.1.mature.fa",
+      "url": "https://www.mirbase.org/download_version_files/22.1/mature.fa",
+      "sha256": "3c521fc9bea3c7993e71cf188b11caf73e2d40ac83454e32876455317cc6d342"
+    },
+    "hairpin": {
+      "path": "reference/mirbase-22.1.hairpin.fa",
+      "url": "https://www.mirbase.org/download_version_files/22.1/hairpin.fa",
+      "sha256": "57419931ac0421c5dcbe871128b48d4b2ee1af219313f6183388be8da9b52517"
+    }
+  }
+}

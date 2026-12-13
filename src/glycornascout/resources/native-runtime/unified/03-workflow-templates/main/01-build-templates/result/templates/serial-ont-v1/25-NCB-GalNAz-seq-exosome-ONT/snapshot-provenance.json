@@ -1,0 +1,392 @@
+{
+  "build_adapters": [
+    {
+      "adapter": "reproducibility",
+      "source": "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/reproducibility.py",
+      "source_sha256": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235"
+    }
+  ],
+  "builder_sources": {
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/script/bind-serial-ont-template.py": "51a355adab0a53179f3b4443fce364968c0b505d9045e65b103c46afc02a2af0"
+  },
+  "created_at": "2026-11-08T06:23:47.077125+00:00",
+  "files": [
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/Snakefile",
+      "snapshot": "main/Snakefile",
+      "snapshot_sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465",
+      "source_sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/config/assay-scope.json",
+      "snapshot": "main/config/assay-scope.json",
+      "snapshot_sha256": "43b581fc232382c56b0ccdd131e708f2c3394c831b9753225d3f93c978e597a0",
+      "source_sha256": "43b581fc232382c56b0ccdd131e708f2c3394c831b9753225d3f93c978e597a0"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/config/config.json",
+      "snapshot": "main/config/config.json",
+      "snapshot_sha256": "d371c468a3a3bce062fde73b4659f56a3c1f8cf740832cc0e5d61656c9542f7f",
+      "source_sha256": "0e3a3bc5df39afff114a9cf3a763872e6303cfd86735d82e5b9928b49cecbebb"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/config/references.json",
+      "snapshot": "main/config/references.json",
+      "snapshot_sha256": "44ffc75630f8511e059bf74f33f7557bfbde7aadc536a181a93b4747f0e56139",
+      "source_sha256": "e16aea3dfea2c8c6f990175309bc19a9c55dd74f071037b50eba5f0402698709"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/config/source-workflow.json",
+      "snapshot": "main/config/source-workflow.json",
+      "snapshot_sha256": "ee22b351f75dd24b9eb43c97954ab2543c545f9d3b5d49967cea902bc4ab28ff",
+      "source_sha256": "e560d1f68cb0259776102bd746cc7ffb0fc3ac2919af2c66a016a67458285dfe"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/envs/glycorna.yaml",
+      "snapshot": "main/envs/glycorna.yaml",
+      "snapshot_sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb",
+      "source_sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/src/cohort-analysis.py",
+      "snapshot": "main/src/cohort-analysis.py",
+      "snapshot_sha256": "23469d39431c0da94fb6fc66b3217609c009d52f05e6cc88a00f28a8ad2acd7f",
+      "source_sha256": "23469d39431c0da94fb6fc66b3217609c009d52f05e6cc88a00f28a8ad2acd7f"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/src/ont-edger.R",
+      "snapshot": "main/src/ont-edger.R",
+      "snapshot_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+      "source_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/src/vegf-counts.py",
+      "snapshot": "main/src/vegf-counts.py",
+      "snapshot_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+      "source_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT/main/src/workflow-runtime.py",
+      "snapshot": "main/src/workflow-runtime.py",
+      "snapshot_sha256": "99ff1e799e858b1e047109ce5e68561cae9959abef56b3708be76047f1b2380e",
+      "source_sha256": "57124fbd4d3eac61b99684bc3c8201032cff69f1b53a976f2f7e82ff639643bd"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/docs/git-archive-candidates.json",
+      "snapshot": "source/docs/git-archive-candidates.json",
+      "snapshot_sha256": "a27d218e29593ce7dafa48ff44abc95504bde204dbced128248d7c94644c261d",
+      "source_sha256": "a27d218e29593ce7dafa48ff44abc95504bde204dbced128248d7c94644c261d"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/docs/git-audit-before.json",
+      "snapshot": "source/docs/git-audit-before.json",
+      "snapshot_sha256": "fa6d65e83fdc2a048e3c771e1b9821b0af10570560cabf9df7b225fcc59e50d8",
+      "source_sha256": "fa6d65e83fdc2a048e3c771e1b9821b0af10570560cabf9df7b225fcc59e50d8"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/docs/git-audit-staged.json",
+      "snapshot": "source/docs/git-audit-staged.json",
+      "snapshot_sha256": "fa6d65e83fdc2a048e3c771e1b9821b0af10570560cabf9df7b225fcc59e50d8",
+      "source_sha256": "fa6d65e83fdc2a048e3c771e1b9821b0af10570560cabf9df7b225fcc59e50d8"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/docs/readme-extension-git-audit-before.json",
+      "snapshot": "source/docs/readme-extension-git-audit-before.json",
+      "snapshot_sha256": "b1920f8392905b2fc94f18ac5832b185e88ee4d2569f7818185106916d26bd11",
+      "source_sha256": "b1920f8392905b2fc94f18ac5832b185e88ee4d2569f7818185106916d26bd11"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/docs/readme-extension-git-audit-staged.json",
+      "snapshot": "source/docs/readme-extension-git-audit-staged.json",
+      "snapshot_sha256": "b1920f8392905b2fc94f18ac5832b185e88ee4d2569f7818185106916d26bd11",
+      "source_sha256": "b1920f8392905b2fc94f18ac5832b185e88ee4d2569f7818185106916d26bd11"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/docs/salmon-conda.json",
+      "snapshot": "source/docs/salmon-conda.json",
+      "snapshot_sha256": "f58129a779d57f091a775fe615c42a35a4ce97ab91a65e2b2733f246d554285a",
+      "source_sha256": "f58129a779d57f091a775fe615c42a35a4ce97ab91a65e2b2733f246d554285a"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/docs/salmon-release.json",
+      "snapshot": "source/docs/salmon-release.json",
+      "snapshot_sha256": "ae017d0e3950a5316670bf85e49799870e76d5b33ac78ad14e34438ab94a1ddb",
+      "source_sha256": "ae017d0e3950a5316670bf85e49799870e76d5b33ac78ad14e34438ab94a1ddb"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/docs/salmon-releases.json",
+      "snapshot": "source/docs/salmon-releases.json",
+      "snapshot_sha256": "a2355bacdcf9718ce33da983f3310c7aa0b4a03f82573ed5f63921cab7905e7f",
+      "source_sha256": "a2355bacdcf9718ce33da983f3310c7aa0b4a03f82573ed5f63921cab7905e7f"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/01-input-audit/script/validate_fastq.py",
+      "snapshot": "source/main/01-input-audit/script/validate_fastq.py",
+      "snapshot_sha256": "7e5efad7c36d7adaac2f6b8d37406fab4b140e72c1579c8954d0a544af0b75e4",
+      "source_sha256": "7e5efad7c36d7adaac2f6b8d37406fab4b140e72c1579c8954d0a544af0b75e4"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/02-align-count/script/run.sh",
+      "snapshot": "source/main/02-align-count/script/run.sh",
+      "snapshot_sha256": "0ae08f350a10c6dfe149ec041b9851e0835a0d28e4082bf275083b1bf6ae0ea1",
+      "source_sha256": "0ae08f350a10c6dfe149ec041b9851e0835a0d28e4082bf275083b1bf6ae0ea1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/02-align-count/script/summarize_salmon.py",
+      "snapshot": "source/main/02-align-count/script/summarize_salmon.py",
+      "snapshot_sha256": "8d46c2480b7f97dba653a9ebc8260cbce8de5459ca0a56cda93688f3de08b9ed",
+      "source_sha256": "8d46c2480b7f97dba653a9ebc8260cbce8de5459ca0a56cda93688f3de08b9ed"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/02-align-count/script/workflow.py",
+      "snapshot": "source/main/02-align-count/script/workflow.py",
+      "snapshot_sha256": "038680e8e3d86519b81a69b8193d5a7838efd3378c5123606e041d1f0ea54936",
+      "source_sha256": "038680e8e3d86519b81a69b8193d5a7838efd3378c5123606e041d1f0ea54936"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/03-compare/script/audit_final_artifacts.py",
+      "snapshot": "source/main/03-compare/script/audit_final_artifacts.py",
+      "snapshot_sha256": "42036b22ae736d0f504aff7f86a7fc79fd11d9f55036a1acafab380c613667f2",
+      "source_sha256": "42036b22ae736d0f504aff7f86a7fc79fd11d9f55036a1acafab380c613667f2"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/03-compare/script/compare_author.py",
+      "snapshot": "source/main/03-compare/script/compare_author.py",
+      "snapshot_sha256": "f305906e197f97a4d49fc41a04338c8c9485b239f1c5ea8c4d38c5f98b08665e",
+      "source_sha256": "f305906e197f97a4d49fc41a04338c8c9485b239f1c5ea8c4d38c5f98b08665e"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/03-compare/script/plot_sample_qc.py",
+      "snapshot": "source/main/03-compare/script/plot_sample_qc.py",
+      "snapshot_sha256": "373f3a241e2d1cc779f85d2d1cd3575638773f35fedbc4a2e38df67f69d5a439",
+      "source_sha256": "373f3a241e2d1cc779f85d2d1cd3575638773f35fedbc4a2e38df67f69d5a439"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/03-compare/script/report_rna_types.py",
+      "snapshot": "source/main/03-compare/script/report_rna_types.py",
+      "snapshot_sha256": "5865ce64d6aae5ace30af723591828a9995d3a944e16e446610e52d0e678aacf",
+      "source_sha256": "5865ce64d6aae5ace30af723591828a9995d3a944e16e446610e52d0e678aacf"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/03-compare/script/run_edger.R",
+      "snapshot": "source/main/03-compare/script/run_edger.R",
+      "snapshot_sha256": "d4b47631167dd91b48f7b4560a6198afdd6c6489b3d2dba562c49d0bc64cde0a",
+      "source_sha256": "d4b47631167dd91b48f7b4560a6198afdd6c6489b3d2dba562c49d0bc64cde0a"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/03-compare/script/verify_results.py",
+      "snapshot": "source/main/03-compare/script/verify_results.py",
+      "snapshot_sha256": "c631b6762c691a765ac884f7a096f7e2c3be63b32361c4797357f6d07a44aa94",
+      "source_sha256": "c631b6762c691a765ac884f7a096f7e2c3be63b32361c4797357f6d07a44aa94"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25 NCB GalNAz-seq exosome ONT/main/run_pipeline.sh",
+      "snapshot": "source/main/run_pipeline.sh",
+      "snapshot_sha256": "d184b252c5041576a2acf13f0f70af267023a5c8e35ca31f81776337b211080b",
+      "source_sha256": "d184b252c5041576a2acf13f0f70af267023a5c8e35ca31f81776337b211080b"
+    }
+  ],
+  "original_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25 NCB GalNAz-seq exosome ONT",
+  "parent_template": {
+    "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-NCB-GalNAz-seq-exosome-ONT",
+    "provenance_sha256": "a7555320c335f340f1010f8cc4ea253ac98ff528b3ca3affd70c32d7f0c9924b"
+  },
+  "payload": [
+    {
+      "bytes": 5096,
+      "executable": false,
+      "path": "main/Snakefile",
+      "sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465"
+    },
+    {
+      "bytes": 225,
+      "executable": false,
+      "path": "main/config/assay-scope.json",
+      "sha256": "43b581fc232382c56b0ccdd131e708f2c3394c831b9753225d3f93c978e597a0"
+    },
+    {
+      "bytes": 2609,
+      "executable": false,
+      "path": "main/config/config.json",
+      "sha256": "d371c468a3a3bce062fde73b4659f56a3c1f8cf740832cc0e5d61656c9542f7f"
+    },
+    {
+      "bytes": 1323,
+      "executable": false,
+      "path": "main/config/references.json",
+      "sha256": "44ffc75630f8511e059bf74f33f7557bfbde7aadc536a181a93b4747f0e56139"
+    },
+    {
+      "bytes": 7741,
+      "executable": false,
+      "path": "main/config/samples.tsv",
+      "sha256": "856802d3fbc33d1b68b7991393fd367e39a1cd550349f74dc38a4cada061d063"
+    },
+    {
+      "bytes": 7111,
+      "executable": false,
+      "path": "main/config/source-workflow.json",
+      "sha256": "ee22b351f75dd24b9eb43c97954ab2543c545f9d3b5d49967cea902bc4ab28ff"
+    },
+    {
+      "bytes": 391,
+      "executable": false,
+      "path": "main/envs/glycorna.yaml",
+      "sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb"
+    },
+    {
+      "bytes": 18486,
+      "executable": false,
+      "path": "main/src/cohort-analysis.py",
+      "sha256": "23469d39431c0da94fb6fc66b3217609c009d52f05e6cc88a00f28a8ad2acd7f"
+    },
+    {
+      "bytes": 3792,
+      "executable": false,
+      "path": "main/src/ont-edger.R",
+      "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "bytes": 1302,
+      "executable": false,
+      "path": "main/src/vegf-counts.py",
+      "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+    },
+    {
+      "bytes": 31357,
+      "executable": false,
+      "path": "main/src/workflow-runtime.py",
+      "sha256": "99ff1e799e858b1e047109ce5e68561cae9959abef56b3708be76047f1b2380e"
+    },
+    {
+      "bytes": 2895,
+      "executable": false,
+      "path": "source/docs/git-archive-candidates.json",
+      "sha256": "a27d218e29593ce7dafa48ff44abc95504bde204dbced128248d7c94644c261d"
+    },
+    {
+      "bytes": 197,
+      "executable": false,
+      "path": "source/docs/git-audit-before.json",
+      "sha256": "fa6d65e83fdc2a048e3c771e1b9821b0af10570560cabf9df7b225fcc59e50d8"
+    },
+    {
+      "bytes": 197,
+      "executable": false,
+      "path": "source/docs/git-audit-staged.json",
+      "sha256": "fa6d65e83fdc2a048e3c771e1b9821b0af10570560cabf9df7b225fcc59e50d8"
+    },
+    {
+      "bytes": 196,
+      "executable": false,
+      "path": "source/docs/readme-extension-git-audit-before.json",
+      "sha256": "b1920f8392905b2fc94f18ac5832b185e88ee4d2569f7818185106916d26bd11"
+    },
+    {
+      "bytes": 196,
+      "executable": false,
+      "path": "source/docs/readme-extension-git-audit-staged.json",
+      "sha256": "b1920f8392905b2fc94f18ac5832b185e88ee4d2569f7818185106916d26bd11"
+    },
+    {
+      "bytes": 385721,
+      "executable": false,
+      "path": "source/docs/salmon-conda.json",
+      "sha256": "f58129a779d57f091a775fe615c42a35a4ce97ab91a65e2b2733f246d554285a"
+    },
+    {
+      "bytes": 3033,
+      "executable": false,
+      "path": "source/docs/salmon-release.json",
+      "sha256": "ae017d0e3950a5316670bf85e49799870e76d5b33ac78ad14e34438ab94a1ddb"
+    },
+    {
+      "bytes": 821214,
+      "executable": false,
+      "path": "source/docs/salmon-releases.json",
+      "sha256": "a2355bacdcf9718ce33da983f3310c7aa0b4a03f82573ed5f63921cab7905e7f"
+    },
+    {
+      "bytes": 4599,
+      "executable": false,
+      "path": "source/main/01-input-audit/script/validate_fastq.py",
+      "sha256": "7e5efad7c36d7adaac2f6b8d37406fab4b140e72c1579c8954d0a544af0b75e4"
+    },
+    {
+      "bytes": 385,
+      "executable": false,
+      "path": "source/main/02-align-count/script/run.sh",
+      "sha256": "0ae08f350a10c6dfe149ec041b9851e0835a0d28e4082bf275083b1bf6ae0ea1"
+    },
+    {
+      "bytes": 5945,
+      "executable": false,
+      "path": "source/main/02-align-count/script/summarize_salmon.py",
+      "sha256": "8d46c2480b7f97dba653a9ebc8260cbce8de5459ca0a56cda93688f3de08b9ed"
+    },
+    {
+      "bytes": 6108,
+      "executable": false,
+      "path": "source/main/02-align-count/script/workflow.py",
+      "sha256": "038680e8e3d86519b81a69b8193d5a7838efd3378c5123606e041d1f0ea54936"
+    },
+    {
+      "bytes": 5903,
+      "executable": false,
+      "path": "source/main/03-compare/script/audit_final_artifacts.py",
+      "sha256": "42036b22ae736d0f504aff7f86a7fc79fd11d9f55036a1acafab380c613667f2"
+    },
+    {
+      "bytes": 8720,
+      "executable": false,
+      "path": "source/main/03-compare/script/compare_author.py",
+      "sha256": "f305906e197f97a4d49fc41a04338c8c9485b239f1c5ea8c4d38c5f98b08665e"
+    },
+    {
+      "bytes": 2157,
+      "executable": false,
+      "path": "source/main/03-compare/script/plot_sample_qc.py",
+      "sha256": "373f3a241e2d1cc779f85d2d1cd3575638773f35fedbc4a2e38df67f69d5a439"
+    },
+    {
+      "bytes": 25274,
+      "executable": false,
+      "path": "source/main/03-compare/script/report_rna_types.py",
+      "sha256": "5865ce64d6aae5ace30af723591828a9995d3a944e16e446610e52d0e678aacf"
+    },
+    {
+      "bytes": 3636,
+      "executable": false,
+      "path": "source/main/03-compare/script/run_edger.R",
+      "sha256": "d4b47631167dd91b48f7b4560a6198afdd6c6489b3d2dba562c49d0bc64cde0a"
+    },
+    {
+      "bytes": 7146,
+      "executable": false,
+      "path": "source/main/03-compare/script/verify_results.py",
+      "sha256": "c631b6762c691a765ac884f7a096f7e2c3be63b32361c4797357f6d07a44aa94"
+    },
+    {
+      "bytes": 2603,
+      "executable": false,
+      "path": "source/main/run_pipeline.sh",
+      "sha256": "d184b252c5041576a2acf13f0f70af267023a5c8e35ca31f81776337b211080b"
+    }
+  ],
+  "pipeline_id": "ont",
+  "reference_combinations": 7,
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "schema_version": 2,
+  "serial_quantifier": {
+    "build_receipt": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-seeded-serial-1.10.0/diagnostic-v1/complete.json",
+    "build_sha256": "c4a20f4c34ab1141057c3abae2fe5406b1f75784a532613d47016504b5606488",
+    "executable": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-seeded-serial-1.10.0/diagnostic-v1/install/bin/salmon",
+    "executable_sha256": "8a993084c1d96dc00396a14681f46181b64b65d5935fc9c78f1db3e63730a96d",
+    "optimizer_threads": 1,
+    "validation_receipt": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/04-validation/main/01-evaluate/result/ont-serial-quantification/complete-native-v1/complete.json",
+    "validation_sha256": "c36dc41dfb8047c7bb11a2a2fd49397bd188468ac0b5f7b19ac9ceb74168a71e"
+  },
+  "source_webserver": "/mnt/raid/wutian/project/GlycoRNA_webserver",
+  "status": "source_snapshot_created_not_execution_accepted",
+  "template_revision": "serial-ont-v1"
+}

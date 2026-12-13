@@ -1,0 +1,54 @@
+{
+  "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source",
+  "source_resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source",
+  "files": [
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/01-reference-build/script/build-references.py",
+      "sha256": "3e21f96c040907b7823dc94860d99423ba13d1a48aad95f7ff4403de6f6fbaef"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/02-read-processing/script/finalize-preprocessing.py",
+      "sha256": "3bb5bb6257b913234b046b4686364f0b38b407320a3f7d07306c66ba37972ff5"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/02-read-processing/script/process-reads.py",
+      "sha256": "7a79d02594ad0161a9a088649b7818efcf55da7cb297b050eaf6e3dd3f43c06e"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/03-rna-identification/script/identify-rna.py",
+      "sha256": "fb703ba5a9f86e66226c8f59d92d21ee66d4289670fc10a4679372665e306a7c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/03-rna-identification/script/validate-identification.py",
+      "sha256": "dc0d20864262756f3c3daa0824588a647451463ae5c7389130037e66462ce8d0"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/04-result-comparison/script/audit-deliverables.py",
+      "sha256": "8d670ec95de1c3219085f3905ea6c3c01e8dcf057fe3d641162f4199c92cf966"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/04-result-comparison/script/compare-results.py",
+      "sha256": "7be52543b3a931b3013f6cea663c6c230287abaa3c0f7b6fcde8026cf65fe8b8"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/04-result-comparison/script/write-report.py",
+      "sha256": "a86dc4be26a69e15c6d35a5c1f0809e5224a59186b61e2cdf67c01db4fbe7ac3"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/config/analysis.json",
+      "sha256": "43e721543bde5cd828517874072151fc129b72992738fb871586b992ccf6c707"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/config/software-versions.json",
+      "sha256": "1a27fa4cdb93a9905cb9a9623df4ffd2c9fb087994cd65252758021f52359d3b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/src/common.py",
+      "sha256": "c789ee46ae3bbd52204786ddccee0123f806dd578d778041e2f6c9d8365167e6"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v4/21-Cell-GSE136967/source/main/src/run-analysis.py",
+      "sha256": "751f4f6742854455220585296c513618b7bb9f040c8bd9398e7f38f7f2dc4918"
+    }
+  ]
+}

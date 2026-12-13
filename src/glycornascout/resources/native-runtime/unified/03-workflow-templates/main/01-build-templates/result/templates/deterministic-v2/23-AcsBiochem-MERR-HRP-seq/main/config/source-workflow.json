@@ -1,0 +1,98 @@
+{
+  "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source",
+  "source_resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source",
+  "files": [
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/logs/final-count-validation.json",
+      "sha256": "34e140e7d87d8fa456eaa537398f5cfa516ab8da2142dac4e68335fe75b0da40"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/logs/git-owned-paths.json",
+      "sha256": "2244fa19c7a046b2ef65db89471ebb0060470c919d3962818c3e0e3089a0599b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/logs/git-task-audit.json",
+      "sha256": "0a033c588a1d886fb6a15859dd885f91d1b99122edd0c54abf0b41a8d8c118a0"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/logs/human-live-index-provenance.json",
+      "sha256": "7654400b2ae15eb505fe58a4c97f9f8441a9323a7904c91cb28947e4fb10dffb"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/logs/source-candidates.json",
+      "sha256": "9b0bb4917747924556a297cdbe50f87b344ad92c031646f0ca3441aaf9d8e552"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/logs/source-review.json",
+      "sha256": "ce4968e57adb37152739d142a8ffa5243bdf5768abf8dae96572a9ffc88a2d4c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/01-preprocess/script/run-pipeline.py",
+      "sha256": "d08700df4b7a823968ef9bd453063eb28a60cfd3953bad95bec4bd605733a35a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/01-preprocess/script/summarize-preprocessing.py",
+      "sha256": "205eec7a20b2c8bbcd197fab32d78458c0382dfe2ce7b9f569dc9229eed2178c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/02-align-count/script/check-count-boundaries.py",
+      "sha256": "97b0f71a34fdf0cd8bf2beff8d37176180b0f32befd92e730665e2f0d260b55c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/02-align-count/script/download-buffered.py",
+      "sha256": "9548d60ae934e30594d49d908eb657ce1fc6657abce0400dc436aa8ecec04703"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/02-align-count/script/htseq-safe-quality.py",
+      "sha256": "53b7f11dafe5416b7aa003f28ea995b3e436d7f21057364f51471d46eb9f8015"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/02-align-count/script/prepare-reference.py",
+      "sha256": "b6bfbe93335d81a9c9ae59e63134697d56b9efd848b35d5d568dcc0ded6f6d33"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/03-differential-compare/script/audit-task-git.py",
+      "sha256": "bbe9f63214d2165541e20b44bfaf43e872342017e950b59c1fb262b2c1778e6a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/03-differential-compare/script/compare-results.py",
+      "sha256": "84dff935f951ca71c00eb77f4c309e814cc8a516cbde2d1c2382a5b554ebb92b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/03-differential-compare/script/fit-deseq2.R",
+      "sha256": "c22817c49d0e6f16261a4224f69defaefe8ea121b97d619e3b268242169c698b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/03-differential-compare/script/prepare-tables.py",
+      "sha256": "c573f546f706fc6addb55d17ee96baf8c74c29d32157a00ef2f7c8009623e4a6"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/03-differential-compare/script/summarize-rna-types.py",
+      "sha256": "40a70faf5c2ca7b7bb731efe76eab50917c2a4b3cf770d862cf649ea52d2cc46"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/03-differential-compare/script/write-report.py",
+      "sha256": "65cedc73ba7a73486a58852553b4f822b6842c0c4b1082a8f98fe235abd97e3a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/config/conda-packages.json",
+      "sha256": "8187873b70069acc6c2934ac7b01814f6312e6b8ee0784d944c922c5697e4949"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/config/environment.yml",
+      "sha256": "458acc549cbfea994fa1c104acd7cfc53e37bd90309d7b37bc7aae5486072835"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/config/parameters.json",
+      "sha256": "1f7923494ad0e73b42a32aa32ab7e5f2470713d8899bb9ff85d4fc7d76124669"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/config/software-versions.json",
+      "sha256": "d26f06ad15c936236053df78c1d58c1acdc47a954f8c52cb9b7aab73c469ce10"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/23-AcsBiochem-MERR-HRP-seq/source/main/src/direct-io.py",
+      "sha256": "8493cf82f71363e01ff8f1de00cf543a90263581289159042c0e48ccb7e0d593"
+    }
+  ]
+}

@@ -3,14 +3,22 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Literal, cast
 
-from glycornascout.autobuild import AutoBuildManager, AutoBuildPlan
+from glycornascout.autobuild import AutoBuildManager
 from glycornascout.catalog import WORKFLOWS, Workflow, get_workflow
-from glycornascout.config import AnalysisConfig, load_analysis_config
+from glycornascout.config import (
+    AnalysisConfig,
+    ExportConfig,
+    ReferenceBuildConfig,
+    ToolConfig,
+    load_analysis_config,
+)
 from glycornascout.engine import AnalysisResult, WebserverEngine
-from glycornascout.results import ResultRepository
+from glycornascout.examples import materialize_example
+from glycornascout.results import PublicArtifact, ResultRepository
 from glycornascout.runtime import RuntimePaths, discover_runtime, doctor
+from glycornascout.task_plan import OperationPlan
 from glycornascout.tools import BlastOptions, BlastTool, MotifTool, SecondaryStructureTool
 
 
@@ -23,12 +31,16 @@ class GlycoRNAScout:
         *,
         engine: WebserverEngine | None = None,
     ) -> None:
-        self.runtime = (
-            discover_runtime(runtime)
-            if runtime is None or isinstance(runtime, (str, Path))
-            else runtime
-        )
-        self.engine = engine or WebserverEngine(self.runtime)
+        self._project_root = runtime if isinstance(runtime, (str, Path)) else None
+        self._runtime = runtime if isinstance(runtime, RuntimePaths) else None
+        self.engine = engine or WebserverEngine(self._runtime)
+
+    @property
+    def runtime(self) -> RuntimePaths:
+        """Discover native tools only for operations that need them."""
+        if self._runtime is None:
+            self._runtime = discover_runtime(self._project_root)
+        return self._runtime
 
     def workflows(self, route: str | None = None) -> list[dict[str, object]]:
         """Return workflow metadata, optionally filtered by route."""
@@ -39,17 +51,28 @@ class GlycoRNAScout:
         ]
 
     def workflow(self, name: str) -> Workflow:
-        """Return one workflow by its public name."""
+        """Return one workflow by its exact public ID or display name."""
         return get_workflow(name)
+
+    def example(self, output_dir: str | Path) -> Path:
+        """Materialize the checksum-pinned public WGA result example."""
+        return materialize_example(output_dir)
 
     def identify(self, config: AnalysisConfig | str | Path) -> AnalysisResult:
         """Run or configure one analysis from a typed config or YAML path."""
         selected = load_analysis_config(config) if isinstance(config, (str, Path)) else config
+        if self._project_root is not None:
+            from glycornascout.config import RuntimeConfig
+
+            runtime = (selected.runtime or RuntimeConfig()).model_copy(
+                update={"project_root": Path(self._project_root)}
+            )
+            selected = selected.model_copy(update={"runtime": runtime})
         return self.engine.run(selected)
 
     def results(self, directory: str | Path) -> ResultRepository:
         """Open a completed task with the same runtime as this client."""
-        return ResultRepository(directory, runtime=self.runtime)
+        return ResultRepository(directory, runtime_factory=lambda: self.runtime)
 
     def reference_plan(
         self,
@@ -58,14 +81,146 @@ class GlycoRNAScout:
         output_dir: str | Path,
         *,
         spec_file: str | Path | None = None,
-    ) -> AutoBuildPlan:
-        """Create an auto-build plan without downloading files."""
-        return AutoBuildManager(self.runtime).plan(
-            workflow,
-            species,
-            output_dir,
-            spec_file=spec_file,
+        plan_dir: str | Path | None = None,
+        allow_network: bool = True,
+    ) -> OperationPlan:
+        """Materialize a reference request without discovering or entering the runtime."""
+        selected = ReferenceBuildConfig(
+            workflow=workflow,
+            species=species,
+            output_dir=Path(output_dir),
+            plan_dir=Path(plan_dir) if plan_dir is not None else None,
+            action="plan",
+            execute=False,
+            allow_network=allow_network,
+            spec_file=Path(spec_file) if spec_file is not None else None,
         )
+        operation = OperationPlan.build(
+            "reference",
+            selected.plan_dir or selected.output_dir,
+            selected.model_dump(mode="json"),
+            {
+                "execute": False,
+                "action": "plan",
+                "workflow": selected.workflow,
+                "species": selected.species,
+                "allow_network": selected.allow_network,
+                "output_dir": str(selected.output_dir),
+            },
+        )
+        operation.materialize()
+        return operation
+
+    def reference_build(
+        self,
+        workflow: str,
+        species: str,
+        output_dir: str | Path,
+        *,
+        action: Literal["download", "build"] = "download",
+        spec_file: str | Path | None = None,
+        plan_dir: str | Path | None = None,
+        write_template: str | Path | None = None,
+        allow_network: bool = True,
+    ) -> dict[str, object]:
+        """Materialize the request first, then download or build through the runtime."""
+        selected = ReferenceBuildConfig(
+            workflow=workflow,
+            species=species,
+            output_dir=Path(output_dir),
+            plan_dir=Path(plan_dir) if plan_dir is not None else None,
+            action=action,
+            execute=True,
+            allow_network=allow_network,
+            spec_file=Path(spec_file) if spec_file is not None else None,
+            write_template=Path(write_template) if write_template is not None else None,
+        )
+        operation = OperationPlan.build(
+            "reference",
+            selected.plan_dir or selected.output_dir,
+            selected.model_dump(mode="json"),
+            {
+                "execute": True,
+                "action": selected.action,
+                "workflow": selected.workflow,
+                "species": selected.species,
+                "allow_network": selected.allow_network,
+                "output_dir": str(selected.output_dir),
+            },
+        )
+        operation.materialize()
+        manager = AutoBuildManager(self.runtime)
+        plan = manager.plan(
+            selected.workflow,
+            selected.species,
+            selected.output_dir,
+            spec_file=selected.spec_file,
+            allow_network=selected.allow_network,
+        )
+        target = manager.write_spec(
+            plan,
+            selected.write_template or selected.output_dir / "auto-build.yml",
+        )
+        if selected.action == "download":
+            manager.download(plan, allow_network=selected.allow_network)
+        native_reference = (
+            str(manager.build(plan, allow_network=selected.allow_network))
+            if selected.action == "build"
+            else None
+        )
+        return {
+            **operation.as_dict(),
+            "template": str(target),
+            "native_reference": native_reference,
+            "source_plan": plan.as_dict(),
+        }
+
+    def export(
+        self,
+        *,
+        result: str | Path,
+        kind: Literal[
+            "candidates",
+            "evidence",
+            "samples",
+            "alignment",
+            "annotations",
+            "distribution",
+            "reproduction",
+            "native",
+        ],
+        output: str | Path,
+        plan_dir: str | Path | None = None,
+        execute: bool = True,
+    ) -> Path | dict[str, object]:
+        """Plan or execute a public-result export."""
+        selected = ExportConfig(
+            result=Path(result),
+            kind=kind,
+            output=Path(output),
+            plan_dir=Path(plan_dir) if plan_dir is not None else None,
+            execute=execute,
+        )
+        operation = OperationPlan.build(
+            "export",
+            selected.plan_dir or selected.output.parent / f"{selected.output.name}.plan",
+            selected.model_dump(mode="json"),
+            {
+                "execute": execute,
+                "result": str(selected.result),
+                "output": str(selected.output),
+            },
+        )
+        operation.materialize()
+        if not execute:
+            return operation.as_dict()
+        repository = ResultRepository(
+            selected.result,
+            runtime_factory=lambda: self.runtime,
+        )
+        if selected.kind in {"candidates", "evidence", "samples", "alignment"}:
+            return repository.export_table(selected.kind, selected.output)
+        return repository.export_artifact(cast(PublicArtifact, selected.kind), selected.output)
 
     def blast(
         self,
@@ -74,12 +229,34 @@ class GlycoRNAScout:
         target: str | Path,
         output_dir: str | Path,
         options: BlastOptions | None = None,
-    ) -> dict[str, Any]:
-        """Run the BLAST downstream tool."""
+        plan_dir: str | Path | None = None,
+        execute: bool = True,
+    ) -> dict[str, object]:
+        """Plan or run the BLAST downstream tool."""
+        settings = options or BlastOptions()
+        selected = ToolConfig(
+            output_dir=Path(output_dir),
+            plan_dir=Path(plan_dir) if plan_dir is not None else None,
+            mode="blast",
+            execute=execute,
+            query=query,
+            target_fasta=target,
+            blast_task=settings.task,
+            evalue=settings.evalue,
+        )
+        operation = OperationPlan.build(
+            "tool",
+            selected.plan_dir or selected.output_dir / ".plan",
+            selected.model_dump(mode="json"),
+            {"execute": execute, "mode": selected.mode, "output_dir": str(selected.output_dir)},
+        )
+        operation.materialize()
+        if not execute:
+            return operation.as_dict()
         return BlastTool(self.runtime).run(
             query=query,
             target=target,
-            output_dir=output_dir,
+            output_dir=selected.output_dir,
             options=options,
         )
 
@@ -89,34 +266,90 @@ class GlycoRNAScout:
         query: str | Path,
         target: str | Path,
         output_dir: str | Path,
-    ) -> dict[str, Any]:
-        """Run the RNA secondary-structure comparison tool."""
+        plan_dir: str | Path | None = None,
+        execute: bool = True,
+    ) -> dict[str, object]:
+        """Plan or run the RNA secondary-structure comparison tool."""
+        selected = ToolConfig(
+            output_dir=Path(output_dir),
+            plan_dir=Path(plan_dir) if plan_dir is not None else None,
+            mode="secondary-structure",
+            execute=execute,
+            query=query,
+            target_fasta=target,
+        )
+        operation = OperationPlan.build(
+            "tool",
+            selected.plan_dir or selected.output_dir / ".plan",
+            selected.model_dump(mode="json"),
+            {"execute": execute, "mode": selected.mode, "output_dir": str(selected.output_dir)},
+        )
+        operation.materialize()
+        if not execute:
+            return operation.as_dict()
         return SecondaryStructureTool(self.runtime).run(
             query=query,
             target=target,
-            output_dir=output_dir,
+            output_dir=selected.output_dir,
         )
 
     def motif(
         self,
         *,
-        workflow: str,
         species: str,
-        sequences: str | Path,
-        sites: str | Path,
         output_dir: str | Path,
+        motif_mode: Literal["site", "rna"] = "site",
+        workflow: str | None = None,
+        sequences: str | Path | None = None,
+        sites: str | Path | None = None,
+        positive_fasta: str | Path | None = None,
+        control_fasta: str | Path | None = None,
+        motif_annotations: str | Path | None = None,
         methods: tuple[str, ...] = ("ame", "fimo", "streme"),
         resource_directory: str | Path | None = None,
-    ) -> dict[str, Any]:
-        """Run AME, FIMO and/or STREME on a site-level result design."""
-        return MotifTool(self.runtime).run(
+        plan_dir: str | Path | None = None,
+        execute: bool = True,
+    ) -> dict[str, object]:
+        """Plan or run AME, FIMO and/or STREME on site or complete-RNA inputs."""
+        selected = ToolConfig(
+            output_dir=Path(output_dir),
+            plan_dir=Path(plan_dir) if plan_dir is not None else None,
+            mode="motif",
+            motif_mode=motif_mode,
+            execute=execute,
             workflow=workflow,
             species=species,
-            sequences=sequences,
-            sites=sites,
-            output_dir=output_dir,
-            methods=methods,
-            resource_directory=resource_directory,
+            sequences=Path(sequences) if sequences is not None else None,
+            sites=Path(sites) if sites is not None else None,
+            positive_fasta=Path(positive_fasta) if positive_fasta is not None else None,
+            control_fasta=Path(control_fasta) if control_fasta is not None else None,
+            motif_annotations=(Path(motif_annotations) if motif_annotations is not None else None),
+            methods=list(cast(tuple[Literal["ame", "fimo", "streme"], ...], methods)),
+            motif_resource_directory=(
+                Path(resource_directory) if resource_directory is not None else None
+            ),
+        )
+        operation = OperationPlan.build(
+            "tool",
+            selected.plan_dir or selected.output_dir / ".plan",
+            selected.model_dump(mode="json"),
+            {"execute": execute, "mode": selected.mode, "output_dir": str(selected.output_dir)},
+        )
+        operation.materialize()
+        if not execute:
+            return operation.as_dict()
+        return MotifTool(self.runtime).run(
+            motif_mode=selected.motif_mode or "site",
+            workflow=selected.workflow,
+            species=selected.species or species,
+            sequences=selected.sequences,
+            sites=selected.sites,
+            positive_fasta=selected.positive_fasta,
+            control_fasta=selected.control_fasta,
+            motif_annotations=selected.motif_annotations,
+            output_dir=selected.output_dir,
+            methods=tuple(selected.methods),
+            resource_directory=selected.motif_resource_directory,
         )
 
     def doctor(self) -> list[dict[str, object]]:

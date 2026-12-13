@@ -2,22 +2,40 @@
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import re
 import shutil
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 import yaml
 
 from glycornascout.catalog import get_workflow, workflow_by_id
+from glycornascout.distribution import ensure_supported_platform
 from glycornascout.errors import ConfigurationError, ReferenceError
-from glycornascout.runtime import RuntimePaths, activated_runtime
+from glycornascout.execution import (
+    OutputDirectoryTransaction,
+    normalize_absolute_path,
+    require_regular_file,
+    validate_utf8_source,
+    write_text_atomic,
+)
+from glycornascout.runtime import (
+    RuntimePaths,
+    activated_runtime,
+    call_native_workflow,
+    native_design,
+    public_native_label,
+    public_reference_bundle,
+)
 
 SPECIES_ALIASES: dict[str, tuple[str, ...]] = {
     "human": (
@@ -60,14 +78,50 @@ COMBINED_SOURCES = {
 }
 
 
-def _verify_source(path: Path, item: SourcePlanItem) -> None:
-    if not item.sha256:
+def _canonical_json_sha256(value: object) -> str:
+    encoded = json.dumps(
+        value,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _expected_source_sha256(
+    item: SourcePlanItem,
+    *,
+    filename: str | None = None,
+    index: int | None = None,
+) -> str:
+    if filename is not None and item.sha256_by_filename:
+        return item.sha256_by_filename.get(filename, "").casefold()
+    if index is not None and item.sha256_by_index:
+        if 0 <= index < len(item.sha256_by_index):
+            return item.sha256_by_index[index].casefold()
+        return ""
+    return item.sha256.casefold()
+
+
+def _verify_source(
+    path: Path,
+    item: SourcePlanItem,
+    *,
+    filename: str | None = None,
+    index: int | None = None,
+) -> None:
+    expected = _expected_source_sha256(item, filename=filename or path.name, index=index)
+    if not expected:
         return
     digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
-            digest.update(chunk)
-    if digest.hexdigest() != item.sha256.casefold():
+    try:
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError as error:
+        message = public_native_label(str(error))
+        raise ReferenceError(f"Could not read source {item.source_id}: {message}") from None
+    if digest.hexdigest() != expected:
         raise ReferenceError(f"SHA-256 mismatch for {item.source_id}: {path.name}")
 
 
@@ -82,12 +136,176 @@ def _source_filename(filename: str) -> str:
     return filename
 
 
-def _metadata_page(page: Any, seen: set[str], total: int | None) -> int:
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _source_identity(item: SourcePlanItem) -> str:
+    payload = {
+        "source_id": item.source_id,
+        "role": item.role,
+        "provider": item.provider,
+        "urls": item.urls,
+        "local_source": item.local_source if item.provider == "local" else None,
+        "filenames": item.filenames,
+        "sha256": item.sha256,
+        "sha256_by_filename": item.sha256_by_filename,
+        "sha256_by_index": item.sha256_by_index,
+        "expected_records": item.expected_records,
+        "snapshot": item.snapshot,
+    }
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _redact_url(value: str) -> str:
+    """Remove credentials, query values and fragments from a public URL record."""
+    try:
+        split = urlsplit(value)
+        port = f":{split.port}" if split.port is not None else ""
+    except ValueError:
+        return "<invalid-url>"
+    hostname = split.hostname or ""
+    if ":" in hostname:
+        hostname = f"[{hostname}]"
+    netloc = f"{hostname}{port}"
+    if split.scheme:
+        return urlunsplit((split.scheme, netloc, split.path, "", ""))
+    return split.path
+
+
+def _redact_url_text(value: str) -> str:
+    """Redact URL-like fragments in low-level error messages."""
+    return re.sub(
+        r"https?://[^\s'\"<>]+",
+        lambda match: _redact_url(match.group(0).rstrip(".,);]")),
+        value,
+    )
+
+
+def _source_destination(item: SourcePlanItem) -> Path:
+    default_name = item.filenames[0] if item.filenames else _source_filename(item.name)
+    value = item.destination or f"source/{default_name}"
+    destination = Path(value)
+    if (
+        destination.is_absolute()
+        or "\\" in value
+        or not destination.parts
+        or any(part in {"", ".", ".."} for part in destination.parts)
+    ):
+        raise ReferenceError(f"Unsafe source destination: {value!r}")
+    return destination
+
+
+def _source_cache_directory(plan: AutoBuildPlan, item: SourcePlanItem) -> Path:
+    destination = _source_destination(item)
+    slug = re_slug(item.source_id)[:48] or "source"
+    return plan.output_dir / destination.parent / f"{slug}-{_source_identity(item)[:16]}"
+
+
+def _source_provenance_path(target: Path) -> Path:
+    return target.with_name(f"{target.name}.source.json")
+
+
+def _source_provenance(
+    item: SourcePlanItem,
+    target: Path,
+    observed_sha256: str,
+) -> dict[str, object]:
+    return {
+        "schema_version": 1,
+        "source_id": item.source_id,
+        "role": item.role,
+        "provider": item.provider,
+        "urls": [_redact_url(url) for url in item.urls],
+        "local_source": item.local_source if item.provider == "local" else None,
+        "requested_sha256": (_expected_source_sha256(item, filename=target.name) or None),
+        "observed_sha256": observed_sha256,
+        "bytes": target.stat().st_size,
+        "identity_sha256": _source_identity(item),
+        "database": item.database or None,
+        "release": item.release or None,
+        "assembly": item.assembly or None,
+        "accession": item.accession or None,
+        "snapshot": item.snapshot or None,
+        "checksum_status": item.checksum_status,
+    }
+
+
+def _write_source_provenance(
+    item: SourcePlanItem,
+    target: Path,
+    observed_sha256: str,
+) -> None:
+    path = _source_provenance_path(target)
+    payload = _source_provenance(item, target, observed_sha256)
+    write_text_atomic(
+        path,
+        json.dumps(payload, indent=2, sort_keys=True) + "\n",
+        error_type=ReferenceError,
+        context=f"source provenance for {item.source_id}",
+    )
+
+
+def _verify_cached_source(target: Path, item: SourcePlanItem) -> str:
+    provenance_path = _source_provenance_path(target)
+    if not target.is_file() or not provenance_path.is_file():
+        raise ReferenceError(
+            f"Source cache has no matching provenance: {item.source_id}/{target.name}"
+        )
+    try:
+        payload = json.loads(provenance_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ReferenceError(
+            f"Source cache provenance is unreadable for {item.source_id}: {error}"
+        ) from None
+    identity = _source_identity(item)
+    if not isinstance(payload, dict) or payload.get("identity_sha256") != identity:
+        raise ReferenceError(
+            f"Source cache belongs to a different origin: {item.source_id}/{target.name}"
+        )
+    observed = _sha256(target)
+    if payload.get("observed_sha256") != observed:
+        raise ReferenceError(
+            f"SHA-256 mismatch from cache provenance: {item.source_id}/{target.name}"
+        )
+    expected = _expected_source_sha256(item, filename=target.name)
+    if expected and observed != expected:
+        raise ReferenceError(f"SHA-256 mismatch for {item.source_id}: {target.name}")
+    return observed
+
+
+@contextmanager
+def _download_lock(directory: Path) -> Iterator[None]:
+    lock_path = directory / ".source-download.lock"
+    with lock_path.open("a+", encoding="utf-8") as stream:
+        fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
+def _metadata_page(
+    page: Any,
+    seen: set[str],
+    total: int | None,
+    *,
+    expected_records: int | None = None,
+) -> int:
     if not isinstance(page, dict) or not isinstance(page.get("entries"), list):
         raise ReferenceError("RNAcentral returned an invalid metadata response")
     hits = page.get("hitCount")
     if type(hits) is not int or hits < 1 or (total is not None and total != hits):
         raise ReferenceError("RNAcentral returned an invalid or changing hit count")
+    if expected_records is not None and hits != expected_records:
+        raise ReferenceError(
+            f"RNAcentral returned {hits} records; the pinned snapshot requires {expected_records}"
+        )
     for entry in page["entries"]:
         name = entry.get("id") if isinstance(entry, dict) else None
         if not isinstance(name, str) or not name or name in seen:
@@ -121,12 +339,21 @@ class SourcePlanItem:
     format: str
     urls: list[str] = field(default_factory=list)
     sha256: str = ""
+    sha256_by_filename: dict[str, str] = field(default_factory=dict)
+    sha256_by_index: list[str] = field(default_factory=list)
+    expected_records: int | None = None
     multiple: bool = False
     destination: str = ""
     reason: str = ""
     filenames: list[str] = field(default_factory=list)
     provider: str = "url"
     local_source: str | None = None
+    database: str = ""
+    release: str = ""
+    assembly: str = ""
+    accession: str = ""
+    snapshot: str = ""
+    checksum_status: str = "unpinned"
 
     @property
     def resolvable(self) -> bool:
@@ -134,6 +361,17 @@ class SourcePlanItem:
         if self.provider == "local":
             return bool(self.local_source and Path(self.local_source).is_file())
         return bool(self.urls) and all(self.urls)
+
+    @property
+    def pinned(self) -> bool:
+        """Return whether every expected source artifact has a predeclared digest."""
+        if self.sha256_by_filename:
+            return bool(self.filenames) and all(
+                self.sha256_by_filename.get(filename) for filename in self.filenames
+            )
+        if self.sha256_by_index:
+            return self.checksum_status in {"pinned", "snapshot"}
+        return bool(self.sha256)
 
 
 @dataclass
@@ -153,13 +391,51 @@ class AutoBuildPlan:
         """Return whether every source has an explicit URL."""
         return bool(self.sources) and not self.manual_required
 
+    @property
+    def integrity(self) -> dict[str, object]:
+        """Summarize predeclared, dynamic and unpinned source coverage."""
+        static_pinned = [
+            item.source_id
+            for item in self.sources
+            if item.pinned and item.checksum_status != "snapshot"
+        ]
+        dynamic_snapshot = [
+            item.source_id
+            for item in self.sources
+            if item.pinned and item.checksum_status == "snapshot"
+        ]
+        dynamic_observed = [
+            item.source_id
+            for item in self.sources
+            if item.checksum_status == "dynamic" and item.source_id not in dynamic_snapshot
+        ]
+        classified = set(static_pinned) | set(dynamic_snapshot) | set(dynamic_observed)
+        unpinned = [item.source_id for item in self.sources if item.source_id not in classified]
+        return {
+            "source_count": len(self.sources),
+            "static_pinned_count": len(static_pinned),
+            "dynamic_snapshot_count": len(dynamic_snapshot),
+            "dynamic_observed_count": len(dynamic_observed),
+            "unpinned_count": len(unpinned),
+            "static_pinned_sources": static_pinned,
+            "dynamic_snapshot_sources": dynamic_snapshot,
+            "dynamic_observed_sources": dynamic_observed,
+            "unpinned_sources": unpinned,
+        }
+
     def as_dict(self) -> dict[str, object]:
         """Return a serializable plan."""
         payload = asdict(self)
+        rows = payload.get("sources")
+        if isinstance(rows, list):
+            for row in rows:
+                if isinstance(row, dict) and isinstance(row.get("urls"), list):
+                    row["urls"] = [_redact_url(str(url)) for url in row["urls"]]
         payload["species"] = self.species.as_dict()
         payload["output_dir"] = str(self.output_dir)
         payload["executable"] = self.executable
-        payload["workflow_name"] = workflow_by_id(self.workflow).name
+        payload["integrity"] = self.integrity
+        payload["workflow_name"] = workflow_by_id(self.workflow).display_name
         return payload
 
 
@@ -276,13 +552,21 @@ class AutoBuildManager:
         output_dir: str | Path,
         *,
         spec_file: str | Path | None = None,
+        allow_network: bool = True,
     ) -> AutoBuildPlan:
         """Create a source plan from the frozen Web contract or explicit YAML."""
         workflow = get_workflow(workflow_name)
         species = self.resolve(species_name)
-        destination = Path(output_dir).expanduser().resolve()
+        destination = normalize_absolute_path(
+            output_dir,
+            error_type=ReferenceError,
+            context="auto-build output directory",
+        )
         if spec_file is not None:
             return self._explicit_plan(workflow.id, species, destination, Path(spec_file))
+        reusable_spec = destination / "auto-build.yml"
+        if not allow_network and reusable_spec.is_file() and not reusable_spec.is_symlink():
+            return self._explicit_plan(workflow.id, species, destination, reusable_spec)
         if not species.core:
             from glycornascout.ensembl_autobuild import (
                 ENSEMBL_ONLY_WORKFLOWS,
@@ -294,6 +578,12 @@ class AutoBuildManager:
                     workflow.name,
                     species_name,
                     destination,
+                    allow_network=allow_network,
+                )
+            if not allow_network:
+                raise ReferenceError(
+                    "Offline planning for this non-core workflow requires an explicit "
+                    f"auto-build YAML at {destination / 'auto-build.yml'} or via --spec."
                 )
             template = self.manual_template(
                 workflow.name,
@@ -314,54 +604,100 @@ class AutoBuildManager:
             from glycoserver.source_compiler import source_contract
 
             spec = source_contract.species_spec(species.canonical)
-            rows = source_contract.requirements(workflow.id, species.canonical)
+            rows = call_native_workflow(
+                workflow.public_id, source_contract.requirements, species.canonical
+            )
             from glycoserver import rfam_sources
 
-            rfam = rfam_sources.family_details(workflow.id, species.canonical)
-        sources: list[SourcePlanItem] = []
-        missing: list[str] = []
-        for row in rows:
-            urls: list[str] = []
-            filenames: list[str] = []
-            provider = "url"
-            local_source = None
-            if row["source_id"] == "rfam-family-fastas":
-                provider = "rfam"
-                filenames = [item["filename"] for item in rfam]
-                urls = [rfam_sources.DIRECTORY_URL + filename for filename in filenames]
-            elif row["source_id"] == "rnacentral-metadata-pages":
-                provider = "rnacentral-pages"
-                from glycoserver import rnacentral_sources
-
-                urls = [rnacentral_sources.source_url(species.canonical)]
-                filenames = ["RNAcentral-response-pages.json"]
-            elif row.get("source_url"):
-                urls = [row["source_url"]]
-                filenames = [row["name"]]
-            elif row["source_id"] == "adapter":
-                from glycoserver.reference_contracts import prepared_sources
-
-                local_source = str(prepared_sources(workflow.id, species.canonical)["adapter"])
-                provider = "local"
-                filenames = [row["name"]]
-            item = SourcePlanItem(
-                source_id=row["source_id"],
-                role=row["role"],
-                name=row["name"],
-                format=row["format"],
-                urls=urls,
-                multiple=bool(row.get("multiple")),
-                destination=f"source/{filenames[0] if filenames else row['name']}",
-                reason=""
-                if urls or local_source
-                else "The frozen source contract has no direct URL.",
-                filenames=filenames,
-                provider=provider,
-                local_source=local_source,
+            rfam = call_native_workflow(
+                workflow.public_id, rfam_sources.family_details, species.canonical
             )
-            if not item.resolvable:
-                missing.append(item.source_id)
-            sources.append(item)
+            lock_factory = getattr(source_contract, "source_lock", None)
+            lock_payload = lock_factory() if callable(lock_factory) else {}
+            source_snapshot = (
+                str(lock_payload.get("source_snapshot", ""))
+                if isinstance(lock_payload, dict)
+                else ""
+            )
+            sources: list[SourcePlanItem] = []
+            missing: list[str] = []
+            for row in rows:
+                urls: list[str] = []
+                filenames: list[str] = []
+                provider = "url"
+                local_source = None
+                if row["source_id"] == "rfam-family-fastas":
+                    provider = "rfam"
+                    filenames = [item["filename"] for item in rfam]
+                    urls = [rfam_sources.DIRECTORY_URL + filename for filename in filenames]
+                elif row["source_id"] == "rnacentral-metadata-pages":
+                    provider = "rnacentral-pages"
+                    if row.get("source_url"):
+                        urls = [str(row["source_url"])]
+                    else:
+                        from glycoserver import rnacentral_sources
+
+                        urls = [rnacentral_sources.source_url(species.canonical)]
+                    filenames = ["RNAcentral-response-pages.json"]
+                elif row.get("source_url"):
+                    urls = [row["source_url"]]
+                    filenames = [row["name"]]
+                elif row["source_id"] == "adapter":
+                    provider = "local"
+                    adapter = Path(__file__).with_name("resources") / "surface-seq-adapter.fa"
+                    local_source = str(adapter)
+                    filenames = [row["name"]]
+                item = SourcePlanItem(
+                    source_id=row["source_id"],
+                    role=row["role"],
+                    name=row["name"],
+                    format=row["format"],
+                    urls=urls,
+                    multiple=bool(row.get("multiple")),
+                    destination=f"source/{filenames[0] if filenames else row['name']}",
+                    reason=""
+                    if urls or local_source
+                    else "The frozen source contract has no direct URL.",
+                    filenames=filenames,
+                    provider=provider,
+                    local_source=local_source,
+                    database=str(row.get("database") or ""),
+                    release=str(row.get("release") or ""),
+                    assembly=str(row.get("assembly") or ""),
+                    accession=str(row.get("accession") or ""),
+                    snapshot=str(row.get("snapshot") or ""),
+                    sha256=str(
+                        row.get("sha256")
+                        or (_sha256(Path(local_source)) if local_source is not None else "")
+                    ),
+                    sha256_by_filename={
+                        str(name): str(digest)
+                        for name, digest in cast(
+                            dict[str, str], row.get("sha256_by_filename") or {}
+                        ).items()
+                    },
+                    sha256_by_index=[
+                        str(digest) for digest in cast(list[str], row.get("sha256_by_index") or [])
+                    ],
+                    expected_records=(
+                        int(row["expected_records"])
+                        if row.get("expected_records") is not None
+                        else None
+                    ),
+                    checksum_status=str(
+                        row.get("checksum_status")
+                        or (
+                            "snapshot"
+                            if row.get("sha256_by_index")
+                            else "pinned"
+                            if row.get("sha256_by_filename") or row.get("sha256")
+                            else "unpinned"
+                        )
+                    ),
+                )
+                if not item.resolvable:
+                    missing.append(item.source_id)
+                sources.append(item)
         return AutoBuildPlan(
             workflow=workflow.id,
             species=species,
@@ -369,6 +705,10 @@ class AutoBuildManager:
             output_dir=destination,
             sources=sources,
             manual_required=missing,
+            source_metadata={
+                "provider": "bundled-source-lock",
+                "source_snapshot": source_snapshot,
+            },
         )
 
     def _explicit_plan(
@@ -378,12 +718,27 @@ class AutoBuildManager:
         output_dir: Path,
         spec_file: Path,
     ) -> AutoBuildPlan:
-        if not spec_file.is_file():
-            raise ConfigurationError(f"Auto-build specification does not exist: {spec_file}")
+        selected_spec = normalize_absolute_path(
+            spec_file,
+            error_type=ConfigurationError,
+            context="auto-build specification",
+        )
+        require_regular_file(
+            selected_spec,
+            error_type=ConfigurationError,
+            context="Auto-build specification",
+        )
         try:
-            payload = yaml.safe_load(spec_file.read_text(encoding="utf-8"))
-        except (OSError, UnicodeError, yaml.YAMLError) as error:
-            raise ConfigurationError(f"Invalid auto-build specification: {error}") from error
+            payload = yaml.safe_load(selected_spec.read_text(encoding="utf-8"))
+        except yaml.YAMLError as error:
+            mark = getattr(error, "problem_mark", None)
+            location = f" at line {mark.line + 1}" if mark else ""
+            raise ConfigurationError(f"Invalid auto-build YAML{location}") from None
+        except (OSError, UnicodeError) as error:
+            message = public_native_label(str(error))
+            raise ConfigurationError(
+                f"Could not read auto-build specification: {message}"
+            ) from None
         if not isinstance(payload, dict):
             raise ConfigurationError("Auto-build specification must be a YAML object")
         declared_workflow = payload.get("workflow")
@@ -418,6 +773,28 @@ class AutoBuildManager:
                 isinstance(filename, str) for filename in filenames
             ):
                 raise ConfigurationError(f"auto-build sources[{index}].filenames must be strings")
+            sha256_by_filename = row.get("sha256_by_filename", {})
+            if not isinstance(sha256_by_filename, dict) or not all(
+                isinstance(name, str) and isinstance(digest, str)
+                for name, digest in sha256_by_filename.items()
+            ):
+                raise ConfigurationError(
+                    f"auto-build sources[{index}].sha256_by_filename must be a string map"
+                )
+            sha256_by_index = row.get("sha256_by_index", [])
+            if not isinstance(sha256_by_index, list) or not all(
+                isinstance(digest, str) for digest in sha256_by_index
+            ):
+                raise ConfigurationError(
+                    f"auto-build sources[{index}].sha256_by_index must be a string list"
+                )
+            expected_records = row.get("expected_records")
+            if expected_records is not None and (
+                type(expected_records) is not int or expected_records < 0
+            ):
+                raise ConfigurationError(
+                    f"auto-build sources[{index}].expected_records must be a non-negative integer"
+                )
             item = SourcePlanItem(
                 source_id=str(row.get("source_id") or f"source-{index}"),
                 role=str(row.get("role") or ""),
@@ -425,12 +802,21 @@ class AutoBuildManager:
                 format=str(row.get("format") or ""),
                 urls=urls,
                 sha256=str(row.get("sha256") or ""),
+                sha256_by_filename=sha256_by_filename,
+                sha256_by_index=sha256_by_index,
+                expected_records=expected_records,
                 multiple=bool(row.get("multiple")),
                 destination=str(row.get("destination") or f"source/{row.get('name', index)}"),
                 reason=str(row.get("reason") or ""),
                 filenames=filenames,
                 provider=str(row.get("provider") or "url"),
                 local_source=row.get("local_source"),
+                database=str(row.get("database") or ""),
+                release=str(row.get("release") or ""),
+                assembly=str(row.get("assembly") or ""),
+                accession=str(row.get("accession") or ""),
+                snapshot=str(row.get("snapshot") or ""),
+                checksum_status=str(row.get("checksum_status") or ""),
             )
             if not item.resolvable:
                 missing.append(item.source_id)
@@ -473,13 +859,13 @@ class AutoBuildManager:
     def write_spec(self, plan: AutoBuildPlan, path: str | Path) -> Path:
         """Write a user-editable auto-build YAML matching the plan."""
         destination = Path(path)
-        destination.parent.mkdir(parents=True, exist_ok=True)
         payload: dict[str, Any] = {
             "schema_version": 1,
-            "workflow": workflow_by_id(plan.workflow).name,
+            "workflow": plan.workflow,
             "species": plan.species.scientific_name,
             "assembly": plan.assembly or "custom-assembly",
             **plan.source_metadata,
+            "source_integrity": plan.integrity,
             "sources": [
                 {
                     "source_id": item.source_id,
@@ -488,22 +874,45 @@ class AutoBuildManager:
                     "format": item.format,
                     "urls": item.urls,
                     "sha256": item.sha256,
+                    "sha256_by_filename": item.sha256_by_filename,
+                    "sha256_by_index": item.sha256_by_index,
+                    "expected_records": item.expected_records,
                     "multiple": item.multiple,
                     "destination": item.destination,
                     "reason": item.reason,
                     "filenames": item.filenames,
                     "provider": item.provider,
                     "local_source": item.local_source,
+                    "database": item.database,
+                    "release": item.release,
+                    "assembly": item.assembly,
+                    "accession": item.accession,
+                    "snapshot": item.snapshot,
+                    "checksum_status": item.checksum_status,
                 }
                 for item in plan.sources
             ],
         }
-        destination.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
-        return destination
+        return write_text_atomic(
+            destination,
+            yaml.safe_dump(payload, sort_keys=False),
+            error_type=ReferenceError,
+            context="auto-build specification",
+        )
 
-    def download(self, plan: AutoBuildPlan, *, overwrite: bool = False) -> list[Path]:
+    def download(
+        self,
+        plan: AutoBuildPlan,
+        *,
+        overwrite: bool = False,
+        allow_network: bool = True,
+    ) -> list[Path]:
         """Download every resolved source and return the flattened file list."""
-        mapping = self.download_plan(plan, overwrite=overwrite)
+        mapping = self.download_plan(
+            plan,
+            overwrite=overwrite,
+            allow_network=allow_network,
+        )
         return [
             path
             for value in mapping.values()
@@ -524,85 +933,173 @@ class AutoBuildManager:
                 + ", ".join(plan.manual_required)
                 + ". Generate and edit the YAML template."
             )
-        plan.output_dir.mkdir(parents=True, exist_ok=True)
-        mapping: dict[str, Path | list[Path]] = {}
-        with httpx.Client(
-            follow_redirects=True,
-            timeout=httpx.Timeout(120.0),
-            headers={"User-Agent": "GlycoRNAScout/0.1"},
-        ) as client:
-            for item in plan.sources:
-                if item.role in mapping:
-                    raise ReferenceError(
-                        f"Original source role is specified more than once: {item.role}"
-                    )
-                if item.sha256 and (
-                    not re.fullmatch(r"[0-9a-fA-F]{64}", item.sha256)
-                    or (item.provider != "local" and len(item.urls) != 1)
-                    or item.provider == "rnacentral-pages"
-                ):
-                    raise ReferenceError(
-                        f"{item.source_id}: sha256 requires one source file and 64 hex digits"
-                    )
-                if item.provider == "local":
-                    if item.local_source is None:
-                        raise ReferenceError(f"Local source is missing: {item.source_id}")
-                    source = Path(item.local_source)
-                    filename = item.filenames[0] if item.filenames else source.name
-                    target = plan.output_dir / "source" / _source_filename(filename)
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    if source.resolve() != target.resolve() and (not target.exists() or overwrite):
-                        partial = target.with_suffix(target.suffix + ".part")
-                        try:
-                            shutil.copy2(source, partial)
-                            _verify_source(partial, item)
-                            partial.replace(target)
-                        finally:
-                            partial.unlink(missing_ok=True)
-                    else:
-                        _verify_source(target, item)
-                    mapping[item.role] = target
-                    continue
-                if item.provider == "rnacentral-pages":
-                    mapping[item.role] = self._download_rnacentral_pages(
-                        client, item, plan.output_dir, overwrite, allow_network
-                    )
-                    continue
-                files = self._download_urls(
-                    client,
-                    item,
-                    plan.output_dir,
-                    overwrite,
-                    allow_network,
+        roles: set[str] = set()
+        source_ids: set[str] = set()
+        for item in plan.sources:
+            if item.role in roles:
+                raise ReferenceError(
+                    f"Original source role is specified more than once: {item.role}"
                 )
-                mapping[item.role] = files if item.multiple else files[0]
-        receipt = plan.output_dir / "source-download.json"
-        receipt.write_text(
-            json.dumps(
-                {
-                    "workflow": plan.workflow,
-                    "species": plan.species.as_dict(),
-                    "assembly": plan.assembly,
-                    "sources": {
-                        role: (
-                            [str(path) for path in value] if isinstance(value, list) else str(value)
+            roles.add(item.role)
+            if item.source_id in source_ids:
+                raise ReferenceError(
+                    f"Original source ID is specified more than once: {item.source_id}"
+                )
+            source_ids.add(item.source_id)
+            _source_destination(item)
+            if item.sha256 and (
+                not re.fullmatch(r"[0-9a-fA-F]{64}", item.sha256)
+                or (item.provider != "local" and len(item.urls) != 1)
+                or item.provider == "rnacentral-pages"
+            ):
+                raise ReferenceError(
+                    f"{item.source_id}: sha256 requires one source file and 64 hex digits"
+                )
+            for filename, digest in item.sha256_by_filename.items():
+                _source_filename(filename)
+                if not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+                    raise ReferenceError(
+                        f"{item.source_id}: invalid sha256_by_filename digest for {filename}"
+                    )
+            if item.sha256_by_filename and set(item.filenames) != set(item.sha256_by_filename):
+                raise ReferenceError(
+                    f"{item.source_id}: sha256_by_filename keys differ from filenames"
+                )
+            if any(not re.fullmatch(r"[0-9a-fA-F]{64}", digest) for digest in item.sha256_by_index):
+                raise ReferenceError(
+                    f"{item.source_id}: sha256_by_index contains an invalid digest"
+                )
+            if item.expected_records is not None and item.expected_records < 0:
+                raise ReferenceError(f"{item.source_id}: expected_records must be non-negative")
+            if item.provider == "local":
+                if item.local_source is None:
+                    raise ReferenceError(f"Local source is missing: {item.source_id}")
+                source = normalize_absolute_path(
+                    item.local_source,
+                    error_type=ReferenceError,
+                    context=f"local source {item.source_id}",
+                )
+                require_regular_file(
+                    source,
+                    error_type=ReferenceError,
+                    context=f"Local source {item.source_id}",
+                )
+                validate_utf8_source(
+                    source,
+                    source_format=item.format,
+                    error_type=ReferenceError,
+                    context=f"local source {item.source_id}",
+                )
+        try:
+            with (
+                OutputDirectoryTransaction(plan.output_dir, error_type=ReferenceError),
+                _download_lock(plan.output_dir),
+            ):
+                mapping: dict[str, Path | list[Path]] = {}
+                records: list[dict[str, object]] = []
+                with httpx.Client(
+                    follow_redirects=True,
+                    timeout=httpx.Timeout(120.0),
+                    headers={"User-Agent": "GlycoRNAScout/0.1"},
+                ) as client:
+                    for item in plan.sources:
+                        if item.provider == "local":
+                            source = Path(cast(str, item.local_source)).expanduser()
+                            filename = item.filenames[0] if item.filenames else source.name
+                            target = _source_cache_directory(plan, item) / _source_filename(
+                                filename
+                            )
+                            same_file = source.resolve() == target.resolve()
+                            if not same_file and (overwrite or not target.is_file()):
+                                partial = target.with_name(f".{target.name}.part")
+                                with OutputDirectoryTransaction(
+                                    target.parent,
+                                    error_type=ReferenceError,
+                                ):
+                                    try:
+                                        partial.unlink(missing_ok=True)
+                                        shutil.copy2(source, partial)
+                                        _verify_source(partial, item)
+                                        partial.replace(target)
+                                    finally:
+                                        partial.unlink(missing_ok=True)
+                            if (
+                                same_file
+                                or overwrite
+                                or not _source_provenance_path(target).is_file()
+                            ):
+                                observed = _sha256(target)
+                                if item.sha256 and observed != item.sha256.casefold():
+                                    raise ReferenceError(
+                                        f"SHA-256 mismatch for {item.source_id}: {target.name}"
+                                    )
+                                _write_source_provenance(item, target, observed)
+                            else:
+                                observed = _verify_cached_source(target, item)
+                            mapping[item.role] = target
+                            records.append(_source_provenance(item, target, observed))
+                            continue
+                        if item.provider == "rnacentral-pages":
+                            files = self._download_rnacentral_pages(
+                                client,
+                                item,
+                                plan.output_dir,
+                                overwrite,
+                                allow_network,
+                            )
+                            mapping[item.role] = files
+                            for path in files:
+                                records.append(_source_provenance(item, path, _sha256(path)))
+                            continue
+                        files = self._download_urls(
+                            client,
+                            item,
+                            plan,
+                            overwrite,
+                            allow_network,
                         )
-                        for role, value in mapping.items()
-                    },
-                },
-                indent=2,
-                sort_keys=True,
-            )
-            + "\n",
-            encoding="utf-8",
-        )
-        return mapping
+                        mapping[item.role] = files if item.multiple else files[0]
+                        for path in files:
+                            records.append(_source_provenance(item, path, _sha256(path)))
+                    receipt = plan.output_dir / "source-download.json"
+                    write_text_atomic(
+                        receipt,
+                        json.dumps(
+                            {
+                                "schema_version": 2,
+                                "workflow": plan.workflow,
+                                "species": plan.species.as_dict(),
+                                "assembly": plan.assembly,
+                                "integrity": plan.integrity,
+                                "sources": {
+                                    role: (
+                                        [str(path) for path in value]
+                                        if isinstance(value, list)
+                                        else str(value)
+                                    )
+                                    for role, value in mapping.items()
+                                },
+                                "inputs": records,
+                            },
+                            indent=2,
+                            sort_keys=True,
+                        )
+                        + "\n",
+                        error_type=ReferenceError,
+                        context="source download receipt",
+                    )
+                    return mapping
+        except ReferenceError:
+            raise
+        except (OSError, UnicodeError, httpx.HTTPError, KeyError, TypeError, ValueError) as error:
+            message = public_native_label(_redact_url_text(str(error)))
+            raise ReferenceError(f"Reference source download failed: {message}") from None
 
     def _download_urls(
         self,
         client: httpx.Client,
         item: SourcePlanItem,
-        output_dir: Path,
+        plan: AutoBuildPlan,
         overwrite: bool,
         allow_network: bool,
     ) -> list[Path]:
@@ -615,10 +1112,9 @@ class AutoBuildManager:
         result: list[Path] = []
         for index, url in enumerate(item.urls):
             filename = item.filenames[index] if item.filenames else Path(urlsplit(url).path).name
-            target = output_dir / "source" / _source_filename(filename)
-            target.parent.mkdir(parents=True, exist_ok=True)
+            target = _source_cache_directory(plan, item) / _source_filename(filename)
             if target.exists() and not overwrite:
-                _verify_source(target, item)
+                _verify_cached_source(target, item)
                 result.append(target)
                 continue
             if not allow_network:
@@ -626,19 +1122,24 @@ class AutoBuildManager:
                     f"Network download is disabled and source is not cached: "
                     f"{item.source_id}/{filename}"
                 )
-            partial = target.with_suffix(target.suffix + ".part")
-            try:
-                with client.stream("GET", url) as response:
-                    response.raise_for_status()
-                    with partial.open("wb") as stream:
-                        for chunk in response.iter_bytes(8 * 1024 * 1024):
-                            stream.write(chunk)
-                _verify_source(partial, item)
-                partial.replace(target)
-            except (httpx.HTTPError, OSError) as error:
-                raise ReferenceError(f"Download failed for {item.source_id}: {error}") from error
-            finally:
-                partial.unlink(missing_ok=True)
+            partial = target.with_name(f".{target.name}.part")
+            with OutputDirectoryTransaction(target.parent, error_type=ReferenceError):
+                try:
+                    with client.stream("GET", url) as response:
+                        response.raise_for_status()
+                        with partial.open("wb") as stream:
+                            for chunk in response.iter_bytes(8 * 1024 * 1024):
+                                stream.write(chunk)
+                    _verify_source(partial, item, filename=filename, index=index)
+                    partial.replace(target)
+                    _write_source_provenance(item, target, _sha256(target))
+                except (httpx.HTTPError, OSError) as error:
+                    message = public_native_label(_redact_url_text(str(error)))
+                    raise ReferenceError(
+                        f"Download failed for {item.source_id}: {message}"
+                    ) from None
+                finally:
+                    partial.unlink(missing_ok=True)
             result.append(target)
         return result
 
@@ -653,7 +1154,6 @@ class AutoBuildManager:
         if len(item.urls) != 1:
             raise ReferenceError("RNAcentral pagination requires exactly one query URL")
         directory = output_dir / "source"
-        directory.mkdir(parents=True, exist_ok=True)
         split = urlsplit(item.urls[0])
         query = dict(parse_qsl(split.query, keep_blank_values=True))
         try:
@@ -678,9 +1178,10 @@ class AutoBuildManager:
         key = hashlib.sha256(page_url(0).encode("utf-8")).hexdigest()
         pointer = directory / f"rnacentral-pages-{key}.json"
         if pointer.is_file() and not overwrite:
-            return self._cached_rnacentral_pages(pointer, key)
+            return self._cached_rnacentral_pages(pointer, key, item)
         if not allow_network:
             raise ReferenceError("RNAcentral metadata has no complete cache for this query")
+        directory.mkdir(parents=True, exist_ok=True)
 
         generation = Path(tempfile.mkdtemp(prefix="rnacentral-pages-", dir=directory))
         result: list[dict[str, str]] = []
@@ -695,18 +1196,40 @@ class AutoBuildManager:
                     raise ReferenceError(
                         f"RNAcentral page at offset {offset} could not be read"
                     ) from error
-                total = _metadata_page(page, seen, total)
+                total = _metadata_page(
+                    page,
+                    seen,
+                    total,
+                    expected_records=item.expected_records,
+                )
                 if len(page["entries"]) != min(size, total - offset):
                     raise ReferenceError(f"RNAcentral page at offset {offset} is incomplete")
+                page_index = len(result)
+                expected_page = _expected_source_sha256(item, index=page_index)
+                if item.sha256_by_index and not expected_page:
+                    raise ReferenceError(f"RNAcentral snapshot has no digest for page {page_index}")
+                canonical_sha = _canonical_json_sha256(page)
+                if expected_page and canonical_sha != expected_page:
+                    raise ReferenceError(
+                        f"RNAcentral page {page_index} differs from the pinned snapshot"
+                    )
                 target = generation / f"RNAcentral-response-pages-{len(result):04d}.json"
                 raw = (json.dumps(page, ensure_ascii=False) + "\n").encode("utf-8")
                 target.write_bytes(raw)
-                result.append({"file": target.name, "sha256": hashlib.sha256(raw).hexdigest()})
+                result.append(
+                    {
+                        "file": target.name,
+                        "sha256": hashlib.sha256(raw).hexdigest(),
+                        "canonical_sha256": canonical_sha,
+                    }
+                )
                 offset += size
             receipt = {
                 "query_sha256": key,
                 "directory": generation.name,
                 "records": total,
+                "page_count": len(result),
+                "snapshot": item.snapshot,
                 "pages": result,
             }
             with tempfile.NamedTemporaryFile(dir=directory, delete=False) as handle:
@@ -722,7 +1245,11 @@ class AutoBuildManager:
         return [generation / entry["file"] for entry in result]
 
     @staticmethod
-    def _cached_rnacentral_pages(pointer: Path, key: str) -> list[Path]:
+    def _cached_rnacentral_pages(
+        pointer: Path,
+        key: str,
+        item: SourcePlanItem,
+    ) -> list[Path]:
         try:
             cache = json.loads(pointer.read_text(encoding="utf-8"))
             if cache["query_sha256"] != key:
@@ -730,20 +1257,34 @@ class AutoBuildManager:
             folder = pointer.parent / _source_filename(cache["directory"])
             paths = []
             seen: set[str] = set()
-            for item in cache["pages"]:
-                path = folder / _source_filename(item["file"])
+            for page_index, record in enumerate(cache["pages"]):
+                path = folder / _source_filename(record["file"])
                 raw = path.read_bytes()
-                if hashlib.sha256(raw).hexdigest() != item["sha256"]:
+                if hashlib.sha256(raw).hexdigest() != record["sha256"]:
                     raise ValueError(f"page checksum differs: {path.name}")
-                _metadata_page(json.loads(raw), seen, cache["records"])
+                page = json.loads(raw)
+                _metadata_page(
+                    page,
+                    seen,
+                    cache["records"],
+                    expected_records=item.expected_records,
+                )
+                expected_page = _expected_source_sha256(item, index=page_index)
+                if item.sha256_by_index and expected_page != _canonical_json_sha256(page):
+                    raise ValueError(f"page differs from pinned snapshot: {path.name}")
                 paths.append(path)
             if not paths or len(seen) != cache["records"]:
                 raise ValueError("record count differs")
+            if item.expected_records is not None and cache["records"] != item.expected_records:
+                raise ValueError("cached record count differs from the pinned snapshot")
+            if item.sha256_by_index and len(paths) != len(item.sha256_by_index):
+                raise ValueError("cached page count differs from the pinned snapshot")
             return paths
         except (OSError, ValueError, KeyError, TypeError, ReferenceError) as error:
+            message = public_native_label(_redact_url_text(str(error)))
             raise ReferenceError(
-                f"Invalid RNAcentral metadata cache; re-download with overwrite: {error}"
-            ) from error
+                f"Invalid RNAcentral metadata cache; re-download with overwrite: {message}"
+            ) from None
 
     def build(
         self,
@@ -753,6 +1294,7 @@ class AutoBuildManager:
         allow_network: bool = True,
     ) -> Path:
         """Download original sources and compile a task-ready native reference ZIP."""
+        ensure_supported_platform()
         from glycornascout.prepared_roles import REQUIRED_ROLES, PreparedRoleBuilder
 
         builder = str(plan.source_metadata.get("builder") or "").casefold()
@@ -771,7 +1313,9 @@ class AutoBuildManager:
                 overwrite=overwrite,
                 allow_network=allow_network,
             )
-            return PreparedRoleBuilder().build(plan, sources)
+            result = PreparedRoleBuilder().build(plan, sources)
+            self._record_build_identity(plan, result, native=None)
+            return result
         if not plan.species.core:
             from glycornascout.ensembl_autobuild import (
                 ENSEMBL_ONLY_WORKFLOWS,
@@ -784,7 +1328,9 @@ class AutoBuildManager:
                     overwrite=overwrite,
                     allow_network=allow_network,
                 )
-                return EnsemblOnlyBuilder(self.runtime).build(plan, sources)
+                result = EnsemblOnlyBuilder(self.runtime).build(plan, sources)
+                self._record_build_identity(plan, result, native=None)
+                return result
             raise ReferenceError(
                 f"{workflow_by_id(plan.workflow).name} requires cross-database sources "
                 "for a non-core species. "
@@ -796,7 +1342,9 @@ class AutoBuildManager:
             expected = source_contract.species_spec(plan.species.canonical)["assembly"]
             roles = {
                 row["role"]
-                for row in source_contract.requirements(plan.workflow, plan.species.canonical)
+                for row in call_native_workflow(
+                    plan.workflow, source_contract.requirements, plan.species.canonical
+                )
             }
         if plan.assembly != expected:
             raise ReferenceError(
@@ -816,56 +1364,120 @@ class AutoBuildManager:
         )
         return self._compile_core_sources(plan, sources)
 
+    def _record_build_identity(
+        self,
+        plan: AutoBuildPlan,
+        public_bundle: Path,
+        *,
+        native: Path | None,
+    ) -> Path:
+        source_receipt = plan.output_dir / "source-download.json"
+        receipt = plan.output_dir / "reference-build.json"
+        payload = {
+            "schema_version": 1,
+            "workflow": plan.workflow,
+            "species": plan.species.as_dict(),
+            "assembly": plan.assembly,
+            "source_download_sha256": (
+                _sha256(source_receipt) if source_receipt.is_file() else None
+            ),
+            "native_bundle": (
+                {"path": str(native), "sha256": _sha256(native)} if native is not None else None
+            ),
+            "public_bundle": {
+                "path": str(public_bundle),
+                "sha256": _sha256(public_bundle),
+            },
+        }
+        return write_text_atomic(
+            receipt,
+            json.dumps(payload, indent=2, sort_keys=True) + "\n",
+            error_type=ReferenceError,
+            context="reference build receipt",
+        )
+
     def _compile_core_sources(
         self, plan: AutoBuildPlan, sources: dict[str, Path | list[Path]]
     ) -> Path:
-        with activated_runtime(self.runtime):
-            from glycoserver.raw_references import normalize_direct
-            from glycoserver.source_compiler.source_contract import MINIMAL_SCHEMA
+        try:
+            with activated_runtime(self.runtime):
+                from glycoserver.raw_references import normalize_direct
+                from glycoserver.source_compiler.source_contract import MINIMAL_SCHEMA
+        except (ImportError, OSError, RuntimeError, ValueError) as error:
+            message = public_native_label(_redact_url_text(str(error)))
+            raise ReferenceError(f"Could not load the reference compiler: {message}") from None
 
-            design = {
-                "pipeline_id": plan.workflow,
-                "species": plan.species.canonical,
-                "assembly": plan.assembly,
-                "reference_source": "custom",
-                "reference_input_schema": MINIMAL_SCHEMA,
-            }
+        with activated_runtime(self.runtime):
+            design = native_design(
+                plan.workflow,
+                species=plan.species.canonical,
+                assembly=plan.assembly,
+                reference_source="custom",
+                reference_input_schema=MINIMAL_SCHEMA,
+            )
             combined = _combined_inputs(sources)
             try:
                 if not combined:
                     resolved = normalize_direct(plan.output_dir / "native-build", design, sources)
-                    return Path(resolved["reference_bundle"])
+                    native = Path(resolved["reference_bundle"])
+                    public = plan.output_dir / "public-reference.zip"
+                    with OutputDirectoryTransaction(
+                        public.parent,
+                        error_type=ReferenceError,
+                    ):
+                        published = public_reference_bundle(
+                            native,
+                            plan.workflow,
+                            destination=public,
+                        )
+                    self._record_build_identity(plan, published, native=native)
+                    return published
                 from glycoserver import rfam_sources, rnacentral_sources
 
                 destination = plan.output_dir / "combined-native-build"
-                destination.mkdir(exist_ok=True)
-                with tempfile.TemporaryDirectory(prefix="compile-", dir=destination) as work:
+                with (
+                    OutputDirectoryTransaction(destination, error_type=ReferenceError),
+                    tempfile.TemporaryDirectory(prefix="compile-", dir=destination) as work,
+                ):
                     folder = Path(work)
                     expanded = dict(sources)
                     for role, path in combined.items():
                         if role == "source__rfam-family-fastas":
                             families = [
                                 row["filename"]
-                                for row in rfam_sources.family_details(
-                                    plan.workflow, plan.species.canonical
+                                for row in call_native_workflow(
+                                    plan.workflow,
+                                    rfam_sources.family_details,
+                                    plan.species.canonical,
                                 )
                             ]
                             expanded[role] = rfam_sources.split_families(
                                 path, folder / "rfam", families
                             )
                         else:
-                            expanded[role] = rnacentral_sources.expand(path, folder / "rnacentral")
+                            expanded[role] = rnacentral_sources.expand(
+                                path,
+                                folder / "rnacentral",
+                            )
                     try:
                         compiled = normalize_direct(folder, design, expanded)
-                        return Path(compiled["reference_bundle"]).replace(
+                        native = Path(compiled["reference_bundle"]).replace(
                             destination / "native-reference.zip"
                         )
+                        published = public_reference_bundle(
+                            native,
+                            plan.workflow,
+                            destination=destination / "public-reference.zip",
+                        )
+                        self._record_build_identity(plan, published, native=native)
+                        return published
                     finally:
                         log = folder / "original-file-conversion/compiled/compile.log"
                         if log.is_file():
                             shutil.copyfile(log, destination / "compile.log")
-            except (ValueError, OSError) as error:
-                raise ReferenceError(f"Reference source compilation failed: {error}") from error
+            except (ImportError, KeyError, OSError, RuntimeError, TypeError, ValueError) as error:
+                message = public_native_label(_redact_url_text(str(error)))
+                raise ReferenceError(f"Reference source compilation failed: {message}") from None
 
 
 def _combined_inputs(sources: dict[str, Path | list[Path]]) -> dict[str, Path]:

@@ -1,0 +1,17 @@
+[
+  "/mnt/raid/wutian/.conda/envs/glycorna/bin/rsem-calculate-expression",
+  "--star",
+  "--star-path",
+  "/mnt/raid/wutian/.conda/envs/glycorna/bin",
+  "--star-gzipped-read-file",
+  "--paired-end",
+  "--strandedness",
+  "none",
+  "--no-bam-output",
+  "-p",
+  "16",
+  "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata/24-Cell-rerun-GSE224128/GSE224128/fastq/SRR23286303_1.fastq.gz",
+  "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata/24-Cell-rerun-GSE224128/GSE224128/fastq/SRR23286303_2.fastq.gz",
+  "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol-24-Cell-rerun-GSE224128/reference/rsem-mm10-m21",
+  "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol-24-Cell-rerun-GSE224128/data/rnaseq/SRR23286303"
+]

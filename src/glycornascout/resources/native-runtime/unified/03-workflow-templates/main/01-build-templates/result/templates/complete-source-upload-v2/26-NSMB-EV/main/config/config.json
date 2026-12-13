@@ -1,0 +1,24 @@
+{
+  "study": "26 NSMB EV",
+  "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/complete-source-upload-v2/26-NSMB-EV/source",
+  "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+  "threads": 4,
+  "references": {
+    "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ev/source-sequences-v3/rat",
+    "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ev/source-sequences-v3/zebrafish",
+    "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ev/source-sequences-v3/fruit-fly",
+    "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ev/source-sequences-v3/yeast",
+    "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ev/source-sequences-v3/arabidopsis",
+    "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ev/source-sequences-v3/mouse",
+    "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ev/source-sequences-v3/human"
+  },
+  "parameters": {},
+  "tools": {
+    "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+    "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+  },
+  "reference_revision": "source-sequences-v3",
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "reference_policy": "unified reference; original paper references are download-only after cutover"
+}

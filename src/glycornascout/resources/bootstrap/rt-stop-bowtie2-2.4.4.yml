@@ -1,0 +1,6 @@
+name: glycornascout-rt-stop-bowtie2-2.4.4
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - bowtie2=2.4.4

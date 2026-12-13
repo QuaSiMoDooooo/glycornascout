@@ -2,7 +2,8 @@ schema_version: 1
 workflow: GlycoRNA RT-stop mapping
 species: human
 reference:
-  mode: prepared
+  mode: custom
+  bundle: references/human-rtstop/public-reference.zip
 samples:
   - sample_id: H9_Input_run1
     condition: Input

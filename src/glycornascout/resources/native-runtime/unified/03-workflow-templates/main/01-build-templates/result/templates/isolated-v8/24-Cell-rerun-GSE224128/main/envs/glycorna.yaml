@@ -1,0 +1,25 @@
+name: glycorna
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.11
+  - snakemake-minimal=9.27.0
+  - cutadapt=5.2
+  - samtools=1.24
+  - bowtie2=2.5.5
+  - trimmomatic=0.39
+  - star=2.7.11b
+  - hisat2=2.2.1
+  - htseq
+  - umi_tools=1.1.6
+  - bbmap=39.01
+  - minimap2
+  - pysam
+  - pandas
+  - scipy
+  - numpy
+  - bioconductor-deseq2
+  - bioconductor-edger
+  - bioconductor-limma
+  - openpyxl

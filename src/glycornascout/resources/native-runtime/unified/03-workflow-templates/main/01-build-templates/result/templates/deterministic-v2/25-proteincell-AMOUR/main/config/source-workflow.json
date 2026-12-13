@@ -1,0 +1,70 @@
+{
+  "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source",
+  "source_resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source",
+  "files": [
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/compare_b1_variants.py",
+      "sha256": "43ec7bab1d4ecb49d3fe2088ed8526fda118b47297de2a0eaaa3a7c321e7c728"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/compare_results.py",
+      "sha256": "ec5f6feb22ddbf314036ed68c162a1af167cf8b33f7eb6bc15ee7e32af98a242"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/deseq2_counts.R",
+      "sha256": "66ad8afc930aee6fa0c2905f7e6a37d2f29bb7ffed5bd9c05ca9bd37bf3ee04a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/fill_readme.py",
+      "sha256": "63c58efe248af5c298c82319c5744dacc4871c3941cdece0299b25abd9b09e65"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/full_variants_B1.sh",
+      "sha256": "b9a10dc95e217e53a107fd2ac98f619c37a1527cc27b91c8bbab2d0556711ed8"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/full_variants_B1_2.sh",
+      "sha256": "631012767be2ef08dddc0ddf5871de6555f1c5cbcfc5c4bbd441958a8fa523d5"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/gene_type_summary.py",
+      "sha256": "ca97ff66a804166cb3aac45f2592d1875f5dd33e96555c20ae883330cd3b4161"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/pilot_variants.sh",
+      "sha256": "92a7c72535275859b1177db84fbc22d37c373ec40d9687579d284726c75dcd17"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/rna_type_comparison.py",
+      "sha256": "263aec70e0ce94ff4c70e2c33b35b658053303de422041abaac1b8365ee7a593"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/rna_type_figures.py",
+      "sha256": "f25b3b0c9d3238c7ecffb83a0851c1633c7f18440ffc42091e2a6c77a4307835"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/run_pipeline.sh",
+      "sha256": "a7bd12e616ce792f8d1ff219c1f4cd4f2a4a04c01aeda08a699789756089c7db"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/run_pipeline_seqkit.sh",
+      "sha256": "de1d88ab628b5136877f7241ced8b88cd57149f09a962b429fd6d2782883a072"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/run_pipeline_shm.sh",
+      "sha256": "cfbbe5947c42d7ccd86fb24821f1e237d967eeaf01b3dbdb415beb72e2286ce7"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/run_star_featurecounts.sh",
+      "sha256": "31dae82a2f692edf7b6f6255cdb8ef3f704e1bb78d406c344ecba6a52a4997a5"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/sample_summary.py",
+      "sha256": "6e2a21bf7fa19c2c4ff85d87ef476f6e7654941ac7df87ffc6dd73d660fff46c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-proteincell-AMOUR/source/scripts/sink_sensitivity.py",
+      "sha256": "ecee8ebb2222b8aac14523888a58c7109c37602b451e0f11ad40e8a56a3ddec9"
+    }
+  ]
+}

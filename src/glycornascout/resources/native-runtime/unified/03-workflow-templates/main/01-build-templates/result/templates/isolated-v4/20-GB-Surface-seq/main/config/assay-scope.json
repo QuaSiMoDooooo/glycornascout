@@ -1,0 +1,9 @@
+{
+  "allowed": [
+    "surface-seq",
+    "surface-fishseq"
+  ],
+  "retained": "EL4 Surface-seq 与 PBMC Surface-FISHseq 的 csRNA 发现及对应阴性/方法对照",
+  "excluded": "isFISH 分选后的 10x 单细胞转录组用于细胞身份核对，未纳入",
+  "evidence": "README.md §1.1、§4、§5"
+}

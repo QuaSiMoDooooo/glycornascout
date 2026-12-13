@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "analysis_date": "2026-11-19",
+  "coordinate_system": "mature-RNA-1-based",
+  "mapping_rule": "exact full-sequence SHA-256 within the same species",
+  "assertion_policy": "presence-only; every packaged observation has assertion=present; source measurements are audit inputs only.",
+  "sources": [
+    {
+      "name": "MODOMICS",
+      "url": "https://iimcb.genesilico.pl/modomics/",
+      "assertion": "present"
+    },
+    {
+      "name": "T-Psi-C",
+      "url": "https://tpsic.igcz.poznan.pl/",
+      "assertion": "present"
+    },
+    {
+      "name": "Sci-ModoM",
+      "url": "https://scimodom.dieterichlab.org/",
+      "assertion": "present"
+    }
+  ],
+  "observation_count": 2665,
+  "sequence_count": 151,
+  "observations_by_species": {
+    "fruit-fly": 288,
+    "human": 748,
+    "mouse": 319,
+    "rat": 405,
+    "yeast": 905
+  },
+  "observations_by_source": {
+    "MODOMICS": 974,
+    "Sci-ModoM": 68,
+    "T-Psi-C": 1623
+  },
+  "source_files": {
+    "modomics-trna-current.json": {
+      "sha256": "45d5a7da5f5efd4cfc49b31f6a0b1a7977c5541aa298d3101770ee00e917d8b4",
+      "bytes": 339821,
+      "path": "test/tool-other-mods/main/01-source-survey/data/raw/modomics-trna-current.json"
+    },
+    "modomics-modifications-current.json": {
+      "sha256": "0a8e5167bc5f1f0de3fd2cb3d3489987c82671c9bdbdc2e1ce7fa6ae7867079b",
+      "bytes": 232012,
+      "path": "test/tool-other-mods/main/01-source-survey/data/raw/modomics-modifications-current.json"
+    },
+    "api-list.json": {
+      "sha256": "83d878fcd07f543be2a21f018fea405952a4ab21d999e9576a9342a6b33e4635",
+      "bytes": 676020,
+      "path": "test/tool-other-mods/main/01-source-survey/data/raw/api-list.json"
+    },
+    "modomics-current-rnas.tsv": {
+      "sha256": "003f9f2101fecb85467ad44d60e4e3c97fce98d148e66362ef8a61a5c76465d0",
+      "bytes": 34920,
+      "path": "test/tool-other-mods/main/02-evidence-integration/result/modomics-current-rnas.tsv"
+    },
+    "modomics-current-sites.tsv": {
+      "sha256": "89aeb0f545b8ff061a7629098f18f59e2638b0c1c3dee8a7233013878adfa369",
+      "bytes": 71989,
+      "path": "test/tool-other-mods/main/02-evidence-integration/result/modomics-current-sites.tsv"
+    },
+    "broader-trna-modification-sites.tsv": {
+      "sha256": "8ecb47652ae2b70739afe7f8635c5045f2956935145a45195f25f18cf64fb862",
+      "bytes": 394746,
+      "path": "test/tool-other-mods/main/01-source-survey/results/broader-trna-modification-sites.tsv"
+    },
+    "actb-transcript-tracks.tsv": {
+      "sha256": "d9236f30ef1583583d562e8acee223a3abe6569d3b9d7942207be133c7802eee",
+      "bytes": 16701,
+      "path": "test/tool-other-mods/main/01-source-survey/result/scimodom/actb-transcript-tracks.tsv"
+    },
+    "actb-projection-summary.json": {
+      "sha256": "bff2bce914b36ba7d0374dc32d15c3380b373bfe996b7fbe30115a33720f7872",
+      "bytes": 1775,
+      "path": "test/tool-other-mods/main/01-source-survey/result/scimodom/actb-projection-summary.json"
+    },
+    "scimodom-dataset-summary.json": {
+      "sha256": "147010171cae07c404228ea1fa499474af8733c373722d5d02c5ea76e51b1639",
+      "bytes": 14620,
+      "path": "test/tool-other-mods/main/01-source-survey/result/scimodom/dataset-summary.json"
+    },
+    "scimodom-datasets.json": {
+      "sha256": "140ebfd2d23b28c06518f591388d2f5f055bbea5d3b19290a27251e1203bbc4c",
+      "bytes": 168410,
+      "path": "test/tool-other-mods/main/01-source-survey/data/raw/scimodom/scimodom-datasets.json"
+    },
+    "downloaded-data-manifest.tsv": {
+      "sha256": "c882634ac85473a3ea0a558c0f9174cf41d70e8cf6d43e16b04f178a0a86c8a6",
+      "bytes": 18401,
+      "path": "test/tool-other-mods/docs/data-manifest.tsv"
+    },
+    "actb-coordinate-source.tsv": {
+      "sha256": "51e7c9ffeb8aacaf7d43506ff90adaf4c6bfc64802dcab7facf6f2b0729359ff",
+      "bytes": 301917444,
+      "path": "../GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ont/human/sources/rna_coordinates.tsv"
+    },
+    "Prostate_cancer_C4-2_siFBL_1.bedrmod": {
+      "sha256": "ef5d3da7d320817224bf2f37cb8331cffe8229319036cb77a8308b79169fa071",
+      "bytes": 1496820,
+      "path": "test/tool-other-mods/main/01-source-survey/data/raw/scimodom/Prostate_cancer_C4-2_siFBL_1.bedrmod"
+    },
+    "HEK293_50__WT.bedrmod": {
+      "sha256": "b2a63b95329b6de7f184b826b24c1c4e9d825cc155639a82c05ab30c2c1196f4",
+      "bytes": 16858680,
+      "path": "test/tool-other-mods/main/01-source-survey/data/raw/scimodom/HEK293_50__WT.bedrmod"
+    },
+    "Prostate_cancer_C4-2_siCTRL_1.bedrmod": {
+      "sha256": "0eadba5820d1250d3e298395c69358db47f60926e08718786ffa0a3a5683f00d",
+      "bytes": 1496813,
+      "path": "test/tool-other-mods/main/01-source-survey/data/raw/scimodom/Prostate_cancer_C4-2_siCTRL_1.bedrmod"
+    }
+  },
+  "artifacts": {
+    "rna-modifications.tsv": {
+      "sha256": "4a8ffb172bb9e7b2c6db36bb3cf5bae7a7c8f4baae9c13214302c9f99405ec28",
+      "bytes": 1142302
+    },
+    "rna-modification-sequences.json": {
+      "sha256": "06b92122b322f332042ded64d9ad9a0b0f5f98872dc48c3988597535a587fa91",
+      "bytes": 84150
+    }
+  }
+}

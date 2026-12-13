@@ -1,9 +1,38 @@
 # Reference auto-build
 
-Auto-build resolves original database sources and records every download before
-native compilation.
+Auto-build resolves original database sources, verifies their identity and
+records every download before native compilation. The workflow registry,
+source contracts and compilers are shipped in the wheel; no Web or pipeline
+checkout is required.
 
-## Prepared references
+## Support boundary
+
+All twelve workflows have an executable planning path for each of the seven
+registered core species:
+
+| Species | Core assembly |
+| --- | --- |
+| human | GRCh38 |
+| mouse | GRCm39 |
+| rat | GRCr8 |
+| zebrafish | GRCz11 |
+| fruit-fly | BDGP6 |
+| yeast | R64 |
+| Arabidopsis | TAIR10 |
+
+That is 84 workflow/species plan combinations. A plan is not a claim that every
+upstream service is permanently available. Execution additionally requires a
+successful source download, a complete compiled bundle and the native tools
+reported by `doctor`.
+
+For non-core species:
+
+- Surface-FISHseq, MERR HRP-seq, AMOUR, SCOOPS-seq and GalNAz-ONT glycoRNA
+  profiling can resolve official Ensembl metadata and source URLs;
+- other workflows require a complete explicit source YAML or a prepared-role
+  YAML that declares every workflow source role.
+
+## Web-staged prepared references
 
 ```yaml
 reference:
@@ -11,30 +40,126 @@ reference:
 ```
 
 Use one of the seven registered core species. The package reads the frozen
-registry selected by the Web server.
+workflow registry bundled in the wheel, but it does not bundle the external
+reference payloads themselves. This mode is available only inside a deployment
+where the original Web application has already staged the matching reference.
+The packaged runtime rejects it in a clean third-party environment with an
+actionable error and directs the caller to `auto-build` or a local `custom`
+root/bundle.
 
-## Custom reference ZIP
+## Custom reference source
+
+Use `root` for an already prepared directory that contains
+`web-reference.json` and its payload files:
 
 ```yaml
 reference:
   mode: custom
-  bundle: /data/references/workflow-species-reference.zip
+  root: /path/to/ready-reference
   assembly: GRCh38-custom
 ```
 
-The ZIP follows the selected workflow source-only contract.
+Use `bundle` for a reference or source ZIP that must be unpacked and
+materialized during execution. `zip` is an input alias for `bundle`:
+
+```yaml
+reference:
+  mode: custom
+  bundle: /path/to/reference.zip
+  assembly: GRCh38-custom
+```
+
+Provide exactly one of `root` and `bundle`/`zip`. Replace the documented
+placeholder path with an existing local path before running the command.
+The directory or ZIP follows the selected workflow source-only contract.
+
+## Plan and execution phases
+
+`glycornascout reference` is a pure planning command by default:
+
+```bash
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/human-merr-hrp-seq
+```
+
+It writes only `config.json` and `effective.json` under `<out>/plan`, or under
+`--plan-dir`. Planning does not discover the native runtime, access the network,
+write a source template, download files, unpack a ZIP or build an index.
+
+`--write-template`, `--download` and `--build` enter the execution phase.
+`--write-template` writes the resolved source template to the given path;
+relative paths are resolved from the current working directory. `--dry-run`
+keeps the pure planning behavior and cannot be combined with any action flag.
+`--download` and `--build` are mutually exclusive; `--build` includes the
+required source downloads.
+
+### Offline planning and build
+
+Use `--offline` for an air-gapped rebuild:
+
+```bash
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/human-merr-hrp-seq \
+  --build \
+  --offline
+```
+
+Offline mode:
+
+- disables remote species resolution;
+- requires `--spec` or a regular `<out>/auto-build.yml`;
+- accepts only a source cache whose origin identity and observed checksum still
+  match the plan;
+- never falls back to an online request after a cache miss.
+
+If the source plan has not been written, create it during an online preparation
+step:
+
+```bash
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/human-merr-hrp-seq \
+  --write-template auto-build.yml
+```
+
+The explicit equivalent is:
+
+```bash
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/human-merr-hrp-seq \
+  --spec /path/to/reference-sources.yml \
+  --build \
+  --offline
+```
+
+`allow_network: false` in a typed analysis model is the same contract exposed
+as `allow_network=False` in `GlycoRNAScout.reference_build()`.
 
 ## Auto-build
+
+Auto-build is the self-contained third-party path:
 
 ```yaml
 reference:
   mode: auto-build
   auto_build:
-    output_dir: /data/references/my-species
-    spec_file: /data/references/my-species-sources.yml
+    output_dir: /path/to/generated-reference
+    spec_file: /path/to/reference-sources.yml
     allow_network: true
     execute: true
 ```
+
+The first online build has substantial download, temporary-disk and compile
+costs. With a complete cache for the same workflow, species, provider release
+and source roles, `allow_network: false` reuses that cache. A cache miss stops
+before any species-resolution or source-download HTTP request.
 
 ## Source plan
 
@@ -42,7 +167,7 @@ reference:
 glycornascout reference \
   --workflow "MERR HRP-seq" \
   --species human \
-  --out /data/references/human-merr \
+  --out /path/to/human-merr-hrp-seq \
   --write-template auto-build.yml
 ```
 
@@ -54,12 +179,12 @@ For a registered core species, execute the native source compiler directly:
 glycornascout reference \
   --workflow "MERR HRP-seq" \
   --species human \
-  --out /data/references/human-merr \
+  --out /path/to/human-merr-hrp-seq \
   --build
 ```
 
 This downloads the declared original sources and writes a task-ready
-`native-reference.zip`. Rfam family roles are planned as their complete
+`public-reference.zip`. Rfam family roles are planned as their complete
 accession-specific file set. RNAcentral page queries are expanded to all pages
 before compilation. The downloaded role map and source receipt remain under the
 auto-build output directory.
@@ -79,11 +204,11 @@ An optional `sha256` pins a single local or URL source, including reused downloa
 
 ## Ensembl-only non-core workflows
 
-The `reference` command can prepare bundles for non-core species. Submitting
-them through `identify` also requires a native runtime that accepts a custom
-species profile. The current active WebServer registry accepts the seven core
-profiles for execution. The package reports a rejected profile without
-substituting a core assembly.
+The `reference` command can prepare bundles for non-core species. Reference
+preparation and scientific workflow acceptance are separate checks: the
+selected workflow must consume the roles produced by the compiler, and the
+bound assembly must remain explicit. The package never substitutes a core
+assembly for a rejected custom profile.
 
 The following workflows can resolve a non-core scientific name or Ensembl
 species slug automatically:
@@ -104,13 +229,17 @@ metadata directly; it is never inferred from an FTP filename.
 glycornascout reference \
   --workflow "AMOUR" \
   --species "Canis lupus familiaris" \
-  --out /data/references/dog-amour \
+  --out /path/to/dog-amour \
   --build
 ```
 
 An unknown species or missing Ensembl source returns an actionable error. For
 cross-database workflows such as GlycoRNA RT-stop mapping, rPAL-seq, Large-EV glycoRNA profiling and VEGF-A165 RNA capture, use an explicit
 source YAML.
+
+For offline reuse, pass `--spec <out>/auto-build.yml`. A non-core Ensembl plan
+cannot be reconstructed offline without that saved metadata because the
+canonical assembly, accession, release and source filenames come from Ensembl.
 
 ## Species resolution
 
@@ -127,8 +256,9 @@ database file, the build stops with the requested species or source role in the
 error. The generated YAML records any unresolved role that needs a URL.
 
 The native compiler bridge uses the frozen source contract for the seven
-registered core species. Non-core `surface`, `merr`, AMOUR, SCOOPS-seq and
-`ont` tasks use the Ensembl-only compiler. Other non-core workflows require an
+registered core species. Non-core Surface-FISHseq, MERR HRP-seq, AMOUR,
+SCOOPS-seq and GalNAz-ONT glycoRNA profiling use the Ensembl-only compiler.
+Other non-core workflows require an
 explicit source specification and their complete workflow-specific compiler.
 
 ## Explicit source YAML
@@ -205,15 +335,20 @@ checksum in the generated manifest, and writes `<workflow>-custom-reference.zip`
 | WGA glycoRNA profiling | adapters_fasta, ncrna_fasta, genome |
 | Surface-FISHseq | genome, gtf, adapter |
 | MERR HRP-seq | genome, gtf |
-| AMOUR, SCOOPS-seq | transcripts, tx2gene, tx2type |
+| AMOUR, SCOOPS-seq | transcripts, tx2gene, tx2type, rna_coordinates |
 | GalNAz-ONT glycoRNA profiling | transcripts, genome, tx2gene |
-| SPCgRNA (N-glycoRNA), TnORNA (Tn-type O-glycoRNA) | blast_fasta, blast_metadata, mature, hairpin |
+| SPCgRNA (N-glycoRNA), TnORNA (Tn-type O-glycoRNA) | blast_fasta, blast_metadata, mature, hairpin, rna_coordinates |
 | rPAL-seq | transcripts, transcript_family |
 | VEGF-A165 RNA capture | transcripts, transcripts_metadata |
 | Large-EV glycoRNA profiling | genome, features, feature_map, assembly_report |
 
 `glycornascout reference --write-template` generates the exact role names,
 formats and filenames for the selected workflow.
+
+For workflows requiring `rna_coordinates`, supply the sidecar for the complete
+selected library. Preserve its reference roles and coordinate systems; when
+there is no direct genomic mapping, record the specific reason rather than
+inventing a genomic location.
 
 ## Integrity
 

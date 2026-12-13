@@ -2,33 +2,87 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import zipfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from contextlib import AbstractContextManager
 from copy import deepcopy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
 import yaml
 
 from glycornascout.autobuild import AutoBuildManager, resolve_species
-from glycornascout.catalog import Workflow, workflow_by_id
-from glycornascout.config import AnalysisConfig, SampleConfig
+from glycornascout.catalog import RT_STOP, Workflow, workflow_by_id
+from glycornascout.config import (
+    AnalysisConfig,
+    SampleConfig,
+    public_species,
+    validate_custom_reference_source,
+)
 from glycornascout.contract import workflow_contract
-from glycornascout.errors import ConfigurationError, ReferenceError, WorkflowError
+from glycornascout.distribution import ensure_supported_platform
+from glycornascout.errors import (
+    ConfigurationError,
+    GlycoRNAScoutError,
+    ReferenceError,
+    WorkflowError,
+)
+from glycornascout.execution import (
+    OutputDirectoryLock,
+    OutputDirectoryTransaction,
+    normalize_absolute_path,
+    read_utf8_text,
+    write_text_atomic,
+)
 from glycornascout.logging import get_logger
+from glycornascout.paths import assert_physical_paths_disjoint
 from glycornascout.report import generate_result_report
 from glycornascout.results import ResultRepository
-from glycornascout.runtime import RuntimePaths, activated_runtime, discover_runtime
+from glycornascout.runtime import (
+    RuntimePaths,
+    activated_runtime,
+    discover_runtime,
+    engine_key,
+    native_assay,
+    native_reference_bundle,
+    public_native_label,
+    public_native_record,
+)
+from glycornascout.task_plan import (
+    ANALYSIS_RUN_LOCK,
+    ANALYSIS_RUN_RECEIPT,
+    ANALYSIS_RUN_STATE,
+    EffectiveConfig,
+    TaskPlan,
+    analysis_contract_sha256,
+    analysis_input_signatures,
+    read_effective,
+    save_bound_effective,
+)
+from glycornascout.template_adapter import (
+    _source_inventory,
+    _zip_inventory,
+    materialize_native_template,
+    record_bound_reference_source,
+    verify_bound_task,
+)
 
 LOGGER = get_logger("engine")
+
+_RUN_RECEIPT = ANALYSIS_RUN_RECEIPT
+_RUN_STATE = ANALYSIS_RUN_STATE
+_RUN_LOCK = ANALYSIS_RUN_LOCK
+_PUBLIC_RESULTS = Path("analysis/public")
+_PUBLISH_TEMP_PREFIX = ".glycornascout-publish-"
 
 
 @dataclass(frozen=True)
@@ -39,9 +93,9 @@ class AnalysisResult:
     workflow: str
     species: str
     route: str
-    candidates: Path
-    evidence: Path
-    annotations: Path
+    candidates: Path | None
+    evidence: Path | None
+    annotations: Path | None
     configuration: Path
     report: Path | None = None
     motif_directory: Path | None = None
@@ -74,6 +128,84 @@ def _remove_intermediate_data(output: Path) -> bool:
     return True
 
 
+def _archive_reference_root(root: Path, destination: Path) -> Path:
+    """Package a task-local source reference directory without following links."""
+    source = Path(os.path.abspath(root.expanduser()))  # noqa: PTH100
+    if source.is_symlink() or not source.is_dir():
+        raise ReferenceError(f"Custom reference root must be a directory: {source}")
+    manifest = source / "web-reference.json"
+    if manifest.is_symlink() or not manifest.is_file():
+        raise ReferenceError("Custom reference root must contain web-reference.json")
+    if destination.is_symlink() or (destination.exists() and not destination.is_file()):
+        raise ReferenceError(f"Reference snapshot must be a regular file: {destination}")
+    if destination.is_file():
+        try:
+            matches = _zip_inventory(destination) == _source_inventory(source)
+        except (OSError, ValueError, zipfile.BadZipFile, WorkflowError) as error:
+            raise ReferenceError(
+                f"Could not verify the existing reference snapshot: "
+                f"{public_native_label(str(error))}"
+            ) from None
+        if not matches:
+            raise ReferenceError(
+                "Existing task-local reference snapshot differs from the selected "
+                "custom reference source; choose a new output directory"
+            )
+        return destination
+    temporary = destination.with_name(f".{destination.name}.part")
+    entries: list[tuple[Path, zipfile.ZipInfo]] = []
+    for path in sorted(source.rglob("*")):
+        if path.is_symlink():
+            raise ReferenceError(f"Custom reference root contains a symlink: {path}")
+        if path.is_dir():
+            continue
+        if not path.is_file():
+            raise ReferenceError(f"Custom reference root contains a non-regular entry: {path}")
+        relative = path.relative_to(source)
+        if any(part in {"", ".", ".."} for part in relative.parts):
+            raise ReferenceError(f"Unsafe custom reference path: {relative}")
+        info = zipfile.ZipInfo(relative.as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_STORED
+        info.external_attr = 0o600 << 16
+        entries.append((path, info))
+    try:
+        with OutputDirectoryTransaction(destination.parent, error_type=ReferenceError):
+            temporary.unlink(missing_ok=True)
+            try:
+                with zipfile.ZipFile(
+                    temporary, "w", compression=zipfile.ZIP_STORED, allowZip64=True
+                ) as archive:
+                    for path, info in entries:
+                        with (
+                            path.open("rb") as reader,
+                            archive.open(info, "w", force_zip64=True) as writer,
+                        ):
+                            shutil.copyfileobj(reader, writer, 8 * 1024 * 1024)
+                temporary.replace(destination)
+            finally:
+                temporary.unlink(missing_ok=True)
+    except ReferenceError:
+        raise
+    except (OSError, UnicodeError, zipfile.BadZipFile) as error:
+        message = public_native_label(str(error))
+        raise ReferenceError(f"Could not archive custom reference root: {message}") from None
+    return destination
+
+
+def _planned_result(task: TaskPlan, configuration: Path) -> AnalysisResult:
+    """Project a task plan into the public result shape without running it."""
+    return AnalysisResult(
+        job_directory=task.output,
+        workflow=task.workflow.public_id,
+        species=public_species(task.config.species),
+        route=task.workflow.route,
+        candidates=None,
+        evidence=None,
+        annotations=None,
+        configuration=configuration,
+    )
+
+
 def _run_configured_motif(
     config: AnalysisConfig,
     result: AnalysisResult,
@@ -87,38 +219,68 @@ def _run_configured_motif(
     from glycornascout.tools import MotifTool
 
     root = result.job_directory / "analysis/motif"
-    preparation = prepare_site_motif_inputs(
-        result.job_directory,
-        runtime=runtime,
-        output_dir=root / "inputs",
-        cohort=motif.cohort,
-        flank=motif.flank,
-        max_per_label=motif.max_per_label,
-        reference_cache=motif.reference_cache,
-    )
     motif_directory = root / "run"
-    payload = MotifTool(runtime).run(
-        workflow=workflow_by_id(preparation.workflow).name,
-        species=preparation.species,
-        sequences=preparation.sequences,
-        sites=preparation.sites,
-        output_dir=motif_directory,
-        methods=tuple(motif.methods),
-        resource_directory=motif.resource_directory,
-    )
+    with tempfile.TemporaryDirectory(prefix="glycornascout-motif-preparation-") as temporary:
+        staging = Path(temporary)
+        preparation_directory = staging / "preparation"
+        preparation = prepare_site_motif_inputs(
+            result.job_directory,
+            runtime=runtime,
+            output_dir=preparation_directory,
+            cohort=motif.cohort,
+            flank=motif.flank,
+            max_per_label=motif.max_per_label,
+            reference_cache=motif.reference_cache,
+        )
+        materialized_inputs: dict[str, str] = {}
+        for path in sorted(preparation_directory.rglob("*")):
+            if not path.is_file():
+                continue
+            relative = path.relative_to(preparation_directory)
+            destination = (
+                relative.as_posix()
+                if relative.as_posix() in {"sequences.fasta", "sites.tsv"}
+                else f"inputs/{relative.as_posix()}"
+            )
+            materialized_inputs[destination] = read_utf8_text(
+                path,
+                error_type=WorkflowError,
+                context=f"temporary motif preparation {relative.as_posix()}",
+            )
+        payload = MotifTool(
+            runtime,
+            materialized_inputs=materialized_inputs,
+        ).run(
+            workflow=preparation.workflow,
+            species=preparation.species,
+            sequences=preparation.sequences,
+            sites=preparation.sites,
+            output_dir=motif_directory,
+            methods=tuple(motif.methods),
+            resource_directory=motif.resource_directory,
+        )
+    preparation_record = preparation.as_dict()
+    for key in ("sequences", "sites"):
+        preparation_record[key] = str(motif_directory / Path(str(preparation_record[key])).name)
+    if "summary" in preparation_record:
+        preparation_record["summary"] = str(
+            root / "run/inputs" / Path(str(preparation_record["summary"])).name
+        )
     receipt = root / "motif-result.json"
-    receipt.write_text(
+    write_text_atomic(
+        receipt,
         json.dumps(
             {
                 "configuration": str(result.configuration),
-                "input_preparation": preparation.as_dict(),
+                "input_preparation": preparation_record,
                 "result": payload,
             },
             indent=2,
             default=str,
         )
         + "\n",
-        encoding="utf-8",
+        error_type=WorkflowError,
+        context="motif result receipt",
     )
     return motif_directory, receipt
 
@@ -134,13 +296,13 @@ def _sample_design(
         contract.check_sample_roles([sample])
         role = contract.role(sample.template_role)
     group, condition = sample.group, sample.condition
-    if condition and workflow == "scoops":
+    if condition and workflow == "SCOOPS-seq":
         assay, separator, genotype = condition.rpartition("_")
         if separator and assay in {"Input", "SCOOPS"} and genotype in {"WT", "KO"}:
             condition = assay
             group = genotype if group in {"default", genotype} else f"{genotype}-{group}"
     if (
-        workflow in {"spcgrna", "tnorna"}
+        workflow in {"SPCgRNA-N-glycoRNA", "TnORNA-Tn-type-O-glycoRNA"}
         and role is not None
         and condition in {"cancerous", "paracancerous"}
         and group != condition
@@ -149,12 +311,24 @@ def _sample_design(
     r1_keys = [f"s{index}_r1_{offset + 1}" for offset in range(len(sample.fastq1_files))]
     r2_keys = [f"s{index}_r2_{offset + 1}" for offset in range(len(sample.fastq2_files))]
     paths = {
-        key: str(path.expanduser().resolve())
+        key: str(
+            normalize_absolute_path(
+                path,
+                error_type=WorkflowError,
+                context=f"sample FASTQ {key}",
+            )
+        )
         for key, path in zip(r1_keys, sample.fastq1_files, strict=True)
     }
     paths.update(
         {
-            key: str(path.expanduser().resolve())
+            key: str(
+                normalize_absolute_path(
+                    path,
+                    error_type=WorkflowError,
+                    context=f"sample FASTQ {key}",
+                )
+            )
             for key, path in zip(r2_keys, sample.fastq2_files, strict=True)
         }
     )
@@ -165,7 +339,7 @@ def _sample_design(
         "condition": condition,
         "replicate_id": sample.replicate,
         "replicate_provided": sample.replicate is not None,
-        "assay": sample.assay,
+        "assay": native_assay(workflow) if sample.assay is not None else None,
         "library_structure": sample.library_structure or (role.library_structure if role else ""),
         "file_key": r1_keys[0],
         "read1_keys": r1_keys,
@@ -186,6 +360,8 @@ def build_design(
     reference_snapshot: str | None,
     reference_revision: str | None,
     design_species: str | None = None,
+    adapter_parameters: dict[str, int | float] | None = None,
+    replicate_mode: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, str]]:
     """Convert the package YAML into the exact Web/native design contract."""
     samples: list[dict[str, Any]] = []
@@ -198,7 +374,7 @@ def build_design(
     design.update(
         project_name="",
         experiment_name=config.analysis_name,
-        pipeline_id=config.workflow_id,
+        pipeline_id=engine_key(config.workflow_id),
         species=design_species or config.species,
         reference_source=reference_source,
         reference=reference,
@@ -212,6 +388,10 @@ def build_design(
         comparisons=[],
         analysis_parameters=dict(config.parameters),
     )
+    if adapter_parameters is not None:
+        design["adapter_parameters"] = dict(adapter_parameters)
+    if replicate_mode is not None:
+        design["replicate_mode"] = replicate_mode
     if config.target_rna_types is not None:
         design["target_rna_types"] = list(config.target_rna_types)
     else:
@@ -292,6 +472,8 @@ def _execute_native(
     cfg: dict[str, Any],
     bound: Any,
     threads: int,
+    *,
+    runner: Callable[..., subprocess.CompletedProcess[Any]] | None = None,
 ) -> Path:
     from glycoserver import group_runtime
     from glycoserver.literature_results import convert, finish
@@ -305,8 +487,12 @@ def _execute_native(
     ) -> subprocess.CompletedProcess[Any]:
         command = list(command)
         command[command.index("--cores") + 1] = str(threads)
+        environment = dict(environment)
+        environment["GLYCORNASCOUT_EFFECTIVE_CONFIG"] = str(output / "effective.json")
+        environment["GLYCORNASCOUT_TASK_ROOT"] = str(output)
+        environment["GLYCORNASCOUT_ADAPTER_DIR"] = str(output / "native-template/main/src")
         with log_path.open("a", encoding="utf-8") as log:
-            return subprocess.run(
+            return (runner or subprocess.run)(
                 command,
                 cwd=cwd,
                 stdout=log,
@@ -342,7 +528,7 @@ def _execute_native(
                 converter=convert_group,
                 finisher=finish_groups,
                 runner=run,
-                logger=lambda _directory, message: LOGGER.info(message),
+                logger=lambda _directory, message: LOGGER.info(public_native_label(message)),
             ),
         )
 
@@ -374,238 +560,215 @@ def _publish_result_sections(output: Path, design: dict[str, Any], cfg: dict[str
     from glycoserver.result_alignment import save as save_alignment
     from glycoserver.screening_overview import publish as publish_screening
 
-    if design["pipeline_id"] == "cell21":
+    if public_native_label(design["pipeline_id"]) == RT_STOP:
         from glycoserver.cell21_statistics import publish
 
         publish(output, design, rscript=Path(cfg["environment_prefix"]) / "bin/Rscript")
     try:
         save_alignment(output, design)
     except (OSError, ValueError, TypeError) as error:
-        LOGGER.warning("Alignment summary unavailable: %s", error)
+        LOGGER.warning("Alignment summary unavailable: %s", public_native_label(str(error)))
     try:
         publish_screening(output, design)
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error) as error:
-        LOGGER.warning("Screening overview unavailable: %s", error)
+        LOGGER.warning("Screening overview unavailable: %s", public_native_label(str(error)))
 
 
-def _task_file(snapshot: Path, relative: str) -> Path:
-    path = snapshot / relative
-    if path.is_symlink() or not path.resolve().is_relative_to(snapshot.resolve()):
-        raise WorkflowError(f"Native task binding requires a task-local file: {relative}")
-    return path
+def _stage_public_results(
+    output: Path,
+    repository: ResultRepository,
+    staging: Path,
+) -> Path:
+    """Stage all required public exports before the run can be committed."""
+    for name in ("candidates.tsv", "evidence.tsv"):
+        source = output / "analysis/result" / name
+        if not source.is_file() or not source.stat().st_size:
+            raise WorkflowError(f"Required result is missing or empty: {source}")
+    staging.mkdir()
+    for path in (
+        repository.export_table("candidates", staging / "candidates.tsv"),
+        repository.export_table("evidence", staging / "evidence.tsv"),
+        repository.export_artifact("annotations", staging / "candidate-annotations.json"),
+    ):
+        if not path.is_file() or not path.stat().st_size:
+            raise WorkflowError(f"Required public result is missing or empty: {path.name}")
+    return staging
 
 
-def _record_task_file(
-    snapshot: Path, relative: str, data: bytes, provenance: dict[str, Any]
-) -> dict[str, str | None]:
-    _task_file(snapshot, relative).write_bytes(data)
-    checksum = hashlib.sha256(data).hexdigest()
-    previous = provenance["task_payload_sha256"][relative]
-    provenance["task_payload_sha256"][relative] = checksum
-    provenance["task_changes"][relative] = {
-        "before": provenance["original_payload_sha256"].get(relative),
-        "after": checksum,
-    }
-    return {"before": previous, "after": checksum}
+def _utc_timestamp() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def _bind_ont_count(directory: Path, payload: dict[str, Any], value: int | float) -> None:
-    """Apply the sensitivity setting after the native replicate adapter is bound."""
-    snapshot = directory / "native-template"
-    provenance = payload["web_provenance"]
-    relative = "main/src/ont-edger.R"
-    text = _task_file(snapshot, relative).read_text(encoding="utf-8")
-    old = "min.count = 1, min.total.count = 0.75 * ncol(counts)"
-    if text.count(old) != 1:
-        raise WorkflowError("ONT sensitivity binding differs from the supported runtime")
-    replacement = f"min.count = {value}, min.total.count = 0.75 * ncol(counts)"
-    seals = _record_task_file(
-        snapshot, relative, text.replace(old, replacement).encode(), provenance
-    )
-    provenance.setdefault("parameter_patches", []).append(
-        {"parameter": "min_count", "file": relative, "matches": 1, **seals}
-    )
-    payload["parameters"]["web_parameters"]["min_count"] = value
-    relative = "main/config/config.json"
-    native = json.loads(_task_file(snapshot, relative).read_text(encoding="utf-8"))
-    native["parameters"]["web_parameters"]["min_count"] = value
-    native["web_design"]["analysis_parameters"]["min_count"] = value
-    _record_task_file(
-        snapshot, relative, (json.dumps(native, indent=2) + "\n").encode(), provenance
-    )
-
-
-def _bind_rpal_model(directory: Path, payload: dict[str, Any]) -> None:
-    """Enter the native descriptive path before constructing an unestimable model."""
-    relative = "main/src/rpal-enrichment.R"
-    snapshot = directory / "native-template"
-    path = _task_file(snapshot, relative)
-    text = path.read_text(encoding="utf-8")
-    before = (
-        "    dds <- DESeqDataSetFromMatrix(countData = counts[, selected, drop = FALSE], "
-        "colData = cc, design = ~ replicate + condition)\n"
-        """    sizeFactors(dds) <- sf[selected]
-    estimable <- nrow(cc) > qr(model.matrix(~ replicate + condition, data = cc))$rank
-    fitted <- if (estimable) tryCatch({
-      model <- DESeq(dds, fitType = 'local', quiet = TRUE)"""
-    )
-    after = """    replicated <- nlevels(cc$replicate) > 1L
-    design <- if (replicated) model.matrix(~ replicate + condition, data = cc) else NULL
-    rank <- if (replicated) qr(design)$rank else 0L
-    estimable <- replicated && rank == ncol(design) && nrow(cc) > rank
-    fitted <- if (estimable) tryCatch({
-      dds <- DESeqDataSetFromMatrix(countData = counts[, selected, drop = FALSE],
-                                    colData = cc, design = ~ replicate + condition)
-      sizeFactors(dds) <- sf[selected]
-      model <- DESeq(dds, fitType = 'local', quiet = TRUE)"""
-    fallback = "      norm <- counts(dds, normalized = TRUE)"
-    if text.count(before) != 1 or text.count(fallback) != 1:
-        raise WorkflowError("rPAL model binding differs from the supported runtime")
-    text = text.replace(before, after).replace(
-        fallback, "      norm <- sweep(counts[, selected, drop = FALSE], 2L, sf[selected], '/')"
-    )
-    _record_task_file(snapshot, relative, text.encode("utf-8"), payload["web_provenance"])
-
-
-def _bind_cell24_types(directory: Path, payload: dict[str, Any], target: list[str]) -> None:
-    """Select candidates after quantification, testing and correction over all types."""
-    snapshot = directory / "native-template"
-    provenance = payload["web_provenance"]
-    relative = "main/src/cell24-analysis.py"
-    text = _task_file(snapshot, relative).read_text(encoding="utf-8")
-    selection = "                selected = result.loc[result.enriched]"
-    candidates = "                candidates.extend(r for r in records if r['enriched'])"
-    if text.count(selection) != 1 or text.count(candidates) != 1:
-        raise WorkflowError(
-            f"{workflow_by_id('cell24').name} candidate binding differs from the supported runtime"
+def _read_existing_run_receipt(output: Path) -> dict[str, Any] | None:
+    """Return a committed receipt, reject partial contracts, and protect old successes."""
+    receipt = output / _RUN_RECEIPT
+    if receipt.is_symlink():
+        raise WorkflowError(f"Run receipt must not be a symlink: {receipt}")
+    if not receipt.exists():
+        return None
+    if not receipt.is_file():
+        raise WorkflowError(f"Run receipt must be a regular file: {receipt}")
+    try:
+        payload = json.loads(
+            read_utf8_text(
+                receipt,
+                error_type=WorkflowError,
+                context="existing analysis run receipt",
+            )
         )
-    text = text.replace(
-        selection,
-        "                target_types = runner.c['target_rna_types']\n"
-        "                selected = result.loc[\n"
-        "                    result.enriched & result.RNAtype.isin(target_types)]",
-    ).replace(
-        candidates,
-        "                candidates.extend(r for r in records\n"
-        "                                  if r['enriched'] and r['RNAtype'] in target_types)",
-    )
-    _record_task_file(snapshot, relative, text.encode("utf-8"), provenance)
-    payload["target_rna_types"] = target
-    relative = "main/config/config.json"
-    native = json.loads(_task_file(snapshot, relative).read_text(encoding="utf-8"))
-    native["target_rna_types"] = target
-    native["web_design"]["target_rna_types"] = target
-    _record_task_file(
-        snapshot, relative, (json.dumps(native, indent=2) + "\n").encode("utf-8"), provenance
-    )
-
-
-def _bind_ont_secondary(directory: Path, payload: dict[str, Any], value: int) -> None:
-    """Restore the requested aligner setting after the subset guard is installed."""
-    snapshot = directory / "native-template"
-    provenance = payload["web_provenance"]
-    relative = "main/src/workflow-runtime.py"
-    text = _task_file(snapshot, relative).read_text(encoding="utf-8")
-    old = "'map-ont','-N','100','--secondary=yes'"
-    if text.count(old) != 1:
-        raise WorkflowError("ONT alignment binding differs from the supported runtime")
-    replacement = f"'map-ont','-N','{value}','--secondary=yes'"
-    seals = _record_task_file(
-        snapshot, relative, text.replace(old, replacement).encode("utf-8"), provenance
-    )
-    provenance.setdefault("parameter_patches", []).append(
-        {"parameter": "secondary", "file": relative, "matches": 1, **seals}
-    )
-    payload["parameters"]["web_parameters"]["secondary"] = value
-    relative = "main/config/config.json"
-    native = json.loads(_task_file(snapshot, relative).read_text(encoding="utf-8"))
-    native["parameters"]["web_parameters"]["secondary"] = value
-    native["web_design"]["analysis_parameters"]["secondary"] = value
-    _record_task_file(
-        snapshot, relative, (json.dumps(native, indent=2) + "\n").encode("utf-8"), provenance
-    )
-
-
-def _make_task_config(
-    output: Path, design: dict[str, Any], paths: dict[str, str], *, type_subset: bool
-) -> Path:
-    from glycoserver.workflow import make_config
-
-    if not type_subset:
-        return cast(Path, make_config(output, design, paths))
-
-    pid = design["pipeline_id"]
-    if design["reference_source"] != "custom":
-        if pid == "cell24":
-            # Install the package's post-statistics candidate gate after native binding.
-            design = {key: value for key, value in design.items() if key != "target_rna_types"}
-        return cast(Path, make_config(output, design, paths))
-
-    from glycoserver import compact_references, replicate_bindings, rna_types, source_zip
-    from glycoserver.reference_sequences import SNAPSHOT
-    from glycoserver.result_alignment import bind_input_counters
-    from glycoserver.task_reference_sources import consumer
-    from glycoserver.workflow_selection import for_submission
-
-    archive = paths["reference_bundle"]
-    if source_zip.selected(design):
-        archive = source_zip.normalize(archive, output, design)
-    archive, _conversion = compact_references.normalize_archive(archive, output, design)
-    entry = for_submission(design)
-    if entry is None:
-        raise ReferenceError("RNA type selection requires the unified reference runtime")
-    config_path = Path(entry.make_config(output, design, dict(paths, reference_bundle=archive)))
-    cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    if cfg.get("reference_snapshot") != SNAPSHOT:
-        raise ReferenceError("RNA type selection requires a unified reference ZIP")
-    # The Web selector reads the chosen source manifest during binding. For an
-    # upload this manifest exists only after the saved source consumer stages it.
-    if pid != "cell24":
-        bound = consumer(output, cfg)
-        if bound is None:
-            raise ReferenceError("RNA type selection requires a bound reference source")
-        bound.stage_upload(design)
-        rna_types.bind_task(output, design)
-    replicate_bindings.bind_task(output, design)
-    bind_input_counters(output, design)
-    return config_path
-
-
-def _restore_public_design(
-    config_path: Path, design: dict[str, Any], *, type_subset: bool = False
-) -> Path:
-    """Keep user-facing fields in the saved task contract after native binding."""
-    payload = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as error:
+        raise WorkflowError(f"Existing analysis run receipt is not valid JSON: {error}") from None
     if not isinstance(payload, dict):
-        raise WorkflowError(f"Native configuration is not a mapping: {config_path}")
-    payload["web_design"] = deepcopy(design)
-    directory = config_path.parent
-    if design.get("pipeline_id") == "rpal":
-        _bind_rpal_model(directory, payload)
-    if design.get("pipeline_id") == "ont":
-        count = design["analysis_parameters"]["min_count"]
-        if count != payload["parameters"]["web_parameters"]["min_count"]:
-            _bind_ont_count(directory, payload, count)
-        if type_subset:
-            secondary = design["analysis_parameters"]["secondary"]
-            if secondary != payload["parameters"]["web_parameters"]["secondary"]:
-                _bind_ont_secondary(directory, payload, secondary)
-    if type_subset and design.get("pipeline_id") == "cell24":
-        _bind_cell24_types(directory, payload, design["target_rna_types"])
-    data = yaml.safe_dump(payload, sort_keys=False).encode("utf-8")
-    config_path.write_bytes(data)
-    receipt_path = directory / "task-binding.json"
-    if receipt_path.is_file():
-        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
-        receipt["config_sha256"] = hashlib.sha256(data).hexdigest()
-        provenance = payload["web_provenance"]
-        receipt["task_changes"] = provenance["task_changes"]
-        if type_subset:
-            receipt["target_rna_types"] = design["target_rna_types"]
-        if "parameter_patches" in provenance:
-            receipt["parameter_patches"] = provenance["parameter_patches"]
-        receipt_path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
-    return config_path
+        raise WorkflowError("Existing analysis run receipt must contain a JSON object")
+    status = payload.get("status")
+    if status not in {None, "committed"}:
+        raise WorkflowError(
+            f"Existing analysis run receipt is not committed: status={status!r}; "
+            "move the incomplete output aside before retrying"
+        )
+    if status is None:
+        LOGGER.warning(
+            "Treating legacy %s without a status field as a committed result",
+            receipt,
+        )
+    return cast(dict[str, Any], payload)
+
+
+def _remove_generated_path(path: Path) -> None:
+    if path.is_symlink():
+        raise WorkflowError(f"Refusing to replace a symlinked generated path: {path}")
+    if not path.exists():
+        return
+    try:
+        if path.is_dir():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+    except OSError as error:
+        raise WorkflowError(
+            f"Could not clean an incomplete generated path {path}: "
+            f"{public_native_label(str(error))}"
+        ) from None
+
+
+def _prepare_execution_lifecycle(output: Path) -> None:
+    """Protect committed jobs and remove only known artifacts from an uncommitted retry."""
+    if _read_existing_run_receipt(output) is not None:
+        raise WorkflowError(
+            "Output directory already contains a committed GlycoRNAScout result; "
+            "choose a new output directory"
+        )
+    for path in (
+        output / _PUBLIC_RESULTS,
+        output / "analysis/motif",
+        output / "report.html",
+    ):
+        _remove_generated_path(path)
+    analysis_root = output / "analysis"
+    if analysis_root.is_dir():
+        try:
+            temporary_paths = sorted(analysis_root.glob(f"{_PUBLISH_TEMP_PREFIX}*"))
+        except OSError as error:
+            raise WorkflowError(
+                f"Could not inspect incomplete publication directories: "
+                f"{public_native_label(str(error))}"
+            ) from None
+        for path in temporary_paths:
+            _remove_generated_path(path)
+    effective_status = read_effective(output).status
+    if effective_status != "bound":
+        for path in (
+            output / "config.yaml",
+            output / "custom-reference",
+            output / "native-samples.tsv",
+            output / "native-template",
+            output / "reference-build.json",
+            output / "reference-source-binding.json",
+            output / "reference-runtime",
+            output / "task-binding.json",
+            output / "workflow.log",
+            output / ".effective.json.part",
+        ):
+            _remove_generated_path(path)
+        for path in output.glob(".config.json.*.part"):
+            _remove_generated_path(path)
+        if analysis_root.is_dir():
+            for child in sorted(analysis_root.iterdir()):
+                if child.name == "native" and child.is_dir() and not child.is_symlink():
+                    for nested in sorted(child.iterdir()):
+                        if nested.name != "reference-root.zip":
+                            _remove_generated_path(nested)
+                else:
+                    _remove_generated_path(child)
+
+
+def _write_run_state(
+    output: Path,
+    *,
+    status: str,
+    workflow: str,
+    config: AnalysisConfig | None = None,
+    error: BaseException | None = None,
+) -> None:
+    contract_sha256 = None
+    inputs = None
+    if config is not None:
+        task = TaskPlan.from_config(config)
+        contract_sha256 = analysis_contract_sha256(
+            task.config.model_dump(mode="json"),
+            task.effective.model_dump(mode="json"),
+        )
+        inputs = analysis_input_signatures(config)
+    payload: dict[str, Any] = {
+        "schema_version": 2,
+        "status": status,
+        "recoverable": status in {"failed", "staging"},
+        "workflow": workflow,
+        "updated_at": _utc_timestamp(),
+    }
+    if contract_sha256 is not None:
+        payload["contract_sha256"] = contract_sha256
+    if inputs is not None:
+        payload["inputs"] = inputs
+    if error is not None:
+        payload["error_type"] = type(error).__name__
+        payload["message"] = public_native_label(str(error))
+    write_text_atomic(
+        output / _RUN_STATE,
+        json.dumps(payload, indent=2, sort_keys=True) + "\n",
+        error_type=WorkflowError,
+        context="analysis lifecycle state",
+    )
+
+
+def _publish_public_results(
+    output: Path,
+    staged: Path,
+    receipt_payload: dict[str, Any],
+) -> Path:
+    """Publish public files and the final receipt, rolling back if commit fails."""
+    public_dir = output / _PUBLIC_RESULTS
+    public_visible = False
+    try:
+        staged.rename(public_dir)
+        public_visible = True
+        write_text_atomic(
+            output / _RUN_RECEIPT,
+            json.dumps(receipt_payload, indent=2) + "\n",
+            error_type=WorkflowError,
+            context="analysis run receipt",
+        )
+        return public_dir
+    except WorkflowError:
+        if public_visible:
+            _remove_generated_path(public_dir)
+        raise
+    except (OSError, UnicodeError, RuntimeError, ValueError) as error:
+        if public_visible:
+            _remove_generated_path(public_dir)
+        raise WorkflowError(
+            f"Could not commit public results: {public_native_label(str(error))}"
+        ) from None
 
 
 def _uploaded_reference_profile(
@@ -614,29 +777,63 @@ def _uploaded_reference_profile(
     species: str,
     source_species: str,
     assembly: str | None,
+    *,
+    inspect_native: Callable[[Path], Any],
 ) -> tuple[str, str | None]:
     """Match a source ZIP to the task before copying or compiling reference data."""
-    from glycoserver import raw_references, source_zip
-    from glycoserver.reference_uploads import inspect_bundle
-
     design = {"pipeline_id": workflow, "species": species}
     input_schema = None
     try:
         with zipfile.ZipFile(path) as archive:
-            has_manifest = "web-reference.json" in archive.namelist()
-        if has_manifest:
-            profile = inspect_bundle(path)
-        elif raw_references.peek(path, design):
-            profile = inspect_bundle(path, raw_references.manifest_for(workflow, species))
+            info = next(
+                (item for item in archive.infolist() if item.filename == "web-reference.json"), None
+            )
+            manifest = None
+            if info is not None:
+                if info.file_size > 65_536:
+                    raise ValueError("Reference bundle manifest exceeds 64 KiB")
+                manifest = json.loads(archive.read(info))
+                if not isinstance(manifest, dict):
+                    raise ValueError("Reference bundle manifest must be a JSON object")
+        if manifest is not None:
+            from glycoserver.reference_uploads import inspect_bundle
+
+            profile = (
+                inspect_native(path)
+                if manifest.get("contract_version") == 3
+                else inspect_bundle(path)
+            )
         else:
-            profile = source_zip.inspect(path, design)
-            input_schema = source_zip.SCHEMA
+            from glycoserver import raw_references, source_zip
+            from glycoserver.reference_uploads import inspect_bundle
+
+            if raw_references.peek(path, design):
+                profile = inspect_bundle(
+                    path,
+                    raw_references.manifest_for(workflow, species),
+                )
+            else:
+                profile = source_zip.inspect(path, design)
+                input_schema = source_zip.SCHEMA
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
         raise ReferenceError(f"Cannot read the selected reference ZIP: {error}") from error
 
-    for key, expected in design.items():
+    for key, expected in (("pipeline_id", design["pipeline_id"]),):
         if profile[key] != expected:
-            raise ReferenceError(f"Reference ZIP {key} is {profile[key]!r}; expected {expected!r}")
+            actual = (
+                public_native_label(str(profile[key])) if key == "pipeline_id" else profile[key]
+            )
+            wanted = public_native_label(str(expected)) if key == "pipeline_id" else expected
+            raise ReferenceError(f"Reference ZIP {key} is {actual!r}; expected {wanted!r}")
+    accepted_species = {
+        resolve_species(species).canonical,
+        resolve_species(source_species).canonical,
+    }
+    if profile["species"] not in accepted_species:
+        raise ReferenceError(
+            f"Reference ZIP species is {profile['species']!r}; expected one of "
+            f"{sorted(accepted_species)!r}"
+        )
     actual_source = profile.get("source_species")
     if actual_source and (
         not isinstance(actual_source, str)
@@ -656,49 +853,147 @@ def _uploaded_reference_profile(
 class WebserverEngine:
     """Execute a package analysis with the frozen Web registry and native templates."""
 
-    def __init__(self, runtime: RuntimePaths | None = None) -> None:
+    def __init__(
+        self,
+        runtime: RuntimePaths | None = None,
+        *,
+        runtime_context: Callable[[RuntimePaths], AbstractContextManager[RuntimePaths]]
+        | None = None,
+        runner: Callable[..., subprocess.CompletedProcess[Any]] | None = None,
+    ) -> None:
         self._runtime = runtime
+        self._runtime_context = runtime_context
+        self._runner = runner
 
-    def run(self, config: AnalysisConfig) -> AnalysisResult:
-        """Validate, configure and execute one full FASTQ analysis."""
+    def plan(self, config: AnalysisConfig) -> TaskPlan:
+        """Resolve and validate one task without writing files or probing the runtime."""
+        return TaskPlan.from_config(config)
+
+    def render_config(self, task: TaskPlan) -> AnalysisResult:
+        """Materialize only config.json and effective.json for a planned task."""
+        configuration = task.materialize()
+        return _planned_result(task, configuration)
+
+    def execute(self, task: TaskPlan, *, configuration: Path | None = None) -> AnalysisResult:
+        """Enter the side-effect phase for an already rendered executable task."""
+        config, workflow, output = task.config, task.workflow, task.output
+        selected_configuration = configuration or output / "config.json"
+        if not config.execute:
+            return _planned_result(task, selected_configuration)
+        if not selected_configuration.is_file() or not (output / "effective.json").is_file():
+            raise WorkflowError(
+                "Execute requires a rendered task plan. Call render_config before execute."
+            )
+        with OutputDirectoryLock(
+            output / _RUN_LOCK,
+            error_type=WorkflowError,
+            context="analysis output directory",
+        ):
+            if _read_existing_run_receipt(output) is not None:
+                raise WorkflowError(
+                    "Output directory already contains a committed GlycoRNAScout result; "
+                    "choose a new output directory"
+                )
+            # A bound rerun must be checked before reference archiving or template staging
+            # can replace a damaged task file with a freshly generated copy.
+            verify_bound_task(output)
+            _prepare_execution_lifecycle(output)
+            _write_run_state(
+                output,
+                status="staging",
+                workflow=config.workflow_id,
+                config=config,
+            )
+            try:
+                return self._execute_locked(
+                    config,
+                    workflow,
+                    output,
+                )
+            except GlycoRNAScoutError as error:
+                try:
+                    _write_run_state(
+                        output,
+                        status="failed",
+                        workflow=config.workflow_id,
+                        config=config,
+                        error=error,
+                    )
+                except WorkflowError as state_error:
+                    LOGGER.error(
+                        "Could not persist failed run state: %s",
+                        public_native_label(str(state_error)),
+                    )
+                message = public_native_label(str(error))
+                if message == str(error) and error.__cause__ is None:
+                    raise
+                raise type(error)(message) from None
+            except (OSError, ValueError, KeyError, RuntimeError) as error:
+                try:
+                    _write_run_state(
+                        output,
+                        status="failed",
+                        workflow=config.workflow_id,
+                        config=config,
+                        error=error,
+                    )
+                except WorkflowError as state_error:
+                    LOGGER.error(
+                        "Could not persist failed run state: %s",
+                        public_native_label(str(state_error)),
+                    )
+                message = public_native_label(str(error))
+                raise WorkflowError(f"{workflow.display_name}: {message}") from None
+
+    def _execute_locked(
+        self,
+        config: AnalysisConfig,
+        workflow: Workflow,
+        output: Path,
+    ) -> AnalysisResult:
+        """Execute while the caller holds the output-directory lifecycle lock."""
+        try:
+            validate_custom_reference_source(config.reference)
+        except ValueError as error:
+            raise ConfigurationError(str(error)) from None
         runtime = self._runtime or _runtime_for(config)
-        self._runtime = runtime
-        workflow = workflow_by_id(config.workflow_id)
-        output = config.output_dir.expanduser().resolve()
-        output.mkdir(parents=True, exist_ok=True)
-        if (output / "config.yaml").exists():
-            raise WorkflowError(f"Output directory already contains a task configuration: {output}")
+        if config.reference.mode == "prepared" and getattr(runtime, "source", None) == "bundled":
+            raise ConfigurationError(
+                "Prepared references point to references already staged by the Web "
+                "application and are not shipped in the wheel. Use reference.mode: "
+                "auto-build, or select an existing source-only reference with custom "
+                "root/bundle."
+            )
 
         reference_bundle = config.reference.bundle
+        if config.reference.mode == "custom" and config.reference.root is not None:
+            assert_physical_paths_disjoint(config.reference.root, output)
+            reference_bundle = _archive_reference_root(
+                config.reference.root,
+                output / "analysis/native/reference-root.zip",
+            )
         source_species = resolve_species(config.species).canonical
         if config.reference.mode == "auto-build":
             options = config.reference.auto_build
             if options is None:
                 raise ConfigurationError("auto-build options are missing")
-            if not options.execute:
-                manager = AutoBuildManager(runtime)
-                plan = manager.plan(
-                    config.workflow,
-                    config.species,
-                    options.output_dir,
-                    spec_file=options.spec_file,
-                )
-                spec = manager.write_spec(plan, output / "auto-build.yml")
-                raise ConfigurationError(
-                    "Auto-build is planned but not executed. Review "
-                    f"{spec} and set reference.auto_build.execute: true"
-                )
             manager = AutoBuildManager(runtime)
             plan = manager.plan(
                 config.workflow,
                 config.species,
                 options.output_dir,
                 spec_file=options.spec_file,
+                allow_network=options.allow_network,
             )
             if config.reference.assembly is not None and config.reference.assembly != plan.assembly:
                 raise ReferenceError(
                     f"Auto-build assembly is {plan.assembly!r}; "
                     f"expected {config.reference.assembly!r}"
+                )
+            if not options.execute:
+                raise ConfigurationError(
+                    "Auto-build execution is disabled. Use execute: false for a pure plan "
+                    "or enable both execution switches"
                 )
             source_species = plan.species.canonical
             reference_bundle = manager.build(
@@ -707,8 +1002,26 @@ class WebserverEngine:
                 allow_network=options.allow_network,
             )
 
-        with activated_runtime(runtime):
-            return self._run_in_runtime(config, workflow, output, reference_bundle, source_species)
+        try:
+            with (self._runtime_context or activated_runtime)(runtime):
+                return self._run_in_runtime(
+                    config, workflow, output, reference_bundle, source_species, runtime=runtime
+                )
+        except GlycoRNAScoutError:
+            raise
+        except (OSError, ValueError, KeyError, RuntimeError) as error:
+            message = public_native_label(str(error))
+            raise WorkflowError(f"{workflow.display_name}: {message}") from None
+
+    def run(self, config: AnalysisConfig) -> AnalysisResult:
+        """Plan, render and optionally execute one full FASTQ analysis."""
+        if config.execute:
+            ensure_supported_platform()
+        task = self.plan(config)
+        planned = self.render_config(task)
+        if not task.config.execute:
+            return planned
+        return self.execute(task, configuration=planned.configuration)
 
     def _run_in_runtime(
         self,
@@ -717,6 +1030,8 @@ class WebserverEngine:
         output: Path,
         reference_bundle: Path | None,
         source_species: str,
+        *,
+        runtime: RuntimePaths,
     ) -> AnalysisResult:
         try:
             from flask import Flask
@@ -732,31 +1047,37 @@ class WebserverEngine:
             raise WorkflowError(f"Could not import native runtime: {error}") from error
 
         app = Flask("glycornascout-native-runtime")
-        registry = self._runtime.registry_directory if self._runtime else None
         app.config.update(
-            UNIFIED_ROOT=str(self._runtime.unified_root if self._runtime else ""),
-            UNIFIED_REGISTRY=str(registry or ""),
+            UNIFIED_ROOT=str(runtime.unified_root),
+            UNIFIED_REGISTRY=str(runtime.registry_directory or ""),
         )
         with app.app_context():
             entry = current_entry()
             if entry is None:
                 raise WorkflowError("No active unified workflow registry is configured")
-            registered = config.species in workflow_contract(config.workflow_id).species
-            template_species = config.species
-            design_species = config.species
-            if not registered:
-                template_species = str(entry.entry(config.workflow_id)["example"]["species"])
-                design_species = "custom"
+            contract = workflow_contract(config.workflow_id)
+            native_key = engine_key(workflow.public_id)
+            registered = config.species in contract.species
+            if config.reference.mode == "prepared" and not registered:
+                raise ConfigurationError(
+                    f"Prepared reference mode does not support species {config.species!r}; "
+                    "use a custom or auto-build reference"
+                )
+            template_species = config.species if config.reference.mode == "prepared" else "custom"
+            design_species = config.species if registered else "custom"
             template = entry.template(
-                config.workflow_id,
+                native_key,
                 template_species,
                 example=False,
                 include_downloads=False,
             )
+            reference_root_snapshot = (
+                reference_bundle if config.reference.root is not None else None
+            )
             reference_input_schema = None
             if config.reference.mode == "prepared":
                 reference_source = "literature"
-                reference = f"{config.workflow_id}:{config.species}"
+                reference = f"{native_key}:{config.species}"
                 assembly = str(template["assembly"])
                 if config.reference.assembly is not None and config.reference.assembly != assembly:
                     raise ReferenceError(
@@ -770,17 +1091,36 @@ class WebserverEngine:
                     raise ConfigurationError("custom references require a source-only ZIP bundle")
                 reference_source = "custom"
                 reference = "custom"
+                try:
+                    reference_bundle = native_reference_bundle(
+                        reference_bundle.expanduser().resolve(),
+                        workflow.public_id,
+                        output / "analysis/native/reference-upload.zip",
+                    )
+                except (OSError, zipfile.BadZipFile, ValueError) as error:
+                    message = public_native_label(str(error))
+                    raise ReferenceError(
+                        f"Cannot read the selected reference ZIP: {message}"
+                    ) from None
                 assembly, reference_input_schema = _uploaded_reference_profile(
                     reference_bundle.expanduser().resolve(),
-                    config.workflow_id,
+                    native_key,
                     design_species,
                     source_species,
                     config.reference.assembly,
+                    inspect_native=entry.inspect_bundle,
                 )
                 snapshot = None
                 revision = None
+            effective = read_effective(output)
+            execution_config = config.model_copy(
+                update={
+                    "parameters": effective.parameters,
+                    "target_rna_types": effective.target_rna_types,
+                }
+            )
             design, paths = build_design(
-                config,
+                execution_config,
                 template,
                 reference_source,
                 reference,
@@ -788,6 +1128,8 @@ class WebserverEngine:
                 reference_snapshot=snapshot,
                 reference_revision=revision,
                 design_species=design_species,
+                adapter_parameters=effective.adapter_parameters,
+                replicate_mode=effective.replicate_mode,
             )
             if reference_bundle is not None:
                 paths["reference_bundle"] = str(reference_bundle.expanduser().resolve())
@@ -798,16 +1140,17 @@ class WebserverEngine:
                 design["experiment_name"] = output.name
             validated_design = validate(design)
             type_subset = False
-            if config.target_rna_types is not None:
+            if effective.target_rna_types is not None:
                 from glycoserver import rna_types
 
                 try:
                     rna_types.validate(validated_design)
                     type_subset = rna_types.subset(validated_design)
                 except ValueError as error:
-                    choices = rna_types.supported(config.workflow_id, config.species)
+                    choices = rna_types.supported(native_key, config.species)
                     raise ConfigurationError(
-                        f"{error}. Supported RNA types: {', '.join(choices)}"
+                        f"{public_native_label(str(error))}. "
+                        f"Supported RNA types: {', '.join(choices)}"
                     ) from error
             _bind_fastq_names(validated_design, paths, config.samples)
             public_design = deepcopy(validated_design)
@@ -815,7 +1158,7 @@ class WebserverEngine:
             public_design["analysis_parameters"] = {
                 key: value
                 for key, value in public_design["analysis_parameters"].items()
-                if key in workflow_contract(config.workflow_id).parameters
+                if key in contract.parameters
             }
 
             fast_paths = {key: value for key, value in paths.items() if key != "reference_bundle"}
@@ -824,31 +1167,23 @@ class WebserverEngine:
                     LOGGER.info("Validating FASTQ %s", key)
                     inspect_fastq(value, full=True)
                 _check_fastq_pairs_by_run(validated_design, fast_paths)
-            binding_design = validated_design
-            if config.workflow_id == "ont":
-                # The Web replicate adapter matches the baseline min.count literal.
-                binding_design = deepcopy(validated_design)
-                binding_design["analysis_parameters"]["min_count"] = 1
-                if type_subset:
-                    binding_design["analysis_parameters"]["secondary"] = 100
-            config_path = _make_task_config(output, binding_design, paths, type_subset=type_subset)
-            config_path = _restore_public_design(
-                config_path, public_design, type_subset=type_subset
+            public_configuration = output / "config.json"
+            config_path = materialize_native_template(
+                output,
+                validated_design,
+                paths,
+                type_subset=type_subset,
+                saved_design=public_design,
+                runtime=runtime,
             )
-            if not config.execute:
-                return AnalysisResult(
-                    job_directory=output,
-                    workflow=config.workflow_id,
-                    species=config.species,
-                    route=workflow.route,
-                    candidates=Path(),
-                    evidence=Path(),
-                    annotations=Path(),
-                    configuration=config_path,
+            cfg = yaml.safe_load(
+                read_utf8_text(
+                    config_path,
+                    error_type=WorkflowError,
+                    context="materialized native configuration",
                 )
-
-            cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-            if config.workflow_id == "rpal":
+            )
+            if native_key == "rpal":
                 prepare_rpal_cpup(output, cfg)
             bound = consumer(output, cfg)
             reference_build = None
@@ -864,79 +1199,142 @@ class WebserverEngine:
                     cfg,
                     config.threads,
                 )
-                (output / "reference-build.json").write_text(
-                    json.dumps(reference_build, indent=2, sort_keys=True) + "\n",
-                    encoding="utf-8",
+                if config.reference.root is not None:
+                    record_bound_reference_source(
+                        output,
+                        config.reference.root,
+                        kind="root",
+                        snapshot=reference_root_snapshot,
+                    )
+                elif config.reference.bundle is not None:
+                    record_bound_reference_source(
+                        output,
+                        config.reference.bundle,
+                        kind="bundle",
+                    )
+                write_text_atomic(
+                    output / "reference-build.json",
+                    json.dumps(public_native_record(reference_build), indent=2, sort_keys=True)
+                    + "\n",
+                    error_type=WorkflowError,
+                    context="reference build receipt",
                 )
             elif bound is not None:
                 bound.sources(public_design)
-            candidates = _execute_native(
-                output, public_design, config_path, cfg, bound, config.threads
+            bound_effective = EffectiveConfig.model_validate(
+                {
+                    **effective.model_dump(mode="python"),
+                    "status": "bound",
+                    "assembly": assembly,
+                    "comparisons": public_native_record(public_design.get("comparison_plan", [])),
+                }
             )
-            _publish_result_sections(output, public_design, cfg)
-            result_dir = candidates.parent
-            repository = ResultRepository(output, runtime=self._runtime)
-            report_path = (
-                generate_result_report(
+            save_bound_effective(output, bound_effective)
+            if self._runner is None:
+                _execute_native(output, public_design, config_path, cfg, bound, config.threads)
+            else:
+                _execute_native(
                     output,
-                    workflow_id=config.workflow_id,
-                    species=config.species,
-                    sections=repository.sections(),
-                    distribution=repository.distribution(),
-                    project_evidence=evidence_groups(public_design).project_many,
-                    public_text=redact_text,
+                    public_design,
+                    config_path,
+                    cfg,
+                    bound,
+                    config.threads,
+                    runner=self._runner,
                 )
-                if config.generate_report
-                else None
-            )
-            analysis_result = AnalysisResult(
-                job_directory=output,
-                workflow=config.workflow_id,
-                species=config.species,
-                route=workflow.route,
-                candidates=candidates,
-                evidence=result_dir / "evidence.tsv",
-                annotations=result_dir / "candidate-annotations.json",
-                configuration=config_path,
-                report=report_path,
-            )
-            motif_directory = None
-            motif_receipt = None
-            if config.motif is not None:
-                motif_directory, motif_receipt = _run_configured_motif(
-                    config,
-                    analysis_result,
-                    self._runtime or _runtime_for(config),
+            _publish_result_sections(output, public_design, cfg)
+            repository = ResultRepository(output, runtime=runtime)
+            public_dir = output / _PUBLIC_RESULTS
+            analysis_root = output / "analysis"
+            with tempfile.TemporaryDirectory(
+                prefix=_PUBLISH_TEMP_PREFIX,
+                dir=analysis_root,
+            ) as temporary:
+                staged_public = _stage_public_results(
+                    output,
+                    repository,
+                    Path(temporary) / "public",
+                )
+                report_path = (
+                    generate_result_report(
+                        output,
+                        workflow_id=config.workflow_id,
+                        species=public_species(config.species),
+                        sections=repository.sections(),
+                        distribution=repository.distribution(),
+                        project_evidence=evidence_groups(public_design).project_many,
+                        public_text=lambda text, aliases: public_native_label(
+                            redact_text(text, aliases)
+                        ),
+                    )
+                    if config.generate_report
+                    else None
                 )
                 analysis_result = AnalysisResult(
-                    **{
-                        **asdict(analysis_result),
-                        "motif_directory": motif_directory,
-                        "motif_receipt": motif_receipt,
-                    }
+                    job_directory=output,
+                    workflow=config.workflow_id,
+                    species=public_species(config.species),
+                    route=workflow.route,
+                    candidates=public_dir / "candidates.tsv",
+                    evidence=public_dir / "evidence.tsv",
+                    annotations=public_dir / "candidate-annotations.json",
+                    configuration=public_configuration,
+                    report=report_path,
                 )
-            intermediates_removed = (
-                False if config.keep_intermediates else _remove_intermediate_data(output)
-            )
-            payload = {
-                "schema_version": 1,
-                "workflow": config.workflow_id,
-                "species": config.species,
-                "route": workflow.route,
-                "engine": "GlycoRNA_webserver unified registry",
-                "python": sys.version,
-                "runtime": (self._runtime.metadata() if self._runtime is not None else {}),
-                "configuration": str(config_path),
-                "candidates": str(candidates),
-                "report": str(report_path) if report_path is not None else None,
-                "motif_directory": (str(motif_directory) if motif_directory is not None else None),
-                "motif_receipt": str(motif_receipt) if motif_receipt is not None else None,
-                "reference_build": reference_build,
-                "keep_intermediates": config.keep_intermediates,
-                "intermediates_removed": intermediates_removed,
-            }
-            (output / "glycornascout-run.json").write_text(
-                json.dumps(payload, indent=2) + "\n",
-                encoding="utf-8",
-            )
+                motif_directory = None
+                motif_receipt = None
+                if config.motif is not None:
+                    motif_directory, motif_receipt = _run_configured_motif(
+                        config,
+                        analysis_result,
+                        runtime,
+                    )
+                    analysis_result = replace(
+                        analysis_result,
+                        motif_directory=motif_directory,
+                        motif_receipt=motif_receipt,
+                    )
+                intermediates_removed = (
+                    False if config.keep_intermediates else _remove_intermediate_data(output)
+                )
+                payload = {
+                    "schema_version": 1,
+                    "status": "committed",
+                    "workflow": config.workflow_id,
+                    "species": public_species(config.species),
+                    "requested_species": (
+                        config.species if public_species(config.species) != config.species else None
+                    ),
+                    "route": workflow.route,
+                    "engine": "GlycoRNA_webserver unified registry",
+                    "python": sys.version,
+                    "runtime": runtime.metadata(),
+                    "configuration": str(public_configuration),
+                    "effective_configuration": str(output / "effective.json"),
+                    "public_directory": str(public_dir),
+                    "candidates": str(analysis_result.candidates),
+                    "evidence": str(analysis_result.evidence),
+                    "annotations": str(analysis_result.annotations),
+                    "report": str(report_path) if report_path is not None else None,
+                    "motif_directory": (
+                        str(motif_directory) if motif_directory is not None else None
+                    ),
+                    "motif_receipt": (str(motif_receipt) if motif_receipt is not None else None),
+                    "reference_build": public_native_record(reference_build),
+                    "keep_intermediates": config.keep_intermediates,
+                    "intermediates_removed": intermediates_removed,
+                }
+                _publish_public_results(output, staged_public, payload)
+            try:
+                _write_run_state(
+                    output,
+                    status="committed",
+                    workflow=config.workflow_id,
+                    config=config,
+                )
+            except WorkflowError as error:
+                LOGGER.warning(
+                    "Result committed but lifecycle state could not be updated: %s",
+                    public_native_label(str(error)),
+                )
             return analysis_result

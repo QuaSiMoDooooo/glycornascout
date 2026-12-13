@@ -1,0 +1,43 @@
+{
+  "study": "24-Cell-rerun-GSE224128",
+  "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v8/24-Cell-rerun-GSE224128/source",
+  "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+  "threads": 4,
+  "references": {
+    "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell24/rat",
+    "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell24/zebrafish",
+    "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell24/fruit-fly",
+    "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell24/yeast",
+    "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell24/arabidopsis",
+    "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell24/mouse",
+    "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/cell24/human"
+  },
+  "parameters": {
+    "counts_per_library": 30,
+    "fdr": 0.05,
+    "rpm_fold": 4,
+    "seed_length": 18,
+    "seed_mismatches": 0
+  },
+  "tools": {
+    "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+    "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon",
+    "cell24_collapse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v8/24-Cell-rerun-GSE224128/software/cell24/collapse-fastq"
+  },
+  "allowed_assays": [
+    "cell24-small"
+  ],
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "reference_policy": "unified reference; original paper references are download-only after cutover",
+  "cell24_identification": {
+    "primary_object": "glycoRNA enrichment candidates",
+    "FDR_strictly_less_than": 0.05,
+    "RPM_fold_at_least": 4,
+    "author_benchmark": null,
+    "counts_per_library": 30,
+    "annotation_policy": "cell24-sequence-query-and-reference-rank-v1"
+  },
+  "cell24_author_benchmark": null,
+  "cell24_identification_file": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v8/24-Cell-rerun-GSE224128/main/config/cell24-identification.json"
+}

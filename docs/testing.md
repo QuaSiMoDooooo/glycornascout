@@ -28,17 +28,29 @@ twine check dist/*
 
 ## Versioned documentation
 
-Build the release and development versions with `mike` in a clean worktree:
+Build and inspect a temporary versioned site without pushing:
 
 ```bash
-mike deploy dev
-mike deploy --update-aliases 0.1.0 latest
-mike set-default latest
+python scripts/verify-versioned-docs.py
 ```
 
-Acceptance verifies `versions.json` lists both versions, only `0.1.0` owns the
-`latest` alias, the root page redirects to `latest/`, and the rendered site
-contains the repository URL injected from the deployment environment.
+The check uses a temporary Git repository, builds `0.1.0` with a `latest` copy
+alias, sets `latest` as the default, and verifies the English and Chinese pages
+exist under both paths. Deployment still uses `mike` from the release workflow;
+the local check never pushes a branch.
+
+Manual release-channel commands, when publishing from an authorized machine,
+are:
+
+```bash
+mike deploy --push dev
+mike deploy --push --update-aliases 0.1.0 latest
+mike set-default --push latest
+```
+
+Acceptance verifies `versions.json` lists the release, the root redirects to
+`latest/`, and the rendered site contains the repository URL injected from the
+deployment environment.
 
 ## Bilingual documentation
 

@@ -1,0 +1,12 @@
+{
+  "completed_native_examples": 12,
+  "finished_at": "2026-11-13T19:52:19.025326+00:00",
+  "production_cutover": false,
+  "profiles": 84,
+  "registry_sha256": "e9a1a8958f7f61b71feaecf61a353b231c2ae68fdba0b99f90806ff3936a4afe",
+  "selection": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/config/web-workflow-selection-rpal-recovery-metadata-capacity-v4-canonical-packaged.json",
+  "selection_sha256": "71eb01257563016b27d59403cd6deef6bb9d10a568f93ce362e81c5c11d5160c",
+  "staged_templates": 12,
+  "status": "verified_unified_bindings_pending_complete_production_acceptance",
+  "workflows": 12
+}

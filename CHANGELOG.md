@@ -9,9 +9,50 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Require Python 3.11 or newer to match the bundled native runtime's use of
+  `hashlib.file_digest`; Python 3.10 is now rejected at installation time.
+- Publish the wheel with the PEP 600
+  `manylinux_2_39_x86_64` platform tag, reject unsupported hosts before native
+  tool execution, and gate release artifacts with `auditwheel`.
+- Make clean-install quickstarts build a source reference and consume its
+  generated `public-reference.zip`; `reference.mode: prepared` is now
+  documented strictly as a Web-staging compatibility path.
+- Standardize workflow IDs in the CLI, Python API, result exports and reference
+  plans. The catalog includes the stable public ID and display name.
+- Publish candidate, evidence and annotation projections under `analysis/public/`.
+- Apply the same public candidate mapping and evidence redaction when a saved
+  native table is exported without eagerly discovering the native runtime.
+- Clarify exact candidate versus full-length representative RNA in downstream
+  tools and reject options that do not apply to the selected input form.
+- Validate the bilingual examples against the CLI and configuration schema in CI.
 - Use the current WebServer workflow names in the documentation, examples,
   CLI and Python API. Analysis and reference configurations require the public
   name reported by `glycornascout catalog`.
+- Split task planning and configuration rendering from materialization and native
+  execution. `execute: false` now writes only `config.json` and `effective.json`
+  for every CLI subcommand and the Python API.
+- Make `glycornascout reference` plan-only by default. Downloads, source
+  templates and native builds require explicit execution options or
+  `GlycoRNAScout.reference_build()`.
+- Apply one shared custom-reference contract in configuration validation and
+  execution. A ready `root` directory and a source `bundle`/`zip` archive are
+  mutually exclusive and both enter the native execution path.
+- Reject sample fields and execution-switch combinations that the native design
+  cannot consume instead of silently dropping them or failing late in a worker.
+- Keep CLI logging configuration, runtime discovery, reference downloads and
+  subprocess dispatch behind the execution gate.
+- Reject ambiguous reference actions and normalize species consistently across
+  analysis and reference planning.
+- Reject custom reference roots that contain the task output and validate ZIP
+  manifest, member paths and transactional plan-file writes before execution.
+- Resolve native tools through manifest-declared Conda environments. Salmon
+  1.10.0 now has an isolated prefix so its pinned ICU and zlib requirements no
+  longer make the primary MEME/samtools environment unsolvable.
+- Report bundled runtime selection paths against the verified wheel
+  materialization and retain upstream build paths only as explicit `source_*`
+  provenance fields.
+- Align the bilingual WGA tutorial receipt with the public species contract:
+  normalized core species produce `requested_species: null`.
 
 ### Added
 
@@ -28,9 +69,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Typed YAML analysis and reference auto-build schemas.
 - Species-alias resolution and source planning for the frozen seven-species contracts.
 - Native auto-build ZIP compilation for registered core species.
-- Official Ensembl auto-build for non-core `surface`, `merr`, `amour`, `scoops`
-  and `ont` workflows, with explicit assembly accession, release and taxonomy
-  provenance.
+- Official Ensembl auto-build for non-core Surface-FISHseq, MERR HRP-seq, AMOUR,
+  SCOOPS-seq and GalNAz-ONT glycoRNA profiling workflows, with explicit assembly
+  accession, release and taxonomy provenance.
 - Complete prepared-role auto-build fallback for explicit cross-database links
   across all twelve workflows.
 - Rfam multi-file, RNAcentral pagination and Surface adapter source resolution.
@@ -39,6 +80,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   sequence selection. GlycoRNA RT-stop mapping motif analysis reads both grouped and historical
   native archives.
 - BLAST, secondary-structure and motif tool adapters.
+- Site-level and RNA-level motif modes with explicit input-form validation,
+  complete-RNA exact deduplication and optional RNA annotation metadata.
 - One-stop GlycoRNA RT-stop mapping motif analysis through `identify --mode site --motif` and
   the `AnalysisConfig.motif` Python API field.
 - Compatibility for MEME AME text output when the installed version omits its
@@ -50,11 +93,23 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   audits unified-reference Genome reclassification.
 - Wheel packaging for the Surface adapter, expanded top-level Python API
   exports, actionable CLI errors and source-first container installation.
+- Build-time verification now checks every bootstrap recipe and every external
+  tool's declared environment inside the built wheel.
 - A release metadata gate that blocks tagged publication while repository,
   contact or Conda source placeholders remain.
 - MkDocs Material documentation, examples and GitHub Actions workflows.
 - English and Chinese documentation with persistent language switching and
   localized Material search.
+- An immutable source lock covering 4,346 static source records, 4,227 Rfam
+  family files and 275 RNAcentral/rPAL metadata pages.
+- A checked-in Web science-contract snapshot with an explicit list of intended
+  package adaptations and a fail-closed drift test.
+- Real, de-identified WGA candidate, evidence and annotation example outputs in
+  the wheel and on the documentation site.
+- A reusable release-candidate wheel gate shared by CI and PyPI tag publication,
+  including isolated installation, API/CLI smoke tests and contract tests.
+- `dev`, released-version and `latest` documentation channels with bilingual
+  canonical-route verification.
 
 ## [0.1.0] - 2026-12-01
 

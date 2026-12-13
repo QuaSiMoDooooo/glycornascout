@@ -1,0 +1,31 @@
+{
+  "promoted_at": "2026-10-23T13:34:02.764257+08:00",
+  "upstream_commit": "05c7163d947b0d46336adc27ccdcb60dfcdb8b72",
+  "pre_cache_sha256": "d4255133521fdbdc150b44d94152e12a3ca6a18e61feb40e0b0e2cbc96acf11b",
+  "candidate_sha256": "a87365a92057e8ea54bf8726bd08ef7adeb5e1c0c8e1171af08733607e77146c",
+  "live_sha256": "eeba9069dd72805a65f27b7883c433f42d719203bf2714910c95b6939b38c254",
+  "post_validation_edit": "correct stale external-sort docstring only",
+  "validated_real_alignment_records": 740226,
+  "validated_real_hard_records": 193992,
+  "validations": [
+    "main/02-align-quantify/result/cache-optimization-verification.json",
+    "main/02-align-quantify/result/synthetic-verification.json",
+    "main/02-align-quantify/result/streamed-sort-verification.json"
+  ],
+  "changes": [
+    "bounded GNU sort 256M/1 thread",
+    "segmented NumPy EM denominators (6-decimal verified)",
+    "per-QNAME digest caching and already-written hard-group skip (all SAM records verified)",
+    "stream identical GNU sort output directly into reducer, removing redundant sorted TSV materialization"
+  ],
+  "streamed_sort": {
+    "promoted_at": "2026-10-23T15:00:38.702968+08:00",
+    "baseline_sha256": "fc4a85073129809d55a5114e001360f9af27499ec3b4cbab8191a05d9ff6ffb8",
+    "candidate_sha256": "eeba9069dd72805a65f27b7883c433f42d719203bf2714910c95b6939b38c254",
+    "verification": "main/02-align-quantify/result/streamed-sort-verification.json",
+    "larger_shards": 4,
+    "prefix_shards": 64,
+    "prefix_hard_records": 193992,
+    "scientific_parameters_changed": false
+  }
+}

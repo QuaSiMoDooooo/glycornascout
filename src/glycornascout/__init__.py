@@ -8,13 +8,18 @@ from glycornascout.catalog import WORKFLOWS, Workflow, get_workflow
 from glycornascout.config import (
     AnalysisConfig,
     AutoBuildOptions,
+    ExportConfig,
+    IdentifyConfig,
     MotifConfig,
+    ReferenceBuildConfig,
     ReferenceConfig,
     RuntimeConfig,
     SampleConfig,
+    ToolConfig,
     dump_analysis_config,
     load_analysis_config,
 )
+from glycornascout.distribution import UnsupportedPlatformError
 from glycornascout.engine import AnalysisResult
 from glycornascout.errors import (
     ConfigurationError,
@@ -26,6 +31,7 @@ from glycornascout.errors import (
     WorkflowError,
 )
 from glycornascout.prepared_roles import PreparedRoleBuilder
+from glycornascout.task_plan import OperationPlan, TaskPlan
 from glycornascout.tools import BlastOptions, BlastTool, MotifTool, SecondaryStructureTool
 
 try:
@@ -44,11 +50,15 @@ __all__ = [
     "BlastTool",
     "ConfigurationError",
     "DependencyError",
+    "ExportConfig",
     "GlycoRNAScout",
     "GlycoRNAScoutError",
+    "IdentifyConfig",
     "MotifConfig",
     "MotifTool",
+    "OperationPlan",
     "PreparedRoleBuilder",
+    "ReferenceBuildConfig",
     "ReferenceConfig",
     "ReferenceError",
     "ResultError",
@@ -56,7 +66,10 @@ __all__ = [
     "SampleConfig",
     "SecondaryStructureTool",
     "SourcePlanItem",
+    "TaskPlan",
+    "ToolConfig",
     "ToolError",
+    "UnsupportedPlatformError",
     "Workflow",
     "WorkflowError",
     "__version__",

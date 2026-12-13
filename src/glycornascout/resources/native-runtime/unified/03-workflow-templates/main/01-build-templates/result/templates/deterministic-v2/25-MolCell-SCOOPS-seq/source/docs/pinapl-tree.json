@@ -1,0 +1,491 @@
+{
+  "sha": "0fcb13dc7b526a10501094ca38e75dd3e2daa6ab",
+  "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/trees/0fcb13dc7b526a10501094ca38e75dd3e2daa6ab",
+  "tree": [
+    {
+      "path": "Data",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4b33a6ae9b5deddf2f3bb63588ede0e36b34a6ec",
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/trees/4b33a6ae9b5deddf2f3bb63588ede0e36b34a6ec"
+    },
+    {
+      "path": "Data/PBS_R2_S15_L008_R1_001_x.fastq.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0d8e2f0804145a9eb2e4700813587da672b7249",
+      "size": 11986152,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/f0d8e2f0804145a9eb2e4700813587da672b7249"
+    },
+    {
+      "path": "Data/PBS_Repl1_S14_L008_R1_001_x.fastq.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ce3cabe08d5006991746f3861f482a74f906d19",
+      "size": 12063142,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/3ce3cabe08d5006991746f3861f482a74f906d19"
+    },
+    {
+      "path": "Data/Tox-A_R01_98_S2_L008_R1_001_x.fastq.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ade890b12b81169400ae9941a7f99464ca46af5",
+      "size": 10691508,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/8ade890b12b81169400ae9941a7f99464ca46af5"
+    },
+    {
+      "path": "Data/Tox-A_R2_S2_L005_R1_001_x.fastq.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9ef60d9ad6a01376d15dd4dbab356a5c653d21e9",
+      "size": 11412579,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/9ef60d9ad6a01376d15dd4dbab356a5c653d21e9"
+    },
+    {
+      "path": "Data/Tox-B-Repl1_98_S4_L008_R1_001_x.fastq.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41e7702bb3f75b88cff9773f1c2f4455b0158dea",
+      "size": 10333899,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/41e7702bb3f75b88cff9773f1c2f4455b0158dea"
+    },
+    {
+      "path": "Data/Tox-B-Repl2_S4_L005_R1_001_x.fastq.gz",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5222377516e578d37ef21090c0818e2b66cddddf",
+      "size": 10883194,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/5222377516e578d37ef21090c0818e2b66cddddf"
+    },
+    {
+      "path": "Scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "38cd7b80bfc6c2fcf6f84c2981085802de9516fc",
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/trees/38cd7b80bfc6c2fcf6f84c2981085802de9516fc"
+    },
+    {
+      "path": "Scripts/.sync.ffs_db",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "684fcc14dadd2c7646989e58c173a4e2fe8e324c",
+      "size": 1012,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/684fcc14dadd2c7646989e58c173a4e2fe8e324c"
+    },
+    {
+      "path": "Scripts/AlignReads.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d624c028e4c18c426e3a8b4bbc533a9608a96a20",
+      "size": 4013,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/d624c028e4c18c426e3a8b4bbc533a9608a96a20"
+    },
+    {
+      "path": "Scripts/AnalyzeControl.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a6733aa7f541b887d59104c75464ad45b286446f",
+      "size": 9561,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/a6733aa7f541b887d59104c75464ad45b286446f"
+    },
+    {
+      "path": "Scripts/AnalyzeReadCounts.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0d130480ab5b2e4fbdcc462cb3fddff151742e33",
+      "size": 10352,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/0d130480ab5b2e4fbdcc462cb3fddff151742e33"
+    },
+    {
+      "path": "Scripts/ApplyCutoff.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "1dbf29ae2e193e80772c74e10583135f80db1dba",
+      "size": 3588,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/1dbf29ae2e193e80772c74e10583135f80db1dba"
+    },
+    {
+      "path": "Scripts/AverageCounts.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "cb6195dc77c1f38a82dc0e74b3f2f15100febeda",
+      "size": 4582,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/cb6195dc77c1f38a82dc0e74b3f2f15100febeda"
+    },
+    {
+      "path": "Scripts/Bowtie2.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d10bd067fb0532df8156189998ed2f48d684e9f6",
+      "size": 1073,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/d10bd067fb0532df8156189998ed2f48d684e9f6"
+    },
+    {
+      "path": "Scripts/BuildLibraryIndex.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "cdc1adb5c7fbe180df6af25498b2632795cc770a",
+      "size": 2850,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/cdc1adb5c7fbe180df6af25498b2632795cc770a"
+    },
+    {
+      "path": "Scripts/CheckCharacters.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "018d7856808d10cff7f108f233832e834b981a97",
+      "size": 5440,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/018d7856808d10cff7f108f233832e834b981a97"
+    },
+    {
+      "path": "Scripts/CheckLibrary.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "df88dcd3826ce4dd238ad8e040b805d421049423",
+      "size": 2550,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/df88dcd3826ce4dd238ad8e040b805d421049423"
+    },
+    {
+      "path": "Scripts/CheckSequenceQuality.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d507496ddbd164d7043a28fd520cc62b0c61a8e0",
+      "size": 1645,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/d507496ddbd164d7043a28fd520cc62b0c61a8e0"
+    },
+    {
+      "path": "Scripts/ClusterAnalysis_Heatmap.r",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "809efb420f80f275cca644bcb65a4dd3ecb065ce",
+      "size": 1090,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/809efb420f80f275cca644bcb65a4dd3ecb065ce"
+    },
+    {
+      "path": "Scripts/CombineGeneRanks.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "07fa1d190fdff6c1595aac2b8de448e7ede42dd1",
+      "size": 3199,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/07fa1d190fdff6c1595aac2b8de448e7ede42dd1"
+    },
+    {
+      "path": "Scripts/ExtractTop10Genes.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "338b03775770a224263c4443f3f1320a8e813a4c",
+      "size": 1802,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/338b03775770a224263c4443f3f1320a8e813a4c"
+    },
+    {
+      "path": "Scripts/FindHits.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "104f162cb7161dee2595d556fea5a1e2372437a1",
+      "size": 8775,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/104f162cb7161dee2595d556fea5a1e2372437a1"
+    },
+    {
+      "path": "Scripts/GetReadCounts.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "b63d0aec0f3e959f8639c6c66d786558f4d987c7",
+      "size": 12413,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/b63d0aec0f3e959f8639c6c66d786558f4d987c7"
+    },
+    {
+      "path": "Scripts/LoadDataSheet.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "ba8e140d289b0ea5b2eb226743686ca71a095a6e",
+      "size": 1459,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/ba8e140d289b0ea5b2eb226743686ca71a095a6e"
+    },
+    {
+      "path": "Scripts/Lorenz.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "f7b5691e4c6bf6fb802c2b6e5ea7672b03051b6b",
+      "size": 600,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/f7b5691e4c6bf6fb802c2b6e5ea7672b03051b6b"
+    },
+    {
+      "path": "Scripts/NormalizeReadCounts.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a68b0a45a3219559d44a35a1cc7983d71e9033c5",
+      "size": 11837,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/a68b0a45a3219559d44a35a1cc7983d71e9033c5"
+    },
+    {
+      "path": "Scripts/PinAPL.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "2545a77dfa573cc9513ea71b0d74b50a25539eb0",
+      "size": 15340,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/2545a77dfa573cc9513ea71b0d74b50a25539eb0"
+    },
+    {
+      "path": "Scripts/PinAPL_NoAlignment.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "2a19ba6c6276cb589bf2c4dce192d6988b8f763f",
+      "size": 15390,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/2a19ba6c6276cb589bf2c4dce192d6988b8f763f"
+    },
+    {
+      "path": "Scripts/PlotCounts.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "a99cdf9271fdfe930d782d5f223662e5869ee402",
+      "size": 9482,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/a99cdf9271fdfe930d782d5f223662e5869ee402"
+    },
+    {
+      "path": "Scripts/PlotDensity.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "583bfc2cee96f636a81d9f1460feddd2bb53fe57",
+      "size": 4578,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/583bfc2cee96f636a81d9f1460feddd2bb53fe57"
+    },
+    {
+      "path": "Scripts/PlotFCvolcano.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "193a836e56622d620ef9a29b9527668ad153c3b2",
+      "size": 7757,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/193a836e56622d620ef9a29b9527668ad153c3b2"
+    },
+    {
+      "path": "Scripts/PlotFCz.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d3ef923cd46e53a8a872b5b2e0586717b9744bc7",
+      "size": 7810,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/d3ef923cd46e53a8a872b5b2e0586717b9744bc7"
+    },
+    {
+      "path": "Scripts/PlotGeneScores.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "30554f90cf1cffee5e05e9f46da07bb4d56695d0",
+      "size": 5441,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/30554f90cf1cffee5e05e9f46da07bb4d56695d0"
+    },
+    {
+      "path": "Scripts/PlotHeatmap.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0dbce47fadc2db6eb1f23ab9d281d47d4eaa22bc",
+      "size": 6920,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/0dbce47fadc2db6eb1f23ab9d281d47d4eaa22bc"
+    },
+    {
+      "path": "Scripts/PlotNumReads.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "0e54f270706bc43dd1bca5530b1f21916ffe0bb9",
+      "size": 3444,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/0e54f270706bc43dd1bca5530b1f21916ffe0bb9"
+    },
+    {
+      "path": "Scripts/PlotReplicates.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d4ba422ccac64583867dd2b508ebd071c0db900a",
+      "size": 9302,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/d4ba422ccac64583867dd2b508ebd071c0db900a"
+    },
+    {
+      "path": "Scripts/PrintStatus.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "10d0c598f8c8d3e87f70b55690b65bd8082eb596",
+      "size": 2363,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/10d0c598f8c8d3e87f70b55690b65bd8082eb596"
+    },
+    {
+      "path": "Scripts/RankGenes.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "24ebae6eb97046c3bfd35c1c9198f3a4f9035644",
+      "size": 9119,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/24ebae6eb97046c3bfd35c1c9198f3a4f9035644"
+    },
+    {
+      "path": "Scripts/RankGenes_AvgLogFC.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e62462e6ce587ce2f567688c96a5f4301af2a137",
+      "size": 3362,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/e62462e6ce587ce2f567688c96a5f4301af2a137"
+    },
+    {
+      "path": "Scripts/RankGenes_STARS.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28704e5c6657277f220de6ebcd6a380507f363de",
+      "size": 3156,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/28704e5c6657277f220de6ebcd6a380507f363de"
+    },
+    {
+      "path": "Scripts/RankGenes_SigmaFC.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8076438cc69f1d6fe56f752eaeb9d5b0a8e88d8e",
+      "size": 5932,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/8076438cc69f1d6fe56f752eaeb9d5b0a8e88d8e"
+    },
+    {
+      "path": "Scripts/RankGenes_aRRA.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5bfe3033699188fd2bb6d1b00b057a8d2f0d96c6",
+      "size": 4759,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/5bfe3033699188fd2bb6d1b00b057a8d2f0d96c6"
+    },
+    {
+      "path": "Scripts/RanksgRNAs.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "fd751577546a688cc4a7de09ab3a70de1188de76",
+      "size": 8641,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/fd751577546a688cc4a7de09ab3a70de1188de76"
+    },
+    {
+      "path": "Scripts/ReadDataSheet.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "6a984476a08d18d64dc8bc8124241a1d7023eadf",
+      "size": 1181,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/6a984476a08d18d64dc8bc8124241a1d7023eadf"
+    },
+    {
+      "path": "Scripts/RemoveTempOutput.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8ce2ac6f4b458550dd0240d79418e30ff4e5cf53",
+      "size": 2427,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/8ce2ac6f4b458550dd0240d79418e30ff4e5cf53"
+    },
+    {
+      "path": "Scripts/RunInBackground.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "3f459ac93d7c58df914c9b3f2c69f3904d0970d3",
+      "size": 132,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/3f459ac93d7c58df914c9b3f2c69f3904d0970d3"
+    },
+    {
+      "path": "Scripts/STARS_mod",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "dca69e169aa700438932e304b1f1afa1a1202a27",
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/trees/dca69e169aa700438932e304b1f1afa1a1202a27"
+    },
+    {
+      "path": "Scripts/STARS_mod/STARSv1.2_README.pdf",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "692d2c1cb15725b045922ac8a4c60d7b4020b4de",
+      "size": 193662,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/692d2c1cb15725b045922ac8a4c60d7b4020b4de"
+    },
+    {
+      "path": "Scripts/STARS_mod/Sample_input_output",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "240d4a2a6499863f10ff23c92dca09559b39eaa6",
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/trees/240d4a2a6499863f10ff23c92dca09559b39eaa6"
+    },
+    {
+      "path": "Scripts/STARS_mod/Sample_input_output/Null_STARSOutput8_10.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2c540cdeaad34c4753d8e71c064297ebfe49791a",
+      "size": 75775,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/2c540cdeaad34c4753d8e71c064297ebfe49791a"
+    },
+    {
+      "path": "Scripts/STARS_mod/Sample_input_output/Null_STARSOutput8_5.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06c87a0463bb369382c11303fe458859654a8808",
+      "size": 14948,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/06c87a0463bb369382c11303fe458859654a8808"
+    },
+    {
+      "path": "Scripts/STARS_mod/Sample_input_output/STARS_sample_chip.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c73a8b88f1738fc141240387d84f5c7853ed6f6",
+      "size": 314030,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/7c73a8b88f1738fc141240387d84f5c7853ed6f6"
+    },
+    {
+      "path": "Scripts/STARS_mod/Sample_input_output/STARS_sample_input.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "878135537fc09fef72de17607050f5b502f8e0ab",
+      "size": 372299,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/878135537fc09fef72de17607050f5b502f8e0ab"
+    },
+    {
+      "path": "Scripts/STARS_mod/Sample_input_output/Score_STARSOutput_N_5_15-09-18-11-27.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c854512df6973c8b6cd5d2c834cec8b1daf282e5",
+      "size": 12102,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/c854512df6973c8b6cd5d2c834cec8b1daf282e5"
+    },
+    {
+      "path": "Scripts/STARS_mod/Sample_input_output/Score_STARSOutput_P_10_16-11-11-15-06.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "69f471d3c96c5ab28c993b5f24bccf21f1fb1ea5",
+      "size": 5751,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/69f471d3c96c5ab28c993b5f24bccf21f1fb1ea5"
+    },
+    {
+      "path": "Scripts/STARS_mod/stars_null_v1.2.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16f5a6eac49bd80036410078dd18c6a442554905",
+      "size": 4453,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/16f5a6eac49bd80036410078dd18c6a442554905"
+    },
+    {
+      "path": "Scripts/STARS_mod/stars_v1.2.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "93f1974d1a17274e6f5b0fb50012ecb908389b96",
+      "size": 8486,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/93f1974d1a17274e6f5b0fb50012ecb908389b96"
+    },
+    {
+      "path": "Scripts/TrimReads.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "8751814024284f7264136f4865866d264d962611",
+      "size": 2990,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/8751814024284f7264136f4865866d264d962611"
+    },
+    {
+      "path": "Scripts/pvalPlots.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3628fb3e68c9d1ab9d1c6df13d464c7c424276cd",
+      "size": 1698,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/3628fb3e68c9d1ab9d1c6df13d464c7c424276cd"
+    },
+    {
+      "path": "configuration.yaml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b8d78c3af8e186795b2418c8ab9eeb1ebbe081a4",
+      "size": 7147,
+      "url": "https://api.github.com/repos/LewisLabUCSD/PinAPL-Py/git/blobs/b8d78c3af8e186795b2418c8ab9eeb1ebbe081a4"
+    }
+  ],
+  "truncated": false
+}

@@ -63,6 +63,20 @@ Each Mike version contains the English documentation at its root and Chinese
 documentation under `/zh/`. Release acceptance checks the language switch,
 bilingual search and localized navigation in `dev`, `0.1.0` and `latest`.
 
+## Versioned documentation gate
+
+Run the self-contained versioned-site check before a release:
+
+```bash
+python scripts/verify-versioned-docs.py
+```
+
+The check copies the documentation inputs into a temporary Git repository,
+builds `0.1.0` with a `latest` copy alias, sets `latest` as the default, and
+asserts that both English and Chinese pages exist in both version paths. It
+does not push to a remote. The same check runs in CI before wheel validation and
+in the documentation deployment workflow before a tag can publish.
+
 ## Bioconda
 
 1. Publish the reviewed source distribution to PyPI.

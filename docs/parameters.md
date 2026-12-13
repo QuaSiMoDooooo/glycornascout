@@ -4,7 +4,7 @@ This reference is generated from the frozen unified Web registry.
 
 - Reference snapshot: `unified-2026-11-07-v1`
 - Registered workflows: 12
-- Species per prepared workflow: seven
+- Species supported for every workflow plan: seven
 
 Regenerate with:
 
@@ -19,16 +19,16 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `SRR10075164` | `Input` | glycorna-rtstop | single-end |
-| `SRR10075165` | `Input` | glycorna-rtstop | single-end |
-| `SRR10075166` | `Enriched` | glycorna-rtstop | single-end |
-| `SRR10075167` | `Enriched` | glycorna-rtstop | single-end |
-| `SRR10075168` | `Input` | glycorna-rtstop | single-end |
-| `SRR10075169` | `Input` | glycorna-rtstop | single-end |
-| `SRR10075170` | `Enriched` | glycorna-rtstop | single-end |
-| `SRR10075171` | `Enriched` | glycorna-rtstop | single-end |
+| `SRR10075164` | `Input` | GlycoRNA-RT-stop-mapping | single-end |
+| `SRR10075165` | `Input` | GlycoRNA-RT-stop-mapping | single-end |
+| `SRR10075166` | `Enriched` | GlycoRNA-RT-stop-mapping | single-end |
+| `SRR10075167` | `Enriched` | GlycoRNA-RT-stop-mapping | single-end |
+| `SRR10075168` | `Input` | GlycoRNA-RT-stop-mapping | single-end |
+| `SRR10075169` | `Input` | GlycoRNA-RT-stop-mapping | single-end |
+| `SRR10075170` | `Enriched` | GlycoRNA-RT-stop-mapping | single-end |
+| `SRR10075171` | `Enriched` | GlycoRNA-RT-stop-mapping | single-end |
 
 ### Parameters
 
@@ -47,22 +47,22 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `PP_1_9799` | `Test` | surface-fishseq | paired-end |
-| `PN_C2_9799` | `Control` | surface-fishseq | paired-end |
-| `PN_C1_9799` | `Control` | surface-fishseq | paired-end |
-| `PN_1_9799` | `Control` | surface-fishseq | paired-end |
-| `MT_3_730` | `Control` | surface-fishseq | paired-end |
-| `MT_2_575` | `Control` | surface-fishseq | paired-end |
-| `MT_1_561` | `Control` | surface-fishseq | paired-end |
-| `MP_3_730` | `Test` | surface-fishseq | paired-end |
-| `MP_2_575` | `Test` | surface-fishseq | paired-end |
-| `MP_1_561` | `Test` | surface-fishseq | paired-end |
-| `FN_1_561` | `Control` | surface-fishseq | paired-end |
-| `FP_1_575` | `Test` | surface-fishseq | paired-end |
-| `FN_2_561` | `Control` | surface-fishseq | paired-end |
-| `FP_2_575` | `Test` | surface-fishseq | paired-end |
+| `PP_1_9799` | `Test` | Surface-FISHseq | paired-end |
+| `PN_C2_9799` | `Control` | Surface-FISHseq | paired-end |
+| `PN_C1_9799` | `Control` | Surface-FISHseq | paired-end |
+| `PN_1_9799` | `Control` | Surface-FISHseq | paired-end |
+| `MT_3_730` | `Control` | Surface-FISHseq | paired-end |
+| `MT_2_575` | `Control` | Surface-FISHseq | paired-end |
+| `MT_1_561` | `Control` | Surface-FISHseq | paired-end |
+| `MP_3_730` | `Test` | Surface-FISHseq | paired-end |
+| `MP_2_575` | `Test` | Surface-FISHseq | paired-end |
+| `MP_1_561` | `Test` | Surface-FISHseq | paired-end |
+| `FN_1_561` | `Control` | Surface-FISHseq | paired-end |
+| `FP_1_575` | `Test` | Surface-FISHseq | paired-end |
+| `FN_2_561` | `Control` | Surface-FISHseq | paired-end |
+| `FP_2_575` | `Test` | Surface-FISHseq | paired-end |
 
 ### Parameters
 
@@ -79,16 +79,16 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `SRR23851082` | `label_enriched` | merr-hrp | paired-end |
-| `SRR23851083` | `label_enriched` | merr-hrp | paired-end |
-| `SRR23851085` | `label_input` | merr-hrp | paired-end |
-| `SRR23851073` | `label_input` | merr-hrp | paired-end |
-| `SRR23851074` | `label_enriched` | merr-hrp | paired-end |
-| `SRR23851075` | `label_enriched` | merr-hrp | paired-end |
-| `SRR23851077` | `control_enriched` | merr-hrp | paired-end |
-| `SRR23851078` | `control_enriched` | merr-hrp | paired-end |
+| `SRR23851082` | `label_enriched` | MERR-HRP-seq | paired-end |
+| `SRR23851083` | `label_enriched` | MERR-HRP-seq | paired-end |
+| `SRR23851085` | `label_input` | MERR-HRP-seq | paired-end |
+| `SRR23851073` | `label_input` | MERR-HRP-seq | paired-end |
+| `SRR23851074` | `label_enriched` | MERR-HRP-seq | paired-end |
+| `SRR23851075` | `label_enriched` | MERR-HRP-seq | paired-end |
+| `SRR23851077` | `control_enriched` | MERR-HRP-seq | paired-end |
+| `SRR23851078` | `control_enriched` | MERR-HRP-seq | paired-end |
 
 ### Parameters
 
@@ -108,10 +108,10 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `SRR30750802` | `cancerous` | spcgrna | single-end |
-| `SRR30750801` | `paracancerous` | spcgrna | single-end |
+| `SRR30750802` | `cancerous` | SPCgRNA-N-glycoRNA | single-end |
+| `SRR30750801` | `paracancerous` | SPCgRNA-N-glycoRNA | single-end |
 
 ### Parameters
 
@@ -129,10 +129,10 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `pMN_Input` | `Input` | Small RNA | single-end |
-| `pMN_WGA` | `WGA` | Small RNA | single-end |
+| `pMN_Input` | `Input` | WGA-glycoRNA-profiling | single-end |
+| `pMN_WGA` | `WGA` | WGA-glycoRNA-profiling | single-end |
 
 ### Parameters
 
@@ -151,20 +151,20 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `SRR29728903` | `IP` | ont | single-end |
-| `SRR29728911` | `negCtrl` | ont | single-end |
-| `SRR29728914` | `IP` | ont | single-end |
-| `SRR29728918` | `IP` | ont | single-end |
-| `SRR29728917` | `negCtrl` | ont | single-end |
-| `SRR29728906` | `negCtrl` | ont | single-end |
-| `SRR29728915` | `IP` | ont | single-end |
-| `SRR29728919` | `IP` | ont | single-end |
-| `SRR29728907` | `negCtrl` | ont | single-end |
-| `SRR29728920` | `IP` | ont | single-end |
-| `SRR29728912` | `negCtrl` | ont | single-end |
-| `SRR29728916` | `negCtrl` | ont | single-end |
+| `SRR29728903` | `IP` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728911` | `negCtrl` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728914` | `IP` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728918` | `IP` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728917` | `negCtrl` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728906` | `negCtrl` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728915` | `IP` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728919` | `IP` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728907` | `negCtrl` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728920` | `IP` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728912` | `negCtrl` | GalNAz-ONT-glycoRNA-profiling | single-end |
+| `SRR29728916` | `negCtrl` | GalNAz-ONT-glycoRNA-profiling | single-end |
 
 ### Parameters
 
@@ -182,20 +182,20 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `1i` | `Input` | rpal | single-end |
-| `1p` | `IP` | rpal | single-end |
-| `1h` | `Control` | rpal | single-end |
-| `2i` | `Input` | rpal | single-end |
-| `2p` | `IP` | rpal | single-end |
-| `2h` | `Control` | rpal | single-end |
-| `3i` | `Input` | rpal | single-end |
-| `3p` | `IP` | rpal | single-end |
-| `3h` | `Control` | rpal | single-end |
-| `4i` | `Input` | rpal | single-end |
-| `4p` | `IP` | rpal | single-end |
-| `4h` | `Control` | rpal | single-end |
+| `1i` | `Input` | rPAL-seq | single-end |
+| `1p` | `IP` | rPAL-seq | single-end |
+| `1h` | `Control` | rPAL-seq | single-end |
+| `2i` | `Input` | rPAL-seq | single-end |
+| `2p` | `IP` | rPAL-seq | single-end |
+| `2h` | `Control` | rPAL-seq | single-end |
+| `3i` | `Input` | rPAL-seq | single-end |
+| `3p` | `IP` | rPAL-seq | single-end |
+| `3h` | `Control` | rPAL-seq | single-end |
+| `4i` | `Input` | rPAL-seq | single-end |
+| `4p` | `IP` | rPAL-seq | single-end |
+| `4h` | `Control` | rPAL-seq | single-end |
 
 ### Parameters
 
@@ -214,10 +214,10 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `SRR30750800` | `cancerous` | tnorna | single-end |
-| `SRR30750799` | `paracancerous` | tnorna | single-end |
+| `SRR30750800` | `cancerous` | TnORNA-Tn-type-O-glycoRNA | single-end |
+| `SRR30750799` | `paracancerous` | TnORNA-Tn-type-O-glycoRNA | single-end |
 
 ### Parameters
 
@@ -235,16 +235,16 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `Input_WT_rep1` | `Input_WT` | scoops | paired-end |
-| `Input_WT_rep2` | `Input_WT` | scoops | paired-end |
-| `Input_KO_rep1` | `Input_KO` | scoops | paired-end |
-| `Input_KO_rep2` | `Input_KO` | scoops | paired-end |
-| `SCOOPS_WT_rep1` | `SCOOPS_WT` | scoops | paired-end |
-| `SCOOPS_WT_rep2` | `SCOOPS_WT` | scoops | paired-end |
-| `SCOOPS_KO_rep1` | `SCOOPS_KO` | scoops | paired-end |
-| `SCOOPS_KO_rep2` | `SCOOPS_KO` | scoops | paired-end |
+| `Input_WT_rep1` | `Input_WT` | SCOOPS-seq | paired-end |
+| `Input_WT_rep2` | `Input_WT` | SCOOPS-seq | paired-end |
+| `Input_KO_rep1` | `Input_KO` | SCOOPS-seq | paired-end |
+| `Input_KO_rep2` | `Input_KO` | SCOOPS-seq | paired-end |
+| `SCOOPS_WT_rep1` | `SCOOPS_WT` | SCOOPS-seq | paired-end |
+| `SCOOPS_WT_rep2` | `SCOOPS_WT` | SCOOPS-seq | paired-end |
+| `SCOOPS_KO_rep1` | `SCOOPS_KO` | SCOOPS-seq | paired-end |
+| `SCOOPS_KO_rep2` | `SCOOPS_KO` | SCOOPS-seq | paired-end |
 
 ### Parameters
 
@@ -260,18 +260,18 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `SRR27407669` | `surface` | amour | single-end |
-| `SRR27407668` | `surface` | amour | single-end |
-| `SRR27407672` | `surface` | amour | single-end |
-| `SRR27407671` | `surface` | amour | single-end |
-| `SRR27407675` | `surface` | amour | single-end |
-| `SRR27407674` | `surface` | amour | single-end |
-| `SRR27407678` | `surface` | amour | single-end |
-| `SRR27407677` | `surface` | amour | single-end |
-| `SRR27407681` | `surface` | amour | single-end |
-| `SRR27407680` | `surface` | amour | single-end |
+| `SRR27407669` | `surface` | AMOUR | single-end |
+| `SRR27407668` | `surface` | AMOUR | single-end |
+| `SRR27407672` | `surface` | AMOUR | single-end |
+| `SRR27407671` | `surface` | AMOUR | single-end |
+| `SRR27407675` | `surface` | AMOUR | single-end |
+| `SRR27407674` | `surface` | AMOUR | single-end |
+| `SRR27407678` | `surface` | AMOUR | single-end |
+| `SRR27407677` | `surface` | AMOUR | single-end |
+| `SRR27407681` | `surface` | AMOUR | single-end |
+| `SRR27407680` | `surface` | AMOUR | single-end |
 
 ### Parameters
 
@@ -288,12 +288,12 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `input-1` | `input` | ev | single-end |
-| `input-2` | `input` | ev | single-end |
-| `enriched-1` | `enriched` | ev | single-end |
-| `enriched-2` | `enriched` | ev | single-end |
+| `input-1` | `input` | Large-EV-glycoRNA-profiling | single-end |
+| `input-2` | `input` | Large-EV-glycoRNA-profiling | single-end |
+| `enriched-1` | `enriched` | Large-EV-glycoRNA-profiling | single-end |
+| `enriched-2` | `enriched` | Large-EV-glycoRNA-profiling | single-end |
 
 ### Parameters
 
@@ -311,17 +311,17 @@ python scripts/render-contract-docs.py
 
 ### Sample roles
 
-| Template role | Condition | Assay | Layout |
+| Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
-| `input-1` | `input` | vegf | single-end |
-| `input-2` | `input` | vegf | single-end |
-| `input-3` | `input` | vegf | single-end |
-| `control-1` | `control` | vegf | single-end |
-| `control-2` | `control` | vegf | single-end |
-| `control-3` | `control` | vegf | single-end |
-| `vegf-1` | `vegf` | vegf | single-end |
-| `vegf-2` | `vegf` | vegf | single-end |
-| `vegf-3` | `vegf` | vegf | single-end |
+| `input-1` | `input` | VEGF-A165-RNA-capture | single-end |
+| `input-2` | `input` | VEGF-A165-RNA-capture | single-end |
+| `input-3` | `input` | VEGF-A165-RNA-capture | single-end |
+| `control-1` | `control` | VEGF-A165-RNA-capture | single-end |
+| `control-2` | `control` | VEGF-A165-RNA-capture | single-end |
+| `control-3` | `control` | VEGF-A165-RNA-capture | single-end |
+| `vegf-1` | `vegf` | VEGF-A165-RNA-capture | single-end |
+| `vegf-2` | `vegf` | VEGF-A165-RNA-capture | single-end |
+| `vegf-3` | `vegf` | VEGF-A165-RNA-capture | single-end |
 
 ### Parameters
 

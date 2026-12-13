@@ -28,15 +28,26 @@ twine check dist/*
 
 ## 版本化文档
 
-在干净 worktree 中用 `mike` 构建正式版和开发版：
+在临时仓库中构建并检查版本化站点，不向远端推送：
 
 ```bash
-mike deploy dev
-mike deploy --update-aliases 0.1.0 latest
-mike set-default latest
+python scripts/verify-versioned-docs.py
 ```
 
-验收确认 `versions.json` 同时列出两版，只有 `0.1.0` 拥有 `latest` alias，根页面重定向到 `latest/`，且渲染站点包含部署环境注入的仓库 URL。
+该检查使用临时 Git 仓库构建 `0.1.0` 和指向它的 `latest` copy alias，将
+`latest` 设为默认版本，并确认两个版本路径都包含英文和中文页面。正式发布仍由
+release workflow 调用 `mike`；本地检查不会推送分支。
+
+在获授权机器上发布时使用：
+
+```bash
+mike deploy --push dev
+mike deploy --push --update-aliases 0.1.0 latest
+mike set-default --push latest
+```
+
+验收确认 `versions.json` 列出正式版本，根页面重定向到 `latest/`，且渲染站点包含
+部署环境注入的仓库 URL。
 
 ## 中英文文档
 

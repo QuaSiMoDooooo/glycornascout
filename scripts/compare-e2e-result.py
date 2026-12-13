@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
+import math
 from collections import Counter
 from decimal import Decimal
 from pathlib import Path
@@ -490,6 +492,23 @@ def _cell21_candidate_id(site_id: str, projection_id: str, entity_key: str) -> s
     return hashlib.sha256(value).hexdigest()[:24]
 
 
+def _read_gzip_tsv(path: Path) -> list[dict[str, str]]:
+    """Read one gzipped TSV audit table."""
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as stream:
+        return list(csv.DictReader(stream, delimiter="\t"))
+
+
+def _effect_state(value: str) -> str:
+    """Classify a saved log2 effect exactly as the public evidence projection does."""
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return "undefined"
+    if math.isfinite(number):
+        return "finite"
+    return "unbounded_increase" if number > 0 else "unbounded_decrease"
+
+
 def compare_cell21_unified_reference(
     package_result: Path,
     baseline_job: Path,
@@ -512,6 +531,7 @@ def compare_cell21_unified_reference(
     annotations_path = result / "candidate-annotations.json"
     summary_path = native / "identification-summary.json"
     baseline_candidates_path = baseline_result / "candidates.tsv"
+    statistics_path = result / "rt-stop-statistics.tsv.gz"
 
     site_fields, all_sites = rows(all_sites_path)
     enriched_fields, enriched_sites = rows(enriched_sites_path)
@@ -542,6 +562,11 @@ def compare_cell21_unified_reference(
     stable_id_set = {row["primary_rna_id"] for row in stable_ids}
     if len(stable_id_set) != len(stable_ids):
         raise ValueError("Cell21 stable RNA identifiers contain duplicates")
+
+    statistics_rows = _read_gzip_tsv(statistics_path) if statistics_path.is_file() else []
+    statistics_by_site = {(row["group_id"], row["feature_id"]): row for row in statistics_rows}
+    statistics_count = Counter(row["group_id"] for row in statistics_rows)
+    has_site_statistics = bool(statistics_rows)
 
     candidate_by_id = {row["candidate_id"]: row for row in candidate_rows}
     if len(candidate_by_id) != len(candidate_rows):
@@ -620,6 +645,26 @@ def compare_cell21_unified_reference(
             "branch": row["branch"],
             "evidence_state": "candidate_without_chemical_validation",
         }
+        if has_site_statistics:
+            feature_id = (
+                f"{site['branch']}|{site['strand']}|"
+                f"{site['reference_id']}:{site['reference_position']}"
+            )
+            statistics = statistics_by_site.get((row["cohort"], feature_id))
+            expected_public_evidence.update(
+                {
+                    "fold_change_status": _effect_state(site["log2FC"]),
+                    "p_value": statistics["p_value"] if statistics else "",
+                    "fdr": statistics["fdr"] if statistics else "",
+                    "statistics_status": "tested" if statistics else "not_calculated",
+                    "statistics_method": statistics["statistics_method"] if statistics else "",
+                    "statistics_depth": statistics["statistics_depth"] if statistics else "",
+                    "model_log2fc": statistics["model_log2fc"] if statistics else "",
+                    "tested_source_sites": (
+                        str(statistics_count[row["cohort"]]) if statistics else ""
+                    ),
+                }
+            )
         observed_evidence = public_evidence_by_id.get(candidate_id)
         if observed_evidence != expected_public_evidence:
             evidence_field_mismatches += 1
@@ -673,6 +718,20 @@ def compare_cell21_unified_reference(
         "summary_projected_locus_count": species_summary["projected_locus_rows"] == len(projected),
         "summary_assignment_counts": species_summary["assignment_counts"]
         == dict(assignment_counts),
+        "site_statistics_cover_all_annotation_evidence": (
+            not has_site_statistics
+            or all(
+                (
+                    row["cohort"],
+                    f"{site_by_id[row['site_id']]['branch']}|"
+                    f"{site_by_id[row['site_id']]['strand']}|"
+                    f"{site_by_id[row['site_id']]['reference_id']}:"
+                    f"{site_by_id[row['site_id']]['reference_position']}",
+                )
+                in statistics_by_site
+                for row in annotation_evidence
+            )
+        ),
     }
     receipt: dict[str, Any] = {
         "mode": "cell21-unified-reference",
@@ -694,6 +753,11 @@ def compare_cell21_unified_reference(
             "evidence_rows": len(public_evidence),
             "unique_candidates": len(candidate_by_id),
             "annotation_candidates": len(annotation_keys),
+            "site_statistics_rows": len(statistics_rows),
+            "site_statistics_groups": dict(sorted(statistics_count.items())),
+            "site_statistics_contract": (
+                "included" if has_site_statistics else "not_available_in_saved_result"
+            ),
             "annotation_quality": quality,
             "rna_type_counts": dict(
                 sorted(Counter(row["rna_type"] for row in candidate_rows).items())

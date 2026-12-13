@@ -1,0 +1,33 @@
+{
+  "status": "PASS",
+  "primary_object": "PMN glycoRNA enrichment candidates",
+  "current_PMN_candidates": 1915,
+  "prior_1915_recovered": 1915,
+  "prior_1915_same_type_recovered": 1915,
+  "prior_1915_comparison_role": "same-data recomputation consistency",
+  "small_rna_sequences": 16999,
+  "six_comparison_calls": 31326,
+  "rna_seq_libraries": 4,
+  "manifest_files": 90,
+  "shared_sequence_type_changes": 1765,
+  "S2_type_changes": 119,
+  "PMN_candidates": 1915,
+  "PMN_author_S2_recovered": 102,
+  "PMN_author_S2_same_type_recovered": 91,
+  "validated": "schema; exact IDs; count thresholds; integer counts; stage read conservation; RPM denominator; FDR/fold; counting-universe/type totals; independent author type counts; type transitions; PMN raw-count recomputation and frozen-baseline per-type comparison; PMN author S2 recall; input SHA256; all-mapped type weights; TPM total; pair counts; completed runs; primary/supplementary links",
+  "scope": "Existing numeric fields describe historical nine-library >100 reproduction",
+  "selected_template": {
+    "policy": {
+      "counts_per_library": 30,
+      "FDR_strictly_less_than": 0.05,
+      "RPM_fold_at_least": 4
+    },
+    "libraries": 2,
+    "total_count_gt": 60,
+    "tested_sequences": 5478,
+    "PMN_candidates": 3244,
+    "author_recovered": 101,
+    "same_type_recovered": 91,
+    "products_sha_verified": true
+  }
+}

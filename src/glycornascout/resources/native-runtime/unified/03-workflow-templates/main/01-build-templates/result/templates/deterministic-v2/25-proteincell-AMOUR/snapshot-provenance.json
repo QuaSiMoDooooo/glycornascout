@@ -1,0 +1,340 @@
+{
+  "build_adapters": [
+    {
+      "adapter": "reproducibility",
+      "source": "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/reproducibility.py",
+      "source_sha256": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235"
+    }
+  ],
+  "created_at": "2026-11-06T18:47:57.744410+00:00",
+  "files": [
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/Snakefile",
+      "snapshot": "main/Snakefile",
+      "snapshot_sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465",
+      "source_sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/config/assay-scope.json",
+      "snapshot": "main/config/assay-scope.json",
+      "snapshot_sha256": "ee7a4e57eebb30ec254f969c1cdfbfc92adac59c57fd9f9664e08cf296b6a6c5",
+      "source_sha256": "ee7a4e57eebb30ec254f969c1cdfbfc92adac59c57fd9f9664e08cf296b6a6c5"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/config/config.json",
+      "snapshot": "main/config/config.json",
+      "snapshot_sha256": "e6060cdf78c05479a8ca1a27260ffa0e26c3d60f5fe6311afe1332bf6c1ab6bb",
+      "source_sha256": "b12f8ad21e9d7c2a15978e156e7a5cceb6476f4355b9da7317308a647f238d88"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/config/references.json",
+      "snapshot": "main/config/references.json",
+      "snapshot_sha256": "8aedd89e06d0f1a21336f47d0b790c26f34bb654d932e8741713258f16ad68c4",
+      "source_sha256": "d64c1531c3bc85eb55fc429932c7568e363a7a1a569842bd0d1c4a448d7d3e8c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/config/source-workflow.json",
+      "snapshot": "main/config/source-workflow.json",
+      "snapshot_sha256": "ee5cf50e79197fb8204c1f10c323829f3fcbf81ea8323d7e94168a37d7f00719",
+      "source_sha256": "fd64ead9f49ec9ec12e66aa4544f84758bbe681bef11b0b93859fe58e63c4358"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/envs/glycorna.yaml",
+      "snapshot": "main/envs/glycorna.yaml",
+      "snapshot_sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb",
+      "source_sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/src/cohort-analysis.py",
+      "snapshot": "main/src/cohort-analysis.py",
+      "snapshot_sha256": "ff1f8f64339b45582cc4268e59099c925c37af20ecc6e79c3a2b97e4c156887c",
+      "source_sha256": "ff1f8f64339b45582cc4268e59099c925c37af20ecc6e79c3a2b97e4c156887c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/src/ont-edger.R",
+      "snapshot": "main/src/ont-edger.R",
+      "snapshot_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+      "source_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/src/vegf-counts.py",
+      "snapshot": "main/src/vegf-counts.py",
+      "snapshot_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+      "source_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR/main/src/workflow-runtime.py",
+      "snapshot": "main/src/workflow-runtime.py",
+      "snapshot_sha256": "c01d94e2225e1db5f78df7f3c33d116fb16dcd790de49f84673db25fd9d5fdec",
+      "source_sha256": "57124fbd4d3eac61b99684bc3c8201032cff69f1b53a976f2f7e82ff639643bd"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/compare_b1_variants.py",
+      "snapshot": "source/scripts/compare_b1_variants.py",
+      "snapshot_sha256": "43ec7bab1d4ecb49d3fe2088ed8526fda118b47297de2a0eaaa3a7c321e7c728",
+      "source_sha256": "43ec7bab1d4ecb49d3fe2088ed8526fda118b47297de2a0eaaa3a7c321e7c728"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/compare_results.py",
+      "snapshot": "source/scripts/compare_results.py",
+      "snapshot_sha256": "ec5f6feb22ddbf314036ed68c162a1af167cf8b33f7eb6bc15ee7e32af98a242",
+      "source_sha256": "ec5f6feb22ddbf314036ed68c162a1af167cf8b33f7eb6bc15ee7e32af98a242"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/deseq2_counts.R",
+      "snapshot": "source/scripts/deseq2_counts.R",
+      "snapshot_sha256": "66ad8afc930aee6fa0c2905f7e6a37d2f29bb7ffed5bd9c05ca9bd37bf3ee04a",
+      "source_sha256": "66ad8afc930aee6fa0c2905f7e6a37d2f29bb7ffed5bd9c05ca9bd37bf3ee04a"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/fill_readme.py",
+      "snapshot": "source/scripts/fill_readme.py",
+      "snapshot_sha256": "63c58efe248af5c298c82319c5744dacc4871c3941cdece0299b25abd9b09e65",
+      "source_sha256": "63c58efe248af5c298c82319c5744dacc4871c3941cdece0299b25abd9b09e65"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/full_variants_B1.sh",
+      "snapshot": "source/scripts/full_variants_B1.sh",
+      "snapshot_sha256": "b9a10dc95e217e53a107fd2ac98f619c37a1527cc27b91c8bbab2d0556711ed8",
+      "source_sha256": "b9a10dc95e217e53a107fd2ac98f619c37a1527cc27b91c8bbab2d0556711ed8"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/full_variants_B1_2.sh",
+      "snapshot": "source/scripts/full_variants_B1_2.sh",
+      "snapshot_sha256": "631012767be2ef08dddc0ddf5871de6555f1c5cbcfc5c4bbd441958a8fa523d5",
+      "source_sha256": "631012767be2ef08dddc0ddf5871de6555f1c5cbcfc5c4bbd441958a8fa523d5"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/gene_type_summary.py",
+      "snapshot": "source/scripts/gene_type_summary.py",
+      "snapshot_sha256": "ca97ff66a804166cb3aac45f2592d1875f5dd33e96555c20ae883330cd3b4161",
+      "source_sha256": "ca97ff66a804166cb3aac45f2592d1875f5dd33e96555c20ae883330cd3b4161"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/pilot_variants.sh",
+      "snapshot": "source/scripts/pilot_variants.sh",
+      "snapshot_sha256": "92a7c72535275859b1177db84fbc22d37c373ec40d9687579d284726c75dcd17",
+      "source_sha256": "92a7c72535275859b1177db84fbc22d37c373ec40d9687579d284726c75dcd17"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/rna_type_comparison.py",
+      "snapshot": "source/scripts/rna_type_comparison.py",
+      "snapshot_sha256": "263aec70e0ce94ff4c70e2c33b35b658053303de422041abaac1b8365ee7a593",
+      "source_sha256": "263aec70e0ce94ff4c70e2c33b35b658053303de422041abaac1b8365ee7a593"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/rna_type_figures.py",
+      "snapshot": "source/scripts/rna_type_figures.py",
+      "snapshot_sha256": "f25b3b0c9d3238c7ecffb83a0851c1633c7f18440ffc42091e2a6c77a4307835",
+      "source_sha256": "f25b3b0c9d3238c7ecffb83a0851c1633c7f18440ffc42091e2a6c77a4307835"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/run_pipeline.sh",
+      "snapshot": "source/scripts/run_pipeline.sh",
+      "snapshot_sha256": "a7bd12e616ce792f8d1ff219c1f4cd4f2a4a04c01aeda08a699789756089c7db",
+      "source_sha256": "a7bd12e616ce792f8d1ff219c1f4cd4f2a4a04c01aeda08a699789756089c7db"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/run_pipeline_seqkit.sh",
+      "snapshot": "source/scripts/run_pipeline_seqkit.sh",
+      "snapshot_sha256": "de1d88ab628b5136877f7241ced8b88cd57149f09a962b429fd6d2782883a072",
+      "source_sha256": "de1d88ab628b5136877f7241ced8b88cd57149f09a962b429fd6d2782883a072"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/run_pipeline_shm.sh",
+      "snapshot": "source/scripts/run_pipeline_shm.sh",
+      "snapshot_sha256": "cfbbe5947c42d7ccd86fb24821f1e237d967eeaf01b3dbdb415beb72e2286ce7",
+      "source_sha256": "cfbbe5947c42d7ccd86fb24821f1e237d967eeaf01b3dbdb415beb72e2286ce7"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/run_star_featurecounts.sh",
+      "snapshot": "source/scripts/run_star_featurecounts.sh",
+      "snapshot_sha256": "31dae82a2f692edf7b6f6255cdb8ef3f704e1bb78d406c344ecba6a52a4997a5",
+      "source_sha256": "31dae82a2f692edf7b6f6255cdb8ef3f704e1bb78d406c344ecba6a52a4997a5"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/sample_summary.py",
+      "snapshot": "source/scripts/sample_summary.py",
+      "snapshot_sha256": "6e2a21bf7fa19c2c4ff85d87ef476f6e7654941ac7df87ffc6dd73d660fff46c",
+      "source_sha256": "6e2a21bf7fa19c2c4ff85d87ef476f6e7654941ac7df87ffc6dd73d660fff46c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/25-proteincell-AMOUR/scripts/sink_sensitivity.py",
+      "snapshot": "source/scripts/sink_sensitivity.py",
+      "snapshot_sha256": "ecee8ebb2222b8aac14523888a58c7109c37602b451e0f11ad40e8a56a3ddec9",
+      "source_sha256": "ecee8ebb2222b8aac14523888a58c7109c37602b451e0f11ad40e8a56a3ddec9"
+    }
+  ],
+  "original_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/25-proteincell-AMOUR",
+  "payload": [
+    {
+      "bytes": 5096,
+      "executable": false,
+      "path": "main/Snakefile",
+      "sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465"
+    },
+    {
+      "bytes": 312,
+      "executable": false,
+      "path": "main/config/assay-scope.json",
+      "sha256": "ee7a4e57eebb30ec254f969c1cdfbfc92adac59c57fd9f9664e08cf296b6a6c5"
+    },
+    {
+      "bytes": 2257,
+      "executable": false,
+      "path": "main/config/config.json",
+      "sha256": "e6060cdf78c05479a8ca1a27260ffa0e26c3d60f5fe6311afe1332bf6c1ab6bb"
+    },
+    {
+      "bytes": 1337,
+      "executable": false,
+      "path": "main/config/references.json",
+      "sha256": "8aedd89e06d0f1a21336f47d0b790c26f34bb654d932e8741713258f16ad68c4"
+    },
+    {
+      "bytes": 5825,
+      "executable": false,
+      "path": "main/config/source-workflow.json",
+      "sha256": "ee5cf50e79197fb8204c1f10c323829f3fcbf81ea8323d7e94168a37d7f00719"
+    },
+    {
+      "bytes": 391,
+      "executable": false,
+      "path": "main/envs/glycorna.yaml",
+      "sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb"
+    },
+    {
+      "bytes": 21846,
+      "executable": false,
+      "path": "main/src/cohort-analysis.py",
+      "sha256": "ff1f8f64339b45582cc4268e59099c925c37af20ecc6e79c3a2b97e4c156887c"
+    },
+    {
+      "bytes": 3792,
+      "executable": false,
+      "path": "main/src/ont-edger.R",
+      "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "bytes": 1302,
+      "executable": false,
+      "path": "main/src/vegf-counts.py",
+      "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+    },
+    {
+      "bytes": 31351,
+      "executable": false,
+      "path": "main/src/workflow-runtime.py",
+      "sha256": "c01d94e2225e1db5f78df7f3c33d116fb16dcd790de49f84673db25fd9d5fdec"
+    },
+    {
+      "bytes": 2286,
+      "executable": false,
+      "path": "source/scripts/compare_b1_variants.py",
+      "sha256": "43ec7bab1d4ecb49d3fe2088ed8526fda118b47297de2a0eaaa3a7c321e7c728"
+    },
+    {
+      "bytes": 14523,
+      "executable": false,
+      "path": "source/scripts/compare_results.py",
+      "sha256": "ec5f6feb22ddbf314036ed68c162a1af167cf8b33f7eb6bc15ee7e32af98a242"
+    },
+    {
+      "bytes": 2301,
+      "executable": false,
+      "path": "source/scripts/deseq2_counts.R",
+      "sha256": "66ad8afc930aee6fa0c2905f7e6a37d2f29bb7ffed5bd9c05ca9bd37bf3ee04a"
+    },
+    {
+      "bytes": 9342,
+      "executable": false,
+      "path": "source/scripts/fill_readme.py",
+      "sha256": "63c58efe248af5c298c82319c5744dacc4871c3941cdece0299b25abd9b09e65"
+    },
+    {
+      "bytes": 2893,
+      "executable": false,
+      "path": "source/scripts/full_variants_B1.sh",
+      "sha256": "b9a10dc95e217e53a107fd2ac98f619c37a1527cc27b91c8bbab2d0556711ed8"
+    },
+    {
+      "bytes": 1633,
+      "executable": false,
+      "path": "source/scripts/full_variants_B1_2.sh",
+      "sha256": "631012767be2ef08dddc0ddf5871de6555f1c5cbcfc5c4bbd441958a8fa523d5"
+    },
+    {
+      "bytes": 1745,
+      "executable": false,
+      "path": "source/scripts/gene_type_summary.py",
+      "sha256": "ca97ff66a804166cb3aac45f2592d1875f5dd33e96555c20ae883330cd3b4161"
+    },
+    {
+      "bytes": 3278,
+      "executable": false,
+      "path": "source/scripts/pilot_variants.sh",
+      "sha256": "92a7c72535275859b1177db84fbc22d37c373ec40d9687579d284726c75dcd17"
+    },
+    {
+      "bytes": 5805,
+      "executable": false,
+      "path": "source/scripts/rna_type_comparison.py",
+      "sha256": "263aec70e0ce94ff4c70e2c33b35b658053303de422041abaac1b8365ee7a593"
+    },
+    {
+      "bytes": 3005,
+      "executable": false,
+      "path": "source/scripts/rna_type_figures.py",
+      "sha256": "f25b3b0c9d3238c7ecffb83a0851c1633c7f18440ffc42091e2a6c77a4307835"
+    },
+    {
+      "bytes": 3113,
+      "executable": false,
+      "path": "source/scripts/run_pipeline.sh",
+      "sha256": "a7bd12e616ce792f8d1ff219c1f4cd4f2a4a04c01aeda08a699789756089c7db"
+    },
+    {
+      "bytes": 1441,
+      "executable": false,
+      "path": "source/scripts/run_pipeline_seqkit.sh",
+      "sha256": "de1d88ab628b5136877f7241ced8b88cd57149f09a962b429fd6d2782883a072"
+    },
+    {
+      "bytes": 1519,
+      "executable": false,
+      "path": "source/scripts/run_pipeline_shm.sh",
+      "sha256": "cfbbe5947c42d7ccd86fb24821f1e237d967eeaf01b3dbdb415beb72e2286ce7"
+    },
+    {
+      "bytes": 1767,
+      "executable": false,
+      "path": "source/scripts/run_star_featurecounts.sh",
+      "sha256": "31dae82a2f692edf7b6f6255cdb8ef3f704e1bb78d406c344ecba6a52a4997a5"
+    },
+    {
+      "bytes": 1903,
+      "executable": false,
+      "path": "source/scripts/sample_summary.py",
+      "sha256": "6e2a21bf7fa19c2c4ff85d87ef476f6e7654941ac7df87ffc6dd73d660fff46c"
+    },
+    {
+      "bytes": 3021,
+      "executable": false,
+      "path": "source/scripts/sink_sensitivity.py",
+      "sha256": "ecee8ebb2222b8aac14523888a58c7109c37602b451e0f11ad40e8a56a3ddec9"
+    },
+    {
+      "bytes": 5121,
+      "executable": false,
+      "path": "main/config/samples.tsv",
+      "sha256": "ee39ced02841b3210eb10e04486af4132c2ca26d4d6a39c9c09222b44fb1f8cb"
+    }
+  ],
+  "pipeline_id": "amour",
+  "reference_combinations": 7,
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "schema_version": 2,
+  "source_webserver": "/mnt/raid/wutian/project/GlycoRNA_webserver",
+  "status": "source_snapshot_created_not_execution_accepted",
+  "template_revision": "deterministic-v2"
+}

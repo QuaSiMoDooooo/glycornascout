@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "repo": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "threshold_bytes": 10485760,
+  "max_siblings": 100,
+  "allowed_many_dirs": [],
+  "candidate_count": 16,
+  "findings": [],
+  "scope": "tmp/6.1sol-24-Cell-rerun-GSE224128/"
+}

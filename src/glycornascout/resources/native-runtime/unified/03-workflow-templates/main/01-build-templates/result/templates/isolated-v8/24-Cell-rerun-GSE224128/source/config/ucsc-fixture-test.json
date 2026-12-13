@@ -1,0 +1,7 @@
+{
+  "STAR_transcripts": 141862,
+  "RSEM_transcripts": 141862,
+  "transcript_ids_exactly_equal": true,
+  "input_pairs": 1000,
+  "strategy": "complete corrected GTF supplied during STAR alignment; original genome index retained"
+}

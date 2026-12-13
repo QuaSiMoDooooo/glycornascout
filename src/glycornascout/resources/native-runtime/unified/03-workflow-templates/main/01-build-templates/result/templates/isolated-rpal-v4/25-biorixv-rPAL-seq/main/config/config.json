@@ -1,0 +1,151 @@
+{
+  "study": "25 biorixv rPAL-seq",
+  "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-rpal-v4/25-biorixv-rPAL-seq/source",
+  "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+  "threads": 4,
+  "references": {
+    "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/rpal/source-supported-v2/rat",
+    "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/rpal/source-supported-v2/zebrafish",
+    "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/rpal/source-supported-v2/fruit-fly",
+    "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/rpal/source-supported-v2/yeast",
+    "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/rpal/source-supported-v2/arabidopsis",
+    "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/rpal/source-supported-v2/mouse",
+    "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/rpal/source-supported-v2/human"
+  },
+  "parameters": {
+    "raw_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata/25 biorixv rPAL-seq",
+    "upstream_commit": "05c7163d947b0d46336adc27ccdcb60dfcdb8b72",
+    "cutadapt_pass1": [
+      "-u",
+      "12",
+      "--rename",
+      "{id}_{cut_prefix}",
+      "-a",
+      "A{10}",
+      "-a",
+      "G{10}",
+      "-e",
+      "0.2",
+      "-O",
+      "8",
+      "-q",
+      "20",
+      "-m",
+      "15"
+    ],
+    "cutadapt_pass2": [
+      "-u",
+      "3",
+      "-a",
+      "AGATCGGAAGAG",
+      "-e",
+      "0.1",
+      "-O",
+      "12",
+      "-q",
+      "20",
+      "-m",
+      "15"
+    ],
+    "bowtie2": [
+      "--very-sensitive-local",
+      "-k",
+      "10",
+      "--norc",
+      "--no-unal",
+      "--seed",
+      "0"
+    ],
+    "umi_em": {
+      "beta": 0.1,
+      "gamma": 1.0,
+      "max_iters": 30,
+      "tol": 0.001,
+      "perread_delta_as": 2,
+      "perread_topk": 0,
+      "umi_length": 12,
+      "min_mapq": 0
+    },
+    "mpileup": [
+      "-d",
+      "10000",
+      "-Q",
+      "10",
+      "--reverse-del"
+    ],
+    "workers": 24,
+    "threads_per_library": 4,
+    "date": "2026-10-23",
+    "deseq2": {
+      "design": "~ replicate + condition",
+      "fitType": "local",
+      "min_nonzero_input": 2,
+      "min_nonzero_ip": 2,
+      "normalization": "long rRNA UMI total / mean total",
+      "long_rrna_families": [
+        "45S ribosomal RNA",
+        "45S pre-ribosomal RNA",
+        "28S ribosomal RNA",
+        "28S pre-ribosomal RNA",
+        "18S ribosomal RNA",
+        "18S pre-ribosomal RNA",
+        "l-rRNA",
+        "s-rRNA"
+      ],
+      "offset": "mean of replicate log2(sf_IP/sf_Control)",
+      "strict": "LFC_pI>0.5 & padj_pI<0.05 & z_delta>0 & padj_delta<0.05",
+      "directional": "LFC_pI>0.5 & z_delta>0 & padj_delta<0.05"
+    },
+    "variants": {
+      "total_min_depth_both": 20,
+      "total_min_pairs": 4,
+      "sgid_min_denominator_both": 1,
+      "sgid_min_pairs": 2,
+      "pseudo_count": 0.5,
+      "weight": "mean(N_input*p_input*(1-p_input), N_ip*p_ip*(1-p_ip))",
+      "limma_trend": true,
+      "limma_legacy": true,
+      "fdr": 0.05,
+      "total_effect": "log(2)",
+      "sgidshare_effect": "log(1.25)"
+    },
+    "clustering": {
+      "min_presence": 4,
+      "standardization": "per transcript",
+      "distance": "pairwise cosine, ignoring missing values",
+      "mds_max_dimensions": 9,
+      "umap_min_dist": 0.22,
+      "umap_n_neighbors": "min(10,n_groups-1)",
+      "seed": 42,
+      "kmeans_centers": 2,
+      "kmeans_nstart": 25
+    },
+    "sequence_context": {
+      "k": 11,
+      "matching": "exact numeric transcript position",
+      "bootstrap": 500,
+      "permutations": 500,
+      "seed": 42,
+      "implementation": "numpy.default_rng PCG64; same algorithm, different RNG stream from R",
+      "motif_epsilon": 1e-06
+    },
+    "execution_profile": {
+      "main_workers": 24,
+      "tail_workers": 24,
+      "max_concurrent_libraries": 48,
+      "tail_manifest": "main/config/tail-execution.json",
+      "scientific_parameters_identical": true,
+      "resume_workers": 48,
+      "resume_first": true,
+      "resume_manifest": "main/config/resume-execution.json"
+    }
+  },
+  "tools": {
+    "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+    "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+  },
+  "reference_revision": "source-supported-v2",
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "reference_policy": "unified reference; original paper references are download-only after cutover"
+}

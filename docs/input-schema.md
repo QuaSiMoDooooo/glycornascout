@@ -7,15 +7,20 @@ schema_version: 1
 workflow: WGA glycoRNA profiling
 species: mouse
 reference:
-  mode: prepared
+  mode: custom
+  bundle: references/mouse-wga/public-reference.zip
 samples:
   - sample_id: pMN_Input
     condition: Input
     group: pMN
+    replicate: "1"
+    template_role: pMN_Input
     fastq1: /data/SRR27034834.fastq.gz
   - sample_id: pMN_WGA
     condition: WGA
     group: pMN
+    replicate: "1"
+    template_role: pMN_WGA
     fastq1: /data/SRR27034830.fastq.gz
 parameters:
   counts_per_library: 30
@@ -32,26 +37,33 @@ execute: true
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `schema_version` | integer | Yes | Input schema version, currently `1` |
+| `schema_version` | integer | No | Input schema version, default `1` |
 | `workflow` | string | Yes | Public workflow name from `glycornascout catalog` |
 | `mode` | string | No | Derived and checked from the workflow route |
 | `species` | string | Yes | Core species, scientific name or custom species |
 | `analysis_name` | string | No | Name shown on the analysis, up to 120 characters |
-| `reference` | object | Yes | Prepared, custom or auto-build reference |
+| `reference` | object | Yes | Custom, auto-build or Web-staged prepared reference |
 | `samples` | list | Yes | Independent sequencing libraries |
 | `parameters` | object | No | Native workflow parameters |
 | `target_rna_types` | list | No | RNA type subset for a registered workflow and species; omit to analyze all types |
 | `motif` | object/null | No | One-stop motif analysis for site-level workflows |
-| `output_dir` | path | Yes | New task directory |
+| `output_dir` | path | Yes | Task directory; a plan may contain only `config.json` and `effective.json` |
 | `threads` | integer | No | Snakemake core count, default 32 |
 | `runtime` | object | No | Explicit native runtime paths |
 | `validate_fastq` | boolean | No | Full FASTQ validation, default true |
-| `execute` | boolean | No | Configure only when false |
+| `execute` | boolean | No | Pure plan/render when false; external execution when true |
 
 Use the species name, not the name of its assembly. If `reference.assembly`
 is set, it must match the assembly declared by the selected reference.
-Use the exact name shown by `glycornascout catalog`. Internal IDs in JSON and
-saved analysis records are not accepted as configuration values.
+Use the exact public ID or display name shown by `glycornascout catalog`.
+Normalized configurations and run records use the stable public ID.
+
+With `execute: false`, the task stops after plan/render. It does not discover or
+activate the native runtime, read FASTQ, unpack or build references, modify
+external reference directories, change the process environment or start a
+subprocess. `identify --dry-run` forces this behavior. An outer
+`execute: true` with `reference.auto_build.execute: false` is rejected because
+it does not define whether the reference should be materialized.
 
 Use the RNA type labels for the workflow and species in WebServer Analyze,
 for example `target_rna_types: [snoRNA]` for yeast SPCgRNA. An empty or duplicate
@@ -61,6 +73,52 @@ the unified reference contract. Configuring a subset with an uploaded reference
 can stage the declared source files before running FASTQ analysis. WGA glycoRNA profiling
 selects types after testing and correction across the complete count background.
 
+## Reference fields
+
+For a clean wheel installation, use a generated source-only bundle:
+
+```yaml
+reference:
+  mode: custom
+  bundle: references/mouse-wga/public-reference.zip
+```
+
+`prepared` is a Web-integration compatibility mode and is not self-contained in
+the wheel:
+
+```yaml
+reference:
+  mode: prepared
+```
+
+It is valid only where the original Web application has already staged the
+matching reference. The packaged runtime rejects this mode with an actionable
+configuration error when no such external reference exists.
+
+Use exactly one of these custom-reference forms:
+
+```yaml
+reference:
+  mode: custom
+  root: /path/to/ready-reference
+```
+
+```yaml
+reference:
+  mode: custom
+  bundle: /path/to/reference.zip
+```
+
+`root` is an existing, already prepared directory containing
+`web-reference.json`. `bundle` is an existing reference or source ZIP; `zip` is
+an input alias for `bundle`. A source-only ZIP may omit the manifest; when a
+manifest is present it must be a JSON object. Both forms reject symlinks, unsafe
+archive members, duplicate or encrypted members, and empty payloads during
+model validation. A `root` is archived into the task during execution; a
+`bundle` is consumed during execution. Planning never extracts either source.
+The task `output_dir` must remain outside a custom reference `root` so task
+files cannot be included in the archived reference.
+
 ## Sample fields
 
 | Field | Type | Required | Meaning |
@@ -69,16 +127,21 @@ selects types after testing and correction across the complete count background.
 | `condition` | string | Varies | Workflow-defined condition. AMOUR, SPCgRNA and TnORNA can derive it. |
 | `group` | string | No | Independent experimental group. `cohort` is a legacy alias. |
 | `replicate` | string | No | Biological library label within the group and condition. Omit to have the runtime assign one. |
-| `template_role` | string | No | Legacy role identifier accepted for older configurations. |
+| `template_role` | string | Varies | Explicit sample-role selector from the workflow contract |
 | `fastq1` | path/list | Yes | Single-end or R1 files for one library, in technical run order. |
 | `fastq2` | path/list | No | R2 files in matching technical run order when the assay uses paired-end reads. |
-| `assay` | string | No | Optional assay associated with the library. |
-| `library_structure` | string | No | EV layout, `linker` or `illumina`, when needed to resolve the library. |
-| `metadata` | object | No | Additional design metadata |
+| `assay` | string | No | Public assay ID; requires `template_role` |
+| `library_structure` | string | No | `linker` or `illumina`; requires `template_role` |
+| `metadata` | object | No | Must be omitted or empty; non-empty values are rejected |
 
 Each sample row represents one independent library. Keep technical runs in the
 same row. The runtime binds sample roles for the selected workflow and species
 and validates conditions within each group, including when library counts differ.
+When specifying `assay`, use the `Public assay ID` shown in the role reference.
+The adapter binds it to the selected native template. Omit `template_role` only
+when the selected workflow contract can infer the role from the sample and
+condition. `metadata` is not forwarded to the native design; provide reusable
+experimental values through `sample_id`, `group`, `condition` and `replicate`.
 
 ## Motif fields
 
@@ -88,8 +151,8 @@ Use `motif` only with a site-level workflow such as GlycoRNA RT-stop mapping.
 | --- | --- | --- | --- |
 | `methods` | list | No | Subset of `ame`, `fimo`, `streme`; defaults to all three |
 | `cohort` | string | No | Required when the result contains multiple cohorts |
-| `flank` | integer | No | Bases on each side of the site, 10-100; default 25 |
-| `max_per_label` | integer | No | Maximum positive and control windows sampled |
+| `flank` | integer | No | Extract 13–100 bases per side, default 25. Scoring uses a centered 51-nt window |
+| `max_per_label` | integer | No | Sample 5–10,000 sites per label before filtering, default 10,000 |
 | `reference_cache` | path | No | Reuse a task genome FAI cache |
 | `resource_directory` | path | No | Override the native motif resource directory |
 

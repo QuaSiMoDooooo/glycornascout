@@ -1,3 +1,4 @@
+import gzip
 import zipfile
 from dataclasses import replace
 from pathlib import Path
@@ -32,6 +33,42 @@ def _genome_payload() -> dict[str, object]:
         "taxonomy_id": 9615,
         "url_name": "Canis_lupus_familiaris",
     }
+
+
+def test_ensembl_plan_translates_output_path_failure_before_network(tmp_path: Path) -> None:
+    class NoNetworkClient:
+        def get(self, *args, **kwargs):
+            pytest.fail("network must not be accessed for an invalid output path")
+
+    loop = tmp_path / "loop"
+    loop.symlink_to(loop)
+    builder = EnsemblOnlyBuilder(
+        SimpleNamespace(),
+        client=NoNetworkClient(),  # type: ignore[arg-type]
+    )
+    with pytest.raises(
+        ReferenceError,
+        match="Could not normalize Ensembl auto-build output directory",
+    ):
+        builder.plan("Surface-FISHseq", "Canis lupus familiaris", loop)
+
+
+def test_offline_ensembl_plan_fails_before_network(tmp_path: Path) -> None:
+    class NoNetworkClient:
+        def get(self, *args, **kwargs):
+            pytest.fail("offline planning must not access network")
+
+    builder = EnsemblOnlyBuilder(
+        SimpleNamespace(),
+        client=NoNetworkClient(),  # type: ignore[arg-type]
+    )
+    with pytest.raises(ReferenceError, match="Offline Ensembl planning"):
+        builder.plan(
+            "Surface-FISHseq",
+            "Canis lupus familiaris",
+            tmp_path / "reference",
+            allow_network=False,
+        )
 
 
 def test_resolve_genome_uses_official_identity() -> None:
@@ -79,6 +116,9 @@ def test_ensembl_plan_records_compiler_metadata(tmp_path: Path) -> None:
         "assembly_accession": "GCA_014441545.1",
         "release": 114,
         "taxonomy_id": 9615,
+        "integrity_policy": (
+            "Ensembl URLs are release-pinned; content is verified after first download"
+        ),
     }
     assert [item.source_id for item in plan.sources] == [
         "ensembl-canis-lupus-familiaris-genome",
@@ -135,9 +175,9 @@ def test_source_role_accepts_automatic_and_explicit_names() -> None:
 @pytest.mark.parametrize(
     ("workflow", "expected_roles"),
     [
-        ("amour", ["genome", "gtf", "cdna", "ncrna"]),
-        ("scoops", ["genome", "gtf", "cdna", "ncrna"]),
-        ("ont", ["genome", "gtf", "cdna", "ncrna"]),
+        ("AMOUR", ["genome", "gtf", "cdna", "ncrna"]),
+        ("SCOOPS-seq", ["genome", "gtf", "cdna", "ncrna"]),
+        ("GalNAz-ONT-glycoRNA-profiling", ["genome", "gtf", "cdna", "ncrna"]),
     ],
 )
 def test_ensembl_transcript_workflow_plans_complete_source_set(
@@ -165,7 +205,7 @@ def test_ensembl_transcript_workflow_plans_complete_source_set(
 
 def test_ensembl_build_requires_official_compiler_metadata(tmp_path: Path) -> None:
     plan = AutoBuildPlan(
-        "merr",
+        "MERR-HRP-seq",
         resolve_species("Canis lupus familiaris"),
         "ROS_Cfam_1.0",
         tmp_path,
@@ -211,7 +251,13 @@ def test_ensembl_build_uses_source_metadata_and_writes_manifest(
     mapping = {}
     for item in plan.sources:
         path = source_dir / item.name
-        path.write_bytes(b"source")
+        if item.format.startswith("FASTA"):
+            payload = b">chr1\nACGT\n"
+        elif item.format.startswith("GTF"):
+            payload = b'chr1\ttest\tgene\t1\t4\t.\t+\t.\tgene_id "gene1";\n'
+        else:
+            payload = b">chr1\nACGT\n"
+        path.write_bytes(gzip.compress(payload) if path.suffix == ".gz" else payload)
         mapping[item.role] = path
 
     captured: dict[str, object] = {}
@@ -268,16 +314,17 @@ def test_non_core_ensembl_plan_delegates_to_generic_builder(
     monkeypatch,
 ) -> None:
     expected = AutoBuildPlan(
-        "merr",
+        "MERR-HRP-seq",
         resolve_species("Canis lupus familiaris"),
         "ROS_Cfam_1.0",
         tmp_path,
         [],
     )
 
-    def fake_plan(self, workflow, species, output_dir):
+    def fake_plan(self, workflow, species, output_dir, **kwargs):
         assert workflow == "MERR HRP-seq"
         assert species == "Canis lupus familiaris"
+        assert kwargs == {"allow_network": True}
         return expected
 
     monkeypatch.setattr(
@@ -300,7 +347,7 @@ def test_non_core_ensembl_build_delegates_after_download(
     monkeypatch,
 ) -> None:
     plan = AutoBuildPlan(
-        "merr",
+        "MERR-HRP-seq",
         resolve_species("Canis lupus familiaris"),
         "ROS_Cfam_1.0",
         tmp_path,
@@ -317,7 +364,9 @@ def test_non_core_ensembl_build_delegates_after_download(
     def fake_build(self, selected, sources):
         assert selected is plan
         assert sources == {"source__genome": tmp_path / "genome.fa"}
-        return tmp_path / "reference.zip"
+        result = tmp_path / "reference.zip"
+        result.write_bytes(b"reference")
+        return result
 
     monkeypatch.setattr(
         "glycornascout.ensembl_autobuild.EnsemblOnlyBuilder.build",

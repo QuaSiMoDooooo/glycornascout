@@ -2,7 +2,7 @@
 # Purpose: Render workflow parameters and sample roles from the frozen package contract
 # Created: 2026-12-01
 # Creator: Quasimodo
-# Last modified: 2026-12-01
+# Last modified: 2026-12-09
 """Generate the parameter and sample-role reference from workflow-contract.json."""
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import argparse
 from pathlib import Path
 
 from glycornascout.catalog import WORKFLOWS
-from glycornascout.contract import contract_document
+from glycornascout.contract import contract_document, workflow_contract
 
 
 def _cell(value: object) -> str:
@@ -37,7 +37,7 @@ def render() -> str:
         "",
         f"- Reference snapshot: `{document.reference_snapshot}`",
         f"- Registered workflows: {len(document.workflows)}",
-        "- Species per prepared workflow: seven",
+        "- Species supported for every workflow plan: seven",
         "",
         "Regenerate with:",
         "",
@@ -47,7 +47,7 @@ def render() -> str:
         "",
     ]
     for workflow in WORKFLOWS:
-        contract = document.workflows[workflow.id]
+        contract = workflow_contract(workflow.public_id)
         lines.extend(
             [
                 f"## {workflow.name}",
@@ -57,13 +57,13 @@ def render() -> str:
                 "",
                 "### Sample roles",
                 "",
-                "| Template role | Condition | Assay | Layout |",
+                "| Template role | Condition | Public assay ID | Layout |",
                 "| --- | --- | --- | --- |",
             ]
         )
         for role in contract.sample_roles:
             layout = "paired-end" if role.paired_end else "single-end"
-            assay = "Small RNA" if role.assay == "cell24-small" else _cell(role.assay) or "-"
+            assay = _cell(role.assay) or "-"
             lines.append(
                 f"| `{_cell(role.template_role)}` | `{_cell(role.condition)}` | "
                 f"{assay} | {layout} |"

@@ -7,6 +7,7 @@ from glycornascout.config import (
     AnalysisConfig,
     AutoBuildOptions,
     MotifConfig,
+    ReferenceBuildConfig,
     ReferenceConfig,
     SampleConfig,
     load_analysis_config,
@@ -31,6 +32,20 @@ def _sample(
         fastq1=Path(f"/data/{sample_id}.fastq.gz"),
         fastq2=Path(f"/data/{sample_id}_2.fastq.gz") if paired else None,
     )
+
+
+def test_reference_build_config_records_network_policy(tmp_path: Path) -> None:
+    selected = ReferenceBuildConfig(
+        workflow="MERR HRP-seq",
+        species="human",
+        output_dir=tmp_path / "reference",
+        action="build",
+        execute=True,
+        allow_network=False,
+    )
+    assert selected.workflow == "MERR-HRP-seq"
+    assert selected.allow_network is False
+    assert selected.model_dump(mode="json")["allow_network"] is False
 
 
 def test_cell24_dynamic_design_is_valid() -> None:
@@ -231,6 +246,6 @@ output_dir: /tmp/result
         encoding="utf-8",
     )
     config = load_analysis_config(path)
-    assert config.workflow == "MERR HRP-seq"
+    assert config.workflow == "MERR-HRP-seq"
     assert config.samples[0].fastq1_files == [Path("/data/input.fastq.gz")]
     assert config.parameters["fdr"] == pytest.approx(0.05)

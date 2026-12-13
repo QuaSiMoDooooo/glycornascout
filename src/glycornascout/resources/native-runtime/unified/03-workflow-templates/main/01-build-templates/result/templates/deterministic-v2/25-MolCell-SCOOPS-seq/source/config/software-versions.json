@@ -1,0 +1,49 @@
+{
+  "python": {
+    "path": "/mnt/raid/wutian/.conda/envs/glycorna/bin/python",
+    "version": [
+      "Python 3.11.16"
+    ],
+    "stderr": []
+  },
+  "cutadapt": {
+    "path": "/mnt/raid/wutian/.conda/envs/glycorna/bin/cutadapt",
+    "version": [
+      "5.2"
+    ],
+    "stderr": []
+  },
+  "umi_tools": {
+    "path": "/mnt/raid/wutian/.conda/envs/glycorna/bin/umi_tools",
+    "version": [
+      "UMI-tools version: 1.1.6"
+    ],
+    "stderr": []
+  },
+  "bowtie2": {
+    "path": "/mnt/raid/wutian/.conda/envs/glycorna/bin/bowtie2",
+    "version": [
+      "/mnt/raid/wutian/.conda/envs/glycorna/bin/bowtie2-align-s version 2.5.5",
+      "64-bit"
+    ],
+    "stderr": [
+      "[WARNING] Failed to launch x86-64-v3 version, staying with default",
+      "[WARNING] Failed to launch x86-64-v3 version, staying with default"
+    ]
+  },
+  "samtools": {
+    "path": "/mnt/raid/wutian/.conda/envs/glycorna/bin/samtools",
+    "version": [
+      "samtools 1.24",
+      "Using htslib 1.24"
+    ],
+    "stderr": []
+  },
+  "kallisto": {
+    "path": "bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+    "version": [
+      "kallisto, version 0.51.1"
+    ],
+    "stderr": []
+  }
+}

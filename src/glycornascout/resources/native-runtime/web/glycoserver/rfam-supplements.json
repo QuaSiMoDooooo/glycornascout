@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "release": "14.0",
+  "catalog_path": "runtime/reference-sources/rfam/14.0/source-catalog.sqlite",
+  "sources": {
+    "rfamseq.sql": {
+      "url": "https://ftp.ebi.ac.uk/pub/databases/Rfam/14.0/database_files/rfamseq.sql",
+      "sha256": "36ba18a6fd82bf689704b851e50cccf1ed21e32dee59e3830ba8e5a6caab46b0",
+      "size_bytes": 2157
+    },
+    "rfamseq.txt.gz": {
+      "url": "https://ftp.ebi.ac.uk/pub/databases/Rfam/14.0/database_files/rfamseq.txt.gz",
+      "sha256": "e280da4f003ce98a304a9a6e034d52619a38bfeaadc12e7facc34fcfb2a593ea",
+      "size_bytes": 369409202
+    }
+  },
+  "extra_source_records": {
+    "AACY021889802.1": {
+      "path": "runtime/reference-sources/rfam/14.0/AACY021889802.1.gb",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=AACY021889802.1&rettype=gb&retmode=text",
+      "sha256": "3dfc3f523bdb98fd3b509cdbd6d3aa375489dc00a31a5d636091da29e18d040a",
+      "record": {
+        "accession": "AACY021889802",
+        "accession_version": "AACY021889802.1",
+        "version": 1,
+        "molecule_type": "dna",
+        "biomolecule": "genomic",
+        "source_length": 839,
+        "chromosome": "",
+        "title": "Marine metagenome 1091141251199, whole genome shotgun sequence.",
+        "organism": "marine metagenome",
+        "taxon_id": 408172,
+        "source_type": "genomic DNA",
+        "location_kind": "genomic",
+        "url": "https://www.ncbi.nlm.nih.gov/nuccore/AACY021889802.1",
+        "annotation_source": "NCBI exact source-record supplement to Rfam 14.0",
+        "reason": "Exact source accession absent from the released Rfam source table; original GenBank record confirms genomic DNA and an 839-base sequence. Coordinates remain on the marine-metagenome source contig; no host chromosome mapping is inferred."
+      }
+    }
+  }
+}

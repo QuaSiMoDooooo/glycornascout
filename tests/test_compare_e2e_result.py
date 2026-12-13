@@ -1,4 +1,5 @@
 import csv
+import gzip
 import importlib.util
 import json
 from decimal import Decimal
@@ -21,6 +22,14 @@ def _comparator() -> ModuleType:
 def _write_tsv(path: Path, fields: list[str], rows: list[dict[str, str]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _write_gzip_tsv(path: Path, fields: list[str], rows: list[dict[str, str]]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t")
         writer.writeheader()
         writer.writerows(rows)
@@ -387,6 +396,7 @@ def test_cell21_unified_reference_audits_annotation_expansion(
         "sample_id",
         "site",
         "log2fc",
+        "fold_change_status",
         "p_value",
         "fdr",
         "reads_input",
@@ -395,6 +405,11 @@ def test_cell21_unified_reference_audits_annotation_expansion(
         "rpm_enriched",
         "branch",
         "evidence_state",
+        "statistics_status",
+        "statistics_method",
+        "statistics_depth",
+        "model_log2fc",
+        "tested_source_sites",
     ]
     public_evidence = {
         "candidate_id": candidate_id,
@@ -403,16 +418,45 @@ def test_cell21_unified_reference_audits_annotation_expansion(
         "sample_id": "",
         "site": "1:99-100(+)",
         "log2fc": "2",
-        "p_value": "",
-        "fdr": "",
+        "fold_change_status": "finite",
+        "p_value": "0.02",
+        "fdr": "0.03",
         "reads_input": "1",
         "reads_enriched": "5",
         "rpm_input": "0.1",
         "rpm_enriched": "0.5",
         "branch": "repeat",
         "evidence_state": "candidate_without_chemical_validation",
+        "statistics_status": "tested",
+        "statistics_method": "edgeR quasi-likelihood",
+        "statistics_depth": "Stratum RT-stop counts",
+        "model_log2fc": "1.5",
+        "tested_source_sites": "1",
     }
     _write_tsv(result / "evidence.tsv", public_evidence_fields, [public_evidence])
+    _write_gzip_tsv(
+        result / "rt-stop-statistics.tsv.gz",
+        [
+            "group_id",
+            "feature_id",
+            "model_log2fc",
+            "p_value",
+            "fdr",
+            "statistics_method",
+            "statistics_depth",
+        ],
+        [
+            {
+                "group_id": "H9",
+                "feature_id": "repeat|+|REP_1:10",
+                "model_log2fc": "1.5",
+                "p_value": "0.02",
+                "fdr": "0.03",
+                "statistics_method": "edgeR quasi-likelihood",
+                "statistics_depth": "Stratum RT-stop counts",
+            }
+        ],
+    )
     (result / "candidate-annotations.json").write_text(
         json.dumps(
             {

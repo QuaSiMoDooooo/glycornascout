@@ -1,0 +1,6 @@
+name: glycornascout-salmon-1.10.0
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - salmon=1.10.0

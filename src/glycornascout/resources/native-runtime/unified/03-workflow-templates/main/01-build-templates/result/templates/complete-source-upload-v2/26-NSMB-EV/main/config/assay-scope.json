@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "ev"
+  ],
+  "retained": "MCF-7 lEV glycoRNA enriched 与匹配 input",
+  "excluded": "不追加其它功能性实验",
+  "evidence": "README.md §1.1、§1.2"
+}

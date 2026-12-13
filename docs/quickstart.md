@@ -1,55 +1,171 @@
 # Quick start
 
-## 1. Confirm the runtime
+This walkthrough uses the WGA glycoRNA profiling workflow and the two-library
+pMN example. The commands assume that FASTQ files are already available on the
+local filesystem.
+
+## 1. Install dependencies and native tools
 
 ```bash
-glycornascout doctor
+python -m pip install glycornascout
+glycornascout bootstrap --execute
+glycornascout doctor --json
 ```
 
-Resolve every missing item before starting a full FASTQ analysis.
+`doctor` returns status 1 when any required component is missing. Resolve every
+`missing` or `invalid` row before starting a full FASTQ analysis.
 
-## 2. Select a workflow
+## 2. Verify the wheel with the packaged public result
+
+The wheel includes the real 250,000-record WGA result described in
+[the public example](examples/wga-pmn-real-subset.md). This smoke path needs no
+Web checkout, MongoDB, native workflow, reference download or external tool:
+
+```bash
+glycornascout example --out quickstart-result
+glycornascout export \
+  --result quickstart-result \
+  --kind candidates \
+  --out quickstart-candidates.tsv
+```
+
+The first command creates a new directory containing
+`analysis/result/candidates.tsv`, `evidence.tsv` and
+`candidate-annotations.json`. The export must contain 39 candidates. This
+exactly exercises the installed wheel's CLI and result reader. The Python API
+uses the same packaged files:
+
+```python
+from glycornascout import GlycoRNAScout
+
+client = GlycoRNAScout()
+client.example("quickstart-result-api")
+assert len(client.results("quickstart-result-api").candidates()) == 39
+```
+
+Continue below for full FASTQ analysis. That path requires the native tools and
+a task-ready reference; it is intentionally separate from the fast package
+verification.
+
+## 3. Select the workflow
 
 ```bash
 glycornascout catalog --route rna
 glycornascout catalog --route site
 ```
 
-Use the [workflow selection guide](workflows/index.md) for biological context.
+Use the [workflow selection guide](workflows/index.md) for biological context
+and the [parameter reference](parameters.md) for sample-design constraints.
 
-## 3. Prepare FASTQ and design files
+## 4. Build a reference by scientific name
 
-FASTQ files remain on local or shared storage and are referenced by path. The
-YAML design declares the workflow, species, reference mode, samples and
-analysis parameters.
+Build the source-only reference before the first analysis:
 
-## 4. Validate the configuration
+```bash
+glycornascout reference \
+  --workflow "WGA glycoRNA profiling" \
+  --species mouse \
+  --out references/mouse-wga \
+  --build
+```
 
-Set:
+The first build downloads the original Ensembl, RNAcentral and NCBI files and
+can require several gigabytes of temporary disk space plus a sustained network
+connection. It writes `references/mouse-wga/public-reference.zip` and
+`source-download.json`. Later analyses reuse the public ZIP. When the verified
+source cache is complete, rebuild or verify it without network access:
+
+Reusing the ZIP avoids another source download, but each new task still
+materializes the reference and builds its RNA and genome indexes before
+quantification. The published mouse WGA reference contains a 5.65 GB RNA FASTA
+with 432,359 records. A clean end-to-end run on 32 threads took about 2 hours
+55 minutes and produced a 26 GB task directory. Plan for substantial CPU, memory
+and disk use even when the public ZIP is already available.
+
+```bash
+glycornascout reference \
+  --workflow "WGA glycoRNA profiling" \
+  --species mouse \
+  --out references/mouse-wga \
+  --build \
+  --offline
+```
+
+## 5. Create an analysis contract
+
+Save this file as `analysis.yml` and replace the FASTQ placeholder paths:
 
 ```yaml
-execute: false
+schema_version: 1
+workflow: WGA glycoRNA profiling
+species: mouse
+reference:
+  mode: custom
+  bundle: references/mouse-wga/public-reference.zip
+samples:
+  - sample_id: pMN_Input
+    condition: Input
+    group: pMN
+    fastq1: /path/to/SRR27034834.fastq.gz
+  - sample_id: pMN_WGA
+    condition: WGA
+    group: pMN
+    fastq1: /path/to/SRR27034830.fastq.gz
+parameters:
+  counts_per_library: 30
+  fdr: 0.05
+  rpm_fold: 4
+output_dir: /path/to/results/pmn
+threads: 8
+execute: true
 ```
 
-Then run:
+The two libraries remain one matched Input/WGA pair. The total-count minimum is
+calculated dynamically from the number of independent libraries; technical
+runs do not increase `N`.
+
+`prepared` is not a wheel-bundled reference. It is reserved for payloads
+already staged by the original Web application. A clean installation should
+use the generated `custom` bundle above or an existing local `custom root`.
+
+## 6. Materialize a dry-run plan
+
+```bash
+glycornascout identify --config analysis.yml --dry-run
+```
+
+The command validates the YAML contract and writes:
+
+```text
+/path/to/results/pmn/
+  config.json
+  effective.json
+```
+
+It does not read FASTQ content, discover the native runtime or download a
+reference. The effective file records `execute: false`, the public workflow ID,
+the public species value and the resolved analysis parameters.
+
+## 7. Execute in the same directory
 
 ```bash
 glycornascout identify --config analysis.yml
 ```
 
-This creates the task configuration without starting Snakemake.
+The same directory can be upgraded from `planned` to executable only when the
+request is otherwise identical. Any changed input, reference, workflow,
+parameter or sample design fails closed and reports the differing JSON fields.
+Use a new output directory for a different analysis.
 
-## 5. Run the analysis
+The execution phase:
 
-Set `execute: true` and run:
+1. validates all required inputs and reference resources;
+2. materializes the task-private native template;
+3. runs the native workflow with the packaged runtime;
+4. validates expected result files;
+5. writes the run receipt and report before marking the task complete.
 
-```bash
-glycornascout identify --config analysis.yml
-```
-
-## 6. Open the result
-
-The result root contains:
+## 8. Inspect the result
 
 ```text
 analysis/result/
@@ -59,10 +175,82 @@ analysis/result/
   candidate-annotations.json
   rna-distribution.json
   native-results.tar.gz
+config.json
+effective.json
 config.yaml
 task-binding.json
 glycornascout-run.json
 report.html
 ```
 
-See [Output layout](output-layout.md) for fields and downstream links.
+Open `report.html` for the result summary. Use
+`glycornascout export --result ... --kind ... --out ...` to obtain a stable
+tabular or JSON export.
+
+## 9. Run a downstream tool
+
+Exact candidate sequence, BLAST:
+
+```bash
+glycornascout tool \
+  --result /path/to/results/pmn \
+  --rna-id URS000062D1CA_10090 \
+  --blast \
+  --query query.fa \
+  --out /path/to/results/blast
+```
+
+Complete representative RNA, secondary structure:
+
+```bash
+glycornascout tool \
+  --result /path/to/results/pmn \
+  --rna-id URS000062D1CA_10090 \
+  --secondary-structure \
+  --sequence-scope reference \
+  --query query.fa \
+  --out /path/to/results/structure
+```
+
+OMIT `--sequence-scope reference` to analyze the exact candidate sequence. The
+default is `candidate`.
+
+RNA-level motif:
+
+```bash
+glycornascout tool \
+  --motif \
+  --motif-mode rna \
+  --species human \
+  --positive-fasta positive.fa \
+  --control-fasta control.fa \
+  --motif-annotations annotations.tsv \
+  --out /path/to/results/rna-motif
+```
+
+Site-level motif and BLAST commands are documented in [Tools](tools.md) and
+[Result-linked tools](tutorials/tools.md).
+
+## 10. Reuse references offline
+
+When a reference plan has already been written and its verified source cache is
+present:
+
+```bash
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/references/human-merr \
+  --build \
+  --offline
+```
+
+Offline mode never resolves a species through a remote service, downloads a
+source or checks a remote URL. It requires `--spec` or the existing
+`<out>/auto-build.yml`, and verifies the local source cache before compilation.
+Analysis with `reference.mode: auto-build` and `allow_network: false` follows
+the same fail-closed rule: a complete matching cache may be reused, while a
+cache miss stops before any HTTP request.
+
+For reference mode details, see [Reference auto-build](reference-auto-build.md).
+For failure recovery, see [Troubleshooting](troubleshooting.md).

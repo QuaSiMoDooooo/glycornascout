@@ -1,0 +1,2471 @@
+{
+  "release": "15.1",
+  "families": {
+    "RF00005": {
+      "name": "tRNA",
+      "description": "tRNA",
+      "source_type": "Gene; tRNA;",
+      "rna_type": "tRNA"
+    },
+    "RF00012": {
+      "name": "U3",
+      "description": "Small nucleolar RNA U3",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00016": {
+      "name": "SNORD14",
+      "description": "Small nucleolar RNA SNORD14",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00045": {
+      "name": "SNORA73",
+      "description": "Small nucleolar RNA SNORA73 family",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00046": {
+      "name": "snoR30",
+      "description": "Small nucleolar RNA R30/Z108",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00049": {
+      "name": "SNORD36",
+      "description": "Small nucleolar RNA SNORD36",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00054": {
+      "name": "SNORD25",
+      "description": "Small nucleolar RNA SNORD25",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00055": {
+      "name": "SNORD96",
+      "description": "Small nucleolar RNA SNORD96 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00056": {
+      "name": "SNORA71",
+      "description": "Small nucleolar RNA SNORA71",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00067": {
+      "name": "SNORD15",
+      "description": "Small nucleolar RNA SNORD15",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00068": {
+      "name": "SNORD21",
+      "description": "Small nucleolar RNA SNORD21",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00069": {
+      "name": "SNORD24",
+      "description": "Small nucleolar RNA SNORD24",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00070": {
+      "name": "SNORD29",
+      "description": "Small nucleolar RNA SNORD29",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00071": {
+      "name": "SNORD73",
+      "description": "Small nucleolar RNA SNORD73",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00072": {
+      "name": "SNORA75",
+      "description": "Small nucleolar RNA SNORA75",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00085": {
+      "name": "SNORD28",
+      "description": "Small nucleolar RNA SNORD28",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00086": {
+      "name": "SNORD27",
+      "description": "Small nucleolar RNA SNORD27",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00087": {
+      "name": "SNORD26",
+      "description": "Small nucleolar RNA SNORD26",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00088": {
+      "name": "SNORD30",
+      "description": "Small nucleolar RNA SNORD30",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00089": {
+      "name": "SNORD31",
+      "description": "Small nucleolar RNA SNORD31",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00090": {
+      "name": "SNORA74",
+      "description": "Small nucleolar RNA SNORA74",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00091": {
+      "name": "SNORA62",
+      "description": "Small nucleolar RNA SNORA62/SNORA6 family",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00092": {
+      "name": "SNORA63",
+      "description": "Small nucleolar RNA SNORA63",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00093": {
+      "name": "SNORD18",
+      "description": "Small nucleolar RNA SNORD18",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00096": {
+      "name": "U8",
+      "description": "U8 small nucleolar RNA",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00097": {
+      "name": "snoR71",
+      "description": "Plant small nucleolar RNA R71",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00099": {
+      "name": "SNORD22",
+      "description": "Small nucleolar RNA SNORD22",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00105": {
+      "name": "SNORD115",
+      "description": "Small nucleolar RNA SNORD115",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00108": {
+      "name": "SNORD116",
+      "description": "Small nucleolar RNA SNORD116",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00132": {
+      "name": "snoR24",
+      "description": "Small nucleolar RNA R24",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00133": {
+      "name": "SNORD33",
+      "description": "Small nucleolar RNA Z195/SNORD33/SNORD32 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00134": {
+      "name": "snoZ196",
+      "description": "Small nucleolar RNA Z196/R39/R59 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00135": {
+      "name": "snoZ223",
+      "description": "Small nucleolar RNA Z223",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00136": {
+      "name": "SNORD81",
+      "description": "Small nucleolar RNA SNORD81",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00137": {
+      "name": "SNORD83",
+      "description": "Small nucleolar RNA SNORD83",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00138": {
+      "name": "SNORD16",
+      "description": "Small nucleolar RNA SNORD16",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00139": {
+      "name": "SNORA72",
+      "description": "Small nucleolar RNA SNORA72",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00145": {
+      "name": "snoZ105",
+      "description": "Small nucleolar RNA Z105",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00147": {
+      "name": "SNORD34",
+      "description": "Small nucleolar RNA SNORD34",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00149": {
+      "name": "snoZ103",
+      "description": "Small nucleolar RNA Z103",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00150": {
+      "name": "SNORD42",
+      "description": "Small nucleolar RNA SNORD42",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00151": {
+      "name": "SNORD58",
+      "description": "Small nucleolar RNA SNORD58",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00152": {
+      "name": "SNORD79",
+      "description": "Small nucleolar RNA SNORD79",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00153": {
+      "name": "SNORD62",
+      "description": "Small nucleolar RNA SNORD62",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00154": {
+      "name": "SNORD63",
+      "description": "Small nucleolar RNA SNORD63",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00155": {
+      "name": "SNORA66",
+      "description": "Small nucleolar RNA SNORA66",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00156": {
+      "name": "SNORA70",
+      "description": "Small nucleolar RNA SNORA70",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00157": {
+      "name": "SNORD39",
+      "description": "Small nucleolar RNA SNORD55/SNORD39",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00158": {
+      "name": "SNORD82",
+      "description": "Small nucleolar RNA SNORD82",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00160": {
+      "name": "snoZ159",
+      "description": "Small nucleolar RNA Z159/U59",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00181": {
+      "name": "SNORD113",
+      "description": "Small nucleolar RNA SNORD113/SNORD114 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00186": {
+      "name": "SNORD101",
+      "description": "Small nucleolar RNA SNORD101",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00187": {
+      "name": "SNORD102",
+      "description": "Small nucleolar RNA SNORD102",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00188": {
+      "name": "SNORD103",
+      "description": "Small nucleolar RNA SNORD103/SNORD85",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00189": {
+      "name": "SNORD95",
+      "description": "Small nucleolar RNA SNORD95",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00190": {
+      "name": "SNORA16",
+      "description": "Small nucleolar RNA SNORA16B/SNORA16A family",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00191": {
+      "name": "SNORA57",
+      "description": "Small nucleolar RNA SNORA57",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00200": {
+      "name": "snoZ199",
+      "description": "Small nucleolar RNA Z199",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00201": {
+      "name": "snoZ278",
+      "description": "Small nucleolar RNA Z278",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00202": {
+      "name": "snoR66",
+      "description": "Small nucleolar RNA R66",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00203": {
+      "name": "snoR160",
+      "description": "Small nucleolar RNA R160",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00204": {
+      "name": "snoR12",
+      "description": "Small nucleolar RNA R12",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00205": {
+      "name": "snoR41",
+      "description": "Small nucleolar RNA R41",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00206": {
+      "name": "U54",
+      "description": "Small nucleolar RNA U54",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00208": {
+      "name": "snoR72",
+      "description": "Small nucleolar RNA R72",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00211": {
+      "name": "SNORD35",
+      "description": "Small nucleolar RNA SNORD35",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00212": {
+      "name": "SNORD38",
+      "description": "Small nucleolar RNA SNORD38",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00213": {
+      "name": "snoR38",
+      "description": "Small nucleolar RNA R38",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00217": {
+      "name": "SNORD20",
+      "description": "Small nucleolar RNA SNORD20",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00218": {
+      "name": "SNORD46",
+      "description": "Small nucleolar RNA SNORD46",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00221": {
+      "name": "SNORD43",
+      "description": "Small nucleolar RNA SNORD43",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00263": {
+      "name": "SNORA68",
+      "description": "Small nucleolar RNA SNORA68",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00264": {
+      "name": "SNORA64",
+      "description": "Small nucleolar RNA SNORA64/SNORA10 family",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00265": {
+      "name": "SNORA69",
+      "description": "Small nucleolar RNA SNORA69",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00266": {
+      "name": "snoZ17",
+      "description": "Small nucleolar RNA Z17",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00267": {
+      "name": "snoR64",
+      "description": "Small nucleolar RNA R64/Z200 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00268": {
+      "name": "snoZ7",
+      "description": "Small nucleolar RNA snoZ7/snoR77",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00270": {
+      "name": "SNORD61",
+      "description": "Small nucleolar RNA SNORD61",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00271": {
+      "name": "SNORD60",
+      "description": "Small nucleolar RNA SNORD60",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00272": {
+      "name": "SNORA67",
+      "description": "Small nucleolar RNA SNORA67",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00273": {
+      "name": "SNORD59",
+      "description": "Small nucleolar RNA SNORD59",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00274": {
+      "name": "SNORD57",
+      "description": "Small nucleolar RNA SNORD57",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00275": {
+      "name": "SNORD56",
+      "description": "Small nucleolar RNA SNORD56",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00276": {
+      "name": "SNORD52",
+      "description": "Small nucleolar RNA SNORD52",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00277": {
+      "name": "SNORD49",
+      "description": "Small nucleolar RNA SNORD49",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00278": {
+      "name": "SNORD50",
+      "description": "Small nucleolar RNA SNORD50",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00279": {
+      "name": "SNORD45",
+      "description": "Small nucleolar RNA SNORD45",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00280": {
+      "name": "SNORD51",
+      "description": "Small nucleolar RNA SNORD51",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00281": {
+      "name": "SNORD47",
+      "description": "Small nucleolar RNA SNORD47",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00282": {
+      "name": "SNORD48",
+      "description": "Small nucleolar RNA SNORD48",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00284": {
+      "name": "SNORD74",
+      "description": "Small nucleolar RNA SNORD74",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00285": {
+      "name": "snoZ6",
+      "description": "Z6 small nucleolar RNA",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00287": {
+      "name": "SNORD44",
+      "description": "Small nucleolar RNA SNORD44",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00288": {
+      "name": "snoZ30",
+      "description": "Z30 small nucleolar RNA",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00289": {
+      "name": "SNORND104",
+      "description": "Small nucleolar RNA SNORD104",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00291": {
+      "name": "snoR639",
+      "description": "Small nucleolar RNA snoR639/H1",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00293": {
+      "name": "snoM1",
+      "description": "Small nucleolar RNA snoM1",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00296": {
+      "name": "snoR16",
+      "description": "Small nucleolar RNA R16",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00300": {
+      "name": "snoZ221_snoR21b",
+      "description": "Small nucleolar RNA Z221/R21b",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00302": {
+      "name": "SNORA65",
+      "description": "Small nucleolar RNA SNORA65",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00303": {
+      "name": "snoR86",
+      "description": "Small nucleolar RNA snoR86",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00304": {
+      "name": "snoZ279_R105_R108",
+      "description": "Small nucleolar RNA Z279/snoR105/snoR108",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00307": {
+      "name": "snoR98",
+      "description": "Small nucleolar RNA snoR98",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00309": {
+      "name": "snosnR60_Z15",
+      "description": "Small nucleolar RNA snR60/Z15/Z230/Z193/J17",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00315": {
+      "name": "snoJ33",
+      "description": "Small nucleolar RNA J33",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00316": {
+      "name": "snoR43",
+      "description": "Small nucleolar RNA R43",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00319": {
+      "name": "SNORA23",
+      "description": "Small nucleolar RNA SNORA23",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00322": {
+      "name": "SNORA31",
+      "description": "Small nucleolar RNA SNORA31",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00323": {
+      "name": "snoR79",
+      "description": "Small nucleolar RNA R79",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00324": {
+      "name": "snoMBII-202",
+      "description": "Small nucleolar RNA MBII-202",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00325": {
+      "name": "SNORD53_SNORD92",
+      "description": "Small nucleolar RNA SNORD53/SNORD92",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00326": {
+      "name": "snoZ155",
+      "description": "Small nucleolar RNA Z155",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00328": {
+      "name": "snoZ161_228",
+      "description": "Small nucleolar RNA Z161/Z228",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00330": {
+      "name": "snoZ43",
+      "description": "Small nucleolar RNA Z43",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00332": {
+      "name": "snoZ266",
+      "description": "Small nucleolar RNA Z266",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00333": {
+      "name": "snoZ157",
+      "description": "Small nucleolar RNA Z157/R69/R10",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00334": {
+      "name": "SNORA3",
+      "description": "Small nucleolar RNA SNORA3/SNORA45 family",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00338": {
+      "name": "snoR53",
+      "description": "Small nucleolar RNA snR53",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00339": {
+      "name": "snoR60",
+      "description": "Small nucleolar RNA snoR60",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00340": {
+      "name": "SNORA36",
+      "description": "Small nucleolar RNA SNORA36 family",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00341": {
+      "name": "snoZ39",
+      "description": "Small nucleolar RNA Z39",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00342": {
+      "name": "snoZ40",
+      "description": "Small nucleolar RNA Z40",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00343": {
+      "name": "snoZ122",
+      "description": "Small nucleolar RNA Z122",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00344": {
+      "name": "snoZ267",
+      "description": "Small nucleolar RNA Z267",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00345": {
+      "name": "snoR1",
+      "description": "Small nucleolar RNA snoR1",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00348": {
+      "name": "snoR9_plant",
+      "description": "Small nucleolar RNA snoR9",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00349": {
+      "name": "snoR11",
+      "description": "Small nucleolar RNA R11/Z151",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00350": {
+      "name": "snoZ152",
+      "description": "Small nucleolar RNA Z152/R70/R12/",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00351": {
+      "name": "snoR20",
+      "description": "Small nucleolar RNA R20",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00352": {
+      "name": "snoR21",
+      "description": "Small nucleolar RNA R21",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00353": {
+      "name": "snoR31_Z110_Z27",
+      "description": "Small nucleolar RNA snoR31/Z110/Z27",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00355": {
+      "name": "snoR28",
+      "description": "Small nucleolar RNA snoR28",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00356": {
+      "name": "snoR32_R81",
+      "description": "Small nucleolar RNA R32/R81/Z41",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00357": {
+      "name": "snoR44_J54",
+      "description": "Small nucleolar RNA R44/J54/Z268 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00358": {
+      "name": "snoZ101",
+      "description": "Small nucleolar RNA Z101",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00359": {
+      "name": "snoZ102_R77",
+      "description": "Small nucleolar RNA Z102/R77",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00360": {
+      "name": "snoZ107_R87",
+      "description": "Small nucleolar RNA Z107/R87",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00377": {
+      "name": "snoU6-53",
+      "description": "Small nucleolar RNA U6-53/MBII-28",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00392": {
+      "name": "SNORA5",
+      "description": "Small nucleolar RNA SNORA5",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00393": {
+      "name": "SNORA8",
+      "description": "Small nucleolar RNA SNORA8",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00394": {
+      "name": "SNORA4",
+      "description": "Small nucleolar RNA SNORA4",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00396": {
+      "name": "SNORA13",
+      "description": "Small nucleolar RNA SNORA13",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00397": {
+      "name": "SNORA14",
+      "description": "Small nucleolar RNA SNORA14",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00398": {
+      "name": "SNORA15",
+      "description": "Small nucleolar RNA SNORA15",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00399": {
+      "name": "SNORA24",
+      "description": "Small nucleolar RNA SNORA24",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00400": {
+      "name": "SNORA28",
+      "description": "Small nucleolar RNA SNORA28",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00401": {
+      "name": "SNORA20",
+      "description": "Small nucleolar RNA SNORA20",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00402": {
+      "name": "SNORA25",
+      "description": "Small nucleolar RNA SNORA25",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00403": {
+      "name": "SNORA41",
+      "description": "Small nucleolar RNA SNORA41",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00404": {
+      "name": "SNORA46",
+      "description": "Small nucleolar RNA SNORA46",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00405": {
+      "name": "SNORA44",
+      "description": "Small nucleolar RNA SNORA44",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00406": {
+      "name": "SNORA42",
+      "description": "Small nucleolar RNA SNORA42/SNORA80 family",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00407": {
+      "name": "SNORA50",
+      "description": "Small nucleolar RNA SNORA50",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00408": {
+      "name": "SNORA1",
+      "description": "Small nucleolar RNA SNORA1",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00409": {
+      "name": "SNORA7",
+      "description": "Small nucleolar RNA SNORA7",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00410": {
+      "name": "SNORA2",
+      "description": "Small nucleolar RNA SNORA2/SNORA34 family",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00411": {
+      "name": "SNORA9",
+      "description": "Small nucleolar RNA SNORA9",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00412": {
+      "name": "SNORA21",
+      "description": "Small nucleolar RNA SNORA21",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00413": {
+      "name": "SNORA19",
+      "description": "Small nucleolar RNA SNORA19",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00414": {
+      "name": "SNORA22",
+      "description": "Small nucleolar RNA SNORA22",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00415": {
+      "name": "SNORA30",
+      "description": "Small nucleolar RNA SNORA30/SNORA37 family",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00416": {
+      "name": "SNORA43",
+      "description": "Small nucleolar RNA SNORA43",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00417": {
+      "name": "SNORA56",
+      "description": "Small nucleolar RNA SNORA56",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00418": {
+      "name": "SNORA58",
+      "description": "Small nucleolar RNA SNORA58",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00419": {
+      "name": "SNORA52",
+      "description": "Small nucleolar RNA SNORA52",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00420": {
+      "name": "SNORA61",
+      "description": "Small nucleolar RNA SNORA61",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00421": {
+      "name": "SNORA32",
+      "description": "Small nucleolar RNA SNORA32",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00425": {
+      "name": "SNORA18",
+      "description": "Small nucleolar RNA SNORA18",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00428": {
+      "name": "SNORA38",
+      "description": "Small nucleolar RNA SNORA38",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00429": {
+      "name": "SNORA29",
+      "description": "Small nucleolar RNA SNORA29",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00430": {
+      "name": "SNORA54",
+      "description": "Small nucleolar RNA SNORA54",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00431": {
+      "name": "SNORA55",
+      "description": "Small nucleolar RNA SNORA55",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00432": {
+      "name": "SNORA51",
+      "description": "Small nucleolar RNA SNORA51",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00438": {
+      "name": "SNORA33",
+      "description": "Small nucleolar RNA SNORA33",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00439": {
+      "name": "SNORD87",
+      "description": "Small nucleolar RNA SNORD87",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00440": {
+      "name": "SNORD37",
+      "description": "Small nucleolar RNA SNORD37",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00443": {
+      "name": "SNORA27",
+      "description": "Small nucleolar RNA SNORA27",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00471": {
+      "name": "snosnR48",
+      "description": "Small nucleolar RNA snR48",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00472": {
+      "name": "snosnR55",
+      "description": "Small nucleolar RNA snR55/Z10",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00473": {
+      "name": "snosnR54",
+      "description": "Small nucleolar RNA snR54",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00474": {
+      "name": "snosnR57",
+      "description": "Small nucleolar RNA snR57",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00475": {
+      "name": "snosnR69",
+      "description": "Small nucleolar RNA snR69",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00476": {
+      "name": "snosnR61",
+      "description": "Small nucleolar RNA snR61/Z1/Z11",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00477": {
+      "name": "snosnR66",
+      "description": "Small nucleolar RNA snR66",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00479": {
+      "name": "snosnR71",
+      "description": "Small nucleolar RNA snR71",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00493": {
+      "name": "snoU2-30",
+      "description": "Small nucleolar RNA U2-30",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00494": {
+      "name": "snoU2_19",
+      "description": "Small nucleolar RNA U2-19",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00509": {
+      "name": "snosnR64",
+      "description": "Small nucleolar RNA snR64",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00526": {
+      "name": "snoMe28S-U3344",
+      "description": "Small nucleolar RNA Me28S-U3344",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00527": {
+      "name": "snoMe28S-G3255",
+      "description": "Small nucleolar RNA Me28S-Gm3255",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00528": {
+      "name": "snoMe28S-Gm1083",
+      "description": "Small nucleolar RNA Me28S-Gm1083",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00529": {
+      "name": "snoMe28S-Am2589",
+      "description": "Small nucleolar RNA Me28S-Am2589",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00530": {
+      "name": "snoMe28S-Cm2645",
+      "description": "Small nucleolar RNA Me28S-Cm2645",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00531": {
+      "name": "snoMe28S-Gm3113",
+      "description": "Small nucleolar RNA Me28S-Gm3113",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00532": {
+      "name": "snoMe18S-Um1356",
+      "description": "Small nucleolar RNA Me18S-Um1356",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00533": {
+      "name": "snoMe18S-Gm1358",
+      "description": "Small nucleolar RNA Me18S-Gm1358",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00535": {
+      "name": "snoMe28S-Am982",
+      "description": "Small nucleolar RNA Me28S-Am982",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00536": {
+      "name": "snoMe28S-Cm3227",
+      "description": "Small nucleolar RNA Me28S-Cm3227",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00537": {
+      "name": "snoMe28S-Am2634",
+      "description": "Small nucleolar RNA Me28S-Am2634",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00538": {
+      "name": "snoCD11",
+      "description": "Small nucleolar RNA CD11",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00539": {
+      "name": "snoMe28S-Cm788",
+      "description": "Small nucleolar RNA Me28S-Cm788",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00540": {
+      "name": "snopsi18S-1854",
+      "description": "Small nucleolar RNA psi18S-1854",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00541": {
+      "name": "snopsi28S-2876",
+      "description": "Small nucleolar RNA psi28S-2876",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00542": {
+      "name": "snopsi28S-1192",
+      "description": "Small nucleolar RNA psi28S-1192",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00543": {
+      "name": "snopsi18S-1377",
+      "description": "Small nucleolar RNA psi18S-1377",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00544": {
+      "name": "snopsi28S-3327",
+      "description": "Small nucleolar RNA psi28S-3327",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00545": {
+      "name": "snopsi18S-841",
+      "description": "Small nucleolar RNA psi18S-841/snoR66",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00546": {
+      "name": "snopsi28S-3316",
+      "description": "Small nucleolar RNA psi28S-3316",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00554": {
+      "name": "SNORA48",
+      "description": "Small nucleolar RNA SNORA48",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00560": {
+      "name": "SNORA17",
+      "description": "Small nucleolar RNA SNORA17",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00561": {
+      "name": "SNORA40",
+      "description": "Small nucleolar RNA SNORA40",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00562": {
+      "name": "SNORA49",
+      "description": "Small nucleolar RNA SNORA49",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00563": {
+      "name": "SNORA53",
+      "description": "Small nucleolar RNA SNORA53",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00566": {
+      "name": "SNORA35",
+      "description": "Small nucleolar RNA SNORA35",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00567": {
+      "name": "SNORD17",
+      "description": "Small nucleolar RNA SNORD17",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00568": {
+      "name": "SNORA26",
+      "description": "Small nucleolar RNA SNORA26",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00569": {
+      "name": "SNORD19",
+      "description": "Small nucleolar RNA SNORD19",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00570": {
+      "name": "SNORD64",
+      "description": "Small Nucleolar RNA SNORD64",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00571": {
+      "name": "SNORD65",
+      "description": "Small nucleolar RNA SNORD65",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00572": {
+      "name": "SNORD66",
+      "description": "Small nucleolar RNA SNORD66",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00573": {
+      "name": "SNORD67",
+      "description": "Small nucleolar RNA SNORD67",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00574": {
+      "name": "SNORD69",
+      "description": "Small nucleolar RNA SNORD69",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00575": {
+      "name": "SNORD70",
+      "description": "Small nucleolar RNA SNORD70",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00576": {
+      "name": "SNORD71",
+      "description": "Small nucleolar RNA SNORD71",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00577": {
+      "name": "SNORD72",
+      "description": "Small nucleolar RNA SNORD72",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00578": {
+      "name": "SNORD89",
+      "description": "Small nucleolar RNA SNORD89",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00579": {
+      "name": "SNORD90",
+      "description": "Small nucleolar RNA SNORD90",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00580": {
+      "name": "SNORD91",
+      "description": "Small nucleolar RNA SNORD91 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00581": {
+      "name": "SNORD12",
+      "description": "Small nucleolar SNORD12/SNORD106",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00584": {
+      "name": "SNORD105",
+      "description": "Small nucleolar RNA SNORD105",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00586": {
+      "name": "SNORA12",
+      "description": "Small nucleolar RNA SNORA12",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00588": {
+      "name": "SNORD41",
+      "description": "Small nucleolar RNA SNORD41",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00591": {
+      "name": "SNORD77",
+      "description": "Small nucleolar RNA SNORD77",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00592": {
+      "name": "SNORD78",
+      "description": "Small nucleolar RNA SNORD78",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00593": {
+      "name": "snoU83B",
+      "description": "Small nucleolar RNA U83B",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00594": {
+      "name": "SNORD86",
+      "description": "Small nucleolar RNA SNORD86",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00598": {
+      "name": "SNORA76",
+      "description": "Small nucleolar RNA SNORA76",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00599": {
+      "name": "SNORA77",
+      "description": "Small nucleolar RNA SNORA77",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00600": {
+      "name": "SNORA79",
+      "description": "Small nucleolar RNA SNORA79",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00603": {
+      "name": "SNORD23",
+      "description": "Small nucleolar RNA SNORD23",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00604": {
+      "name": "SNORD88",
+      "description": "Small nucleolar RNA SNORD88",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00606": {
+      "name": "SNORD93",
+      "description": "Small nucleolar RNA SNORD93",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00607": {
+      "name": "SNORD98",
+      "description": "Small nucleolar RNA SNORD98",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00608": {
+      "name": "SNORD99",
+      "description": "Small nucleolar RNA SNORD99",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00609": {
+      "name": "SNORD100",
+      "description": "Small nucleolar RNA SNORD100",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00610": {
+      "name": "SNORD110",
+      "description": "Small nucleolar RNA SNORD110",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00611": {
+      "name": "SNORD111",
+      "description": "Small nucleolar RNA SNORD111",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00612": {
+      "name": "SNORD75",
+      "description": "Small nucleolar RNA SNORD75",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00613": {
+      "name": "SNORD94",
+      "description": "Small nucleolar RNA SNORD94",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF00614": {
+      "name": "SNORA11",
+      "description": "Small nucleolar RNA SNORA11",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01151": {
+      "name": "snoU82P",
+      "description": "Small nucleolar RNA U82P",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01155": {
+      "name": "snoR101",
+      "description": "Small nucleolar RNA snoR101",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01156": {
+      "name": "SNORD123",
+      "description": "Small nucleolar RNA SNORD123",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01158": {
+      "name": "SNORD108",
+      "description": "Small nucleolar RNA SNORD108",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01159": {
+      "name": "snoU18",
+      "description": "Small nucleolar RNA U18",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01161": {
+      "name": "SNORD5",
+      "description": "Small nucleolar RNA SNORD5",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01163": {
+      "name": "snoR64a",
+      "description": "Small nucleolar RNA snoR64a",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01164": {
+      "name": "SNORD107",
+      "description": "Small nucleolar RNA SNORD107",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01168": {
+      "name": "SNORD126",
+      "description": "Small nucleolar RNA SNORD126",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01169": {
+      "name": "SNORD112",
+      "description": "Small nucleolar RNA SNORD112",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01170": {
+      "name": "snoU61",
+      "description": "Small nucleolar RNA U61",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01173": {
+      "name": "snoU105B",
+      "description": "Small nucleolar RNA U105B",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01174": {
+      "name": "snoU43",
+      "description": "Small nucleolar RNA U43",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01175": {
+      "name": "snoU83D",
+      "description": "Small nucleolar RNA U83",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01176": {
+      "name": "snR78",
+      "description": "Small nucleolar RNA snR78",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01177": {
+      "name": "snR67",
+      "description": "Small nucleolar RNA snR67",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01178": {
+      "name": "snoR77Y",
+      "description": "Small nucleolar RNA snoR77Y",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01180": {
+      "name": "snoR110",
+      "description": "Small nucleolar RNA snoR110",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01181": {
+      "name": "snR77",
+      "description": "Small nucleolar RNA snR77",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01182": {
+      "name": "SNORD11",
+      "description": "Small nucleolar RNA SNORD11",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01183": {
+      "name": "SNORD19B",
+      "description": "Small nucleolar RNA SNORD19B",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01184": {
+      "name": "snR79",
+      "description": "Small nucleolar RNA snR79",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01185": {
+      "name": "snR75",
+      "description": "Small nucleolar RNA snR75",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01186": {
+      "name": "SNORD127",
+      "description": "Small nucleolar RNA SNORD127",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01188": {
+      "name": "snR56",
+      "description": "Small nucleolar RNA snR56",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01190": {
+      "name": "snR50",
+      "description": "Small nucleolar RNA snR50",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01191": {
+      "name": "SNORD121A",
+      "description": "Small nucleolar RNA SNORD121A",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01192": {
+      "name": "SNORD11B",
+      "description": "Small nucleolar RNA SNORD11B",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01195": {
+      "name": "snR52",
+      "description": "Small nucleolar RNA snR52",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01196": {
+      "name": "snoZ30a",
+      "description": "Small nucleolar RNA Z30a",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01197": {
+      "name": "snR39",
+      "description": "Small nucleolar RNA snR39",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01198": {
+      "name": "snoR69Y",
+      "description": "Small nucleolar RNA snoR69Y",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01199": {
+      "name": "snR58",
+      "description": "Small nucleolar RNA snR58",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01200": {
+      "name": "SNORD125",
+      "description": "Small nucleolar RNA SNORD125",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01201": {
+      "name": "snR40",
+      "description": "Small nucleolar RNA snR40",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01203": {
+      "name": "snR47",
+      "description": "Small nucleolar RNA snR47",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01204": {
+      "name": "snR65",
+      "description": "Small nucleolar RNA snR65",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01205": {
+      "name": "snR62",
+      "description": "Small nucleolar RNA snR62",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01206": {
+      "name": "snoR109",
+      "description": "Small nucleolar RNA snoR109",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01207": {
+      "name": "snR73",
+      "description": "Small nucleolar RNA snR73",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01208": {
+      "name": "snoR99",
+      "description": "Small nucleolar RNA snoR99",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01209": {
+      "name": "snR76",
+      "description": "Small nucleolar RNA snR76",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01210": {
+      "name": "snoU13",
+      "description": "Small nucleolar RNA U13",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01211": {
+      "name": "SNORD124",
+      "description": "Small nucleolar RNA SNORD124",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01213": {
+      "name": "snoR103",
+      "description": "Small nucleolar RNA snoR103",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01214": {
+      "name": "snR51",
+      "description": "Small nucleolar RNA snR51",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01215": {
+      "name": "snoR97",
+      "description": "Small nucleolar RNA snoR97",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01216": {
+      "name": "snR87",
+      "description": "Small nucleolar RNA snR87",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01218": {
+      "name": "snR41",
+      "description": "Small nucleolar RNA snR41",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01219": {
+      "name": "snoR100",
+      "description": "Small nucleolar RNA snoR100",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01220": {
+      "name": "snoR104",
+      "description": "Small nucleolar RNA snoR104",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01223": {
+      "name": "snR13",
+      "description": "Small nucleolar RNA snR13",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01224": {
+      "name": "snoR80",
+      "description": "Small nucleolar RNA snoR80",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01225": {
+      "name": "ACA64",
+      "description": "Small nucleolar RNA ACA64",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01226": {
+      "name": "snoZ5",
+      "description": "Small nucleolar RNA Z5",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01227": {
+      "name": "snoR83",
+      "description": "Small nucleolar RNA snoR83",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01228": {
+      "name": "snoR111",
+      "description": "Small nucleolar RNA snoR111",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01229": {
+      "name": "SNORA84",
+      "description": "Small nucleolar RNA SNORA84",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01230": {
+      "name": "snoR77",
+      "description": "Small nucleolar RNA snoR77",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01231": {
+      "name": "snoR74",
+      "description": "Small nucleolar RNA snoR74",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01232": {
+      "name": "snoR442",
+      "description": "Small nucleolar RNA R442",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01233": {
+      "name": "snoU109",
+      "description": "Small nucleolar RNA U109",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01234": {
+      "name": "SNORA47",
+      "description": "Small nucleolar RNA SNORA47",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01235": {
+      "name": "snR68",
+      "description": "Small nucleolar RNA snR68",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01236": {
+      "name": "snoU19",
+      "description": "Small nucleolar RNA U19",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01237": {
+      "name": "snR161",
+      "description": "Small nucleolar RNA snR161",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01238": {
+      "name": "snR70",
+      "description": "Small nucleolar RNA snR70",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01239": {
+      "name": "snR49",
+      "description": "Small nucleolar RNA snR49",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01240": {
+      "name": "snR85",
+      "description": "Small nucleolar RNA snR85",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01241": {
+      "name": "SNORA81",
+      "description": "Small nucleolar RNA SNORA81",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01242": {
+      "name": "snR36",
+      "description": "Small nucleolar RNA snR36",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01243": {
+      "name": "snR33",
+      "description": "Small nucleolar RNA snR33",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01244": {
+      "name": "snR4",
+      "description": "Small nucleolar RNA snR4",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01245": {
+      "name": "snR9",
+      "description": "Small nucleolar RNA snR9",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01246": {
+      "name": "snR81",
+      "description": "Small nucleolar RNA snR81",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01247": {
+      "name": "snR32",
+      "description": "Small nucleolar RNA snR32",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01248": {
+      "name": "snR8",
+      "description": "Small nucleolar RNA snR8",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01249": {
+      "name": "snR190",
+      "description": "Small nucleolar RNA snR190",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01250": {
+      "name": "snR189",
+      "description": "Small nucleolar RNA snR189",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01251": {
+      "name": "snR3",
+      "description": "Small nucleolar RNA snR3",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01252": {
+      "name": "snR5",
+      "description": "Small nucleolar RNA snR5",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01253": {
+      "name": "snR46",
+      "description": "Small nucleolar RNA snR46",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01254": {
+      "name": "snR34",
+      "description": "Small nucleolar RNA snR34",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01255": {
+      "name": "snR35",
+      "description": "Small nucleolar RNA snR35",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01256": {
+      "name": "snR43",
+      "description": "Small nucleolar RNA snR43",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01257": {
+      "name": "snR31",
+      "description": "Small nucleolar RNA snR31",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01258": {
+      "name": "snR10",
+      "description": "Small nucleolar RNA snR10",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01259": {
+      "name": "snR63",
+      "description": "Small nucleolar RNA snR63",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01260": {
+      "name": "snR11",
+      "description": "Small nucleolar RNA snR11",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01261": {
+      "name": "snR82",
+      "description": "Small nucleolar RNA snR82",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01262": {
+      "name": "snR44",
+      "description": "Small nucleolar RNA snR44",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01263": {
+      "name": "snR191",
+      "description": "Small nucleolar RNA snR191",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01264": {
+      "name": "snR83",
+      "description": "Small nucleolar RNA snR83",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01265": {
+      "name": "snR42",
+      "description": "Small nucleolar RNA snR42",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01266": {
+      "name": "snR45",
+      "description": "Small nucleolar RNA snR45",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01267": {
+      "name": "snR37",
+      "description": "Small nucleolar RNA snR37",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01269": {
+      "name": "snR80",
+      "description": "Small nucleolar RNA snR80",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01270": {
+      "name": "snR84",
+      "description": "Small nucleolar RNA snR84",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01271": {
+      "name": "snR30",
+      "description": "Small nucleolar RNA snR30",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01272": {
+      "name": "snR86",
+      "description": "Small nucleolar RNA snR86",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01277": {
+      "name": "snoU54",
+      "description": "Small nucleolar RNA U54",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01278": {
+      "name": "SNORD109A",
+      "description": "Small nucleolar RNA SNORD109A",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01279": {
+      "name": "snoR53Y",
+      "description": "Small nucleolar RNA snoR53Y",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01280": {
+      "name": "snoR14",
+      "description": "Small nucleolar RNA snoR14",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01281": {
+      "name": "snoR35",
+      "description": "Small nucleolar RNA snoR35",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01283": {
+      "name": "snoU30",
+      "description": "Small nucleolar RNA U30",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01284": {
+      "name": "snoR8a",
+      "description": "Small nucleolar RNA snoR8a",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01285": {
+      "name": "snoU31b",
+      "description": "Small nucleolar RNA U31b",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01286": {
+      "name": "snoR26",
+      "description": "Small nucleolar RNA snoR26",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01287": {
+      "name": "snoR27",
+      "description": "Small nucleolar RNA snoR27",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01288": {
+      "name": "snoR31",
+      "description": "Small nucleolar RNA snoR31",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01289": {
+      "name": "snoR17",
+      "description": "Small nucleolar RNA snoR17",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01290": {
+      "name": "SNORD10",
+      "description": "Small nucleolar RNA SNORD10",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01291": {
+      "name": "SNORD97",
+      "description": "Small nucleolar RNA SNORD97",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01292": {
+      "name": "snoR2",
+      "description": "Small nucleolar RNA snoR2/U65",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01293": {
+      "name": "ACA59",
+      "description": "Small nucleolar RNA ACA59",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01294": {
+      "name": "snoU89",
+      "description": "Small nucleolar RNA U89",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01296": {
+      "name": "snoU85",
+      "description": "Small nucleolar RNA U85",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01299": {
+      "name": "SNORD2",
+      "description": "Small nucleolar RNA SNORD2",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01300": {
+      "name": "snoU49",
+      "description": "Small nucleolar RNA U49",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01301": {
+      "name": "snoR4a",
+      "description": "Small nucleolar RNA snoR4a",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01302": {
+      "name": "snoU36a",
+      "description": "SnoRNA U36a",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01420": {
+      "name": "snoR113",
+      "description": "Small nucleolar RNA snoR113",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01421": {
+      "name": "snoR114",
+      "description": "small nucleolar RNA snoR114",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01422": {
+      "name": "snoR116",
+      "description": "small nucleolar RNA snoR116",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01423": {
+      "name": "snoR117",
+      "description": "small nucleolar RNA snoR117",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01424": {
+      "name": "snoR118",
+      "description": "small nucleolar RNA snoR118",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01425": {
+      "name": "snoR121",
+      "description": "small nucleolar RNA snoR121",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01426": {
+      "name": "snoR126",
+      "description": "small nucleolar RNA snoR126",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01427": {
+      "name": "snoR127",
+      "description": "small nucleolar RNA snoR127",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01428": {
+      "name": "snoR128",
+      "description": "small nucleolar RNA snoR128",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01429": {
+      "name": "snoR130",
+      "description": "small nucleolar RNA snoR130",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01430": {
+      "name": "snoR134",
+      "description": "small nucleolar RNA snoR134",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01431": {
+      "name": "snoR135",
+      "description": "small nucleolar RNA snoR135",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01432": {
+      "name": "snoR143",
+      "description": "small nucleolar RNA snoR143",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01433": {
+      "name": "snoR137",
+      "description": "small nucleolar RNA snoR137",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01846": {
+      "name": "Fungi_U3",
+      "description": "Fungal small nucleolar RNA U3",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01847": {
+      "name": "Plant_U3",
+      "description": "Plant small nucleolar RNA U3",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF01852": {
+      "name": "tRNA-Sec",
+      "description": "Selenocysteine transfer RNA",
+      "source_type": "Gene; tRNA;",
+      "rna_type": "tRNA"
+    },
+    "RF02406": {
+      "name": "snoR120",
+      "description": "Small nucleolar RNA snoR120",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02407": {
+      "name": "snoR122",
+      "description": "Small nucleolar RNA snoR122",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02408": {
+      "name": "snoR124",
+      "description": "Small nucleolar RNA snoR124",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02409": {
+      "name": "snoR125",
+      "description": "Small nucleolar RNA snoR125",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02410": {
+      "name": "snoR136",
+      "description": "Small nucleolar RNA snoR136",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02411": {
+      "name": "snoR138",
+      "description": "Small nucleolar RNA snoR138",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02412": {
+      "name": "snoR144",
+      "description": "Small nucleolar RNA snoR144",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02413": {
+      "name": "snoR145",
+      "description": "Small nucleolar RNA snoR145",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02539": {
+      "name": "SNOR75",
+      "description": "Plant small nucleolar RNA SNOR75",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02705": {
+      "name": "B_rapa_snoR775",
+      "description": "Brassica rapa small nucleolar RNA 775",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02714": {
+      "name": "snopsi28S-3378",
+      "description": "Small nucleolar RNA psi28S-3378",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02715": {
+      "name": "sno_ncR1",
+      "description": "Small nucleolar RNA ncR1",
+      "source_type": "Gene; snRNA; snoRNA; HACA-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02716": {
+      "name": "sno_ncR3",
+      "description": "Small nucleolar RNA ncR3",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02717": {
+      "name": "sno_ncR4",
+      "description": "Small nucleolar RNA ncR4",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02723": {
+      "name": "sno_ZL1",
+      "description": "Small nucleolar RNA ZL1",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02724": {
+      "name": "sno_ZL2",
+      "description": "Small nucleolar RNA ZL2",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02725": {
+      "name": "sno_ZL8",
+      "description": "Small nucleolar RNA ZL8",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02726": {
+      "name": "sno_ZL63",
+      "description": "Small nucleolar RNA ZL63",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF02727": {
+      "name": "sno_ZL116",
+      "description": "Small nucleolar RNA ZL116",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF04327": {
+      "name": "snoMe28S-A3420",
+      "description": "Drosophila C/D box small nucleolar RNA snoMe28S-A3420 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF04329": {
+      "name": "snoMe18S-C1367",
+      "description": "Drosophila C/D box small nucleolar RNA snoMe18S-C1367 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    },
+    "RF04330": {
+      "name": "snoMe28S-C3422",
+      "description": "Drosophila C/D box small nucleolar RNA snoMe28S-C3422 family",
+      "source_type": "Gene; snRNA; snoRNA; CD-box;",
+      "rna_type": "snoRNA"
+    }
+  }
+}

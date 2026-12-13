@@ -1,0 +1,1203 @@
+{
+  "counts": {
+    "above_method_length_limits": 29,
+    "native_method_unavailable": 29,
+    "r2dt_screen_unmodelled": 50,
+    "rnacentral_conflicting_pairings": 3,
+    "unresolved_failure": 8,
+    "unsupported_iupac_bases": 50
+  },
+  "display_text": "The data is unavailable",
+  "entries": {
+    "03e33686facbfbe0f32231a8343348189bad20b8c5ed6337675bf9eb56b2dfd6": {
+      "category": "native_method_unavailable",
+      "length": 10331,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "045d1b6e9a8f0e64962c2bb91502ba81ebb7a14ae9c60c6fd8fa67b7570e1883": {
+      "category": "unsupported_iupac_bases",
+      "length": 264,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "04e6365231cdb54372c161208db77781211fc6ed996655501911e48b9890a413": {
+      "category": "above_method_length_limits",
+      "length": 42790,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "06d02e61c6a86070b98aab3115221febcdc85aecc4e35b2ddfb7cfcd66830487": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 11053,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "080a850a9220b922ddd737c160b8d7f6e97955b311f298cbd2e7046138a1613d": {
+      "category": "above_method_length_limits",
+      "length": 19142,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "0834f84f92cd57cbe7868d3f02b0264b22a5aefa9b178cd273ef16883cf534f3": {
+      "category": "unresolved_failure",
+      "length": 1520,
+      "queue_status": "failed",
+      "reason": "Unified structure is missing or has an unresolved failure: 0834f84f92cd57cbe7868d3f02b0264b22a5aefa9b178cd273ef16883cf534f3",
+      "stage": "predict"
+    },
+    "08f2e2d80c948c50891ea84c39cb9a2a88474ff2993a36cec6d2498a5358488d": {
+      "category": "native_method_unavailable",
+      "length": 15181,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "0a2d8e80f194731527d3bd3f0da2b3956a9edfbad804965e5591d6ecae243060": {
+      "category": "unresolved_failure",
+      "length": 1742,
+      "queue_status": "failed",
+      "reason": "Unified structure is missing or has an unresolved failure: 0834f84f92cd57cbe7868d3f02b0264b22a5aefa9b178cd273ef16883cf534f3",
+      "stage": "predict"
+    },
+    "0a79cf440688a8fe9bbf0a11716229da1e7b06c48e61ee7a6a652ba2f2272949": {
+      "category": "unsupported_iupac_bases",
+      "length": 399,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "0ad591bba9fe5b7fdc5c6b4f41f6768de8305e7235c0db50d5d427d749398953": {
+      "category": "native_method_unavailable",
+      "length": 15557,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "0cdc430411268bbe83b4242abff34cbd4aeb588707b80cb9cdf6d9169c494949": {
+      "category": "unresolved_failure",
+      "length": 1823,
+      "queue_status": "failed",
+      "reason": "Unified structure is missing or has an unresolved failure: 0834f84f92cd57cbe7868d3f02b0264b22a5aefa9b178cd273ef16883cf534f3",
+      "stage": "predict"
+    },
+    "0d41f802f53854ccd2478207bb03dc836533ef82eab651cf40fca12e50c26b26": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 14599,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "0d717e6e797353d81901d952a690d3b394cd1002310693ff23370da40471cbe1": {
+      "category": "native_method_unavailable",
+      "length": 13441,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "0e2ab60c708db69c52efab3ad9e5e4ea82124f28684f3619f8f6e237074a6309": {
+      "category": "above_method_length_limits",
+      "length": 18196,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "0f38a35f9d319805a0da7e90a7bf35e975afca72dc02d049f7d4015f7f5498bf": {
+      "category": "unsupported_iupac_bases",
+      "length": 568,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "0f7c9be662897c256d52c2ff77598c53e0e8c5fc1b23ee712cbe5056f4dd2f72": {
+      "category": "native_method_unavailable",
+      "length": 14108,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "117b06a7805e0a22cd359cd1ad3ac27d45ef944c0f5183d7edb65f6891f86a95": {
+      "category": "unresolved_failure",
+      "length": 1777,
+      "queue_status": "failed",
+      "reason": "Unified structure is missing or has an unresolved failure: 0834f84f92cd57cbe7868d3f02b0264b22a5aefa9b178cd273ef16883cf534f3",
+      "stage": "predict"
+    },
+    "13445564302b3ed517e58e498883816cf1e7ddf554eed351fa4d587c2a63f0d2": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12957,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "15a2b09f5dd6d5024c404a18722623ee050d788e10fcba37d2ddfe59388424f1": {
+      "category": "unsupported_iupac_bases",
+      "length": 264,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "16016d0ad8ff0768cc94bc31052ffa85cb970cd008d27237abae09ba517e4423": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10143,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "1abf1df561f1b9a66a04f3bc73e16eb246ad7cd02482584338837791f84f9b98": {
+      "category": "unsupported_iupac_bases",
+      "length": 2186,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "1bd036b2f018154b1a1432703eaddc9ba08eb32bf84ceac89c1d8992061fe702": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12554,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "1c328bc8266bc568cfa864bb41e0347104b256a4334532b85ed6f569edc46cb7": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 14867,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "1dc71f45a09466902b08f6f3000431ab095a499cebc114b76069d2357e838215": {
+      "category": "unsupported_iupac_bases",
+      "length": 59,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "1e0c155a9b2b319dc9f2634960b4b64cbbaa4474b2088c0cb37bd07abee0a39b": {
+      "category": "native_method_unavailable",
+      "length": 10342,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "1e12dda15487ae95985e3e9f0bf1d3299de77ab11106895450ff597c040b0a7f": {
+      "category": "native_method_unavailable",
+      "length": 11959,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "2013b691ac1766b7961e7ab47bdec4c239ac214dede496543e175aa570a9c092": {
+      "category": "native_method_unavailable",
+      "length": 11461,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "2141242a36d9a4c401e2ccb5eb1a5b9e51e86dd513158b50f8e7f602d312b37a": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12999,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "2692d226a3e4aad54955ed358687e8bec144d3a5ed41d5eb165dd43212afe577": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12990,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "28e8164bdec8ab67c6eb0500a7a24cfcf1e0c6a76abb6afe48ef8209a829177f": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13082,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "298b0ae76bf26dd97d894384763d4ec85e406424c19e11ba0ada684947ddafc5": {
+      "category": "above_method_length_limits",
+      "length": 20075,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "2a023aefd992e69b1333b6cecbfab05497eb0b624bd004a7308717d53135aabf": {
+      "category": "unsupported_iupac_bases",
+      "length": 650,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "2a9985a4e03c0b28561646c5c42d5a7a6355e871e206dde53075e22a9fc73296": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13374,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "2acbdd03eab1fda9d28e6f4557d474d2647e26ffccccea45640aa2a9922f13b4": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10246,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "2acede7302bb7b44fa93213f4003c58cff1ab93d367af61cb8e49740fc237278": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10201,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "2ba35f77c875b39254753c89e1b0c505c1e0cef003c77ab39e323b1373765eb7": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13309,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "2e9c708c12987ffc62eb378ed4dcf1c1257aa7f6de223701f5a671afcc522ca7": {
+      "category": "native_method_unavailable",
+      "length": 10626,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "3058972e9b0c36f9f8fa49e7c2af3508e832f4a85ff4dc89a5a3631478f8313a": {
+      "category": "above_method_length_limits",
+      "length": 220253,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "30d25313b0fb62a8aca1f8f8b8f2f0c34b36265f1f9307690634a24599879154": {
+      "category": "native_method_unavailable",
+      "length": 15324,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "32147797d44404f62ec4eaa01c0b2729e640e8d182f05382f8c39405d7c829a0": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12722,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "322d25929c20ec96145232aa5bb0301ef0bece36bc205c877d10892e4e28e42e": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 15145,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "32b05d0ac99609362a54be4c711cbcb5194d368b98c736c81beea6f215e93247": {
+      "category": "unsupported_iupac_bases",
+      "length": 407,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "32e3b9e413bd59666bc681d6b07ce2332e6c9ec4c4633b0a6b9f898bd36e872d": {
+      "category": "native_method_unavailable",
+      "length": 11841,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "359d30ffe2dc38e3aa825d4ab63b4b57eadf476969da998ba5846078c4593a8d": {
+      "category": "native_method_unavailable",
+      "length": 15798,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "388bd3c51cd8a34096d0ebd4fa31314a70c9996b3258248cb2d5f52e6b03e16a": {
+      "category": "native_method_unavailable",
+      "length": 10400,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "38e1c13f1485a86cfeab586cc285ee114f868c96d0e6428ffe7527921ce006c8": {
+      "category": "native_method_unavailable",
+      "length": 13400,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "39e471402b8cc8067dd1b52c1e208affb3465752714e68493c4266f3767b6b0e": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 14695,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "3a56f500ea70a5b97fe004d58ee00f36c93d87aab8765fbe0b40af1d35178d7a": {
+      "category": "native_method_unavailable",
+      "length": 10366,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "3aa2fe991af42dedb59e152cbdce0362244d4f815d43739fd53f893e90ee5842": {
+      "category": "above_method_length_limits",
+      "length": 37030,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "3afd38341b8fb98fae8edbd783ad72e2bf8fc2218a2d9813af9d3e68067c777e": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10283,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "3b13d67e1aecce9d92e1c785893d43e31673f28577ce9a8107b74c0a4647e856": {
+      "category": "above_method_length_limits",
+      "length": 17832,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "3b8b78ab0c2f8db7f32793da26e6fcc571edaeffc5ee3c272e5a7a3bc023ad08": {
+      "category": "unsupported_iupac_bases",
+      "length": 455,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "3c5dd490c48c6e1ee6c49b2c252ddc2078c836a5efb829532274c950d6e17a69": {
+      "category": "unresolved_failure",
+      "length": 1717,
+      "queue_status": "failed",
+      "reason": "Unified structure is missing or has an unresolved failure: 0834f84f92cd57cbe7868d3f02b0264b22a5aefa9b178cd273ef16883cf534f3",
+      "stage": "predict"
+    },
+    "3d0560adc2df97df7d526211fd4a2b1f13beda15a23e598c7ad9ff05286bdc8a": {
+      "category": "native_method_unavailable",
+      "length": 15466,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "406deec055f5d5116531ccb871ff3cdba1b5d2587f44535c5be18bd414e67718": {
+      "category": "native_method_unavailable",
+      "length": 13834,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "40f14cd2abc6b4810414a6fb42adaa6f59e7350ea5eb100f5251f4837fe1fdb7": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10069,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "4322bad7d598e74498db4d65a4b4d2cb2ea36032bcc4add4c63ac04fffac9892": {
+      "category": "unsupported_iupac_bases",
+      "length": 59,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "44b23e08c951af0a56379ad30c0a389172c4769193f92279ccec532ff5648f4f": {
+      "category": "unsupported_iupac_bases",
+      "length": 2087,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "45b752b249f90cac7dc4cec077149654c66012dfc0141c1852ef191da02acae9": {
+      "category": "native_method_unavailable",
+      "length": 15219,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "478bc6cbc7788ba6b8c500be94e6d85e139ea004dc2d84e1f13b5b6e000bc3b5": {
+      "category": "unsupported_iupac_bases",
+      "length": 1861,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "50b68b42cb741b78d528491d55dcbc528e5951b0ffb808d7106e53e3a47a7549": {
+      "category": "rnacentral_conflicting_pairings",
+      "length": 106,
+      "queue_status": "blocked",
+      "reason": "RNAcentral conflicting pairings require scientific resolution",
+      "stage": "blocked"
+    },
+    "5126dd1d8fd8421bd21d65f0658d715308c3b2f5ef49cc67c4165cf6c5fdd5be": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 11407,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "52dea93fbe55b426092c34bc2b27aaed4146d72e8a21b22b76bd4027a9f3a010": {
+      "category": "unsupported_iupac_bases",
+      "length": 1574,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "55819489cd1802b6931ec6c7201a5331d6273ba8c03de6426ab9119f68b762d8": {
+      "category": "unsupported_iupac_bases",
+      "length": 259,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "569476b88e30aa7e797c45aba19402448d76d51618fa809ca914e31170629be8": {
+      "category": "unsupported_iupac_bases",
+      "length": 1086,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "5959c3abdef963dba7b0cc7348590594b2b4c77e1a8ce37286a80530fb0c19b9": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 15809,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "5b5435f3b5e8beab806cc3b04d3e3961e2b7aa89825b8c1324b2b73f69c03984": {
+      "category": "unsupported_iupac_bases",
+      "length": 69,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "5c400ab30073f01a725ce4e6b6fcb2ac14c07c05828d74a1f2d1d7c9021c1e5e": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 11242,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "5f6185f717c6b7b70871bef7e7add3dcb1ccb9faa0b6af87f0e98abdc1432542": {
+      "category": "unsupported_iupac_bases",
+      "length": 68,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "634d2f6a324feb3b8dea796c6d4d7b493c70dff4d030bb0d5095cb7722dc1e61": {
+      "category": "native_method_unavailable",
+      "length": 14049,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "6521160f6468c147323d17c15d8b8188adceeacea9c69db399c336c43aba0132": {
+      "category": "above_method_length_limits",
+      "length": 54690,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "677759a3410565424e0c36a2121acc1e0fff0f5b650dee9ae3eef9cea950433a": {
+      "category": "native_method_unavailable",
+      "length": 10541,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "689b22ebce532dbd1f316aa494bea7404d5234d736eb15844146ba71118c4f2c": {
+      "category": "above_method_length_limits",
+      "length": 28389,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "68cbadbd5091fe31d6d2e1e6ef9321db3b1760ec6df20ffc4fe8596e703b8948": {
+      "category": "native_method_unavailable",
+      "length": 11531,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "6bd383935f9805aadb141c5edc12c117bb6cce3e381a8d60c9500738ba01e036": {
+      "category": "unsupported_iupac_bases",
+      "length": 69,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "6d32a6179e549b8cc87011697647793f724e2b2bfea8d915996f7977ad906849": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 14990,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "70bea56e87f734f75ea9cfb716494694f89d139371d24d020c0e1f81b0785c70": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 11174,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "74173574ffa35465f80002aa2617855003e719b1bebd797b2346208852cc4323": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 14275,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "765278f4fc3abd485b13693938ca6ee7fece7ba34a79c91ad3cf7d0ed1df50e4": {
+      "category": "unsupported_iupac_bases",
+      "length": 98,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "79f37857c8b75acc37a2a1b8a4ce84110827aad84854b5123ef254caed126b6c": {
+      "category": "unresolved_failure",
+      "length": 1850,
+      "queue_status": "failed",
+      "reason": "Unified structure is missing or has an unresolved failure: 0834f84f92cd57cbe7868d3f02b0264b22a5aefa9b178cd273ef16883cf534f3",
+      "stage": "predict"
+    },
+    "7a20121354c4a0cc8fbf10e21f9e6fc5f10f673ad08ee67e1d0b835310c3dd03": {
+      "category": "above_method_length_limits",
+      "length": 21216,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "7af21e149fbcf7a47f4eb06a1cc05ad5a1969858bb2582b53dda2544c957b4a1": {
+      "category": "native_method_unavailable",
+      "length": 14086,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "7b1c85acf19a1374b76138db02fa3bc02175b4215fec5a18fd1f16ba104a1c62": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 15107,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "7b2fdd974f1c026a2171fa69379e197fcfa2ecbf4b440081f72271b59d2425a0": {
+      "category": "unsupported_iupac_bases",
+      "length": 223,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "7b5ef40f4112f92f70dc97141fddce563502eeed1723885b8223b8092630225e": {
+      "category": "above_method_length_limits",
+      "length": 19356,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "7b989a3ef5725229f2346ec39904219d503153fc4d0c4952067bf3172595924f": {
+      "category": "above_method_length_limits",
+      "length": 17095,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "7bc6a0da7930a7b2d320dc0bc0256997c03a74083468b6f2022dd8db2e255720": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13197,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "7cf7612a38b3ff5d1102085c075bf7bea07549444aaa012ad8d4522c2678aedd": {
+      "category": "above_method_length_limits",
+      "length": 17614,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "7daac61a72296a13980bf22ce581ce79d81282c2913d8bce96192081155ec213": {
+      "category": "native_method_unavailable",
+      "length": 14225,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "7ddc520a03f59f6936756eaa41e9fd84f089ff547f3179e67369ff152eed73d2": {
+      "category": "above_method_length_limits",
+      "length": 19413,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "7dfb28fb32b0ad85a2b70d7e82b784ecb466bb6cf876b5f597663c643187b5e6": {
+      "category": "unsupported_iupac_bases",
+      "length": 60,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "7f46758425462d48b40fe366c5ff6f8f540ff618d7d35e4572e22fa59b82f94a": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12385,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "7fba4f0fffc8ade4111fcfde9cbaf9aa3a3bb3c7df70a88c6dd1e97c966aa5ba": {
+      "category": "above_method_length_limits",
+      "length": 16708,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "80a8aa1045cfb042594e8a636a70f6e46e8bfba94b4aaf9507b2584c27153b47": {
+      "category": "unresolved_failure",
+      "length": 1755,
+      "queue_status": "failed",
+      "reason": "Unified structure is missing or has an unresolved failure: 0834f84f92cd57cbe7868d3f02b0264b22a5aefa9b178cd273ef16883cf534f3",
+      "stage": "predict"
+    },
+    "83e9b5402f306b3347260cd1782b57b14b7ba0c9ce28cda77b63a42435dc5f16": {
+      "category": "above_method_length_limits",
+      "length": 22953,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "84bc2043e03f45e51c261ab137d37b5425449a1582abc903392bf3e78495f4fd": {
+      "category": "unsupported_iupac_bases",
+      "length": 69,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "88c598a4dcc1a5374c79b17736c41f394d23e5b2412b7c77c6ef89f895fee216": {
+      "category": "unsupported_iupac_bases",
+      "length": 775,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "8acccd5c01fc8c2f82bde6da4ce6ad460942d73dbd01a09ded281c9cf68e88c7": {
+      "category": "unsupported_iupac_bases",
+      "length": 69,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "8ea31a411eb8d19684a5a47afcee055e35555481ed420bee33b97c1921856702": {
+      "category": "unsupported_iupac_bases",
+      "length": 69,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "9037c156c7d189a56a3a2d4b4121dc2255ea1ac3d949c7f22adc4067015d28ea": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12756,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "905599962f95c0910dee1ae6220ce0458ccc3200e5fe3e190739e505e1775c64": {
+      "category": "native_method_unavailable",
+      "length": 10689,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "929711475735f9187f5a7abed5c083b826e107a107a3c5dcc680121f149a3342": {
+      "category": "unsupported_iupac_bases",
+      "length": 59,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "949f5a1494430eea5b45bd5397af409b2b073c134818b36dfdb2a523557f8f98": {
+      "category": "unsupported_iupac_bases",
+      "length": 59,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "95afaaf4323c48fca9adc7018aa6b3783748f97d956fc67e017ede6ead8c286f": {
+      "category": "rnacentral_conflicting_pairings",
+      "length": 128,
+      "queue_status": "blocked",
+      "reason": "RNAcentral conflicting pairings require scientific resolution",
+      "stage": "blocked"
+    },
+    "9babfa6c476883cf376f0fe969fa88ce68573129f3e99e8474d6b23dad475bb3": {
+      "category": "above_method_length_limits",
+      "length": 16470,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "9d960ae3fc8c5f4a52961f40203cf0029d0940b4dc2c3c7dea803db2d931d3c8": {
+      "category": "unsupported_iupac_bases",
+      "length": 1493,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "a1a39d8b922158ded1514fe8aa0bedc5f2a4e73bd5c720d2ca32d64a927072e9": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10723,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "a26a69679a0985b40d042c639fa1b3066222ebc6381ca6a60608f4d25bb08dd0": {
+      "category": "unsupported_iupac_bases",
+      "length": 28,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "a3da4643a53902bbcbcccb42609bf7bdaefd4420770d27ba1a61d1334f46a3c8": {
+      "category": "unsupported_iupac_bases",
+      "length": 1469,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "a68d6965b9679f930eb0ce757874ff3a9b8dbe9467b3c7736b7992acf0b5bf02": {
+      "category": "above_method_length_limits",
+      "length": 49280,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "a749a2a72d24c3a65a9b4dbf76197609105f83d9513d2af816e4ab0bdba840ac": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 11320,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "a7cee72b48fc526b8d6a9cd8f8d2148f47ace24930ad41b9a88cd4fbf840fd36": {
+      "category": "rnacentral_conflicting_pairings",
+      "length": 1995,
+      "queue_status": "blocked",
+      "reason": "RNAcentral conflicting pairings require scientific resolution",
+      "stage": "blocked"
+    },
+    "a838dcabc65e3e041658ffd9cd6268bd08c4e5993687ffe34bce8bf290bd6bc0": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12999,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "a8f941f4a27631bd0daa21ee5230436286bfed1e6f77a6f03ed9e907311e52a7": {
+      "category": "unsupported_iupac_bases",
+      "length": 1277,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "ac0439ae17d0cfa28c716ff4b5f10b806cadcdba313219ec7d736f208ae702e1": {
+      "category": "above_method_length_limits",
+      "length": 20324,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "ac046a2a607eb1a4c38020399d5330c31b55017db6e8dcba632ff29bf6dd074a": {
+      "category": "unsupported_iupac_bases",
+      "length": 95,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "adb368badaf3ec51bc52d6b4002a55ff541fab4c3c8825aa8e26fd55e2e16d99": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13315,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "add39c4f01b2571638700b84c7455d42b296eb47cce8a5adc59ff4a7fda2569e": {
+      "category": "unsupported_iupac_bases",
+      "length": 67,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "afb0159b546ead0fed27dc10eab0b71dce9ac4ea7e4f3a5a0cda64fccf2dcbe0": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 14667,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "b0a187a1d31ae136d0fae39f137f2676e5c2ee3785240fa592be31e54778e9aa": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10755,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "b19400efc880b3b1b39eb3237f04351c4d742b96d7bead2360455ff5961d2fec": {
+      "category": "above_method_length_limits",
+      "length": 20388,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "ba24b30683af82d6194195d10712c1eabeebb107090d2c2fc50f51cd647d74f9": {
+      "category": "unsupported_iupac_bases",
+      "length": 1558,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "bb19145ff0d57948dc31843dd072ed68ef0b3477456323f0625f424898f1d8ca": {
+      "category": "native_method_unavailable",
+      "length": 10364,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "bb3f58404c399a134914cc0f900d874316e8fe178ed3da1a25039a668b2ebc72": {
+      "category": "above_method_length_limits",
+      "length": 20374,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "bb8a454fd2f535d7622f52e3509337f1760a893b6f54c7eaab0dc982b515375e": {
+      "category": "above_method_length_limits",
+      "length": 24100,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "bd5de8f723bc040e719381af63a011adbdca94e32a38f32ebde4e985f9527799": {
+      "category": "above_method_length_limits",
+      "length": 16523,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "bd8774db3ab64684cbedeacc40d3e9dd8da3ce6280adf32514e1be1b355de9f8": {
+      "category": "unsupported_iupac_bases",
+      "length": 72,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "bd9c00a63fa715944c5912684ee4f2bf16c50aba49e10970194b1824dccc7486": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10864,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "bec2f29e598f469d1a06ba6a59b633c81b2f94ff632a32de2b91e965abd43a01": {
+      "category": "above_method_length_limits",
+      "length": 91649,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "beeef9abd3ba6d67d60a871a300b268813572cc7c10e87450a9bcbe0324fce48": {
+      "category": "unsupported_iupac_bases",
+      "length": 69,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "c2cf3b8c7555a6232aa0b38e1c9717c158ac3cc291136d80b96452d1c54fc0a5": {
+      "category": "unsupported_iupac_bases",
+      "length": 71,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "c45a20208a05544712987ea828a266a8f068f5e29149a0c2c66de182d8eca4c9": {
+      "category": "unsupported_iupac_bases",
+      "length": 3366,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "ca1fccdc47d9232be4365180eb37524c0e7b0617bd2cee3382e0f471d6bd83b8": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 11449,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "caa6041fb59586442f9578259ef38d9ba0ad19a61597d7d570dfb1fc3a46aa39": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 11157,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "cb5ac2395e0ba6269b247aa009b015b944696272c7a9ed9c4b99b41601fbef04": {
+      "category": "unsupported_iupac_bases",
+      "length": 264,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "cb6a7862f5841ffdd5a746c53488bc9609f931f60a15ac00e5aab709e4d8031e": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12007,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "cce4d913849e6a56c9e4cbd47def81620244b9887160142da890cef3de3487d2": {
+      "category": "unsupported_iupac_bases",
+      "length": 243,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "da797b518185cb600b4734ce3ae19c0b1dda5814f88d61ab15125debebd9661d": {
+      "category": "native_method_unavailable",
+      "length": 13638,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "daeac4ccf093d00b49eeab70918f9694fc4c993244a0a102ee169f42a45d8948": {
+      "category": "above_method_length_limits",
+      "length": 21024,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "dbf9ae00b138d81919b026a34b4b31a7f5d43c80f8d894f5a8d37fb66097218a": {
+      "category": "unsupported_iupac_bases",
+      "length": 1121,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "dc88fd972745d30ac57161470f166e00131ef80643ed6eb938494d81ddcb8d32": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13351,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "dd4bfdfc08e0e834df17c2aed0e1577cf765fb4208e36773d481214ce61e793a": {
+      "category": "unsupported_iupac_bases",
+      "length": 69,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "de398dae0281b28fc0f4f9b841d6e555ccf7581f65fce2eab5c0fad3a6cea442": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12372,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "df5e2f444a1918664a8f5f9512bab3267e3499135f961b7b6d98312a2ad58974": {
+      "category": "native_method_unavailable",
+      "length": 15792,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "e045415ec7ed64b67724a51ab0e3696e2da0545c2fc31d0f70910a1094708021": {
+      "category": "native_method_unavailable",
+      "length": 11839,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "e4aee570a7cf3564bc6578c3b42ef9cdac8bf90a95a36215126d08d85d8b782c": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12715,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "e4d884a30df5b70d974561a6637712ccd526efb26c43edc30e9eb0a7ddf50056": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13357,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "e703021464782ab9c5bc56da15c3075446f80d593f74a3e856bca8f02f57e6c2": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13128,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "e77b672c7a36cd9b199bd800681ca34e735e871cbb093d530f496a680c418027": {
+      "category": "unsupported_iupac_bases",
+      "length": 760,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "e97b8980ab8ab0e2bf5fa85b5a93dc9ebc527613b491fae13e88375df4670e22": {
+      "category": "unsupported_iupac_bases",
+      "length": 69,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "ea92e76affd2df46b733bc49e7027b423093ac33b74bf26cb0433a0e51c661ef": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13313,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "eb98030971229949ed2762654eedbcdcf707cf9429b3b9aac5446e7166d3b1ac": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10706,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "ebcbd2a249a09962b17cd59f7e9fa730797125a8eac7d2b94958ba9ecf72293e": {
+      "category": "unsupported_iupac_bases",
+      "length": 767,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "ee75352a5d5b8d4766a011192f8993bc34cae0d0b6979c149ea68da5bf84fc76": {
+      "category": "above_method_length_limits",
+      "length": 37851,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "f02f2df51acea1c6a32ef0870f416800b79328be4e25a87de4171662a957d26c": {
+      "category": "above_method_length_limits",
+      "length": 19030,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "f0eed839bbee282a9b9d6fedd74c90134a15166f93cbdf19c0cf45970189de7f": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13373,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "f1ccf92bc26ae3d6d57f223b2ca54fec53c3c487d9438749f7538469c6fc971d": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 10009,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "f2ce660b159093f6dd736c4f178616fd7823b7700c1c94808bee2b4c44286c3d": {
+      "category": "above_method_length_limits",
+      "length": 25664,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "f321a0d6c365e227094d90b3b7ede4b12c74a8265babeef0f6db8cbaf1992d53": {
+      "category": "unsupported_iupac_bases",
+      "length": 72,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "f3b5dcca97ec03f5aca11fdf12a10d3bf19a2de74d9e7591b205a3a80aae4150": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12263,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "f6c506865f8ed945fb1d4a7a302dc1462aac822a183f6dbde4f7c537380157f5": {
+      "category": "unresolved_failure",
+      "length": 1799,
+      "queue_status": "failed",
+      "reason": "Unified structure is missing or has an unresolved failure: 0834f84f92cd57cbe7868d3f02b0264b22a5aefa9b178cd273ef16883cf534f3",
+      "stage": "predict"
+    },
+    "f982288b79668f60fa7e0765268b164345f21bcab2c9125eef69aa6f3f163466": {
+      "category": "unsupported_iupac_bases",
+      "length": 108,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "fc1ccb076b96d34a546f81b906f454e7bf45632416ebd23f77d4799ad0624e85": {
+      "category": "above_method_length_limits",
+      "length": 24928,
+      "queue_status": "blocked",
+      "reason": "Above both original method length limits",
+      "stage": "blocked"
+    },
+    "fc8dfd4ffa0b16e224b79195145ae4e10a1dba9014e0ba4a5ff75754eebddef7": {
+      "category": "unsupported_iupac_bases",
+      "length": 1504,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "fda87dce9b79ca3a12128066c21e3b36223cc2b4a16dbab6b22fa606ef5eab92": {
+      "category": "unsupported_iupac_bases",
+      "length": 72,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    },
+    "fe28e70a0d0d354600e640988a35a0bfe0804422570d4d6c9a68360ef4aa4586": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 12272,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "fe809d4284a8121ce5c3046854970e93ccb3ffb9a99a57e34d1f9b2d9c413f22": {
+      "category": "native_method_unavailable",
+      "length": 15365,
+      "queue_status": "blocked",
+      "reason": "native audit confirms original method policy cannot model this sequence",
+      "stage": "predict"
+    },
+    "fea9742b5cac355ad2a98edb185c00109ed477fe9e9b454a8b079449730c2656": {
+      "category": "r2dt_screen_unmodelled",
+      "length": 13172,
+      "queue_status": "blocked",
+      "reason": "Native scientific policy: unavailable_after_r2dt_screen_length",
+      "stage": "predict"
+    },
+    "ffdd4b01da42717c5e28065e26c201eb2e82f62a91aa0b4011e31e26a7a83560": {
+      "category": "unsupported_iupac_bases",
+      "length": 569,
+      "queue_status": "blocked",
+      "reason": "Unsupported IUPAC bases; no sequence substitution permitted",
+      "stage": "blocked"
+    }
+  },
+  "entry_count": 169,
+  "generated_at": "2026-11-20T14:49:29.592396+00:00",
+  "schema_version": 1,
+  "scope": 205346,
+  "source_queue": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/structure-scoped/nov19-205346-v1/queue.sqlite",
+  "source_queue_sha256": "d160a927a80145fcd9b2821c42fc8c89a245d54856cc1fc0c941052478cb1ec0",
+  "status": "production_unavailable_policy"
+}

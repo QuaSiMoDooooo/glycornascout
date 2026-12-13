@@ -1,0 +1,112 @@
+{
+  "database": "Rfam",
+  "release": "15.1",
+  "tables": {
+    "family": {
+      "columns": [
+        "rfam_acc",
+        "rfam_id",
+        "auto_wiki",
+        "description",
+        "author",
+        "seed_source",
+        "gathering_cutoff",
+        "trusted_cutoff",
+        "noise_cutoff",
+        "comment",
+        "previous_id",
+        "cmbuild",
+        "cmcalibrate",
+        "cmsearch",
+        "num_seed",
+        "num_full",
+        "num_genome_seq",
+        "num_refseq",
+        "type",
+        "structure_source",
+        "number_of_species",
+        "number_3d_structures",
+        "num_pseudonokts",
+        "tax_seed",
+        "ecmli_lambda",
+        "ecmli_mu",
+        "ecmli_cal_db",
+        "ecmli_cal_hits",
+        "maxl",
+        "clen",
+        "match_pair_node",
+        "hmm_tau",
+        "hmm_lambda",
+        "created",
+        "updated"
+      ],
+      "encoding": "latin-1",
+      "source_url": "https://ftp.ebi.ac.uk/pub/databases/Rfam/15.1/database_files/family.sql"
+    },
+    "rfamseq": {
+      "columns": [
+        "rfamseq_acc",
+        "accession",
+        "version",
+        "ncbi_id",
+        "mol_type",
+        "length",
+        "description",
+        "previous_acc",
+        "source"
+      ],
+      "encoding": "latin-1",
+      "source_url": "https://ftp.ebi.ac.uk/pub/databases/Rfam/15.1/database_files/rfamseq.sql"
+    },
+    "taxonomy": {
+      "columns": [
+        "ncbi_id",
+        "species",
+        "tax_string",
+        "tree_display_name",
+        "align_display_name"
+      ],
+      "encoding": "latin-1",
+      "source_url": "https://ftp.ebi.ac.uk/pub/databases/Rfam/15.1/database_files/taxonomy.sql"
+    },
+    "genome": {
+      "columns": [
+        "upid",
+        "assembly_acc",
+        "assembly_version",
+        "wgs_acc",
+        "wgs_version",
+        "assembly_name",
+        "assembly_level",
+        "study_ref",
+        "description",
+        "total_length",
+        "ungapped_length",
+        "circular",
+        "ncbi_id",
+        "scientific_name",
+        "common_name",
+        "kingdom",
+        "num_rfam_regions",
+        "num_families",
+        "is_reference",
+        "is_representative",
+        "created",
+        "updated"
+      ],
+      "encoding": "latin-1",
+      "source_url": "https://ftp.ebi.ac.uk/pub/databases/Rfam/15.1/database_files/genome.sql"
+    },
+    "genseq": {
+      "columns": [
+        "upid",
+        "rfamseq_acc",
+        "chromosome_name",
+        "chromosome_type",
+        "version"
+      ],
+      "encoding": "latin-1",
+      "source_url": "https://ftp.ebi.ac.uk/pub/databases/Rfam/15.1/database_files/genseq.sql"
+    }
+  }
+}

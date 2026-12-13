@@ -5,10 +5,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Literal
 
-from glycornascout.contract import workflow_contract
 from glycornascout.errors import ConfigurationError
 
 Route = Literal["site", "rna"]
+RT_STOP = "GlycoRNA-RT-stop-mapping"
+WGA = "WGA-glycoRNA-profiling"
 
 CORE_SPECIES: tuple[str, ...] = (
     "human",
@@ -25,7 +26,8 @@ CORE_SPECIES: tuple[str, ...] = (
 class Workflow:
     """Metadata needed to select and explain one native workflow."""
 
-    id: str
+    public_id: str
+    display_name: str
     route: Route
     target: str
     study_type: str
@@ -39,13 +41,21 @@ class Workflow:
     publication_identifier: str = ""
 
     @property
+    def id(self) -> str:
+        """Stable public workflow identifier."""
+        return self.public_id
+
+    @property
     def name(self) -> str:
-        """Public label exported from the WebServer catalog."""
-        return workflow_contract(self.id).name
+        """Display label used by the WebServer catalog."""
+        return self.display_name
 
     def as_dict(self) -> dict[str, object]:
         """Return a JSON-serializable catalog record."""
+        from glycornascout.contract import workflow_contract
+
         payload: dict[str, object] = asdict(self)
+        payload["id"] = self.public_id
         payload["name"] = self.name
         contract = workflow_contract(self.id)
         payload.update(
@@ -62,7 +72,8 @@ class Workflow:
 
 WORKFLOWS: tuple[Workflow, ...] = (
     Workflow(
-        id="cell21",
+        public_id=RT_STOP,
+        display_name="GlycoRNA RT-stop mapping",
         route="site",
         target="RT-stop sites and their RNA annotations",
         study_type="Site-level glycoRNA evidence",
@@ -80,7 +91,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         dataset_accessions=("GSE136967",),
     ),
     Workflow(
-        id="surface",
+        public_id="Surface-FISHseq",
+        display_name="Surface-FISHseq",
         route="rna",
         target="Cell-surface RNA",
         study_type="csRNA",
@@ -99,7 +111,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         publication_identifier="PMID:32907628",
     ),
     Workflow(
-        id="merr",
+        public_id="MERR-HRP-seq",
+        display_name="MERR HRP-seq",
         route="rna",
         target="Endoplasmic reticulum lumen RNA",
         study_type="ER-RNA",
@@ -115,7 +128,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         dataset_accessions=("GSE227266",),
     ),
     Workflow(
-        id="spcgrna",
+        public_id="SPCgRNA-N-glycoRNA",
+        display_name="SPCgRNA (N-glycoRNA)",
         route="rna",
         target="N-glycosylated small RNA",
         study_type="N-glycoRNA",
@@ -133,7 +147,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         dataset_accessions=("GSE277697",),
     ),
     Workflow(
-        id="cell24",
+        public_id=WGA,
+        display_name="WGA glycoRNA profiling",
         route="rna",
         target="GlycoRNA exact-sequence candidates",
         study_type="GlycoRNA",
@@ -152,7 +167,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         publication_identifier="PMID:38262409",
     ),
     Workflow(
-        id="ont",
+        public_id="GalNAz-ONT-glycoRNA-profiling",
+        display_name="GalNAz-ONT glycoRNA profiling",
         route="rna",
         target="Exosomal glycoRNA",
         study_type="GlycoRNA",
@@ -165,7 +181,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         dataset_accessions=("PRJNA1132718",),
     ),
     Workflow(
-        id="rpal",
+        public_id="rPAL-seq",
+        display_name="rPAL-seq",
         route="rna",
         target="SialoglycoRNA",
         study_type="GlycoRNA",
@@ -185,7 +202,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         publication_identifier="PMID:41256410; DOI:10.1101/2025.10.04.680438",
     ),
     Workflow(
-        id="tnorna",
+        public_id="TnORNA-Tn-type-O-glycoRNA",
+        display_name="TnORNA (Tn-type O-glycoRNA)",
         route="rna",
         target="O-glycosylated small RNA",
         study_type="O-glycoRNA",
@@ -203,7 +221,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         dataset_accessions=("GSE277697",),
     ),
     Workflow(
-        id="scoops",
+        public_id="SCOOPS-seq",
+        display_name="SCOOPS-seq",
         route="rna",
         target="Heparan-sulfate-associated cell-surface RNA",
         study_type="csRNA",
@@ -222,7 +241,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         dataset_accessions=("PRJEB88260",),
     ),
     Workflow(
-        id="amour",
+        public_id="AMOUR",
+        display_name="AMOUR",
         route="rna",
         target="Cell-surface RNA",
         study_type="csRNA",
@@ -236,7 +256,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         publication_identifier="PMID:40973153",
     ),
     Workflow(
-        id="ev",
+        public_id="Large-EV-glycoRNA-profiling",
+        display_name="Large-EV glycoRNA profiling",
         route="rna",
         target="Extracellular-vesicle glycoRNA",
         study_type="GlycoRNA",
@@ -254,7 +275,8 @@ WORKFLOWS: tuple[Workflow, ...] = (
         dataset_accessions=("GSE297960",),
     ),
     Workflow(
-        id="vegf",
+        public_id="VEGF-A165-RNA-capture",
+        display_name="VEGF-A165 RNA capture",
         route="rna",
         target="VEGFA165-bound RNA",
         study_type="GlycoRNA interaction",
@@ -276,19 +298,19 @@ _BY_NAME = {workflow.name: workflow for workflow in WORKFLOWS}
 
 
 def workflow_by_id(workflow_id: str) -> Workflow:
-    """Look up a stable machine ID used in native tasks and records."""
+    """Look up a stable public ID."""
     workflow = _BY_ID.get(workflow_id)
     if workflow is None:
-        raise ConfigurationError(f"Unknown native workflow ID {workflow_id!r}")
+        raise ConfigurationError("Unknown public workflow ID. See 'glycornascout catalog'.")
     return workflow
 
 
 def get_workflow(name: str) -> Workflow:
-    """Require the current public name at a user-facing entry point."""
-    workflow = _BY_NAME.get(name)
+    """Require the exact public ID or display name at a user-facing entry point."""
+    workflow = _BY_ID.get(name) or _BY_NAME.get(name)
     if workflow is None:
         raise ConfigurationError(
-            "Use a current workflow name from 'glycornascout catalog': "
+            "Use a current workflow name or public ID from 'glycornascout catalog': "
             + "; ".join(item.name for item in WORKFLOWS)
         )
     return workflow

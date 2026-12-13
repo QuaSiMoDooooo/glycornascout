@@ -1,40 +1,151 @@
 # 参考数据自动构建
 
-Auto-build 解析原始数据库来源，并在原生编译前记录每次下载。
+Auto-build 解析原始数据库来源、校验来源身份，并在原生编译前记录每次下载。
+流程注册表、来源合同和编译器随 wheel 交付，不需要 Web 或 pipeline 源码。
 
-`reference` 可为非核心物种准备参考包。`identify` 执行时，原生运行环境还必须接受自定义物种；当前 WebServer 注册表接受七个核心物种。遇到不受支持的物种时，软件会报告原因，不会替换为某个核心物种的参考。
+## 支持边界
 
-## Prepared 参考
+12 套流程对 7 个登记核心物种都具有可执行规划路径：
+
+| 物种 | 核心组装 |
+| --- | --- |
+| human | GRCh38 |
+| mouse | GRCm39 |
+| rat | GRCr8 |
+| zebrafish | GRCz11 |
+| fruit-fly | BDGP6 |
+| yeast | R64 |
+| Arabidopsis | TAIR10 |
+
+即 84 个流程/物种计划组合。计划可生成不等于上游服务永久可用。实际执行还需要成功下载
+来源、完成编译，并通过 `doctor` 检查所需原生工具。
+
+非核心物种：
+
+- Surface-FISHseq、MERR HRP-seq、AMOUR、SCOOPS-seq 和 GalNAz-ONT
+  glycoRNA profiling 可解析官方 Ensembl 元数据和来源 URL；
+- 其他流程需要完整显式来源 YAML，或声明全部工作流来源角色的 prepared-role YAML。
+
+## Web 已准备的 Prepared 参考
 
 ```yaml
 reference:
   mode: prepared
 ```
 
-使用 7 个已登记核心物种之一。package 读取 Web server 选定的冻结注册表。
+使用 7 个已登记核心物种之一。package 会读取 wheel 内的冻结流程注册表，但不
+携带外部参考载荷本身。该模式只适用于原 Web 应用已经准备好匹配参考的部署环境。
+在干净第三方环境中，随包运行时会以可操作的错误拒绝，并提示改用 `auto-build`
+或本地 `custom` root/bundle。
 
-## 自定义参考 ZIP
+## 自定义参考来源
+
+已经准备好的参考目录使用 `root`，目录中必须包含
+`web-reference.json` 及其载荷文件：
 
 ```yaml
 reference:
   mode: custom
-  bundle: /data/references/workflow-species-reference.zip
+  root: /path/to/ready-reference
   assembly: GRCh38-custom
 ```
 
-ZIP 必须符合选定流程的 source-only 合同。
+需要在实际执行阶段解包和构建的参考或源码 ZIP 使用 `bundle`；
+`zip` 是 `bundle` 的输入别名：
+
+```yaml
+reference:
+  mode: custom
+  bundle: /path/to/reference.zip
+  assembly: GRCh38-custom
+```
+
+`root` 与 `bundle`/`zip` 必须且只能提供一个。运行前请把文档中的
+占位路径替换为实际存在的本地路径；目录或 ZIP 必须符合选定流程的
+source-only 合同。
+
+## 规划与执行阶段
+
+`glycornascout reference` 默认是纯规划命令：
+
+```bash
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/human-merr-hrp-seq
+```
+
+它只在 `<out>/plan` 或 `--plan-dir` 指定目录写入 `config.json` 和
+`effective.json`。规划阶段不发现原生运行时、不访问网络、不写来源模板、
+不下载文件、不解包 ZIP，也不构建索引。
+
+`--write-template`、`--download` 和 `--build` 会进入执行阶段。
+`--write-template` 将已解析来源模板写入指定路径；相对路径按当前工作目录解析。
+`--dry-run` 保持纯规划行为，不能与任何动作参数组合。
+`--download` 与 `--build` 互斥，`--build` 已包含所需来源下载。
+
+### 离线规划与构建
+
+使用 `--offline` 在断网环境重建：
+
+```bash
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/human-merr-hrp-seq \
+  --build \
+  --offline
+```
+
+离线模式会：
+
+- 禁止远程物种解析；
+- 要求 `--spec` 或常规文件 `<out>/auto-build.yml`；
+- 只接受来源身份和实测 checksum 仍与计划一致的来源缓存；
+- 缓存缺失时直接失败，不会回退为在线请求。
+
+如果尚未写入来源计划，请先在有网络时准备：
+
+```bash
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/human-merr-hrp-seq \
+  --write-template auto-build.yml
+```
+
+等价的显式合同：
+
+```bash
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/human-merr-hrp-seq \
+  --spec /path/to/reference-sources.yml \
+  --build \
+  --offline
+```
+
+typed analysis model 中的 `allow_network: false` 与
+`GlycoRNAScout.reference_build()` 的 `allow_network=False` 是同一合同。
 
 ## Auto-build
+
+Auto-build 是自包含的第三方参考路线：
 
 ```yaml
 reference:
   mode: auto-build
   auto_build:
-    output_dir: /data/references/my-species
-    spec_file: /data/references/my-species-sources.yml
+    output_dir: /path/to/generated-reference
+    spec_file: /path/to/reference-sources.yml
     allow_network: true
     execute: true
 ```
+
+首次在线构建的下载、临时磁盘和编译成本较高。当 workflow、species、provider
+release 和来源角色完全相同的缓存已经完整时，`allow_network: false` 可复用该缓存；
+缓存缺失会在任何物种解析或来源下载 HTTP 请求之前停止。
 
 ## 来源计划
 
@@ -42,7 +153,7 @@ reference:
 glycornascout reference \
   --workflow "MERR HRP-seq" \
   --species human \
-  --out /data/references/human-merr \
+  --out /path/to/human-merr-hrp-seq \
   --write-template auto-build.yml
 ```
 
@@ -54,15 +165,19 @@ glycornascout reference \
 glycornascout reference \
   --workflow "MERR HRP-seq" \
   --species human \
-  --out /data/references/human-merr \
+  --out /path/to/human-merr-hrp-seq \
   --build
 ```
 
-该命令下载声明的原始来源，并写入可供任务使用的 `native-reference.zip`。Rfam 家族角色按完整 accession 文件集规划。RNAcentral 页面查询在编译前展开到全部页面。下载角色映射和来源回执保留在 auto-build 输出目录。
+该命令下载声明的原始来源，并写入可供任务使用的 `public-reference.zip`。Rfam 家族角色按完整 accession 文件集规划。RNAcentral 页面查询在编译前展开到全部页面。下载角色映射和来源回执保留在 auto-build 输出目录。
 
 rPAL-seq 的自动 RNAcentral 查询使用与 WebServer 一致的注释字段。全部页面通过记录唯一性、总条数和校验值核对后才供编译使用。设置 `allow_network: false` 可复用同一查询的已验证缓存。
 
 ## 仅支持 Ensembl 的非核心流程
+
+`reference` 可为非核心物种准备参考包。参考准备和科学流程接受是两个独立检查：
+选定流程必须消费编译器产出的角色，绑定 assembly 必须保持显式。package 不会在
+自定义 profile 被拒绝时替换成核心组装。
 
 以下流程可以自动解析非核心物种的科学名或 Ensembl species slug：
 
@@ -80,11 +195,15 @@ rPAL-seq 的自动 RNAcentral 查询使用与 WebServer 一致的注释字段。
 glycornascout reference \
   --workflow "AMOUR" \
   --species "Canis lupus familiaris" \
-  --out /data/references/dog-amour \
+  --out /path/to/dog-amour \
   --build
 ```
 
 未知物种或缺少 Ensembl 来源时返回可操作的错误。GlycoRNA RT-stop mapping、rPAL-seq、Large-EV glycoRNA profiling 和 VEGF-A165 RNA capture 等跨数据库流程使用显式来源 YAML。
+
+离线复用时，请传入 `--spec <out>/auto-build.yml`。没有保存该元数据时，
+非核心 Ensembl 计划无法离线重建，因为规范 assembly、accession、release 和来源文件名
+均来自 Ensembl。
 
 ## 物种解析
 
@@ -168,14 +287,16 @@ package 在下载前校验角色完整性，在生成的 manifest 中记录每�
 | WGA glycoRNA profiling | adapters_fasta、ncrna_fasta、genome |
 | Surface-FISHseq | genome、gtf、adapter |
 | MERR HRP-seq | genome、gtf |
-| AMOUR、SCOOPS-seq | transcripts、tx2gene、tx2type |
+| AMOUR、SCOOPS-seq | transcripts、tx2gene、tx2type、rna_coordinates |
 | GalNAz-ONT glycoRNA profiling | transcripts、genome、tx2gene |
-| SPCgRNA (N-glycoRNA)、TnORNA (Tn-type O-glycoRNA) | blast_fasta、blast_metadata、mature、hairpin |
+| SPCgRNA (N-glycoRNA)、TnORNA (Tn-type O-glycoRNA) | blast_fasta、blast_metadata、mature、hairpin、rna_coordinates |
 | rPAL-seq | transcripts、transcript_family |
 | VEGF-A165 RNA capture | transcripts、transcripts_metadata |
 | Large-EV glycoRNA profiling | genome、features、feature_map、assembly_report |
 
 `glycornascout reference --write-template` 为选定流程生成准确的角色名、格式和文件名。
+
+需要 `rna_coordinates` 的流程须提供覆盖所选参考整库的侧表，并保留参考角色和坐标系。没有直接基因组映射时，记录具体原因，不补造基因组位置。
 
 ## 完整性
 

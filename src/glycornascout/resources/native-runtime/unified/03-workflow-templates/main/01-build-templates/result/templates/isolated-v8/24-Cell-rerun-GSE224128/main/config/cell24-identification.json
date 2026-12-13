@@ -1,0 +1,8 @@
+{
+  "primary_object": "glycoRNA enrichment candidates",
+  "FDR_strictly_less_than": 0.05,
+  "RPM_fold_at_least": 4,
+  "author_benchmark": null,
+  "counts_per_library": 30,
+  "annotation_policy": "cell24-sequence-query-and-reference-rank-v1"
+}

@@ -1,0 +1,136 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index b5dd1cc..46fa976 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -499,6 +499,7 @@ elseif(FETCH_BOOST)
+       tar xzf boost_${BOOST_FETCHED_VERSION}.tar.gz 
+     SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/boost_${BOOST_FETCHED_VERSION}
+     INSTALL_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external/install
++    PATCH_COMMAND sed -i "s/#if PTHREAD_STACK_MIN > 0/#if defined(PTHREAD_STACK_MIN)/" <SOURCE_DIR>/boost/thread/pthread/thread_data.hpp
+     #PATCH_COMMAND patch -p2 < ${CMAKE_CURRENT_SOURCE_DIR}/external/boost156.patch
+     CONFIGURE_COMMAND CC=${CMAKE_C_COMPILER} CXX=${CMAKE_CXX_COMPILER} ${CMAKE_CURRENT_SOURCE_DIR}/external/boost_${BOOST_FETCHED_VERSION}/bootstrap.sh ${BOOST_CONFIGURE_TOOLSET} ${BOOST_BUILD_LIBS} --prefix=<INSTALL_DIR>
+     add_custom_command(
+@@ -851,7 +852,7 @@ if(NOT HAVE_FAST_MALLOC)
+   message("==================================================================")
+   externalproject_add(libjemalloc
+       DOWNLOAD_DIR ${CMAKE_CURRENT_SOURCE_DIR}/external
+-      DOWNLOAD_COMMAND curl -k -L https://github.com/jemalloc/jemalloc/archive/5.2.1.tar.gz -o jemalloc-5.2.1.tar.gz &&
++      DOWNLOAD_COMMAND curl --fail --location --retry 3 https://codeload.github.com/jemalloc/jemalloc/tar.gz/refs/tags/5.2.1 -o jemalloc-5.2.1.tar.gz &&
+         ${SHASUM} ed51b0b37098af4ca6ed31c22324635263f8ad6471889e0592a9c0dba9136aea jemalloc-5.2.1.tar.gz &&
+         tar -xzf jemalloc-5.2.1.tar.gz
+ 
+diff --git a/cmake/Modules/Findlibstadenio.cmake b/cmake/Modules/Findlibstadenio.cmake
+index 3dea8b6..a3da3d2 100644
+--- a/cmake/Modules/Findlibstadenio.cmake
++++ b/cmake/Modules/Findlibstadenio.cmake
+@@ -16,7 +16,7 @@ find_library(STADEN_LIBRARY NAMES staden-read libstaden-read
+ find_library(HTSCODEC_LIBRARY NAMES htscodecs libhtscodecs
+   HINTS ${STADEN_ROOT} ENV STADEN_ROOT PATH_SUFFIXES lib lib64)
+ 
+-if(STADEN_INCLUDE_DIR)
++if(STADEN_INCLUDE_DIR AND EXISTS "${STADEN_INCLUDE_DIR}/io_lib/io_lib_config.h")
+   set(_version_regex "^#define[ \t]+PACKAGE_VERSION[ \t]+\"([^\"]+)\".*")
+   file(STRINGS "${STADEN_INCLUDE_DIR}/io_lib/io_lib_config.h"
+     STADEN_VERSION REGEX "${_version_regex}")
+diff --git a/include/EffectiveLengthStats.hpp b/include/EffectiveLengthStats.hpp
+index c28ac48..b86e885 100644
+--- a/include/EffectiveLengthStats.hpp
++++ b/include/EffectiveLengthStats.hpp
+@@ -1,6 +1,7 @@
+ #ifndef EFFECTIVE_LENGTH_STATS_HPP
+ #define EFFECTIVE_LENGTH_STATS_HPP
+ 
++#include <cstdint>
+ #include "Eigen/Dense"
+ 
+ /**
+diff --git a/include/SalmonConfig.hpp b/include/SalmonConfig.hpp
+index 24dcebd..d9506d2 100644
+--- a/include/SalmonConfig.hpp
++++ b/include/SalmonConfig.hpp
+@@ -23,6 +23,7 @@
+ #define SALMON_CONFIG_HPP
+ 
+ #include <string>
++#include <cstdint>
+ 
+ namespace salmon {
+ constexpr char majorVersion[] = "1";
+diff --git a/include/SalmonExceptions.hpp b/include/SalmonExceptions.hpp
+index 8b63a75..5e33f92 100644
+--- a/include/SalmonExceptions.hpp
++++ b/include/SalmonExceptions.hpp
+@@ -2,6 +2,7 @@
+ #define __SALMON_EXCEPTIONS_HPP__
+ 
+ #include <sstream>
++#include <cstdint>
+ #include <stdexcept>
+ 
+ class InsufficientAssignedFragments : public std::runtime_error {
+diff --git a/src/SalmonQuantifyAlignments.cpp b/src/SalmonQuantifyAlignments.cpp
+index 136d1ee..498874a 100644
+--- a/src/SalmonQuantifyAlignments.cpp
++++ b/src/SalmonQuantifyAlignments.cpp
+@@ -10,12 +10,14 @@ extern "C" {
+ #include <algorithm>
+ #include <atomic>
+ #include <condition_variable>
++#include <cstdlib>
+ #include <exception>
+ #include <fstream>
+ #include <iostream>
+ #include <memory>
+ #include <mutex>
+ #include <random>
++#include <stdexcept>
+ #include <thread>
+ #include <unordered_map>
+ #include <unordered_set>
+@@ -131,13 +133,6 @@ void processMiniBatch(AlignmentLibraryT<FragT, AlignModelT>& alnLib,
+                       std::atomic<bool>& burnedIn, bool initialRound,
+                       std::atomic<size_t>& processedReads) {
+ 
+-  // Seed with a real random value, if available
+-  #if defined(__linux) && defined(__GLIBCXX__) && __GLIBCXX__ >= 20200128
+-    std::random_device rd("/dev/urandom");
+-  #else
+-    std::random_device rd;
+-  #endif  // defined(__GLIBCXX__) && __GLIBCXX__ >= 2020012
+-
+   auto& log = salmonOpts.jointLog;
+ 
+   // Whether or not we are using "banking"
+@@ -146,7 +141,13 @@ void processMiniBatch(AlignmentLibraryT<FragT, AlignModelT>& alnLib,
+   bool useReadCompat = incompatPrior != salmon::math::LOG_1;
+ 
+   // Create a random uniform distribution
+-  std::default_random_engine eng(rd());
++  // Webserver reproducibility: preserve the ONT likelihood model and stochastic
++  // auxiliary-model updates, with an explicit recorded seed instead of entropy.
++  const char* seedText = std::getenv("GLYCO_SALMON_SEED");
++  if (seedText == nullptr) {
++    throw std::invalid_argument("GLYCO_SALMON_SEED is required by the seeded build");
++  }
++  std::default_random_engine eng(std::stoul(seedText));
+   std::uniform_real_distribution<> uni(
+       0.0, 1.0 + std::numeric_limits<double>::min());
+ 
+@@ -1023,6 +1024,7 @@ bool quantifyLibrary(AlignmentLibraryT<FragT, AlignModelT>& alnLib,
+     auto currentQuantThreads =
+         (haveCache) ? salmonOpts.numQuantThreads + salmonOpts.numParseThreads
+                     : salmonOpts.numQuantThreads;
++    if (std::getenv("GLYCO_SALMON_SEED")) { currentQuantThreads = 1; }
+ 
+     uint64_t firstTimestepOfRound = fmCalc.getCurrentTimestep();
+     if (firstTimestepOfRound > 1) {
+@@ -1770,6 +1772,9 @@ transcript abundance from RNA-seq reads
+     numThreads = std::max(numThreads, numParseThreads);
+     uint32_t numQuantThreads =
+         std::max(uint32_t(2), uint32_t(numThreads - numParseThreads));
++    // Upstream enforces at least two quantification workers even for -p 1.
++    // A fixed seed also requires a fixed online update order.
++    if (std::getenv("GLYCO_SALMON_SEED")) { numQuantThreads = 1; }
+     sopt.numQuantThreads = numQuantThreads;
+     sopt.numParseThreads = numParseThreads;
+     jointLog->info("numQuantThreads = {}", numQuantThreads);

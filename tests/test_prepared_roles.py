@@ -68,7 +68,8 @@ def test_prepared_role_builder_packages_every_workflow_role(
         manifest = json.loads(archive.read("web-reference.json"))
         assert {row["role"] for row in manifest["files"]} == set(roles)
         assert manifest["species"] == "custom"
-        assert manifest["pipeline_id"] == workflow
+        assert manifest["workflow_id"] == workflow
+        assert "pipeline_id" not in manifest
         assert len(manifest["files"]) == len(roles)
         assert all(f"reference/{row['path']}" in archive.namelist() for row in manifest["files"])
 
@@ -84,7 +85,7 @@ def test_manager_dispatches_prepared_role_build(tmp_path: Path, monkeypatch) -> 
         for role in ("transcripts", "transcript_family")
     ]
     plan = AutoBuildPlan(
-        workflow="rpal",
+        workflow="rPAL-seq",
         species=SpeciesResolution("dog", "dog", "Canis lupus familiaris", ("dog",), False),
         assembly="ROS_Cfam_1.0",
         output_dir=tmp_path,
@@ -102,4 +103,4 @@ def test_manager_dispatches_prepared_role_build(tmp_path: Path, monkeypatch) -> 
 
     archive = manager.build(plan)
 
-    assert archive.name == "rpal-custom-reference.zip"
+    assert archive.name == "rPAL-seq-custom-reference.zip"

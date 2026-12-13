@@ -4,151 +4,7 @@
   "registry_sha256": "3511dac224b6d3440acb7c618144878bd866777cd1741d8192f69f759a0c96f9",
   "schema_version": 1,
   "workflows": {
-    "amour": {
-      "example_species": "mouse",
-      "name": "AMOUR",
-      "parameter_defaults": {
-        "fragment_mean": 30,
-        "fragment_sd": 10,
-        "tpm": 50
-      },
-      "parameters": {
-        "fragment_mean": {
-          "default": 30,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "mapping",
-          "help": {
-            "adjustment": "Set this from the library fragment distribution.",
-            "default_reason": "The selected unified template uses 30.",
-            "purpose": "Mean fragment length used by single-end Kallisto quantification."
-          },
-          "kind": "integer",
-          "label": "Single-end mean fragment length (nt)",
-          "maximum": 1000,
-          "minimum": 1
-        },
-        "fragment_sd": {
-          "default": 10,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "mapping",
-          "help": {
-            "adjustment": "Use the measured library dispersion.",
-            "default_reason": "The selected unified template uses 10.",
-            "purpose": "Fragment length standard deviation for single-end Kallisto."
-          },
-          "kind": "integer",
-          "label": "Single-end fragment length SD (nt)",
-          "maximum": 1000,
-          "minimum": 1
-        },
-        "tpm": {
-          "default": 50,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Raise to select more abundant surface RNAs.",
-            "default_reason": "The selected unified template uses 50.",
-            "purpose": "Select transcripts exceeding this TPM in at least one replicate within a cohort."
-          },
-          "kind": "number",
-          "label": "Transcript TPM threshold (strictly greater than)",
-          "maximum": 1000000,
-          "minimum": 0
-        }
-      },
-      "route": "rna",
-      "sample_roles": [
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407669"
-        },
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407668"
-        },
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407672"
-        },
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407671"
-        },
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407675"
-        },
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407674"
-        },
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407678"
-        },
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407677"
-        },
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407681"
-        },
-        {
-          "assay": "amour",
-          "condition": "surface",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR27407680"
-        }
-      ],
-      "species": [
-        "human",
-        "mouse",
-        "rat",
-        "zebrafish",
-        "fruit-fly",
-        "yeast",
-        "arabidopsis"
-      ]
-    },
-    "cell21": {
+    "GlycoRNA-RT-stop-mapping": {
       "example_species": "human",
       "name": "GlycoRNA RT-stop mapping",
       "parameter_defaults": {
@@ -169,7 +25,7 @@
           "help": {
             "adjustment": "Keep the validated value for direct comparison with the source analysis.",
             "default_reason": "The selected unified template uses 1.",
-            "purpose": "Sets the minimum log\u2082 enrichment for candidate RT-stop sites."
+            "purpose": "Sets the minimum log₂ enrichment for candidate RT-stop sites."
           },
           "kind": "number",
           "label": "RT-stop log2 fold threshold",
@@ -212,7 +68,7 @@
           "kind": "number",
           "label": "RPM pseudocount",
           "maximum": 100,
-          "minimum": 1e-06
+          "minimum": 0.000001
         },
         "quality_percent": {
           "default": 80,
@@ -252,56 +108,56 @@
       "route": "site",
       "sample_roles": [
         {
-          "assay": "glycorna-rtstop",
+          "assay": "GlycoRNA-RT-stop-mapping",
           "condition": "Input",
           "library_structure": "",
           "paired_end": false,
           "template_role": "SRR10075164"
         },
         {
-          "assay": "glycorna-rtstop",
+          "assay": "GlycoRNA-RT-stop-mapping",
           "condition": "Input",
           "library_structure": "",
           "paired_end": false,
           "template_role": "SRR10075165"
         },
         {
-          "assay": "glycorna-rtstop",
+          "assay": "GlycoRNA-RT-stop-mapping",
           "condition": "Enriched",
           "library_structure": "",
           "paired_end": false,
           "template_role": "SRR10075166"
         },
         {
-          "assay": "glycorna-rtstop",
+          "assay": "GlycoRNA-RT-stop-mapping",
           "condition": "Enriched",
           "library_structure": "",
           "paired_end": false,
           "template_role": "SRR10075167"
         },
         {
-          "assay": "glycorna-rtstop",
+          "assay": "GlycoRNA-RT-stop-mapping",
           "condition": "Input",
           "library_structure": "",
           "paired_end": false,
           "template_role": "SRR10075168"
         },
         {
-          "assay": "glycorna-rtstop",
+          "assay": "GlycoRNA-RT-stop-mapping",
           "condition": "Input",
           "library_structure": "",
           "paired_end": false,
           "template_role": "SRR10075169"
         },
         {
-          "assay": "glycorna-rtstop",
+          "assay": "GlycoRNA-RT-stop-mapping",
           "condition": "Enriched",
           "library_structure": "",
           "paired_end": false,
           "template_role": "SRR10075170"
         },
         {
-          "assay": "glycorna-rtstop",
+          "assay": "GlycoRNA-RT-stop-mapping",
           "condition": "Enriched",
           "library_structure": "",
           "paired_end": false,
@@ -318,175 +174,50 @@
         "arabidopsis"
       ]
     },
-    "cell24": {
-      "example_species": "mouse",
-      "name": "WGA glycoRNA profiling",
+    "Surface-FISHseq": {
+      "example_species": "human",
+      "name": "Surface-FISHseq",
       "parameter_defaults": {
-        "counts_per_library": 30,
-        "fdr": 0.05,
-        "rpm_fold": 4,
-        "seed_length": 18,
-        "seed_mismatches": 0
+        "pbmc_alpha": 0.15,
+        "pbmc_log2fc": 1,
+        "trim_window_quality": 15
       },
       "parameters": {
-        "counts_per_library": {
-          "default": 30,
+        "pbmc_alpha": {
+          "default": 0.15,
           "exclusive_min": false,
           "formats": [
             "fastq"
           ],
           "group": "statistics",
           "help": {
-            "adjustment": "Raise to require stronger pooled support before testing; all mapped reads remain the RPM denominator.",
-            "default_reason": "The selected unified template uses 30.",
-            "purpose": "Tests sequences with pooled counts above this value times the number of libraries."
-          },
-          "kind": "integer",
-          "label": "Minimum pooled counts per input library",
-          "maximum": 1000000,
-          "minimum": 0
-        },
-        "fdr": {
-          "default": 0.05,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Lower values require stronger statistical support.",
-            "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "Retains candidate RNAs with BH-adjusted P-values below this cutoff."
+            "adjustment": "Lower values select stronger adjusted significance.",
+            "default_reason": "The validated Test vs Control analysis uses 0.15.",
+            "purpose": "Sets the FDR cutoff used for DESeq2 independent filtering and candidate selection."
           },
           "kind": "number",
-          "label": "BH FDR cutoff",
+          "label": "FDR cutoff",
           "maximum": 1,
-          "minimum": 1e-06
+          "minimum": 0.000001
         },
-        "rpm_fold": {
-          "default": 4,
+        "pbmc_log2fc": {
+          "default": 1,
           "exclusive_min": false,
           "formats": [
             "fastq"
           ],
           "group": "results",
           "help": {
-            "adjustment": "Raise to select larger enrichment changes.",
-            "default_reason": "The selected unified template uses 4.",
-            "purpose": "Sets the minimum ratio of capture RPM to Input RPM."
+            "adjustment": "Raise to select a larger effect within this assay.",
+            "default_reason": "The validated Test vs Control analysis uses 1.",
+            "purpose": "Sets the minimum log₂ fold change for Test vs Control candidates."
           },
           "kind": "number",
-          "label": "Minimum RPM fold enrichment",
-          "maximum": 1000,
-          "minimum": 1
-        },
-        "seed_length": {
-          "default": 18,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "mapping",
-          "help": {
-            "adjustment": "Shorter seeds increase sensitivity and mapping work.",
-            "default_reason": "The selected unified template uses 18.",
-            "purpose": "Seed length for ncRNA and genome alignments."
-          },
-          "kind": "integer",
-          "label": "Bowtie2 seed length",
-          "maximum": 32,
-          "minimum": 4
-        },
-        "seed_mismatches": {
-          "default": 0,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "mapping",
-          "help": {
-            "adjustment": "One mismatch increases seed sensitivity.",
-            "default_reason": "The selected unified template uses 0.",
-            "purpose": "Allowed mismatches per Bowtie2 seed."
-          },
-          "kind": "integer",
-          "label": "Bowtie2 seed mismatches",
-          "maximum": 1,
-          "minimum": 0
-        }
-      },
-      "route": "rna",
-      "sample_roles": [
-        {
-          "assay": "cell24-small",
-          "condition": "Input",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "pMN_Input"
-        },
-        {
-          "assay": "cell24-small",
-          "condition": "WGA",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "pMN_WGA"
-        }
-      ],
-      "species": [
-        "human",
-        "mouse",
-        "rat",
-        "zebrafish",
-        "fruit-fly",
-        "yeast",
-        "arabidopsis"
-      ]
-    },
-    "ev": {
-      "example_species": "human",
-      "name": "Large-EV glycoRNA profiling",
-      "parameter_defaults": {
-        "adapter_overlap": 8,
-        "log2fc": 2.5,
-        "minimum_length": 15,
-        "p_value": 0.05
-      },
-      "parameters": {
-        "adapter_overlap": {
-          "default": 8,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "quality",
-          "help": {
-            "adjustment": "Raise for more specific clipping.",
-            "default_reason": "The selected unified template uses 8.",
-            "purpose": "Minimum overlap for linker or Illumina adapter matching."
-          },
-          "kind": "integer",
-          "label": "Adapter overlap (nt)",
-          "maximum": 30,
-          "minimum": 1
-        },
-        "log2fc": {
-          "default": 2.5,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Raise to select larger changes; native two-sided regulation tables are preserved.",
-            "default_reason": "The selected unified template uses 2.5.",
-            "purpose": "Sets the minimum log\u2082 fold change for enriched RNA calls."
-          },
-          "kind": "number",
-          "label": "edgeR log2 fold threshold",
+          "label": "Minimum log₂ fold change",
           "maximum": 20,
           "minimum": 0
         },
-        "minimum_length": {
+        "trim_window_quality": {
           "default": 15,
           "exclusive_min": false,
           "formats": [
@@ -494,62 +225,115 @@
           ],
           "group": "quality",
           "help": {
-            "adjustment": "Raise to remove shorter reads.",
+            "adjustment": "Raise to trim lower-quality tails more aggressively.",
             "default_reason": "The selected unified template uses 15.",
-            "purpose": "Minimum read length after library-specific adapter clipping."
+            "purpose": "Mean Phred cutoff in a four-base Trimmomatic window."
           },
           "kind": "integer",
-          "label": "Minimum clipped length (nt)",
-          "maximum": 100,
-          "minimum": 10
-        },
-        "p_value": {
-          "default": 0.05,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Lower to require stronger raw significance.",
-            "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "Sets the raw P-value cutoff for differential abundance calls."
-          },
-          "kind": "number",
-          "label": "edgeR raw P-value cutoff",
-          "maximum": 1,
-          "minimum": 1e-06
+          "label": "Trimming window mean Phred score",
+          "maximum": 40,
+          "minimum": 0
         }
       },
       "route": "rna",
       "sample_roles": [
         {
-          "assay": "ev",
-          "condition": "input",
-          "library_structure": "linker",
-          "paired_end": false,
-          "template_role": "input-1"
+          "assay": "Surface-FISHseq",
+          "condition": "Test",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "PP_1_9799"
         },
         {
-          "assay": "ev",
-          "condition": "input",
-          "library_structure": "linker",
-          "paired_end": false,
-          "template_role": "input-2"
+          "assay": "Surface-FISHseq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "PN_C2_9799"
         },
         {
-          "assay": "ev",
-          "condition": "enriched",
-          "library_structure": "illumina",
-          "paired_end": false,
-          "template_role": "enriched-1"
+          "assay": "Surface-FISHseq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "PN_C1_9799"
         },
         {
-          "assay": "ev",
-          "condition": "enriched",
-          "library_structure": "illumina",
-          "paired_end": false,
-          "template_role": "enriched-2"
+          "assay": "Surface-FISHseq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "PN_1_9799"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "MT_3_730"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "MT_2_575"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "MT_1_561"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Test",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "MP_3_730"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Test",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "MP_2_575"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Test",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "MP_1_561"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "FN_1_561"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Test",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "FP_1_575"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "FN_2_561"
+        },
+        {
+          "assay": "Surface-FISHseq",
+          "condition": "Test",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "FP_2_575"
         }
       ],
       "species": [
@@ -562,7 +346,7 @@
         "arabidopsis"
       ]
     },
-    "merr": {
+    "MERR-HRP-seq": {
       "example_species": "human",
       "name": "MERR HRP-seq",
       "parameter_defaults": {
@@ -623,7 +407,7 @@
           "kind": "number",
           "label": "Total-RNA diagnostic FDR cutoff",
           "maximum": 1,
-          "minimum": 1e-06
+          "minimum": 0.000001
         },
         "p_value": {
           "default": 0.05,
@@ -640,7 +424,7 @@
           "kind": "number",
           "label": "Small-RNA raw P-value cutoff",
           "maximum": 1,
-          "minimum": 1e-06
+          "minimum": 0.000001
         },
         "small_log2fc": {
           "default": 2,
@@ -652,12 +436,12 @@
           "help": {
             "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
             "default_reason": "The selected unified template uses 2.",
-            "purpose": "Sets the log\u2082 fold change threshold for the small-RNA comparison."
+            "purpose": "Sets the log₂ fold change threshold for the small-RNA comparison."
           },
           "kind": "number",
           "label": "Small-RNA log2 fold threshold",
           "maximum": 20,
-          "minimum": 1e-06
+          "minimum": 0.000001
         },
         "total_log2fc": {
           "default": 4,
@@ -669,67 +453,67 @@
           "help": {
             "adjustment": "Small-RNA calls use raw P-values; total-RNA diagnostic calls use adjusted P-values.",
             "default_reason": "The selected unified template uses 4.",
-            "purpose": "Sets the log\u2082 fold change threshold for the total-RNA comparison."
+            "purpose": "Sets the log₂ fold change threshold for the total-RNA comparison."
           },
           "kind": "number",
           "label": "Total-RNA diagnostic log2 fold threshold",
           "maximum": 20,
-          "minimum": 1e-06
+          "minimum": 0.000001
         }
       },
       "route": "rna",
       "sample_roles": [
         {
-          "assay": "merr-hrp",
+          "assay": "MERR-HRP-seq",
           "condition": "label_enriched",
           "library_structure": "",
           "paired_end": true,
           "template_role": "SRR23851082"
         },
         {
-          "assay": "merr-hrp",
+          "assay": "MERR-HRP-seq",
           "condition": "label_enriched",
           "library_structure": "",
           "paired_end": true,
           "template_role": "SRR23851083"
         },
         {
-          "assay": "merr-hrp",
+          "assay": "MERR-HRP-seq",
           "condition": "label_input",
           "library_structure": "",
           "paired_end": true,
           "template_role": "SRR23851085"
         },
         {
-          "assay": "merr-hrp",
+          "assay": "MERR-HRP-seq",
           "condition": "label_input",
           "library_structure": "",
           "paired_end": true,
           "template_role": "SRR23851073"
         },
         {
-          "assay": "merr-hrp",
+          "assay": "MERR-HRP-seq",
           "condition": "label_enriched",
           "library_structure": "",
           "paired_end": true,
           "template_role": "SRR23851074"
         },
         {
-          "assay": "merr-hrp",
+          "assay": "MERR-HRP-seq",
           "condition": "label_enriched",
           "library_structure": "",
           "paired_end": true,
           "template_role": "SRR23851075"
         },
         {
-          "assay": "merr-hrp",
+          "assay": "MERR-HRP-seq",
           "condition": "control_enriched",
           "library_structure": "",
           "paired_end": true,
           "template_role": "SRR23851077"
         },
         {
-          "assay": "merr-hrp",
+          "assay": "MERR-HRP-seq",
           "condition": "control_enriched",
           "library_structure": "",
           "paired_end": true,
@@ -746,489 +530,7 @@
         "arabidopsis"
       ]
     },
-    "ont": {
-      "example_species": "human",
-      "name": "GalNAz-ONT glycoRNA profiling",
-      "parameter_defaults": {
-        "fdr": 0.05,
-        "log2fc": 4,
-        "min_count": 1,
-        "secondary": 100
-      },
-      "parameters": {
-        "fdr": {
-          "default": 0.05,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Lower for stronger adjusted significance; native complete test tables are preserved.",
-            "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "Sets the FDR cutoff for enriched transcript candidates."
-          },
-          "kind": "number",
-          "label": "Transcript edgeR FDR cutoff",
-          "maximum": 1,
-          "minimum": 1e-06
-        },
-        "log2fc": {
-          "default": 4,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Raise for stronger IP/negative-control changes. All native gene, label and filterByExpr tables remain downloadable.",
-            "default_reason": "The selected unified template uses 4.",
-            "purpose": "Sets the minimum log\u2082 fold change for enriched transcript candidates."
-          },
-          "kind": "number",
-          "label": "Transcript log2 fold threshold",
-          "maximum": 20,
-          "minimum": 0
-        },
-        "min_count": {
-          "default": 1,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "statistics",
-          "help": {
-            "adjustment": "The nonzero branch and filterByExpr branch are both exported.",
-            "default_reason": "The selected unified template uses 1.",
-            "purpose": "Sets the minimum read count for the filterByExpr sensitivity analysis."
-          },
-          "kind": "number",
-          "label": "filterByExpr minimum count",
-          "maximum": 1000,
-          "minimum": 0
-        },
-        "secondary": {
-          "default": 100,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "mapping",
-          "help": {
-            "adjustment": "Raise to retain more alternative transcript alignments.",
-            "default_reason": "The selected unified template uses 100.",
-            "purpose": "Maximum secondary transcript alignments in map-ont."
-          },
-          "kind": "integer",
-          "label": "Minimap2 secondary alignments",
-          "maximum": 1000,
-          "minimum": 1
-        }
-      },
-      "route": "rna",
-      "sample_roles": [
-        {
-          "assay": "ont",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728903"
-        },
-        {
-          "assay": "ont",
-          "condition": "negCtrl",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728911"
-        },
-        {
-          "assay": "ont",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728914"
-        },
-        {
-          "assay": "ont",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728918"
-        },
-        {
-          "assay": "ont",
-          "condition": "negCtrl",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728917"
-        },
-        {
-          "assay": "ont",
-          "condition": "negCtrl",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728906"
-        },
-        {
-          "assay": "ont",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728915"
-        },
-        {
-          "assay": "ont",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728919"
-        },
-        {
-          "assay": "ont",
-          "condition": "negCtrl",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728907"
-        },
-        {
-          "assay": "ont",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728920"
-        },
-        {
-          "assay": "ont",
-          "condition": "negCtrl",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728912"
-        },
-        {
-          "assay": "ont",
-          "condition": "negCtrl",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "SRR29728916"
-        }
-      ],
-      "species": [
-        "human",
-        "mouse",
-        "rat",
-        "zebrafish",
-        "fruit-fly",
-        "yeast",
-        "arabidopsis"
-      ]
-    },
-    "rpal": {
-      "example_species": "human",
-      "name": "rPAL-seq",
-      "parameter_defaults": {
-        "adapter_overlap": 12,
-        "fdr": 0.05,
-        "log2fc": 0.5,
-        "umi_iterations": 30,
-        "umi_tolerance": 0.001
-      },
-      "parameters": {
-        "adapter_overlap": {
-          "default": 12,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "quality",
-          "help": {
-            "adjustment": "Raise for more specific final clipping.",
-            "default_reason": "The selected unified template uses 12.",
-            "purpose": "Overlap for the final adapter clipping pass."
-          },
-          "kind": "integer",
-          "label": "Adapter overlap (nt)",
-          "maximum": 30,
-          "minimum": 1
-        },
-        "fdr": {
-          "default": 0.05,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Lower to require stronger support in both contrasts.",
-            "default_reason": "The selected unified template uses 0.05.",
-            "purpose": "Require adjusted significance in IP/Input and corrected IP/Control contrasts."
-          },
-          "kind": "number",
-          "label": "Dual-contrast adjusted P-value cutoff",
-          "maximum": 1,
-          "minimum": 1e-06
-        },
-        "log2fc": {
-          "default": 0.5,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Raise to select stronger IP enrichment.",
-            "default_reason": "The selected unified template uses 0.5.",
-            "purpose": "Require IP/Input log2 fold above this threshold in the dual-contrast candidate call."
-          },
-          "kind": "number",
-          "label": "IP/Input log2 fold threshold",
-          "maximum": 20,
-          "minimum": 0
-        },
-        "umi_iterations": {
-          "default": 30,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "statistics",
-          "help": {
-            "adjustment": "Increase if assignment needs more iterations to converge.",
-            "default_reason": "The selected unified template uses 30.",
-            "purpose": "Maximum iterations in abundance-weighted UMI assignment."
-          },
-          "kind": "integer",
-          "label": "UMI assignment iterations",
-          "maximum": 200,
-          "minimum": 1
-        },
-        "umi_tolerance": {
-          "default": 0.001,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "statistics",
-          "help": {
-            "adjustment": "Lower values require closer convergence.",
-            "default_reason": "The selected unified template uses 0.001.",
-            "purpose": "Convergence tolerance for abundance-weighted UMI assignment."
-          },
-          "kind": "number",
-          "label": "UMI convergence tolerance",
-          "maximum": 0.1,
-          "minimum": 1e-06
-        }
-      },
-      "route": "rna",
-      "sample_roles": [
-        {
-          "assay": "rpal",
-          "condition": "Input",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "1i"
-        },
-        {
-          "assay": "rpal",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "1p"
-        },
-        {
-          "assay": "rpal",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "1h"
-        },
-        {
-          "assay": "rpal",
-          "condition": "Input",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "2i"
-        },
-        {
-          "assay": "rpal",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "2p"
-        },
-        {
-          "assay": "rpal",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "2h"
-        },
-        {
-          "assay": "rpal",
-          "condition": "Input",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "3i"
-        },
-        {
-          "assay": "rpal",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "3p"
-        },
-        {
-          "assay": "rpal",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "3h"
-        },
-        {
-          "assay": "rpal",
-          "condition": "Input",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "4i"
-        },
-        {
-          "assay": "rpal",
-          "condition": "IP",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "4p"
-        },
-        {
-          "assay": "rpal",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": false,
-          "template_role": "4h"
-        }
-      ],
-      "species": [
-        "human",
-        "mouse",
-        "rat",
-        "zebrafish",
-        "fruit-fly",
-        "yeast",
-        "arabidopsis"
-      ]
-    },
-    "scoops": {
-      "example_species": "human",
-      "name": "SCOOPS-seq",
-      "parameter_defaults": {
-        "log2fc": 2,
-        "replicate_count": 32
-      },
-      "parameters": {
-        "log2fc": {
-          "default": 2,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Raise to select stronger capture enrichment.",
-            "default_reason": "The selected unified template uses 2.",
-            "purpose": "Sets the minimum log\u2082 enrichment of SCOOPS over Input within each group."
-          },
-          "kind": "number",
-          "label": "SCOOPS log2 fold threshold",
-          "maximum": 20,
-          "minimum": 0
-        },
-        "replicate_count": {
-          "default": 32,
-          "exclusive_min": false,
-          "formats": [
-            "fastq"
-          ],
-          "group": "results",
-          "help": {
-            "adjustment": "Raise to require stronger support in each capture library.",
-            "default_reason": "The selected unified template uses 32.",
-            "purpose": "Every SCOOPS library in the group must exceed this normalized count."
-          },
-          "kind": "number",
-          "label": "Minimum normalized SCOOPS abundance",
-          "maximum": 10000,
-          "minimum": 0
-        }
-      },
-      "route": "rna",
-      "sample_roles": [
-        {
-          "assay": "scoops",
-          "condition": "Input_WT",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "Input_WT_rep1"
-        },
-        {
-          "assay": "scoops",
-          "condition": "Input_WT",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "Input_WT_rep2"
-        },
-        {
-          "assay": "scoops",
-          "condition": "Input_KO",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "Input_KO_rep1"
-        },
-        {
-          "assay": "scoops",
-          "condition": "Input_KO",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "Input_KO_rep2"
-        },
-        {
-          "assay": "scoops",
-          "condition": "SCOOPS_WT",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "SCOOPS_WT_rep1"
-        },
-        {
-          "assay": "scoops",
-          "condition": "SCOOPS_WT",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "SCOOPS_WT_rep2"
-        },
-        {
-          "assay": "scoops",
-          "condition": "SCOOPS_KO",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "SCOOPS_KO_rep1"
-        },
-        {
-          "assay": "scoops",
-          "condition": "SCOOPS_KO",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "SCOOPS_KO_rep2"
-        }
-      ],
-      "species": [
-        "human",
-        "mouse",
-        "rat",
-        "zebrafish",
-        "fruit-fly",
-        "yeast",
-        "arabidopsis"
-      ]
-    },
-    "spcgrna": {
+    "SPCgRNA-N-glycoRNA": {
       "example_species": "human",
       "name": "SPCgRNA (N-glycoRNA)",
       "parameter_defaults": {
@@ -1310,14 +612,14 @@
       "route": "rna",
       "sample_roles": [
         {
-          "assay": "spcgrna",
+          "assay": "SPCgRNA-N-glycoRNA",
           "condition": "cancerous",
           "library_structure": "",
           "paired_end": false,
           "template_role": "SRR30750802"
         },
         {
-          "assay": "spcgrna",
+          "assay": "SPCgRNA-N-glycoRNA",
           "condition": "paracancerous",
           "library_structure": "",
           "paired_end": false,
@@ -1334,166 +636,118 @@
         "arabidopsis"
       ]
     },
-    "surface": {
-      "example_species": "human",
-      "name": "Surface-FISHseq",
+    "WGA-glycoRNA-profiling": {
+      "example_species": "mouse",
+      "name": "WGA glycoRNA profiling",
       "parameter_defaults": {
-        "pbmc_alpha": 0.15,
-        "pbmc_log2fc": 1,
-        "trim_window_quality": 15
+        "counts_per_library": 30,
+        "fdr": 0.05,
+        "rpm_fold": 4,
+        "seed_length": 18,
+        "seed_mismatches": 0
       },
       "parameters": {
-        "pbmc_alpha": {
-          "default": 0.15,
+        "counts_per_library": {
+          "default": 30,
           "exclusive_min": false,
           "formats": [
             "fastq"
           ],
           "group": "statistics",
           "help": {
-            "adjustment": "Lower values select stronger adjusted significance.",
-            "default_reason": "The validated Test vs Control analysis uses 0.15.",
-            "purpose": "Sets the FDR cutoff used for DESeq2 independent filtering and candidate selection."
+            "adjustment": "Raise to require stronger pooled support before testing; all mapped reads remain the RPM denominator.",
+            "default_reason": "The selected unified template uses 30.",
+            "purpose": "Tests sequences with pooled counts above this value times the number of libraries."
           },
-          "kind": "number",
-          "label": "FDR cutoff",
-          "maximum": 1,
-          "minimum": 1e-06
+          "kind": "integer",
+          "label": "Minimum pooled counts per input library",
+          "maximum": 1000000,
+          "minimum": 0
         },
-        "pbmc_log2fc": {
-          "default": 1,
+        "fdr": {
+          "default": 0.05,
           "exclusive_min": false,
           "formats": [
             "fastq"
           ],
           "group": "results",
           "help": {
-            "adjustment": "Raise to select a larger effect within this assay.",
-            "default_reason": "The validated Test vs Control analysis uses 1.",
-            "purpose": "Sets the minimum log\u2082 fold change for Test vs Control candidates."
+            "adjustment": "Lower values require stronger statistical support.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Retains candidate RNAs with BH-adjusted P-values below this cutoff."
           },
           "kind": "number",
-          "label": "Minimum log\u2082 fold change",
-          "maximum": 20,
-          "minimum": 0
+          "label": "BH FDR cutoff",
+          "maximum": 1,
+          "minimum": 0.000001
         },
-        "trim_window_quality": {
-          "default": 15,
+        "rpm_fold": {
+          "default": 4,
           "exclusive_min": false,
           "formats": [
             "fastq"
           ],
-          "group": "quality",
+          "group": "results",
           "help": {
-            "adjustment": "Raise to trim lower-quality tails more aggressively.",
-            "default_reason": "The selected unified template uses 15.",
-            "purpose": "Mean Phred cutoff in a four-base Trimmomatic window."
+            "adjustment": "Raise to select larger enrichment changes.",
+            "default_reason": "The selected unified template uses 4.",
+            "purpose": "Sets the minimum ratio of capture RPM to Input RPM."
+          },
+          "kind": "number",
+          "label": "Minimum RPM fold enrichment",
+          "maximum": 1000,
+          "minimum": 1
+        },
+        "seed_length": {
+          "default": 18,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "Shorter seeds increase sensitivity and mapping work.",
+            "default_reason": "The selected unified template uses 18.",
+            "purpose": "Seed length for ncRNA and genome alignments."
           },
           "kind": "integer",
-          "label": "Trimming window mean Phred score",
-          "maximum": 40,
+          "label": "Bowtie2 seed length",
+          "maximum": 32,
+          "minimum": 4
+        },
+        "seed_mismatches": {
+          "default": 0,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "One mismatch increases seed sensitivity.",
+            "default_reason": "The selected unified template uses 0.",
+            "purpose": "Allowed mismatches per Bowtie2 seed."
+          },
+          "kind": "integer",
+          "label": "Bowtie2 seed mismatches",
+          "maximum": 1,
           "minimum": 0
         }
       },
       "route": "rna",
       "sample_roles": [
         {
-          "assay": "surface-fishseq",
-          "condition": "Test",
+          "assay": "WGA-glycoRNA-profiling",
+          "condition": "Input",
           "library_structure": "",
-          "paired_end": true,
-          "template_role": "PP_1_9799"
+          "paired_end": false,
+          "template_role": "pMN_Input"
         },
         {
-          "assay": "surface-fishseq",
-          "condition": "Control",
+          "assay": "WGA-glycoRNA-profiling",
+          "condition": "WGA",
           "library_structure": "",
-          "paired_end": true,
-          "template_role": "PN_C2_9799"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "PN_C1_9799"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "PN_1_9799"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "MT_3_730"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "MT_2_575"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "MT_1_561"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Test",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "MP_3_730"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Test",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "MP_2_575"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Test",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "MP_1_561"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "FN_1_561"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Test",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "FP_1_575"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Control",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "FN_2_561"
-        },
-        {
-          "assay": "surface-fishseq",
-          "condition": "Test",
-          "library_structure": "",
-          "paired_end": true,
-          "template_role": "FP_2_575"
+          "paired_end": false,
+          "template_role": "pMN_WGA"
         }
       ],
       "species": [
@@ -1506,7 +760,377 @@
         "arabidopsis"
       ]
     },
-    "tnorna": {
+    "GalNAz-ONT-glycoRNA-profiling": {
+      "example_species": "human",
+      "name": "GalNAz-ONT glycoRNA profiling",
+      "parameter_defaults": {
+        "fdr": 0.05,
+        "log2fc": 4,
+        "min_count": 1,
+        "secondary": 100
+      },
+      "parameters": {
+        "fdr": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Lower for stronger adjusted significance; native complete test tables are preserved.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Sets the FDR cutoff for enriched transcript candidates."
+          },
+          "kind": "number",
+          "label": "Transcript edgeR FDR cutoff",
+          "maximum": 1,
+          "minimum": 0.000001
+        },
+        "log2fc": {
+          "default": 4,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise for stronger IP/negative-control changes. All native gene, label and filterByExpr tables remain downloadable.",
+            "default_reason": "The selected unified template uses 4.",
+            "purpose": "Sets the minimum log₂ fold change for enriched transcript candidates."
+          },
+          "kind": "number",
+          "label": "Transcript log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "min_count": {
+          "default": 1,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "statistics",
+          "help": {
+            "adjustment": "The nonzero branch and filterByExpr branch are both exported.",
+            "default_reason": "The selected unified template uses 1.",
+            "purpose": "Sets the minimum read count for the filterByExpr sensitivity analysis."
+          },
+          "kind": "number",
+          "label": "filterByExpr minimum count",
+          "maximum": 1000,
+          "minimum": 0
+        },
+        "secondary": {
+          "default": 100,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "Raise to retain more alternative transcript alignments.",
+            "default_reason": "The selected unified template uses 100.",
+            "purpose": "Maximum secondary transcript alignments in map-ont."
+          },
+          "kind": "integer",
+          "label": "Minimap2 secondary alignments",
+          "maximum": 1000,
+          "minimum": 1
+        }
+      },
+      "route": "rna",
+      "sample_roles": [
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728903"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "negCtrl",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728911"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728914"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728918"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "negCtrl",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728917"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "negCtrl",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728906"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728915"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728919"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "negCtrl",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728907"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728920"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "negCtrl",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728912"
+        },
+        {
+          "assay": "GalNAz-ONT-glycoRNA-profiling",
+          "condition": "negCtrl",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR29728916"
+        }
+      ],
+      "species": [
+        "human",
+        "mouse",
+        "rat",
+        "zebrafish",
+        "fruit-fly",
+        "yeast",
+        "arabidopsis"
+      ]
+    },
+    "rPAL-seq": {
+      "example_species": "human",
+      "name": "rPAL-seq",
+      "parameter_defaults": {
+        "adapter_overlap": 12,
+        "fdr": 0.05,
+        "log2fc": 0.5,
+        "umi_iterations": 30,
+        "umi_tolerance": 0.001
+      },
+      "parameters": {
+        "adapter_overlap": {
+          "default": 12,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise for more specific final clipping.",
+            "default_reason": "The selected unified template uses 12.",
+            "purpose": "Overlap for the final adapter clipping pass."
+          },
+          "kind": "integer",
+          "label": "Adapter overlap (nt)",
+          "maximum": 30,
+          "minimum": 1
+        },
+        "fdr": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Lower to require stronger support in both contrasts.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Require adjusted significance in IP/Input and corrected IP/Control contrasts."
+          },
+          "kind": "number",
+          "label": "Dual-contrast adjusted P-value cutoff",
+          "maximum": 1,
+          "minimum": 0.000001
+        },
+        "log2fc": {
+          "default": 0.5,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select stronger IP enrichment.",
+            "default_reason": "The selected unified template uses 0.5.",
+            "purpose": "Require IP/Input log2 fold above this threshold in the dual-contrast candidate call."
+          },
+          "kind": "number",
+          "label": "IP/Input log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "umi_iterations": {
+          "default": 30,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "statistics",
+          "help": {
+            "adjustment": "Increase if assignment needs more iterations to converge.",
+            "default_reason": "The selected unified template uses 30.",
+            "purpose": "Maximum iterations in abundance-weighted UMI assignment."
+          },
+          "kind": "integer",
+          "label": "UMI assignment iterations",
+          "maximum": 200,
+          "minimum": 1
+        },
+        "umi_tolerance": {
+          "default": 0.001,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "statistics",
+          "help": {
+            "adjustment": "Lower values require closer convergence.",
+            "default_reason": "The selected unified template uses 0.001.",
+            "purpose": "Convergence tolerance for abundance-weighted UMI assignment."
+          },
+          "kind": "number",
+          "label": "UMI convergence tolerance",
+          "maximum": 0.1,
+          "minimum": 0.000001
+        }
+      },
+      "route": "rna",
+      "sample_roles": [
+        {
+          "assay": "rPAL-seq",
+          "condition": "Input",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "1i"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "1p"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "1h"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "Input",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "2i"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "2p"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "2h"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "Input",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "3i"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "3p"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "3h"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "Input",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "4i"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "IP",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "4p"
+        },
+        {
+          "assay": "rPAL-seq",
+          "condition": "Control",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "4h"
+        }
+      ],
+      "species": [
+        "human",
+        "mouse",
+        "rat",
+        "zebrafish",
+        "fruit-fly",
+        "yeast",
+        "arabidopsis"
+      ]
+    },
+    "TnORNA-Tn-type-O-glycoRNA": {
       "example_species": "human",
       "name": "TnORNA (Tn-type O-glycoRNA)",
       "parameter_defaults": {
@@ -1588,14 +1212,14 @@
       "route": "rna",
       "sample_roles": [
         {
-          "assay": "tnorna",
+          "assay": "TnORNA-Tn-type-O-glycoRNA",
           "condition": "cancerous",
           "library_structure": "",
           "paired_end": false,
           "template_role": "SRR30750800"
         },
         {
-          "assay": "tnorna",
+          "assay": "TnORNA-Tn-type-O-glycoRNA",
           "condition": "paracancerous",
           "library_structure": "",
           "paired_end": false,
@@ -1612,7 +1236,383 @@
         "arabidopsis"
       ]
     },
-    "vegf": {
+    "SCOOPS-seq": {
+      "example_species": "human",
+      "name": "SCOOPS-seq",
+      "parameter_defaults": {
+        "log2fc": 2,
+        "replicate_count": 32
+      },
+      "parameters": {
+        "log2fc": {
+          "default": 2,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select stronger capture enrichment.",
+            "default_reason": "The selected unified template uses 2.",
+            "purpose": "Sets the minimum log₂ enrichment of SCOOPS over Input within each group."
+          },
+          "kind": "number",
+          "label": "SCOOPS log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "replicate_count": {
+          "default": 32,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to require stronger support in each capture library.",
+            "default_reason": "The selected unified template uses 32.",
+            "purpose": "Every SCOOPS library in the group must exceed this normalized count."
+          },
+          "kind": "number",
+          "label": "Minimum normalized SCOOPS abundance",
+          "maximum": 10000,
+          "minimum": 0
+        }
+      },
+      "route": "rna",
+      "sample_roles": [
+        {
+          "assay": "SCOOPS-seq",
+          "condition": "Input_WT",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "Input_WT_rep1"
+        },
+        {
+          "assay": "SCOOPS-seq",
+          "condition": "Input_WT",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "Input_WT_rep2"
+        },
+        {
+          "assay": "SCOOPS-seq",
+          "condition": "Input_KO",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "Input_KO_rep1"
+        },
+        {
+          "assay": "SCOOPS-seq",
+          "condition": "Input_KO",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "Input_KO_rep2"
+        },
+        {
+          "assay": "SCOOPS-seq",
+          "condition": "SCOOPS_WT",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "SCOOPS_WT_rep1"
+        },
+        {
+          "assay": "SCOOPS-seq",
+          "condition": "SCOOPS_WT",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "SCOOPS_WT_rep2"
+        },
+        {
+          "assay": "SCOOPS-seq",
+          "condition": "SCOOPS_KO",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "SCOOPS_KO_rep1"
+        },
+        {
+          "assay": "SCOOPS-seq",
+          "condition": "SCOOPS_KO",
+          "library_structure": "",
+          "paired_end": true,
+          "template_role": "SCOOPS_KO_rep2"
+        }
+      ],
+      "species": [
+        "human",
+        "mouse",
+        "rat",
+        "zebrafish",
+        "fruit-fly",
+        "yeast",
+        "arabidopsis"
+      ]
+    },
+    "AMOUR": {
+      "example_species": "mouse",
+      "name": "AMOUR",
+      "parameter_defaults": {
+        "fragment_mean": 30,
+        "fragment_sd": 10,
+        "tpm": 50
+      },
+      "parameters": {
+        "fragment_mean": {
+          "default": 30,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "Set this from the library fragment distribution.",
+            "default_reason": "The selected unified template uses 30.",
+            "purpose": "Mean fragment length used by single-end Kallisto quantification."
+          },
+          "kind": "integer",
+          "label": "Single-end mean fragment length (nt)",
+          "maximum": 1000,
+          "minimum": 1
+        },
+        "fragment_sd": {
+          "default": 10,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "mapping",
+          "help": {
+            "adjustment": "Use the measured library dispersion.",
+            "default_reason": "The selected unified template uses 10.",
+            "purpose": "Fragment length standard deviation for single-end Kallisto."
+          },
+          "kind": "integer",
+          "label": "Single-end fragment length SD (nt)",
+          "maximum": 1000,
+          "minimum": 1
+        },
+        "tpm": {
+          "default": 50,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select more abundant surface RNAs.",
+            "default_reason": "The selected unified template uses 50.",
+            "purpose": "Select transcripts exceeding this TPM in at least one replicate within a cohort."
+          },
+          "kind": "number",
+          "label": "Transcript TPM threshold (strictly greater than)",
+          "maximum": 1000000,
+          "minimum": 0
+        }
+      },
+      "route": "rna",
+      "sample_roles": [
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407669"
+        },
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407668"
+        },
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407672"
+        },
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407671"
+        },
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407675"
+        },
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407674"
+        },
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407678"
+        },
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407677"
+        },
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407681"
+        },
+        {
+          "assay": "AMOUR",
+          "condition": "surface",
+          "library_structure": "",
+          "paired_end": false,
+          "template_role": "SRR27407680"
+        }
+      ],
+      "species": [
+        "human",
+        "mouse",
+        "rat",
+        "zebrafish",
+        "fruit-fly",
+        "yeast",
+        "arabidopsis"
+      ]
+    },
+    "Large-EV-glycoRNA-profiling": {
+      "example_species": "human",
+      "name": "Large-EV glycoRNA profiling",
+      "parameter_defaults": {
+        "adapter_overlap": 8,
+        "log2fc": 2.5,
+        "minimum_length": 15,
+        "p_value": 0.05
+      },
+      "parameters": {
+        "adapter_overlap": {
+          "default": 8,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise for more specific clipping.",
+            "default_reason": "The selected unified template uses 8.",
+            "purpose": "Minimum overlap for linker or Illumina adapter matching."
+          },
+          "kind": "integer",
+          "label": "Adapter overlap (nt)",
+          "maximum": 30,
+          "minimum": 1
+        },
+        "log2fc": {
+          "default": 2.5,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Raise to select larger changes; native two-sided regulation tables are preserved.",
+            "default_reason": "The selected unified template uses 2.5.",
+            "purpose": "Sets the minimum log₂ fold change for enriched RNA calls."
+          },
+          "kind": "number",
+          "label": "edgeR log2 fold threshold",
+          "maximum": 20,
+          "minimum": 0
+        },
+        "minimum_length": {
+          "default": 15,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "quality",
+          "help": {
+            "adjustment": "Raise to remove shorter reads.",
+            "default_reason": "The selected unified template uses 15.",
+            "purpose": "Minimum read length after library-specific adapter clipping."
+          },
+          "kind": "integer",
+          "label": "Minimum clipped length (nt)",
+          "maximum": 100,
+          "minimum": 10
+        },
+        "p_value": {
+          "default": 0.05,
+          "exclusive_min": false,
+          "formats": [
+            "fastq"
+          ],
+          "group": "results",
+          "help": {
+            "adjustment": "Lower to require stronger raw significance.",
+            "default_reason": "The selected unified template uses 0.05.",
+            "purpose": "Sets the raw P-value cutoff for differential abundance calls."
+          },
+          "kind": "number",
+          "label": "edgeR raw P-value cutoff",
+          "maximum": 1,
+          "minimum": 0.000001
+        }
+      },
+      "route": "rna",
+      "sample_roles": [
+        {
+          "assay": "Large-EV-glycoRNA-profiling",
+          "condition": "input",
+          "library_structure": "linker",
+          "paired_end": false,
+          "template_role": "input-1"
+        },
+        {
+          "assay": "Large-EV-glycoRNA-profiling",
+          "condition": "input",
+          "library_structure": "linker",
+          "paired_end": false,
+          "template_role": "input-2"
+        },
+        {
+          "assay": "Large-EV-glycoRNA-profiling",
+          "condition": "enriched",
+          "library_structure": "illumina",
+          "paired_end": false,
+          "template_role": "enriched-1"
+        },
+        {
+          "assay": "Large-EV-glycoRNA-profiling",
+          "condition": "enriched",
+          "library_structure": "illumina",
+          "paired_end": false,
+          "template_role": "enriched-2"
+        }
+      ],
+      "species": [
+        "human",
+        "mouse",
+        "rat",
+        "zebrafish",
+        "fruit-fly",
+        "yeast",
+        "arabidopsis"
+      ]
+    },
+    "VEGF-A165-RNA-capture": {
       "example_species": "human",
       "name": "VEGF-A165 RNA capture",
       "parameter_defaults": {
@@ -1653,7 +1653,7 @@
           "kind": "number",
           "label": "Dual-contrast adjusted P-value cutoff",
           "maximum": 1,
-          "minimum": 1e-06
+          "minimum": 0.000001
         },
         "log2fc": {
           "default": 0.5,
@@ -1676,63 +1676,63 @@
       "route": "rna",
       "sample_roles": [
         {
-          "assay": "vegf",
+          "assay": "VEGF-A165-RNA-capture",
           "condition": "input",
           "library_structure": "",
           "paired_end": false,
           "template_role": "input-1"
         },
         {
-          "assay": "vegf",
+          "assay": "VEGF-A165-RNA-capture",
           "condition": "input",
           "library_structure": "",
           "paired_end": false,
           "template_role": "input-2"
         },
         {
-          "assay": "vegf",
+          "assay": "VEGF-A165-RNA-capture",
           "condition": "input",
           "library_structure": "",
           "paired_end": false,
           "template_role": "input-3"
         },
         {
-          "assay": "vegf",
+          "assay": "VEGF-A165-RNA-capture",
           "condition": "control",
           "library_structure": "",
           "paired_end": false,
           "template_role": "control-1"
         },
         {
-          "assay": "vegf",
+          "assay": "VEGF-A165-RNA-capture",
           "condition": "control",
           "library_structure": "",
           "paired_end": false,
           "template_role": "control-2"
         },
         {
-          "assay": "vegf",
+          "assay": "VEGF-A165-RNA-capture",
           "condition": "control",
           "library_structure": "",
           "paired_end": false,
           "template_role": "control-3"
         },
         {
-          "assay": "vegf",
+          "assay": "VEGF-A165-RNA-capture",
           "condition": "vegf",
           "library_structure": "",
           "paired_end": false,
           "template_role": "vegf-1"
         },
         {
-          "assay": "vegf",
+          "assay": "VEGF-A165-RNA-capture",
           "condition": "vegf",
           "library_structure": "",
           "paired_end": false,
           "template_role": "vegf-2"
         },
         {
-          "assay": "vegf",
+          "assay": "VEGF-A165-RNA-capture",
           "condition": "vegf",
           "library_structure": "",
           "paired_end": false,

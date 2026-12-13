@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "purpose": "download-only",
+  "unified_registry": "03-workflow-templates/main/01-build-templates/result/web-registry/bindings-v3"
+}

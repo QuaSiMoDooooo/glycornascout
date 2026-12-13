@@ -1,0 +1,61 @@
+{
+  "raw_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata-csRNA/25-MolCell-SCOOPS-seq",
+  "reference": "GENCODE v47 comprehensive GRCh38",
+  "umi_pattern": "NNNNN",
+  "umi_read": "R1; operational assumption because publication lacks exact command",
+  "R1_adapter": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC",
+  "R2_adapter": "GATCGTCGGACTGTAGAACTCTGAACGTGTAGATCTCGGTGGTCGCCGTATCATT",
+  "kallisto_k": 31,
+  "strand": "unstranded default; not specified in paper",
+  "background_filter": "mean(WT)<mean(KO)/2 AND all four SCOOPS abundances>=32, in the units of the selected normalization branch",
+  "high_confidence": "log2(mean(corrected WT)/(mean(corrected KO)+1))>2; equation verified against Table S6",
+  "threads_per_sample": 8,
+  "rna_parallel_samples": 4,
+  "no_umi_deduplication": true,
+  "high_confidence_S6": "log2(mean(corrected WT)/(mean(corrected KO)+1))>2 AND both corrected WT replicate abundances>32; exact S6 reconstruction from S5",
+  "crispr": {
+    "upstream_software": "PinAPL-Py official master; tree commit recorded in docs/pinapl-tree.json",
+    "guide_library": "PinAPL-Py-site Brunello_genome-wide.tsv",
+    "normalization_primary": "total upstream default; ENA labels preserved",
+    "diagnostic_scenarios": [
+      "evidence roles + total",
+      "evidence roles + CPM"
+    ],
+    "evidence_roles": {
+      "control": [
+        "ERR14838495",
+        "ERR14838500"
+      ],
+      "low": [
+        "ERR14838499",
+        "ERR14838498"
+      ],
+      "high": [
+        "ERR14838497",
+        "ERR14838496"
+      ]
+    },
+    "status": "evidence roles are analytical hypothesis; ENA labels unchanged",
+    "bowtie2_score_min": "L,40,0",
+    "AS_min": 40,
+    "ambiguity_delta": 2,
+    "guide_p_adjustment": "Sidak",
+    "guide_alpha": 0.01,
+    "permutations": 10000,
+    "seed": 20261028
+  },
+  "normalization_primary": {
+    "measurement": "integerized fragment counts / independent all-eight-library DESeq2-style size factor",
+    "integerization": "numpy round nearest-even",
+    "library_size_factor": "exp(median(log(count_ij) - mean_j(log(count_ij)))) over transcripts positive in all 8 samples",
+    "evidence": "S5 positive values exactly lie on per-sample integer grids; inferred eight factors exactly recovered from S5 rounded-count reconstruction; max relative error <2.6e-15",
+    "independent_inference": true,
+    "author_factors_injected_into_new_data": false
+  },
+  "normalization_sensitivity": "standard RPM = estimated_count/sum(all estimated_count)*1e6",
+  "recovery": {
+    "ERR14836181": "first UMI extraction terminated with signal 9 before full output; rerun complete raw inputs as 8 ordered paired shards; concatenate gzip members; downstream full pair counts verified",
+    "ERR14836182_83_84": "UMI-tools log complete; driver stalled; independent pigz -t and seqkit exact read counts used to verify and finalize markers",
+    "file_overwrites": "only this task incomplete generated outputs replaced; raw inputs never modified"
+  }
+}

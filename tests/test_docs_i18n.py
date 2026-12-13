@@ -87,8 +87,31 @@ def test_i18n_uses_english_root_and_chinese_subdirectory() -> None:
     assert languages["zh"]["nav_translations"]["Home"] == "首页"
 
 
+def test_versioned_docs_keep_development_and_release_channels_separate() -> None:
+    config = _load_mkdocs()
+    assert config["extra"]["version"]["provider"] == "mike"
+    assert config["extra"]["version"]["default"] == "latest"
+    workflow = yaml.safe_load((ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["docs"]["steps"]
+    commands = {
+        step["name"]: step.get("run", "")
+        for step in steps
+        if isinstance(step, dict) and "name" in step
+    }
+    development = commands["Deploy development docs"]
+    release = commands["Deploy release docs"]
+    assert "mike deploy --push dev" in development
+    assert "latest" not in development
+    assert 'mike deploy --push --update-aliases "$version" latest' in release
+    assert "mike set-default --push latest" in release
+    assert workflow["concurrency"] == {
+        "group": "docs-gh-pages",
+        "cancel-in-progress": False,
+    }
+
+
 def test_all_public_workflow_names_match_navigation_and_bilingual_pages() -> None:
-    expected = {f"workflows/{item.id}.md": item.name for item in WORKFLOWS}
+    expected = {f"workflows/{item.public_id.lower()}.md": item.name for item in WORKFLOWS}
     nav = next(entry["Workflows"] for entry in _load_mkdocs()["nav"] if "Workflows" in entry)
     observed = {path: label for entry in nav for label, path in entry.items() if path in expected}
     assert observed == expected
@@ -106,6 +129,29 @@ def test_all_public_workflow_names_match_navigation_and_bilingual_pages() -> Non
 
 def test_built_name_check_distinguishes_display_text_from_urls() -> None:
     check = runpy.run_path(str(ROOT / "scripts/verify-docs-i18n.py"))["_check_visible_names"]
-    check("doc", '<a href="workflows/cell21/">GlycoRNA RT-stop mapping</a>')
+    check("doc", '<a href="workflows/glycorna-rt-stop-mapping/">GlycoRNA RT-stop mapping</a>')
     with pytest.raises(SystemExit, match="obsolete workflow name"):
-        check("doc", '<a href="workflows/cell21/">Cell21 RT-stop</a>')
+        check("doc", '<a href="workflows/glycorna-rt-stop-mapping/">Cell21 RT-stop</a>')
+
+
+def test_built_site_internal_links_and_anchors_are_checked(tmp_path: Path) -> None:
+    check_links = runpy.run_path(str(ROOT / "scripts/verify-docs-i18n.py"))["_check_internal_links"]
+    site = tmp_path / "site"
+    guide = site / "guide"
+    guide.mkdir(parents=True)
+    (site / "index.html").write_text(
+        '<a href="guide/#install">Install</a>',
+        encoding="utf-8",
+    )
+    (guide / "index.html").write_text(
+        '<h2 id="install">Install</h2>',
+        encoding="utf-8",
+    )
+    assert check_links(site) == 1
+
+    (guide / "index.html").write_text(
+        '<h2 id="different">Install</h2>',
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="missing anchor"):
+        check_links(site)

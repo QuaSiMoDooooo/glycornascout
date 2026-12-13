@@ -1,0 +1,32 @@
+{
+  "study": "25 NCB GalNAz-seq exosome ONT",
+  "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/serial-ont-v1/25-NCB-GalNAz-seq-exosome-ONT/source",
+  "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+  "threads": 4,
+  "references": {
+    "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ont/rat",
+    "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ont/zebrafish",
+    "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ont/fruit-fly",
+    "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ont/yeast",
+    "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ont/arabidopsis",
+    "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ont/mouse",
+    "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/ont/human"
+  },
+  "parameters": {},
+  "tools": {
+    "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+    "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-seeded-serial-1.10.0/diagnostic-v1/install/bin/salmon"
+  },
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "reference_policy": "unified reference; original paper references are download-only after cutover",
+  "reproducibility": {
+    "version": "native-deterministic-v1",
+    "salmon_seed": 104729,
+    "salmon_quant_threads": 1,
+    "salmon_binary_sha256": "8a993084c1d96dc00396a14681f46181b64b65d5935fc9c78f1db3e63730a96d",
+    "salmon_optimizer_threads": 1,
+    "salmon_serial_build_receipt": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-seeded-serial-1.10.0/diagnostic-v1/complete.json",
+    "salmon_serial_build_sha256": "c4a20f4c34ab1141057c3abae2fe5406b1f75784a532613d47016504b5606488"
+  }
+}

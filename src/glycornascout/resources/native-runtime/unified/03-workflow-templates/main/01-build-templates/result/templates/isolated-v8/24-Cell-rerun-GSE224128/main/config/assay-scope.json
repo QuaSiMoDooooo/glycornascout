@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "cell24-small"
+  ],
+  "retained": "9 个 glycoRNA 小 RNA 文库及其 Input/Bio/WGA/BioPNG 条件",
+  "excluded": "4 个普通 poly(A) RNA-seq 文库及 STAR/RSEM/DESeq2 表达分支",
+  "evidence": "README.md §2、§6；metadata/article-published.txt exRNaseA 胞内转录组对照"
+}

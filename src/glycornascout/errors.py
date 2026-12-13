@@ -21,6 +21,10 @@ class WorkflowError(GlycoRNAScoutError):
     """Raised when a native workflow cannot be configured or executed."""
 
 
+class TemplateCompatibilityError(WorkflowError):
+    """The selected native template does not provide the expected adapter contract."""
+
+
 class ResultError(GlycoRNAScoutError):
     """Raised when a result directory or selected result record is invalid."""
 

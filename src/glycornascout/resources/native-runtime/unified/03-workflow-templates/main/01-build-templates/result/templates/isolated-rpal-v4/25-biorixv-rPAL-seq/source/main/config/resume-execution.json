@@ -1,0 +1,47 @@
+{
+  "resumed_at": "2026-10-23T14:19:03.023790+08:00",
+  "reason": "previous execution processes confirmed absent following turn interruption",
+  "workers": 48,
+  "threads": 4,
+  "jobs": [
+    {
+      "name": "libraries",
+      "pid": 3976656,
+      "command": [
+        "/mnt/raid/wutian/.conda/envs/glycorna/bin/python",
+        "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 25 biorixv rPAL-seq/main/02-align-quantify/script/run-libraries.py",
+        "--workers",
+        "48",
+        "--threads",
+        "4",
+        "--resume-first"
+      ],
+      "log": "main/02-align-quantify/result/resume-run.log"
+    },
+    {
+      "name": "pileups",
+      "pid": 3976657,
+      "command": [
+        "/mnt/raid/wutian/.conda/envs/glycorna/bin/python",
+        "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 25 biorixv rPAL-seq/main/02-align-quantify/script/run-pileups.py",
+        "--watch",
+        "--workers",
+        "8"
+      ],
+      "log": "main/03-differential-compare/result/pileup-run.log",
+      "state": "stopped intentionally until sort-collision reprocessing finishes",
+      "stopped_at": "2026-10-23T16:05:32+0800"
+    },
+    {
+      "name": "downstream",
+      "pid": 3976658,
+      "command": [
+        "/mnt/raid/wutian/.conda/envs/glycorna/bin/python",
+        "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 25 biorixv rPAL-seq/main/03-differential-compare/script/finish-active-run.py"
+      ],
+      "log": "main/03-differential-compare/result/workflow.log",
+      "state": "stopped intentionally until sort-collision reprocessing finishes",
+      "stopped_at": "2026-10-23T16:05:32+0800"
+    }
+  ]
+}

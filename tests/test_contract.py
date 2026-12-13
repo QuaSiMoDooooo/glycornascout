@@ -40,10 +40,12 @@ def _minimal_config(workflow_id: str) -> AnalysisConfig:
 def test_contract_contains_all_workflows_and_seven_species() -> None:
     document = contract_document()
     assert document.reference_snapshot == "unified-2026-11-07-v1"
-    assert set(document.workflows) == {workflow.id for workflow in WORKFLOWS}
+    assert set(document.workflows) == {workflow.public_id for workflow in WORKFLOWS}
+    public_ids = {workflow.public_id for workflow in WORKFLOWS}
     for contract in document.workflows.values():
         assert len(contract.species) == 7
         assert contract.sample_roles
+        assert {role.assay for role in contract.sample_roles} <= public_ids
         assert contract.parameters
         assert set(contract.parameter_defaults) == set(contract.parameters)
 
@@ -59,7 +61,7 @@ def test_all_twelve_workflow_templates_have_valid_package_designs(
 
 
 def test_parameter_schema_rejects_unknown_and_out_of_range_values() -> None:
-    contract = workflow_contract("cell24")
+    contract = workflow_contract("WGA-glycoRNA-profiling")
     with pytest.raises(ConfigurationError, match="Unknown workflow"):
         contract.effective_parameters({"not-a-parameter": 1})
     with pytest.raises(ConfigurationError, match="counts_per_library"):
@@ -67,13 +69,11 @@ def test_parameter_schema_rejects_unknown_and_out_of_range_values() -> None:
 
 
 def test_retired_scoops_parameters_are_not_available_to_new_jobs() -> None:
-    contract = workflow_contract("scoops")
+    contract = workflow_contract("SCOOPS-seq")
     assert set(contract.parameters) == {"log2fc", "replicate_count"}
-    with pytest.warns(UserWarning, match="Ignored retired scoops parameters: background_count"):
-        values = contract.effective_parameters(
-            {"background_count": 99, "log2fc": 3}, workflow_id="scoops"
-        )
-    assert values == {"log2fc": 3, "replicate_count": 32}
+    with pytest.raises(ConfigurationError, match="Unknown workflow parameters: background_count"):
+        contract.effective_parameters({"background_count": 99, "log2fc": 3})
+    assert contract.effective_parameters({"log2fc": 3}) == {"log2fc": 3, "replicate_count": 32}
 
 
 def test_sample_role_condition_and_layout_are_checked_offline() -> None:

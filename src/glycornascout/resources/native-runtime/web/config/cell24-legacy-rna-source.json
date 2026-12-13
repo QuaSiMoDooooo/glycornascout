@@ -1,0 +1,18 @@
+{
+  "ncrna_metadata": {
+    "path": "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/runtime/reference-annotations/cell24/mouse/ncrna-metadata.tsv",
+    "sha256": "fd77d0c761ae039a0d24bfea9bac933fcaeff106f1cc6ca42d98e841840cfb5e"
+  },
+  "ncrna_fasta": {
+    "path": "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/runtime/reference-sources/cell24/mouse/ncrna_fasta.fa",
+    "sha256": "71ffbaa8943ad8b4478360a3547fcbe1afb0c17ebec52e1ad7bb2c4039806aa0"
+  },
+  "rnacentral_gff": {
+    "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/mouse-offical/reference/mus_musculus.GRCm39.gff3.gz",
+    "sha256": "8a94cfc97b6cee9cd2f42c2bb68c7f3481a999b8acc62f3c95466006ab87698e"
+  },
+  "genome_index": {
+    "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/reference-rebuild/24-Cell-rerun-GSE224128/mouse-offical/reference/GRCm39.fa.fai",
+    "sha256": "17e430fb8bba1dd9ca5c1c3aa4c9a5a5af51a3f9a565af5aec33100fbc5fba94"
+  }
+}

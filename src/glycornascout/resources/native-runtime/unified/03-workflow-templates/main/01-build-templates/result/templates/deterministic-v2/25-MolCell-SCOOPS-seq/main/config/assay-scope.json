@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "scoops"
+  ],
+  "retained": "8 个 Mel526 csRNA 文库：WT/EXT2-KO × Input/SCOOPS × 两重复",
+  "excluded": "6 个 Brunello CRISPR guide 文库筛选调控基因，不鉴定 RNA 分子，排除其计数/PinAPL-Py 分支",
+  "evidence": "README.md 数据与实验设计、CRISPR从头流程与样本标签诊断"
+}

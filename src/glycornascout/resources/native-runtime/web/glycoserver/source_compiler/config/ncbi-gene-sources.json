@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "snapshot": "unified-2026-11-07-v1",
+  "metadata_release_policy": "NCBI mutable upstream files frozen on acquisition; checksum and Last-Modified are not a database release number",
+  "sources": [
+    {
+      "id": "ncbi-gene-arabidopsis-info",
+      "species": "arabidopsis",
+      "database": "NCBI Gene",
+      "release": "snapshot-2026-11-07",
+      "role": "gene_info",
+      "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Plants/Arabidopsis_thaliana.gene_info.gz",
+      "path": "ncbi-gene/snapshot-2026-11-07/Arabidopsis_thaliana.gene_info.gz",
+      "format": "tsv.gz"
+    },
+    {
+      "id": "ncbi-gene-fruit-fly-info",
+      "species": "fruit-fly",
+      "database": "NCBI Gene",
+      "release": "snapshot-2026-11-07",
+      "role": "gene_info",
+      "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Invertebrates/Drosophila_melanogaster.gene_info.gz",
+      "path": "ncbi-gene/snapshot-2026-11-07/Drosophila_melanogaster.gene_info.gz",
+      "format": "tsv.gz"
+    },
+    {
+      "id": "ncbi-gene-human-info",
+      "species": "human",
+      "database": "NCBI Gene",
+      "release": "snapshot-2026-11-07",
+      "role": "gene_info",
+      "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Mammalia/Homo_sapiens.gene_info.gz",
+      "path": "ncbi-gene/snapshot-2026-11-07/Homo_sapiens.gene_info.gz",
+      "format": "tsv.gz"
+    },
+    {
+      "id": "ncbi-gene-mouse-info",
+      "species": "mouse",
+      "database": "NCBI Gene",
+      "release": "snapshot-2026-11-07",
+      "role": "gene_info",
+      "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Mammalia/Mus_musculus.gene_info.gz",
+      "path": "ncbi-gene/snapshot-2026-11-07/Mus_musculus.gene_info.gz",
+      "format": "tsv.gz"
+    },
+    {
+      "id": "ncbi-gene-rat-info",
+      "species": "rat",
+      "database": "NCBI Gene",
+      "release": "snapshot-2026-11-07",
+      "role": "gene_info",
+      "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Mammalia/Rattus_norvegicus.gene_info.gz",
+      "path": "ncbi-gene/snapshot-2026-11-07/Rattus_norvegicus.gene_info.gz",
+      "format": "tsv.gz"
+    },
+    {
+      "id": "ncbi-gene-yeast-info",
+      "species": "yeast",
+      "database": "NCBI Gene",
+      "release": "snapshot-2026-11-07",
+      "role": "gene_info",
+      "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Fungi/Saccharomyces_cerevisiae.gene_info.gz",
+      "path": "ncbi-gene/snapshot-2026-11-07/Saccharomyces_cerevisiae.gene_info.gz",
+      "format": "tsv.gz"
+    },
+    {
+      "id": "ncbi-gene-zebrafish-info",
+      "species": "zebrafish",
+      "database": "NCBI Gene",
+      "release": "snapshot-2026-11-07",
+      "role": "gene_info",
+      "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/GENE_INFO/Non-mammalian_vertebrates/Danio_rerio.gene_info.gz",
+      "path": "ncbi-gene/snapshot-2026-11-07/Danio_rerio.gene_info.gz",
+      "format": "tsv.gz"
+    },
+    {
+      "id": "ncbi-gene-rna-accessions",
+      "species": "all",
+      "database": "NCBI Gene",
+      "release": "snapshot-2026-11-07",
+      "role": "gene2refseq",
+      "url": "https://ftp.ncbi.nlm.nih.gov/gene/DATA/gene2refseq.gz",
+      "path": "ncbi-gene/snapshot-2026-11-07/gene2refseq.gz",
+      "format": "tsv.gz"
+    },
+    {
+      "id": "vegf-rnacentral-mapping-hgnc",
+      "species": "all",
+      "database": "RNAcentral",
+      "release": "28.0",
+      "role": "hgnc_mapping",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/hgnc.tsv",
+      "path": "rnacentral/28.0/vegf-mappings/hgnc.tsv",
+      "format": "tsv"
+    },
+    {
+      "id": "vegf-rnacentral-mapping-snornadb",
+      "species": "all",
+      "database": "RNAcentral",
+      "release": "28.0",
+      "role": "snornadb_mapping",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/snornadb.tsv",
+      "path": "rnacentral/28.0/vegf-mappings/snornadb.tsv",
+      "format": "tsv"
+    },
+    {
+      "id": "vegf-rnacentral-mapping-snodb",
+      "species": "all",
+      "database": "RNAcentral",
+      "release": "28.0",
+      "role": "snodb_mapping",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/snodb.tsv",
+      "path": "rnacentral/28.0/vegf-mappings/snodb.tsv",
+      "format": "tsv"
+    },
+    {
+      "id": "vegf-rnacentral-mapping-snopy",
+      "species": "all",
+      "database": "RNAcentral",
+      "release": "28.0",
+      "role": "snopy_mapping",
+      "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/snopy.tsv",
+      "path": "rnacentral/28.0/vegf-mappings/snopy.tsv",
+      "format": "tsv"
+    }
+  ]
+}

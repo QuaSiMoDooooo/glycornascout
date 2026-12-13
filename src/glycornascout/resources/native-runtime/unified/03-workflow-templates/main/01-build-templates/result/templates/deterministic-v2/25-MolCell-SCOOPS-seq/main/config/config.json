@@ -1,0 +1,59 @@
+{
+  "study": "25-MolCell-SCOOPS-seq",
+  "project_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "source_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source",
+  "environment_prefix": "/mnt/raid/wutian/.conda/envs/glycorna",
+  "threads": 4,
+  "references": {
+    "rat": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/scoops/rat",
+    "zebrafish": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/scoops/zebrafish",
+    "fruit-fly": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/scoops/fruit-fly",
+    "yeast": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/scoops/yeast",
+    "arabidopsis": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/scoops/arabidopsis",
+    "mouse": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/scoops/mouse",
+    "human": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/scoops/human"
+  },
+  "parameters": {
+    "raw_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata-csRNA/25-MolCell-SCOOPS-seq",
+    "reference": "GENCODE v47 comprehensive GRCh38",
+    "umi_pattern": "NNNNN",
+    "umi_read": "R1; operational assumption because publication lacks exact command",
+    "R1_adapter": "AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC",
+    "R2_adapter": "GATCGTCGGACTGTAGAACTCTGAACGTGTAGATCTCGGTGGTCGCCGTATCATT",
+    "kallisto_k": 31,
+    "strand": "unstranded default; not specified in paper",
+    "background_filter": "mean(WT)<mean(KO)/2 AND all four SCOOPS abundances>=32, in the units of the selected normalization branch",
+    "high_confidence": "log2(mean(corrected WT)/(mean(corrected KO)+1))>2; equation verified against Table S6",
+    "threads_per_sample": 8,
+    "rna_parallel_samples": 4,
+    "no_umi_deduplication": true,
+    "high_confidence_S6": "log2(mean(corrected WT)/(mean(corrected KO)+1))>2 AND both corrected WT replicate abundances>32; exact S6 reconstruction from S5",
+    "normalization_primary": {
+      "measurement": "integerized fragment counts / independent all-eight-library DESeq2-style size factor",
+      "integerization": "numpy round nearest-even",
+      "library_size_factor": "exp(median(log(count_ij) - mean_j(log(count_ij)))) over transcripts positive in all 8 samples",
+      "evidence": "S5 positive values exactly lie on per-sample integer grids; inferred eight factors exactly recovered from S5 rounded-count reconstruction; max relative error <2.6e-15",
+      "independent_inference": true,
+      "author_factors_injected_into_new_data": false
+    },
+    "normalization_sensitivity": "standard RPM = estimated_count/sum(all estimated_count)*1e6",
+    "recovery": {
+      "ERR14836181": "first UMI extraction terminated with signal 9 before full output; rerun complete raw inputs as 8 ordered paired shards; concatenate gzip members; downstream full pair counts verified",
+      "ERR14836182_83_84": "UMI-tools log complete; driver stalled; independent pigz -t and seqkit exact read counts used to verify and finalize markers",
+      "file_overwrites": "only this task incomplete generated outputs replaced; raw inputs never modified"
+    }
+  },
+  "tools": {
+    "kallisto": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/scoops-kallisto-0.51.1/kallisto/kallisto",
+    "salmon": "/mnt/raid/wutian/project/GlycoRNA_pipeline/bin/salmon-1.10.0-release/bin/salmon"
+  },
+  "allowed_assays": [
+    "scoops"
+  ],
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "reference_policy": "unified reference; original paper references are download-only after cutover",
+  "reproducibility": {
+    "version": "native-deterministic-v1",
+    "kallisto_quant_threads": 1
+  }
+}

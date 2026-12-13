@@ -1,34 +1,91 @@
 # GlycoRNAScout
 
-GlycoRNAScout provides a Python API and command-line interface for twelve
-validated RNA identification workflows and three downstream analysis tools.
+GlycoRNAScout is a standalone Python distribution for twelve validated
+glycoRNA, cell-surface RNA and ER-RNA workflows. It runs from a wheel without a
+Web application checkout, MongoDB or an adjacent pipeline tree.
 
-## One engine, three interfaces
+The package combines:
 
-| Interface | Entry point | Use case |
-| --- | --- | --- |
-| CLI | `glycornascout` | Interactive and scheduled analyses |
-| Python API | `GlycoRNAScout` | Notebooks and application integration |
-| Native runtime | Unified Web registry | Scientific execution and provenance |
+- a documented command-line interface;
+- a typed Python API;
+- packaged native workflow templates and reference compilers;
+- reproducible reference auto-build;
+- BLAST, RNA secondary-structure and motif analysis;
+- result export with a stable public workflow contract.
 
-The package validates the package schema, sample design, reference mode and
-tool inputs. Identification then runs the exact native template and reference
-contract selected by the Web registry.
-
-## Supported analysis routes
-
-- **Site level:** GlycoRNA RT-stop mapping returns RT-stop sites with RNA identity and support counts.
-- **RNA level:** eleven workflows covering glycoRNA, cell-surface RNA and
-  ER-RNA.
-- **Tools:** BLAST nucleotide search, RNA secondary-structure comparison and
-  site-level motif analysis.
-
-## First checks
+## Install and verify
 
 ```bash
-glycornascout doctor
-glycornascout catalog --route rna
-glycornascout catalog --route site
+python -m pip install glycornascout
+glycornascout bootstrap --execute
+glycornascout doctor --json
 ```
 
-Continue with [Installation](installation.md) and [Quick start](quickstart.md).
+The first bootstrap prepares native programs and R libraries in an isolated
+prefix. Later runs can reuse a complete prefix with
+`glycornascout bootstrap --offline --execute`.
+
+## Explore the package
+
+```bash
+glycornascout catalog --route site
+glycornascout catalog --route rna --json
+glycornascout --help
+```
+
+Start with [Installation](installation.md) and [Quick start](quickstart.md).
+Use the [workflow selection guide](workflows/index.md) to match the workflow to
+the capture chemistry and native evidence unit.
+
+## Main capabilities
+
+| Capability | Entry point |
+| --- | --- |
+| Full FASTQ identification | `glycornascout identify` / `GlycoRNAScout.identify()` |
+| Reference planning and auto-build | `glycornascout reference` / `reference_build()` |
+| Result export | `glycornascout export` / `export()` |
+| BLAST | `glycornascout tool --blast` / `blast()` |
+| RNA secondary structure | `glycornascout tool --secondary-structure` / `secondary_structure()` |
+| Site-level and RNA-level motif analysis | `glycornascout tool --motif` / `motif()` |
+| Runtime diagnosis | `glycornascout doctor` / `doctor()` |
+
+The native workflow registry is pinned in the wheel. Planning is separated from
+execution: dry-run writes only `config.json` and `effective.json`, while an
+executing command verifies inputs and runtime dependencies before creating or
+publishing the declared output.
+
+## Data and reproducibility
+
+Reference plans bind workflow, species, assembly, database release, source
+identity, file role and checksum. Downloaded originals, compiled references and
+the public ZIP have separate identities. Source caches are reused only when
+their origin and observed checksum still match.
+
+Auto-build planning covers all twelve workflows for human, mouse, rat,
+zebrafish, fruit-fly, yeast and Arabidopsis. Non-core species are supported
+through official Ensembl planning for the five Ensembl-only workflows, or
+through a complete explicit source YAML for cross-database workflows.
+
+## Troubleshooting
+
+Use [Troubleshooting](troubleshooting.md) for:
+
+- a missing bootstrap solver;
+- failed or interrupted downloads;
+- native-tool version mismatches;
+- invalid explicit runtimes;
+- offline planning and cache errors;
+- output directories left by failed or interrupted runs.
+
+## Documentation channels
+
+The public documentation keeps three distinct channels:
+
+- [latest](https://quasimodooooo.github.io/glycornascout/latest/) is the
+  current tagged release;
+- [dev](https://quasimodooooo.github.io/glycornascout/dev/) is the preview
+  built from the `main` branch;
+- `/<version>/` is the immutable page set for a tagged release.
+
+The root site redirects to `latest`. Chinese pages use the same channel under
+`/zh/`, so the release and preview URLs have matching bilingual routes.

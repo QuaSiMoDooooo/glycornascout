@@ -1,0 +1,38 @@
+[
+  {
+    "shard": 0,
+    "raw_bytes": 15387127,
+    "reduced_bytes": 13691531,
+    "reduced_sha256": "f8d88934460b001eef848b0aabe36a9b0c21c31be6de1fa0854a3ee2ccf96e17",
+    "source_library": "24p",
+    "raw_path": "large-input/shard.000.raw.tsv",
+    "raw_sha256": "ceeaae954b02c16f1dd9dc713c5442cfb99f4d280b0e7be6b8327837345bdc2a"
+  },
+  {
+    "shard": 8,
+    "raw_bytes": 15297576,
+    "reduced_bytes": 13685325,
+    "reduced_sha256": "466ff4ab102314f17e811f7b2f22cb17f3044f3c48bb3b9fb6ad3a3c216699d9",
+    "source_library": "24p",
+    "raw_path": "large-input/shard.008.raw.tsv",
+    "raw_sha256": "eeb76720a83f6104762b7df73457ff6c0e5aaa2dffe85b2207ff8c9a199801fc"
+  },
+  {
+    "shard": 16,
+    "raw_bytes": 15560216,
+    "reduced_bytes": 13822598,
+    "reduced_sha256": "7a5e20fc817ecca6f96d0faaaa48ba932504822f9beeb54feea95591ee95d7a9",
+    "source_library": "24p",
+    "raw_path": "large-input/shard.016.raw.tsv",
+    "raw_sha256": "5ef8927bb64e9a49d0999687e32b751773f0d3ba4948f4ece267e381ab531e24"
+  },
+  {
+    "shard": 24,
+    "raw_bytes": 15371776,
+    "reduced_bytes": 13705273,
+    "reduced_sha256": "f22735d0bcce7c3e7afa2f12c71a80912914c3fb8f4f0eacc9eb102e4b73964e",
+    "source_library": "24p",
+    "raw_path": "large-input/shard.024.raw.tsv",
+    "raw_sha256": "1c0e6dc593235b92c2565e742f7ba0a97519bc77e84cc362739a1955051c0d92"
+  }
+]

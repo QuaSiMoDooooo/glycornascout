@@ -1,0 +1,90 @@
+{
+  "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source",
+  "source_resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source",
+  "files": [
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/config/acceptance-criteria.json",
+      "sha256": "6c8e77b6b562e0ca2ea95f589b676663333a5a530072ed16204d33d031313801"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/config/environment.yml",
+      "sha256": "08602d5aa5fc573ee988899b534ad5a36c7d0ceca5ee7b20d69ab7374a81203e"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/config/mirna-reference.json",
+      "sha256": "bed0301e3aef7bd28bdcd49b00505be5922993abae72144541a430e693ba2a72"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/logs/conda-list.json",
+      "sha256": "b7a0f86d81aacd546ffe50a5cfb573d821b3d523c9fbea54e0c270c9ecd5f23e"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/logs/final-review.json",
+      "sha256": "d49953644230859cb8ff303de8e33b737970d375653705b5903a1e7370636f2c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/logs/preservation-validation.json",
+      "sha256": "364959448911f9b3bbbaa83d6a73294dba4d3cf6b18a1fa0d43651775d61d62a"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/audit-normalization.py",
+      "sha256": "9fb95b4050dc0a494b952ee6cccac12e644b68cd7b623aa679fe6447a7989752"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/audit-reference.py",
+      "sha256": "cba6a30eddf0921d5ef5c989625ab54fb4f88d7147403253ebf1f4aaee62924c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/build-target-db.py",
+      "sha256": "478e3989f57d9d7a168d9f74d762d452964e5883347835c647e8ab8c3dac24f1"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/collapse-reads.py",
+      "sha256": "944156f76fa947512723e7ec7458c82b4f3db42a6c77250e9bd021aea6186c54"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/compare-mirna.py",
+      "sha256": "a02a586ae8b31a4320830439d802ff53255f176309249f5cee70d3be95bc3955"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/compare-short-unique.py",
+      "sha256": "5739cd0ab36fcff0d4fc829f12c5dc77c8bb9c0a70b5e057d6c36041198dfe1b"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/prepare-mirna-reference.py",
+      "sha256": "1178a60bc249d47065445903dd1ad414ad738b9dd0a754c1b004c2fc5903be46"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/prepare-short-target.py",
+      "sha256": "51784cca124c27baccfddb8a4b2a439faa6cda61e872091b580f27924f23df78"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/report-mainline.py",
+      "sha256": "ce283a89305936aa43e2ff9eb438830440e68e1359c37bc401754b922e658cbb"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/reproduce.sh",
+      "sha256": "f0d0e3d0a43e809cdc752aeaffa7d9f96e10ebf682f51452fc10e6977f0b3c79"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/run-blast-short-unique.py",
+      "sha256": "b2b895752c6613cac28d32d2d019b4253b99e42e85d3fc17c1e6724f470424d3"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/run-mirdeep.py",
+      "sha256": "f6f41331a1862c9f3e0ffa23bc8abd7d0a7699ba0e89071d7e7ac1baaf3ffa0c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/summarize-mainline.py",
+      "sha256": "d9ab24a4b5f2568abb39d4716c06e92f8303ebf6cf1b68e793de52c4b76e4e8d"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/validate-results.py",
+      "sha256": "d0f126ec6f2879004e36f8be43dcb0f34d03eafc2965a7e1d07a5a40f27a2239"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/rpal-recovery-metadata-capacity-v4-canonical-packaged/23-AnalChem-N-glycosylated-SPCgRNA/source/script/verify-inputs.py",
+      "sha256": "32c02a026c502d7c38085929cc7557589305d93490cce02bafd6dffcb0acc3f0"
+    }
+  ]
+}

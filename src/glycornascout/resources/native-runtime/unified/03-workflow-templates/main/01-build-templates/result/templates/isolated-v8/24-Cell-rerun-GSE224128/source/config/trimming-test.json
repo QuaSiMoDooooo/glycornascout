@@ -1,0 +1,6 @@
+{
+  "tested_records": 11247,
+  "sampled_real_records": 9000,
+  "synthetic_boundary_records": 2247,
+  "exact_weighted_counts_equal": true
+}

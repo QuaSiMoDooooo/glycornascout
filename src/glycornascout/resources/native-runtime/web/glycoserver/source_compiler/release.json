@@ -1,0 +1,5 @@
+{
+  "enabled": true,
+  "validation": "docs/minimal-reference-validation.json",
+  "scope": "unified-only"
+}

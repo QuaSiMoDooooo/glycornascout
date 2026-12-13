@@ -4,6 +4,10 @@
 <output_dir>/
   analysis/
     native/
+    public/
+      candidates.tsv
+      evidence.tsv
+      candidate-annotations.json
     result/
       candidates.tsv
       evidence.tsv
@@ -19,6 +23,8 @@
   report.html
   native-template/
   reference-runtime/
+  config.json
+  effective.json
   config.yaml
   task-binding.json
   glycornascout-run.json
@@ -36,10 +42,24 @@ Use `ResultRepository.sections()` for samples, comparisons, alignment, QC and
 evidence summaries, and `export_table()` for the corresponding Web TSV
 projection of candidates, evidence, samples or alignment. Exports leave the
 native identifiers and values on disk unchanged.
+`identify` and `AnalysisResult` link to the result files under `analysis/public/`.
+Their `configuration` field points to `config.json`, the normalized
+package input. `effective.json` records the resolved settings: `planned` means
+package validation only, and `bound` means the native inputs were bound. Neither
+is a completed-run receipt. A `planned` directory can be upgraded to execution
+with the same `output_dir` when `execute` is the only changed field; any other
+input, reference, workflow, parameter or sample-design change fails closed. A
+`bound` directory can resume the same contract, but only a committed
+`glycornascout-run.json` marks the result as complete. Choose a new
+`output_dir` when the substantive contract changes.
+The task-local `config.yaml`, workflow log, compiler manifests and original
+result files retain the native runtime contract for replay. The `native` export
+contains the projected archive. Use it for public sharing, and use the
+task-local original when reproducing the native execution.
 `distribution()` keeps native count units and separates unavailable counts
 from an empty set of selected candidates. `reproduction()` lists the saved
-effective parameters and task-local records, including each group's native
-configuration when the workflow executes groups independently.
+effective parameters and available public receipts. Group-specific native
+configurations stay in the original task directory.
 
 ## Candidate fields
 
@@ -77,6 +97,11 @@ half-open coordinates with explicit strand.
 - report path;
 - Python runtime.
 
+For a bundled installation, `runtime.selection.unified_root` and
+`runtime.selection.registry_directory` point to the verified runtime
+materialized from the wheel. `source_unified_root` and
+`source_registry_directory` preserve the upstream build provenance.
+
 The task configuration, native configuration and `native-results.tar.gz`
 retain the complete scientific and reproducibility record.
 
@@ -87,3 +112,8 @@ references and the compressed native result archive remain. Set
 
 `analysis/motif/` appears when `AnalysisConfig.motif` is set or
 `identify --motif` is used with a site-level workflow.
+
+Standalone `tool --motif` writes its selected `mode` to the native
+`request.json` and `result.json`. Site mode uses `sequences.fasta` plus
+`sites.tsv`; RNA mode uses `positive.fasta`, `control.fasta` and an optional
+`annotations.tsv`.

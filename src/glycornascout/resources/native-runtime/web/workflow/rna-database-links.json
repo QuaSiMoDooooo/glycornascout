@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "provider": "miRBase",
+  "release": "23.1",
+  "artifact": "resource/rna-database-links/mirbase-23.1.json",
+  "sha256": "a844c051fab5ffb5be1bd85d0d2528cf270faa53dee05a71c1c84fbc03d2700a",
+  "names": 11755,
+  "records": 11756,
+  "source_sha256": {
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/mirbase/23.1/mature.fa": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/mirbase/23.1/hairpin.fa": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b"
+  },
+  "source_urls": [
+    "https://www.mirbase.org/download/mature.fa",
+    "https://www.mirbase.org/download/hairpin.fa"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "repo": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+  "threshold_bytes": 10485760,
+  "max_siblings": 100,
+  "allowed_many_dirs": [],
+  "candidate_count": 31,
+  "findings": []
+}

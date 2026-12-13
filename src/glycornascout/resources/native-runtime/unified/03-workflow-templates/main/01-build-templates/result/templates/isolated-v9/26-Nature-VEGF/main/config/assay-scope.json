@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "vegf"
+  ],
+  "retained": "HUVEC VEGF-A RIP-seq 与 noVEGF control IP、Input，三者均参与目标 RNA 富集定义",
+  "excluded": "不追加下游信号或普通表达实验",
+  "evidence": "README.md §1、§3.6"
+}

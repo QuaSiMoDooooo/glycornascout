@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "unified_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version",
+  "registry_directory": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/selected-web-registry/rpal-recovery-canonical-demos-v3",
+  "registry_sha256": "3511dac224b6d3440acb7c618144878bd866777cd1741d8192f69f759a0c96f9",
+  "completion_sha256": "c9f4c592711a152c151a7163f84a399c53c004a2c30863fea7cdb9b8b74f0f0f"
+}

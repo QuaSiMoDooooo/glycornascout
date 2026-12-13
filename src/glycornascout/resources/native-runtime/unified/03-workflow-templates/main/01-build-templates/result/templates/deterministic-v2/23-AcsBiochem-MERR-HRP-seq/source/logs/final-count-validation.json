@@ -1,0 +1,72 @@
+[
+  {
+    "run": "SRR23851082",
+    "fragment_conservation_pass": true,
+    "fragments": 12387051
+  },
+  {
+    "run": "SRR23851083",
+    "fragment_conservation_pass": true,
+    "fragments": 12477814
+  },
+  {
+    "run": "SRR23851085",
+    "fragment_conservation_pass": true,
+    "fragments": 9215661
+  },
+  {
+    "run": "SRR23851073",
+    "fragment_conservation_pass": true,
+    "fragments": 8676257
+  },
+  {
+    "run": "SRR23851074",
+    "fragment_conservation_pass": true,
+    "fragments": 10099139
+  },
+  {
+    "run": "SRR23851075",
+    "fragment_conservation_pass": true,
+    "fragments": 7971494
+  },
+  {
+    "run": "SRR23851076",
+    "fragment_conservation_pass": true,
+    "fragments": 8943415
+  },
+  {
+    "run": "SRR23851077",
+    "fragment_conservation_pass": true,
+    "fragments": 10806313
+  },
+  {
+    "run": "SRR23851078",
+    "fragment_conservation_pass": true,
+    "fragments": 9099771
+  },
+  {
+    "run": "SRR23851079",
+    "fragment_conservation_pass": true,
+    "fragments": 7680981
+  },
+  {
+    "run": "SRR23851080",
+    "fragment_conservation_pass": true,
+    "fragments": 8620846
+  },
+  {
+    "run": "SRR23851081",
+    "fragment_conservation_pass": true,
+    "fragments": 8673682
+  },
+  {
+    "run": "SRR23851072",
+    "fragment_conservation_pass": true,
+    "fragments": 7683253
+  },
+  {
+    "run": "SRR23851084",
+    "fragment_conservation_pass": true,
+    "fragments": 8844237
+  }
+]

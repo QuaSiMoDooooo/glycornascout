@@ -54,6 +54,19 @@ mike set-default --push latest
 
 每个 Mike 版本同时包含根路径英文文档和 `/zh/` 中文文档。发布验收检查 `dev`、`0.1.0` 和 `latest` 中的语言切换、双语搜索和中文页面路由。
 
+## 版本化文档门禁
+
+发布前运行自包含的版本化站点检查：
+
+```bash
+python scripts/verify-versioned-docs.py
+```
+
+该检查把文档输入复制到临时 Git 仓库，构建 `0.1.0` 和指向它的 `latest` copy
+alias，将 `latest` 设为默认版本，并断言两个版本路径都包含英文和中文页面。检查不会
+向远端推送。同一检查在 CI 的 wheel 验证之前和文档部署 workflow 的 tag 发布之前
+运行。
+
 ## Bioconda
 
 1. 将已审核的 source distribution 发布到 PyPI。

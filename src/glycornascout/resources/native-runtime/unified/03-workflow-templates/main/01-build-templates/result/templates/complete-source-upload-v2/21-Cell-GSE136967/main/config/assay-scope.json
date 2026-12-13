@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "glycorna-rtstop"
+  ],
+  "retained": "H9/HeLa glycoRNA 富集与 Input，保留全部原始测序 run",
+  "excluded": "无额外测序分支纳入",
+  "evidence": "README.md §1、§2"
+}

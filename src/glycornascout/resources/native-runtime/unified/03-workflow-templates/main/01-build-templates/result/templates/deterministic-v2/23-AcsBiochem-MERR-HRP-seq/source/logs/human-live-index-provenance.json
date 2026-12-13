@@ -1,0 +1,42 @@
+[
+  {
+    "part": 1,
+    "source": "/proc/909183/fd/6",
+    "bytes": 987090013
+  },
+  {
+    "part": 2,
+    "source": "/proc/909183/fd/9",
+    "bytes": 737156944
+  },
+  {
+    "part": 3,
+    "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 23-AcsBiochem-MERR-HRP-seq/reference/human-hisat2/genome.3.ht2",
+    "bytes": 11384
+  },
+  {
+    "part": 4,
+    "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 23-AcsBiochem-MERR-HRP-seq/reference/human-hisat2/genome.4.ht2",
+    "bytes": 737156939
+  },
+  {
+    "part": 5,
+    "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 23-AcsBiochem-MERR-HRP-seq/reference/human-hisat2/genome.5.ht2",
+    "bytes": 1296562299
+  },
+  {
+    "part": 6,
+    "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/tmp/6.1sol - 23-AcsBiochem-MERR-HRP-seq/reference/human-hisat2/genome.6.ht2",
+    "bytes": 750650868
+  },
+  {
+    "part": 7,
+    "source": "/proc/909183/fd/11",
+    "bytes": 12
+  },
+  {
+    "part": 8,
+    "source": "/proc/909183/fd/13",
+    "bytes": 8
+  }
+]

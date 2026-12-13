@@ -1,0 +1,33 @@
+{
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "sources": [
+    {
+      "id": "ncbi-cell24-precursor-records",
+      "database": "NCBI RefSeq",
+      "release": "2026-11-07",
+      "species": "common",
+      "role": "precursor_rRNA",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NR_046233.2%2CNR_046239.1%2CNR_046235.3%2CNR_146144.1%2CNR_146151.1%2CNR_146117.1%2CNR_145819.1%2CNR_156773.1%2CNR_133558.1%2CNR_133554.1%2CNR_133549.1%2CNR_132216.1%2CNR_132207.1&rettype=gbwithparts&retmode=text",
+      "path": "ncbi/2026-11-07/precursor-rRNA.gb",
+      "format": "genbank",
+      "sha256": "d4d96c2fb9c321c8be4a725344d32b04f26aef79c94c4cff10899714b24b847b",
+      "reuse_path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/ncbi/precursor-discovery/known-accessions-current.gb",
+      "accessions": [
+        "NR_046233.2",
+        "NR_046239.1",
+        "NR_046235.3",
+        "NR_146144.1",
+        "NR_146151.1",
+        "NR_146117.1",
+        "NR_145819.1",
+        "NR_156773.1",
+        "NR_133558.1",
+        "NR_133554.1",
+        "NR_133549.1",
+        "NR_132216.1",
+        "NR_132207.1"
+      ],
+      "selection": "Current versions of the method-specific precursor rRNA accessions; sequence and taxon checked for each record; no sequence-to-genome alignment"
+    }
+  ]
+}

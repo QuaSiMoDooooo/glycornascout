@@ -1,0 +1,1118 @@
+{
+  "build_adapters": [
+    {
+      "after": "660e9f3af1537109f0484d6fed6650ea679f7e9f5c045b0f33b28b062ffb87eb",
+      "before": "2fb1210841a03ef103b8ae71b562fc8b3432e7de80bd0bae009eaaa34fd4da85",
+      "file": "src/cell24-analysis.py",
+      "matches": 1,
+      "parameter": "counts_per_library"
+    },
+    {
+      "after": "8d2576f1d063992558be30c396a8439632ea7063a9fbd7a435c3a58d7d2a2ad0",
+      "before": "660e9f3af1537109f0484d6fed6650ea679f7e9f5c045b0f33b28b062ffb87eb",
+      "file": "src/cell24-analysis.py",
+      "matches": 1,
+      "parameter": "counts_per_library"
+    },
+    {
+      "after": "592ebf0ab0f34d5bc6edc1fb4970ffb9f32cc97bfa02249177597a800f8d2431",
+      "before": "8d2576f1d063992558be30c396a8439632ea7063a9fbd7a435c3a58d7d2a2ad0",
+      "file": "src/cell24-analysis.py",
+      "matches": 1,
+      "parameter": "counts_per_library"
+    },
+    {
+      "after": "5cfc53d8e9231ad12a2536a637864ce196d5ca9607950f255c8c08d326f4ee16",
+      "before": "592ebf0ab0f34d5bc6edc1fb4970ffb9f32cc97bfa02249177597a800f8d2431",
+      "file": "src/cell24-analysis.py",
+      "matches": 1,
+      "parameter": "counts_per_library"
+    },
+    {
+      "after": "9fe7ae724ba862ada543f3527e75c2a2305a633e4408aeb4f2c39736a4b395c2",
+      "before": "5cfc53d8e9231ad12a2536a637864ce196d5ca9607950f255c8c08d326f4ee16",
+      "file": "src/cell24-analysis.py",
+      "matches": 1,
+      "parameter": "identification_policy"
+    },
+    {
+      "after": "82d992d8bc4d57ab1bd1f33f6514a56be430f4a380bae7231629700debc80951",
+      "before": "9fe7ae724ba862ada543f3527e75c2a2305a633e4408aeb4f2c39736a4b395c2",
+      "file": "src/cell24-analysis.py",
+      "matches": 1,
+      "parameter": "identification_policy"
+    },
+    {
+      "after": "31ff50e2d4419fdbb04c1e7cd7736c7c82063812c2c3d592f7d2f54b6a82ec57",
+      "before": "82d992d8bc4d57ab1bd1f33f6514a56be430f4a380bae7231629700debc80951",
+      "file": "src/cell24-analysis.py",
+      "matches": 1,
+      "parameter": "counts_per_library"
+    },
+    {
+      "after": "981644050002a9bb39956e8e103156d30a26793f4f34540429088b444d3dd1fc",
+      "before": "31ff50e2d4419fdbb04c1e7cd7736c7c82063812c2c3d592f7d2f54b6a82ec57",
+      "file": "src/cell24-analysis.py",
+      "matches": 1,
+      "parameter": "counts_per_library"
+    },
+    {
+      "after": "a59b0434091ee84f75efb2246623d14cbe2f4f44cbb53e0315e59a0e2ab7b79f",
+      "before": "981644050002a9bb39956e8e103156d30a26793f4f34540429088b444d3dd1fc",
+      "file": "src/cell24-analysis.py",
+      "helper": "src/web_cell24_annotations.py",
+      "helper_sha256": "79e725271e0a196f5b2559b73dd81871eb2ca01cdd99f55372bf1193262ed497",
+      "parameter": "cell24-first-sequence-representative-v1"
+    },
+    {
+      "after": "7596fd10930e6c05e7498389c5ff5733112c38f50b763a9c1242fe9b1d4f2406",
+      "before": "11a4ab46ed072d87b0d556db5fe11cd6c2c1238b3fc170489b8868c4d90b3b7c",
+      "file": "config/cell24-identification.json",
+      "parameter": "cell24_identification"
+    },
+    {
+      "adapter": "plain-and-mixed-fastq-inputs",
+      "source_sha256": "b0b36f1550363f5a5d55a990a5c40287cc5b4029d9253b5ac9628101360f0efd"
+    },
+    {
+      "adapter": "compile-cell24-collapse",
+      "binary_sha256": "488cd619d34ebab510019826f1a09721ff0eda2f63cd5a336bf7c0260ff0edf9",
+      "compiler": "/usr/bin/g++",
+      "compiler_sha256": "1353e9bdd29a7295c7226bf6c63abccce056d8cac31f112e5cdbecc3f28c2769",
+      "compiler_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "flags": [
+        "-O3",
+        "-std=c++14",
+        "-lz"
+      ],
+      "source_sha256": "191775f7d76c892d94aaa38f0e69679cccb807f8a217f8098eec457b8026c192"
+    },
+    {
+      "adapter": "cell24-sequence-query-and-reference-rank",
+      "after": "e733ba916e684cb21bff308339c7613a6b58d2da63e5a7a3557fa9091247a3d4",
+      "before": "79e725271e0a196f5b2559b73dd81871eb2ca01cdd99f55372bf1193262ed497",
+      "helper": "main/src/web_cell24_annotations.py",
+      "policy": "cell24-sequence-query-and-reference-rank-v1"
+    }
+  ],
+  "builder_sources": {
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/script/build-templates.py": "9ffaf33ba719ad2733a1f22cb22c62afef21b61eec8908d27a49042802c2545d",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/script/template-bindings.py": "b0b36f1550363f5a5d55a990a5c40287cc5b4029d9253b5ac9628101360f0efd",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/cell24_bindings.py": "3c835958a2904ea5564b900305a7243e2ce897e56cf3258ce2092621cc878fd0",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/cohort_bindings.py": "038b8ab96ffd8331fbb19377679248f956d44479805c93e0755782e741877bc1",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/literature.py": "00abb7a64bd5785e74b6d6843135c7ecb28bfaad31e77a962849e7638e798062",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/reproducibility.py": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235"
+  },
+  "created_at": "2026-11-06T23:29:02.732080+00:00",
+  "external_payload": [
+    {
+      "bytes": 42816,
+      "executable": true,
+      "path": "software/cell24/collapse-fastq",
+      "reason": "Platform native artifact prepared by the bootstrap layer",
+      "sha256": "488cd619d34ebab510019826f1a09721ff0eda2f63cd5a336bf7c0260ff0edf9"
+    }
+  ],
+  "files": [
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/Snakefile",
+      "snapshot": "main/Snakefile",
+      "snapshot_sha256": "e08b7311a823e2cefd302534720342704196d93892ad385e95b55192458047ed",
+      "source_sha256": "e08b7311a823e2cefd302534720342704196d93892ad385e95b55192458047ed"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/config/assay-scope.json",
+      "snapshot": "main/config/assay-scope.json",
+      "snapshot_sha256": "cd6e2c6ec63ed2ce43f82f729922c01afcbb09e06617b4b4cb7a2bf3d4629454",
+      "source_sha256": "cd6e2c6ec63ed2ce43f82f729922c01afcbb09e06617b4b4cb7a2bf3d4629454"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/config/cell24-identification.json",
+      "snapshot": "main/config/cell24-identification.json",
+      "snapshot_sha256": "1603132e3fcea2a865cc61a75acc3efa731f90e7253efcc3eed298d29a772d5e",
+      "source_sha256": "11a4ab46ed072d87b0d556db5fe11cd6c2c1238b3fc170489b8868c4d90b3b7c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/config/config.json",
+      "snapshot": "main/config/config.json",
+      "snapshot_sha256": "faad611bfa52144fd7daa4f611716cf98578ccb36975c206620221b479267f74",
+      "source_sha256": "2071e002f1d17861c3be401225c9c16c541b1c73cf607abc9801e9fdb6680baf"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/config/references.json",
+      "snapshot": "main/config/references.json",
+      "snapshot_sha256": "bf7fff009cb307e04e079edc757c4590276baaab578399c087f38da753443f9b",
+      "source_sha256": "e7e289c49b8098341981e649137c49c92222ea96a7c8c8678e5b101da92394b3"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/config/source-workflow.json",
+      "snapshot": "main/config/source-workflow.json",
+      "snapshot_sha256": "8a219adc69853994cfac4cdd8f45500c63bc02a2b1b7aba7af5dd17dbfa845a9",
+      "source_sha256": "b3118e40669ac113b97e135f0239e06f8f55d2485a2be09a9d329a689c970609"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/envs/glycorna.yaml",
+      "snapshot": "main/envs/glycorna.yaml",
+      "snapshot_sha256": "390cb929091b2d5ac972bc5933220dee518951af319a2523126c601f042927b2",
+      "source_sha256": "390cb929091b2d5ac972bc5933220dee518951af319a2523126c601f042927b2"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/src/cell21-analysis.py",
+      "snapshot": "main/src/cell21-analysis.py",
+      "snapshot_sha256": "74f19995c73852bd2138830466b65cf11138e3fdaca7033094e595d44dd13917",
+      "source_sha256": "0ace7ae665ee4c4ca519fc040cfa9e7d68b73416a169537dfb127d783472378b"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/src/cell24-analysis.py",
+      "snapshot": "main/src/cell24-analysis.py",
+      "snapshot_sha256": "e14915895b3b9ef005c618583031a32c020151385c222e3951633063696d0ff4",
+      "source_sha256": "2fb1210841a03ef103b8ae71b562fc8b3432e7de80bd0bae009eaaa34fd4da85"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/src/cohort-analysis.py",
+      "snapshot": "main/src/cohort-analysis.py",
+      "snapshot_sha256": "1e905e79f315d38911d08c84def8e3c8950d1b38a439f5bf63deb0ed4df5d306",
+      "source_sha256": "1e905e79f315d38911d08c84def8e3c8950d1b38a439f5bf63deb0ed4df5d306"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/src/ont-edger.R",
+      "snapshot": "main/src/ont-edger.R",
+      "snapshot_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+      "source_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/src/vegf-counts.py",
+      "snapshot": "main/src/vegf-counts.py",
+      "snapshot_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1",
+      "source_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128/main/src/workflow-runtime.py",
+      "snapshot": "main/src/workflow-runtime.py",
+      "snapshot_sha256": "590f289b65e52b264855325f016d826b7d304a0b87777d44076f72a3fd3b851c",
+      "source_sha256": "2e1a6a7dfc74554a4e5d361537ee17638914cda6c31cf2aafbfc83d9277251e6"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/DiffHoxB8_Bio.commands.json",
+      "snapshot": "source/config/DiffHoxB8_Bio.commands.json",
+      "snapshot_sha256": "937b8cb9a6c286fdf7cf917792c4e075f252933a141b82b680672719bf7cf5d5",
+      "source_sha256": "937b8cb9a6c286fdf7cf917792c4e075f252933a141b82b680672719bf7cf5d5"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/DiffHoxB8_BioPNG.commands.json",
+      "snapshot": "source/config/DiffHoxB8_BioPNG.commands.json",
+      "snapshot_sha256": "12efdaedba7929169f942be1aa7fba40994f4f8f41625d60f1a3cee06c0119f4",
+      "source_sha256": "12efdaedba7929169f942be1aa7fba40994f4f8f41625d60f1a3cee06c0119f4"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/DiffHoxB8_Input.commands.json",
+      "snapshot": "source/config/DiffHoxB8_Input.commands.json",
+      "snapshot_sha256": "575e5ff116da0cefe5ec2a3c614c49576bb5191725e992c577189971d8de90bc",
+      "source_sha256": "575e5ff116da0cefe5ec2a3c614c49576bb5191725e992c577189971d8de90bc"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/DiffHoxB8_WGA.commands.json",
+      "snapshot": "source/config/DiffHoxB8_WGA.commands.json",
+      "snapshot_sha256": "cec421dccc87a2232e1d6e3813f6b65e5cfeb3bbad5da8fcb4ffc1f98448cbee",
+      "source_sha256": "cec421dccc87a2232e1d6e3813f6b65e5cfeb3bbad5da8fcb4ffc1f98448cbee"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/HoxB8_Bio.commands.json",
+      "snapshot": "source/config/HoxB8_Bio.commands.json",
+      "snapshot_sha256": "f529a3ddca7d0f7850711e7a282eb3d3ec5730bb5ce44b0dbf103a65554da0d6",
+      "source_sha256": "f529a3ddca7d0f7850711e7a282eb3d3ec5730bb5ce44b0dbf103a65554da0d6"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/HoxB8_Input.commands.json",
+      "snapshot": "source/config/HoxB8_Input.commands.json",
+      "snapshot_sha256": "8ecdf08988a381ac8b09a1e31cfd0b883a9aa2fe62dcb2a551806efbbe148934",
+      "source_sha256": "8ecdf08988a381ac8b09a1e31cfd0b883a9aa2fe62dcb2a551806efbbe148934"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/HoxB8_WGA.commands.json",
+      "snapshot": "source/config/HoxB8_WGA.commands.json",
+      "snapshot_sha256": "11b4862ba32212e23e027792de560275094595cbbf81049a72bf9b8c0757b0b7",
+      "source_sha256": "11b4862ba32212e23e027792de560275094595cbbf81049a72bf9b8c0757b0b7"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286300.commands.json",
+      "snapshot": "source/config/SRR23286300.commands.json",
+      "snapshot_sha256": "570f777181138791108c1865187ac9c63e1f2a0d6a3a5fe444dbdc0d1d42a4d5",
+      "source_sha256": "570f777181138791108c1865187ac9c63e1f2a0d6a3a5fe444dbdc0d1d42a4d5"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286300.grcm39-commands.json",
+      "snapshot": "source/config/SRR23286300.grcm39-commands.json",
+      "snapshot_sha256": "d9ff00788c876e93220beb96b3e1c7ce399378886589016b58d9efc6212c6d09",
+      "source_sha256": "d9ff00788c876e93220beb96b3e1c7ce399378886589016b58d9efc6212c6d09"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286300.memory-temporaries.json",
+      "snapshot": "source/config/SRR23286300.memory-temporaries.json",
+      "snapshot_sha256": "1695728ef3184d5b5a62a5dd5e6d60d0d516a46a77b9537446355ddd457b233d",
+      "source_sha256": "1695728ef3184d5b5a62a5dd5e6d60d0d516a46a77b9537446355ddd457b233d"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286300.ucsc-commands.json",
+      "snapshot": "source/config/SRR23286300.ucsc-commands.json",
+      "snapshot_sha256": "017869d5674c5e5eb6d9313ee72f8bbbb50e206540e04e3206680147acae32b5",
+      "source_sha256": "017869d5674c5e5eb6d9313ee72f8bbbb50e206540e04e3206680147acae32b5"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286300.ucsc-completed.json",
+      "snapshot": "source/config/SRR23286300.ucsc-completed.json",
+      "snapshot_sha256": "5ac4f32043c18efaa561b93aaa6ca3a1993043e5d2dd7b4204c8cec22f585287",
+      "source_sha256": "5ac4f32043c18efaa561b93aaa6ca3a1993043e5d2dd7b4204c8cec22f585287"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286301.commands.json",
+      "snapshot": "source/config/SRR23286301.commands.json",
+      "snapshot_sha256": "e9217f0fa20594cdb578da46e0ae7cb939ed8374b72f60b921fe78ab3eac3e1b",
+      "source_sha256": "e9217f0fa20594cdb578da46e0ae7cb939ed8374b72f60b921fe78ab3eac3e1b"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286301.grcm39-commands.json",
+      "snapshot": "source/config/SRR23286301.grcm39-commands.json",
+      "snapshot_sha256": "38ce88510bc76fd12a91ab2db5c4eb955874e685e180b08f6b08f143d77d9207",
+      "source_sha256": "38ce88510bc76fd12a91ab2db5c4eb955874e685e180b08f6b08f143d77d9207"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286301.memory-temporaries.json",
+      "snapshot": "source/config/SRR23286301.memory-temporaries.json",
+      "snapshot_sha256": "91d6b7c7db43e9d174f47c903e6aabccba5a85aec488dac582cde64c1bfe2208",
+      "source_sha256": "91d6b7c7db43e9d174f47c903e6aabccba5a85aec488dac582cde64c1bfe2208"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286301.ucsc-commands.json",
+      "snapshot": "source/config/SRR23286301.ucsc-commands.json",
+      "snapshot_sha256": "29e971939f7c3ff407c53d778ae34783b84f50a9f0a1bc1a539a46a4ccdb4188",
+      "source_sha256": "29e971939f7c3ff407c53d778ae34783b84f50a9f0a1bc1a539a46a4ccdb4188"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286301.ucsc-completed.json",
+      "snapshot": "source/config/SRR23286301.ucsc-completed.json",
+      "snapshot_sha256": "5889c02ee18f0b3e0adc8a5d1c8a3ffd27e809e78065e7879201c92090c8249d",
+      "source_sha256": "5889c02ee18f0b3e0adc8a5d1c8a3ffd27e809e78065e7879201c92090c8249d"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286302.commands.json",
+      "snapshot": "source/config/SRR23286302.commands.json",
+      "snapshot_sha256": "952ac97d10216a3efea9950fde8555816badf67e955b8f4e54f168e6448b7445",
+      "source_sha256": "952ac97d10216a3efea9950fde8555816badf67e955b8f4e54f168e6448b7445"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286302.completed.json",
+      "snapshot": "source/config/SRR23286302.completed.json",
+      "snapshot_sha256": "b0a47aaf8eafb80f4535ffae5bb86147b388ad573c29aa22a403b31797c48a48",
+      "source_sha256": "b0a47aaf8eafb80f4535ffae5bb86147b388ad573c29aa22a403b31797c48a48"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286302.grcm39-commands.json",
+      "snapshot": "source/config/SRR23286302.grcm39-commands.json",
+      "snapshot_sha256": "f8abff68bdb57d143dcbb1aa69d47b918b02ee9c837e9e15fe39b6f2c753148f",
+      "source_sha256": "f8abff68bdb57d143dcbb1aa69d47b918b02ee9c837e9e15fe39b6f2c753148f"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286302.memory-temporaries.json",
+      "snapshot": "source/config/SRR23286302.memory-temporaries.json",
+      "snapshot_sha256": "6acaafb569df37d191f0b4ba1eeee26c40bc6970967e5e940a97fbde33b6afc1",
+      "source_sha256": "6acaafb569df37d191f0b4ba1eeee26c40bc6970967e5e940a97fbde33b6afc1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286302.ucsc-commands.json",
+      "snapshot": "source/config/SRR23286302.ucsc-commands.json",
+      "snapshot_sha256": "346682c3fe24f9bc6e8ab80b369e898c26abe8123898d9596cc30fcfe02c314d",
+      "source_sha256": "346682c3fe24f9bc6e8ab80b369e898c26abe8123898d9596cc30fcfe02c314d"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286302.ucsc-completed.json",
+      "snapshot": "source/config/SRR23286302.ucsc-completed.json",
+      "snapshot_sha256": "b0a47aaf8eafb80f4535ffae5bb86147b388ad573c29aa22a403b31797c48a48",
+      "source_sha256": "b0a47aaf8eafb80f4535ffae5bb86147b388ad573c29aa22a403b31797c48a48"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286303.commands.json",
+      "snapshot": "source/config/SRR23286303.commands.json",
+      "snapshot_sha256": "2f2405791e6e1199ffc51d545a0cf4becf084651b046d23062f7e7da79af5595",
+      "source_sha256": "2f2405791e6e1199ffc51d545a0cf4becf084651b046d23062f7e7da79af5595"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286303.completed.json",
+      "snapshot": "source/config/SRR23286303.completed.json",
+      "snapshot_sha256": "a5ffc632d2292f1df1f8526891f114a732779681bb5201137ce8b70cdbee6d45",
+      "source_sha256": "a5ffc632d2292f1df1f8526891f114a732779681bb5201137ce8b70cdbee6d45"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286303.grcm39-commands.json",
+      "snapshot": "source/config/SRR23286303.grcm39-commands.json",
+      "snapshot_sha256": "0a2ce40e11ff48ce029f2f1af6fe12b21c4ad6c114caf737fe2bf28b9d207d58",
+      "source_sha256": "0a2ce40e11ff48ce029f2f1af6fe12b21c4ad6c114caf737fe2bf28b9d207d58"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286303.memory-temporaries.json",
+      "snapshot": "source/config/SRR23286303.memory-temporaries.json",
+      "snapshot_sha256": "a05b38f1627e62f2c51f6931fa25528ae6c4b331d7c7660eb216ef6bc9218356",
+      "source_sha256": "a05b38f1627e62f2c51f6931fa25528ae6c4b331d7c7660eb216ef6bc9218356"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286303.ucsc-commands.json",
+      "snapshot": "source/config/SRR23286303.ucsc-commands.json",
+      "snapshot_sha256": "efc71020b77322a07481e6466780d34fa9a9180c712ba4630e4935a02b14942d",
+      "source_sha256": "efc71020b77322a07481e6466780d34fa9a9180c712ba4630e4935a02b14942d"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/SRR23286303.ucsc-completed.json",
+      "snapshot": "source/config/SRR23286303.ucsc-completed.json",
+      "snapshot_sha256": "a5ffc632d2292f1df1f8526891f114a732779681bb5201137ce8b70cdbee6d45",
+      "source_sha256": "a5ffc632d2292f1df1f8526891f114a732779681bb5201137ce8b70cdbee6d45"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/delivery-validation.json",
+      "snapshot": "source/config/delivery-validation.json",
+      "snapshot_sha256": "edfde81bac0dfd004a4dda688ea87c609653615097075fb804bfb06bc7111220",
+      "source_sha256": "edfde81bac0dfd004a4dda688ea87c609653615097075fb804bfb06bc7111220"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/grcm39-completed.json",
+      "snapshot": "source/config/grcm39-completed.json",
+      "snapshot_sha256": "0326dd4c1924415553b8569e54efffc97a8c9e22f006a38e36d7c11c13318bf9",
+      "source_sha256": "0326dd4c1924415553b8569e54efffc97a8c9e22f006a38e36d7c11c13318bf9"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/initial-rnaseq-trial.json",
+      "snapshot": "source/config/initial-rnaseq-trial.json",
+      "snapshot_sha256": "6b0473cce1ba07f3365f4bbd2426baea79e4c6fafbbd3f976d6dd0102bfd2475",
+      "source_sha256": "6b0473cce1ba07f3365f4bbd2426baea79e4c6fafbbd3f976d6dd0102bfd2475"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/pMN_Input.commands.json",
+      "snapshot": "source/config/pMN_Input.commands.json",
+      "snapshot_sha256": "00900d69bc29729488ed2cf41115ffb2b6c62405dd852a294e5f3854a8f05d14",
+      "source_sha256": "00900d69bc29729488ed2cf41115ffb2b6c62405dd852a294e5f3854a8f05d14"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/pMN_WGA.commands.json",
+      "snapshot": "source/config/pMN_WGA.commands.json",
+      "snapshot_sha256": "7eeb680d07aab7447d6937b2f6da2b6b247f072c62a2dae177d0dbb8f5dd875d",
+      "source_sha256": "7eeb680d07aab7447d6937b2f6da2b6b247f072c62a2dae177d0dbb8f5dd875d"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/pmn-baseline-1915.json",
+      "snapshot": "source/config/pmn-baseline-1915.json",
+      "snapshot_sha256": "d5469277c99c10f8483feeb88de0a68f4bc78a240ecd362605d0176ae4d86c74",
+      "source_sha256": "d5469277c99c10f8483feeb88de0a68f4bc78a240ecd362605d0176ae4d86c74"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/reference-summary.json",
+      "snapshot": "source/config/reference-summary.json",
+      "snapshot_sha256": "b5b57390c30ed378d4d1564761842f90c4b96e340f32fdefc5b0766097bc6104",
+      "source_sha256": "b5b57390c30ed378d4d1564761842f90c4b96e340f32fdefc5b0766097bc6104"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/statistics-test.json",
+      "snapshot": "source/config/statistics-test.json",
+      "snapshot_sha256": "b40baa80ea53b27b88870f8f7008f82940aec021d3517521486e02d3fe844349",
+      "source_sha256": "b40baa80ea53b27b88870f8f7008f82940aec021d3517521486e02d3fe844349"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/trimming-test.json",
+      "snapshot": "source/config/trimming-test.json",
+      "snapshot_sha256": "f4a5ceb9f2c2582b40e5162c95b676f6a43ea9439caf4a5b18f51d8e482675c6",
+      "source_sha256": "f4a5ceb9f2c2582b40e5162c95b676f6a43ea9439caf4a5b18f51d8e482675c6"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/config/ucsc-fixture-test.json",
+      "snapshot": "source/config/ucsc-fixture-test.json",
+      "snapshot_sha256": "7b9e07b87f322114a2a24a77f8a8064d53c080c5610da9053ac4373ffb03a323",
+      "source_sha256": "7b9e07b87f322114a2a24a77f8a8064d53c080c5610da9053ac4373ffb03a323"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/logs/git-candidate-audit.json",
+      "snapshot": "source/logs/git-candidate-audit.json",
+      "snapshot_sha256": "8fc43f485659d5ac91e211fd95b1b686c6ab28f423447e53ada6e06ef73e9a92",
+      "source_sha256": "8fc43f485659d5ac91e211fd95b1b686c6ab28f423447e53ada6e06ef73e9a92"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/logs/git-object-repair.json",
+      "snapshot": "source/logs/git-object-repair.json",
+      "snapshot_sha256": "6efe20179fc007c8892bc2442d6205ccb937ba1948f6e3dbf091b31f3e74e2b2",
+      "source_sha256": "6efe20179fc007c8892bc2442d6205ccb937ba1948f6e3dbf091b31f3e74e2b2"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/align-rnaseq.py",
+      "snapshot": "source/script/align-rnaseq.py",
+      "snapshot_sha256": "5b0037ff3b80d6a99dfba2835fc798fdfdf911c24f000ab3b34dac895c5d7485",
+      "source_sha256": "5b0037ff3b80d6a99dfba2835fc798fdfdf911c24f000ab3b34dac895c5d7485"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/align-small-rna.py",
+      "snapshot": "source/script/align-small-rna.py",
+      "snapshot_sha256": "ef1cc96b26382482859a89b5b6754e02c27d02a7b9155ebbf59b8f1d2f0f6d9b",
+      "source_sha256": "ef1cc96b26382482859a89b5b6754e02c27d02a7b9155ebbf59b8f1d2f0f6d9b"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/audit-git-scope.py",
+      "snapshot": "source/script/audit-git-scope.py",
+      "snapshot_sha256": "01ec9c0a1344f18c4ff09dadc7d9965c2416c2fb98cd2851112f931d4d04a127",
+      "source_sha256": "01ec9c0a1344f18c4ff09dadc7d9965c2416c2fb98cd2851112f931d4d04a127"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/audit-inputs.py",
+      "snapshot": "source/script/audit-inputs.py",
+      "snapshot_sha256": "790372a959b0683a5b35c9b5381e87976891ab9bc7b631e044ecf2aa291d9d15",
+      "source_sha256": "790372a959b0683a5b35c9b5381e87976891ab9bc7b631e044ecf2aa291d9d15"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/audit-provenance.py",
+      "snapshot": "source/script/audit-provenance.py",
+      "snapshot_sha256": "fd4888edaae97728778bf7a25698aa9e28e33fb98846f23a6c4cda0eb4ef10d0",
+      "source_sha256": "fd4888edaae97728778bf7a25698aa9e28e33fb98846f23a6c4cda0eb4ef10d0"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/collapse-fastq.cpp",
+      "snapshot": "source/script/collapse-fastq.cpp",
+      "snapshot_sha256": "191775f7d76c892d94aaa38f0e69679cccb807f8a217f8098eec457b8026c192",
+      "source_sha256": "191775f7d76c892d94aaa38f0e69679cccb807f8a217f8098eec457b8026c192"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/compare-grcm39.py",
+      "snapshot": "source/script/compare-grcm39.py",
+      "snapshot_sha256": "612b20021754ade1fadfd4acab0eb8187b2a8c4b99190c5f3f58f098ce93ba6a",
+      "source_sha256": "612b20021754ade1fadfd4acab0eb8187b2a8c4b99190c5f3f58f098ce93ba6a"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/compare-rnaseq.py",
+      "snapshot": "source/script/compare-rnaseq.py",
+      "snapshot_sha256": "a42472cb1780dd7d90facc1db709a21e598c4807c592a6615695ac02f50dbffa",
+      "source_sha256": "a42472cb1780dd7d90facc1db709a21e598c4807c592a6615695ac02f50dbffa"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/diagnose-small-rna.py",
+      "snapshot": "source/script/diagnose-small-rna.py",
+      "snapshot_sha256": "459fb1277429b40cdf302a8536f0873de01df18faf74798776655a3f9da4ed32",
+      "source_sha256": "459fb1277429b40cdf302a8536f0873de01df18faf74798776655a3f9da4ed32"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/finish-all.sh",
+      "snapshot": "source/script/finish-all.sh",
+      "snapshot_sha256": "6e3f6e9bb6a25f4817f59a491b3d54cfb02818f790c08321c5d60e1d6eaffe1c",
+      "source_sha256": "6e3f6e9bb6a25f4817f59a491b3d54cfb02818f790c08321c5d60e1d6eaffe1c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/finish-comparisons.sh",
+      "snapshot": "source/script/finish-comparisons.sh",
+      "snapshot_sha256": "1c290dc4cc7e6b2c0a6ebf52572dc8cc934e4c15460f576103590b45ccc9eed5",
+      "source_sha256": "1c290dc4cc7e6b2c0a6ebf52572dc8cc934e4c15460f576103590b45ccc9eed5"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/normalize-grcm39.R",
+      "snapshot": "source/script/normalize-grcm39.R",
+      "snapshot_sha256": "1fd35113aa1cf6a1155ba93589245137f4bb51e12ba8e2450cfdda800bb7c74b",
+      "source_sha256": "1fd35113aa1cf6a1155ba93589245137f4bb51e12ba8e2450cfdda800bb7c74b"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/normalize-rnaseq.R",
+      "snapshot": "source/script/normalize-rnaseq.R",
+      "snapshot_sha256": "adb18c0b25e3442c1b62b72c01cbe8efb948734941ebfcfb1dd5f65cae7947d2",
+      "source_sha256": "adb18c0b25e3442c1b62b72c01cbe8efb948734941ebfcfb1dd5f65cae7947d2"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/paper-grcm39.py",
+      "snapshot": "source/script/paper-grcm39.py",
+      "snapshot_sha256": "f381f2fa75664d9815f303d56f85bb0c22994b0bf73be717f68a03ef52f3d7d3",
+      "source_sha256": "f381f2fa75664d9815f303d56f85bb0c22994b0bf73be717f68a03ef52f3d7d3"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/prepare-reference.py",
+      "snapshot": "source/script/prepare-reference.py",
+      "snapshot_sha256": "f3251511aea489ebc408dd825bd3a24d9350e393a648ff91d38367d774e6eeff",
+      "source_sha256": "f3251511aea489ebc408dd825bd3a24d9350e393a648ff91d38367d774e6eeff"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/prepare-reference.sh",
+      "snapshot": "source/script/prepare-reference.sh",
+      "snapshot_sha256": "1f224fc13535f14a8c741b2d1294168d37680967b7be8aaa7d4300c5f172806f",
+      "source_sha256": "1f224fc13535f14a8c741b2d1294168d37680967b7be8aaa7d4300c5f172806f"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/preprocess.py",
+      "snapshot": "source/script/preprocess.py",
+      "snapshot_sha256": "3b789a55777d0266b6a81fc687ec2992dd4b21c37411366a7afdc9ff2db17639",
+      "source_sha256": "3b789a55777d0266b6a81fc687ec2992dd4b21c37411366a7afdc9ff2db17639"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/reanalyze-pmn-glycorna.py",
+      "snapshot": "source/script/reanalyze-pmn-glycorna.py",
+      "snapshot_sha256": "a84ce6415268bd9c947c795deb635df23e2ac3e53c1c1464f27ffed3f87ec462",
+      "source_sha256": "a84ce6415268bd9c947c795deb635df23e2ac3e53c1c1464f27ffed3f87ec462"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/reproduce.sh",
+      "snapshot": "source/script/reproduce.sh",
+      "snapshot_sha256": "f28d91938aa7d2d0448e022da7ecb487bf095a1cc1be8738f8589ca33138f865",
+      "source_sha256": "f28d91938aa7d2d0448e022da7ecb487bf095a1cc1be8738f8589ca33138f865"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/rerun-rnaseq-ucsc.py",
+      "snapshot": "source/script/rerun-rnaseq-ucsc.py",
+      "snapshot_sha256": "7f9cbe2cbd31f7750f95fdb63961eb7e2c1d6ecc992876d52e879ba09b7b16f7",
+      "source_sha256": "7f9cbe2cbd31f7750f95fdb63961eb7e2c1d6ecc992876d52e879ba09b7b16f7"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/summarize-small-rna-types.py",
+      "snapshot": "source/script/summarize-small-rna-types.py",
+      "snapshot_sha256": "74fcc485c968139ad02b33b622ae7237698b94cf89858a7498c77183d9ca5b80",
+      "source_sha256": "74fcc485c968139ad02b33b622ae7237698b94cf89858a7498c77183d9ca5b80"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/summarize-small-rna.py",
+      "snapshot": "source/script/summarize-small-rna.py",
+      "snapshot_sha256": "bf39fb68a81e9e16ea3e56607cfe41d7eb3309951f3da5ca6a94c9e32b445a4b",
+      "source_sha256": "bf39fb68a81e9e16ea3e56607cfe41d7eb3309951f3da5ca6a94c9e32b445a4b"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/test-pmn-glycorna.py",
+      "snapshot": "source/script/test-pmn-glycorna.py",
+      "snapshot_sha256": "0ccd85bce1ee7e24ee97f1f6b966a7a0922ef00354b95d2d78ad9019839a189e",
+      "source_sha256": "0ccd85bce1ee7e24ee97f1f6b966a7a0922ef00354b95d2d78ad9019839a189e"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/test-statistics.py",
+      "snapshot": "source/script/test-statistics.py",
+      "snapshot_sha256": "eef7b76efc0bd718e02e9043577d1013885e99a6409bac636aed856fe1a935eb",
+      "source_sha256": "eef7b76efc0bd718e02e9043577d1013885e99a6409bac636aed856fe1a935eb"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/test-trimming.py",
+      "snapshot": "source/script/test-trimming.py",
+      "snapshot_sha256": "ac236db453a5f4c1304a5747d69bbc4ce547f99d5da465bda4ad0883056ebcc9",
+      "source_sha256": "ac236db453a5f4c1304a5747d69bbc4ce547f99d5da465bda4ad0883056ebcc9"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/validate-delivery.py",
+      "snapshot": "source/script/validate-delivery.py",
+      "snapshot_sha256": "fc3fd811da8f1aaf20e53f9899e12922fdf95a5c2fc4903904c62ca917e0407f",
+      "source_sha256": "fc3fd811da8f1aaf20e53f9899e12922fdf95a5c2fc4903904c62ca917e0407f"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/24-Cell-rerun-GSE224128/script/write-report.py",
+      "snapshot": "source/script/write-report.py",
+      "snapshot_sha256": "93b6ec6fb1a3a25d57d2d4d6802486accdaa74705c11c41203c414b547ab62cd",
+      "source_sha256": "93b6ec6fb1a3a25d57d2d4d6802486accdaa74705c11c41203c414b547ab62cd"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/src/cell24-reference-quantification.py",
+      "snapshot": "main/src/web_cell24_annotations.py",
+      "snapshot_sha256": "e733ba916e684cb21bff308339c7613a6b58d2da63e5a7a3557fa9091247a3d4",
+      "source_sha256": "e733ba916e684cb21bff308339c7613a6b58d2da63e5a7a3557fa9091247a3d4"
+    }
+  ],
+  "original_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/24-Cell-rerun-GSE224128",
+  "payload": [
+    {
+      "bytes": 6006,
+      "executable": false,
+      "path": "main/Snakefile",
+      "sha256": "e08b7311a823e2cefd302534720342704196d93892ad385e95b55192458047ed"
+    },
+    {
+      "bytes": 309,
+      "executable": false,
+      "path": "main/config/assay-scope.json",
+      "sha256": "cd6e2c6ec63ed2ce43f82f729922c01afcbb09e06617b4b4cb7a2bf3d4629454"
+    },
+    {
+      "bytes": 243,
+      "executable": false,
+      "path": "main/config/cell24-identification.json",
+      "sha256": "1603132e3fcea2a865cc61a75acc3efa731f90e7253efcc3eed298d29a772d5e"
+    },
+    {
+      "bytes": 3073,
+      "executable": false,
+      "path": "main/config/config.json",
+      "sha256": "faad611bfa52144fd7daa4f611716cf98578ccb36975c206620221b479267f74"
+    },
+    {
+      "bytes": 1344,
+      "executable": false,
+      "path": "main/config/references.json",
+      "sha256": "bf7fff009cb307e04e079edc757c4590276baaab578399c087f38da753443f9b"
+    },
+    {
+      "bytes": 2126,
+      "executable": false,
+      "path": "main/config/samples.tsv",
+      "sha256": "a83259677339c3a31b7ef5634a432a6ea09aa8c1d5d26253093236a27d1f1123"
+    },
+    {
+      "bytes": 23397,
+      "executable": false,
+      "path": "main/config/source-workflow.json",
+      "sha256": "8a219adc69853994cfac4cdd8f45500c63bc02a2b1b7aba7af5dd17dbfa845a9"
+    },
+    {
+      "bytes": 404,
+      "executable": false,
+      "path": "main/envs/glycorna.yaml",
+      "sha256": "390cb929091b2d5ac972bc5933220dee518951af319a2523126c601f042927b2"
+    },
+    {
+      "bytes": 15669,
+      "executable": false,
+      "path": "main/src/cell21-analysis.py",
+      "sha256": "74f19995c73852bd2138830466b65cf11138e3fdaca7033094e595d44dd13917"
+    },
+    {
+      "bytes": 16766,
+      "executable": false,
+      "path": "main/src/cell24-analysis.py",
+      "sha256": "e14915895b3b9ef005c618583031a32c020151385c222e3951633063696d0ff4"
+    },
+    {
+      "bytes": 26535,
+      "executable": false,
+      "path": "main/src/cohort-analysis.py",
+      "sha256": "1e905e79f315d38911d08c84def8e3c8950d1b38a439f5bf63deb0ed4df5d306"
+    },
+    {
+      "bytes": 3792,
+      "executable": false,
+      "path": "main/src/ont-edger.R",
+      "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "bytes": 1302,
+      "executable": false,
+      "path": "main/src/vegf-counts.py",
+      "sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+    },
+    {
+      "bytes": 9670,
+      "executable": false,
+      "path": "main/src/web_cell24_annotations.py",
+      "sha256": "e733ba916e684cb21bff308339c7613a6b58d2da63e5a7a3557fa9091247a3d4"
+    },
+    {
+      "bytes": 29306,
+      "executable": false,
+      "path": "main/src/workflow-runtime.py",
+      "sha256": "590f289b65e52b264855325f016d826b7d304a0b87777d44076f72a3fd3b851c"
+    },
+    {
+      "bytes": 2162,
+      "executable": false,
+      "path": "source/config/DiffHoxB8_Bio.commands.json",
+      "sha256": "937b8cb9a6c286fdf7cf917792c4e075f252933a141b82b680672719bf7cf5d5"
+    },
+    {
+      "bytes": 2189,
+      "executable": false,
+      "path": "source/config/DiffHoxB8_BioPNG.commands.json",
+      "sha256": "12efdaedba7929169f942be1aa7fba40994f4f8f41625d60f1a3cee06c0119f4"
+    },
+    {
+      "bytes": 2180,
+      "executable": false,
+      "path": "source/config/DiffHoxB8_Input.commands.json",
+      "sha256": "575e5ff116da0cefe5ec2a3c614c49576bb5191725e992c577189971d8de90bc"
+    },
+    {
+      "bytes": 2162,
+      "executable": false,
+      "path": "source/config/DiffHoxB8_WGA.commands.json",
+      "sha256": "cec421dccc87a2232e1d6e3813f6b65e5cfeb3bbad5da8fcb4ffc1f98448cbee"
+    },
+    {
+      "bytes": 2126,
+      "executable": false,
+      "path": "source/config/HoxB8_Bio.commands.json",
+      "sha256": "f529a3ddca7d0f7850711e7a282eb3d3ec5730bb5ce44b0dbf103a65554da0d6"
+    },
+    {
+      "bytes": 2144,
+      "executable": false,
+      "path": "source/config/HoxB8_Input.commands.json",
+      "sha256": "8ecdf08988a381ac8b09a1e31cfd0b883a9aa2fe62dcb2a551806efbbe148934"
+    },
+    {
+      "bytes": 2126,
+      "executable": false,
+      "path": "source/config/HoxB8_WGA.commands.json",
+      "sha256": "11b4862ba32212e23e027792de560275094595cbbf81049a72bf9b8c0757b0b7"
+    },
+    {
+      "bytes": 734,
+      "executable": false,
+      "path": "source/config/SRR23286300.commands.json",
+      "sha256": "570f777181138791108c1865187ac9c63e1f2a0d6a3a5fe444dbdc0d1d42a4d5"
+    },
+    {
+      "bytes": 1050,
+      "executable": false,
+      "path": "source/config/SRR23286300.grcm39-commands.json",
+      "sha256": "d9ff00788c876e93220beb96b3e1c7ce399378886589016b58d9efc6212c6d09"
+    },
+    {
+      "bytes": 1640,
+      "executable": false,
+      "path": "source/config/SRR23286300.memory-temporaries.json",
+      "sha256": "1695728ef3184d5b5a62a5dd5e6d60d0d516a46a77b9537446355ddd457b233d"
+    },
+    {
+      "bytes": 2108,
+      "executable": false,
+      "path": "source/config/SRR23286300.ucsc-commands.json",
+      "sha256": "017869d5674c5e5eb6d9313ee72f8bbbb50e206540e04e3206680147acae32b5"
+    },
+    {
+      "bytes": 38,
+      "executable": false,
+      "path": "source/config/SRR23286300.ucsc-completed.json",
+      "sha256": "5ac4f32043c18efaa561b93aaa6ca3a1993043e5d2dd7b4204c8cec22f585287"
+    },
+    {
+      "bytes": 734,
+      "executable": false,
+      "path": "source/config/SRR23286301.commands.json",
+      "sha256": "e9217f0fa20594cdb578da46e0ae7cb939ed8374b72f60b921fe78ab3eac3e1b"
+    },
+    {
+      "bytes": 1050,
+      "executable": false,
+      "path": "source/config/SRR23286301.grcm39-commands.json",
+      "sha256": "38ce88510bc76fd12a91ab2db5c4eb955874e685e180b08f6b08f143d77d9207"
+    },
+    {
+      "bytes": 1640,
+      "executable": false,
+      "path": "source/config/SRR23286301.memory-temporaries.json",
+      "sha256": "91d6b7c7db43e9d174f47c903e6aabccba5a85aec488dac582cde64c1bfe2208"
+    },
+    {
+      "bytes": 2108,
+      "executable": false,
+      "path": "source/config/SRR23286301.ucsc-commands.json",
+      "sha256": "29e971939f7c3ff407c53d778ae34783b84f50a9f0a1bc1a539a46a4ccdb4188"
+    },
+    {
+      "bytes": 38,
+      "executable": false,
+      "path": "source/config/SRR23286301.ucsc-completed.json",
+      "sha256": "5889c02ee18f0b3e0adc8a5d1c8a3ffd27e809e78065e7879201c92090c8249d"
+    },
+    {
+      "bytes": 734,
+      "executable": false,
+      "path": "source/config/SRR23286302.commands.json",
+      "sha256": "952ac97d10216a3efea9950fde8555816badf67e955b8f4e54f168e6448b7445"
+    },
+    {
+      "bytes": 38,
+      "executable": false,
+      "path": "source/config/SRR23286302.completed.json",
+      "sha256": "b0a47aaf8eafb80f4535ffae5bb86147b388ad573c29aa22a403b31797c48a48"
+    },
+    {
+      "bytes": 1050,
+      "executable": false,
+      "path": "source/config/SRR23286302.grcm39-commands.json",
+      "sha256": "f8abff68bdb57d143dcbb1aa69d47b918b02ee9c837e9e15fe39b6f2c753148f"
+    },
+    {
+      "bytes": 1640,
+      "executable": false,
+      "path": "source/config/SRR23286302.memory-temporaries.json",
+      "sha256": "6acaafb569df37d191f0b4ba1eeee26c40bc6970967e5e940a97fbde33b6afc1"
+    },
+    {
+      "bytes": 2108,
+      "executable": false,
+      "path": "source/config/SRR23286302.ucsc-commands.json",
+      "sha256": "346682c3fe24f9bc6e8ab80b369e898c26abe8123898d9596cc30fcfe02c314d"
+    },
+    {
+      "bytes": 38,
+      "executable": false,
+      "path": "source/config/SRR23286302.ucsc-completed.json",
+      "sha256": "b0a47aaf8eafb80f4535ffae5bb86147b388ad573c29aa22a403b31797c48a48"
+    },
+    {
+      "bytes": 734,
+      "executable": false,
+      "path": "source/config/SRR23286303.commands.json",
+      "sha256": "2f2405791e6e1199ffc51d545a0cf4becf084651b046d23062f7e7da79af5595"
+    },
+    {
+      "bytes": 38,
+      "executable": false,
+      "path": "source/config/SRR23286303.completed.json",
+      "sha256": "a5ffc632d2292f1df1f8526891f114a732779681bb5201137ce8b70cdbee6d45"
+    },
+    {
+      "bytes": 1050,
+      "executable": false,
+      "path": "source/config/SRR23286303.grcm39-commands.json",
+      "sha256": "0a2ce40e11ff48ce029f2f1af6fe12b21c4ad6c114caf737fe2bf28b9d207d58"
+    },
+    {
+      "bytes": 1640,
+      "executable": false,
+      "path": "source/config/SRR23286303.memory-temporaries.json",
+      "sha256": "a05b38f1627e62f2c51f6931fa25528ae6c4b331d7c7660eb216ef6bc9218356"
+    },
+    {
+      "bytes": 2108,
+      "executable": false,
+      "path": "source/config/SRR23286303.ucsc-commands.json",
+      "sha256": "efc71020b77322a07481e6466780d34fa9a9180c712ba4630e4935a02b14942d"
+    },
+    {
+      "bytes": 38,
+      "executable": false,
+      "path": "source/config/SRR23286303.ucsc-completed.json",
+      "sha256": "a5ffc632d2292f1df1f8526891f114a732779681bb5201137ce8b70cdbee6d45"
+    },
+    {
+      "bytes": 1384,
+      "executable": false,
+      "path": "source/config/delivery-validation.json",
+      "sha256": "edfde81bac0dfd004a4dda688ea87c609653615097075fb804bfb06bc7111220"
+    },
+    {
+      "bytes": 30,
+      "executable": false,
+      "path": "source/config/grcm39-completed.json",
+      "sha256": "0326dd4c1924415553b8569e54efffc97a8c9e22f006a38e36d7c11c13318bf9"
+    },
+    {
+      "bytes": 335,
+      "executable": false,
+      "path": "source/config/initial-rnaseq-trial.json",
+      "sha256": "6b0473cce1ba07f3365f4bbd2426baea79e4c6fafbbd3f976d6dd0102bfd2475"
+    },
+    {
+      "bytes": 2126,
+      "executable": false,
+      "path": "source/config/pMN_Input.commands.json",
+      "sha256": "00900d69bc29729488ed2cf41115ffb2b6c62405dd852a294e5f3854a8f05d14"
+    },
+    {
+      "bytes": 2108,
+      "executable": false,
+      "path": "source/config/pMN_WGA.commands.json",
+      "sha256": "7eeb680d07aab7447d6937b2f6da2b6b247f072c62a2dae177d0dbb8f5dd875d"
+    },
+    {
+      "bytes": 479,
+      "executable": false,
+      "path": "source/config/pmn-baseline-1915.json",
+      "sha256": "d5469277c99c10f8483feeb88de0a68f4bc78a240ecd362605d0176ae4d86c74"
+    },
+    {
+      "bytes": 641,
+      "executable": false,
+      "path": "source/config/reference-summary.json",
+      "sha256": "b5b57390c30ed378d4d1564761842f90c4b96e340f32fdefc5b0766097bc6104"
+    },
+    {
+      "bytes": 142,
+      "executable": false,
+      "path": "source/config/statistics-test.json",
+      "sha256": "b40baa80ea53b27b88870f8f7008f82940aec021d3517521486e02d3fe844349"
+    },
+    {
+      "bytes": 138,
+      "executable": false,
+      "path": "source/config/trimming-test.json",
+      "sha256": "f4a5ceb9f2c2582b40e5162c95b676f6a43ea9439caf4a5b18f51d8e482675c6"
+    },
+    {
+      "bytes": 228,
+      "executable": false,
+      "path": "source/config/ucsc-fixture-test.json",
+      "sha256": "7b9e07b87f322114a2a24a77f8a8064d53c080c5610da9053ac4373ffb03a323"
+    },
+    {
+      "bytes": 246,
+      "executable": false,
+      "path": "source/logs/git-candidate-audit.json",
+      "sha256": "8fc43f485659d5ac91e211fd95b1b686c6ab28f423447e53ada6e06ef73e9a92"
+    },
+    {
+      "bytes": 193,
+      "executable": false,
+      "path": "source/logs/git-object-repair.json",
+      "sha256": "6efe20179fc007c8892bc2442d6205ccb937ba1948f6e3dbf091b31f3e74e2b2"
+    },
+    {
+      "bytes": 1631,
+      "executable": false,
+      "path": "source/script/align-rnaseq.py",
+      "sha256": "5b0037ff3b80d6a99dfba2835fc798fdfdf911c24f000ab3b34dac895c5d7485"
+    },
+    {
+      "bytes": 2790,
+      "executable": false,
+      "path": "source/script/align-small-rna.py",
+      "sha256": "ef1cc96b26382482859a89b5b6754e02c27d02a7b9155ebbf59b8f1d2f0f6d9b"
+    },
+    {
+      "bytes": 1217,
+      "executable": false,
+      "path": "source/script/audit-git-scope.py",
+      "sha256": "01ec9c0a1344f18c4ff09dadc7d9965c2416c2fb98cd2851112f931d4d04a127"
+    },
+    {
+      "bytes": 1646,
+      "executable": false,
+      "path": "source/script/audit-inputs.py",
+      "sha256": "790372a959b0683a5b35c9b5381e87976891ab9bc7b631e044ecf2aa291d9d15"
+    },
+    {
+      "bytes": 2918,
+      "executable": false,
+      "path": "source/script/audit-provenance.py",
+      "sha256": "fd4888edaae97728778bf7a25698aa9e28e33fb98846f23a6c4cda0eb4ef10d0"
+    },
+    {
+      "bytes": 2299,
+      "executable": false,
+      "path": "source/script/collapse-fastq.cpp",
+      "sha256": "191775f7d76c892d94aaa38f0e69679cccb807f8a217f8098eec457b8026c192"
+    },
+    {
+      "bytes": 2709,
+      "executable": false,
+      "path": "source/script/compare-grcm39.py",
+      "sha256": "612b20021754ade1fadfd4acab0eb8187b2a8c4b99190c5f3f58f098ce93ba6a"
+    },
+    {
+      "bytes": 5444,
+      "executable": false,
+      "path": "source/script/compare-rnaseq.py",
+      "sha256": "a42472cb1780dd7d90facc1db709a21e598c4807c592a6615695ac02f50dbffa"
+    },
+    {
+      "bytes": 3078,
+      "executable": false,
+      "path": "source/script/diagnose-small-rna.py",
+      "sha256": "459fb1277429b40cdf302a8536f0873de01df18faf74798776655a3f9da4ed32"
+    },
+    {
+      "bytes": 1035,
+      "executable": false,
+      "path": "source/script/finish-all.sh",
+      "sha256": "6e3f6e9bb6a25f4817f59a491b3d54cfb02818f790c08321c5d60e1d6eaffe1c"
+    },
+    {
+      "bytes": 1176,
+      "executable": false,
+      "path": "source/script/finish-comparisons.sh",
+      "sha256": "1c290dc4cc7e6b2c0a6ebf52572dc8cc934e4c15460f576103590b45ccc9eed5"
+    },
+    {
+      "bytes": 1654,
+      "executable": false,
+      "path": "source/script/normalize-grcm39.R",
+      "sha256": "1fd35113aa1cf6a1155ba93589245137f4bb51e12ba8e2450cfdda800bb7c74b"
+    },
+    {
+      "bytes": 1325,
+      "executable": false,
+      "path": "source/script/normalize-rnaseq.R",
+      "sha256": "adb18c0b25e3442c1b62b72c01cbe8efb948734941ebfcfb1dd5f65cae7947d2"
+    },
+    {
+      "bytes": 2793,
+      "executable": false,
+      "path": "source/script/paper-grcm39.py",
+      "sha256": "f381f2fa75664d9815f303d56f85bb0c22994b0bf73be717f68a03ef52f3d7d3"
+    },
+    {
+      "bytes": 2917,
+      "executable": false,
+      "path": "source/script/prepare-reference.py",
+      "sha256": "f3251511aea489ebc408dd825bd3a24d9350e393a648ff91d38367d774e6eeff"
+    },
+    {
+      "bytes": 1231,
+      "executable": false,
+      "path": "source/script/prepare-reference.sh",
+      "sha256": "1f224fc13535f14a8c741b2d1294168d37680967b7be8aaa7d4300c5f172806f"
+    },
+    {
+      "bytes": 1042,
+      "executable": false,
+      "path": "source/script/preprocess.py",
+      "sha256": "3b789a55777d0266b6a81fc687ec2992dd4b21c37411366a7afdc9ff2db17639"
+    },
+    {
+      "bytes": 13728,
+      "executable": false,
+      "path": "source/script/reanalyze-pmn-glycorna.py",
+      "sha256": "a84ce6415268bd9c947c795deb635df23e2ac3e53c1c1464f27ffed3f87ec462"
+    },
+    {
+      "bytes": 1719,
+      "executable": false,
+      "path": "source/script/reproduce.sh",
+      "sha256": "f28d91938aa7d2d0448e022da7ecb487bf095a1cc1be8738f8589ca33138f865"
+    },
+    {
+      "bytes": 6885,
+      "executable": false,
+      "path": "source/script/rerun-rnaseq-ucsc.py",
+      "sha256": "7f9cbe2cbd31f7750f95fdb63961eb7e2c1d6ecc992876d52e879ba09b7b16f7"
+    },
+    {
+      "bytes": 46218,
+      "executable": false,
+      "path": "source/script/summarize-small-rna-types.py",
+      "sha256": "74fcc485c968139ad02b33b622ae7237698b94cf89858a7498c77183d9ca5b80"
+    },
+    {
+      "bytes": 10019,
+      "executable": false,
+      "path": "source/script/summarize-small-rna.py",
+      "sha256": "bf39fb68a81e9e16ea3e56607cfe41d7eb3309951f3da5ca6a94c9e32b445a4b"
+    },
+    {
+      "bytes": 1700,
+      "executable": false,
+      "path": "source/script/test-pmn-glycorna.py",
+      "sha256": "0ccd85bce1ee7e24ee97f1f6b966a7a0922ef00354b95d2d78ad9019839a189e"
+    },
+    {
+      "bytes": 1465,
+      "executable": false,
+      "path": "source/script/test-statistics.py",
+      "sha256": "eef7b76efc0bd718e02e9043577d1013885e99a6409bac636aed856fe1a935eb"
+    },
+    {
+      "bytes": 1960,
+      "executable": false,
+      "path": "source/script/test-trimming.py",
+      "sha256": "ac236db453a5f4c1304a5747d69bbc4ce547f99d5da465bda4ad0883056ebcc9"
+    },
+    {
+      "bytes": 19068,
+      "executable": false,
+      "path": "source/script/validate-delivery.py",
+      "sha256": "fc3fd811da8f1aaf20e53f9899e12922fdf95a5c2fc4903904c62ca917e0407f"
+    },
+    {
+      "bytes": 42820,
+      "executable": false,
+      "path": "source/script/write-report.py",
+      "sha256": "93b6ec6fb1a3a25d57d2d4d6802486accdaa74705c11c41203c414b547ab62cd"
+    }
+  ],
+  "pipeline_id": "cell24",
+  "reference_combinations": 7,
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "schema_version": 2,
+  "source_webserver": "/mnt/raid/wutian/project/GlycoRNA_webserver",
+  "status": "source_snapshot_created_not_execution_accepted",
+  "template_revision": "isolated-v8"
+}

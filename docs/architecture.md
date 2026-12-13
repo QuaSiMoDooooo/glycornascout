@@ -7,6 +7,12 @@ YAML config / Python API / CLI
              |
        package validation
              |
+  plan -> render task contract
+             |
+   config.json + effective.json
+             |
+      execute: false stops
+             |
     runtime + registry binding
              |
   native template + reference contract
@@ -27,11 +33,40 @@ YAML config / Python API / CLI
 | `runtime` | Native path discovery, activation and doctor checks |
 | `autobuild` | Species resolution, source plans and downloads |
 | `ensembl_autobuild` | Official Ensembl resolution and non-core source compilation |
-| `engine` | Web/native design binding and full FASTQ execution |
+| `task_plan` | Pure task/operation planning and two-file contract materialization |
+| `engine` | Plan/render/execute phases and Web/native design binding |
 | `results` | Candidate lookup and FASTA selection |
-| `tools` | BLAST, secondary structure and motif adapters |
+| `tools` | BLAST, secondary structure and site/RNA motif adapters |
 | `api` | Stable Python API |
 | `cli` | Typer command surface |
+
+## Workflow identity boundary
+
+`catalog.Workflow` is the public naming source: `public_id` is the stable
+machine-readable identifier and `display_name` is the human-readable label.
+The runtime adapter alone maps those identities to native template and assay
+keys. The frozen package contract and sample-role tables use public IDs. Native
+designs and reference bundles are projected back to `workflow_id` before they
+leave the adapter; result exports apply the same projection to TSV, JSON, FASTA
+headers and native archives.
+
+## Two-phase execution
+
+`plan` validates typed inputs, resolves lexical paths and computes effective
+parameters. `render_config` writes only `config.json` and `effective.json`.
+Neither phase discovers or activates the runtime, changes `sys.path` or
+environment variables, downloads sources, unpacks references, builds indexes or
+starts subprocesses.
+
+`execute` is the only side-effect phase. It revalidates custom reference sources
+to detect deletion or replacement after planning, then prepares the reference,
+activates the native runtime and dispatches the native workflow. A custom `root`
+is archived into the task directory; a custom `bundle`/`zip` is consumed by the
+native preparation path. Auto-build and all network access occur only here.
+
+CLI `identify --dry-run`, `reference --dry-run`, `export --dry-run` and
+`tool --dry-run` use the same boundary. `reference` is plan-only by default;
+`--write-template`, `--download` and `--build` explicitly enter execution.
 
 ## Source of truth
 
@@ -43,7 +78,7 @@ tests or reference identities.
 
 - `WebserverEngine` depends on runtime paths and explicit registry state.
 - Tool adapters depend on public result files and native callable interfaces.
-- Network access is isolated in auto-build planning and download.
+- Network access is isolated in the execution phase.
 - Tests replace external execution with pure transformations and fixtures.
 
 ## Data integrity
@@ -57,8 +92,9 @@ The package validates:
 - workflow-specific minimum designs;
 - core versus custom/auto-build species;
 - Ensembl-only workflow eligibility, assembly accession, release and taxonomy;
-- reference ZIP presence;
-- existing output protection.
+- custom `root` versus `bundle`/`zip` exclusivity and source safety;
+- sample fields that the native design cannot consume;
+- existing output protection and idempotent plan materialization.
 
 Native validation remains responsible for complete reference inventories,
 source checksums, count matrices and scientific acceptance.

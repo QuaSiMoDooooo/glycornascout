@@ -1,0 +1,31 @@
+{
+  "rnacentral_transcript_records": 38595,
+  "rna_types": {
+    "tRNA": 18295,
+    "snRNA": 2514,
+    "miRNA": 8810,
+    "snoRNA": 2499,
+    "pre_miRNA": 4671,
+    "precursor_RNA": 512,
+    "rRNA": 608,
+    "Y_RNA": 29,
+    "sRNA": 273,
+    "antisense_RNA": 45,
+    "ncRNA": 158,
+    "scaRNA": 7,
+    "SRP_RNA": 83,
+    "RNase_P_RNA": 19,
+    "other": 38,
+    "scRNA": 12,
+    "siRNA": 2,
+    "vault_RNA": 4,
+    "ribozyme": 2,
+    "telomerase_RNA": 7,
+    "RNase_MRP_RNA": 4,
+    "hammerhead_ribozyme": 3
+  },
+  "flank_nt": 50,
+  "45s_accession": "NR_046233.1",
+  "genome": "GRCm39 primary assembly Ensembl113",
+  "fallback": "UCSC mm10"
+}

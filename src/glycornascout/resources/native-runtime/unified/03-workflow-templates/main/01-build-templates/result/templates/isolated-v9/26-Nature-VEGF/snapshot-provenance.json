@@ -1,0 +1,379 @@
+{
+  "build_adapters": [
+    {
+      "after": "79e70a73ff6b30205b8723bf134698201d8faf54be475dd81e46ca1e616dc6a6",
+      "before": "94993f81550e9ea2025f6aaaf89afaf6706951c01fd7280b1245706ea856f382",
+      "file": "src/vegf-deseq2.R",
+      "matches": 1,
+      "parameter": "actual_input_libraries"
+    },
+    {
+      "adapter": "plain-and-mixed-fastq-inputs",
+      "source_sha256": "b0b36f1550363f5a5d55a990a5c40287cc5b4029d9253b5ac9628101360f0efd"
+    },
+    {
+      "adapter": "vegf-deterministic-umi-ties-and-read-order"
+    },
+    {
+      "adapter": "reproducibility",
+      "source": "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/reproducibility.py",
+      "source_sha256": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235"
+    }
+  ],
+  "builder_sources": {
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/01-test-analysis/main/01-run-analysis/script/run-workflow.py": "7e6e636017e2504b0316bc1a1e86ed4fdb94d9424958abe5886edc6dfb74a92d",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/script/build-templates.py": "7368c3cff3e1282261f64f74081eb4688cfa0b645ab538827da285553a67207f",
+    "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/script/template-bindings.py": "b0b36f1550363f5a5d55a990a5c40287cc5b4029d9253b5ac9628101360f0efd",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/cell24_bindings.py": "3c835958a2904ea5564b900305a7243e2ce897e56cf3258ce2092621cc878fd0",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/cohort_bindings.py": "038b8ab96ffd8331fbb19377679248f956d44479805c93e0755782e741877bc1",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/literature.py": "00abb7a64bd5785e74b6d6843135c7ecb28bfaad31e77a962849e7638e798062",
+    "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/reproducibility.py": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235"
+  },
+  "created_at": "2026-11-07T08:30:48.842704+00:00",
+  "files": [
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/Snakefile",
+      "snapshot": "main/Snakefile",
+      "snapshot_sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465",
+      "source_sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/config/assay-scope.json",
+      "snapshot": "main/config/assay-scope.json",
+      "snapshot_sha256": "8ce8a0310d6a99f90a9d1b4614963a5603bb5eb9eed70fe31062162e494e306f",
+      "source_sha256": "8ce8a0310d6a99f90a9d1b4614963a5603bb5eb9eed70fe31062162e494e306f"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/config/config.json",
+      "snapshot": "main/config/config.json",
+      "snapshot_sha256": "1685cd40975b8ee494b0b6055b7173e703d7d3bd712a8e03777f00762ca76224",
+      "source_sha256": "9b0a5740bc6e78e4257f3d27f1b2979a2d7d31e77a61ae89ff2925217a8025fc"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/config/references.json",
+      "snapshot": "main/config/references.json",
+      "snapshot_sha256": "93935b30eae8a56ab041dfaf98183ebc9c7cd3057d7b2b789b8b78f0d520304a",
+      "source_sha256": "36aa432053cf86796207b7ee158147947b705a32ae680903ee5a19cbaf821de1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/config/source-workflow.json",
+      "snapshot": "main/config/source-workflow.json",
+      "snapshot_sha256": "e5c62cc4e07699f43cba224bf256651eb47efcbc12911d75e3b57cf163a4a49c",
+      "source_sha256": "ba919b5a6114b5d53b2c393c37419c480203b58f9aa98756936cdd6fee33074a"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/envs/glycorna.yaml",
+      "snapshot": "main/envs/glycorna.yaml",
+      "snapshot_sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb",
+      "source_sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/src/cohort-analysis.py",
+      "snapshot": "main/src/cohort-analysis.py",
+      "snapshot_sha256": "8316d8b6e581230e612f8c36d61b418eb6883c073d6797332fe0dbcdcbef7bc8",
+      "source_sha256": "8316d8b6e581230e612f8c36d61b418eb6883c073d6797332fe0dbcdcbef7bc8"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/src/ont-edger.R",
+      "snapshot": "main/src/ont-edger.R",
+      "snapshot_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089",
+      "source_sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/src/vegf-counts.py",
+      "snapshot": "main/src/vegf-counts.py",
+      "snapshot_sha256": "c3b5083c0b8bdf6386b390c2d6344e8947657f33d18688826138005a1a418aa6",
+      "source_sha256": "fe315dfef5e5e1218781f09d7fe751b73b99874b887b69484957dc7d4284bfe1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/src/vegf-deseq2.R",
+      "snapshot": "main/src/vegf-deseq2.R",
+      "snapshot_sha256": "79e70a73ff6b30205b8723bf134698201d8faf54be475dd81e46ca1e616dc6a6",
+      "source_sha256": "94993f81550e9ea2025f6aaaf89afaf6706951c01fd7280b1245706ea856f382"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF/main/src/workflow-runtime.py",
+      "snapshot": "main/src/workflow-runtime.py",
+      "snapshot_sha256": "d270621ac456ad438dac077ddff18b1108f6c864abd45bfb24f4a0b7eb908732",
+      "source_sha256": "57124fbd4d3eac61b99684bc3c8201032cff69f1b53a976f2f7e82ff639643bd"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/02-align-count/script/align-dedup-count.py",
+      "snapshot": "source/main/02-align-count/script/align-dedup-count.py",
+      "snapshot_sha256": "80f5bbc76cfce2e0c2f62236d6fa98128605e72c3d78b1307e1101a0070961a7",
+      "source_sha256": "80f5bbc76cfce2e0c2f62236d6fa98128605e72c3d78b1307e1101a0070961a7"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/02-align-count/script/build-matrix.py",
+      "snapshot": "source/main/02-align-count/script/build-matrix.py",
+      "snapshot_sha256": "6c789df2f9b15b4b1481dffa3b213665e7182b5c7246b58a2455c5b0c105e8c1",
+      "source_sha256": "6c789df2f9b15b4b1481dffa3b213665e7182b5c7246b58a2455c5b0c105e8c1"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/02-align-count/script/build-reference.sh",
+      "snapshot": "source/main/02-align-count/script/build-reference.sh",
+      "snapshot_sha256": "bd4f53ca18d445515566025c3b58a48ec5532375142a5e39d0b524ed5f733f08",
+      "source_sha256": "bd4f53ca18d445515566025c3b58a48ec5532375142a5e39d0b524ed5f733f08"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/02-align-count/script/run-all.sh",
+      "snapshot": "source/main/02-align-count/script/run-all.sh",
+      "snapshot_sha256": "2f0e8e1e752e31d88904c931dc3b145374f2635f6e03d051740db4683dd58692",
+      "source_sha256": "2f0e8e1e752e31d88904c931dc3b145374f2635f6e03d051740db4683dd58692"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/03-differential-compare/script/aggregate-families.py",
+      "snapshot": "source/main/03-differential-compare/script/aggregate-families.py",
+      "snapshot_sha256": "8481bf3d4afcbfda27777942d32cfb49475e2a547493a6e15988f26cddbd2c97",
+      "source_sha256": "8481bf3d4afcbfda27777942d32cfb49475e2a547493a6e15988f26cddbd2c97"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/03-differential-compare/script/compare-author.py",
+      "snapshot": "source/main/03-differential-compare/script/compare-author.py",
+      "snapshot_sha256": "aeeb15bd06ee2bdfb63fd93a265ab009b13f67c943260d00a987dbfa1991c164",
+      "source_sha256": "aeeb15bd06ee2bdfb63fd93a265ab009b13f67c943260d00a987dbfa1991c164"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/03-differential-compare/script/compare-counts.py",
+      "snapshot": "source/main/03-differential-compare/script/compare-counts.py",
+      "snapshot_sha256": "d044f7c5479781dcc197f518a8c23db49c81f6277322b7b914e424832f42989c",
+      "source_sha256": "d044f7c5479781dcc197f518a8c23db49c81f6277322b7b914e424832f42989c"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/03-differential-compare/script/fit-deseq2.R",
+      "snapshot": "source/main/03-differential-compare/script/fit-deseq2.R",
+      "snapshot_sha256": "e60fe22e026ce9327a314af81b0e1798720365e0ff035e34e834adc2536300b7",
+      "source_sha256": "e60fe22e026ce9327a314af81b0e1798720365e0ff035e34e834adc2536300b7"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/03-differential-compare/script/plot-comparison.py",
+      "snapshot": "source/main/03-differential-compare/script/plot-comparison.py",
+      "snapshot_sha256": "1d9e2856c3e9a83580e5894cebc3a709aa1b0f5d9d7ee1d97b2f8f32831eb380",
+      "source_sha256": "1d9e2856c3e9a83580e5894cebc3a709aa1b0f5d9d7ee1d97b2f8f32831eb380"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/03-differential-compare/script/run-all.sh",
+      "snapshot": "source/main/03-differential-compare/script/run-all.sh",
+      "snapshot_sha256": "ccc9b19bfc7faebc8a1f0ffea8f8386c4d59b87d8ace1560c0134bb428bdfec5",
+      "source_sha256": "ccc9b19bfc7faebc8a1f0ffea8f8386c4d59b87d8ace1560c0134bb428bdfec5"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/26 Nature VEGF/main/03-differential-compare/script/summarize-reproduction.py",
+      "snapshot": "source/main/03-differential-compare/script/summarize-reproduction.py",
+      "snapshot_sha256": "fddc92df494d1149e8cec0aed3327f4e133896d8365509142d6d250b26369f3b",
+      "source_sha256": "fddc92df494d1149e8cec0aed3327f4e133896d8365509142d6d250b26369f3b"
+    },
+    {
+      "original": "/mnt/raid/wutian/project/GlycoRNA_webserver/main/webserver/glycoserver/reproducibility.py",
+      "snapshot": "main/src/web_reproducibility.py",
+      "snapshot_sha256": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235",
+      "source_sha256": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235"
+    }
+  ],
+  "original_workflow": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline/26 Nature VEGF",
+  "payload": [
+    {
+      "bytes": 5096,
+      "executable": false,
+      "path": "main/Snakefile",
+      "sha256": "c7cb75d6ced0b47f64070f7266e287f61d2724d7f02211fdf34632ae184f9465"
+    },
+    {
+      "bytes": 242,
+      "executable": false,
+      "path": "main/config/assay-scope.json",
+      "sha256": "8ce8a0310d6a99f90a9d1b4614963a5603bb5eb9eed70fe31062162e494e306f"
+    },
+    {
+      "bytes": 2346,
+      "executable": false,
+      "path": "main/config/config.json",
+      "sha256": "1685cd40975b8ee494b0b6055b7173e703d7d3bd712a8e03777f00762ca76224"
+    },
+    {
+      "bytes": 4922,
+      "executable": false,
+      "path": "main/config/references.json",
+      "sha256": "93935b30eae8a56ab041dfaf98183ebc9c7cd3057d7b2b789b8b78f0d520304a"
+    },
+    {
+      "bytes": 4967,
+      "executable": false,
+      "path": "main/config/samples.tsv",
+      "sha256": "036e6a100fe22c068cb399d4a2732bf04335dfe701ea4b93f435a57e54e6fda7"
+    },
+    {
+      "bytes": 4248,
+      "executable": false,
+      "path": "main/config/source-workflow.json",
+      "sha256": "e5c62cc4e07699f43cba224bf256651eb47efcbc12911d75e3b57cf163a4a49c"
+    },
+    {
+      "bytes": 391,
+      "executable": false,
+      "path": "main/envs/glycorna.yaml",
+      "sha256": "36572c6806adc02d95b642b685ff6124810445959740e58b2e4b033f9f5f42cb"
+    },
+    {
+      "bytes": 18465,
+      "executable": false,
+      "path": "main/src/cohort-analysis.py",
+      "sha256": "8316d8b6e581230e612f8c36d61b418eb6883c073d6797332fe0dbcdcbef7bc8"
+    },
+    {
+      "bytes": 3792,
+      "executable": false,
+      "path": "main/src/ont-edger.R",
+      "sha256": "6ead9d76b24ab61c8c45d71c4194994c370f8d1ef5acd7e130338d78abf72089"
+    },
+    {
+      "bytes": 847,
+      "executable": false,
+      "path": "main/src/vegf-counts.py",
+      "sha256": "c3b5083c0b8bdf6386b390c2d6344e8947657f33d18688826138005a1a418aa6"
+    },
+    {
+      "bytes": 7128,
+      "executable": false,
+      "path": "main/src/vegf-deseq2.R",
+      "sha256": "79e70a73ff6b30205b8723bf134698201d8faf54be475dd81e46ca1e616dc6a6"
+    },
+    {
+      "bytes": 5802,
+      "executable": false,
+      "path": "main/src/web_reproducibility.py",
+      "sha256": "aee8861e9172137d67c2c00fa64ebb8946b3df5e36e6ec3df21654344df99235"
+    },
+    {
+      "bytes": 31622,
+      "executable": false,
+      "path": "main/src/workflow-runtime.py",
+      "sha256": "d270621ac456ad438dac077ddff18b1108f6c864abd45bfb24f4a0b7eb908732"
+    },
+    {
+      "bytes": 4986,
+      "executable": true,
+      "path": "source/main/02-align-count/script/align-dedup-count.py",
+      "sha256": "80f5bbc76cfce2e0c2f62236d6fa98128605e72c3d78b1307e1101a0070961a7"
+    },
+    {
+      "bytes": 4166,
+      "executable": false,
+      "path": "source/main/02-align-count/script/build-matrix.py",
+      "sha256": "6c789df2f9b15b4b1481dffa3b213665e7182b5c7246b58a2455c5b0c105e8c1"
+    },
+    {
+      "bytes": 2124,
+      "executable": true,
+      "path": "source/main/02-align-count/script/build-reference.sh",
+      "sha256": "bd4f53ca18d445515566025c3b58a48ec5532375142a5e39d0b524ed5f733f08"
+    },
+    {
+      "bytes": 3455,
+      "executable": true,
+      "path": "source/main/02-align-count/script/run-all.sh",
+      "sha256": "2f0e8e1e752e31d88904c931dc3b145374f2635f6e03d051740db4683dd58692"
+    },
+    {
+      "bytes": 5513,
+      "executable": false,
+      "path": "source/main/03-differential-compare/script/aggregate-families.py",
+      "sha256": "8481bf3d4afcbfda27777942d32cfb49475e2a547493a6e15988f26cddbd2c97"
+    },
+    {
+      "bytes": 7520,
+      "executable": false,
+      "path": "source/main/03-differential-compare/script/compare-author.py",
+      "sha256": "aeeb15bd06ee2bdfb63fd93a265ab009b13f67c943260d00a987dbfa1991c164"
+    },
+    {
+      "bytes": 2482,
+      "executable": false,
+      "path": "source/main/03-differential-compare/script/compare-counts.py",
+      "sha256": "d044f7c5479781dcc197f518a8c23db49c81f6277322b7b914e424832f42989c"
+    },
+    {
+      "bytes": 6536,
+      "executable": false,
+      "path": "source/main/03-differential-compare/script/fit-deseq2.R",
+      "sha256": "e60fe22e026ce9327a314af81b0e1798720365e0ff035e34e834adc2536300b7"
+    },
+    {
+      "bytes": 4926,
+      "executable": false,
+      "path": "source/main/03-differential-compare/script/plot-comparison.py",
+      "sha256": "1d9e2856c3e9a83580e5894cebc3a709aa1b0f5d9d7ee1d97b2f8f32831eb380"
+    },
+    {
+      "bytes": 2461,
+      "executable": true,
+      "path": "source/main/03-differential-compare/script/run-all.sh",
+      "sha256": "ccc9b19bfc7faebc8a1f0ffea8f8386c4d59b87d8ace1560c0134bb428bdfec5"
+    },
+    {
+      "bytes": 2444,
+      "executable": false,
+      "path": "source/main/03-differential-compare/script/summarize-reproduction.py",
+      "sha256": "fddc92df494d1149e8cec0aed3327f4e133896d8365509142d6d250b26369f3b"
+    }
+  ],
+  "pipeline_id": "vegf",
+  "reference_bindings": {
+    "arabidopsis": {
+      "artifacts": 14,
+      "assets_manifest_sha256": "298f8f73ef1b8570a6e0926cb594bab7a6a55aee267f10608c238cfa8312d559",
+      "manifest_sha256": "d2f0696d0c412bac4b93c05bd9477c6fc16d5eaf31eb2c476bb96f6fcd6b5e27",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/vegf/native-curated-v2/arabidopsis",
+      "reference_revision": "native-curated-v2"
+    },
+    "fruit-fly": {
+      "artifacts": 14,
+      "assets_manifest_sha256": "282a0dac035c76e7d4b52ce272d78e035efb1360cdd2715c2806604cd371630e",
+      "manifest_sha256": "b8c128ed33d88c91416e629404eaf2e939c936d28fa80905cd9e558ee70675fb",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/vegf/native-curated-v2/fruit-fly",
+      "reference_revision": "native-curated-v2"
+    },
+    "human": {
+      "artifacts": 14,
+      "assets_manifest_sha256": "7ddb217ceed23c803dae6ae8e95267bf53789d53e0cde40b64dd02ff9daeff11",
+      "manifest_sha256": "fe45d585a4314bdfc15fb9cf840deef9afb065347e16c77386d0fa8f3079fffc",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/vegf/native-curated-v2/human",
+      "reference_revision": "native-curated-v2"
+    },
+    "mouse": {
+      "artifacts": 14,
+      "assets_manifest_sha256": "0ebb8c79b1f76d67492d952db9521881d7cc340a77815bda5bcaa85355c83baf",
+      "manifest_sha256": "89e688012658bf72814ab562414992c7fcdce94e9301c8652bf8158689588b56",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/vegf/native-curated-v2/mouse",
+      "reference_revision": "native-curated-v2"
+    },
+    "rat": {
+      "artifacts": 14,
+      "assets_manifest_sha256": "c1f7e59f781ffd504a39f100062bcc1d8a8ef3d4d3fb6ae01bdb3f7cf0b02d4f",
+      "manifest_sha256": "cf75529c4b1d508eae3cec922274e3b1503e86e36ae2c6ca7b5292c03694e575",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/vegf/native-curated-v2/rat",
+      "reference_revision": "native-curated-v2"
+    },
+    "yeast": {
+      "artifacts": 14,
+      "assets_manifest_sha256": "e00b05d88a13321a29a0a40a18457644ca2ef1102e48e2ebb65d15e57afa83c6",
+      "manifest_sha256": "1398f8c9d54a843f203c0d57797f6f955eb9f6e4f5efa4454ed030a2f93de91a",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/vegf/native-curated-v2/yeast",
+      "reference_revision": "native-curated-v2"
+    },
+    "zebrafish": {
+      "artifacts": 14,
+      "assets_manifest_sha256": "ecf7cf4b36c103f620896487e8c2ac945113c8da5969dacd35de3c44c6e72bf9",
+      "manifest_sha256": "350c2d5a185917460fc91a05c465c972f77aa16f05283f2ff0945891d357b695",
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/workflows/vegf/native-curated-v2/zebrafish",
+      "reference_revision": "native-curated-v2"
+    }
+  },
+  "reference_combinations": 7,
+  "reference_revision": "native-curated-v2",
+  "reference_snapshot": "unified-2026-11-07-v1",
+  "schema_version": 2,
+  "source_webserver": "/mnt/raid/wutian/project/GlycoRNA_webserver",
+  "status": "source_snapshot_created_not_execution_accepted",
+  "template_revision": "isolated-v9"
+}

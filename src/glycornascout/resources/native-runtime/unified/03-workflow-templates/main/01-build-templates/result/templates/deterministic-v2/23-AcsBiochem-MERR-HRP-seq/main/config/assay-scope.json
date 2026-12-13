@@ -1,0 +1,8 @@
+{
+  "allowed": [
+    "merr-hrp"
+  ],
+  "retained": "human/rat small ER 近邻 RNA；human total 为 HRP-ER 亲和富集及匹配 Input，仍针对 ER-RNA",
+  "excluded": "缺失的 APEX2-ERM 不伪造；total/input 仅作为其实际公开对比，不冒充正文 ER/ERM",
+  "evidence": "README.md §2.1、§2.2、§3"
+}

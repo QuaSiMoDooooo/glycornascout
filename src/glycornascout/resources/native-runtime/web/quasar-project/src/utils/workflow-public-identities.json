@@ -1,0 +1,14 @@
+{
+  "cell21": {"label": "GlycoRNA RT-stop mapping", "demo_id": "GlycoRNA-RT-stop-mapping", "legacy_demo_id": "21-Cell-GSE136967-demo"},
+  "cell24": {"label": "WGA glycoRNA profiling", "demo_id": "WGA-glycoRNA-profiling", "legacy_demo_id": "24-Cell-rerun-GSE224128-demo"},
+  "spcgrna": {"label": "SPCgRNA (N-glycoRNA)", "demo_id": "SPCgRNA-N-glycoRNA", "legacy_demo_id": "23-AnalChem-N-glycosylated-SPCgRNA-demo"},
+  "tnorna": {"label": "TnORNA (Tn-type O-glycoRNA)", "demo_id": "TnORNA-Tn-type-O-glycoRNA", "legacy_demo_id": "25-AnalChem-O-Glycosylated-TnORNA-demo"},
+  "rpal": {"label": "rPAL-seq", "demo_id": "rPAL-seq", "legacy_demo_id": "25-biorixv-rPAL-seq-demo"},
+  "ont": {"label": "GalNAz-ONT glycoRNA profiling", "demo_id": "GalNAz-ONT-glycoRNA-profiling", "legacy_demo_id": "25-NCB-GalNAz-seq-exosome-ONT-demo"},
+  "ev": {"label": "Large-EV glycoRNA profiling", "demo_id": "Large-EV-glycoRNA-profiling", "legacy_demo_id": "26-NSMB-EV-demo"},
+  "surface": {"label": "Surface-FISHseq", "demo_id": "Surface-FISHseq", "legacy_demo_id": "20-GB-Surface-seq-demo"},
+  "amour": {"label": "AMOUR", "demo_id": "AMOUR", "legacy_demo_id": "25-proteincell-AMOUR-demo"},
+  "scoops": {"label": "SCOOPS-seq", "demo_id": "SCOOPS-seq", "legacy_demo_id": "25-MolCell-SCOOPS-seq-demo"},
+  "vegf": {"label": "VEGF-A165 RNA capture", "demo_id": "VEGF-A165-RNA-capture", "legacy_demo_id": "26-Nature-VEGF-demo"},
+  "merr": {"label": "MERR HRP-seq", "demo_id": "MERR-HRP-seq", "legacy_demo_id": "23-AcsBiochem-MERR-HRP-seq-demo"}
+}

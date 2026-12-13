@@ -1,0 +1,21 @@
+{
+  "revision": "dfam4-human-consensus-v1",
+  "species": "human",
+  "taxid": 9606,
+  "scientific_name": "Homo sapiens",
+  "database": "Dfam",
+  "release": "4.0",
+  "source": {
+    "path": "dfam/4.0/Dfam-curated_only-1.embl.gz",
+    "url": "https://dfam.org/releases/Dfam_4.0/families/Dfam-curated_only-1.embl.gz",
+    "sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+    "md5": "bdb4c9d69c9f287c32c1a219d75c5c12"
+  },
+  "clade_policy": "target species and its ancestors from the same frozen EMBL OS/OC taxonomy; no sibling or descendant-only clades",
+  "included_repeat_types": ["DNA", "LINE", "LTR", "PLE", "RC", "Retroposon", "SINE", "Satellite", "Unknown"],
+  "excluded_host_rna_types": ["rRNA", "scRNA", "snRNA", "tRNA"],
+  "host_rna_policy": "host RNA families remain in the native RNA-reference and genome branches; do not relabel them as transposable elements",
+  "native_stage_name": "retroviral",
+  "sequence_policy": "complete curated family consensus, accession.version FASTA identifiers, no sequence-to-genome alignment and no historical sequence reuse",
+  "coordinate_policy": "family consensus reference, not a genomic locus; no exact assembly-specific source-to-genome annotation is supplied by these consensus records"
+}

@@ -1,0 +1,2 @@
+src/glycornascout/resources/native-runtime/web/runtime/rna-modifications/rna-modifications.tsv whitespace=-trailing-space
+src/glycornascout/resources/native-runtime/web/scripts/salmon-seed.patch whitespace=-trailing-space

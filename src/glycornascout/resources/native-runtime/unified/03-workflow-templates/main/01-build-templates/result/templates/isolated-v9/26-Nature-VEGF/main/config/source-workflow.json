@@ -1,0 +1,50 @@
+{
+  "source": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source",
+  "source_resolved": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source",
+  "files": [
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/02-align-count/script/align-dedup-count.py",
+      "sha256": "80f5bbc76cfce2e0c2f62236d6fa98128605e72c3d78b1307e1101a0070961a7"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/02-align-count/script/build-matrix.py",
+      "sha256": "6c789df2f9b15b4b1481dffa3b213665e7182b5c7246b58a2455c5b0c105e8c1"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/02-align-count/script/build-reference.sh",
+      "sha256": "bd4f53ca18d445515566025c3b58a48ec5532375142a5e39d0b524ed5f733f08"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/02-align-count/script/run-all.sh",
+      "sha256": "2f0e8e1e752e31d88904c931dc3b145374f2635f6e03d051740db4683dd58692"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/03-differential-compare/script/aggregate-families.py",
+      "sha256": "8481bf3d4afcbfda27777942d32cfb49475e2a547493a6e15988f26cddbd2c97"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/03-differential-compare/script/compare-author.py",
+      "sha256": "aeeb15bd06ee2bdfb63fd93a265ab009b13f67c943260d00a987dbfa1991c164"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/03-differential-compare/script/compare-counts.py",
+      "sha256": "d044f7c5479781dcc197f518a8c23db49c81f6277322b7b914e424832f42989c"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/03-differential-compare/script/fit-deseq2.R",
+      "sha256": "e60fe22e026ce9327a314af81b0e1798720365e0ff035e34e834adc2536300b7"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/03-differential-compare/script/plot-comparison.py",
+      "sha256": "1d9e2856c3e9a83580e5894cebc3a709aa1b0f5d9d7ee1d97b2f8f32831eb380"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/03-differential-compare/script/run-all.sh",
+      "sha256": "ccc9b19bfc7faebc8a1f0ffea8f8386c4d59b87d8ace1560c0134bb428bdfec5"
+    },
+    {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/03-workflow-templates/main/01-build-templates/result/templates/isolated-v9/26-Nature-VEGF/source/main/03-differential-compare/script/summarize-reproduction.py",
+      "sha256": "fddc92df494d1149e8cec0aed3327f4e133896d8365509142d6d250b26369f3b"
+    }
+  ]
+}
