@@ -1,12 +1,13 @@
 # Purpose: Materialize the checksum-pinned public quick-start result from the wheel
 # Created: 2026-12-12
 # Creator: Quasimodo
-# Last modified: 2026-12-12
+# Last modified: 2026-12-13
 """Checksum-pinned public examples shipped without Web runtime dependencies."""
 
 from __future__ import annotations
 
 import hashlib
+import json
 from importlib.resources import files
 from pathlib import Path
 
@@ -15,6 +16,10 @@ from glycornascout.execution import (
     OutputDirectoryTransaction,
     normalize_absolute_path,
     raise_domain_error,
+)
+from glycornascout.result_contract import (
+    COMPATIBILITY_MARKER,
+    packaged_example_compatibility_marker,
 )
 from glycornascout.runtime import public_native_label
 
@@ -80,6 +85,16 @@ def materialize_example(output_dir: str | Path) -> Path:
                 target = selected.joinpath(*relative.split("/"))
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
+            marker = selected / COMPATIBILITY_MARKER
+            marker.write_text(
+                json.dumps(
+                    packaged_example_compatibility_marker(EXAMPLE_ID),
+                    indent=2,
+                    sort_keys=True,
+                )
+                + "\n",
+                encoding="utf-8",
+            )
     except ResultError:
         raise
     except (OSError, RuntimeError, ValueError) as error:

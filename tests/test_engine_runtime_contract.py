@@ -279,7 +279,8 @@ def _modules(monkeypatch, entry=None) -> None:
 
 def _result_repository(monkeypatch) -> None:
     class Repository:
-        def __init__(self, directory, *, runtime):
+        def __init__(self, directory, *, runtime, allow_internal_staging=False):
+            assert allow_internal_staging is True
             self.directory = directory
 
         def export_table(self, kind, destination):
@@ -623,7 +624,8 @@ def test_execution_and_atomic_publication(tmp_path: Path, monkeypatch, failure: 
         return result
 
     class Repository:
-        def __init__(self, directory, *, runtime):
+        def __init__(self, directory, *, runtime, allow_internal_staging=False):
+            assert allow_internal_staging is True
             assert directory == output
 
         def export_table(self, kind, destination):

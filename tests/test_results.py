@@ -9,7 +9,7 @@ from types import ModuleType
 import pytest
 
 from glycornascout.errors import ResultError
-from glycornascout.result_contract import build_artifact_inventory
+from glycornascout.result_contract import COMPATIBILITY_MARKER, build_artifact_inventory
 from glycornascout.results import ResultRepository
 
 
@@ -24,6 +24,18 @@ def _result(tmp_path: Path) -> ResultRepository:
     )
     (result_dir / "candidate-annotations.json").write_text(
         '{"candidates":{"URS1":{"reference_ids":["URS1"]}}}\n',
+        encoding="utf-8",
+    )
+    (tmp_path / COMPATIBILITY_MARKER).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "kind": "legacy-result",
+                "status": "committed",
+                "candidate_namespace": "native",
+            }
+        )
+        + "\n",
         encoding="utf-8",
     )
     return ResultRepository(tmp_path)
@@ -167,8 +179,9 @@ def test_native_to_public_candidate_alias_map_is_ordered(tmp_path: Path) -> None
 
 def test_find_by_public_id_and_name(tmp_path: Path) -> None:
     repository = _result(tmp_path)
-    assert repository.find(rna_id="URS2")["candidate_id"] == "c2"
-    assert repository.find(rna_name="first RNA")["candidate_id"] == "c1"
+    assert repository.find(rna_id="URS2")["candidate_id"] == "Candidate-000002"
+    assert repository.find(rna_name="first RNA")["candidate_id"] == "Candidate-000001"
+    assert repository.find(rna_id="Candidate-000002")["rna_id"] == "URS2"
 
 
 def test_site_rows_with_one_rna_identity_are_not_ambiguous(tmp_path: Path) -> None:
@@ -179,7 +192,8 @@ def test_site_rows_with_one_rna_identity_are_not_ambiguous(tmp_path: Path) -> No
         "site-2\tURS1\tRNA one\tsecond\n",
         encoding="utf-8",
     )
-    assert repository.find(rna_id="URS1")["candidate_id"] == "site-1"
+    repository = ResultRepository(tmp_path)
+    assert repository.find(rna_id="URS1")["candidate_id"] == "Candidate-000001"
 
 
 def test_site_rows_with_multiple_rna_occurrences_require_a_choice(tmp_path: Path) -> None:
@@ -190,9 +204,12 @@ def test_site_rows_with_multiple_rna_occurrences_require_a_choice(tmp_path: Path
         "c2\tURS1\tchr2:10-20(-)\n",
         encoding="utf-8",
     )
+    repo = ResultRepository(tmp_path)
     with pytest.raises(ResultError, match="RNA occurrence"):
         repo.find(rna_id="URS1", scope="reference")
-    assert repo.find(rna_id="URS1", interval="chr2:10-20(-)")["candidate_id"] == "c2"
+    assert repo.find(rna_id="URS1", interval="chr2:10-20(-)")["candidate_id"] == (
+        "Candidate-000002"
+    )
 
 
 def test_legacy_context_uses_web_group_projection(tmp_path: Path, monkeypatch) -> None:
@@ -211,14 +228,14 @@ def test_legacy_context_uses_web_group_projection(tmp_path: Path, monkeypatch) -
     monkeypatch.setitem(sys.modules, module.__name__, module)
     monkeypatch.setattr("glycornascout.results.activated_runtime", lambda runtime: nullcontext())
     repo.runtime = object()
-    assert repo.fasta(rna_id="URS1", group="pMN") == ">URS1\nACGT\n"
+    assert repo.fasta(rna_id="URS1", group="pMN") == ">Candidate-000001\nACGT\n"
     with pytest.raises(ResultError, match="No candidate"):
         repo.fasta(rna_id="URS2", group="pMN")
 
 
 def test_fasta_uses_exact_candidate_sequence(tmp_path: Path) -> None:
     repository = _result(tmp_path)
-    assert repository.fasta(rna_id="URS1") == ">URS1\nACGT\n"
+    assert repository.fasta(rna_id="URS1") == ">Candidate-000001\nACGT\n"
 
 
 def test_candidates_use_public_ids_without_collapsing_groups_or_fragments(tmp_path: Path) -> None:
@@ -234,11 +251,14 @@ def test_candidates_use_public_ids_without_collapsing_groups_or_fragments(tmp_pa
         '"group-b:SEQ2":{"reference_ids":["NR_1.1"],"rna_name":"RNA one"}}}',
         encoding="utf-8",
     )
+    repository = ResultRepository(tmp_path)
     with pytest.raises(ResultError, match="specify a group or a candidate ID"):
         repository.find(rna_id="NR_1.1")
-    assert repository.find(rna_name="RNA one", group="B")["candidate_id"] == "x2"
-    assert repository.find(rna_id="Candidate-000001")["candidate_id"] == "x1"
-    assert repository.find(rna_id="NR_1.1", scope="reference")["candidate_id"] == "x1"
+    assert repository.find(rna_name="RNA one", group="B")["candidate_id"] == "Candidate-000002"
+    assert repository.find(rna_id="Candidate-000001")["candidate_id"] == "Candidate-000001"
+    assert repository.find(rna_id="NR_1.1", scope="reference")["candidate_id"] == (
+        "Candidate-000001"
+    )
 
 
 def test_find_rejects_missing_selector(tmp_path: Path) -> None:
@@ -305,6 +325,18 @@ def test_reproduction_retains_explicit_rna_type_selection(tmp_path: Path) -> Non
         "web_design:\n  pipeline_id: cell24\n  species: mouse\n  target_rna_types: [snoRNA]\n",
         encoding="utf-8",
     )
+    (tmp_path / COMPATIBILITY_MARKER).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "kind": "legacy-result",
+                "status": "committed",
+                "candidate_namespace": "native",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     assert ResultRepository(tmp_path).reproduction()["target_rna_types"] == ["snoRNA"]
 
 
@@ -323,7 +355,7 @@ def test_cell24_reference_scope_uses_only_the_bound_parent(tmp_path: Path, monke
     monkeypatch.setitem(sys.modules, runtime.__name__, runtime)
     monkeypatch.setitem(sys.modules, cell24.__name__, cell24)
     repo.runtime = object()
-    assert repo.fasta(rna_id="URS1") == ">URS1\nACGT\n"
+    assert repo.fasta(rna_id="URS1") == ">Candidate-000001\nACGT\n"
     assert repo.fasta(rna_id="URS1", scope="reference") == ">URS1\nATACGTTA\n"
     with pytest.raises(ResultError, match="No complete RNA sequence"):
         repo.fasta(rna_id="URS2", scope="reference")

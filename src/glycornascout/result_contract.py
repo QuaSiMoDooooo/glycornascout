@@ -20,6 +20,9 @@ from glycornascout.execution import (
 from glycornascout.runtime import public_native_label
 
 RUN_RECEIPT = "glycornascout-run.json"
+RUN_STATE = ".glycornascout-run-state.json"
+COMPATIBILITY_MARKER = ".glycornascout-result-compatibility.json"
+PACKAGED_EXAMPLE_ID = "wga-pmn-real-subset"
 PUBLIC_RESULT_DIRECTORY = Path("analysis/public")
 NATIVE_RESULT_DIRECTORY = Path("analysis/result")
 ARTIFACT_FILES = {
@@ -37,6 +40,16 @@ class ResultReceipt:
     directory: Path
     legacy: bool
     artifacts_validated: bool
+
+
+def packaged_example_compatibility_marker(example_id: str) -> dict[str, object]:
+    """Return the explicit marker used by a bundled, checksum-pinned result."""
+    return {
+        "schema_version": 1,
+        "kind": "packaged-example",
+        "status": "committed",
+        "example_id": example_id,
+    }
 
 
 def _lexical_absolute(path: Path) -> Path:
@@ -198,6 +211,77 @@ def _receipt_payload(root: Path) -> dict[str, Any] | None:
     return payload
 
 
+def _lifecycle_payload(root: Path) -> dict[str, Any] | None:
+    path = root / RUN_STATE
+    if path.is_symlink():
+        raise ResultError("Analysis lifecycle state must not be a symlink")
+    if not path.exists():
+        return None
+    require_regular_file(
+        path,
+        error_type=ResultError,
+        context="analysis lifecycle state",
+    )
+    try:
+        payload = json.loads(
+            read_utf8_text(
+                path,
+                error_type=ResultError,
+                context="analysis lifecycle state",
+            )
+        )
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ResultError(
+            f"Could not read analysis lifecycle state: {public_native_label(str(error))}"
+        ) from None
+    if not isinstance(payload, dict):
+        raise ResultError("Analysis lifecycle state must contain a JSON object")
+    if payload.get("schema_version") not in {1, 2}:
+        raise ResultError("Analysis lifecycle state has an unsupported schema version")
+    if payload.get("status") not in {"staging", "failed", "committed"}:
+        raise ResultError("Analysis lifecycle state has an unsupported status")
+    return payload
+
+
+def _compatibility_kind(root: Path) -> str | None:
+    path = root / COMPATIBILITY_MARKER
+    if path.is_symlink():
+        raise ResultError("Result compatibility marker must not be a symlink")
+    if not path.exists():
+        return None
+    require_regular_file(
+        path,
+        error_type=ResultError,
+        context="result compatibility marker",
+    )
+    try:
+        payload = json.loads(
+            read_utf8_text(
+                path,
+                error_type=ResultError,
+                context="result compatibility marker",
+            )
+        )
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ResultError(
+            f"Could not read result compatibility marker: {public_native_label(str(error))}"
+        ) from None
+    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+        raise ResultError("Result compatibility marker has an unsupported schema version")
+    if payload.get("status") != "committed":
+        raise ResultError("Result compatibility marker is not committed")
+    kind = payload.get("kind")
+    if kind == "packaged-example":
+        if payload.get("example_id") != PACKAGED_EXAMPLE_ID:
+            raise ResultError("Packaged example compatibility marker has an unknown identifier")
+        return "packaged-example"
+    if kind == "legacy-result":
+        if payload.get("candidate_namespace") != "native":
+            raise ResultError("Legacy result compatibility marker has an invalid namespace")
+        return "legacy-result"
+    raise ResultError("Result compatibility marker has an unsupported kind")
+
+
 def _verify_artifact(
     root: Path,
     public_directory: Path,
@@ -242,14 +326,53 @@ def _verify_artifact(
             raise ResultError("Committed annotation record count does not match its receipt")
 
 
-def resolve_result_receipt(root: Path) -> ResultReceipt:
+def resolve_result_receipt(
+    root: Path,
+    *,
+    allow_internal_staging: bool = False,
+) -> ResultReceipt:
     """Select and validate the only result directory exposed by the package."""
     public_directory = root / PUBLIC_RESULT_DIRECTORY
     native_directory = root / NATIVE_RESULT_DIRECTORY
+    lifecycle = _lifecycle_payload(root)
     payload = _receipt_payload(root)
+    if lifecycle is not None:
+        status = lifecycle.get("status")
+        if status == "failed":
+            raise ResultError(
+                "Analysis lifecycle is failed; public results are unavailable until a "
+                "successful retry commits a new receipt"
+            )
+        if status == "staging":
+            if not allow_internal_staging:
+                raise ResultError(
+                    "Analysis lifecycle is staging; public results are unavailable before commit"
+                )
+            if payload is not None:
+                raise ResultError(
+                    "Analysis lifecycle is staging but a committed run receipt already exists"
+                )
+            if public_directory.exists() or public_directory.is_symlink():
+                raise ResultError(
+                    "Analysis lifecycle is staging but public result files already exist"
+                )
+            return ResultReceipt(
+                directory=native_directory,
+                legacy=False,
+                artifacts_validated=False,
+            )
+        if status != "committed":
+            raise ResultError(f"Analysis lifecycle is not committed: status={status!r}")
     if payload is None:
         if public_directory.exists() or public_directory.is_symlink():
             raise ResultError("Public results exist without a committed analysis run receipt")
+        if lifecycle is not None:
+            raise ResultError("Committed analysis lifecycle has no committed run receipt")
+        compatibility = _compatibility_kind(root)
+        if compatibility is None:
+            raise ResultError(
+                "Result directory has no committed run receipt or explicit compatibility marker"
+            )
         return ResultReceipt(
             directory=native_directory,
             legacy=True,
@@ -259,8 +382,12 @@ def resolve_result_receipt(root: Path) -> ResultReceipt:
     status = payload.get("status")
     artifacts = payload.get("artifacts")
     if status is None:
+        schema_version = payload.get("schema_version", 1)
+        if type(schema_version) is not int or schema_version < 1:
+            raise ResultError("Analysis run receipt has an unsupported schema version")
         if (
-            int(payload.get("schema_version", 1)) >= 2
+            lifecycle is not None
+            or schema_version >= 2
             or artifacts is not None
             or public_directory.exists()
             or public_directory.is_symlink()
@@ -275,6 +402,9 @@ def resolve_result_receipt(root: Path) -> ResultReceipt:
         raise ResultError(f"Analysis run receipt is not committed: status={status!r}")
 
     if artifacts is None:
+        schema_version = payload.get("schema_version")
+        if lifecycle is not None or (type(schema_version) is int and schema_version >= 2):
+            raise ResultError("Committed analysis run receipt has no complete artifact inventory")
         directory = public_directory if public_directory.is_dir() else native_directory
         return ResultReceipt(
             directory=directory,

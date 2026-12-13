@@ -152,6 +152,30 @@ def _public_annotation_payload(
     return projected
 
 
+def _project_candidate_identifiers(
+    value: Any,
+    aliases: Mapping[str, str],
+) -> Any:
+    """Project candidate connection fields without changing scientific accessions."""
+    if isinstance(value, dict):
+        return {
+            key: (
+                aliases.get(item, item)
+                if key in {"candidate_id", "candidate_ids"} and isinstance(item, str)
+                else [
+                    aliases.get(member, member) if isinstance(member, str) else member
+                    for member in item
+                ]
+                if key == "candidate_ids" and isinstance(item, list)
+                else _project_candidate_identifiers(item, aliases)
+            )
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [_project_candidate_identifiers(item, aliases) for item in value]
+    return value
+
+
 def _public_fasta_header(line: str) -> str:
     match = _FASTA_HEADER.match(line)
     if match is None:
@@ -159,7 +183,13 @@ def _public_fasta_header(line: str) -> str:
     return public_native_identifier(match[1]) + match[2] + public_native_label(match[3])
 
 
-def _write_public_tsv(source: Iterable[str], target: TextIO, *, delimiter: str = "\t") -> None:
+def _write_public_tsv(
+    source: Iterable[str],
+    target: TextIO,
+    *,
+    delimiter: str = "\t",
+    candidate_aliases: Mapping[str, str] | None = None,
+) -> None:
     reader = csv.DictReader(source, delimiter=delimiter)
     writer = csv.DictWriter(
         target,
@@ -173,7 +203,14 @@ def _write_public_tsv(source: Iterable[str], target: TextIO, *, delimiter: str =
     )
     writer.writeheader()
     for row in reader:
-        writer.writerow(public_native_record(row))
+        projected = public_native_record(row)
+        if isinstance(projected, dict) and candidate_aliases is not None:
+            candidate_id = projected.get("candidate_id")
+            if isinstance(candidate_id, str) and candidate_id in candidate_aliases:
+                projected["candidate_id"] = candidate_aliases[candidate_id]
+            if "candidate_id" not in row and projected.get("rna_id") in candidate_aliases:
+                projected["rna_id"] = candidate_aliases[projected["rna_id"]]
+        writer.writerow(projected)
 
 
 def _write_public_archive(source: BinaryIO, target: BinaryIO) -> None:
@@ -255,6 +292,7 @@ class ResultRepository:
         *,
         runtime: RuntimePaths | None = None,
         runtime_factory: Callable[[], RuntimePaths | None] | None = None,
+        allow_internal_staging: bool = False,
     ) -> None:
         self.root = normalize_absolute_path(
             result_directory,
@@ -263,7 +301,10 @@ class ResultRepository:
         )
         self._runtime = runtime
         self._runtime_factory = runtime_factory
-        receipt = resolve_result_receipt(self.root)
+        receipt = resolve_result_receipt(
+            self.root,
+            allow_internal_staging=allow_internal_staging,
+        )
         self.result_dir = receipt.directory
         self.candidates_path = self.result_dir / "candidates.tsv"
         self.annotations_path = self.result_dir / "candidate-annotations.json"
@@ -272,6 +313,11 @@ class ResultRepository:
             error_type=ResultError,
             context="candidates table",
         )
+        (
+            self._candidate_aliases,
+            self._public_to_native,
+            self._annotation_aliases,
+        ) = self._build_candidate_aliases()
 
     @property
     def runtime(self) -> RuntimePaths | None:
@@ -294,7 +340,7 @@ class ResultRepository:
 
     def candidates(self) -> list[dict[str, str]]:
         """Read the candidate table as a list of dictionaries."""
-        return cast(list[dict[str, str]], public_native_record(list(self._candidate_rows())))
+        return [self._public_candidate_row(row) for row in self._candidate_rows()]
 
     def _candidate_rows(self) -> Iterator[dict[str, str]]:
         try:
@@ -308,6 +354,53 @@ class ResultRepository:
         except (OSError, UnicodeError, csv.Error) as error:
             message = public_native_label(str(error))
             raise ResultError(f"Could not read candidates table: {message}") from None
+
+    @staticmethod
+    def _candidate_key(row: dict[str, str], *, index: int) -> str:
+        key = row.get("candidate_id") or row.get("rna_id") or ""
+        if not key:
+            raise ResultError(f"Candidate row {index} has no candidate identity")
+        return key
+
+    def _build_candidate_aliases(
+        self,
+    ) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+        rows = list(self._candidate_rows())
+        native_ids = [self._candidate_key(row, index=index + 1) for index, row in enumerate(rows)]
+        if len(set(native_ids)) != len(native_ids):
+            raise ResultError("Candidate table repeats a candidate identity")
+        if native_ids and all(_PUBLIC_CANDIDATE.fullmatch(value) for value in native_ids):
+            expected = [f"Candidate-{index:06d}" for index in range(1, len(native_ids) + 1)]
+            if native_ids != expected:
+                raise ResultError("Public candidate namespace is not contiguous")
+            aliases = {value: value for value in native_ids}
+        else:
+            aliases = {value: f"Candidate-{index:06d}" for index, value in enumerate(native_ids, 1)}
+        annotation_aliases = dict(aliases)
+        rna_ids = [
+            row.get("rna_id", "")
+            for row in rows
+            if row.get("rna_id") and row.get("rna_id") not in aliases
+        ]
+        rna_id_counts = Counter(rna_ids)
+        for row in rows:
+            rna_id = row.get("rna_id", "")
+            if rna_id and rna_id_counts[rna_id] == 1:
+                annotation_aliases[rna_id] = aliases[self._candidate_key(row, index=1)]
+        return aliases, {public: native for native, public in aliases.items()}, annotation_aliases
+
+    def _public_candidate_id(self, row: dict[str, str]) -> str:
+        candidate_id = row.get("candidate_id") or row.get("rna_id") or ""
+        if _PUBLIC_CANDIDATE.fullmatch(candidate_id):
+            return candidate_id
+        return self._candidate_aliases[self._candidate_key(row, index=1)]
+
+    def _public_candidate_row(self, row: dict[str, str]) -> dict[str, str]:
+        projected = cast(dict[str, str], public_native_record(row))
+        projected["candidate_id"] = self._public_candidate_id(row)
+        if "candidate_id" not in row and row.get("rna_id") in self._candidate_aliases:
+            projected["rna_id"] = projected["candidate_id"]
+        return projected
 
     def _requires_native_table_projection(self) -> bool:
         """Return whether saved candidate data still contains native identifiers."""
@@ -325,9 +418,6 @@ class ResultRepository:
                 ):
                     return True
                 for row in reader:
-                    candidate_id = row.get("candidate_id") or row.get("rna_id") or ""
-                    if candidate_id and not _PUBLIC_CANDIDATE.fullmatch(candidate_id):
-                        return True
                     if any(
                         _PRIVATE_ANNOTATION_FIELD.search(str(key))
                         or _INTERNAL_CANDIDATE.search(str(value))
@@ -343,7 +433,15 @@ class ResultRepository:
 
     def annotations(self) -> dict[str, Any]:
         """Read candidate annotations when the workflow produced them."""
-        return cast(dict[str, Any], public_native_record(self._annotations()))
+        payload = _public_annotation_payload(
+            self._annotation_payload(),
+            self._annotation_aliases,
+        )
+        records = payload.get("candidates")
+        return cast(
+            dict[str, Any],
+            public_native_record(records if isinstance(records, dict) else {}),
+        )
 
     def _annotation_payload(self) -> dict[str, Any]:
         if not self.annotations_path.is_file():
@@ -409,7 +507,11 @@ class ResultRepository:
             if native_workflow_matches(design, WGA) and sections.get("evidence") is not None:
                 _, groups = self._wga_reference_counts(design)
                 sections["evidence"]["rna_candidates_by_group"] = groups
-            return cast(dict[str, Any], public_native_record(sections))
+            projected = public_native_record(sections)
+            return cast(
+                dict[str, Any],
+                _project_candidate_identifiers(projected, self._candidate_aliases),
+            )
 
     def _wga_reference_counts(
         self, design: dict[str, Any]
@@ -554,7 +656,10 @@ class ResultRepository:
                         from glycoserver.result_annotations import load_annotations
 
                         payload = load_annotations(self.root, self._native_design())
-                data = public_native_record(_public_annotation_payload(payload, candidate_aliases))
+                aliases = dict(self._annotation_aliases)
+                if candidate_aliases is not None:
+                    aliases.update(candidate_aliases)
+                data = public_native_record(_public_annotation_payload(payload, aliases))
             else:
                 if self.runtime is None:
                     raise ResultError("The native runtime is required to export this artifact")
@@ -640,7 +745,11 @@ class ResultRepository:
                             ) as native_text,
                         ):
                             out = io.TextIOWrapper(staging, encoding="utf-8", newline="")
-                            _write_public_tsv(native_text, out)
+                            _write_public_tsv(
+                                native_text,
+                                out,
+                                candidate_aliases=self._candidate_aliases,
+                            )
                             out.flush()
                             out.detach()
                     else:
@@ -656,7 +765,11 @@ class ResultRepository:
                             newline="",
                         ) as native_text:
                             out = io.TextIOWrapper(staging, encoding="utf-8", newline="")
-                            _write_public_tsv(native_text, out)
+                            _write_public_tsv(
+                                native_text,
+                                out,
+                                candidate_aliases=self._candidate_aliases,
+                            )
                             out.flush()
                             out.detach()
                 else:
@@ -680,7 +793,11 @@ class ResultRepository:
                     if text is None:
                         raise ResultError(f"The saved task does not provide a {name} table")
                     out = io.TextIOWrapper(staging, encoding="utf-8", newline="")
-                    _write_public_tsv(text.splitlines(keepends=True), out)
+                    _write_public_tsv(
+                        text.splitlines(keepends=True),
+                        out,
+                        candidate_aliases=self._candidate_aliases,
+                    )
                     out.flush()
                     out.detach()
                 staging.seek(0)
@@ -745,7 +862,7 @@ class ResultRepository:
         row = self._find_native(
             rna_id=rna_id, rna_name=rna_name, group=group, interval=interval, scope=scope
         )
-        return cast(dict[str, str], public_native_record(row))
+        return self._public_candidate_row(row)
 
     def _find_native(
         self,
@@ -765,13 +882,10 @@ class ResultRepository:
         ambiguous = False
         count = 0
         annotations = self._annotations()
-        aliases: dict[str, str] = {}
         group_keys = self._result_group_keys(group) if group is not None else set()
         for row in self._candidate_rows():
             key = row.get("candidate_id") or row.get("rna_id") or ""
-            alias = ""
-            if wanted_id.startswith("candidate-") and key:
-                alias = aliases.setdefault(key, f"Candidate-{len(aliases) + 1:06d}")
+            alias = self._candidate_aliases[key]
             row_group = row.get("group_id") or row.get("cohort") or ""
             if group is not None and row_group != group and key not in group_keys:
                 continue
@@ -781,7 +895,6 @@ class ResultRepository:
             annotation = self._annotation(row, annotations)
             references = annotation.get("reference_ids") or []
             ids = {
-                key,
                 alias,
                 row.get("rna_id", ""),
                 row.get("reference_id", ""),
@@ -828,9 +941,10 @@ class ResultRepository:
         """Return the matching annotation record for a candidate row."""
         return self._annotation(row, self.annotations())
 
-    @staticmethod
-    def _annotation(row: dict[str, str], annotations: dict[str, Any]) -> dict[str, Any]:
-        for key in (row.get("rna_id"), row.get("candidate_id")):
+    def _annotation(self, row: dict[str, str], annotations: dict[str, Any]) -> dict[str, Any]:
+        candidate_id = row.get("candidate_id") or row.get("rna_id") or ""
+        public_id = self._candidate_aliases.get(candidate_id, candidate_id)
+        for key in (row.get("candidate_id"), public_id, row.get("rna_id")):
             if key and key in annotations:
                 value = annotations[key]
                 return value if isinstance(value, dict) else {}
@@ -841,7 +955,7 @@ class ResultRepository:
     ) -> tuple[str, str]:
         """Return an exact candidate sequence and a public FASTA identifier."""
         sequence = row.get("sequence", "").strip().upper().replace("U", "T")
-        identifier = row.get("rna_id") or row.get("candidate_id") or "candidate"
+        identifier = self._public_candidate_id(row)
         if scope == "candidate" and sequence:
             return sequence, public_native_identifier(identifier)
         if self.runtime is not None and (self.root / "config.yaml").is_file():

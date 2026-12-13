@@ -20,6 +20,7 @@ from glycornascout.catalog import WORKFLOWS
 from glycornascout.contract import contract_document
 from glycornascout.engine import AnalysisResult
 from glycornascout.errors import ConfigurationError
+from glycornascout.result_contract import COMPATIBILITY_MARKER
 from glycornascout.results import ResultRepository, _public_fasta_header
 from glycornascout.runtime import (
     _NATIVE_ASSAYS,
@@ -43,6 +44,21 @@ INTERNAL = re.compile(
 
 def clean(text):
     assert (match := INTERNAL.search(text)) is None, match
+
+
+def mark_legacy_result(root):
+    (root / COMPATIBILITY_MARKER).write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "kind": "legacy-result",
+                "status": "committed",
+                "candidate_namespace": "native",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
 
 
 def bundled_runtime(tmp_path):
@@ -197,6 +213,7 @@ def test_existing_native_annotations_are_projected_through_public_boundary(tmp_p
         encoding="utf-8",
     )
 
+    mark_legacy_result(job)
     repository = ResultRepository(job)
     output = repository.export_artifact("annotations", tmp_path / "public-annotations.json")
     rendered = output.read_text(encoding="utf-8")
@@ -259,6 +276,7 @@ def test_native_tables_force_public_runtime_projection(tmp_path, monkeypatch):
     sys.modules[public_results.__name__] = public_results
 
     monkeypatch.setattr("glycornascout.results.activated_runtime", lambda _: nullcontext())
+    mark_legacy_result(job)
     repository = ResultRepository(job, runtime_factory=runtime_factory)
     candidates = repository.export_table("candidates", tmp_path / "public-candidates.tsv")
     evidence = repository.export_table("evidence", tmp_path / "public-evidence.tsv")
@@ -287,6 +305,7 @@ def test_public_tables_do_not_discover_runtime(tmp_path):
     def unexpected_runtime():
         raise AssertionError("public examples must not discover the native runtime")
 
+    mark_legacy_result(job)
     repository = ResultRepository(job, runtime_factory=unexpected_runtime)
     candidates = repository.export_table("candidates", tmp_path / "candidates.tsv")
     evidence = repository.export_table("evidence", tmp_path / "evidence.tsv")
@@ -591,10 +610,11 @@ def test_public_workflow_outputs(workflow, tmp_path, monkeypatch, capsys):
     assert tool_payload["workflow_id"] == public_id
     assert tool_payload["assay"] == public_id
 
+    mark_legacy_result(tmp_path)
     repository = ResultRepository(tmp_path)
     fasta = repository.fasta(rna_id=f"{public_id}:123")
     clean(fasta)
-    assert fasta == f">{public_id}:123\nACGT\n"
+    assert fasta == ">Candidate-000001\nACGT\n"
     assert repository.candidates()[0]["workflow"] == public_id
     assert repository.design()["workflow_id"] == public_id
     assert "pipeline_id" not in repository.design()

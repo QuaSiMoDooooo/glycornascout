@@ -90,8 +90,17 @@ fail-closed。`bound` 目录可按相同合同恢复，但只有已提交的
 `committed` 状态、`staging` 回执、指向 `analysis/public` 之外的路径、大小或
 校验值不符、行数不符、非公开 candidate ID，以及引用未知 candidate 的注释。
 因此公开候选列表、查找、注释与导出共用回执封存的同一套有序命名空间。已有
-公开结果目录但缺少回执时直接拒绝；早期没有公开目录的旧任务仍可走显式兼容
-路径读取。
+`.glycornascout-run-state.json` 的任务只有在提交回执逐项校验全部公开产物后
+才允许公开读取。即使磁盘上仍有 candidate 表，`failed` 与 `staging` 任务也
+一律拒绝；只有引擎可在发布前通过内部入口读取 `staging` 结果。
+
+已有公开结果目录但缺少回执时直接拒绝。兼容路径必须显式：无状态字段的早期
+回执仍可读取；完全没有回执的原生结果必须提供
+`.glycornascout-result-compatibility.json`，并声明
+`kind: legacy-result` 与 `candidate_namespace: native`。打包示例由
+`kind: packaged-example` 的校验固定标记明确识别。两类兼容路径中的原生
+candidate 连接键都按候选行顺序唯一投影为 `Candidate-NNNNNN`，候选列表、
+查找、注释、证据与导出共用该映射。
 
 对于 bundled 安装，`runtime.selection.unified_root` 与
 `runtime.selection.registry_directory` 指向由 wheel 解包并校验后的实际运行时；

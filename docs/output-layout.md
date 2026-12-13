@@ -105,9 +105,21 @@ rejects a missing `committed` status, a staging receipt, a path outside
 `analysis/public`, a size or checksum mismatch, a row-count mismatch, a
 non-public candidate ID, or annotations that refer to unknown candidates.
 Public candidate list, lookup, annotations and export therefore share the one
-ordered namespace sealed into the receipt. A public result directory without a
-receipt is rejected; legacy tasks without a public directory remain readable
-through the explicit compatibility path.
+ordered namespace sealed into the receipt. A task that uses
+`.glycornascout-run-state.json` is readable publicly only after a committed
+receipt validates every public artifact. `failed` and `staging` tasks are
+rejected even when candidate tables remain on disk; the engine alone may read a
+`staging` result before publication.
+
+A public result directory without a receipt is rejected. Supported compatibility
+paths are explicit: an older receipt without a status field remains readable,
+and a receipt-free native result requires
+`.glycornascout-result-compatibility.json` with
+`kind: legacy-result` and `candidate_namespace: native`. The bundled example is
+materialized with a checksum-pinned `kind: packaged-example` marker. Native
+candidate connection keys from either path are projected once, in candidate-row
+order, to the same `Candidate-NNNNNN` namespace used by lookup, annotations,
+evidence and exports.
 
 For a bundled installation, `runtime.selection.unified_root` and
 `runtime.selection.registry_directory` point to the verified runtime

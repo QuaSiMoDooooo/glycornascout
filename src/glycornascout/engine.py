@@ -1309,7 +1309,11 @@ class WebserverEngine:
                     runner=self._runner,
                 )
             _publish_result_sections(output, public_design, cfg)
-            repository = ResultRepository(output, runtime=runtime)
+            repository = ResultRepository(
+                output,
+                runtime=runtime,
+                allow_internal_staging=True,
+            )
             public_dir = output / _PUBLIC_RESULTS
             analysis_root = output / "analysis"
             with tempfile.TemporaryDirectory(
