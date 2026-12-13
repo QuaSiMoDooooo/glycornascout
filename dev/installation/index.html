@@ -399,10 +399,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-from-pypi" class="md-nav__link">
+  <a href="#install-the-reviewed-candidate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install from PyPI
+        Install the reviewed candidate
       
     </span>
   </a>
@@ -1689,10 +1689,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#install-from-pypi" class="md-nav__link">
+  <a href="#install-the-reviewed-candidate" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install from PyPI
+        Install the reviewed candidate
       
     </span>
   </a>
@@ -1814,14 +1814,19 @@ rejects unsupported platforms before native tool execution.</p>
 the Web application runtime. The wheel contains the pinned native workflow
 runtime, its Python sources, the twelve-workflow registry and packaged helper
 binaries.</p>
-<h2 id="install-from-pypi">Install from PyPI<a class="headerlink" href="#install-from-pypi" title="Permanent link">&para;</a></h2>
+<h2 id="install-the-reviewed-candidate">Install the reviewed candidate<a class="headerlink" href="#install-the-reviewed-candidate" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>glycornascout
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
 glycornascout<span class="w"> </span>--help
 </code></pre></div>
 <p>The Python dependencies declared by the package are installed by <code>pip</code>. Keep
 the package inside a virtual environment or another isolated Python
 environment.</p>
+<p>PyPI publication is a later release action. Until that action completes, the
+fixed Pages URL above is the reviewed <code>0.1.0</code> installation channel. The same
+directory also publishes the matching source distribution:</p>
+<div class="highlight"><pre><span></span><code>https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
+</code></pre></div>
 <h2 id="prepare-native-tools">Prepare native tools<a class="headerlink" href="#prepare-native-tools" title="Permanent link">&para;</a></h2>
 <p>The first environment preparation creates the default prefix and runs <code>doctor</code>
 after installation:</p>
@@ -1931,7 +1936,7 @@ accepted, install the wheel inside the Python environment and let <code>bootstra
 prepare native tools:</p>
 <div class="highlight"><pre><span></span><code>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>glycornascout<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.11
 conda<span class="w"> </span>activate<span class="w"> </span>glycornascout
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>glycornascout
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
 <h2 id="container">Container<a class="headerlink" href="#container" title="Permanent link">&para;</a></h2>

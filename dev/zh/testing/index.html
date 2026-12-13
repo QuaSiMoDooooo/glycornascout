@@ -1855,6 +1855,9 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 安全导出为 <code>.pages-artifact</code>，再通过 <code>actions/upload-pages-artifact</code> 和
 <code>actions/deploy-pages</code> 正式部署。开发更新只重建 <code>dev</code>；别名修复会把 <code>latest</code>
 指向最新正式语义版本。</p>
+<p><code>release/0.1.0</code> 分支也必须先通过同一共享 wheel 门禁，之后才能重建正式文档或移动
+<code>latest</code>。测试会拒绝路径与 package 元数据不一致的分支，并确认工件暂存发生在全部
+严格文档检查之后。</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/export-pages-site.py<span class="w"> </span>--branch<span class="w"> </span>gh-pages<span class="w"> </span>--output<span class="w"> </span>.pages-artifact
 </code></pre></div>
 <p>验收确认 <code>versions.json</code> 列出各正式版本，<code>latest</code> 只有一个正式版本所有者，英文
@@ -1904,7 +1907,14 @@ Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录
 <span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span>
 </code></pre></div>
 <p>发布任务只下载已封存的工件与回执，拒绝 <code>v0.1.0</code> 之外的 tag，并在 PyPI action
-执行前再次核对哈希。本仓库的文档部署不执行 PyPI 上传。</p>
+执行前再次核对哈希。本仓库的文档部署不执行 PyPI 上传。Pages 发布任务会再次核对
+回执，并把完全相同的字节写入 <code>assets/dist/0.1.0/</code>：</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dist<span class="w"> </span>verified-dist<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--receipt<span class="w"> </span>release-receipt/release-receipt.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--stage-pages-dir<span class="w"> </span>.pages-artifact
+</code></pre></div>
 <h2 id="fastq">完整 FASTQ 验收<a class="headerlink" href="#fastq" title="Permanent link">&para;</a></h2>
 <p>需要两次完整代表性运行：</p>
 <ul>

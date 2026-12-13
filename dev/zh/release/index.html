@@ -1826,11 +1826,19 @@ mike<span class="w"> </span>set-default<span class="w"> </span>--push<span class
 <p>文档 workflow 从主分支部署 <code>dev</code>。<code>v0.1.0</code> 等 tag 只有在共享 wheel 门禁通过后
 才部署 <code>0.1.0</code>。随后别名修复把 <code>latest</code> 指向最新正式语义版本，防止旧 tag 把
 别名回滚。Material 通过配置的 <code>mike</code> provider 读取当前版本。</p>
+<p>同一套受门禁保护的正式文档也可以在不创建或移动 tag 的情况下重建：推送路径与
+package 版本完全一致的 <code>release/0.1.0</code> 分支即可。workflow 会拒绝版本与分支路径
+不一致的请求，先执行共享 wheel 门禁，之后才更新 <code>0.1.0</code>、修复 <code>latest</code> 并部署
+正式 Pages artifact。这样文档修复不必提前触发 PyPI tag。</p>
 <p>Mike 的 <code>gh-pages</code> 分支是持久版本存储。工作流使用
 <code>scripts/export-pages-site.py</code> 导出该分支，再通过
 <code>actions/upload-pages-artifact</code> 与 <code>actions/deploy-pages</code> 正式部署。文档部署不
 依赖 PyPI 上传。构建、合同检查或工件校验失败时会在 Pages 部署前停止，当前线上
 站点保持不变。</p>
+<p>共享门禁封存的 wheel 与 sdist 只有在再次核对回执、源码提交、大小和 SHA-256 后，
+才会持久写入 <code>gh-pages</code> 的 <code>assets/dist/0.1.0/</code>。同一批字节与回执随后进入正式
+Pages artifact。后续 <code>dev</code> 部署会重新导出持久分支，因此不会移除固定候选包 URL。
+后续 PyPI 发布成功前，公开安装文档使用这个 URL。</p>
 <p>每个 Mike 版本同时包含根路径英文文档和 <code>/zh/</code> 中文文档。发布验收检查 <code>dev</code>、<code>0.1.0</code> 和 <code>latest</code> 中的语言切换、双语搜索和中文页面路由。</p>
 <h2 id="_5">版本化文档门禁<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>发布前运行自包含的版本化站点检查：</p>

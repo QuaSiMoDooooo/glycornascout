@@ -1854,6 +1854,10 @@ The workflows export those exact files into <code>.pages-artifact</code> and dep
 with <code>actions/upload-pages-artifact</code> and <code>actions/deploy-pages</code>. Development
 updates only rebuild <code>dev</code>; the alias repair selects the newest stable semantic
 release for <code>latest</code>.</p>
+<p>The <code>release/0.1.0</code> branch runs the same shared wheel gate before it can rebuild
+the stable documentation or move <code>latest</code>. Its tests reject a branch whose path
+does not match package metadata and place artifact staging after all strict
+documentation checks.</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/export-pages-site.py<span class="w"> </span>--branch<span class="w"> </span>gh-pages<span class="w"> </span>--output<span class="w"> </span>.pages-artifact
 </code></pre></div>
 <p>Acceptance verifies <code>versions.json</code> lists each release, <code>latest</code> has exactly one
@@ -1904,7 +1908,14 @@ bound to <code>0.1.0</code>, the source commit and both SHA-256 values:</p>
 <p>The publication job downloads only the sealed artifact and receipt, rejects any
 tag other than <code>v0.1.0</code>, and verifies the hashes immediately before the PyPI
 action. This repository does not upload to PyPI as part of documentation
-deployment.</p>
+deployment. The Pages release job repeats the receipt verification and stages
+the same bytes under <code>assets/dist/0.1.0/</code>:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--dist<span class="w"> </span>verified-dist<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--receipt<span class="w"> </span>release-receipt/release-receipt.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--stage-pages-dir<span class="w"> </span>.pages-artifact
+</code></pre></div>
 <h2 id="full-fastq-acceptance">Full FASTQ acceptance<a class="headerlink" href="#full-fastq-acceptance" title="Permanent link">&para;</a></h2>
 <p>Two complete representative runs are required:</p>
 <ul>

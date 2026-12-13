@@ -401,21 +401,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pypi" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        通过 PyPI 安装
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        准备原生工具
+        安装已审核候选包
       
     </span>
   </a>
@@ -426,7 +415,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        重复执行与恢复
+        准备原生工具
       
     </span>
   </a>
@@ -437,7 +426,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        运行时缓存
+        重复执行与恢复
       
     </span>
   </a>
@@ -446,6 +435,17 @@
       
         <li class="md-nav__item">
   <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        运行时缓存
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         可选环境变量
@@ -467,7 +467,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         容器
@@ -478,7 +478,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         开发安装
@@ -1691,21 +1691,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pypi" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        通过 PyPI 安装
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        准备原生工具
+        安装已审核候选包
       
     </span>
   </a>
@@ -1716,7 +1705,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        重复执行与恢复
+        准备原生工具
       
     </span>
   </a>
@@ -1727,7 +1716,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        运行时缓存
+        重复执行与恢复
       
     </span>
   </a>
@@ -1736,6 +1725,17 @@
       
         <li class="md-nav__item">
   <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        运行时缓存
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         可选环境变量
@@ -1757,7 +1757,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         容器
@@ -1768,7 +1768,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         开发安装
@@ -1814,14 +1814,18 @@
 <p>package 不依赖 GlycoRNA_webserver、GlycoRNA_pipeline、MongoDB 或 Web
 应用运行时。wheel 内含固定版本的原生流程运行时、Python 源码、12 套流程注册表和
 随包辅助二进制。</p>
-<h2 id="pypi">通过 PyPI 安装<a class="headerlink" href="#pypi" title="Permanent link">&para;</a></h2>
+<h2 id="_3">安装已审核候选包<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>glycornascout
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
 glycornascout<span class="w"> </span>--help
 </code></pre></div>
 <p><code>pip</code> 会按 package 元数据安装 Python 依赖。请将 package 安装在 virtual
 environment 或其他隔离 Python 环境中。</p>
-<h2 id="_3">准备原生工具<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>PyPI 上传属于后续正式发布动作。在该动作完成前，上面固定的 Pages URL 是
+已审核 <code>0.1.0</code> 的安装通道。同一目录也发布与 wheel 配套的 source distribution：</p>
+<div class="highlight"><pre><span></span><code>https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
+</code></pre></div>
+<h2 id="_4">准备原生工具<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>首次准备会创建默认 prefix，并在安装完成后运行 <code>doctor</code>：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
@@ -1851,7 +1855,7 @@ Bowtie2 2.4.4 分别安装到独立且有版本标识的 prefix，因为其固�
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--write-script<span class="w"> </span>bootstrap.sh
 </code></pre></div>
 <p><code>--write-script</code> 不会执行计划。复核命令后，可运行 <code>bash bootstrap.sh</code>。</p>
-<h2 id="_4">重复执行与恢复<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<h2 id="_5">重复执行与恢复<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>下载中断后再次执行：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
@@ -1868,7 +1872,7 @@ bootstrap receipt 不完整。每个失败项都包含修复指引。</p>
 Python 解释器绑定到同一 prefix；只有显式设置 <code>GLYCORNASCOUT_PYTHON</code> 才会覆盖。
 <code>doctor</code> 会实际运行该解释器并检查 <code>RNA</code> module，避免 wheel 进程与另一版本的
 原生 module 静默混用。</p>
-<h2 id="_5">运行时缓存<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<h2 id="_6">运行时缓存<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <p>随包流程运行时会按以下优先顺序放到第一个可写位置：</p>
 <ol>
 <li><code>GLYCORNASCOUT_HOME</code></li>
@@ -1877,7 +1881,7 @@ Python 解释器绑定到同一 prefix；只有显式设置 <code>GLYCORNASCOUT_
 </ol>
 <p>运行时缓存以 wheel 内 manifest 为内容寻址依据。删除未完成缓存是安全的；下一次操作
 会重新物化并校验。不要手工修改已完成缓存中的文件。</p>
-<h2 id="_6">可选环境变量<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<h2 id="_7">可选环境变量<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1916,17 +1920,17 @@ Python 解释器绑定到同一 prefix；只有显式设置 <code>GLYCORNASCOUT_
 环境中安装 wheel，再由 <code>bootstrap</code> 准备原生工具：</p>
 <div class="highlight"><pre><span></span><code>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>glycornascout<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.11
 conda<span class="w"> </span>activate<span class="w"> </span>glycornascout
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>glycornascout
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
-<h2 id="_7">容器<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<h2 id="_8">容器<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <p>源码分发包包含用于开发检查的 Dockerfile：</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>glycornascout<span class="w"> </span>.
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>glycornascout<span class="w"> </span>doctor
 </code></pre></div>
 <p>容器仍需可写工具 prefix，并需要网络完成首次 bootstrap。复用环境时，将
 <code>GLYCORNASCOUT_TOOL_PREFIX</code> 和 <code>GLYCORNASCOUT_HOME</code> 挂载为持久卷。</p>
-<h2 id="_8">开发安装<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h2 id="_9">开发安装<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>/path/to/glycornascout
 python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
 .<span class="w"> </span>.venv/bin/activate
