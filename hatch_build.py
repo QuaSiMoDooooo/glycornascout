@@ -21,8 +21,7 @@ class LinuxX86_64BuildHook(BuildHookInterface[Any]):
             "amd64",
         }:
             raise RuntimeError(
-                "GlycoRNAScout wheels containing native executables must be built "
-                "on Linux x86-64"
+                "GlycoRNAScout wheels containing native executables must be built on Linux x86-64"
             )
         build_data["tag"] = "py3-none-manylinux_2_39_x86_64"
         build_data["pure_python"] = False

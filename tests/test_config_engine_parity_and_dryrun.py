@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 import zipfile
 from contextlib import nullcontext
@@ -35,6 +36,11 @@ from glycornascout.task_plan import (
     analysis_input_signatures,
     save_bound_effective,
 )
+
+
+def _plain_output(value: str) -> str:
+    without_ansi = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", value)
+    return " ".join(without_ansi.split())
 
 
 def _analysis(tmp_path: Path, *, execute: bool = False) -> AnalysisConfig:
@@ -918,7 +924,7 @@ def test_all_cli_dry_runs_are_side_effect_free(tmp_path: Path, monkeypatch) -> N
         ],
     )
     assert ambiguous.exit_code != 0
-    assert "choose either --download or --build" in ambiguous.output
+    assert "choose either --download or --build" in _plain_output(ambiguous.output)
     assert not (tmp_path / "ambiguous-reference").exists()
 
     assert {path.name for path in config.output_dir.iterdir()} == {

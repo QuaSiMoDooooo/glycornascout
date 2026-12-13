@@ -100,6 +100,30 @@ def test_source_lock_contains_complete_reusable_rpal_snapshots() -> None:
         assert archive["bytes"] > 0
 
 
+def test_rpal_snapshot_archives_match_fixed_pages_root_urls() -> None:
+    contract = _source_contract()
+    snapshots = contract.source_lock()["dynamic_sources"]["rnacentral-metadata-pages"]
+    root = Path(__file__).resolve().parents[1]
+    asset_relative = Path("docs/assets/reference-snapshots/rpal/ebi-2026-11-07-v1")
+    public_root = (
+        "https://quasimodooooo.github.io/glycornascout/"
+        "assets/reference-snapshots/rpal/ebi-2026-11-07-v1"
+    )
+
+    for species, snapshot in snapshots.items():
+        archive = snapshot["archive"]
+        filename = f"{species}.json.gz"
+        assert archive["url"] == f"{public_root}/{filename}"
+        local_archive = root / asset_relative / filename
+        assert local_archive.is_file(), local_archive
+        assert local_archive.stat().st_size == archive["bytes"]
+        assert _sha256(local_archive) == archive["sha256"]
+
+    for workflow in ("docs.yml", "publish.yml"):
+        text = (root / ".github/workflows" / workflow).read_text(encoding="utf-8")
+        assert "python scripts/publish-pages-root-assets.py" in text
+
+
 def test_source_lock_rejects_malformed_static_digest() -> None:
     contract = _source_contract()
     payload = copy.deepcopy(contract.source_lock())

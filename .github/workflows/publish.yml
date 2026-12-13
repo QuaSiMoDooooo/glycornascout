@@ -62,6 +62,9 @@ jobs:
     name: Deploy gated release documentation
     needs: [build, release-gate]
     runs-on: ubuntu-latest
+    concurrency:
+      group: docs-gh-pages
+      cancel-in-progress: false
     permissions:
       contents: write
     env:
@@ -96,6 +99,8 @@ jobs:
           fi
           mike deploy --push --update-aliases "$version" latest
           mike set-default --push latest
+      - name: Publish immutable reference snapshots to fixed root URLs
+        run: python scripts/publish-pages-root-assets.py
 
   publish:
     name: Publish gated artifact to PyPI

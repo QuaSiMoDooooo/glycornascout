@@ -1,4 +1,5 @@
 import json
+import re
 
 import pytest
 from typer.testing import CliRunner
@@ -7,6 +8,11 @@ import glycornascout.bootstrap as bootstrap_module
 from glycornascout import cli
 from glycornascout.cli import _motif_methods, app
 from glycornascout.errors import ReferenceError
+
+
+def _plain_output(value: str) -> str:
+    without_ansi = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", value)
+    return " ".join(without_ansi.split())
 
 
 def test_catalog_json_does_not_need_native_runtime() -> None:
@@ -155,22 +161,21 @@ def test_identify_exposes_one_stop_motif_options() -> None:
         env={"COLUMNS": "200", "NO_COLOR": "1", "TERM": "dumb"},
     )
     assert result.exit_code == 0
-    assert "--mode" in result.stdout
-    assert "--motif" in result.stdout
-    assert "--motif-methods" in result.stdout
-    assert "default: ame,fimo,streme" in result.stdout
-    assert "default: 25" in result.stdout
-    assert "default: 10000" in result.stdout
-    help_text = (
-        CliRunner()
-        .invoke(
-            app,
-            ["tool", "--help"],
-            color=False,
-            env={"COLUMNS": "200", "NO_COLOR": "1", "TERM": "dumb"},
-        )
-        .stdout.casefold()
+    identify_help = _plain_output(result.stdout)
+    assert "--mode" in identify_help
+    assert "--motif" in identify_help
+    assert "--motif-methods" in identify_help
+    assert "default: ame,fimo,streme" in identify_help
+    assert "default: 25" in identify_help
+    assert "default: 10000" in identify_help
+    tool_result = CliRunner().invoke(
+        app,
+        ["tool", "--help"],
+        color=False,
+        env={"COLUMNS": "200", "NO_COLOR": "1", "TERM": "dumb"},
     )
+    assert tool_result.exit_code == 0
+    help_text = _plain_output(tool_result.stdout).casefold()
     assert "--sequence-scope" in help_text
     assert "default: candidate" in help_text
     assert "default: blastn-short" in help_text

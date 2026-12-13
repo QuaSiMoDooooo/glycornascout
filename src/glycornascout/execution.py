@@ -5,9 +5,10 @@ from __future__ import annotations
 import errno
 import os
 import shutil
+import stat
 import tempfile
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from types import TracebackType
 from typing import BinaryIO, Literal, NoReturn, TextIO, TypeVar
@@ -78,9 +79,29 @@ def normalize_absolute_path(
 ) -> Path:
     """Resolve one execution path and translate filesystem failures."""
     try:
-        return Path(value).expanduser().resolve()
+        path = Path(value).expanduser()
+        _reject_symlink_cycles(path)
+        return path.resolve()
     except (OSError, RuntimeError, ValueError) as error:
         raise_domain_error(error_type, f"Could not normalize {context}", error)
+
+
+def _reject_symlink_cycles(path: Path) -> None:
+    """Use lstat/stat probing so cycles fail consistently across Python versions."""
+    current = path.expanduser().absolute()
+    while True:
+        try:
+            path_stat = os.lstat(current)
+        except FileNotFoundError:
+            pass
+        else:
+            if stat.S_ISLNK(path_stat.st_mode):
+                with suppress(FileNotFoundError):
+                    current.stat()
+        parent = current.parent
+        if parent == current:
+            return
+        current = parent
 
 
 def read_utf8_text(

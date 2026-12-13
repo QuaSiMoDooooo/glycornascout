@@ -9,6 +9,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Publish the seven verified rPAL archive snapshots to immutable root-level
+  Pages asset URLs and fail closed if an existing snapshot at the same
+  versioned path differs from the checked-in source.
 - Require Python 3.11 or newer to match the bundled native runtime's use of
   `hashlib.file_digest`; Python 3.10 is now rejected at installation time.
 - Publish the wheel with the PEP 600
