@@ -7,14 +7,14 @@
       "sha256": "b9e4e72bffd6caa5c6d4e0cb6da68162d86c587e56be3e2e7fe04d8d27fcbb78"
     },
     {
-      "bytes": 22965612,
+      "bytes": 22965894,
       "filename": "glycornascout-0.1.0.tar.gz",
       "kind": "sdist",
-      "sha256": "8c6d78da152a2f83c4e8151a9b7154337e8a4f6d9049fe77a793889e76293721"
+      "sha256": "0d71749c914383ce8304d41222c4eacfbf20e48a0a215697fe2a0b3f0aa2add8"
     }
   ],
   "package": "glycornascout",
   "schema_version": 1,
-  "source_commit": "c741bbac0d0b0b22c9588b1b76454f680cca00f1",
+  "source_commit": "3aa232c30133d0cdc1d1bdaaa55d45e839316d0d",
   "version": "0.1.0"
 }
