@@ -1221,6 +1221,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-moved-or-damaged-result-cannot-be-opened" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A moved or damaged result cannot be opened
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-pages-deployment-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Pages deployment failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documentation-opens-the-wrong-language" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1799,6 +1821,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-moved-or-damaged-result-cannot-be-opened" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A moved or damaged result cannot be opened
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-pages-deployment-failed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A Pages deployment failed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documentation-opens-the-wrong-language" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1938,6 +1982,24 @@ user files.</p>
 <p>If a committed <code>glycornascout-run.json</code> is absent, the result must not be
 treated as complete. Use a new directory when the interrupted contract cannot
 be safely resumed.</p>
+<h2 id="a-moved-or-damaged-result-cannot-be-opened">A moved or damaged result cannot be opened<a class="headerlink" href="#a-moved-or-damaged-result-cannot-be-opened" title="Permanent link">&para;</a></h2>
+<p>First verify the receipt without writing:</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task<span class="w"> </span>--dry-run
+</code></pre></div>
+<p>For a schema-2 receipt whose absolute paths still point at the old task root,
+run the same command without <code>--dry-run</code> after moving the complete directory.
+Schema-3 receipts already use task-relative paths.</p>
+<p>Do not edit a receipt or copy only selected result files. Public reads fail
+closed if a candidate, evidence, annotation, sections or distribution artifact
+is missing, changed, duplicated, outside the task directory or joined to an
+unknown public candidate ID.</p>
+<h2 id="a-pages-deployment-failed">A Pages deployment failed<a class="headerlink" href="#a-pages-deployment-failed" title="Permanent link">&para;</a></h2>
+<p>Inspect the <code>github-pages</code> artifact and the GitHub Pages deployment job for the
+same run. Re-run that same job after fixing the external failure; the workflow
+removes an earlier artifact with the same name before uploading a replacement.
+The stable transaction verifies the receipt-bound wheel, sdist, immutable
+candidate URL and complete site before its single non-force Pages push. Do not
+force-push <code>gh-pages</code> or replace bytes under an existing commit-scoped URL.</p>
 <h2 id="documentation-opens-the-wrong-language">Documentation opens the wrong language<a class="headerlink" href="#documentation-opens-the-wrong-language" title="Permanent link">&para;</a></h2>
 <p>Use the in-page language switch or:</p>
 <ul>

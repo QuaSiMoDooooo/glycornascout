@@ -990,6 +990,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        跨目录复用来源缓存
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1007,7 +1018,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_6" class="md-nav__link">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         来源计划
@@ -1029,7 +1040,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         物种解析
@@ -1062,7 +1073,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         完整性
@@ -1774,6 +1785,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        跨目录复用来源缓存
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1791,7 +1813,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_6" class="md-nav__link">
+  <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
         来源计划
@@ -1813,7 +1835,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_7" class="md-nav__link">
+  <a href="#_8" class="md-nav__link">
     <span class="md-ellipsis">
       
         物种解析
@@ -1846,7 +1868,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         完整性
@@ -1936,8 +1958,7 @@
 在干净第三方环境中，随包运行时会以可操作的错误拒绝，并提示改用 <code>auto-build</code>
 或本地 <code>custom</code> root/bundle。</p>
 <h2 id="_3">自定义参考来源<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>已经准备好的参考目录使用 <code>root</code>，目录中必须包含
-<code>web-reference.json</code> 及其载荷文件：</p>
+<p>仍严格保留选定流程 source-only 角色文件和 <code>web-reference.json</code> 的目录使用 <code>root</code>：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">  </span><span class="nt">root</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/ready-reference</span>
@@ -1952,7 +1973,10 @@
 </code></pre></div>
 <p><code>root</code> 与 <code>bundle</code>/<code>zip</code> 必须且只能提供一个。运行前请把文档中的
 占位路径替换为实际存在的本地路径；目录或 ZIP 必须符合选定流程的
-source-only 合同。</p>
+source-only 合同。不能把包含 <code>built/</code> 索引、<code>validated-reference.json</code>、
+下载中间文件或其他额外内容的构建结果目录用作 <code>root</code>。Auto Build 生成的
+<code>public-reference.zip</code> 应通过 <code>bundle</code> 使用，或只把合同要求的角色文件重新整理为
+source-only root。</p>
 <h2 id="_4">规划与执行阶段<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p><code>glycornascout reference</code> 默认是纯规划命令：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -2001,6 +2025,38 @@ source-only 合同。</p>
 </code></pre></div>
 <p>typed analysis model 中的 <code>allow_network: false</code> 与
 <code>GlycoRNAScout.reference_build()</code> 的 <code>allow_network=False</code> 是同一合同。</p>
+<h3 id="_6">跨目录复用来源缓存<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<p>首次下载成功后，Auto Build 会写入：</p>
+<ul>
+<li><code>auto-build.yml</code>：可编辑的来源计划；</li>
+<li><code>auto-build.lock.yml</code>：每个已下载文件的实测 SHA-256；</li>
+<li><code>source/</code>：下载文件及其 <code>.source.json</code> 来源记录；</li>
+<li><code>source-download.json</code>：角色到文件的下载回执。</li>
+</ul>
+<p>在新任务目录复用缓存时，必须保留相对布局并复制这四项：</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/path/to/reused-reference
+cp<span class="w"> </span>/path/to/first/auto-build.yml<span class="w"> </span>/path/to/reused-reference/
+cp<span class="w"> </span>/path/to/first/auto-build.lock.yml<span class="w"> </span>/path/to/reused-reference/
+cp<span class="w"> </span>/path/to/first/source-download.json<span class="w"> </span>/path/to/reused-reference/
+cp<span class="w"> </span>-a<span class="w"> </span>/path/to/first/source<span class="w"> </span>/path/to/reused-reference/
+
+glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"MERR HRP-seq"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>/path/to/reused-reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--spec<span class="w"> </span>/path/to/reused-reference/auto-build.yml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--build<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--offline
+</code></pre></div>
+<p>来源锁会核对 workflow、规范化物种 slug、assembly 和完整来源 ID 集合。
+每个缓存文件必须同时匹配 provenance 与锁定 SHA-256。锁文件缺失、provenance
+缺失、多出来源或任意字节变化都会在网络访问及原生编译前停止。新构建目录会生成
+自己的 <code>source-download.json</code>、<code>reference-build.json</code> 和
+<code>public-reference.zip</code>，不会改写待复用的来源目录。</p>
+<p>对于 rPAL-seq，这是跨主机迁移已验证 RNAcentral 页面归档的受支持方式。七份公开
+快照继续位于 Pages 的
+<code>assets/reference-snapshots/</code> 资产路径；复制后仍会逐成员、
+逐页面校验归档。</p>
 <h2 id="auto-build">Auto-build<a class="headerlink" href="#auto-build" title="Permanent link">&para;</a></h2>
 <p>Auto-build 是自包含的第三方参考路线：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
@@ -2014,7 +2070,7 @@ source-only 合同。</p>
 <p>首次在线构建的下载、临时磁盘和编译成本较高。当 workflow、species、provider
 release 和来源角色完全相同的缓存已经完整时，<code>allow_network: false</code> 可复用该缓存；
 缓存缺失会在任何物种解析或来源下载 HTTP 请求之前停止。</p>
-<h2 id="_6">来源计划<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<h2 id="_7">来源计划<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"MERR HRP-seq"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
@@ -2037,6 +2093,12 @@ EBI 页面。package 在解压前核对归档大小与 SHA-256，随后校验 sc
 记录数不一致、任一校验值不符都会在编译前 fail-closed。设置
 <code>allow_network: false</code> 时只复用通过同一套验签流程的缓存；缓存缺失或损坏会直接
 失败，且不会发起 HTTP 请求。</p>
+<p>首次完成非核心 Ensembl 下载时也会写入 <code>auto-build.lock.yml</code>。请将该锁与
+<code>auto-build.yml</code>、<code>source/</code> 一并保留。空缓存随后可依据 release 固定的 Ensembl
+URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替换文件，会在编译前
+被摘要校验拒绝。重新载入计划时会恢复 provider 返回的科学名、规范物种键和
+<code>builder: ensembl</code> 元数据；若 <code>species</code>、<code>scientific_name</code> 与 <code>ensembl_slug</code>
+互相矛盾，会在下载或编译前失败。</p>
 <h2 id="ensembl">仅支持 Ensembl 的非核心流程<a class="headerlink" href="#ensembl" title="Permanent link">&para;</a></h2>
 <p><code>reference</code> 可为非核心物种准备参考包。参考准备和科学流程接受是两个独立检查：
 选定流程必须消费编译器产出的角色，绑定 assembly 必须保持显式。package 不会在
@@ -2089,7 +2151,7 @@ EBI 页面。package 在解压前核对归档大小与 SHA-256，随后校验 sc
 <p>离线复用时，请传入 <code>--spec &lt;out&gt;/auto-build.yml</code>。没有保存该元数据时，
 非核心 Ensembl 计划无法离线重建，因为规范 assembly、accession、release 和来源文件名
 均来自 Ensembl。</p>
-<h2 id="_7">物种解析<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<h2 id="_8">物种解析<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <p>解析器识别：</p>
 <ul>
 <li>常用名；</li>
@@ -2202,7 +2264,7 @@ EBI 页面。package 在解压前核对归档大小与 SHA-256，随后校验 sc
 </table>
 <p><code>glycornascout reference --write-template</code> 为选定流程生成准确的角色名、格式和文件名。</p>
 <p>需要 <code>rna_coordinates</code> 的流程须提供覆盖所选参考整库的侧表，并保留参考角色和坐标系。没有直接基因组映射时，记录具体原因，不补造基因组位置。</p>
-<h2 id="_8">完整性<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h2 id="_9">完整性<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <p>每次下载先写入临时文件，响应成功后才移动到目标位置。来源 ID、角色、文件名、URL、官方 release 元数据和 checksum 保留在 auto-build YAML 与结果溯源中。缺少角色、元数据格式错误、checksum 不匹配或下载失败都会在任务执行前停止构建。</p>
 
 

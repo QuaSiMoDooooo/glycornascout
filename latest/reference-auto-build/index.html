@@ -988,6 +988,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#reuse-a-source-cache-from-another-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reuse a source cache from another directory
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1772,6 +1783,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#reuse-a-source-cache-from-another-directory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reuse a source cache from another directory
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1943,8 +1965,8 @@ The packaged runtime rejects it in a clean third-party environment with an
 actionable error and directs the caller to <code>auto-build</code> or a local <code>custom</code>
 root/bundle.</p>
 <h2 id="custom-reference-source">Custom reference source<a class="headerlink" href="#custom-reference-source" title="Permanent link">&para;</a></h2>
-<p>Use <code>root</code> for an already prepared directory that contains
-<code>web-reference.json</code> and its payload files:</p>
+<p>Use <code>root</code> for a directory that still contains exactly the selected workflow's
+source-only role files and <code>web-reference.json</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">  </span><span class="nt">root</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/ready-reference</span>
@@ -1959,7 +1981,11 @@ materialized during execution. <code>zip</code> is an input alias for <code>bund
 </code></pre></div>
 <p>Provide exactly one of <code>root</code> and <code>bundle</code>/<code>zip</code>. Replace the documented
 placeholder path with an existing local path before running the command.
-The directory or ZIP follows the selected workflow source-only contract.</p>
+The directory or ZIP follows the selected workflow source-only contract. Do not
+pass a build result directory containing <code>built/</code> indexes,
+<code>validated-reference.json</code>, downloaded intermediates, or extra files as <code>root</code>.
+Pass the generated <code>public-reference.zip</code> from Auto Build through <code>bundle</code>, or
+repack only the required roles as a source-only root.</p>
 <h2 id="plan-and-execution-phases">Plan and execution phases<a class="headerlink" href="#plan-and-execution-phases" title="Permanent link">&para;</a></h2>
 <p><code>glycornascout reference</code> is a pure planning command by default:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -2012,6 +2038,41 @@ step:</p>
 </code></pre></div>
 <p><code>allow_network: false</code> in a typed analysis model is the same contract exposed
 as <code>allow_network=False</code> in <code>GlycoRNAScout.reference_build()</code>.</p>
+<h3 id="reuse-a-source-cache-from-another-directory">Reuse a source cache from another directory<a class="headerlink" href="#reuse-a-source-cache-from-another-directory" title="Permanent link">&para;</a></h3>
+<p>After the first successful download, Auto Build writes:</p>
+<ul>
+<li><code>auto-build.yml</code>: the editable source plan;</li>
+<li><code>auto-build.lock.yml</code>: observed SHA-256 values for every downloaded file;</li>
+<li><code>source/</code>: the downloaded files and their <code>.source.json</code> provenance records;</li>
+<li><code>source-download.json</code>: the role-to-file download receipt.</li>
+</ul>
+<p>To reuse the cache in another task directory, preserve the relative layout and
+copy all four items:</p>
+<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>/path/to/reused-reference
+cp<span class="w"> </span>/path/to/first/auto-build.yml<span class="w"> </span>/path/to/reused-reference/
+cp<span class="w"> </span>/path/to/first/auto-build.lock.yml<span class="w"> </span>/path/to/reused-reference/
+cp<span class="w"> </span>/path/to/first/source-download.json<span class="w"> </span>/path/to/reused-reference/
+cp<span class="w"> </span>-a<span class="w"> </span>/path/to/first/source<span class="w"> </span>/path/to/reused-reference/
+
+glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"MERR HRP-seq"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>/path/to/reused-reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--spec<span class="w"> </span>/path/to/reused-reference/auto-build.yml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--build<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--offline
+</code></pre></div>
+<p>The source lock is validated against the workflow, normalized species slug,
+assembly and complete source-ID set. Every cached file must match both its
+provenance record and the locked SHA-256. A missing lock, missing provenance,
+extra source or changed byte stops before network access or native compilation.
+The new build directory receives its own <code>source-download.json</code>,
+<code>reference-build.json</code> and <code>public-reference.zip</code>; it never rewrites the source
+directory being reused.</p>
+<p>For rPAL-seq this is the supported way to move the validated RNAcentral page
+archive between hosts. The seven public snapshots remain available under the
+<code>assets/reference-snapshots/</code> Pages asset path, and the package still verifies
+the archive member set and every page checksum after copying.</p>
 <h2 id="auto-build">Auto-build<a class="headerlink" href="#auto-build" title="Permanent link">&para;</a></h2>
 <p>Auto-build is the self-contained third-party path:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
@@ -2055,6 +2116,11 @@ every canonical page checksum. A malformed archive, wrong species, page-count
 mismatch, record-count mismatch or checksum mismatch stops before compilation.
 <code>allow_network: false</code> reuses only a cache that has passed the same validation;
 a missing or invalid cache fails closed without an HTTP request.</p>
+<p>The first verified non-core Ensembl download also writes
+<code>auto-build.lock.yml</code>. Keep that lock with the copied <code>auto-build.yml</code> and
+<code>source/</code> tree. An empty cache can then be rebuilt from the release-pinned
+Ensembl URLs with the observed SHA-256 values, and an upstream replacement at
+the same URL and release is rejected before compilation.</p>
 <p>An explicit YAML assembly must match the selected core source contract. The
 analysis inherits the assembly from its source ZIP; an explicit
 <code>reference.assembly</code> is checked against the bundle rather than overriding it.
@@ -2120,7 +2186,11 @@ cross-database workflows such as GlycoRNA RT-stop mapping, rPAL-seq, Large-EV gl
 source YAML.</p>
 <p>For offline reuse, pass <code>--spec &lt;out&gt;/auto-build.yml</code>. A non-core Ensembl plan
 cannot be reconstructed offline without that saved metadata because the
-canonical assembly, accession, release and source filenames come from Ensembl.</p>
+canonical assembly, accession, release and source filenames come from Ensembl.
+Keep <code>auto-build.lock.yml</code> alongside it. Reloading restores the provider-resolved
+scientific name, canonical species key and <code>builder: ensembl</code> metadata; the
+command fails before download or compilation if <code>species</code>, <code>scientific_name</code>
+and <code>ensembl_slug</code> disagree.</p>
 <h2 id="species-resolution">Species resolution<a class="headerlink" href="#species-resolution" title="Permanent link">&para;</a></h2>
 <p>The resolver recognizes:</p>
 <ul>

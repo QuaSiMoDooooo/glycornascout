@@ -1904,15 +1904,20 @@ configuration error when no such external reference exists.</p>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/reference.zip</span>
 </code></pre></div>
-<p><code>root</code> is an existing, already prepared directory containing
-<code>web-reference.json</code>. <code>bundle</code> is an existing reference or source ZIP; <code>zip</code> is
-an input alias for <code>bundle</code>. A source-only ZIP may omit the manifest; when a
-manifest is present it must be a JSON object. Both forms reject symlinks, unsafe
-archive members, duplicate or encrypted members, and empty payloads during
-model validation. A <code>root</code> is archived into the task during execution; a
-<code>bundle</code> is consumed during execution. Planning never extracts either source.
-The task <code>output_dir</code> must remain outside a custom reference <code>root</code> so task
-files cannot be included in the archived reference.</p>
+<p><code>root</code> is an existing directory that still contains exactly the selected
+workflow's source-only role files and <code>web-reference.json</code>. Do not point <code>root</code>
+at a build result or working tree containing <code>built/</code> indexes,
+<code>validated-reference.json</code>, downloaded intermediates, or other extra files.
+Consume an Auto Build result through its generated <code>public-reference.zip</code>
+<code>bundle</code>, or repack the required roles as a source-only root. <code>bundle</code> is an
+existing reference or source ZIP; <code>zip</code> is an input alias for <code>bundle</code>. A
+source-only ZIP may omit the manifest; when a manifest is present it must be a
+JSON object. Both forms reject symlinks, unsafe archive members, duplicate or
+encrypted members, and empty payloads during model validation. A <code>root</code> is
+archived into the task during execution; a <code>bundle</code> is consumed during
+execution. Planning never extracts either source. The task <code>output_dir</code> must
+remain outside a custom reference <code>root</code> so task files cannot be included in
+the archived reference.</p>
 <h2 id="sample-fields">Sample fields<a class="headerlink" href="#sample-fields" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

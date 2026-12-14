@@ -1064,6 +1064,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tool" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1744,6 +1755,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tool" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1782,6 +1804,7 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>site<span class="w"> </span>--json
 glycornascout<span class="w"> </span>example<span class="w"> </span>--out<span class="w"> </span>quickstart-result
 glycornascout<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span>--kind<span class="w"> </span>candidates<span class="w"> </span>--out<span class="w"> </span>quickstart-candidates.tsv
+glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml<span class="w"> </span>--mode<span class="w"> </span>site<span class="w"> </span>--motif<span class="w"> </span>--motif-cohort<span class="w"> </span>H9
@@ -1877,6 +1900,18 @@ verified source cache.</p>
 native result archive. Existing output files are not overwritten.</p>
 <p>With <code>--dry-run</code>, <code>export</code> writes only the plan JSON files and does not open the
 result directory or discover a runtime.</p>
+<h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>results migrate</code> validates an existing committed result and canonicalizes its
+receipt paths to <code>path_schema: task-relative-v1</code>:</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task<span class="w"> </span>--dry-run
+glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task
+</code></pre></div>
+<p>The dry run reports the proposed receipt without writing it. A real migration
+validates every sealed artifact first and preserves the prior receipt as
+<code>.glycornascout-run.pre-relative-paths.json</code>. Missing files, changed bytes,
+unknown candidate IDs, duplicate candidates and paths outside the task
+directory stop before the public result is made readable. The command does not
+rewrite scientific tables or move the task directory.</p>
 <h2 id="tool">Tool<a class="headerlink" href="#tool" title="Permanent link">&para;</a></h2>
 <p>Select exactly one:</p>
 <ul>

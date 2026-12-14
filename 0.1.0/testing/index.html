@@ -1836,7 +1836,7 @@
 <h2 id="quality-checks">Quality checks<a class="headerlink" href="#quality-checks" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>ruff<span class="w"> </span>check<span class="w"> </span>.
 ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>.
-mypy<span class="w"> </span>src/
+mypy<span class="w"> </span>--strict<span class="w"> </span>src
 mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
 python<span class="w"> </span>-m<span class="w"> </span>build
 twine<span class="w"> </span>check<span class="w"> </span>dist/*
@@ -1889,13 +1889,20 @@ search indexes, and the <code>dev</code>, <code>0.1.0</code> and <code>latest</c
 <div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
 <span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/check-web-authority-contract.py
 </code></pre></div>
+<p>When an authorized Web source checkout is mounted in the job, regenerate its
+contract and compare it without changing any package file:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/verify-current-web-authority.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--root<span class="w"> </span>/path/to/GlycoRNA_webserver
+</code></pre></div>
 <p>Tests mutate the Web authority baseline one field at a time and require a
 failure path that names the drifted workflow, parameter, source, result field
 or tool contract. The checked scope includes all 12 workflows, the public
 parameter projection, all 84 workflow/species reference plans, database release
 and assembly identities, result schema, coordinate basis, measure units and the
 Motif downstream contract. A package snapshot self-check and cross-repository
-parity check remain separate results.</p>
+parity check remain separate results.
+The current-checkout gate reports the exact Web commit and every drifted field;
+it does not claim production cutover or production scientific equivalence.</p>
 <h2 id="release-artifact-receipt">Release artifact receipt<a class="headerlink" href="#release-artifact-receipt" title="Permanent link">&para;</a></h2>
 <p>The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12 and
 3.13, then uploads the same bytes as <code>verified-dist</code> together with a receipt
@@ -1916,6 +1923,11 @@ the same bytes under <code>assets/dist/0.1.0/</code>:</p>
 <span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--stage-pages-dir<span class="w"> </span>.pages-artifact
 </code></pre></div>
+<p>The production workflow uses <code>prepare-pages-transaction.py</code> to assemble the
+fixed version, immutable commit URL, all aliases and the complete Mike site in
+one candidate commit. It verifies the candidate tree before the only
+non-force <code>git push</code>. Re-running the same commit and bytes is idempotent;
+different bytes under the same immutable commit fail before deployment.</p>
 <h2 id="full-fastq-acceptance">Full FASTQ acceptance<a class="headerlink" href="#full-fastq-acceptance" title="Permanent link">&para;</a></h2>
 <p>Two complete representative runs are required:</p>
 <ul>
