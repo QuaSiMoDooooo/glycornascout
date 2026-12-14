@@ -40,8 +40,7 @@ reference:
 
 ## 自定义参考来源
 
-已经准备好的参考目录使用 `root`，目录中必须包含
-`web-reference.json` 及其载荷文件：
+仍严格保留选定流程 source-only 角色文件和 `web-reference.json` 的目录使用 `root`：
 
 ```yaml
 reference:
@@ -62,7 +61,10 @@ reference:
 
 `root` 与 `bundle`/`zip` 必须且只能提供一个。运行前请把文档中的
 占位路径替换为实际存在的本地路径；目录或 ZIP 必须符合选定流程的
-source-only 合同。
+source-only 合同。不能把包含 `built/` 索引、`validated-reference.json`、
+下载中间文件或其他额外内容的构建结果目录用作 `root`。Auto Build 生成的
+`public-reference.zip` 应通过 `bundle` 使用，或只把合同要求的角色文件重新整理为
+source-only root。
 
 ## 规划与执行阶段
 

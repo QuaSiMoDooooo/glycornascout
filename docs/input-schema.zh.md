@@ -97,10 +97,13 @@ reference:
   bundle: /path/to/reference.zip
 ```
 
-`root` 是已准备好的本地参考目录，目录内必须包含 `web-reference.json`。
-`bundle` 是参考或源码 ZIP；`zip` 是 `bundle` 的输入别名。纯源码 ZIP 可以省略
-manifest；若提供 manifest，则必须是 JSON 对象。两种形式都会在模型校验阶段拒绝
-符号链接、不安全的归档成员、重复或加密成员以及空载荷。
+`root` 是仍严格保留选定流程 source-only 角色文件和 `web-reference.json` 的本地目录。
+不能把包含 `built/` 索引、`validated-reference.json`、下载中间文件或其他额外内容的
+构建结果目录或工作目录直接用作 `root`。Auto Build 结果应通过其生成的
+`public-reference.zip` 以 `bundle` 使用，或只把合同要求的角色文件重新整理为
+source-only root。`bundle` 是参考或源码 ZIP；`zip` 是 `bundle` 的输入别名。
+纯源码 ZIP 可以省略 manifest；若提供 manifest，则必须是 JSON 对象。两种形式都会在
+模型校验阶段拒绝符号链接、不安全的归档成员、重复或加密成员以及空载荷。
 执行阶段会把 `root` 归档到任务本地，或读取 `bundle`；规划阶段不会解包任何来源。
 任务 `output_dir` 必须位于自定义参考 `root` 之外，避免任务文件被写入参考归档。
 

@@ -119,6 +119,23 @@ def test_public_docs_name_the_task_ready_reference_bundle() -> None:
     assert "public-reference.zip" in text
 
 
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "docs/input-schema.md",
+        "docs/input-schema.zh.md",
+        "docs/reference-auto-build.md",
+        "docs/reference-auto-build.zh.md",
+    ],
+)
+def test_custom_reference_root_documents_the_source_only_boundary(relative: str) -> None:
+    text = (ROOT / relative).read_text(encoding="utf-8")
+    assert "source-only" in text
+    assert "built/" in text
+    assert "validated-reference.json" in text
+    assert "public-reference.zip" in text
+
+
 def test_public_docs_do_not_name_a_nonexistent_rerun_command() -> None:
     text = "\n".join(page.read_text(encoding="utf-8") for page in PAGES)
     assert "glycornascout-rerun" not in text

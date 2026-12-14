@@ -46,6 +46,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Make clean-install quickstarts build a source reference and consume its
   generated `public-reference.zip`; `reference.mode: prepared` is now
   documented strictly as a Web-staging compatibility path.
+- Document that a custom reference `root` must retain the source-only role file
+  set; build result directories with indexes or validation receipts must be
+  consumed through the generated `public-reference.zip` or repacked.
 - Standardize workflow IDs in the CLI, Python API, result exports and reference
   plans. The catalog includes the stable public ID and display name.
 - Publish candidate, evidence and annotation projections under `analysis/public/`.

@@ -49,8 +49,8 @@ root/bundle.
 
 ## Custom reference source
 
-Use `root` for an already prepared directory that contains
-`web-reference.json` and its payload files:
+Use `root` for a directory that still contains exactly the selected workflow's
+source-only role files and `web-reference.json`:
 
 ```yaml
 reference:
@@ -71,7 +71,11 @@ reference:
 
 Provide exactly one of `root` and `bundle`/`zip`. Replace the documented
 placeholder path with an existing local path before running the command.
-The directory or ZIP follows the selected workflow source-only contract.
+The directory or ZIP follows the selected workflow source-only contract. Do not
+pass a build result directory containing `built/` indexes,
+`validated-reference.json`, downloaded intermediates, or extra files as `root`.
+Pass the generated `public-reference.zip` from Auto Build through `bundle`, or
+repack only the required roles as a source-only root.
 
 ## Plan and execution phases
 

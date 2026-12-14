@@ -109,15 +109,20 @@ reference:
   bundle: /path/to/reference.zip
 ```
 
-`root` is an existing, already prepared directory containing
-`web-reference.json`. `bundle` is an existing reference or source ZIP; `zip` is
-an input alias for `bundle`. A source-only ZIP may omit the manifest; when a
-manifest is present it must be a JSON object. Both forms reject symlinks, unsafe
-archive members, duplicate or encrypted members, and empty payloads during
-model validation. A `root` is archived into the task during execution; a
-`bundle` is consumed during execution. Planning never extracts either source.
-The task `output_dir` must remain outside a custom reference `root` so task
-files cannot be included in the archived reference.
+`root` is an existing directory that still contains exactly the selected
+workflow's source-only role files and `web-reference.json`. Do not point `root`
+at a build result or working tree containing `built/` indexes,
+`validated-reference.json`, downloaded intermediates, or other extra files.
+Consume an Auto Build result through its generated `public-reference.zip`
+`bundle`, or repack the required roles as a source-only root. `bundle` is an
+existing reference or source ZIP; `zip` is an input alias for `bundle`. A
+source-only ZIP may omit the manifest; when a manifest is present it must be a
+JSON object. Both forms reject symlinks, unsafe archive members, duplicate or
+encrypted members, and empty payloads during model validation. A `root` is
+archived into the task during execution; a `bundle` is consumed during
+execution. Planning never extracts either source. The task `output_dir` must
+remain outside a custom reference `root` so task files cannot be included in
+the archived reference.
 
 ## Sample fields
 
