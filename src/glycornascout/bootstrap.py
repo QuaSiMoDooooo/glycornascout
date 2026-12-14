@@ -336,25 +336,28 @@ def plan_bootstrap(
 
 
 def write_bootstrap_script(plan: BootstrapPlan, path: str | Path) -> Path:
-    """Write an auditable shell script for a bootstrap plan."""
+    """Write a shell entry point that preserves the core bootstrap lifecycle."""
     destination = Path(path)
-    commands = "\n".join(
-        " ".join(_shell_quote(value) for value in command)
-        for command in (plan.command, *plan.additional_commands)
-        if command
-    )
-    if not commands:
-        commands = "printf '%s\\n' 'Reusing the verified bootstrap prefix'"
-    environment_paths = "\n".join(
-        f'export PATH={_shell_quote(str(operation.prefix / "bin"))}:"$PATH"'
-        for operation in plan.operations
-    )
+    bootstrap_command = [
+        "glycornascout",
+        "bootstrap",
+        "--prefix",
+        str(plan.prefix),
+        "--environment-file",
+        str(plan.environment_file),
+        "--execute",
+        "--json",
+    ]
+    if plan.solver is not None:
+        bootstrap_command.extend(("--solver", plan.solver))
+    if plan.offline:
+        bootstrap_command.append("--offline")
+    command = " ".join(_shell_quote(value) for value in bootstrap_command)
     text = (
         "#!/usr/bin/env bash\n"
         "set -euo pipefail\n"
         f"export GLYCORNASCOUT_TOOL_PREFIX={_shell_quote(str(plan.prefix))}\n"
-        f"{commands}\n"
-        f"{environment_paths}\n"
+        f"{command}\n"
         "glycornascout doctor\n"
     )
     return write_text_atomic(

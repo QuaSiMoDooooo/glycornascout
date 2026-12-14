@@ -260,5 +260,8 @@ def test_write_bootstrap_script_is_atomic_and_records_prefix(tmp_path: Path, mon
     assert text.startswith("#!/usr/bin/env bash\n")
     assert "set -euo pipefail" in text
     assert "GLYCORNASCOUT_TOOL_PREFIX=" in text
-    assert str(plan.salmon_prefix / "bin") in text
+    assert "'glycornascout' 'bootstrap'" in text
+    assert "--execute" in text
+    assert "--environment-file" in text
+    assert str(plan.prefix) in text
     assert "doctor" in text
