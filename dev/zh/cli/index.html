@@ -1066,6 +1066,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tool" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1746,6 +1757,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        results
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tool" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1784,6 +1806,7 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>site<span class="w"> </span>--json
 glycornascout<span class="w"> </span>example<span class="w"> </span>--out<span class="w"> </span>quickstart-result
 glycornascout<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span>--kind<span class="w"> </span>candidates<span class="w"> </span>--out<span class="w"> </span>quickstart-candidates.tsv
+glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml<span class="w"> </span>--mode<span class="w"> </span>site<span class="w"> </span>--motif<span class="w"> </span>--motif-cohort<span class="w"> </span>H9
@@ -1866,6 +1889,16 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <code>annotations</code>、<code>distribution</code> 和 <code>reproduction</code> 导出 JSON；<code>native</code> 导出
 原生结果归档。已存在输出文件不会被覆盖。</p>
 <p>使用 <code>--dry-run</code> 时，<code>export</code> 只写入计划 JSON，不打开结果目录，也不发现运行时。</p>
+<h2 id="results">results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
+<p><code>results migrate</code> 会校验已有完整结果，并把 receipt 路径规范为
+<code>path_schema: task-relative-v1</code>：</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task<span class="w"> </span>--dry-run
+glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task
+</code></pre></div>
+<p>dry-run 只报告拟写入的 receipt，不修改磁盘。正式迁移先校验全部封存产物，再把原
+receipt 保存为 <code>.glycornascout-run.pre-relative-paths.json</code>。文件缺失、字节变化、
+candidate ID 未知、candidate 重复或路径越出任务目录时，命令会在公开结果可读取前
+停止。该命令不改写科学表格，也不移动任务目录。</p>
 <h2 id="tool">tool<a class="headerlink" href="#tool" title="Permanent link">&para;</a></h2>
 <p>必须且只能选择一项：</p>
 <ul>

@@ -1672,6 +1672,10 @@
       candidates.tsv
       evidence.tsv
       candidate-annotations.json
+      result-sections.json
+      rna-distribution.json
+      samples.tsv
+      alignment.tsv
     result/
       candidates.tsv
       evidence.tsv
@@ -1768,6 +1772,28 @@ ordered namespace sealed into the receipt. A task that uses
 receipt validates every public artifact. <code>failed</code> and <code>staging</code> tasks are
 rejected even when candidate tables remain on disk; the engine alone may read a
 <code>staging</code> result before publication.</p>
+<p>New receipts use <code>schema_version: 3</code> and <code>path_schema: task-relative-v1</code>.
+They additionally seal <code>result-sections.json</code> and <code>rna-distribution.json</code>;
+<code>samples.tsv</code> and <code>alignment.tsv</code> are optional when the native workflow emits
+them. <code>sections()</code>, <code>distribution()</code>, candidate views and every public export
+revalidate the committed receipt before reading. Once a receipt is committed,
+it is the authoritative read path even if a stale lifecycle file still says
+<code>staging</code>.</p>
+<p>A complete task directory can be moved without rewriting scientific files.
+The task-relative receipt continues to resolve against its new root:</p>
+<div class="highlight"><pre><span></span><code>mv<span class="w"> </span>/path/to/completed-task<span class="w"> </span>/path/to/new-parent/completed-task
+glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/new-parent/completed-task<span class="w"> </span>--dry-run
+glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/new-parent/completed-task
+glycornascout<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--result<span class="w"> </span>/path/to/new-parent/completed-task<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--kind<span class="w"> </span>candidates<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>/path/to/candidates.tsv
+</code></pre></div>
+<p><code>migrate</code> validates every sealed artifact before writing. Its first real
+migration preserves the previous receipt as
+<code>.glycornascout-run.pre-relative-paths.json</code>. A path outside the task directory,
+a missing file, a changed byte, a malformed candidate join or a damaged
+annotation record fails without making the task publicly readable.</p>
 <p>A public result directory without a receipt is rejected. Supported compatibility
 paths are explicit: an older receipt without a status field remains readable,
 and a receipt-free native result requires

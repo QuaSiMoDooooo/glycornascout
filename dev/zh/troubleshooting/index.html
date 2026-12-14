@@ -1226,7 +1226,18 @@
   <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        文档语言切换错误
+        移动或损坏的结果无法打开
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages 部署失败
       
     </span>
   </a>
@@ -1235,6 +1246,17 @@
       
         <li class="md-nav__item">
   <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        文档语言切换错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         报告问题
@@ -1804,7 +1826,18 @@
   <a href="#_7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        文档语言切换错误
+        移动或损坏的结果无法打开
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pages 部署失败
       
     </span>
   </a>
@@ -1813,6 +1846,17 @@
       
         <li class="md-nav__item">
   <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        文档语言切换错误
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         报告问题
@@ -1926,14 +1970,28 @@ FASTQ 或已成功完成的结果。</p>
 Snakemake <code>--rerun-incomplete</code>。不得通过修改绑定配置、运行时或回执文件强制重试；
 并保护无关用户文件。</p>
 <p>已提交的 <code>glycornascout-run.json</code> 不存在时，不得把结果视为完整。无法安全恢复的运行应使用新目录。</p>
-<h2 id="_7">文档语言切换错误<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<h2 id="_7">移动或损坏的结果无法打开<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>先在不写盘的情况下校验 receipt：</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task<span class="w"> </span>--dry-run
+</code></pre></div>
+<p>schema-2 receipt 的绝对路径仍指向旧任务根时，完整移动目录后可去掉 <code>--dry-run</code>
+再执行。schema-3 receipt 已使用任务内相对路径。</p>
+<p>不要手工修改 receipt，也不要只复制部分结果文件。任一封存 candidate、evidence、
+annotation、sections 或 distribution 产物缺失、字节变化、重复、越出任务目录，或
+引用未知公开 candidate ID 时，公开读取都会 fail-closed。</p>
+<h2 id="pages">Pages 部署失败<a class="headerlink" href="#pages" title="Permanent link">&para;</a></h2>
+<p>先检查同一 run 的 <code>github-pages</code> artifact 与 GitHub Pages deployment job。排除外部
+故障后重跑同一 job；工作流会在上传替换内容前删除同名旧 artifact。正式事务会在唯一
+普通 Pages push 之前验证 receipt-bound wheel、sdist、不可变 candidate URL 和完整站点。
+不得强推 <code>gh-pages</code>，也不得替换已有提交级 URL 下的字节。</p>
+<h2 id="_8">文档语言切换错误<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <p>使用页面内语言切换，或访问：</p>
 <ul>
 <li>英文：<code>https://quasimodooooo.github.io/glycornascout/latest/</code></li>
 <li>中文：<code>https://quasimodooooo.github.io/glycornascout/latest/zh/</code></li>
 </ul>
 <p>开发版本位于 <code>/dev/</code>；tag 发布位于 <code>/&lt;version&gt;/</code>，并同步更新 <code>/latest/</code>。</p>
-<h2 id="_8">报告问题<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h2 id="_9">报告问题<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <p>请包含：</p>
 <ul>
 <li><code>python -m pip show glycornascout</code> 的版本；</li>

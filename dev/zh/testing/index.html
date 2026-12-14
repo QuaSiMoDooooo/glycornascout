@@ -1838,7 +1838,7 @@
 <h2 id="_3">质量检查<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>ruff<span class="w"> </span>check<span class="w"> </span>.
 ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>.
-mypy<span class="w"> </span>src/
+mypy<span class="w"> </span>--strict<span class="w"> </span>src
 mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
 python<span class="w"> </span>-m<span class="w"> </span>build
 twine<span class="w"> </span>check<span class="w"> </span>dist/*
@@ -1893,10 +1893,16 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 <div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
 <span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/check-web-authority-contract.py
 </code></pre></div>
+<p>当任务挂载了经授权的 Web 源码 checkout 时，可在不修改 package 文件的情况下重新生成并
+比较当前合同：</p>
+<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/verify-current-web-authority.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--root<span class="w"> </span>/path/to/GlycoRNA_webserver
+</code></pre></div>
 <p>测试会逐字段修改 Web 权威基线，并要求失败信息指出发生漂移的流程、参数、来源、
 结果字段或工具合同。检查范围覆盖全部 12 套流程、公开参数投影、84 个流程／物种
 参考计划、数据库 release 与 assembly 身份、结果 schema、坐标口径、计量单位和
-Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录结果。</p>
+Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录结果。当前 checkout
+门禁会报告准确的 Web commit 和每个漂移字段，但不宣称生产已切换或生产科学等价。</p>
 <h2 id="_7">发布工件回执<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <p>复用 wheel 门禁会在 Python 3.11、3.12 和 3.13 下验证 wheel 与 sdist，再把完全
 相同的字节作为 <code>verified-dist</code> 上传，并生成绑定 <code>0.1.0</code>、源码提交和两个 SHA-256
@@ -1915,6 +1921,9 @@ Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录
 <span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--stage-pages-dir<span class="w"> </span>.pages-artifact
 </code></pre></div>
+<p>生产工作流使用 <code>prepare-pages-transaction.py</code>，在同一个 candidate commit 中组装固定
+版本、提交级不可变 URL、全部 alias 和完整 Mike 站点。只有完整验证后才执行唯一的
+普通 <code>git push</code>。同提交同字节重跑幂等；同提交不同字节会在部署前失败。</p>
 <h2 id="fastq">完整 FASTQ 验收<a class="headerlink" href="#fastq" title="Permanent link">&para;</a></h2>
 <p>需要两次完整代表性运行：</p>
 <ul>
