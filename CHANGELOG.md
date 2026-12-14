@@ -9,6 +9,10 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Restore non-core Ensembl scientific identity and canonical species keys from
+  saved auto-build metadata, reject contradictory `species`,
+  `scientific_name` and `ensembl_slug` fields, and preserve `builder=ensembl`
+  when CLI or API execution rewrites the reusable source plan.
 - Seal the exact wheel and sdist that passed the shared Python 3.11-3.13 gate
   with a source-bound SHA-256 receipt, and reject any release tag other than
   `v0.1.0` before publication.
