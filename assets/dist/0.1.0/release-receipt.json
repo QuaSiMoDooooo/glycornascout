@@ -4,17 +4,17 @@
       "bytes": 12146931,
       "filename": "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
       "kind": "wheel",
-      "sha256": "b2082da64f4ab08a82a7bb68e228bedfa62e473cfe0d4294e0f70c656a28ed30"
+      "sha256": "e1a01ff923336de790b3cfd268a6719cbb2d303cc509649778df133565ec0c5e"
     },
     {
-      "bytes": 23085934,
+      "bytes": 23086433,
       "filename": "glycornascout-0.1.0.tar.gz",
       "kind": "sdist",
-      "sha256": "93416893bd9807e74f3aad14e23dd2ad53dac8ea69d12e1366d8d8e3814895f5"
+      "sha256": "adc09026aa14ed7c448655ab68b1e11ee0a9a944c85d32cc7d58d87a6252fae7"
     }
   ],
   "package": "glycornascout",
   "schema_version": 1,
-  "source_commit": "0d43333bc923abaef9829cfca35f087c014933fb",
+  "source_commit": "f03ebc960c84619932054b71459c646fc9dd08eb",
   "version": "0.1.0"
 }
