@@ -64,9 +64,15 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/prune-pages-artifacts.py
       - name: Upload Pages artifact
+        id: upload-pages
         uses: actions/upload-pages-artifact@v3
         with:
           path: .pages-artifact
+      - name: Wait for uploaded Pages artifact visibility
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.upload-pages.outputs.artifact_id }}
+        run: python scripts/wait-pages-artifact.py --artifact-id "${PAGES_ARTIFACT_ID}"
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

@@ -25,6 +25,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Remove stale `github-pages` artifacts from earlier attempts of the same
   workflow run before uploading the current Pages artifact, so an otherwise
   valid deployment can be retried without duplicate-artifact failures.
+- Wait until the exact artifact reported by the Pages upload action is visible
+  and unique in the current workflow run before invoking deployment, avoiding
+  immediate post-upload API races.
 - Publish stable documentation from a version-matched `release/<version>`
   branch without creating a tag, and require the shared wheel gate before
   `latest` can change.

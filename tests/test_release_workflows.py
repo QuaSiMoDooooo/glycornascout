@@ -42,6 +42,27 @@ def _commands(job: dict[str, Any]) -> dict[str, str]:
     }
 
 
+def _assert_pages_artifact_visibility_gate(job: dict[str, Any]) -> None:
+    steps = [step for step in job.get("steps", []) if isinstance(step, dict) and step.get("name")]
+    positions = {str(step["name"]): index for index, step in enumerate(steps)}
+    assert (
+        positions["Upload Pages artifact"]
+        < positions["Wait for uploaded Pages artifact visibility"]
+        < positions["Deploy GitHub Pages"]
+    )
+    upload = steps[positions["Upload Pages artifact"]]
+    wait = steps[positions["Wait for uploaded Pages artifact visibility"]]
+    assert upload.get("uses") == "actions/upload-pages-artifact@v3"
+    assert upload.get("id") == "upload-pages"
+    assert wait.get("run") == (
+        'python scripts/wait-pages-artifact.py --artifact-id "${PAGES_ARTIFACT_ID}"'
+    )
+    assert wait.get("env") == {
+        "GITHUB_TOKEN": "${{ github.token }}",
+        "PAGES_ARTIFACT_ID": "${{ steps.upload-pages.outputs.artifact_id }}",
+    }
+
+
 def _write_release_fixture(
     root: Path,
     *,
@@ -487,7 +508,12 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
         positions["Prune stale Pages artifacts from earlier attempts"]
         < positions["Upload Pages artifact"]
     )
-    assert positions["Upload Pages artifact"] < positions["Deploy GitHub Pages"]
+    assert (
+        positions["Upload Pages artifact"]
+        < positions["Wait for uploaded Pages artifact visibility"]
+        < positions["Deploy GitHub Pages"]
+    )
+    _assert_pages_artifact_visibility_gate(docs_job)
     docs_commands = _commands(docs_job)
     assert (
         "scripts/prepare-pages-transaction.py"
@@ -553,7 +579,12 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
         positions["Prune stale Pages artifacts from earlier attempts"]
         < positions["Upload Pages artifact"]
     )
-    assert positions["Upload Pages artifact"] < positions["Deploy GitHub Pages"]
+    assert (
+        positions["Upload Pages artifact"]
+        < positions["Wait for uploaded Pages artifact visibility"]
+        < positions["Deploy GitHub Pages"]
+    )
+    _assert_pages_artifact_visibility_gate(stable["jobs"]["docs-release"])
 
     downloads = {
         step["with"]["name"]
@@ -588,6 +619,7 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
         in publish_commands["Export Mike data branch as a Pages artifact"]
     )
     assert publish["jobs"]["docs-release"]["permissions"]["actions"] == "write"
+    _assert_pages_artifact_visibility_gate(publish["jobs"]["docs-release"])
 
 
 def test_pages_artifact_prune_removes_rerun_duplicates(
@@ -640,6 +672,139 @@ def test_pages_artifact_prune_fails_closed_when_duplicate_persists(
             run_id="123",
             token="token",
             max_attempts=2,
+        )
+
+
+def test_pages_artifact_waits_until_exact_upload_becomes_visible(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("wait-pages-artifact.py")
+    listings = iter(
+        [
+            [],
+            [{"id": 21, "name": "verified-dist"}],
+            [
+                {
+                    "id": 31,
+                    "name": "github-pages",
+                    "expired": False,
+                    "workflow_run": {"id": 123},
+                }
+            ],
+        ]
+    )
+    sleeps: list[float] = []
+    monkeypatch.setattr(module, "list_artifacts", lambda **kwargs: next(listings))
+    monkeypatch.setattr(module.time, "sleep", sleeps.append)
+
+    artifact = module.wait_for_pages_artifact(
+        repository="owner/repository",
+        run_id="123",
+        artifact_id=31,
+        token="token",
+        max_attempts=3,
+        poll_interval_seconds=0.25,
+    )
+
+    assert artifact["id"] == 31
+    assert sleeps == [0.25, 0.25]
+
+
+def test_pages_artifact_visibility_check_times_out_with_id(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("wait-pages-artifact.py")
+    monkeypatch.setattr(module, "list_artifacts", lambda **kwargs: [])
+    monkeypatch.setattr(module.time, "sleep", lambda seconds: None)
+
+    with pytest.raises(module.PagesArtifactVisibilityError, match="id 31"):
+        module.wait_for_pages_artifact(
+            repository="owner/repository",
+            run_id="123",
+            artifact_id=31,
+            token="token",
+            max_attempts=2,
+        )
+
+
+def test_pages_artifact_visibility_rejects_duplicates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("wait-pages-artifact.py")
+    monkeypatch.setattr(
+        module,
+        "list_artifacts",
+        lambda **kwargs: [
+            {
+                "id": 31,
+                "name": "github-pages",
+                "expired": False,
+                "workflow_run": {"id": 123},
+            },
+            {
+                "id": 32,
+                "name": "github-pages",
+                "expired": False,
+                "workflow_run": {"id": 123},
+            },
+        ],
+    )
+
+    with pytest.raises(module.PagesArtifactVisibilityError, match="duplicated"):
+        module.wait_for_pages_artifact(
+            repository="owner/repository",
+            run_id="123",
+            artifact_id=31,
+            token="token",
+        )
+
+
+@pytest.mark.parametrize(
+    ("artifact", "message"),
+    [
+        (
+            {
+                "id": 32,
+                "name": "github-pages",
+                "expired": False,
+                "workflow_run": {"id": 123},
+            },
+            "expected 31",
+        ),
+        (
+            {
+                "id": 31,
+                "name": "github-pages",
+                "expired": False,
+                "workflow_run": {"id": 456},
+            },
+            "belongs to run 456",
+        ),
+        (
+            {
+                "id": 31,
+                "name": "github-pages",
+                "expired": True,
+                "workflow_run": {"id": 123},
+            },
+            "expired",
+        ),
+    ],
+)
+def test_pages_artifact_visibility_rejects_wrong_artifact_identity(
+    monkeypatch: pytest.MonkeyPatch,
+    artifact: dict[str, Any],
+    message: str,
+) -> None:
+    module = _script("wait-pages-artifact.py")
+    monkeypatch.setattr(module, "list_artifacts", lambda **kwargs: [artifact])
+
+    with pytest.raises(module.PagesArtifactVisibilityError, match=message):
+        module.wait_for_pages_artifact(
+            repository="owner/repository",
+            run_id="123",
+            artifact_id=31,
+            token="token",
         )
 
 
