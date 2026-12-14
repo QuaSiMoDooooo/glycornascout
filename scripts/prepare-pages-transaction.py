@@ -145,6 +145,7 @@ def _prepare_candidate(
     source_commit: str | None,
 ) -> str:
     _run(["git", "fetch", "origin", BRANCH], cwd=ROOT)
+    base_commit = _run(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT)
     completed = subprocess.run(
         ["git", "show-ref", "--verify", "--quiet", f"refs/heads/{candidate}"],
         cwd=ROOT,
@@ -152,7 +153,7 @@ def _prepare_candidate(
     )
     if completed.returncode == 0:
         _run(["git", "branch", "-D", candidate], cwd=ROOT)
-    _run(["git", "branch", candidate, f"origin/{BRANCH}"], cwd=ROOT)
+    _run(["git", "branch", candidate, base_commit], cwd=ROOT)
     mike = _mike_executable()
     if mode == "stable":
         _run(
@@ -206,23 +207,37 @@ def _prepare_candidate(
             )
             if status:
                 _run(["git", "add", "-A"], cwd=checkout)
-                _run(
-                    [
-                        "git",
-                        "-c",
-                        "user.name=github-actions[bot]",
-                        "-c",
-                        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-                        "-c",
-                        "commit.gpgSign=false",
-                        "commit",
-                        "--no-verify",
-                        "--amend",
-                        "--no-edit",
-                    ],
-                    cwd=checkout,
-                )
-            commit = _run(["git", "rev-parse", "HEAD"], cwd=checkout)
+            base_tree = _run(
+                ["git", "rev-parse", f"{base_commit}^{{tree}}"],
+                cwd=checkout,
+            )
+            final_tree = _run(["git", "write-tree"], cwd=checkout)
+            if final_tree == base_tree:
+                commit = base_commit
+                should_push = False
+            else:
+                if status:
+                    _run(
+                        [
+                            "git",
+                            "-c",
+                            "user.name=github-actions[bot]",
+                            "-c",
+                            "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                            "-c",
+                            "commit.gpgSign=false",
+                            "commit",
+                            "--no-verify",
+                            "-m",
+                            (
+                                "Publish verified Pages transaction for "
+                                f"{source_commit or fixed_commit}"
+                            ),
+                        ],
+                        cwd=checkout,
+                    )
+                commit = _run(["git", "rev-parse", "HEAD"], cwd=checkout)
+                should_push = True
             export = _module("export_site", "scripts/export-pages-site.py")
             exported = Path(temporary) / "verified-site"
             cast(Any, export).export_ref(commit, exported, root=ROOT)
@@ -230,7 +245,8 @@ def _prepare_candidate(
                 if not (exported / relative).is_file():
                     raise PagesTransactionError(f"verified Pages transaction is missing {relative}")
             _verify_fixed_release(exported)
-            _run(["git", "push", "origin", f"{commit}:{BRANCH}"], cwd=checkout)
+            if should_push:
+                _run(["git", "push", "origin", f"{commit}:{BRANCH}"], cwd=checkout)
             return commit
         finally:
             subprocess.run(

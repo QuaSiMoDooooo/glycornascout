@@ -950,6 +950,7 @@ def test_pages_transaction_pushes_once_only_after_every_gate(
     module = _script("prepare-pages-transaction.py")
     commit = "2" * 40
     fixed_commit = "3" * 40
+    base_commit = "1" * 40
     events: list[str] = []
     calls: list[list[str]] = []
 
@@ -961,8 +962,14 @@ def test_pages_transaction_pushes_once_only_after_every_gate(
         calls.append(arguments)
         if arguments[:4] == ["git", "worktree", "add", "--detach"]:
             Path(arguments[4]).mkdir(parents=True)
+        elif arguments == ["git", "rev-parse", "FETCH_HEAD"]:
+            return base_commit
         elif arguments == ["git", "status", "--porcelain=v1", "--untracked-files=all"]:
             return " M index.html"
+        elif arguments == ["git", "rev-parse", f"{base_commit}^{{tree}}"]:
+            return "base-tree"
+        elif arguments == ["git", "write-tree"]:
+            return "final-tree"
         elif arguments == ["git", "rev-parse", "HEAD"]:
             return commit
         elif arguments[:2] == ["git", "push"]:
@@ -1064,11 +1071,127 @@ def test_pages_transaction_pushes_once_only_after_every_gate(
         "commit.gpgSign=false",
         "commit",
         "--no-verify",
-        "--amend",
-        "--no-edit",
+        "-m",
+        f"Publish verified Pages transaction for {commit}",
     ] in calls
     push = next(arguments for arguments in calls if arguments[:2] == ["git", "push"])
     assert push == ["git", "push", "origin", f"{commit}:gh-pages"]
+
+
+def test_pages_transaction_rerun_with_identical_tree_is_idempotent(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("prepare-pages-transaction.py")
+    base_commit = "5" * 40
+    calls: list[list[str]] = []
+    events: list[str] = []
+
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    monkeypatch.setattr(module, "_mike_executable", lambda: "mike")
+
+    def fake_run(arguments: list[str], *, cwd: Path) -> str:
+        del cwd
+        calls.append(arguments)
+        if arguments[:4] == ["git", "worktree", "add", "--detach"]:
+            Path(arguments[4]).mkdir(parents=True)
+        elif arguments == ["git", "rev-parse", "FETCH_HEAD"]:
+            return base_commit
+        elif arguments == ["git", "status", "--porcelain=v1", "--untracked-files=all"]:
+            return " M index.html"
+        elif arguments == ["git", "rev-parse", f"{base_commit}^{{tree}}"]:
+            return "same-tree"
+        elif arguments == ["git", "write-tree"]:
+            return "same-tree"
+        elif arguments[:2] == ["git", "push"]:
+            events.append("push")
+        return ""
+
+    def fake_subprocess_run(arguments, **kwargs):
+        del kwargs
+        if arguments[:2] == ["git", "show-ref"]:
+            return subprocess.CompletedProcess(arguments, 1, "", "")
+        if arguments[:3] == ["git", "worktree", "remove"]:
+            return subprocess.CompletedProcess(arguments, 0, "", "")
+        raise AssertionError(f"unexpected subprocess call: {arguments}")
+
+    root_assets = type(
+        "RootAssets",
+        (),
+        {
+            "_source_files": staticmethod(lambda: []),
+            "materialize_immutable_assets": staticmethod(
+                lambda source, checkout: events.append("root-assets") or []
+            ),
+        },
+    )
+    release_assets = type(
+        "ReleaseAssets",
+        (),
+        {
+            "materialize_release_assets": staticmethod(
+                lambda **kwargs: events.append("release-assets")
+            )
+        },
+    )
+    rewrite = type(
+        "Rewrite",
+        (),
+        {
+            "rewrite_pages_candidate_links": staticmethod(
+                lambda checkout, source_commit: events.append("link-rewrite")
+            )
+        },
+    )
+
+    def export_ref(revision: str, output: Path, *, root: Path) -> None:
+        assert revision == base_commit
+        output.relative_to(root)
+        events.append("site-export")
+        for relative in module.REQUIRED_SITE_FILES:
+            path = output / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(relative, encoding="utf-8")
+
+    export_site = type("ExportSite", (), {"export_ref": staticmethod(export_ref)})
+
+    def fake_module(name: str, relative: str):
+        del relative
+        return {
+            "root_assets": root_assets,
+            "release_assets": release_assets,
+            "link_rewrite": rewrite,
+            "export_site": export_site,
+        }[name]
+
+    monkeypatch.setattr(module, "_module", fake_module)
+    monkeypatch.setattr(
+        module,
+        "_verify_fixed_release",
+        lambda checkout: events.append("fixed-release") or base_commit,
+    )
+    monkeypatch.setattr(module.subprocess, "run", fake_subprocess_run)
+    monkeypatch.setattr(module, "_run", fake_run)
+
+    published = module._prepare_candidate(
+        mode="stable",
+        candidate="pages-test-rerun",
+        dist=tmp_path / "dist",
+        receipt=tmp_path / "release-receipt.json",
+        source_commit=base_commit,
+    )
+
+    assert published == base_commit
+    assert events == [
+        "root-assets",
+        "release-assets",
+        "fixed-release",
+        "link-rewrite",
+        "site-export",
+        "fixed-release",
+    ]
+    assert not any(arguments[:2] == ["git", "push"] for arguments in calls)
+    assert not any(arguments[:2] == ["git", "commit"] for arguments in calls)
 
 
 def test_pages_transaction_reports_captured_command_stderr(
@@ -1110,6 +1233,8 @@ def test_pages_transaction_gate_failure_never_pushes(
         calls.append(arguments)
         if arguments[:4] == ["git", "worktree", "add", "--detach"]:
             Path(arguments[4]).mkdir(parents=True)
+        if arguments == ["git", "rev-parse", "FETCH_HEAD"]:
+            return "6" * 40
         return ""
 
     def fake_subprocess_run(arguments, **kwargs):
