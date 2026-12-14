@@ -88,6 +88,35 @@ def test_numeric_tolerance_records_only_bounded_differences() -> None:
     assert comparator._diff({"p_value": "1.0001"}, {"p_value": "1.0"})
 
 
+def test_runtime_redactions_cover_isolated_wheel_source(
+    tmp_path: Path,
+) -> None:
+    comparator = _script("compare-web-wheel-equivalence.py")
+    wheel_runtime = tmp_path / "tmp-venv/lib/python3.11/site-packages/glycornascout/native-runtime"
+    command = [
+        str(tmp_path / "tmp-venv/bin/python"),
+        "--source-root",
+        str(wheel_runtime / "web/glycoserver"),
+    ]
+    replacements = comparator._redaction_map(
+        web_root=tmp_path / "web",
+        pipeline_root=tmp_path / "pipeline",
+        package_root=ROOT,
+        input_root=tmp_path / "input",
+        tool_prefix=tmp_path / "tools",
+        rscript=tmp_path / "Rscript",
+        web_python=tmp_path / "web-python",
+        wheel_python=tmp_path / "tmp-venv/bin/python",
+        wheel_runtime=wheel_runtime,
+        work_root=tmp_path / "work",
+    )
+    assert comparator._redact_payload(command, replacements) == [
+        "<wheel-python>",
+        "--source-root",
+        "<wheel-runtime>/web/glycoserver",
+    ]
+
+
 def test_validator_rejects_overclaim_missing_case_and_path_leak() -> None:
     validator = _script("validate-cross-runtime-receipt.py")
     receipt = _load(RECEIPT)

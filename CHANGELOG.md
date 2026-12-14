@@ -14,6 +14,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   analysis. Release gates now bind the checked-in receipt, three worker hashes,
   package scientific payload and bounded numeric tolerances while keeping
   `production_cutover=false`.
+- Redact isolated wheel runtime roots from cross-runtime execution receipts so
+  temporary virtual-environment paths cannot leak into the public repository.
 - Keep Pages transaction staging inside the repository boundary so the secure
   site exporter can validate and materialize CI candidates without weakening
   its path-escape guard.

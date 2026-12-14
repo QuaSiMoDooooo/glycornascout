@@ -368,6 +368,33 @@ def _atomic_json(path: Path, payload: object) -> None:
     temporary.replace(path)
 
 
+def _redaction_map(
+    *,
+    web_root: Path,
+    pipeline_root: Path,
+    package_root: Path,
+    input_root: Path,
+    tool_prefix: Path,
+    rscript: Path,
+    web_python: Path,
+    wheel_python: Path,
+    wheel_runtime: Path,
+    work_root: Path,
+) -> dict[str, str]:
+    return {
+        str(wheel_runtime): "<wheel-runtime>",
+        str(web_root): "<web-root>",
+        str(pipeline_root): "<pipeline-root>",
+        str(package_root): "<package-root>",
+        str(input_root): "<rna-input-root>",
+        str(tool_prefix): "<tool-prefix>",
+        str(rscript): "<rscript>",
+        str(web_python): "<web-python>",
+        str(wheel_python): "<wheel-python>",
+        str(work_root): "<work-root>",
+    }
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--web-root", type=Path, required=True)
@@ -439,17 +466,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     cases: list[dict[str, object]] = []
     pipeline_revision = _git(pipeline_root, "rev-parse", "HEAD")
-    redactions = {
-        str(web_root): "<web-root>",
-        str(pipeline_root): "<pipeline-root>",
-        str(ROOT): "<package-root>",
-        str(input_root): "<rna-input-root>",
-        str(tool_prefix): "<tool-prefix>",
-        str(rscript): "<rscript>",
-        str(web_python): "<web-python>",
-        str(wheel_python): "<wheel-python>",
-        str(work_root): "<work-root>",
-    }
+    redactions = _redaction_map(
+        web_root=web_root,
+        pipeline_root=pipeline_root,
+        package_root=ROOT,
+        input_root=input_root,
+        tool_prefix=tool_prefix,
+        rscript=rscript,
+        web_python=web_python,
+        wheel_python=wheel_python,
+        wheel_runtime=wheel_runtime,
+        work_root=work_root,
+    )
     try:
         for worker_case, case_id, web_source, wheel_source in case_specs:
             retained = work_root / case_id

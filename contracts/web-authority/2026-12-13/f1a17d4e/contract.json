@@ -662,7 +662,7 @@
     "pipeline_revision": "2c24988b4bb28e623e3cb3788bd4cb1be66e5006",
     "production_cutover": false,
     "production_equivalence_verified": true,
-    "receipt_file_sha256": "8a947b1a0eb57580b06cefa628f5c744cb82559bcd5dc5852b490727c27f1211",
+    "receipt_file_sha256": "817dbb20a0be6f0f982079a130d99ec264f23d1f2654b7fa2cf15c408007e76c",
     "receipt_path": "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json",
     "scientific_receipt_sha256": "3f21071f0f618240d1d2a6e6756e7725094fdedcd8e2e2c337f2a09c1f6d175d",
     "status": "passed",

@@ -72,7 +72,7 @@
             "--case",
             "rna",
             "--source-root",
-            "<web-root>/tmp/glycornascout-public-review.wHgueQ/wheel-env/lib/python3.11/site-packages/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/isolated-v8/24-Cell-rerun-GSE224128/main/src",
+            "<wheel-runtime>/unified/03-workflow-templates/main/01-build-templates/result/templates/isolated-v8/24-Cell-rerun-GSE224128/main/src",
             "--work-root",
             "<work-root>/rna-level-wga-native-counts/wheel-work",
             "--output",
@@ -83,7 +83,7 @@
           "exit_code": 0,
           "python": "3.11.16",
           "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "stdout_sha256": "4179cc69e4b47ce664b402beeb7db712bfa02c55dcc2637f38e1681d740ee9bd"
+          "stdout_sha256": "3b2277029bbdf354f70eaef1dcc0824cdc9eae1d57fd62d06a2b772da355cec3"
         }
       },
       "kind": "rna-workflow",
@@ -617,7 +617,7 @@
             "--case",
             "rt-stop",
             "--source-root",
-            "<web-root>/tmp/glycornascout-public-review.wHgueQ/wheel-env/lib/python3.11/site-packages/glycornascout/resources/native-runtime/web/glycoserver",
+            "<wheel-runtime>/web/glycoserver",
             "--work-root",
             "<work-root>/site-level-rt-stop-replicated-and-exact/wheel-work",
             "--output",
@@ -628,7 +628,7 @@
           "exit_code": 0,
           "python": "3.11.16",
           "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "stdout_sha256": "d8401bbac2e53b987b37a1be84bbf57ac9b2ded88ac02820f112e9f613257761"
+          "stdout_sha256": "1c61d4fb12e0ab45663191f6ab7075d64831d8f9dba818f23d4f9588aba83fba"
         }
       },
       "kind": "site-workflow",
@@ -2296,7 +2296,7 @@
             "--case",
             "motif",
             "--source-root",
-            "<web-root>/tmp/glycornascout-public-review.wHgueQ/wheel-env/lib/python3.11/site-packages/glycornascout/resources/native-runtime/web/glycoserver",
+            "<wheel-runtime>/web/glycoserver",
             "--work-root",
             "<work-root>/downstream-motif-full-meme-suite/wheel-work",
             "--output",
@@ -2305,7 +2305,7 @@
           "exit_code": 0,
           "python": "3.11.16",
           "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-          "stdout_sha256": "2d8ae32440f6a66a76c001c1e67be6bc1b001081db93c29ec4c582bc8a30f2cd"
+          "stdout_sha256": "9c268534bfc66b9944e596653814d2abb41e9810dfc0888779af54e573f956f0"
         }
       },
       "kind": "downstream-tool",
@@ -3346,7 +3346,7 @@
       "status": "passed"
     }
   ],
-  "created_at": "2026-12-14T22:55:33+08:00",
+  "created_at": "2026-12-14T23:24:35+08:00",
   "environment": {
     "cd_hit_est": "====== CD-HIT version 4.8.1 (built on Apr 24 2025) ======",
     "fimo": "5.5.8",
@@ -3364,7 +3364,7 @@
   "package": {
     "distribution": "glycornascout",
     "scientific_payload_sha256": "db565f8c287f250891202ee373a2e9769d771b1fdc0f8ee71de018146d17d7b6",
-    "source_commit": "93d8e1bc95f8dfd054b6f99fee0e1dd5963a9e64",
+    "source_commit": "812d6d810ac85fb7974a792df86e010b7df482e7",
     "version": "0.1.0",
     "wheel_filename": "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
   },
