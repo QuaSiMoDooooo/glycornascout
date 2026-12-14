@@ -1890,9 +1890,15 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 </ul>
 <h2 id="web">Web 权威合同一致性<a class="headerlink" href="#web" title="Permanent link">&para;</a></h2>
 <p>同时运行两层合同检查：</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
+<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/validate-cross-runtime-receipt.py
+<span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
 <span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/check-web-authority-contract.py
 </code></pre></div>
+<p>回执门禁覆盖三次隔离执行：从封存原生计数完成 WGA glycoRNA profiling 鉴定，通过
+edgeR 与精确检验回退分支完成 GlycoRNA RT-stop mapping 推断，以及完整执行
+AME/FIMO/STREME 的 Motif 分析。数值文本只允许在绝对容差 <code>1e-15</code> 和相对容差
+<code>1e-12</code> 内不同，并逐条记录所有被容忍差异。RNA 案例从原生计数开始，RT-stop 与
+Motif 使用确定性的合成夹具。</p>
 <p>当任务挂载了经授权的 Web 源码 checkout 时，可在不修改 package 文件的情况下重新生成并
 比较当前合同：</p>
 <div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/verify-current-web-authority.py<span class="w"> </span><span class="se">\</span>
@@ -1902,7 +1908,8 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 结果字段或工具合同。检查范围覆盖全部 12 套流程、公开参数投影、84 个流程／物种
 参考计划、数据库 release 与 assembly 身份、结果 schema、坐标口径、计量单位和
 Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录结果。当前 checkout
-门禁会报告准确的 Web commit 和每个漂移字段，但不宣称生产已切换或生产科学等价。</p>
+门禁会报告准确的 Web commit 和每个漂移字段，但不宣称生产已切换。另行冻结的跨
+运行时回执验证三个代表科学案例，不覆盖全部 84 个流程／物种规划组合或生产 Web 激活。</p>
 <h2 id="_7">发布工件回执<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <p>复用 wheel 门禁会在 Python 3.11、3.12 和 3.13 下验证 wheel 与 sdist，再把完全
 相同的字节作为 <code>verified-dist</code> 上传，并生成绑定 <code>0.1.0</code>、源码提交和两个 SHA-256

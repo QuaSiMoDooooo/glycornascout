@@ -1886,9 +1886,17 @@ search indexes, and the <code>dev</code>, <code>0.1.0</code> and <code>latest</c
 </ul>
 <h2 id="web-authority-parity">Web authority parity<a class="headerlink" href="#web-authority-parity" title="Permanent link">&para;</a></h2>
 <p>Run both contract layers:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
+<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/validate-cross-runtime-receipt.py
+<span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
 <span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/check-web-authority-contract.py
 </code></pre></div>
+<p>The receipt gate covers three isolated executions: WGA glycoRNA profiling
+identification from sealed native counts, GlycoRNA RT-stop mapping inference
+through both edgeR and the exact fallback, and complete AME/FIMO/STREME Motif
+analysis. Numeric text may differ only within an absolute tolerance of <code>1e-15</code>
+and relative tolerance of <code>1e-12</code>; every tolerated difference is recorded. The
+RNA case starts from native counts, and the RT-stop and Motif inputs are
+deterministic synthetic fixtures.</p>
 <p>When an authorized Web source checkout is mounted in the job, regenerate its
 contract and compare it without changing any package file:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/verify-current-web-authority.py<span class="w"> </span><span class="se">\</span>
@@ -1902,7 +1910,9 @@ and assembly identities, result schema, coordinate basis, measure units and the
 Motif downstream contract. A package snapshot self-check and cross-repository
 parity check remain separate results.
 The current-checkout gate reports the exact Web commit and every drifted field;
-it does not claim production cutover or production scientific equivalence.</p>
+it does not claim production cutover. The separately frozen cross-runtime
+receipt verifies the three representative scientific cases; it does not cover
+all 84 workflow/species planning combinations or production Web activation.</p>
 <h2 id="release-artifact-receipt">Release artifact receipt<a class="headerlink" href="#release-artifact-receipt" title="Permanent link">&para;</a></h2>
 <p>The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12 and
 3.13, then uploads the same bytes as <code>verified-dist</code> together with a receipt
