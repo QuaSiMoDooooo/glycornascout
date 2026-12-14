@@ -1099,9 +1099,10 @@ def test_pages_transaction_rerun_with_identical_tree_is_idempotent(
             return base_commit
         elif arguments == ["git", "status", "--porcelain=v1", "--untracked-files=all"]:
             return " M index.html"
-        elif arguments == ["git", "rev-parse", f"{base_commit}^{{tree}}"]:
-            return "same-tree"
-        elif arguments == ["git", "write-tree"]:
+        elif arguments == ["git", "rev-parse", f"{base_commit}^{{tree}}"] or arguments == [
+            "git",
+            "write-tree",
+        ]:
             return "same-tree"
         elif arguments[:2] == ["git", "push"]:
             events.append("push")
