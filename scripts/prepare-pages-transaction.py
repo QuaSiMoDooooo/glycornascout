@@ -2,7 +2,7 @@
 # Purpose: Assemble, verify and publish one internally consistent GitHub Pages commit
 # Created: 2026-12-14
 # Creator: Quasimodo
-# Last modified: 2026-12-14
+# Last modified: 2026-12-15
 """Build one complete Pages candidate and publish it with one non-force push."""
 
 from __future__ import annotations
@@ -38,13 +38,21 @@ class PagesTransactionError(RuntimeError):
 
 
 def _run(arguments: list[str], *, cwd: Path) -> str:
-    completed = subprocess.run(
-        arguments,
-        cwd=cwd,
-        check=True,
-        text=True,
-        capture_output=True,
-    )
+    try:
+        completed = subprocess.run(
+            arguments,
+            cwd=cwd,
+            check=True,
+            text=True,
+            capture_output=True,
+        )
+    except subprocess.CalledProcessError as error:
+        stderr = (error.stderr or "").strip()
+        detail = f": {stderr}" if stderr else ""
+        command = " ".join(arguments)
+        raise PagesTransactionError(
+            f"command failed with exit code {error.returncode}: {command}{detail}"
+        ) from error
     return completed.stdout.strip()
 
 
@@ -199,7 +207,19 @@ def _prepare_candidate(
             if status:
                 _run(["git", "add", "-A"], cwd=checkout)
                 _run(
-                    ["git", "commit", "--amend", "--no-edit"],
+                    [
+                        "git",
+                        "-c",
+                        "user.name=github-actions[bot]",
+                        "-c",
+                        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+                        "-c",
+                        "commit.gpgSign=false",
+                        "commit",
+                        "--no-verify",
+                        "--amend",
+                        "--no-edit",
+                    ],
                     cwd=checkout,
                 )
             commit = _run(["git", "rev-parse", "HEAD"], cwd=checkout)

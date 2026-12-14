@@ -962,7 +962,7 @@ def test_pages_transaction_pushes_once_only_after_every_gate(
         if arguments[:4] == ["git", "worktree", "add", "--detach"]:
             Path(arguments[4]).mkdir(parents=True)
         elif arguments == ["git", "status", "--porcelain=v1", "--untracked-files=all"]:
-            return ""
+            return " M index.html"
         elif arguments == ["git", "rev-parse", "HEAD"]:
             return commit
         elif arguments[:2] == ["git", "push"]:
@@ -1054,8 +1054,45 @@ def test_pages_transaction_pushes_once_only_after_every_gate(
         "push",
     ]
     assert sum(arguments[:2] == ["git", "push"] for arguments in calls) == 1
+    assert [
+        "git",
+        "-c",
+        "user.name=github-actions[bot]",
+        "-c",
+        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+        "-c",
+        "commit.gpgSign=false",
+        "commit",
+        "--no-verify",
+        "--amend",
+        "--no-edit",
+    ] in calls
     push = next(arguments for arguments in calls if arguments[:2] == ["git", "push"])
     assert push == ["git", "push", "origin", f"{commit}:gh-pages"]
+
+
+def test_pages_transaction_reports_captured_command_stderr(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("prepare-pages-transaction.py")
+
+    def fail_run(arguments: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        del kwargs
+        raise subprocess.CalledProcessError(
+            1,
+            arguments,
+            output="",
+            stderr="fatal: author identity unknown\n",
+        )
+
+    monkeypatch.setattr(module.subprocess, "run", fail_run)
+
+    with pytest.raises(
+        module.PagesTransactionError,
+        match=r"git commit --amend.*fatal: author identity unknown",
+    ):
+        module._run(["git", "commit", "--amend"], cwd=tmp_path)
 
 
 def test_pages_transaction_gate_failure_never_pushes(
