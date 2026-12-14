@@ -179,4 +179,4 @@ annotation、sections 或 distribution 产物缺失、字节变化、重复、�
 - 已移除凭证与私有路径的错误文本；
 - 使用 bundled 还是显式开发运行时。
 
-问题提交地址：`https://github.com/QuaSiMoDoooooo/glycornascout/issues`。
+问题提交地址：`https://github.com/QuaSiMoDooooo/glycornascout/issues`。

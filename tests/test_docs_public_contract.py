@@ -27,6 +27,8 @@ REAL_RESULT_HASHES = {
     "candidates.tsv": "45a92c071590badf8dd035bacf8b4f4f9d31eba7392b4c43f4086315e5087405",
     "evidence.tsv": "5f946c58fc27d0d091e7a6e81defe6e20064d67bf2262f6edc38efbd670f37c6",
 }
+PUBLIC_REPOSITORY_URL = "https://github.com/QuaSiMoDooooo/glycornascout"
+WRONG_REPOSITORY_URL = "https://github.com/QuaSiMoDoooooo/glycornascout"
 
 
 def _python_blocks() -> list[tuple[Path, str]]:
@@ -343,3 +345,24 @@ def test_public_real_result_files_are_published_with_stable_hashes() -> None:
     assert len(candidates) == len(evidence) == 39
     assert candidates[0]["candidate_id"] == "Candidate-000001"
     assert candidates[0]["rna_id"] == "URS00027E1AA4_10090"
+
+
+def test_public_repository_identity_is_consistent() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    urls = project["project"]["urls"]
+    assert urls["Repository"] == PUBLIC_REPOSITORY_URL
+    assert urls["Issues"] == f"{PUBLIC_REPOSITORY_URL}/issues"
+    assert urls["Changelog"] == f"{PUBLIC_REPOSITORY_URL}/blob/main/CHANGELOG.md"
+
+    public_metadata = (
+        "CITATION.cff",
+        "mkdocs.yml",
+        "pyproject.toml",
+        "recipes/meta.yaml",
+        "docs/troubleshooting.md",
+        "docs/troubleshooting.zh.md",
+    )
+    for relative in public_metadata:
+        content = (ROOT / relative).read_text(encoding="utf-8")
+        assert PUBLIC_REPOSITORY_URL in content, relative
+        assert WRONG_REPOSITORY_URL not in content, relative

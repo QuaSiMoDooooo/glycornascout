@@ -86,9 +86,9 @@ glycornascout = "glycornascout.cli:main"
 
 [project.urls]
 Documentation = "https://quasimodooooo.github.io/glycornascout/"
-Repository = "https://github.com/QuaSiMoDoooooo/glycornascout"
-Issues = "https://github.com/QuaSiMoDoooooo/glycornascout/issues"
-Changelog = "https://github.com/QuaSiMoDoooooo/glycornascout/blob/main/CHANGELOG.md"
+Repository = "https://github.com/QuaSiMoDooooo/glycornascout"
+Issues = "https://github.com/QuaSiMoDooooo/glycornascout/issues"
+Changelog = "https://github.com/QuaSiMoDooooo/glycornascout/blob/main/CHANGELOG.md"
 
 [tool.hatch.build]
 artifacts = [

@@ -198,4 +198,4 @@ Include:
 - the error text with credentials and private paths removed;
 - whether a bundled or explicit development runtime was requested.
 
-Open an issue at `https://github.com/QuaSiMoDoooooo/glycornascout/issues`.
+Open an issue at `https://github.com/QuaSiMoDooooo/glycornascout/issues`.
