@@ -173,9 +173,12 @@ def test_built_name_check_distinguishes_display_text_from_urls() -> None:
         check("doc", '<a href="workflows/glycorna-rt-stop-mapping/">Cell21 RT-stop</a>')
 
 
-def test_built_site_internal_links_and_anchors_are_checked(tmp_path: Path) -> None:
+def test_built_site_internal_links_and_anchors_are_checked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     check_links = runpy.run_path(str(ROOT / "scripts/verify-docs-i18n.py"))["_check_internal_links"]
-    site = tmp_path / "site"
+    monkeypatch.chdir(tmp_path)
+    site = Path("site")
     guide = site / "guide"
     guide.mkdir(parents=True)
     (site / "index.html").write_text(
@@ -193,4 +196,11 @@ def test_built_site_internal_links_and_anchors_are_checked(tmp_path: Path) -> No
         encoding="utf-8",
     )
     with pytest.raises(SystemExit, match="missing anchor"):
+        check_links(site)
+
+    (site / "index.html").write_text(
+        '<a href="missing/">Missing</a>',
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match=r"broken internal link in index\.html"):
         check_links(site)

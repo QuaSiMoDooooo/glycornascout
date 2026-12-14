@@ -2,7 +2,7 @@
 # Purpose: Verify the built English and Chinese MkDocs outputs
 # Created: 2026-12-02
 # Creator: Quasimodo
-# Last modified: 2026-12-02
+# Last modified: 2026-12-14
 """Validate bilingual build output, search configuration and page switching."""
 
 from __future__ import annotations
@@ -91,6 +91,7 @@ def _site_relative_path(site: Path, page: Path, value: str) -> tuple[Path, str |
 
 
 def _check_internal_links(site: Path) -> int:
+    site = site.resolve()
     checked = 0
     parsed_pages: dict[Path, _VisibleText] = {}
     html_pages = sorted(path for path in site.rglob("*.html") if path.is_file())

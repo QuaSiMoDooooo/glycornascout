@@ -64,6 +64,8 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Clarify exact candidate versus full-length representative RNA in downstream
   tools and reject options that do not apply to the selected input form.
 - Validate the bilingual examples against the CLI and configuration schema in CI.
+- Resolve the MkDocs site root before reporting broken internal links, so
+  relative invocation paths cannot hide the failing page or link.
 - Use the current WebServer workflow names in the documentation, examples,
   CLI and Python API. Analysis and reference configurations require the public
   name reported by `glycornascout catalog`.
