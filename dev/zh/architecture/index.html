@@ -1879,16 +1879,21 @@
   确定性快照；</li>
 <li><code>contracts/web-authority/2026-12-13/f1a17d4e/contract.json</code> 记录完整 Web 审阅基线，
   覆盖流程、公开参数、84 个参考计划、结果字段、坐标与计量单位、下游工具和有意差异。</li>
+<li><code>contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json</code> 记录
+  WGA glycoRNA profiling 鉴定、GlycoRNA RT-stop mapping 推断和完整 Motif 工具在
+  隔离 Web 源码与安装态 wheel 上的双端执行结果。</li>
 </ul>
 <p>权威合同同时记录固定提交中的源码哈希、当前工作树哈希和已审阅工作树补丁摘要。
 因此，开发分支可以准确表达实际审阅的 Web 状态，而不会把它伪装成干净提交。wheel
 继续只使用 package 快照，不读取 Web 工作树。</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
+<div class="highlight"><pre><span></span><code><span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/validate-cross-runtime-receipt.py
+<span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
 <span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/check-web-authority-contract.py
 </code></pre></div>
-<p>第一条命令确认 package 快照可由内置合同确定性地重新生成。第二条命令逐字段比较
-package 快照与版本化 Web 权威合同。<code>production_cutover</code> 和
-<code>production_equivalence_verified</code> 继续作为独立证据状态记录。</p>
+<p>第一条命令校验冻结的跨运行时证据及其科学摘要，第二条命令确认 package 快照可由
+内置合同确定性地重新生成，第三条命令逐字段比较 package 快照与版本化 Web 权威合同。
+<code>production_cutover=false</code> 始终必须成立；<code>production_equivalence_verified=true</code>
+表示三个代表案例通过，不表示全部流程或生产 Web 服务已经切换。</p>
 <h2 id="_8">依赖倒置<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>WebserverEngine</code> 依赖运行时路径和显式注册表状态。</li>
