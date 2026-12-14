@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import sys
@@ -9,7 +10,12 @@ from types import ModuleType
 import pytest
 
 from glycornascout.errors import ResultError
-from glycornascout.result_contract import COMPATIBILITY_MARKER, build_artifact_inventory
+from glycornascout.result_contract import (
+    COMPATIBILITY_MARKER,
+    annotation_record_count,
+    build_artifact_inventory,
+    migrate_result_receipt,
+)
 from glycornascout.results import ResultRepository
 
 
@@ -81,6 +87,88 @@ def _committed_repository(tmp_path: Path) -> ResultRepository:
     return ResultRepository(tmp_path)
 
 
+def _schema3_repository(
+    tmp_path: Path,
+    *,
+    recorded_root: Path | None = None,
+) -> ResultRepository:
+    public = tmp_path / "analysis/public"
+    public.mkdir(parents=True)
+    (public / "candidates.tsv").write_text(
+        "candidate_id\trna_id\tsequence\n"
+        "Candidate-000001\tURS1\tACGU\n"
+        "Candidate-000002\tURS2\tUUAA\n",
+        encoding="utf-8",
+    )
+    (public / "evidence.tsv").write_text(
+        "candidate_id\tgroup_id\tcount\nCandidate-000001\tA\t7\nCandidate-000002\tA\t3\n",
+        encoding="utf-8",
+    )
+    (public / "candidate-annotations.json").write_text(
+        '{"candidates":{"Candidate-000001":{"reference_ids":["URS1"]},'
+        '"Candidate-000002":{"reference_ids":["URS2"]}}}\n',
+        encoding="utf-8",
+    )
+    (public / "result-sections.json").write_text(
+        json.dumps(
+            {
+                "samples": None,
+                "evidence": {"total": 2},
+                "alignment": None,
+                "sealed": True,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (public / "rna-distribution.json").write_text(
+        json.dumps(
+            {
+                "aligned_read_status": "available",
+                "aligned_read_categories": [{"name": "snoRNA", "value": 10}],
+                "sealed": True,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    artifacts, contract = build_artifact_inventory(
+        public,
+        public,
+        derived_kinds={"sections", "distribution"},
+    )
+    if recorded_root is not None:
+        for record in artifacts.values():
+            path = Path(str(record["path"]))
+            record["path"] = str(recorded_root / path)
+    (tmp_path / "glycornascout-run.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "status": "committed",
+                "artifacts": artifacts,
+                "candidate_contract": contract,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return ResultRepository(tmp_path)
+
+
+def _rewrite_artifact_record(root: Path, kind: str, path: Path) -> None:
+    receipt_path = root / "glycornascout-run.json"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    record = receipt["artifacts"][kind]
+    record["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    record["bytes"] = path.stat().st_size
+    if kind in {"candidates", "evidence", "samples", "alignment"}:
+        record["rows"] = max(0, len(path.read_text(encoding="utf-8").splitlines()) - 1)
+    elif kind == "annotations":
+        record["records"] = annotation_record_count(path)
+    receipt_path.write_text(json.dumps(receipt) + "\n", encoding="utf-8")
+
+
 def test_committed_receipt_uses_and_validates_public_artifacts(tmp_path: Path) -> None:
     repository = _committed_repository(tmp_path)
     assert repository.result_dir == tmp_path / "analysis/public"
@@ -98,6 +186,90 @@ def test_committed_receipt_rejects_tampered_artifact(tmp_path: Path) -> None:
     )
     with pytest.raises(ResultError, match=r"size|SHA-256"):
         ResultRepository(tmp_path)
+
+
+def test_schema3_public_reads_are_sealed_and_call_order_independent(tmp_path: Path) -> None:
+    repository = _schema3_repository(tmp_path)
+    native = tmp_path / "analysis/result"
+    native.mkdir(parents=True)
+    (native / "candidates.tsv").write_text(
+        "candidate_id\trna_id\tsequence\nCandidate-000001\tMUTATED\tNNNN\n",
+        encoding="utf-8",
+    )
+    (native / "evidence.tsv").write_text(
+        "candidate_id\tgroup_id\tcount\nCandidate-000001\tMUTATED\t999\n",
+        encoding="utf-8",
+    )
+    expected_candidates = (repository.result_dir / "candidates.tsv").read_bytes()
+    expected_evidence = (repository.result_dir / "evidence.tsv").read_bytes()
+    assert repository.sections()["sealed"] is True
+    assert repository.distribution()["sealed"] is True
+    first = repository.export_table("candidates", tmp_path / "first-candidates.tsv")
+    second = repository.export_table("evidence", tmp_path / "first-evidence.tsv")
+    (native / "candidates.tsv").unlink()
+    (native / "evidence.tsv").unlink()
+    repository.runtime = object()
+    third = repository.export_table("candidates", tmp_path / "second-candidates.tsv")
+    fourth = repository.export_table("evidence", tmp_path / "second-evidence.tsv")
+    assert first.read_bytes() == third.read_bytes() == expected_candidates
+    assert second.read_bytes() == fourth.read_bytes() == expected_evidence
+
+
+def test_schema3_repository_revalidates_after_open(tmp_path: Path) -> None:
+    repository = _schema3_repository(tmp_path)
+    repository.candidates_path.write_bytes(b"changed after open\n")
+    with pytest.raises(ResultError, match=r"size|SHA-256"):
+        repository.candidates()
+
+
+@pytest.mark.parametrize(
+    ("kind", "filename", "payload", "message"),
+    [
+        (
+            "evidence",
+            "evidence.tsv",
+            "candidate_id\tgroup_id\tcount\nCandidate-999999\tA\t7\n",
+            "unknown public candidate",
+        ),
+        (
+            "annotations",
+            "candidate-annotations.json",
+            '{"candidates":{"Candidate-999999":{"reference_ids":["URS1"]}}}\n',
+            "unknown public candidates",
+        ),
+    ],
+)
+def test_schema3_rejects_orphan_result_ids(
+    tmp_path: Path,
+    kind: str,
+    filename: str,
+    payload: str,
+    message: str,
+) -> None:
+    repository = _schema3_repository(tmp_path)
+    changed = repository.result_dir / filename
+    changed.write_text(payload, encoding="utf-8")
+    _rewrite_artifact_record(tmp_path, kind, changed)
+    with pytest.raises(ResultError, match=message):
+        migrate_result_receipt(tmp_path, dry_run=True)
+
+
+def test_moved_schema2_receipt_is_readable_and_migratable(tmp_path: Path) -> None:
+    old_root = tmp_path / "old-task"
+    current_root = tmp_path / "moved-task"
+    current_root.mkdir()
+    source = _schema3_repository(old_root, recorded_root=old_root)
+    assert source.result_dir.is_dir()
+    (old_root / "analysis").rename(current_root / "analysis")
+    (old_root / "glycornascout-run.json").rename(current_root / "glycornascout-run.json")
+    repository = ResultRepository(current_root)
+    assert repository.candidates()[0]["candidate_id"] == "Candidate-000001"
+    migrated = migrate_result_receipt(current_root)
+    assert migrated["path_schema"] == "task-relative-v1"
+    assert all(
+        not Path(str(record["path"])).is_absolute() for record in migrated["artifacts"].values()
+    )
+    assert ResultRepository(current_root).candidates()[1]["candidate_id"] == "Candidate-000002"
 
 
 def test_non_committed_receipt_is_rejected_before_result_access(tmp_path: Path) -> None:
@@ -118,6 +290,17 @@ def test_public_results_without_receipt_are_rejected(tmp_path: Path) -> None:
     (public / "candidates.tsv").write_text("candidate_id\n", encoding="utf-8")
     with pytest.raises(ResultError, match="without a committed"):
         ResultRepository(tmp_path)
+
+
+def test_committed_receipt_wins_over_stale_staging_lifecycle(tmp_path: Path) -> None:
+    repository = _schema3_repository(tmp_path)
+    (tmp_path / ".glycornascout-run-state.json").write_text(
+        json.dumps({"schema_version": 2, "status": "staging"}) + "\n",
+        encoding="utf-8",
+    )
+    reopened = ResultRepository(tmp_path)
+    assert reopened.candidates()[0]["candidate_id"] == "Candidate-000001"
+    assert repository.sections()["sealed"] is True
 
 
 def test_annotation_export_uses_the_candidate_receipt_namespace(tmp_path: Path) -> None:

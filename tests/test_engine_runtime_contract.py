@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import os
 import subprocess
 import sys
 import tarfile
@@ -29,6 +30,7 @@ from glycornascout.config import (
 )
 from glycornascout.engine import WebserverEngine, _uploaded_reference_profile
 from glycornascout.errors import ConfigurationError, ReferenceError, WorkflowError
+from glycornascout.execution import OutputDirectoryLock
 from glycornascout.task_plan import TaskPlan, save_bound_effective
 
 
@@ -1063,7 +1065,7 @@ def test_default_runner_and_motif_postprocessing_are_published(tmp_path: Path, m
     assert result.motif_directory == motif_directory
     assert result.motif_receipt == motif_receipt
     receipt = json.loads((config.output_dir / "glycornascout-run.json").read_text(encoding="utf-8"))
-    assert receipt["motif_directory"] == str(motif_directory)
+    assert receipt["motif_directory"] == "analysis/motif/run"
 
 
 def test_run_receipt_uses_public_species_for_custom_reference(tmp_path: Path, monkeypatch) -> None:
@@ -1418,9 +1420,161 @@ def test_receipt_write_failure_rolls_back_public_and_can_retry(tmp_path: Path, m
     assert result.candidates.is_file()
     receipt = json.loads((config.output_dir / "glycornascout-run.json").read_text())
     assert receipt["status"] == "committed"
-    assert receipt["public_directory"] == str(config.output_dir / "analysis/public")
+    assert receipt["public_directory"] == "analysis/public"
     state = json.loads((config.output_dir / ".glycornascout-run-state.json").read_text())
     assert state["status"] == "committed"
+
+
+def test_staging_derivative_failure_leaves_no_public_result_and_can_retry(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    _modules(monkeypatch)
+    _result_repository(monkeypatch)
+    config = _config(tmp_path, execute=True)
+    config.generate_report = False
+
+    def execute(output, design, config_path, cfg, bound, threads):
+        _write_execution_results(output)
+        return output / "analysis/result"
+
+    import glycornascout.engine as engine_module
+
+    real_write = engine_module.write_text_atomic
+    failed_once = False
+
+    def fail_derived_once(path, text, **kwargs):
+        nonlocal failed_once
+        if path.name == "result-sections.json" and not failed_once:
+            failed_once = True
+            raise WorkflowError("section artifact unavailable")
+        return real_write(path, text, **kwargs)
+
+    monkeypatch.setattr("glycornascout.engine._execute_native", execute)
+    monkeypatch.setattr("glycornascout.engine._publish_result_sections", lambda *args: None)
+    monkeypatch.setattr("glycornascout.engine.write_text_atomic", fail_derived_once)
+    monkeypatch.setattr("glycornascout.engine.verify_bound_task", lambda output: None)
+    engine = WebserverEngine(_runtime(tmp_path), runtime_context=nullcontext)
+
+    with pytest.raises(WorkflowError, match="section artifact unavailable"):
+        engine.run(config)
+
+    assert not (config.output_dir / "analysis/public").exists()
+    assert not (config.output_dir / "glycornascout-run.json").exists()
+    assert not list((config.output_dir / "analysis").glob(".glycornascout-public-*"))
+
+    result = engine.run(config)
+    assert result.candidates.is_file()
+    assert (config.output_dir / "glycornascout-run.json").is_file()
+
+
+def test_committed_receipt_survives_lifecycle_update_failure_for_new_process(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    _modules(monkeypatch)
+    _result_repository(monkeypatch)
+    config = _config(tmp_path, execute=True)
+    config.generate_report = False
+    calls = 0
+
+    def execute(output, design, config_path, cfg, bound, threads):
+        nonlocal calls
+        calls += 1
+        _write_execution_results(output)
+        return output / "analysis/result"
+
+    import glycornascout.engine as engine_module
+
+    real_write_state = engine_module._write_run_state
+
+    def fail_committed_state(output, *, status, workflow, config=None, error=None):
+        if status == "committed":
+            raise WorkflowError("committed lifecycle update unavailable")
+        return real_write_state(
+            output,
+            status=status,
+            workflow=workflow,
+            config=config,
+            error=error,
+        )
+
+    monkeypatch.setattr("glycornascout.engine._execute_native", execute)
+    monkeypatch.setattr("glycornascout.engine._publish_result_sections", lambda *args: None)
+    monkeypatch.setattr("glycornascout.engine._write_run_state", fail_committed_state)
+    engine = WebserverEngine(_runtime(tmp_path), runtime_context=nullcontext)
+
+    result = engine.run(config)
+
+    receipt = json.loads((config.output_dir / "glycornascout-run.json").read_text())
+    state = json.loads((config.output_dir / ".glycornascout-run-state.json").read_text())
+    assert receipt["status"] == "committed"
+    assert state["status"] == "staging"
+    assert result.candidates.is_file()
+
+    export = tmp_path / "new-process-evidence.tsv"
+    script = """
+import sys
+from pathlib import Path
+from glycornascout.results import ResultRepository
+
+repository = ResultRepository(Path(sys.argv[1]))
+assert repository.candidates()[0]["candidate_id"] == "Candidate-000001"
+repository.export_table("evidence", Path(sys.argv[2]))
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script, str(config.output_dir), str(export)],
+        cwd=Path(__file__).resolve().parents[1],
+        env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src")},
+        check=False,
+        text=True,
+        capture_output=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert "Candidate-000001" in export.read_text(encoding="utf-8")
+
+    with pytest.raises(WorkflowError, match="already contains a committed"):
+        engine.run(config)
+    assert calls == 1
+
+
+def test_output_lock_rejects_a_second_process(tmp_path: Path) -> None:
+    lock_path = tmp_path / ".glycornascout-run.lock"
+    script = """
+import sys
+from pathlib import Path
+from glycornascout.errors import WorkflowError
+from glycornascout.execution import OutputDirectoryLock
+
+try:
+    with OutputDirectoryLock(
+        Path(sys.argv[1]),
+        error_type=WorkflowError,
+        context="analysis output directory",
+    ):
+        raise SystemExit(0)
+except WorkflowError as error:
+    if "already locked" in str(error):
+        raise SystemExit(7) from None
+    raise
+"""
+    with OutputDirectoryLock(
+        lock_path,
+        error_type=WorkflowError,
+        context="analysis output directory",
+    ):
+        completed = subprocess.run(
+            [sys.executable, "-c", script, str(lock_path)],
+            cwd=Path(__file__).resolve().parents[1],
+            env={
+                **os.environ,
+                "PYTHONPATH": str(Path(__file__).resolve().parents[1] / "src"),
+            },
+            check=False,
+            text=True,
+            capture_output=True,
+        )
+    assert completed.returncode == 7, completed.stderr
 
 
 def test_committed_result_cannot_be_overwritten(tmp_path: Path, monkeypatch) -> None:

@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 from typer.main import get_command
@@ -6,9 +7,14 @@ from typer.testing import CliRunner
 
 import glycornascout.bootstrap as bootstrap_module
 from glycornascout import cli
+from glycornascout.api import GlycoRNAScout
 from glycornascout.cli import _motif_methods, app
 from glycornascout.errors import ReferenceError
-from glycornascout.result_contract import COMPATIBILITY_MARKER
+from glycornascout.result_contract import (
+    COMPATIBILITY_MARKER,
+    RUN_RECEIPT,
+    build_artifact_inventory,
+)
 
 
 def test_catalog_json_does_not_need_native_runtime() -> None:
@@ -136,6 +142,70 @@ def test_reference_offline_execution_forwards_network_policy(
     assert result.exit_code == 0, result.output
     assert calls["plan_kwargs"] == {"spec_file": None, "allow_network": False}
     assert calls["build_kwargs"] == {"allow_network": False}
+
+
+def _schema3_result(root: Path) -> Path:
+    public = root / "analysis/public"
+    public.mkdir(parents=True)
+    (public / "candidates.tsv").write_text(
+        "candidate_id\trna_id\tsequence\nCandidate-000001\tURS1\tACGU\n",
+        encoding="utf-8",
+    )
+    (public / "evidence.tsv").write_text(
+        "candidate_id\tgroup_id\tcount\nCandidate-000001\tA\t7\n",
+        encoding="utf-8",
+    )
+    (public / "candidate-annotations.json").write_text(
+        '{"candidates":{"Candidate-000001":{"reference_ids":["URS1"]}}}\n',
+        encoding="utf-8",
+    )
+    (public / "result-sections.json").write_text(
+        '{"samples":null,"evidence":{"total":1},"alignment":null,"sealed":true}\n',
+        encoding="utf-8",
+    )
+    (public / "rna-distribution.json").write_text(
+        '{"aligned_read_status":"available","aligned_read_categories":[],"sealed":true}\n',
+        encoding="utf-8",
+    )
+    artifacts, contract = build_artifact_inventory(
+        public,
+        public,
+        derived_kinds={"sections", "distribution"},
+    )
+    (root / RUN_RECEIPT).write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "status": "committed",
+                "artifacts": artifacts,
+                "candidate_contract": contract,
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return root
+
+
+def test_results_migrate_is_exposed_through_cli_and_api(tmp_path: Path) -> None:
+    result = _schema3_result(tmp_path)
+    receipt = result / RUN_RECEIPT
+    original = receipt.read_bytes()
+    dry_run = CliRunner().invoke(
+        app,
+        ["results", "migrate", "--result", str(result), "--dry-run"],
+    )
+    assert dry_run.exit_code == 0, dry_run.output
+    assert receipt.read_bytes() == original
+    assert json.loads(dry_run.stdout)["receipt"]["path_schema"] == "task-relative-v1"
+
+    migrated = CliRunner().invoke(app, ["results", "migrate", "--result", str(result)])
+    assert migrated.exit_code == 0, migrated.output
+    assert json.loads(receipt.read_text(encoding="utf-8"))["path_schema"] == ("task-relative-v1")
+    assert (result / ".glycornascout-run.pre-relative-paths.json").is_file()
+
+    api_payload = GlycoRNAScout().migrate_results(result, dry_run=True)
+    assert api_payload["path_schema"] == "task-relative-v1"
 
 
 def test_main_reports_domain_errors_without_a_traceback(monkeypatch, capsys) -> None:

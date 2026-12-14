@@ -52,6 +52,7 @@ from glycornascout.report import generate_result_report
 from glycornascout.result_contract import (
     PUBLIC_RESULT_DIRECTORY,
     build_artifact_inventory,
+    resolve_result_receipt,
 )
 from glycornascout.results import ResultRepository
 from glycornascout.runtime import (
@@ -601,13 +602,74 @@ def _stage_public_results(
         staging / "candidate-annotations.json",
         candidate_aliases=aliases,
     )
-    for path in (candidates, evidence, annotations):
+    sections_reader = getattr(repository, "sections", None)
+    distribution_reader = getattr(repository, "distribution", None)
+    sections = (
+        sections_reader()
+        if callable(sections_reader)
+        else {"sections_status": "unavailable", "reason": "reader unavailable"}
+    )
+    distribution = (
+        distribution_reader()
+        if callable(distribution_reader)
+        else {"aligned_read_status": "unavailable", "aligned_read_categories": []}
+    )
+    derived: dict[str, Path] = {
+        "sections": write_text_atomic(
+            staging / "result-sections.json",
+            json.dumps(sections, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+            error_type=WorkflowError,
+            context="sealed result sections",
+            overwrite=False,
+        ),
+        "distribution": write_text_atomic(
+            staging / "rna-distribution.json",
+            json.dumps(distribution, ensure_ascii=False, indent=2, allow_nan=False) + "\n",
+            error_type=WorkflowError,
+            context="sealed RNA distribution",
+            overwrite=False,
+        ),
+    }
+    runtime = getattr(repository, "runtime", None)
+    samples = None
+    alignment_table = None
+    if runtime is not None:
+        with activated_runtime(runtime):
+            from glycoserver.result_alignment import alignment_tsv
+            from glycoserver.result_alignment import payload as alignment_payload
+            from glycoserver.result_sections import samples_tsv
+
+            design_reader = getattr(repository, "_native_design", None)
+            if not callable(design_reader):
+                raise WorkflowError("The result repository cannot expose its native design")
+            design = design_reader()
+            samples = samples_tsv({"design": design}, output)
+            alignment = alignment_payload(output, design)
+            alignment_table = alignment_tsv(alignment) if alignment is not None else None
+    if samples is not None:
+        derived["samples"] = write_text_atomic(
+            staging / "samples.tsv",
+            samples,
+            error_type=WorkflowError,
+            context="sealed public samples table",
+            overwrite=False,
+        )
+    if alignment_table is not None:
+        derived["alignment"] = write_text_atomic(
+            staging / "alignment.tsv",
+            alignment_table,
+            error_type=WorkflowError,
+            context="sealed public alignment table",
+            overwrite=False,
+        )
+    for path in (candidates, evidence, annotations, *derived.values()):
         if not path.is_file() or not path.stat().st_size:
             raise WorkflowError(f"Required public result is missing or empty: {path.name}")
     try:
         artifacts, candidate_contract = build_artifact_inventory(
             staging,
             output / _PUBLIC_RESULTS,
+            derived_kinds=derived,
         )
     except ResultError as error:
         raise WorkflowError(
@@ -675,6 +737,7 @@ def _read_existing_run_receipt(output: Path) -> dict[str, Any] | None:
     if not receipt.is_file():
         raise WorkflowError(f"Run receipt must be a regular file: {receipt}")
     try:
+        resolve_result_receipt(output)
         payload = json.loads(
             read_utf8_text(
                 receipt,
@@ -682,6 +745,11 @@ def _read_existing_run_receipt(output: Path) -> dict[str, Any] | None:
                 context="existing analysis run receipt",
             )
         )
+    except ResultError as error:
+        raise WorkflowError(
+            "Existing analysis run receipt is not a valid committed result: "
+            f"{public_native_label(str(error))}"
+        ) from None
     except json.JSONDecodeError as error:
         raise WorkflowError(f"Existing analysis run receipt is not valid JSON: {error}") from None
     if not isinstance(payload, dict):
@@ -835,6 +903,16 @@ def _publish_public_results(
         raise WorkflowError(
             f"Could not commit public results: {public_native_label(str(error))}"
         ) from None
+
+
+def _task_relative_path(output: Path, path: Path | None) -> str | None:
+    """Serialize a receipt path relative to the movable task directory."""
+    if path is None:
+        return None
+    try:
+        return path.relative_to(output).as_posix()
+    except ValueError:
+        raise WorkflowError(f"Receipt path is outside the task directory: {path}") from None
 
 
 def _uploaded_reference_profile(
@@ -1368,7 +1446,7 @@ class WebserverEngine:
                     False if config.keep_intermediates else _remove_intermediate_data(output)
                 )
                 payload = {
-                    "schema_version": 2,
+                    "schema_version": 3,
                     "status": "committed",
                     "workflow": config.workflow_id,
                     "species": public_species(config.species),
@@ -1379,17 +1457,18 @@ class WebserverEngine:
                     "engine": "GlycoRNA_webserver unified registry",
                     "python": sys.version,
                     "runtime": runtime.metadata(),
-                    "configuration": str(public_configuration),
-                    "effective_configuration": str(output / "effective.json"),
-                    "public_directory": str(public_dir),
-                    "candidates": str(analysis_result.candidates),
-                    "evidence": str(analysis_result.evidence),
-                    "annotations": str(analysis_result.annotations),
-                    "report": str(report_path) if report_path is not None else None,
-                    "motif_directory": (
-                        str(motif_directory) if motif_directory is not None else None
+                    "path_schema": "task-relative-v1",
+                    "configuration": _task_relative_path(output, public_configuration),
+                    "effective_configuration": _task_relative_path(
+                        output, output / "effective.json"
                     ),
-                    "motif_receipt": (str(motif_receipt) if motif_receipt is not None else None),
+                    "public_directory": _task_relative_path(output, public_dir),
+                    "candidates": _task_relative_path(output, analysis_result.candidates),
+                    "evidence": _task_relative_path(output, analysis_result.evidence),
+                    "annotations": _task_relative_path(output, analysis_result.annotations),
+                    "report": _task_relative_path(output, report_path),
+                    "motif_directory": _task_relative_path(output, motif_directory),
+                    "motif_receipt": _task_relative_path(output, motif_receipt),
                     "reference_build": public_native_record(reference_build),
                     "artifacts": artifacts,
                     "candidate_contract": candidate_contract,

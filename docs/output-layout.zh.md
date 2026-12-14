@@ -94,6 +94,29 @@ fail-closed。`bound` 目录可按相同合同恢复，但只有已提交的
 才允许公开读取。即使磁盘上仍有 candidate 表，`failed` 与 `staging` 任务也
 一律拒绝；只有引擎可在发布前通过内部入口读取 `staging` 结果。
 
+新回执使用 `schema_version: 3` 与 `path_schema: task-relative-v1`，并额外封存
+`result-sections.json` 和 `rna-distribution.json`；原生流程产生
+`samples.tsv` 或 `alignment.tsv` 时也会一并封存。`sections()`、
+`distribution()`、候选视图及所有公开导出都会在读取前重新校验已提交回执。
+一旦回执为 `committed`，即使生命周期文件仍残留旧的 `staging`，回执仍是唯一
+公开读取依据。
+
+完整任务目录可以整体迁移，无需改写科学产物。任务相对回执会在新根目录继续解析：
+
+```bash
+mv /path/to/completed-task /path/to/new-parent/completed-task
+glycornascout results migrate --result /path/to/new-parent/completed-task --dry-run
+glycornascout results migrate --result /path/to/new-parent/completed-task
+glycornascout export \
+  --result /path/to/new-parent/completed-task \
+  --kind candidates \
+  --out /path/to/candidates.tsv
+```
+
+`migrate` 在写入前校验全部封存产物。首次实际迁移会把旧回执保留为
+`.glycornascout-run.pre-relative-paths.json`。越界路径、缺失文件、字节变化、
+非法 candidate 关联或损坏注释都会失败，且不会让任务变为可公开读取。
+
 已有公开结果目录但缺少回执时直接拒绝。兼容路径必须显式：无状态字段的早期
 回执仍可读取；完全没有回执的原生结果必须提供
 `.glycornascout-result-compatibility.json`，并声明

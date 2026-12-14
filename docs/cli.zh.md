@@ -8,6 +8,7 @@ glycornascout doctor --json
 glycornascout catalog --route site --json
 glycornascout example --out quickstart-result
 glycornascout export --result quickstart-result --kind candidates --out quickstart-candidates.tsv
+glycornascout results migrate --result quickstart-result --dry-run
 glycornascout identify --config analysis.yml
 glycornascout identify --config analysis.yml --dry-run
 glycornascout identify --config rt-stop-mapping.yml --mode site --motif --motif-cohort H9
@@ -123,6 +124,21 @@ glycornascout export --result results/wga-glycorna --kind alignment --out alignm
 原生结果归档。已存在输出文件不会被覆盖。
 
 使用 `--dry-run` 时，`export` 只写入计划 JSON，不打开结果目录，也不发现运行时。
+
+## results
+
+`results migrate` 会校验已有完整结果，并把 receipt 路径规范为
+`path_schema: task-relative-v1`：
+
+```bash
+glycornascout results migrate --result /path/to/completed-task --dry-run
+glycornascout results migrate --result /path/to/completed-task
+```
+
+dry-run 只报告拟写入的 receipt，不修改磁盘。正式迁移先校验全部封存产物，再把原
+receipt 保存为 `.glycornascout-run.pre-relative-paths.json`。文件缺失、字节变化、
+candidate ID 未知、candidate 重复或路径越出任务目录时，命令会在公开结果可读取前
+停止。该命令不改写科学表格，也不移动任务目录。
 
 ## tool
 

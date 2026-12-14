@@ -8,6 +8,7 @@ glycornascout doctor --json
 glycornascout catalog --route site --json
 glycornascout example --out quickstart-result
 glycornascout export --result quickstart-result --kind candidates --out quickstart-candidates.tsv
+glycornascout results migrate --result quickstart-result --dry-run
 glycornascout identify --config analysis.yml
 glycornascout identify --config analysis.yml --dry-run
 glycornascout identify --config rt-stop-mapping.yml --mode site --motif --motif-cohort H9
@@ -136,6 +137,23 @@ native result archive. Existing output files are not overwritten.
 
 With `--dry-run`, `export` writes only the plan JSON files and does not open the
 result directory or discover a runtime.
+
+## Results
+
+`results migrate` validates an existing committed result and canonicalizes its
+receipt paths to `path_schema: task-relative-v1`:
+
+```bash
+glycornascout results migrate --result /path/to/completed-task --dry-run
+glycornascout results migrate --result /path/to/completed-task
+```
+
+The dry run reports the proposed receipt without writing it. A real migration
+validates every sealed artifact first and preserves the prior receipt as
+`.glycornascout-run.pre-relative-paths.json`. Missing files, changed bytes,
+unknown candidate IDs, duplicate candidates and paths outside the task
+directory stop before the public result is made readable. The command does not
+rewrite scientific tables or move the task directory.
 
 ## Tool
 

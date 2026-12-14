@@ -137,6 +137,28 @@ Snakemake `--rerun-incomplete`。不得通过修改绑定配置、运行时或�
 
 已提交的 `glycornascout-run.json` 不存在时，不得把结果视为完整。无法安全恢复的运行应使用新目录。
 
+## 移动或损坏的结果无法打开
+
+先在不写盘的情况下校验 receipt：
+
+```bash
+glycornascout results migrate --result /path/to/completed-task --dry-run
+```
+
+schema-2 receipt 的绝对路径仍指向旧任务根时，完整移动目录后可去掉 `--dry-run`
+再执行。schema-3 receipt 已使用任务内相对路径。
+
+不要手工修改 receipt，也不要只复制部分结果文件。任一封存 candidate、evidence、
+annotation、sections 或 distribution 产物缺失、字节变化、重复、越出任务目录，或
+引用未知公开 candidate ID 时，公开读取都会 fail-closed。
+
+## Pages 部署失败
+
+先检查同一 run 的 `github-pages` artifact 与 GitHub Pages deployment job。排除外部
+故障后重跑同一 job；工作流会在上传替换内容前删除同名旧 artifact。正式事务会在唯一
+普通 Pages push 之前验证 receipt-bound wheel、sdist、不可变 candidate URL 和完整站点。
+不得强推 `gh-pages`，也不得替换已有提交级 URL 下的字节。
+
 ## 文档语言切换错误
 
 使用页面内语言切换，或访问：

@@ -623,7 +623,14 @@ def test_doctor_reports_binary_status(tmp_path: Path, monkeypatch) -> None:
     (webserver / "glycoserver/literature.py").write_text("", encoding="utf-8")
     (webserver / "workflow").mkdir()
     (webserver / "workflow/active-unified-reference.json").write_text(
-        '{"registry_directory": "registry"}',
+        json.dumps(
+            {
+                "schema_version": 1,
+                "unified_root": str(tmp_path / "unified"),
+                "registry_directory": str(tmp_path / "registry"),
+                "registry_sha256": "a" * 64,
+            }
+        ),
         encoding="utf-8",
     )
     unified = tmp_path / "unified"

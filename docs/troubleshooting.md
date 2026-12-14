@@ -151,6 +151,32 @@ If a committed `glycornascout-run.json` is absent, the result must not be
 treated as complete. Use a new directory when the interrupted contract cannot
 be safely resumed.
 
+## A moved or damaged result cannot be opened
+
+First verify the receipt without writing:
+
+```bash
+glycornascout results migrate --result /path/to/completed-task --dry-run
+```
+
+For a schema-2 receipt whose absolute paths still point at the old task root,
+run the same command without `--dry-run` after moving the complete directory.
+Schema-3 receipts already use task-relative paths.
+
+Do not edit a receipt or copy only selected result files. Public reads fail
+closed if a candidate, evidence, annotation, sections or distribution artifact
+is missing, changed, duplicated, outside the task directory or joined to an
+unknown public candidate ID.
+
+## A Pages deployment failed
+
+Inspect the `github-pages` artifact and the GitHub Pages deployment job for the
+same run. Re-run that same job after fixing the external failure; the workflow
+removes an earlier artifact with the same name before uploading a replacement.
+The stable transaction verifies the receipt-bound wheel, sdist, immutable
+candidate URL and complete site before its single non-force Pages push. Do not
+force-push `gh-pages` or replace bytes under an existing commit-scoped URL.
+
 ## Documentation opens the wrong language
 
 Use the in-page language switch or:

@@ -8,6 +8,10 @@
       candidates.tsv
       evidence.tsv
       candidate-annotations.json
+      result-sections.json
+      rna-distribution.json
+      samples.tsv
+      alignment.tsv
     result/
       candidates.tsv
       evidence.tsv
@@ -110,6 +114,33 @@ ordered namespace sealed into the receipt. A task that uses
 receipt validates every public artifact. `failed` and `staging` tasks are
 rejected even when candidate tables remain on disk; the engine alone may read a
 `staging` result before publication.
+
+New receipts use `schema_version: 3` and `path_schema: task-relative-v1`.
+They additionally seal `result-sections.json` and `rna-distribution.json`;
+`samples.tsv` and `alignment.tsv` are optional when the native workflow emits
+them. `sections()`, `distribution()`, candidate views and every public export
+revalidate the committed receipt before reading. Once a receipt is committed,
+it is the authoritative read path even if a stale lifecycle file still says
+`staging`.
+
+A complete task directory can be moved without rewriting scientific files.
+The task-relative receipt continues to resolve against its new root:
+
+```bash
+mv /path/to/completed-task /path/to/new-parent/completed-task
+glycornascout results migrate --result /path/to/new-parent/completed-task --dry-run
+glycornascout results migrate --result /path/to/new-parent/completed-task
+glycornascout export \
+  --result /path/to/new-parent/completed-task \
+  --kind candidates \
+  --out /path/to/candidates.tsv
+```
+
+`migrate` validates every sealed artifact before writing. Its first real
+migration preserves the previous receipt as
+`.glycornascout-run.pre-relative-paths.json`. A path outside the task directory,
+a missing file, a changed byte, a malformed candidate join or a damaged
+annotation record fails without making the task publicly readable.
 
 A public result directory without a receipt is rejected. Supported compatibility
 paths are explicit: an older receipt without a status field remains readable,

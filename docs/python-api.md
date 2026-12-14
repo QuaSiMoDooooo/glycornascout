@@ -99,6 +99,12 @@ receipt = client.reference_build(
 Offline mode verifies the local source identity and checksum. A cache miss
 raises `ReferenceError`; it never falls back to the network.
 
+After a successful first download, preserve `auto-build.yml`,
+`auto-build.lock.yml`, `source-download.json` and the complete `source/`
+directory. `AutoBuildManager` validates the workflow, normalized species,
+assembly, complete source-ID set, provenance records and locked SHA-256 values
+before reusing or rebuilding from the cache.
+
 ## Export and tools
 
 `export()`, `blast()`, `secondary_structure()` and `motif()` accept
@@ -191,6 +197,23 @@ annotations = repository.export_artifact(
 
 The result repository uses the same runtime selection as the client.
 
+### Move and migrate a completed result
+
+Schema-3 receipts store task-relative paths. A completed task directory can
+therefore be moved without rewriting its public artifacts:
+
+```python
+dry_run = client.migrate_results("/path/to/moved-task", dry_run=True)
+receipt = client.migrate_results("/path/to/moved-task")
+repository = client.results("/path/to/moved-task")
+```
+
+`migrate_results()` validates the committed receipt and all sealed files before
+writing. It rejects changed bytes, missing files, duplicate candidate IDs,
+unknown evidence or annotation joins, and paths outside the task directory.
+The first real migration preserves the previous receipt as
+`.glycornascout-run.pre-relative-paths.json`.
+
 ## Doctor
 
 ```python
@@ -199,6 +222,31 @@ failed = [row for row in checks if row["status"] != "ok"]
 ```
 
 Each row contains a stable name, status, detail and remediation string.
+
+## Bootstrap
+
+`bootstrap_plan()` resolves the three-environment tool plan without changing
+the filesystem:
+
+```python
+plan = client.bootstrap_plan("~/.local/share/glycornascout")
+print(plan.as_dict())
+```
+
+`bootstrap(..., execute=True)` runs that same receipt-backed lifecycle used by
+the CLI:
+
+```python
+result = client.bootstrap(
+    "~/.local/share/glycornascout",
+    execute=True,
+)
+receipt = client.validate_bootstrap("~/.local/share/glycornascout")
+```
+
+Set `offline=True` only when all three environments already have `conda-meta`
+records and the bootstrap receipt validates. Offline mode never falls back to
+host tools or network installation.
 
 ## Public models and implementations
 
@@ -227,6 +275,8 @@ Each row contains a stable name, status, detail and remediation string.
 ::: glycornascout.autobuild.AutoBuildManager
 
 ::: glycornascout.autobuild.AutoBuildPlan
+
+::: glycornascout.bootstrap.BootstrapPlan
 
 ::: glycornascout.ensembl_autobuild.EnsemblOnlyBuilder
 

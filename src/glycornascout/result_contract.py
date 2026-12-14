@@ -7,15 +7,17 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from glycornascout.errors import ResultError
 from glycornascout.execution import (
     open_utf8_text,
     read_utf8_text,
     require_regular_file,
+    write_text_atomic,
 )
 from glycornascout.result_schema import CANDIDATE_ID_PATTERN
 from glycornascout.runtime import public_native_label
@@ -31,6 +33,15 @@ ARTIFACT_FILES = {
     "evidence": "evidence.tsv",
     "annotations": "candidate-annotations.json",
 }
+DERIVED_ARTIFACT_FILES = {
+    "sections": "result-sections.json",
+    "distribution": "rna-distribution.json",
+    "samples": "samples.tsv",
+    "alignment": "alignment.tsv",
+}
+REQUIRED_DERIVED_ARTIFACTS = frozenset({"sections", "distribution"})
+TABLE_ARTIFACTS = frozenset({"candidates", "evidence", "samples", "alignment"})
+JSON_ARTIFACTS = frozenset({"annotations", "sections", "distribution"})
 _PUBLIC_CANDIDATE = CANDIDATE_ID_PATTERN
 
 
@@ -41,6 +52,8 @@ class ResultReceipt:
     directory: Path
     legacy: bool
     artifacts_validated: bool
+    schema_version: int = 0
+    artifact_kinds: tuple[str, ...] = ()
 
 
 def packaged_example_compatibility_marker(example_id: str) -> dict[str, object]:
@@ -134,29 +147,45 @@ def annotation_record_count(path: Path) -> int:
 def build_artifact_inventory(
     staging_directory: Path,
     public_directory: Path,
+    *,
+    derived_kinds: Iterable[str] = (),
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     """Build the receipt inventory from staged files and their published paths."""
     inventory: dict[str, dict[str, Any]] = {}
-    public_directory = _lexical_absolute(public_directory)
-    for kind, filename in ARTIFACT_FILES.items():
+    selected_derived = frozenset(derived_kinds)
+    unknown = selected_derived - set(DERIVED_ARTIFACT_FILES)
+    if unknown:
+        raise ResultError("Unknown derived result artifacts: " + ", ".join(sorted(unknown)))
+    missing_required = REQUIRED_DERIVED_ARTIFACTS - selected_derived
+    if selected_derived and missing_required:
+        raise ResultError(
+            "Committed results must seal sections and distribution artifacts: "
+            + ", ".join(sorted(missing_required))
+        )
+    for kind, filename in {**ARTIFACT_FILES, **DERIVED_ARTIFACT_FILES}.items():
+        if kind in DERIVED_ARTIFACT_FILES and kind not in selected_derived:
+            continue
         source = require_regular_file(
             staging_directory / filename,
             error_type=ResultError,
             context=f"{kind} artifact",
         )
-        target = _lexical_absolute(public_directory / filename)
         sha256, size = _sha256_and_size(source)
         record: dict[str, Any] = {
-            "path": str(target),
+            "path": (PUBLIC_RESULT_DIRECTORY / filename).as_posix(),
             "sha256": sha256,
             "bytes": size,
         }
-        if kind in {"candidates", "evidence"}:
+        if kind in TABLE_ARTIFACTS:
             record["rows"] = len(_tsv_rows(source, context=f"{kind} artifact"))
-        else:
+        elif kind == "annotations":
             record["records"] = annotation_record_count(source)
         inventory[kind] = record
     contract = candidate_contract(staging_directory / ARTIFACT_FILES["candidates"])
+    _validate_evidence_candidates(
+        staging_directory / ARTIFACT_FILES["evidence"],
+        contract,
+    )
     _validate_annotation_candidates(
         staging_directory / ARTIFACT_FILES["annotations"],
         contract,
@@ -188,6 +217,36 @@ def _validate_annotation_candidates(path: Path, contract: dict[str, Any]) -> Non
     unexpected = set(payload["candidates"]) - expected
     if unexpected:
         raise ResultError("Candidate annotation artifact references unknown public candidates")
+
+
+def _validate_evidence_candidates(path: Path, contract: dict[str, Any]) -> None:
+    """Reject evidence joins that do not resolve to the public candidate contract."""
+    count = int(contract["count"])
+    expected = {f"Candidate-{index:06d}" for index in range(1, count + 1)}
+    try:
+        with open_utf8_text(
+            path,
+            error_type=ResultError,
+            context="evidence artifact",
+            newline="",
+        ) as stream:
+            reader = csv.DictReader(stream, delimiter="\t")
+            if "candidate_id" not in (reader.fieldnames or []):
+                raise ResultError("Public evidence artifact has no candidate_id column")
+            for row in reader:
+                candidate_id = row.get("candidate_id") or ""
+                if not _PUBLIC_CANDIDATE.fullmatch(candidate_id):
+                    raise ResultError(
+                        "Public evidence artifact contains a missing or non-public candidate ID"
+                    )
+                if candidate_id not in expected:
+                    raise ResultError(
+                        "Public evidence artifact references an unknown public candidate"
+                    )
+    except (OSError, UnicodeError, csv.Error) as error:
+        raise ResultError(
+            f"Could not read evidence artifact: {public_native_label(str(error))}"
+        ) from None
 
 
 def _receipt_payload(root: Path) -> dict[str, Any] | None:
@@ -291,7 +350,8 @@ def _verify_artifact(
 ) -> None:
     if not isinstance(record, dict):
         raise ResultError(f"Analysis run receipt artifact {kind!r} must be an object")
-    expected = _lexical_absolute(public_directory / ARTIFACT_FILES[kind])
+    filename = {**ARTIFACT_FILES, **DERIVED_ARTIFACT_FILES}[kind]
+    expected = _lexical_absolute(public_directory / filename)
     raw_path = record.get("path")
     if not isinstance(raw_path, str) or not raw_path:
         raise ResultError(f"Analysis run receipt artifact {kind!r} has no path")
@@ -300,7 +360,15 @@ def _verify_artifact(
         candidate = root / candidate
     path = _lexical_absolute(candidate)
     if path != expected:
-        raise ResultError(f"Analysis run receipt artifact {kind!r} does not match its public path")
+        expected_suffix = (*PUBLIC_RESULT_DIRECTORY.parts, filename)
+        if path.parts[-len(expected_suffix) :] != expected_suffix:
+            raise ResultError(
+                f"Analysis run receipt artifact {kind!r} does not match its public path"
+            )
+        # Moved schema-2 tasks may still contain the old absolute task root. Only the
+        # fixed task-local public suffix is accepted; the actual bytes are read from
+        # the task receiving the request and remain bound by size and SHA-256.
+        path = expected
     require_regular_file(path, error_type=ResultError, context=f"{kind} artifact")
     expected_sha = record.get("sha256")
     expected_bytes = record.get("bytes")
@@ -313,7 +381,7 @@ def _verify_artifact(
         raise ResultError(f"Committed {kind} artifact size does not match its receipt")
     if actual_sha != expected_sha:
         raise ResultError(f"Committed {kind} artifact SHA-256 does not match its receipt")
-    if kind in {"candidates", "evidence"}:
+    if kind in TABLE_ARTIFACTS:
         rows = record.get("rows")
         if type(rows) is not int or rows < 0:
             raise ResultError(f"Analysis run receipt artifact {kind!r} has no valid row count")
@@ -327,6 +395,25 @@ def _verify_artifact(
             raise ResultError("Committed annotation record count does not match its receipt")
 
 
+def _validate_public_directory(root: Path, public_directory: Path) -> None:
+    """Require the public result directory to remain physically inside the task."""
+    if public_directory.is_symlink():
+        raise ResultError("Public result directory must not be a symlink")
+    analysis_directory = root / PUBLIC_RESULT_DIRECTORY.parent
+    if analysis_directory.is_symlink():
+        raise ResultError("Public result parent directory must not be a symlink")
+    try:
+        root_real = root.resolve(strict=True)
+        public_real = public_directory.resolve(strict=True)
+    except OSError as error:
+        raise ResultError(
+            f"Could not resolve the public result directory: {public_native_label(str(error))}"
+        ) from None
+    expected = root_real / PUBLIC_RESULT_DIRECTORY
+    if public_real != expected or not public_real.is_dir():
+        raise ResultError("Public result directory escapes the committed task directory")
+
+
 def resolve_result_receipt(
     root: Path,
     *,
@@ -337,34 +424,31 @@ def resolve_result_receipt(
     native_directory = root / NATIVE_RESULT_DIRECTORY
     lifecycle = _lifecycle_payload(root)
     payload = _receipt_payload(root)
-    if lifecycle is not None:
-        status = lifecycle.get("status")
-        if status == "failed":
-            raise ResultError(
-                "Analysis lifecycle is failed; public results are unavailable until a "
-                "successful retry commits a new receipt"
-            )
-        if status == "staging":
-            if not allow_internal_staging:
-                raise ResultError(
-                    "Analysis lifecycle is staging; public results are unavailable before commit"
-                )
-            if payload is not None:
-                raise ResultError(
-                    "Analysis lifecycle is staging but a committed run receipt already exists"
-                )
-            if public_directory.exists() or public_directory.is_symlink():
-                raise ResultError(
-                    "Analysis lifecycle is staging but public result files already exist"
-                )
-            return ResultReceipt(
-                directory=native_directory,
-                legacy=False,
-                artifacts_validated=False,
-            )
-        if status != "committed":
-            raise ResultError(f"Analysis lifecycle is not committed: status={status!r}")
     if payload is None:
+        if lifecycle is not None:
+            status = lifecycle.get("status")
+            if status == "failed":
+                raise ResultError(
+                    "Analysis lifecycle is failed; public results are unavailable until a "
+                    "successful retry commits a new receipt"
+                )
+            if status == "staging":
+                if not allow_internal_staging:
+                    raise ResultError(
+                        "Analysis lifecycle is staging; public results are unavailable "
+                        "before commit"
+                    )
+                if public_directory.exists() or public_directory.is_symlink():
+                    raise ResultError(
+                        "Analysis lifecycle is staging but public result files already exist"
+                    )
+                return ResultReceipt(
+                    directory=native_directory,
+                    legacy=False,
+                    artifacts_validated=False,
+                )
+            if status != "committed":
+                raise ResultError(f"Analysis lifecycle is not committed: status={status!r}")
         if public_directory.exists() or public_directory.is_symlink():
             raise ResultError("Public results exist without a committed analysis run receipt")
         if lifecycle is not None:
@@ -423,20 +507,37 @@ def resolve_result_receipt(
         )
     if not isinstance(artifacts, dict):
         raise ResultError("Analysis run receipt artifacts must be a JSON object")
-    if set(artifacts) != set(ARTIFACT_FILES):
-        raise ResultError(
-            "Analysis run receipt must inventory candidates, evidence and annotations"
-        )
     schema_version = payload.get("schema_version")
-    if schema_version != 2:
-        raise ResultError("Receipt artifact inventory requires schema_version 2")
-    for kind in ARTIFACT_FILES:
+    if schema_version == 2:
+        expected_kinds = set(ARTIFACT_FILES)
+    elif schema_version == 3:
+        expected_kinds = set(ARTIFACT_FILES) | set(REQUIRED_DERIVED_ARTIFACTS)
+        if not set(artifacts) <= set(ARTIFACT_FILES) | set(DERIVED_ARTIFACT_FILES):
+            raise ResultError("Analysis run receipt contains an unsupported artifact kind")
+        if not expected_kinds <= set(artifacts):
+            raise ResultError(
+                "Schema 3 receipts must inventory candidates, evidence, annotations, "
+                "sections and distribution"
+            )
+        expected_kinds = set(artifacts)
+    else:
+        raise ResultError("Receipt artifact inventory requires schema_version 2 or 3")
+    if set(artifacts) != expected_kinds:
+        raise ResultError(
+            "Analysis run receipt must inventory exactly its schema-required artifacts"
+        )
+    _validate_public_directory(root, public_directory)
+    for kind in artifacts:
         _verify_artifact(root, public_directory, kind, artifacts[kind])
     contract = payload.get("candidate_contract")
     if not isinstance(contract, dict):
         raise ResultError("Analysis run receipt has no public candidate contract")
     if contract != candidate_contract(public_directory / ARTIFACT_FILES["candidates"]):
         raise ResultError("Committed candidate IDs do not match their receipt contract")
+    _validate_evidence_candidates(
+        public_directory / ARTIFACT_FILES["evidence"],
+        contract,
+    )
     _validate_annotation_candidates(
         public_directory / ARTIFACT_FILES["annotations"],
         contract,
@@ -445,4 +546,94 @@ def resolve_result_receipt(
         directory=public_directory,
         legacy=False,
         artifacts_validated=True,
+        schema_version=schema_version,
+        artifact_kinds=tuple(sorted(artifacts)),
     )
+
+
+def _task_relative_suffix(path: Path, marker: str) -> str | None:
+    """Return a task-relative path for a known marker directory or file."""
+    marker_parts = Path(marker).parts
+    parts = path.parts
+    for index in range(len(parts) - len(marker_parts), -1, -1):
+        if tuple(parts[index : index + len(marker_parts)]) == marker_parts:
+            return Path(*parts[index:]).as_posix()
+    return None
+
+
+def migrate_result_receipt(root: Path, *, dry_run: bool = False) -> dict[str, Any]:
+    """Canonicalize a moved legacy receipt without touching scientific artifacts."""
+    root = _lexical_absolute(root)
+    resolve_result_receipt(root)
+    payload = _receipt_payload(root)
+    if payload is None or payload.get("status") != "committed":
+        raise ResultError("Only a committed analysis run receipt can be migrated")
+    artifacts = payload.get("artifacts")
+    if not isinstance(artifacts, dict):
+        raise ResultError("Analysis run receipt has no artifact inventory to migrate")
+    migrated = cast(dict[str, Any], json.loads(json.dumps(payload)))
+    migrated_artifacts = migrated["artifacts"]
+    for kind, filename in {**ARTIFACT_FILES, **DERIVED_ARTIFACT_FILES}.items():
+        record = migrated_artifacts.get(kind)
+        if isinstance(record, dict):
+            record["path"] = (PUBLIC_RESULT_DIRECTORY / filename).as_posix()
+    known_paths = {
+        "configuration": "config.json",
+        "effective_configuration": "effective.json",
+        "public_directory": PUBLIC_RESULT_DIRECTORY.as_posix(),
+        "candidates": (PUBLIC_RESULT_DIRECTORY / ARTIFACT_FILES["candidates"]).as_posix(),
+        "evidence": (PUBLIC_RESULT_DIRECTORY / ARTIFACT_FILES["evidence"]).as_posix(),
+        "annotations": (PUBLIC_RESULT_DIRECTORY / ARTIFACT_FILES["annotations"]).as_posix(),
+        "report": "report.html",
+        "motif_directory": "analysis/motif",
+        "motif_receipt": "analysis/motif",
+    }
+    for field, marker in known_paths.items():
+        value = migrated.get(field)
+        if value is None:
+            continue
+        if not isinstance(value, str) or not value:
+            raise ResultError(f"Analysis run receipt field {field!r} is not a valid path")
+        path = Path(value)
+        if not path.is_absolute():
+            continue
+        relative = _task_relative_suffix(path, marker)
+        if relative is None:
+            raise ResultError(
+                f"Analysis run receipt field {field!r} does not match a task-local path"
+            )
+        migrated[field] = relative
+    migrated["path_schema"] = "task-relative-v1"
+    if dry_run:
+        return migrated
+    receipt = root / RUN_RECEIPT
+    original = read_utf8_text(
+        receipt,
+        error_type=ResultError,
+        context="analysis run receipt",
+    )
+    backup = root / ".glycornascout-run.pre-relative-paths.json"
+    if not backup.exists():
+        receipt.replace(backup)
+        try:
+            write_text_atomic(
+                receipt,
+                json.dumps(migrated, indent=2) + "\n",
+                error_type=ResultError,
+                context="migrated analysis run receipt",
+                overwrite=False,
+            )
+        except BaseException:
+            backup.replace(receipt)
+            raise
+    else:
+        write_text_atomic(
+            receipt,
+            json.dumps(migrated, indent=2) + "\n",
+            error_type=ResultError,
+            context="migrated analysis run receipt",
+            overwrite=True,
+        )
+    if original and not backup.is_file():
+        raise ResultError("Analysis run receipt migration backup was not preserved")
+    return migrated

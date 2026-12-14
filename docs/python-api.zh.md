@@ -96,6 +96,11 @@ receipt = client.reference_build(
 离线模式会校验本地来源身份和 checksum。缓存缺失时抛出 `ReferenceError`，
 不会回退到网络。
 
+首次下载成功后，请保留 `auto-build.yml`、`auto-build.lock.yml`、
+`source-download.json` 与完整 `source/` 目录。`AutoBuildManager` 在复用或离线重建前
+会校验 workflow、规范化物种、assembly、完整 source ID 集合、provenance 记录和锁定
+的 SHA-256。
+
 ## 导出与工具
 
 `export()`、`blast()`、`secondary_structure()` 和 `motif()` 均接受
@@ -186,6 +191,21 @@ annotations = repository.export_artifact(
 
 结果仓库使用与客户端相同的运行时选择。
 
+### 移动与迁移完整结果
+
+schema-3 receipt 保存任务内相对路径，因此完整任务目录可以整体移动，无需改写公开产物：
+
+```python
+dry_run = client.migrate_results("/path/to/moved-task", dry_run=True)
+receipt = client.migrate_results("/path/to/moved-task")
+repository = client.results("/path/to/moved-task")
+```
+
+`migrate_results()` 在写入前校验完整 receipt 和全部封存文件。字节变化、文件缺失、
+candidate ID 重复、evidence 或 annotation 引用未知 ID，以及路径越出任务目录都会被
+拒绝。第一次正式迁移会把原 receipt 保存为
+`.glycornascout-run.pre-relative-paths.json`。
+
 ## doctor
 
 ```python
@@ -194,6 +214,28 @@ failed = [row for row in checks if row["status"] != "ok"]
 ```
 
 每行包含稳定名称、状态、详情和修复指引。
+
+## Bootstrap
+
+`bootstrap_plan()` 在不修改文件系统的前提下解析三套环境工具计划：
+
+```python
+plan = client.bootstrap_plan("~/.local/share/glycornascout")
+print(plan.as_dict())
+```
+
+`bootstrap(..., execute=True)` 执行与 CLI 相同的 receipt-backed 生命周期：
+
+```python
+result = client.bootstrap(
+    "~/.local/share/glycornascout",
+    execute=True,
+)
+receipt = client.validate_bootstrap("~/.local/share/glycornascout")
+```
+
+只有三套环境均已有 `conda-meta` 记录且 bootstrap receipt 校验通过时，才可设置
+`offline=True`。离线模式不会回退到宿主工具，也不会联网安装。
 
 ## 公开模型与实现
 
@@ -222,6 +264,8 @@ failed = [row for row in checks if row["status"] != "ok"]
 ::: glycornascout.autobuild.AutoBuildManager
 
 ::: glycornascout.autobuild.AutoBuildPlan
+
+::: glycornascout.bootstrap.BootstrapPlan
 
 ::: glycornascout.ensembl_autobuild.EnsemblOnlyBuilder
 

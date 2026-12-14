@@ -309,12 +309,14 @@ class ResultRepository:
             error_type=ResultError,
             context="result directory",
         )
+        self._allow_internal_staging = allow_internal_staging
         self._runtime = runtime
         self._runtime_factory = runtime_factory
         receipt = resolve_result_receipt(
             self.root,
             allow_internal_staging=allow_internal_staging,
         )
+        self._receipt = receipt
         self.result_dir = receipt.directory
         self.candidates_path = self.result_dir / "candidates.tsv"
         self.annotations_path = self.result_dir / "candidate-annotations.json"
@@ -328,6 +330,24 @@ class ResultRepository:
             self._public_to_native,
             self._annotation_aliases,
         ) = self._build_candidate_aliases()
+
+    @property
+    def _validated_public_result(self) -> bool:
+        """Return whether this repository was opened through a complete committed receipt."""
+        return self._receipt.artifacts_validated and not self._receipt.legacy
+
+    def _refresh_receipt(self) -> None:
+        """Revalidate the committed artifact set before every public read."""
+        current = resolve_result_receipt(
+            self.root,
+            allow_internal_staging=self._allow_internal_staging,
+        )
+        if (
+            current.directory != self.result_dir
+            or current.artifacts_validated != self._receipt.artifacts_validated
+        ):
+            raise ResultError("Committed result receipt changed after the repository was opened")
+        self._receipt = current
 
     @property
     def runtime(self) -> RuntimePaths | None:
@@ -350,9 +370,12 @@ class ResultRepository:
 
     def candidates(self) -> list[dict[str, str]]:
         """Read the candidate table as a list of dictionaries."""
+        self._refresh_receipt()
         return [self._public_candidate_row(row) for row in self._candidate_rows()]
 
     def _candidate_rows(self) -> Iterator[dict[str, str]]:
+        if hasattr(self, "_receipt"):
+            self._refresh_receipt()
         try:
             with open_utf8_text(
                 self.candidates_path,
@@ -414,6 +437,8 @@ class ResultRepository:
 
     def _requires_native_table_projection(self) -> bool:
         """Return whether saved candidate data still contains native identifiers."""
+        if self._validated_public_result:
+            return False
         try:
             with open_utf8_text(
                 self.candidates_path,
@@ -443,6 +468,7 @@ class ResultRepository:
 
     def annotations(self) -> dict[str, Any]:
         """Read candidate annotations when the workflow produced them."""
+        self._refresh_receipt()
         payload = _public_annotation_payload(
             self._annotation_payload(),
             self._annotation_aliases,
@@ -454,6 +480,8 @@ class ResultRepository:
         )
 
     def _annotation_payload(self) -> dict[str, Any]:
+        if hasattr(self, "_receipt"):
+            self._refresh_receipt()
         if not self.annotations_path.is_file():
             return {}
         try:
@@ -507,6 +535,12 @@ class ResultRepository:
 
     def sections(self) -> dict[str, Any]:
         """Return the Web result sections for a saved task using its native runtime."""
+        if self._validated_public_result:
+            self._refresh_receipt()
+            path = self.result_dir / "result-sections.json"
+            if not path.is_file():
+                raise ResultError("Committed result does not include sealed result sections")
+            return self._read_public_json(path, context="sealed result sections")
         if self.runtime is None:
             raise ResultError("The native runtime is required to resolve result sections")
         with activated_runtime(self.runtime):
@@ -574,6 +608,12 @@ class ResultRepository:
 
     def distribution(self) -> dict[str, Any]:
         """Read candidate-associated native counts with their units and status."""
+        if self._validated_public_result:
+            self._refresh_receipt()
+            path = self.result_dir / "rna-distribution.json"
+            if not path.is_file():
+                raise ResultError("Committed result does not include a sealed RNA distribution")
+            return self._read_public_json(path, context="sealed RNA distribution")
         if self.runtime is None:
             raise ResultError("The native runtime is required to resolve quantification")
         with activated_runtime(self.runtime):
@@ -610,6 +650,24 @@ class ResultRepository:
                     )
                 ),
             )
+
+    @staticmethod
+    def _read_public_json(path: Path, *, context: str) -> dict[str, Any]:
+        """Read one sealed JSON artifact with a stable public error boundary."""
+        try:
+            payload = json.loads(
+                read_utf8_text(
+                    path,
+                    error_type=ResultError,
+                    context=context,
+                )
+            )
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            message = public_native_label(str(error))
+            raise ResultError(f"Could not read {context}: {message}") from None
+        if not isinstance(payload, dict):
+            raise ResultError(f"{context.capitalize()} must contain a JSON object")
+        return cast(dict[str, Any], public_native_record(payload))
 
     def reproduction(self) -> dict[str, Any]:
         """Return effective settings and paths to public reproduction records."""
@@ -658,6 +716,7 @@ class ResultRepository:
             if name == "reproduction":
                 data = self.reproduction()
             elif name == "annotations":
+                self._refresh_receipt()
                 payload = self._annotation_payload() if self.annotations_path.is_file() else None
                 if payload is None:
                     if self.runtime is None:
@@ -671,11 +730,11 @@ class ResultRepository:
                     aliases.update(candidate_aliases)
                 data = public_native_record(_public_annotation_payload(payload, aliases))
             else:
-                if self.runtime is None:
-                    raise ResultError("The native runtime is required to export this artifact")
                 if name == "distribution":
                     data = self.distribution()
                 else:
+                    if self.runtime is None:
+                        raise ResultError("The native runtime is required to export this artifact")
                     with activated_runtime(self.runtime):
                         if name == "native":
                             from glycoserver.public_results import public_native_archive
@@ -736,6 +795,29 @@ class ResultRepository:
         )
         try:
             with tempfile.TemporaryFile(mode="w+b") as staging:
+                if self._validated_public_result and name in {
+                    "candidates",
+                    "evidence",
+                    "samples",
+                    "alignment",
+                }:
+                    self._refresh_receipt()
+                    source_path = self.result_dir / f"{name}.tsv"
+                    require_regular_file(
+                        source_path,
+                        error_type=ResultError,
+                        context=f"sealed public {name} table",
+                    )
+                    with source_path.open("rb") as source:
+                        while chunk := source.read(1024 * 1024):
+                            staging.write(chunk)
+                    staging.seek(0)
+                    return publish_stream_atomic(
+                        staging,
+                        output,
+                        error_type=ResultError,
+                        context=f"public {name} table",
+                    )
                 if name in {"candidates", "evidence"}:
                     source_path = self.result_dir / f"{name}.tsv"
                     runtime = self._runtime

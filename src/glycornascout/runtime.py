@@ -1396,12 +1396,47 @@ def doctor(runtime: RuntimePaths) -> list[dict[str, object]]:
         "Run `glycornascout bootstrap --execute` or set GLYCORNASCOUT_TOOL_PREFIX.",
     )
     selection = runtime.active_selection_file
-    add(
-        "reference_selection",
-        "ok" if selection.is_file() else "missing",
-        str(selection),
-        "Prepare or select a versioned reference with `glycornascout reference --help`.",
-    )
+    try:
+        selection_payload = json.loads(selection.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        add(
+            "reference_selection",
+            "missing",
+            str(selection),
+            "Prepare or select a versioned reference with `glycornascout reference --help`.",
+        )
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        add(
+            "reference_selection",
+            "invalid",
+            public_native_label(str(error)),
+            "Restore the bundled selection or regenerate it with `glycornascout reference`.",
+        )
+    else:
+        valid_selection = (
+            isinstance(selection_payload, dict)
+            and selection_payload.get("schema_version") == 1
+            and isinstance(selection_payload.get("unified_root"), str)
+            and bool(selection_payload["unified_root"])
+            and isinstance(selection_payload.get("registry_directory"), str)
+            and bool(selection_payload["registry_directory"])
+            and isinstance(selection_payload.get("registry_sha256"), str)
+            and re.fullmatch(r"[0-9a-f]{64}", selection_payload["registry_sha256"]) is not None
+        )
+        add(
+            "reference_selection",
+            "ok" if valid_selection else "invalid",
+            (
+                f"{selection}; registry_sha256={selection_payload.get('registry_sha256')}"
+                if valid_selection
+                else str(selection)
+            ),
+            (
+                ""
+                if valid_selection
+                else "Restore the bundled selection or regenerate it from the native registry."
+            ),
+        )
     from glycornascout.bootstrap import validate_bootstrap_receipt
 
     try:

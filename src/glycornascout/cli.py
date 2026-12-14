@@ -34,6 +34,7 @@ from glycornascout.errors import GlycoRNAScoutError, ResultError, ToolError
 from glycornascout.examples import materialize_example
 from glycornascout.execution import read_utf8_text, write_text_atomic
 from glycornascout.logging import configure_logging
+from glycornascout.result_contract import migrate_result_receipt
 from glycornascout.results import PublicArtifact, ResultRepository
 from glycornascout.runtime import discover_runtime, public_native_label, public_native_record
 from glycornascout.task_plan import OperationPlan
@@ -45,6 +46,11 @@ app = typer.Typer(
     add_completion=False,
     help="Reproducible GlycoRNA identification and downstream analysis.",
 )
+results_app = typer.Typer(
+    no_args_is_help=True,
+    help="Inspect and migrate committed result directories.",
+)
+app.add_typer(results_app, name="results")
 
 
 def _runtime(project_root: Path | None):  # type: ignore[no-untyped-def]
@@ -488,6 +494,23 @@ def export_command(
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(1) from None
     typer.echo(str(path))
+
+
+@results_app.command("migrate")
+def results_migrate_command(
+    result: Annotated[Path, typer.Option("--result", exists=True, file_okay=False)],
+    dry_run: Annotated[
+        bool,
+        typer.Option("--dry-run", help="Validate and print the migrated receipt without writing."),
+    ] = False,
+) -> None:
+    """Canonicalize a moved legacy receipt to task-relative paths."""
+    try:
+        payload = migrate_result_receipt(result, dry_run=dry_run)
+    except ResultError as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(json.dumps({"dry_run": dry_run, "receipt": payload}, indent=2))
 
 
 @app.command("tool")

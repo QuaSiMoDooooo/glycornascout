@@ -6,6 +6,12 @@ from pathlib import Path
 from typing import Literal, cast
 
 from glycornascout.autobuild import AutoBuildManager
+from glycornascout.bootstrap import (
+    BootstrapPlan,
+    execute_bootstrap,
+    plan_bootstrap,
+    validate_bootstrap_receipt,
+)
 from glycornascout.catalog import WORKFLOWS, Workflow, get_workflow
 from glycornascout.config import (
     AnalysisConfig,
@@ -16,6 +22,7 @@ from glycornascout.config import (
 )
 from glycornascout.engine import AnalysisResult, WebserverEngine
 from glycornascout.examples import materialize_example
+from glycornascout.result_contract import migrate_result_receipt
 from glycornascout.results import PublicArtifact, ResultRepository
 from glycornascout.runtime import RuntimePaths, discover_runtime, doctor
 from glycornascout.task_plan import OperationPlan
@@ -73,6 +80,15 @@ class GlycoRNAScout:
     def results(self, directory: str | Path) -> ResultRepository:
         """Open a completed task with the same runtime as this client."""
         return ResultRepository(directory, runtime_factory=lambda: self.runtime)
+
+    def migrate_results(
+        self,
+        directory: str | Path,
+        *,
+        dry_run: bool = False,
+    ) -> dict[str, object]:
+        """Canonicalize a moved legacy receipt without changing result artifacts."""
+        return migrate_result_receipt(Path(directory), dry_run=dry_run)
 
     def reference_plan(
         self,
@@ -355,3 +371,52 @@ class GlycoRNAScout:
     def doctor(self) -> list[dict[str, object]]:
         """Check the orchestrator and native tool environment."""
         return doctor(self.runtime)
+
+    def bootstrap_plan(
+        self,
+        prefix: str | Path,
+        *,
+        solver: Literal["micromamba", "mamba", "conda"] | None = None,
+        environment_file: str | Path | None = None,
+        offline: bool = False,
+    ) -> BootstrapPlan:
+        """Resolve a native-tool bootstrap plan without changing the filesystem."""
+        return plan_bootstrap(
+            prefix,
+            solver=solver,
+            environment_file=environment_file,
+            offline=offline,
+        )
+
+    def bootstrap(
+        self,
+        prefix: str | Path,
+        *,
+        solver: Literal["micromamba", "mamba", "conda"] | None = None,
+        environment_file: str | Path | None = None,
+        offline: bool = False,
+        execute: bool = False,
+    ) -> dict[str, object]:
+        """Plan or execute the same receipt-backed bootstrap lifecycle as the CLI."""
+        plan = self.bootstrap_plan(
+            prefix,
+            solver=solver,
+            environment_file=environment_file,
+            offline=offline,
+        )
+        payload = plan.as_dict()
+        payload["executed"] = execute
+        if execute:
+            completed = execute_bootstrap(plan)
+            payload.update(
+                {
+                    "returncode": completed.returncode,
+                    "stdout": completed.stdout,
+                    "stderr": completed.stderr,
+                }
+            )
+        return payload
+
+    def validate_bootstrap(self, prefix: str | Path) -> dict[str, object]:
+        """Validate the native-tool receipt for one bootstrap prefix."""
+        return validate_bootstrap_receipt(prefix)
