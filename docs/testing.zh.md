@@ -91,9 +91,16 @@ package 必须覆盖：
 同时运行两层合同检查：
 
 ```bash
+PYTHONPATH=src python scripts/validate-cross-runtime-receipt.py
 PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
 PYTHONPATH=src python scripts/check-web-authority-contract.py
 ```
+
+回执门禁覆盖三次隔离执行：从封存原生计数完成 WGA glycoRNA profiling 鉴定，通过
+edgeR 与精确检验回退分支完成 GlycoRNA RT-stop mapping 推断，以及完整执行
+AME/FIMO/STREME 的 Motif 分析。数值文本只允许在绝对容差 `1e-15` 和相对容差
+`1e-12` 内不同，并逐条记录所有被容忍差异。RNA 案例从原生计数开始，RT-stop 与
+Motif 使用确定性的合成夹具。
 
 当任务挂载了经授权的 Web 源码 checkout 时，可在不修改 package 文件的情况下重新生成并
 比较当前合同：
@@ -107,7 +114,8 @@ PYTHONPATH=src python scripts/verify-current-web-authority.py \
 结果字段或工具合同。检查范围覆盖全部 12 套流程、公开参数投影、84 个流程／物种
 参考计划、数据库 release 与 assembly 身份、结果 schema、坐标口径、计量单位和
 Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录结果。当前 checkout
-门禁会报告准确的 Web commit 和每个漂移字段，但不宣称生产已切换或生产科学等价。
+门禁会报告准确的 Web commit 和每个漂移字段，但不宣称生产已切换。另行冻结的跨
+运行时回执验证三个代表科学案例，不覆盖全部 84 个流程／物种规划组合或生产 Web 激活。
 
 ## 发布工件回执
 

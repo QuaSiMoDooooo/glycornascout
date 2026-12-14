@@ -1,0 +1,12 @@
+{
+  "sample": "pMN_WGA",
+  "species": "mouse",
+  "assay": "cell24-small",
+  "qc": {
+    "mapped_weighted_reads": 3747,
+    "sequence_count_sum": 3747,
+    "sequence_duplicate_policy": "one original count per sequence; secondary alignments not summed",
+    "annotation_policy": "cell24-sequence-query-and-reference-rank-v1",
+    "bowtie_seed": 104729
+  }
+}

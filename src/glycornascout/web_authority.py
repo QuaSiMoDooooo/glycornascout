@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from typing import Any
 
@@ -20,6 +22,37 @@ class WebAuthorityDifference:
             f"{self.path}: Web authority={self.web_value!r}; "
             f"package snapshot={self.package_value!r}"
         )
+
+
+def scientific_equivalence_digest(receipt: dict[str, Any]) -> str:
+    """Return a stable digest over scientific evidence, excluding run-local metadata."""
+    stable = dict(receipt)
+    stable.pop("created_at", None)
+    package = stable.get("package")
+    if isinstance(package, dict):
+        package_contract = dict(package)
+        package_contract.pop("source_commit", None)
+        package_contract.pop("wheel_filename", None)
+        stable["package"] = package_contract
+    cases = stable.get("cases")
+    if cases is not None:
+        if not isinstance(cases, list):
+            raise ValueError("Equivalence receipt cases must be an array")
+        normalized_cases: list[dict[str, Any]] = []
+        for index, raw_case in enumerate(cases):
+            if not isinstance(raw_case, dict):
+                raise ValueError(f"Equivalence receipt cases[{index}] must be an object")
+            case = dict(raw_case)
+            case.pop("execution", None)
+            normalized_cases.append(case)
+        stable["cases"] = normalized_cases
+    encoded = json.dumps(
+        stable,
+        ensure_ascii=True,
+        separators=(",", ":"),
+        sort_keys=True,
+    ).encode("ascii")
+    return hashlib.sha256(encoded).hexdigest()
 
 
 def _record(
@@ -508,6 +541,18 @@ def compare_web_authority(
         metadata.get("production_equivalence_verified"),
         snapshot.get("web_production_equivalence_verified"),
         path="authority.production_equivalence_verified",
+        differences=differences,
+    )
+    _compare_value(
+        authority.get("equivalence_evidence"),
+        snapshot.get("web_equivalence_evidence"),
+        path="equivalence_evidence",
+        differences=differences,
+    )
+    _compare_value(
+        authority.get("comparison_cases"),
+        snapshot.get("web_comparison_cases"),
+        path="comparison_cases",
         differences=differences,
     )
     return differences

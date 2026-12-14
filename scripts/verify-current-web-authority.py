@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(
         f"verified current Web source at {commit} against the packaged science contract; "
-        "production equivalence remains separately unverified"
+        "representative scientific equivalence is frozen; production cutover remains false"
     )
     return 0
 

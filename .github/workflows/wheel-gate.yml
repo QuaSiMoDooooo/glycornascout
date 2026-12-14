@@ -53,6 +53,7 @@ jobs:
           ruff format --check .
           mypy src/
           python scripts/check-release-metadata.py
+          python scripts/validate-cross-runtime-receipt.py
           python scripts/export-web-contract-snapshot.py --check
           python scripts/check-web-authority-contract.py
           python scripts/verify-docs-i18n.py
@@ -92,6 +93,7 @@ jobs:
             tests/test_analysis_offline_contract.py \
             tests/test_release_workflows.py \
             tests/test_result_commit_guards.py \
+            tests/test_cross_runtime_equivalence.py \
             tests/test_web_authority_contract.py \
             tests/test_web_contract_snapshot.py
       - name: Wheel-installed bundled runtime integrity

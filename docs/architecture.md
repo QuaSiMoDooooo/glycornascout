@@ -84,6 +84,10 @@ Two layers keep package behavior aligned with the Web baseline:
   reviewed Web baseline for workflows, public parameters, 84 reference plans,
   result fields, coordinate and unit rules, downstream tools and intentional
   differences.
+- `contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json`
+  records the isolated Web-source and installed-wheel executions for WGA
+  glycoRNA profiling identification, GlycoRNA RT-stop mapping inference and
+  the complete Motif tool.
 
 The authority document records the committed source hashes, the current
 worktree hashes and a digest of the reviewed worktree patch. This permits a
@@ -92,14 +96,17 @@ mislabeling it as a clean commit. The wheel continues to use the package
 snapshot and never reads the Web checkout.
 
 ```bash
+PYTHONPATH=src python scripts/validate-cross-runtime-receipt.py
 PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
 PYTHONPATH=src python scripts/check-web-authority-contract.py
 ```
 
 The first command verifies the package snapshot can be regenerated from bundled
-contracts. The second compares the snapshot field by field with the versioned
-Web authority. `production_cutover` and
-`production_equivalence_verified` remain separate evidence flags.
+contracts. The second validates the frozen cross-runtime evidence and its
+scientific digest. The third compares the snapshot field by field with the
+versioned Web authority. `production_cutover=false` remains mandatory;
+`production_equivalence_verified=true` means the three representative cases
+passed, not that every workflow or the production Web service was activated.
 
 ## Dependency inversion
 

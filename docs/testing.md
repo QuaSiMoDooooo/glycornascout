@@ -90,9 +90,18 @@ The package must cover:
 Run both contract layers:
 
 ```bash
+PYTHONPATH=src python scripts/validate-cross-runtime-receipt.py
 PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
 PYTHONPATH=src python scripts/check-web-authority-contract.py
 ```
+
+The receipt gate covers three isolated executions: WGA glycoRNA profiling
+identification from sealed native counts, GlycoRNA RT-stop mapping inference
+through both edgeR and the exact fallback, and complete AME/FIMO/STREME Motif
+analysis. Numeric text may differ only within an absolute tolerance of `1e-15`
+and relative tolerance of `1e-12`; every tolerated difference is recorded. The
+RNA case starts from native counts, and the RT-stop and Motif inputs are
+deterministic synthetic fixtures.
 
 When an authorized Web source checkout is mounted in the job, regenerate its
 contract and compare it without changing any package file:
@@ -110,7 +119,9 @@ and assembly identities, result schema, coordinate basis, measure units and the
 Motif downstream contract. A package snapshot self-check and cross-repository
 parity check remain separate results.
 The current-checkout gate reports the exact Web commit and every drifted field;
-it does not claim production cutover or production scientific equivalence.
+it does not claim production cutover. The separately frozen cross-runtime
+receipt verifies the three representative scientific cases; it does not cover
+all 84 workflow/species planning combinations or production Web activation.
 
 ## Release artifact receipt
 

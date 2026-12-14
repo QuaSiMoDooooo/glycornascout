@@ -73,19 +73,24 @@ CLI 的 `identify --dry-run`、`reference --dry-run`、`export --dry-run` 和
   确定性快照；
 - `contracts/web-authority/2026-12-13/f1a17d4e/contract.json` 记录完整 Web 审阅基线，
   覆盖流程、公开参数、84 个参考计划、结果字段、坐标与计量单位、下游工具和有意差异。
+- `contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json` 记录
+  WGA glycoRNA profiling 鉴定、GlycoRNA RT-stop mapping 推断和完整 Motif 工具在
+  隔离 Web 源码与安装态 wheel 上的双端执行结果。
 
 权威合同同时记录固定提交中的源码哈希、当前工作树哈希和已审阅工作树补丁摘要。
 因此，开发分支可以准确表达实际审阅的 Web 状态，而不会把它伪装成干净提交。wheel
 继续只使用 package 快照，不读取 Web 工作树。
 
 ```bash
+PYTHONPATH=src python scripts/validate-cross-runtime-receipt.py
 PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
 PYTHONPATH=src python scripts/check-web-authority-contract.py
 ```
 
-第一条命令确认 package 快照可由内置合同确定性地重新生成。第二条命令逐字段比较
-package 快照与版本化 Web 权威合同。`production_cutover` 和
-`production_equivalence_verified` 继续作为独立证据状态记录。
+第一条命令校验冻结的跨运行时证据及其科学摘要，第二条命令确认 package 快照可由
+内置合同确定性地重新生成，第三条命令逐字段比较 package 快照与版本化 Web 权威合同。
+`production_cutover=false` 始终必须成立；`production_equivalence_verified=true`
+表示三个代表案例通过，不表示全部流程或生产 Web 服务已经切换。
 
 ## 依赖倒置
 

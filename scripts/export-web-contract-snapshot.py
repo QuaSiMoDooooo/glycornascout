@@ -2,7 +2,7 @@
 # Purpose: Freeze package-visible Web workflow and reference contracts for drift checks
 # Created: 2026-12-12
 # Creator: Quasimodo
-# Last modified: 2026-12-13
+# Last modified: 2026-12-14
 """Generate or verify the internal Web-contract compatibility snapshot."""
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import tempfile
 from importlib.resources import files
 from pathlib import Path
 from types import ModuleType
-from typing import Any, cast
+from typing import Any
 
 from glycornascout.adapter_contract import AdapterSpec, adapter_registry
 from glycornascout.autobuild import AutoBuildManager, SourcePlanItem
@@ -24,7 +24,9 @@ from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
 from glycornascout.prepared_roles import REQUIRED_ROLES
 from glycornascout.runtime import discover_runtime, engine_key, native_assay
 
-DEFAULT_OUTPUT = Path("src/glycornascout/resources/web-contract-snapshot.json")
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_OUTPUT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
+AUTHORITY_CONTRACT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
 SOURCE_COMPILER_ADAPTATIONS = Path(
     "native-runtime/web/glycoserver/source_compiler/source-adaptations.json"
 )
@@ -64,6 +66,14 @@ def _resource_json(relative: str) -> dict[str, Any]:
     if not isinstance(payload, dict):
         raise ValueError(f"Packaged resource must be a JSON object: {relative}")
     return payload
+
+
+def _authority_contract() -> tuple[dict[str, Any], str]:
+    payload_bytes = AUTHORITY_CONTRACT.read_bytes()
+    payload = json.loads(payload_bytes)
+    if not isinstance(payload, dict):
+        raise ValueError("Web authority contract must be a JSON object")
+    return payload, _sha256_bytes(payload_bytes)
 
 
 def _adapter_record(spec: AdapterSpec) -> dict[str, object]:
@@ -244,6 +254,18 @@ def _native_source_hashes(runtime: Any) -> dict[str, str]:
 def build_snapshot() -> dict[str, object]:
     """Build a deterministic snapshot from the package's bundled contracts."""
     runtime = discover_runtime()
+    authority, authority_sha256 = _authority_contract()
+    authority_metadata = authority.get("authority")
+    equivalence = authority.get("equivalence_evidence")
+    comparison_cases = authority.get("comparison_cases")
+    if not isinstance(authority_metadata, dict):
+        raise ValueError("Web authority metadata must be an object")
+    if authority_metadata.get("production_cutover") is not False:
+        raise ValueError("Web authority contract must not claim production cutover")
+    if not isinstance(equivalence, dict) or not isinstance(comparison_cases, list):
+        raise ValueError("Web authority contract has no cross-runtime equivalence evidence")
+    if equivalence.get("production_equivalence_verified") is not True:
+        raise ValueError("Web authority equivalence evidence has not passed")
     registry_bytes = _resource_bytes("native-runtime/registry/registry.json")
     registry = _resource_json("native-runtime/registry/registry.json")
     species_records = _species_records()
@@ -344,13 +366,18 @@ def build_snapshot() -> dict[str, object]:
         },
         "source_lock_sha256": _sha256_bytes(_resource_bytes("source-lock.json")),
         "parameter_contracts": _parameter_contracts(),
-        "result_contract": cast(dict[str, Any], _resource_json("result-contract.json")),
+        "result_contract": _resource_json("result-contract.json"),
         "downstream_tools": _downstream_tool_contracts(runtime),
         "native_source_hashes": _native_source_hashes(runtime),
         "native_runtime_manifest_sha256": _sha256_bytes(
             _resource_bytes("native-runtime/manifest.json")
         ),
-        "web_production_equivalence_verified": False,
+        "web_authority_contract_sha256": authority_sha256,
+        "web_production_equivalence_verified": authority_metadata[
+            "production_equivalence_verified"
+        ],
+        "web_equivalence_evidence": equivalence,
+        "web_comparison_cases": comparison_cases,
         "intentional_differences": [
             {
                 "id": "public-identity-redaction",

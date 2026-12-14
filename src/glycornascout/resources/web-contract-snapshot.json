@@ -1124,7 +1124,455 @@
   "schema_version": 1,
   "snapshot_kind": "package-visible-web-science-contract",
   "source_lock_sha256": "19aa051d6986b53c9c1aa075a7a5cf1410abb19904d2c322fd335fec71cc13d8",
-  "web_production_equivalence_verified": false,
+  "web_authority_contract_sha256": "ecf635a80c81dbde49c1f6385776c8f79f6c0e2cca12c4a9a9232e2448946cba",
+  "web_comparison_cases": [
+    {
+      "comparison_rule": "Execute each WGA glycoRNA profiling source copy in a separate Python process; compare complete prefilter evidence, Fisher/BH statistics, candidate set and representative annotation.",
+      "execution_scope": "isolated Web source vs installed-wheel native source",
+      "id": "rna-level-wga-native-counts",
+      "inputs": {
+        "counts": {
+          "bytes": 56521,
+          "sha256": "f8ab56d17928931c9da11124e6adc4324065440f924fb547f1c91ba5abb94488"
+        },
+        "expected-native-candidates": {
+          "bytes": 1848,
+          "sha256": "bee4f82f92082a012be6b5ee60aee05017c35bae1092619a65f2485a501c1358"
+        },
+        "reference-contract": {
+          "bytes": 712,
+          "sha256": "ff29bcfee43917c0e13be9d50c7a4c80006406d05861c8eab9721e1ae3e6e50a"
+        },
+        "samples/pMN_Input/quantification.json": {
+          "bytes": 358,
+          "sha256": "7cd249f319e2cb63cd7df40f91428f9606eeb4ae8164dabd4478f3e7595904fe"
+        },
+        "samples/pMN_Input/sequence-annotations.tsv": {
+          "bytes": 67885,
+          "sha256": "03f5866c4f82d64239801ddaad1ba4b2d08ebda51cf51da1d584ddd56ca09713"
+        },
+        "samples/pMN_WGA/quantification.json": {
+          "bytes": 356,
+          "sha256": "6880e1e773e24b660359ce88907c8e00a785b42c545306cd94598e09d28c79b3"
+        },
+        "samples/pMN_WGA/sequence-annotations.tsv": {
+          "bytes": 72542,
+          "sha256": "67c9f63a34ada6b9671ee29fcd2afbfa773cc4dce05f6907b9be22b8d74b36c3"
+        }
+      },
+      "kind": "rna-workflow",
+      "measured_differences": [],
+      "numeric_absolute_tolerance": 1e-15,
+      "numeric_relative_tolerance": 1e-12,
+      "parameters": {
+        "cohort": "pMN",
+        "comparison": "pMN_WGA",
+        "control": "pMN_Input",
+        "counts_per_library": 30,
+        "fdr_strictly_less_than": 0.05,
+        "rpm_fold_at_least": 4,
+        "test": "right-tail Fisher exact; BH per comparison"
+      },
+      "pipeline_id": "cell24",
+      "public_id": "WGA-glycoRNA-profiling",
+      "reference": {
+        "assembly": "GRCm39",
+        "manifest_sha256": "497dc69a0eb8f6df72c77f74b8383a884548eae0dd55a0d1415d40a79ff5ba04",
+        "reference_snapshot": "unified-2026-11-07-v1",
+        "source_files": {
+          "adapters_fasta": "8d9d3781c3d9d6c53073587443d3cc66325902924dac6c4ef6b99772d0357a75",
+          "genome": "678b157e738690714da64a52d155f8d28a3f683a032fdd7979a21bd2a0191345",
+          "gtf": "10abd69332bb8101a0a74343571ff1225d94f7506167517a2f24e9302873ef7c",
+          "ncrna_fasta": "8b7a87a667259d23e34a5942433de0853e2e54cbd91c03194c2c771a0690f3e3",
+          "ncrna_metadata": "7a8840b514b7fca33f3d563cba126bc2175a104f406a705c9f330b396e34b618"
+        },
+        "upload_archive_sha256": "0264a5d32752732d0b34e0b0f356f5d46074ea602588985639c00fb0585edb12"
+      },
+      "result_summary": {
+        "candidate_count": 6,
+        "evidence_rows": 14,
+        "mapped_reads": {
+          "pMN_Input": 2459,
+          "pMN_WGA": 3747
+        },
+        "matrix_rows": 1302
+      },
+      "scientific_receipt_sha256": "426babcb525532ba0bb0b1f9f4b8b7373b20381c8c54678706aac49735563223",
+      "species": "mouse",
+      "status": "passed",
+      "unit": "exact sequence fragment/isoform per comparison",
+      "worker_receipt_sha256": "426babcb525532ba0bb0b1f9f4b8b7373b20381c8c54678706aac49735563223"
+    },
+    {
+      "comparison_rule": "Execute each GlycoRNA RT-stop mapping source copy with the same R and Python environment; compare candidate coordinates, statistics, FDR, method selection and complete audit-table records.",
+      "execution_scope": "isolated Web source vs installed-wheel native source",
+      "id": "site-level-rt-stop-replicated-and-exact",
+      "inputs": {
+        "candidates.tsv": {
+          "bytes": 76,
+          "sha256": "da52b00fda8989ad446bf18b67e625439d51daeb7341d562d0291de4f0781406"
+        },
+        "evidence-input.tsv": {
+          "bytes": 229,
+          "sha256": "ffc1c265dc7c8bb7e1ba9168592932da2059ee2b0bc0a62edf2341197bf57a2f"
+        },
+        "samples/A-Enriched-1/counts.tsv": {
+          "bytes": 1575,
+          "sha256": "95f3ecec3e36d73f03c317deee2d898de58502bcee19a47837e3c18fc8b1dbda"
+        },
+        "samples/A-Enriched-1/quantification.json": {
+          "bytes": 43,
+          "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+        },
+        "samples/A-Enriched-2/counts.tsv": {
+          "bytes": 1592,
+          "sha256": "05ed01831b3cef4218e430ed55ad84fb0314da6e64747fa9f8baefb75c1623a1"
+        },
+        "samples/A-Enriched-2/quantification.json": {
+          "bytes": 43,
+          "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+        },
+        "samples/A-Input-1/counts.tsv": {
+          "bytes": 1583,
+          "sha256": "92ed2d47c955b44af6b537b41a60cf24e2ee9b29bfbe504f64ef071e62e120ba"
+        },
+        "samples/A-Input-1/quantification.json": {
+          "bytes": 43,
+          "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+        },
+        "samples/A-Input-2/counts.tsv": {
+          "bytes": 1594,
+          "sha256": "68fdd389abd46aab84c45999306c925401ffb56dec4f7b36dfbce132ffe0f547"
+        },
+        "samples/A-Input-2/quantification.json": {
+          "bytes": 43,
+          "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+        },
+        "samples/C-Enriched-1/counts.tsv": {
+          "bytes": 1584,
+          "sha256": "cd598d006846b3d1d23c6047ced08fc399d1238f37c8a1430d9793098f6488ad"
+        },
+        "samples/C-Enriched-1/quantification.json": {
+          "bytes": 43,
+          "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+        },
+        "samples/C-Enriched-2/counts.tsv": {
+          "bytes": 1588,
+          "sha256": "ba79ce9b9957a0244cb526de553b29e69e029b01053ede0f37547c2e84a02f4a"
+        },
+        "samples/C-Enriched-2/quantification.json": {
+          "bytes": 43,
+          "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+        },
+        "samples/C-Enriched-3/counts.tsv": {
+          "bytes": 1591,
+          "sha256": "3ff39c95ecaed516d80bd4dda2dee5bab0760236b96d4b643207e8407863dd74"
+        },
+        "samples/C-Enriched-3/quantification.json": {
+          "bytes": 43,
+          "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+        },
+        "samples/C-Input-1/counts.tsv": {
+          "bytes": 1581,
+          "sha256": "cc77676aedc711882447ba47a8a6d6ea6bf573527cce0696abe6d38d6ffe3382"
+        },
+        "samples/C-Input-1/quantification.json": {
+          "bytes": 43,
+          "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+        },
+        "source-sites.tsv": {
+          "bytes": 109,
+          "sha256": "bd5f85cb9b429ab00da924109f68d1d2b39a31db80f55fe826c39f41ef96da62"
+        }
+      },
+      "kind": "site-workflow",
+      "measured_differences": [
+        {
+          "absolute_difference": 4.9873299934333204e-17,
+          "path": "$.audit.records[3].model_log2fc",
+          "relative_difference": 1.364061133436329e-14,
+          "web": "-0.0036562364187221",
+          "wheel": "-0.00365623641872215"
+        },
+        {
+          "absolute_difference": 6.028164079019405e-17,
+          "path": "$.audit.records[5].model_log2fc",
+          "relative_difference": 2.270268759951033e-14,
+          "web": "0.0026552645155322",
+          "wheel": "0.00265526451553226"
+        },
+        {
+          "absolute_difference": 8.977193988179977e-17,
+          "path": "$.audit.records[6].model_log2fc",
+          "relative_difference": 2.797251443176839e-14,
+          "web": "0.0032092910382001",
+          "wheel": "0.00320929103820019"
+        },
+        {
+          "absolute_difference": 5.984795992119984e-17,
+          "path": "$.audit.records[7].model_log2fc",
+          "relative_difference": 2.0428957689692127e-14,
+          "web": "0.0029295650238385",
+          "wheel": "0.00292956502383856"
+        },
+        {
+          "absolute_difference": 7.979727989493313e-17,
+          "path": "$.audit.records[12].model_log2fc",
+          "relative_difference": 3.540807747143992e-14,
+          "web": "0.0022536462184171",
+          "wheel": "0.00225364621841718"
+        },
+        {
+          "absolute_difference": 6.028164079019405e-17,
+          "path": "$.audit.records[15].model_log2fc",
+          "relative_difference": 1.798786590827697e-14,
+          "web": "0.0033512391685361",
+          "wheel": "0.00335123916853616"
+        },
+        {
+          "absolute_difference": 5.0306980803327406e-17,
+          "path": "$.audit.records[16].model_log2fc",
+          "relative_difference": 1.801989575256255e-14,
+          "web": "0.0027917464947694",
+          "wheel": "0.00279174649476945"
+        },
+        {
+          "absolute_difference": 7.025630077706069e-17,
+          "path": "$.audit.records[18].model_log2fc",
+          "relative_difference": 1.8663676586765117e-14,
+          "web": "-0.0037643333804273",
+          "wheel": "-0.00376433338042737"
+        },
+        {
+          "absolute_difference": 5.0306980803327406e-17,
+          "path": "$.audit.records[20].model_log2fc",
+          "relative_difference": 5.0776802095216246e-15,
+          "web": "0.0099074732412238",
+          "wheel": "0.00990747324122385"
+        },
+        {
+          "absolute_difference": 3.0357660829594124e-17,
+          "path": "$.audit.records[44].model_log2fc",
+          "relative_difference": 7.841603764504102e-15,
+          "web": "-0.0038713586839227",
+          "wheel": "-0.00387135868392273"
+        },
+        {
+          "absolute_difference": 2.0816681711721685e-17,
+          "path": "$.audit.records[46].model_log2fc",
+          "relative_difference": 2.1380996931172756e-15,
+          "web": "0.0097360669283721",
+          "wheel": "0.00973606692837212"
+        },
+        {
+          "absolute_difference": 6.071532165918825e-17,
+          "path": "$.audit.records[50].model_log2fc",
+          "relative_difference": 1.5265353673183457e-14,
+          "web": "-0.003977328200777",
+          "wheel": "-0.00397732820077706"
+        },
+        {
+          "absolute_difference": 4.9873299934333204e-17,
+          "path": "$.audit.records[62].model_log2fc",
+          "relative_difference": 1.3703676017347847e-14,
+          "web": "0.0036394103210844",
+          "wheel": "0.00363941032108445"
+        },
+        {
+          "absolute_difference": 3.9898639947466563e-17,
+          "path": "$.audit.records[65].model_log2fc",
+          "relative_difference": 9.773670649634339e-15,
+          "web": "-0.0040822574627025",
+          "wheel": "-0.00408225746270254"
+        },
+        {
+          "absolute_difference": 6.982261990806649e-17,
+          "path": "$.audit.records[73].model_log2fc",
+          "relative_difference": 2.5010372573283368e-14,
+          "web": "0.0027917464925193",
+          "wheel": "0.00279174649251937"
+        },
+        {
+          "absolute_difference": 7.979727989493313e-17,
+          "path": "$.audit.records[74].model_log2fc",
+          "relative_difference": 2.3218735605737617e-14,
+          "web": "-0.0034367625029165",
+          "wheel": "-0.00343676250291658"
+        },
+        {
+          "absolute_difference": 6.028164079019405e-17,
+          "path": "$.audit.records[76].model_log2fc",
+          "relative_difference": 1.656357361915458e-14,
+          "web": "0.0036394103214829",
+          "wheel": "0.00363941032148296"
+        },
+        {
+          "absolute_difference": 1.0408340855860843e-17,
+          "path": "$.audit.records[77].model_log2fc",
+          "relative_difference": 1.127456240925475e-15,
+          "web": "0.0092317027287171",
+          "wheel": "0.00923170272871711"
+        }
+      ],
+      "numeric_absolute_tolerance": 1e-15,
+      "numeric_relative_tolerance": 1e-12,
+      "parameters": {
+        "design": {
+          "A": {
+            "Enriched": 2,
+            "Input": 2
+          },
+          "C": {
+            "Enriched": 3,
+            "Input": 1
+          }
+        },
+        "fallback_test": "Exact RT-stop rate test",
+        "multiple_testing": "Benjamini-Hochberg over all observed source sites in group",
+        "replicated_test": "edgeR quasi-likelihood",
+        "source_site_feature": "branch|strand|reference_id:reference_position"
+      },
+      "pipeline_id": "cell21",
+      "public_id": "GlycoRNA-RT-stop-mapping",
+      "reference": {
+        "coordinate_system": "0-based half-open",
+        "reference_id": "synthetic-equivalence-ref",
+        "source_site_coordinates": [
+          {
+            "branch": "repeat",
+            "cohort": "A",
+            "reference_id": "ref",
+            "reference_position": "1",
+            "site_id": "A:main",
+            "strand": "+"
+          },
+          {
+            "branch": "repeat",
+            "cohort": "C",
+            "reference_id": "ref",
+            "reference_position": "2",
+            "site_id": "C:main",
+            "strand": "+"
+          }
+        ]
+      },
+      "result_summary": {
+        "audit_rows": 160,
+        "candidate_count": 2,
+        "method_counts": {
+          "Exact RT-stop rate test": 80,
+          "edgeR quasi-likelihood": 80
+        }
+      },
+      "scientific_receipt_sha256": "82c08f80fe5ce0628d22f8ac2276eba6e21b59aa8fb0da4d01bd80f5c4287370",
+      "species": "human",
+      "status": "passed",
+      "unit": "RT-stop source-site reads",
+      "worker_receipt_sha256": "82c08f80fe5ce0628d22f8ac2276eba6e21b59aa8fb0da4d01bd80f5c4287370"
+    },
+    {
+      "comparison_rule": "Execute complete AME, FIMO and STREME runs with one shared MEME 5.5.8/CD-HIT 4.8.1 toolchain; compare scientific result records, commands and output hashes.",
+      "execution_scope": "isolated Web source vs installed-wheel native source",
+      "id": "downstream-motif-full-meme-suite",
+      "inputs": {
+        "libraries/equivalence.json": {
+          "bytes": 59,
+          "sha256": "0d97f912f9c76351462a756b87ef21e1c99e7c508cc247b8cbebb9069ae033e4"
+        },
+        "libraries/equivalence.meme": {
+          "bytes": 283,
+          "sha256": "945ed8a9a010e9d114969620db15a24be1fa4f8ce2b82459914894bc9bb948a1"
+        },
+        "request.json": {
+          "bytes": 81,
+          "sha256": "6841001d6d60d115babc05354bc695b3276d90714b583b7b5062b58bc67f8f6e"
+        },
+        "sequences.fasta": {
+          "bytes": 1272,
+          "sha256": "e9b595b3241aa39f21881a30aed0c834421bc641ca7e87608b24d17bf2c0fd7b"
+        },
+        "sites.tsv": {
+          "bytes": 789,
+          "sha256": "e7383652fc0451be9cdcc043041a558df3fcff5a7a8c90be32b2144fdac1ceba"
+        }
+      },
+      "kind": "downstream-tool",
+      "measured_differences": [],
+      "numeric_absolute_tolerance": 1e-15,
+      "numeric_relative_tolerance": 1e-12,
+      "parameters": {
+        "ame_method": "fisher",
+        "ame_position_evidence": "FIMO on positive windows at hit P <= 0.0001",
+        "ame_scoring": "totalhits",
+        "ame_significance": "E-value < 0.05 (partition- and motif-adjusted)",
+        "coordinate_basis": "1-based position in the supplied 5-prime to 3-prime FASTA",
+        "dedup_identity": 0.9,
+        "dedup_parameters": "-c 0.90 -n 8 -G 1 -g 1 -d 0 -M 1024 -T 2",
+        "fimo_correction": "Bonferroni and Benjamini-Hochberg across all tested motifs",
+        "fimo_enrichment_test": "one-sided Fisher; motif-bearing sequences",
+        "fimo_hit_p": 0.0001,
+        "known_motif_alphabet": "DNA equivalent (U to T)",
+        "known_motif_strands": "both",
+        "seed": 20261120,
+        "streme_alphabet": "RNA",
+        "streme_maxw": 12,
+        "streme_minw": 4,
+        "streme_significance": "held-out test E-value < 0.05",
+        "window_nt": 51
+      },
+      "reference": {
+        "database": "test-only deterministic library",
+        "library": "synthetic ACGT-repeat matrix",
+        "release": "equivalence-v1"
+      },
+      "result_summary": {
+        "hit_total": 20,
+        "methods": [
+          "ame",
+          "fimo",
+          "streme"
+        ],
+        "software": {
+          "ame": "5.5.8",
+          "fimo": "5.5.8",
+          "streme": "5.5.8"
+        }
+      },
+      "scientific_receipt_sha256": "2d2203b1d0396b39c19be978e93605075715fec8d4b25a08554d189998402a5f",
+      "species": "synthetic-equivalence",
+      "status": "passed",
+      "tool": "motif",
+      "unit": "motif hits and per-sequence enrichment fractions",
+      "worker_receipt_sha256": "2d2203b1d0396b39c19be978e93605075715fec8d4b25a08554d189998402a5f"
+    }
+  ],
+  "web_equivalence_evidence": {
+    "case_receipt_sha256": {
+      "downstream-motif-full-meme-suite": "2d2203b1d0396b39c19be978e93605075715fec8d4b25a08554d189998402a5f",
+      "rna-level-wga-native-counts": "426babcb525532ba0bb0b1f9f4b8b7373b20381c8c54678706aac49735563223",
+      "site-level-rt-stop-replicated-and-exact": "82c08f80fe5ce0628d22f8ac2276eba6e21b59aa8fb0da4d01bd80f5c4287370"
+    },
+    "limitations": [
+      "The RNA case begins at sealed WGA glycoRNA profiling native sequence counts; it does not rerun FASTQ preprocessing, alignment or transcript quantification.",
+      "The RT-stop case uses a deterministic two-group count fixture to exercise both the replicated edgeR model and exact fallback model.",
+      "The Motif case uses a deterministic synthetic site-window input and motif library while executing the full external MEME Suite and CD-HIT commands.",
+      "A passing receipt establishes representative scientific equivalence, not production Web cutover or coverage of all 84 workflow/species combinations."
+    ],
+    "numeric_absolute_tolerance": 1e-15,
+    "numeric_relative_tolerance": 1e-12,
+    "package_scientific_payload_sha256": "db565f8c287f250891202ee373a2e9769d771b1fdc0f8ee71de018146d17d7b6",
+    "package_version": "0.1.0",
+    "pipeline_revision": "2c24988b4bb28e623e3cb3788bd4cb1be66e5006",
+    "production_cutover": false,
+    "production_equivalence_verified": true,
+    "receipt_file_sha256": "8a947b1a0eb57580b06cefa628f5c744cb82559bcd5dc5852b490727c27f1211",
+    "receipt_path": "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json",
+    "scientific_receipt_sha256": "3f21071f0f618240d1d2a6e6756e7725094fdedcd8e2e2c337f2a09c1f6d175d",
+    "status": "passed",
+    "verification_scope": "Three representative scientific cases only: WGA glycoRNA profiling identification from sealed native counts, GlycoRNA RT-stop mapping inference from native site-count matrices, and one complete Motif tool run. This does not certify every workflow or production Web activation.",
+    "web_commit": "f1a17d4e858e4bb3eb7cfc7e24b42adeabcaadc9"
+  },
+  "web_production_equivalence_verified": true,
   "workflow_contract_sha256": "a07604208b8ea709b3031bc476e9d6d7fd8b2f3dff0909e1212bb8c223bd8ba4",
   "workflows": [
     {

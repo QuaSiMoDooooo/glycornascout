@@ -2,7 +2,7 @@
 # Purpose: Capture a versioned public science contract from the GlycoRNA Web checkout
 # Created: 2026-12-13
 # Creator: Quasimodo
-# Last modified: 2026-12-13
+# Last modified: 2026-12-14
 """Capture a versioned public science contract from the GlycoRNA Web checkout."""
 
 from __future__ import annotations
@@ -24,9 +24,30 @@ from typing import Any
 from glycornascout.adapter_contract import adapter_registry
 from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
 from glycornascout.runtime import discover_runtime
+from glycornascout.web_authority import scientific_equivalence_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
+DEFAULT_RECEIPT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json"
+EQUIVALENCE_CASE_METADATA = {
+    "rna-level-wga-native-counts": {
+        "kind": "rna-workflow",
+        "public_id": "WGA-glycoRNA-profiling",
+        "pipeline_id": "cell24",
+        "species": "mouse",
+    },
+    "site-level-rt-stop-replicated-and-exact": {
+        "kind": "site-workflow",
+        "public_id": "GlycoRNA-RT-stop-mapping",
+        "pipeline_id": "cell21",
+        "species": "human",
+    },
+    "downstream-motif-full-meme-suite": {
+        "kind": "downstream-tool",
+        "tool": "motif",
+        "species": "synthetic-equivalence",
+    },
+}
 WEB_SOURCE_FILES = (
     "main/webserver/glycoserver/literature.py",
     "main/webserver/glycoserver/motif_analysis.py",
@@ -134,7 +155,7 @@ def _module(web_root: Path, name: str) -> ModuleType:
     expected = (import_root / "glycoserver").resolve()
     if package is None or package_path != expected:
         isolated = types.ModuleType("glycoserver")
-        isolated.__path__ = [str(expected)]  # type: ignore[attr-defined]
+        isolated.__path__ = [str(expected)]
         isolated.__package__ = "glycoserver"
         isolated.__file__ = str(expected / "__init__.py")
         sys.modules["glycoserver"] = isolated
@@ -416,105 +437,129 @@ def _native_sources(payloads: dict[str, bytes]) -> dict[str, dict[str, str]]:
     return result
 
 
-def _comparison_cases() -> list[dict[str, object]]:
-    examples = ROOT / "examples/results/wga-pmn-real-subset"
-    result_files = {
-        name: {
-            "sha256": _sha256((examples / name).read_bytes()),
-            "bytes": (examples / name).stat().st_size,
+def _equivalence_receipt() -> dict[str, Any]:
+    payload = json.loads(DEFAULT_RECEIPT.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("Cross-runtime equivalence receipt must be an object")
+    if (
+        payload.get("status") != "passed"
+        or payload.get("production_cutover") is not False
+        or payload.get("production_equivalence_verified") is not True
+    ):
+        raise ValueError("Cross-runtime equivalence receipt has not passed its status gate")
+    return payload
+
+
+def _case_result_summary(case_id: str, scientific: dict[str, Any]) -> dict[str, object]:
+    if case_id == "rna-level-wga-native-counts":
+        matrix = scientific.get("matrix")
+        mapped_reads = matrix.get("mapped_reads") if isinstance(matrix, dict) else None
+        evidence = scientific.get("evidence")
+        return {
+            "matrix_rows": matrix.get("rows") if isinstance(matrix, dict) else None,
+            "evidence_rows": len(evidence) if isinstance(evidence, list) else None,
+            "candidate_count": scientific.get("candidate_count"),
+            "mapped_reads": mapped_reads,
         }
-        for name in (
-            "candidate-annotations.json",
-            "candidates.tsv",
-            "evidence.tsv",
-        )
+    if case_id == "site-level-rt-stop-replicated-and-exact":
+        candidates = scientific.get("candidates")
+        audit = scientific.get("audit")
+        return {
+            "candidate_count": len(candidates) if isinstance(candidates, list) else None,
+            "audit_rows": audit.get("rows") if isinstance(audit, dict) else None,
+            "method_counts": audit.get("method_counts") if isinstance(audit, dict) else None,
+        }
+    provenance = scientific.get("provenance")
+    software = provenance.get("software") if isinstance(provenance, dict) else None
+    return {
+        "hit_total": scientific.get("hit_total"),
+        "methods": scientific.get("methods"),
+        "software": software,
     }
-    return [
-        {
-            "id": "rna-level-wga-frozen-example",
-            "kind": "rna-workflow",
-            "public_id": "WGA-glycoRNA-profiling",
-            "pipeline_id": "cell24",
-            "species": "mouse",
-            "reference_snapshot": "unified-2026-11-07-v1",
-            "parameters": {
-                "counts_per_library": 30,
-                "fdr": 0.05,
-                "rpm_fold": 4,
-                "seed_length": 18,
-                "seed_mismatches": 0,
-            },
-            "inputs": result_files,
-            "comparison_rule": (
-                "Compare public Candidate-* identity, result columns, candidate counts, "
-                "reference identity and measure unit against the frozen accepted example."
-            ),
-            "measured_differences": [],
-            "status": "frozen-output-contract-comparison",
-        },
-        {
-            "id": "site-level-rt-stop-fixed-contract",
-            "kind": "site-workflow",
-            "public_id": "GlycoRNA-RT-stop-mapping",
-            "pipeline_id": "cell21",
-            "species": "human",
-            "reference_snapshot": "unified-2026-11-07-v1",
-            "parameters": {
-                "log2fc_strict_threshold": 1,
-                "mapq": 30,
-                "pseudocount": 0.001,
-                "quality_percent": 80,
-                "quality_phred": 25,
-            },
-            "inputs": {
-                "site-analysis.yml": {
-                    "sha256": _sha256((ROOT / "examples/site-analysis.yml").read_bytes()),
-                    "bytes": (ROOT / "examples/site-analysis.yml").stat().st_size,
-                }
-            },
-            "comparison_rule": (
-                "Compare the fixed submission parameters, public route, source roles, "
-                "assembly, coordinate contract and RT-stop unit. A full cross-runtime "
-                "scientific rerun remains a separate production-equivalence test."
-            ),
-            "measured_differences": [],
-            "status": "contract-only-not-recomputed",
-        },
-        {
-            "id": "motif-fixed-window-parser",
-            "kind": "downstream-tool",
-            "tool": "motif",
-            "mode": "site",
-            "species": "human",
-            "parameters": {
-                "methods": ["ame", "fimo", "streme"],
-                "window_nt": 51,
-                "coordinate_basis": ("1-based position in the supplied 5-prime to 3-prime FASTA"),
-            },
-            "inputs": {
-                "motif-sequences.fa": {
-                    "sha256": _sha256(
-                        (ROOT / "tests/fixtures/web-authority/motif-sequences.fa").read_bytes()
-                    ),
-                    "bytes": (ROOT / "tests/fixtures/web-authority/motif-sequences.fa")
-                    .stat()
-                    .st_size,
-                },
-                "motif-sites.tsv": {
-                    "sha256": _sha256(
-                        (ROOT / "tests/fixtures/web-authority/motif-sites.tsv").read_bytes()
-                    ),
-                    "bytes": (ROOT / "tests/fixtures/web-authority/motif-sites.tsv").stat().st_size,
-                },
-            },
-            "comparison_rule": (
-                "Run the Web and bundled native prepare_windows() implementations on the "
-                "same fixed FASTA/sites and compare records and summary exactly."
-            ),
-            "measured_differences": [],
-            "status": "parser-contract-compared",
-        },
-    ]
+
+
+def _comparison_cases(receipt: dict[str, Any]) -> list[dict[str, object]]:
+    raw_cases = receipt.get("cases")
+    if not isinstance(raw_cases, list):
+        raise ValueError("Cross-runtime equivalence receipt has no cases")
+    result: list[dict[str, object]] = []
+    seen: set[str] = set()
+    for index, raw_case in enumerate(raw_cases):
+        if not isinstance(raw_case, dict):
+            raise ValueError(f"Cross-runtime equivalence cases[{index}] must be an object")
+        case_id = str(raw_case.get("case_id") or "")
+        metadata = EQUIVALENCE_CASE_METADATA.get(case_id)
+        if metadata is None or case_id in seen:
+            raise ValueError(f"Unexpected or duplicate equivalence case: {case_id}")
+        seen.add(case_id)
+        comparison = raw_case.get("comparison")
+        scientific = raw_case.get("scientific_receipt")
+        if not isinstance(comparison, dict) or not isinstance(scientific, dict):
+            raise ValueError(f"Equivalence case {case_id} is incomplete")
+        if raw_case.get("status") != "passed" or comparison.get("passed") is not True:
+            raise ValueError(f"Equivalence case {case_id} has not passed")
+        result.append(
+            {
+                "id": case_id,
+                **metadata,
+                "status": "passed",
+                "execution_scope": "isolated Web source vs installed-wheel native source",
+                "comparison_rule": raw_case.get("comparison_rule"),
+                "parameters": scientific.get("parameters"),
+                "inputs": scientific.get("inputs"),
+                "reference": scientific.get("reference"),
+                "unit": scientific.get("unit"),
+                "result_summary": _case_result_summary(case_id, scientific),
+                "measured_differences": comparison.get("tolerated_differences", []),
+                "numeric_absolute_tolerance": comparison.get("numeric_absolute_tolerance"),
+                "numeric_relative_tolerance": comparison.get("numeric_relative_tolerance"),
+                "worker_receipt_sha256": comparison.get("worker_receipt_sha256"),
+                "scientific_receipt_sha256": _canonical_sha256(scientific),
+            }
+        )
+    if seen != set(EQUIVALENCE_CASE_METADATA):
+        raise ValueError("Cross-runtime equivalence receipt does not contain all three cases")
+    return result
+
+
+def _equivalence_evidence(receipt: dict[str, Any], commit: str) -> dict[str, object]:
+    authority = receipt.get("authority")
+    package = receipt.get("package")
+    if not isinstance(authority, dict) or not isinstance(package, dict):
+        raise ValueError("Cross-runtime equivalence receipt is missing authority or package")
+    if authority.get("commit") != commit:
+        raise ValueError(
+            "Cross-runtime receipt Web commit differs from the authority contract commit"
+        )
+    raw_cases = receipt.get("cases")
+    if not isinstance(raw_cases, list):
+        raise ValueError("Cross-runtime equivalence receipt has no cases")
+    case_hashes: dict[str, str] = {}
+    for raw_case in raw_cases:
+        if not isinstance(raw_case, dict):
+            raise ValueError("Cross-runtime equivalence case must be an object")
+        case_id = str(raw_case.get("case_id") or "")
+        comparison = raw_case.get("comparison")
+        if not isinstance(comparison, dict):
+            raise ValueError(f"Equivalence case {case_id} has no comparison")
+        case_hashes[case_id] = str(comparison.get("worker_receipt_sha256") or "")
+    return {
+        "receipt_path": DEFAULT_RECEIPT.relative_to(ROOT).as_posix(),
+        "receipt_file_sha256": _sha256(DEFAULT_RECEIPT.read_bytes()),
+        "scientific_receipt_sha256": scientific_equivalence_digest(receipt),
+        "status": receipt.get("status"),
+        "production_cutover": receipt.get("production_cutover"),
+        "production_equivalence_verified": receipt.get("production_equivalence_verified"),
+        "web_commit": authority.get("commit"),
+        "pipeline_revision": authority.get("pipeline_revision"),
+        "package_version": package.get("version"),
+        "package_scientific_payload_sha256": package.get("scientific_payload_sha256"),
+        "numeric_absolute_tolerance": 1e-15,
+        "numeric_relative_tolerance": 1e-12,
+        "case_receipt_sha256": case_hashes,
+        "verification_scope": receipt.get("verification_scope"),
+        "limitations": receipt.get("limitations"),
+    }
 
 
 def build_contract(web_root: Path, source_root: Path, commit: str) -> dict[str, object]:
@@ -522,6 +567,9 @@ def build_contract(web_root: Path, source_root: Path, commit: str) -> dict[str, 
     web_root = web_root.resolve()
     source_root = source_root.resolve()
     _verify_authority_tree(web_root, source_root, commit)
+    receipt = _equivalence_receipt()
+    equivalence_evidence = _equivalence_evidence(receipt, commit)
+    comparison_cases = _comparison_cases(receipt)
     literature = _module(source_root, "glycoserver.literature")
     parameter_contract = _module(source_root, "glycoserver.parameter_contract")
     result_distributions = _module(source_root, "glycoserver.result_distributions")
@@ -581,17 +629,21 @@ def build_contract(web_root: Path, source_root: Path, commit: str) -> dict[str, 
             "worktree_status": worktree_status,
             "source_files": source_files,
             "production_cutover": False,
-            "production_equivalence_verified": False,
+            "production_equivalence_verified": equivalence_evidence[
+                "production_equivalence_verified"
+            ],
             "production_activation_note": (
                 "This contract records a reviewed Web source baseline. It does not assert "
-                "that the production Web service is activated on the same commit."
+                "production Web cutover. Representative scientific equivalence is recorded "
+                "separately by three isolated cross-runtime cases."
             ),
         },
+        "equivalence_evidence": equivalence_evidence,
         "workflows": workflows,
         "result_contract": _result_contract(result_distributions),
         "downstream_tools": _motif_contract(motif_analysis),
         "native_sources": _native_sources(payloads),
-        "comparison_cases": _comparison_cases(),
+        "comparison_cases": comparison_cases,
         "intentional_differences": [
             {
                 "id": "public-identity-redaction",

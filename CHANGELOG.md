@@ -9,6 +9,11 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Freeze isolated Web-to-wheel scientific execution evidence for Cell24
+  identification, Cell21 RT-stop inference and complete AME/FIMO/STREME Motif
+  analysis. Release gates now bind the checked-in receipt, three worker hashes,
+  package scientific payload and bounded numeric tolerances while keeping
+  `production_cutover=false`.
 - Keep Pages transaction staging inside the repository boundary so the secure
   site exporter can validate and materialize CI candidates without weakening
   its path-escape guard.

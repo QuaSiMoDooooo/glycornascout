@@ -2,7 +2,7 @@
 # Purpose: Fail when package science contracts drift from the versioned Web authority
 # Created: 2026-12-13
 # Creator: Quasimodo
-# Last modified: 2026-12-13
+# Last modified: 2026-12-14
 """Fail when package science contracts drift from the versioned Web authority."""
 
 from __future__ import annotations
@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"verified Web authority parity: {args.authority}; "
         f"freshness <= {args.max_age_hours:g} hours; "
-        "production equivalence remains separately unverified"
+        "representative scientific equivalence is frozen; production cutover remains false"
     )
     return 0
 

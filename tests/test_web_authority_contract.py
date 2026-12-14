@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import importlib.util
 import json
 import sys
@@ -14,10 +15,14 @@ from typing import Any
 import pytest
 
 from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
-from glycornascout.web_authority import compare_web_authority
+from glycornascout.web_authority import (
+    compare_web_authority,
+    scientific_equivalence_digest,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
+RECEIPT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json"
 SNAPSHOT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
 
 
@@ -131,7 +136,7 @@ def test_web_authority_is_versioned_and_does_not_overclaim_production(
     assert len(metadata["worktree_patch_sha256"]) == 64
     assert metadata["worktree_status"]
     assert metadata["production_cutover"] is False
-    assert metadata["production_equivalence_verified"] is False
+    assert metadata["production_equivalence_verified"] is True
     assert len(metadata["source_files"]) >= 10
     assert all(
         (record["committed_sha256"] is None or len(record["committed_sha256"]) == 64)
@@ -161,16 +166,39 @@ def test_web_authority_records_three_representative_comparison_cases(
     authority: dict[str, Any],
 ) -> None:
     cases = authority["comparison_cases"]
+    assert {case["id"] for case in cases} == {
+        "rna-level-wga-native-counts",
+        "site-level-rt-stop-replicated-and-exact",
+        "downstream-motif-full-meme-suite",
+    }
     assert {case["kind"] for case in cases} == {
         "rna-workflow",
         "site-workflow",
         "downstream-tool",
     }
     assert all(case["inputs"] for case in cases)
+    assert all(case["status"] == "passed" for case in cases)
+    assert all(len(case["worker_receipt_sha256"]) == 64 for case in cases)
     by_kind = {case["kind"]: case for case in cases}
     assert by_kind["rna-workflow"]["public_id"] == "WGA-glycoRNA-profiling"
     assert by_kind["site-workflow"]["public_id"] == "GlycoRNA-RT-stop-mapping"
     assert by_kind["downstream-tool"]["tool"] == "motif"
+
+
+def test_web_authority_freezes_and_links_the_equivalence_receipt(
+    authority: dict[str, Any],
+) -> None:
+    receipt = _load(RECEIPT)
+    evidence = authority["equivalence_evidence"]
+    assert evidence["receipt_path"].endswith("equivalence-receipt.json")
+    assert evidence["receipt_file_sha256"] == hashlib.sha256(RECEIPT.read_bytes()).hexdigest()
+    assert evidence["scientific_receipt_sha256"] == scientific_equivalence_digest(receipt)
+    assert evidence["production_cutover"] is False
+    assert evidence["production_equivalence_verified"] is True
+    receipt_case_hashes = {
+        case["case_id"]: case["comparison"]["worker_receipt_sha256"] for case in receipt["cases"]
+    }
+    assert evidence["case_receipt_sha256"] == receipt_case_hashes
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,3377 @@
+{
+  "authority": {
+    "commit": "f1a17d4e858e4bb3eb7cfc7e24b42adeabcaadc9",
+    "pipeline_revision": "2c24988b4bb28e623e3cb3788bd4cb1be66e5006",
+    "repository": "GlycoRNA_webserver",
+    "source_hashes": {
+      "motif_analysis": {
+        "web": "a3ccbfaa27966ee5655825cdbd74066f47dce7de72d5b42cfe9a8e892a8c7eb7",
+        "wheel": "a3ccbfaa27966ee5655825cdbd74066f47dce7de72d5b42cfe9a8e892a8c7eb7"
+      },
+      "probability": {
+        "web": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383",
+        "wheel": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383"
+      },
+      "rt_stop_r_model": {
+        "web": "f26a842746a0b0d70c44036b73c78eecb68e5e1f7e0f4f60dab70ac503dc000b",
+        "wheel": "f26a842746a0b0d70c44036b73c78eecb68e5e1f7e0f4f60dab70ac503dc000b"
+      },
+      "rt_stop_statistics": {
+        "web": "96b144542f452010f8b504fcc0cc6b482f32c48ab3bf2b6422f1bb2e9105f6b3",
+        "wheel": "96b144542f452010f8b504fcc0cc6b482f32c48ab3bf2b6422f1bb2e9105f6b3"
+      },
+      "wga_analysis": {
+        "web": "e14915895b3b9ef005c618583031a32c020151385c222e3951633063696d0ff4",
+        "wheel": "e14915895b3b9ef005c618583031a32c020151385c222e3951633063696d0ff4"
+      },
+      "wga_annotations": {
+        "web": "e733ba916e684cb21bff308339c7613a6b58d2da63e5a7a3557fa9091247a3d4",
+        "wheel": "e733ba916e684cb21bff308339c7613a6b58d2da63e5a7a3557fa9091247a3d4"
+      }
+    },
+    "worktree_status_sha256": "68fd07c78806806fae4516ccc0aa04d244e0c1337d932fa946066d818e621117"
+  },
+  "cases": [
+    {
+      "case_id": "rna-level-wga-native-counts",
+      "comparison": {
+        "differences": [],
+        "numeric_absolute_tolerance": 1e-15,
+        "numeric_relative_tolerance": 1e-12,
+        "passed": true,
+        "tolerated_differences": [],
+        "worker_receipt_sha256": "426babcb525532ba0bb0b1f9f4b8b7373b20381c8c54678706aac49735563223"
+      },
+      "comparison_rule": "Execute each WGA glycoRNA profiling source copy in a separate Python process; compare complete prefilter evidence, Fisher/BH statistics, candidate set and representative annotation.",
+      "execution": {
+        "isolation": "separate Python processes with empty PYTHONPATH",
+        "web": {
+          "command": [
+            "<web-python>",
+            "<package-root>/scripts/run-runtime-equivalence-case.py",
+            "--case",
+            "rna",
+            "--source-root",
+            "<pipeline-root>/03-workflow-templates/main/01-build-templates/result/templates/isolated-v8/24-Cell-rerun-GSE224128/main/src",
+            "--work-root",
+            "<work-root>/rna-level-wga-native-counts/web-work",
+            "--output",
+            "<work-root>/rna-level-wga-native-counts/web-worker.json",
+            "--input-root",
+            "<rna-input-root>"
+          ],
+          "exit_code": 0,
+          "python": "3.11.16",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "20a23e2a7af889fd2253175f182a60f2f4ce2cf6935476c44e8f2495bb9e8966"
+        },
+        "wheel": {
+          "command": [
+            "<wheel-python>",
+            "<package-root>/scripts/run-runtime-equivalence-case.py",
+            "--case",
+            "rna",
+            "--source-root",
+            "<web-root>/tmp/glycornascout-public-review.wHgueQ/wheel-env/lib/python3.11/site-packages/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/isolated-v8/24-Cell-rerun-GSE224128/main/src",
+            "--work-root",
+            "<work-root>/rna-level-wga-native-counts/wheel-work",
+            "--output",
+            "<work-root>/rna-level-wga-native-counts/wheel-worker.json",
+            "--input-root",
+            "<rna-input-root>"
+          ],
+          "exit_code": 0,
+          "python": "3.11.16",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "4179cc69e4b47ce664b402beeb7db712bfa02c55dcc2637f38e1681d740ee9bd"
+        }
+      },
+      "kind": "rna-workflow",
+      "scientific_receipt": {
+        "candidate_count": 6,
+        "candidate_set_matches_sealed_native_result": true,
+        "candidates": [
+          {
+            "enriched": true,
+            "fdr": "1.2759655290168432e-49",
+            "fold": "41.016146250333605",
+            "input_count": 4,
+            "input_rpm": "1626.6775111834079",
+            "p_value": "2.7342118478932356e-50",
+            "purified_count": 250,
+            "purified_rpm": "66720.04270082734",
+            "rna_name": "rRNA__URS00008D1C87_10090__span_9692c9311205fcd9a27a9eea",
+            "rna_type": "rRNA",
+            "sequence": "AGCCGCCTGGATACCGCAGCTAGGAATAA"
+          },
+          {
+            "enriched": true,
+            "fdr": "6.0356815283011759e-46",
+            "fold": "18.958574266820861",
+            "input_count": 9,
+            "input_rpm": "3660.0244001626679",
+            "p_value": "1.7244804366574789e-46",
+            "purified_count": 260,
+            "purified_rpm": "69388.844408860416",
+            "rna_name": "rRNA__pre_rRNA_NR_046233.2",
+            "rna_type": "rRNA",
+            "sequence": "CTCTTAGATCGATGTGGTGCTC"
+          },
+          {
+            "enriched": true,
+            "fdr": "6.1363486755154618e-12",
+            "fold": "5.5781958900453708",
+            "input_count": 12,
+            "input_rpm": "4880.032533550223",
+            "p_value": "3.0681743377577309e-12",
+            "purified_count": 102,
+            "purified_rpm": "27221.77742193755",
+            "rna_name": "rRNA__URS00008D1C87_10090__span_9692c9311205fcd9a27a9eea",
+            "rna_type": "rRNA",
+            "sequence": "GAGCCGCCTGGATACCGCAGCTAGGAATAA"
+          },
+          {
+            "enriched": true,
+            "fdr": "1.9814162942152831e-115",
+            "fold": "70.744649052575397",
+            "input_count": 5,
+            "input_rpm": "2033.3468889792596",
+            "p_value": "2.8305947060218328e-116",
+            "purified_count": 539,
+            "purified_rpm": "143848.4120629837",
+            "rna_name": "rRNA__URS000002B0D5_10090__span_1aff15adea879303501f62fe",
+            "rna_type": "rRNA",
+            "sequence": "GTCTACGGCCATACCACCCTGAACGCGCCCGATCTCGTCTGATCTCGGAAGCTAAGCAGGGTCGGGCCTGGTTAGTACTTGGATGGGAGACCGCC"
+          },
+          {
+            "enriched": true,
+            "fdr": "4.5825883829883438e-17",
+            "fold": "Infinity",
+            "input_count": 0,
+            "input_rpm": "0",
+            "p_value": "1.6366387082101227e-17",
+            "purified_count": 76,
+            "purified_rpm": "20282.892981051507",
+            "rna_name": "rRNA__URS00008D1C87_10090__span_9692c9311205fcd9a27a9eea",
+            "rna_type": "rRNA",
+            "sequence": "TACCTGGTTGATCCTGCCAGTAGCATATGCTTGTCTCAAAGATTAAGCCATGCATGTCTAAGTACGCACGGCCGGTACAGTGAAACTGCGAATGGCTCATT"
+          },
+          {
+            "enriched": true,
+            "fdr": "1.3468620100737676e-145",
+            "fold": "24.544061916199627",
+            "input_count": 20,
+            "input_rpm": "8133.3875559170383",
+            "p_value": "9.6204429290983399e-147",
+            "purified_count": 748,
+            "purified_rpm": "199626.36776087535",
+            "rna_name": "rRNA__pre_rRNA_NR_046233.2",
+            "rna_type": "rRNA",
+            "sequence": "TCTTAGATCGATGTGGTGCTC"
+          }
+        ],
+        "case_id": "rna-level-wga-native-counts",
+        "evidence": [
+          {
+            "enriched": true,
+            "fdr": "1.2759655290168432e-49",
+            "fold": "41.016146250333605",
+            "input_count": 4,
+            "input_rpm": "1626.6775111834079",
+            "p_value": "2.7342118478932356e-50",
+            "purified_count": 250,
+            "purified_rpm": "66720.04270082734",
+            "rna_name": "rRNA__URS00008D1C87_10090__span_9692c9311205fcd9a27a9eea",
+            "rna_type": "rRNA",
+            "sequence": "AGCCGCCTGGATACCGCAGCTAGGAATAA"
+          },
+          {
+            "enriched": false,
+            "fdr": "1",
+            "fold": "0.17335125962405146",
+            "input_count": 53,
+            "input_rpm": "21553.477023180152",
+            "p_value": "0.99999999999358946",
+            "purified_count": 14,
+            "purified_rpm": "3736.3223912463304",
+            "rna_name": "rRNA__pre_rRNA_NR_046233.2",
+            "rna_type": "rRNA",
+            "sequence": "CAGCAGGACGGTGGCCA"
+          },
+          {
+            "enriched": false,
+            "fdr": "1",
+            "fold": "0",
+            "input_count": 154,
+            "input_rpm": "62627.084180561207",
+            "p_value": "1",
+            "purified_count": 0,
+            "purified_rpm": "0",
+            "rna_name": "rRNA__pre_rRNA_NR_046233.2",
+            "rna_type": "rRNA",
+            "sequence": "CCCGGGGCTACGCCTGTCTGAGCGTCGCT"
+          },
+          {
+            "enriched": false,
+            "fdr": "0.00015391421495148218",
+            "fold": "1.7424790407038275",
+            "input_count": 58,
+            "input_rpm": "23586.823912159412",
+            "p_value": "9.8944852468809972e-05",
+            "purified_count": 154,
+            "purified_rpm": "41099.546303709634",
+            "rna_name": "rRNA__URS00008D1C87_10090__span_9692c9311205fcd9a27a9eea",
+            "rna_type": "rRNA",
+            "sequence": "CCGAGCCGCCTGGATACCGCAGCTAGGAATAA"
+          },
+          {
+            "enriched": false,
+            "fdr": "3.8334709636314374e-05",
+            "fold": "3.046913721453353",
+            "input_count": 14,
+            "input_rpm": "5693.3712891419273",
+            "p_value": "2.1905548363608215e-05",
+            "purified_count": 65,
+            "purified_rpm": "17347.211102215104",
+            "rna_name": "rRNA__URS00008D1C87_10090__span_9692c9311205fcd9a27a9eea",
+            "rna_type": "rRNA",
+            "sequence": "CGAGCCGCCTGGATACCGCAGCTAGGAATAA"
+          },
+          {
+            "enriched": true,
+            "fdr": "6.0356815283011759e-46",
+            "fold": "18.958574266820861",
+            "input_count": 9,
+            "input_rpm": "3660.0244001626679",
+            "p_value": "1.7244804366574789e-46",
+            "purified_count": 260,
+            "purified_rpm": "69388.844408860416",
+            "rna_name": "rRNA__pre_rRNA_NR_046233.2",
+            "rna_type": "rRNA",
+            "sequence": "CTCTTAGATCGATGTGGTGCTC"
+          },
+          {
+            "enriched": false,
+            "fdr": "1",
+            "fold": "0",
+            "input_count": 66,
+            "input_rpm": "26840.17893452623",
+            "p_value": "1",
+            "purified_count": 0,
+            "purified_rpm": "0",
+            "rna_name": "rRNA__pre_rRNA_NR_046233.2",
+            "rna_type": "rRNA",
+            "sequence": "GACACATTGATCATCGACACTTCGAACGCACTTGCGGCCCCGGGTTCCTCCCGGGGCTACGCCTGTCTGAGCGTCGCT"
+          },
+          {
+            "enriched": true,
+            "fdr": "6.1363486755154618e-12",
+            "fold": "5.5781958900453708",
+            "input_count": 12,
+            "input_rpm": "4880.032533550223",
+            "p_value": "3.0681743377577309e-12",
+            "purified_count": 102,
+            "purified_rpm": "27221.77742193755",
+            "rna_name": "rRNA__URS00008D1C87_10090__span_9692c9311205fcd9a27a9eea",
+            "rna_type": "rRNA",
+            "sequence": "GAGCCGCCTGGATACCGCAGCTAGGAATAA"
+          },
+          {
+            "enriched": false,
+            "fdr": "1.9936464750376743e-16",
+            "fold": "3.1719153100257991",
+            "input_count": 48,
+            "input_rpm": "19520.130134200892",
+            "p_value": "8.5441991787328896e-17",
+            "purified_count": 232,
+            "purified_rpm": "61916.199626367765",
+            "rna_name": "tRNA__URS000013B42D_10090__span_e2d5725e9ddda01fa4c2a329",
+            "rna_type": "tRNA",
+            "sequence": "GCATTGGTGGTTCAGTGG"
+          },
+          {
+            "enriched": true,
+            "fdr": "1.9814162942152831e-115",
+            "fold": "70.744649052575397",
+            "input_count": 5,
+            "input_rpm": "2033.3468889792596",
+            "p_value": "2.8305947060218328e-116",
+            "purified_count": 539,
+            "purified_rpm": "143848.4120629837",
+            "rna_name": "rRNA__URS000002B0D5_10090__span_1aff15adea879303501f62fe",
+            "rna_type": "rRNA",
+            "sequence": "GTCTACGGCCATACCACCCTGAACGCGCCCGATCTCGTCTGATCTCGGAAGCTAAGCAGGGTCGGGCCTGGTTAGTACTTGGATGGGAGACCGCC"
+          },
+          {
+            "enriched": true,
+            "fdr": "4.5825883829883438e-17",
+            "fold": "Infinity",
+            "input_count": 0,
+            "input_rpm": "0",
+            "p_value": "1.6366387082101227e-17",
+            "purified_count": 76,
+            "purified_rpm": "20282.892981051507",
+            "rna_name": "rRNA__URS00008D1C87_10090__span_9692c9311205fcd9a27a9eea",
+            "rna_type": "rRNA",
+            "sequence": "TACCTGGTTGATCCTGCCAGTAGCATATGCTTGTCTCAAAGATTAAGCCATGCATGTCTAAGTACGCACGGCCGGTACAGTGAAACTGCGAATGGCTCATT"
+          },
+          {
+            "enriched": false,
+            "fdr": "1",
+            "fold": "0",
+            "input_count": 72,
+            "input_rpm": "29280.195201301343",
+            "p_value": "1",
+            "purified_count": 0,
+            "purified_rpm": "0",
+            "rna_name": "rRNA__pre_rRNA_NR_046233.2",
+            "rna_type": "rRNA",
+            "sequence": "TACGCCTGTCTGAGCGTCGCT"
+          },
+          {
+            "enriched": false,
+            "fdr": "1",
+            "fold": "0",
+            "input_count": 117,
+            "input_rpm": "47580.317202114682",
+            "p_value": "1",
+            "purified_count": 0,
+            "purified_rpm": "0",
+            "rna_name": "rRNA__pre_rRNA_NR_046233.2",
+            "rna_type": "rRNA",
+            "sequence": "TCCCGGGGCTACGCCTGTCTGAGCGTCGCT"
+          },
+          {
+            "enriched": true,
+            "fdr": "1.3468620100737676e-145",
+            "fold": "24.544061916199627",
+            "input_count": 20,
+            "input_rpm": "8133.3875559170383",
+            "p_value": "9.6204429290983399e-147",
+            "purified_count": 748,
+            "purified_rpm": "199626.36776087535",
+            "rna_name": "rRNA__pre_rRNA_NR_046233.2",
+            "rna_type": "rRNA",
+            "sequence": "TCTTAGATCGATGTGGTGCTC"
+          }
+        ],
+        "inputs": {
+          "counts": {
+            "bytes": 56521,
+            "sha256": "f8ab56d17928931c9da11124e6adc4324065440f924fb547f1c91ba5abb94488"
+          },
+          "expected-native-candidates": {
+            "bytes": 1848,
+            "sha256": "bee4f82f92082a012be6b5ee60aee05017c35bae1092619a65f2485a501c1358"
+          },
+          "reference-contract": {
+            "bytes": 712,
+            "sha256": "ff29bcfee43917c0e13be9d50c7a4c80006406d05861c8eab9721e1ae3e6e50a"
+          },
+          "samples/pMN_Input/quantification.json": {
+            "bytes": 358,
+            "sha256": "7cd249f319e2cb63cd7df40f91428f9606eeb4ae8164dabd4478f3e7595904fe"
+          },
+          "samples/pMN_Input/sequence-annotations.tsv": {
+            "bytes": 67885,
+            "sha256": "03f5866c4f82d64239801ddaad1ba4b2d08ebda51cf51da1d584ddd56ca09713"
+          },
+          "samples/pMN_WGA/quantification.json": {
+            "bytes": 356,
+            "sha256": "6880e1e773e24b660359ce88907c8e00a785b42c545306cd94598e09d28c79b3"
+          },
+          "samples/pMN_WGA/sequence-annotations.tsv": {
+            "bytes": 72542,
+            "sha256": "67c9f63a34ada6b9671ee29fcd2afbfa773cc4dce05f6907b9be22b8d74b36c3"
+          }
+        },
+        "kind": "rna-workflow",
+        "matrix": {
+          "columns": [
+            "pMN_Input",
+            "pMN_WGA"
+          ],
+          "mapped_reads": {
+            "pMN_Input": 2459,
+            "pMN_WGA": 3747
+          },
+          "rows": 1302
+        },
+        "parameters": {
+          "cohort": "pMN",
+          "comparison": "pMN_WGA",
+          "control": "pMN_Input",
+          "counts_per_library": 30,
+          "fdr_strictly_less_than": 0.05,
+          "rpm_fold_at_least": 4,
+          "test": "right-tail Fisher exact; BH per comparison"
+        },
+        "prefilter": {
+          "counts_per_library": 30,
+          "libraries": [
+            "pMN_Input",
+            "pMN_WGA"
+          ],
+          "library_count": 2,
+          "mapped_reads": {
+            "pMN_Input": 2459,
+            "pMN_WGA": 3747
+          },
+          "minimum_integer_total": 61,
+          "species": "mouse",
+          "tested_sequences": 14,
+          "total_count_gt": 60
+        },
+        "reference": {
+          "assembly": "GRCm39",
+          "manifest_sha256": "497dc69a0eb8f6df72c77f74b8383a884548eae0dd55a0d1415d40a79ff5ba04",
+          "reference_snapshot": "unified-2026-11-07-v1",
+          "source_files": {
+            "adapters_fasta": "8d9d3781c3d9d6c53073587443d3cc66325902924dac6c4ef6b99772d0357a75",
+            "genome": "678b157e738690714da64a52d155f8d28a3f683a032fdd7979a21bd2a0191345",
+            "gtf": "10abd69332bb8101a0a74343571ff1225d94f7506167517a2f24e9302873ef7c",
+            "ncrna_fasta": "8b7a87a667259d23e34a5942433de0853e2e54cbd91c03194c2c771a0690f3e3",
+            "ncrna_metadata": "7a8840b514b7fca33f3d563cba126bc2175a104f406a705c9f330b396e34b618"
+          },
+          "upload_archive_sha256": "0264a5d32752732d0b34e0b0f356f5d46074ea602588985639c00fb0585edb12"
+        },
+        "scope": "saved WGA glycoRNA profiling native sequence counts through prefilter, right-tail Fisher/BH, candidate selection and representative annotation",
+        "source": {
+          "analysis": {
+            "bytes": 16766,
+            "sha256": "e14915895b3b9ef005c618583031a32c020151385c222e3951633063696d0ff4"
+          },
+          "annotations": {
+            "bytes": 9670,
+            "sha256": "e733ba916e684cb21bff308339c7613a6b58d2da63e5a7a3557fa9091247a3d4"
+          }
+        },
+        "unit": "exact sequence fragment/isoform per comparison"
+      },
+      "status": "passed"
+    },
+    {
+      "case_id": "site-level-rt-stop-replicated-and-exact",
+      "comparison": {
+        "differences": [],
+        "numeric_absolute_tolerance": 1e-15,
+        "numeric_relative_tolerance": 1e-12,
+        "passed": true,
+        "tolerated_differences": [
+          {
+            "absolute_difference": 4.9873299934333204e-17,
+            "path": "$.audit.records[3].model_log2fc",
+            "relative_difference": 1.364061133436329e-14,
+            "web": "-0.0036562364187221",
+            "wheel": "-0.00365623641872215"
+          },
+          {
+            "absolute_difference": 6.028164079019405e-17,
+            "path": "$.audit.records[5].model_log2fc",
+            "relative_difference": 2.270268759951033e-14,
+            "web": "0.0026552645155322",
+            "wheel": "0.00265526451553226"
+          },
+          {
+            "absolute_difference": 8.977193988179977e-17,
+            "path": "$.audit.records[6].model_log2fc",
+            "relative_difference": 2.797251443176839e-14,
+            "web": "0.0032092910382001",
+            "wheel": "0.00320929103820019"
+          },
+          {
+            "absolute_difference": 5.984795992119984e-17,
+            "path": "$.audit.records[7].model_log2fc",
+            "relative_difference": 2.0428957689692127e-14,
+            "web": "0.0029295650238385",
+            "wheel": "0.00292956502383856"
+          },
+          {
+            "absolute_difference": 7.979727989493313e-17,
+            "path": "$.audit.records[12].model_log2fc",
+            "relative_difference": 3.540807747143992e-14,
+            "web": "0.0022536462184171",
+            "wheel": "0.00225364621841718"
+          },
+          {
+            "absolute_difference": 6.028164079019405e-17,
+            "path": "$.audit.records[15].model_log2fc",
+            "relative_difference": 1.798786590827697e-14,
+            "web": "0.0033512391685361",
+            "wheel": "0.00335123916853616"
+          },
+          {
+            "absolute_difference": 5.0306980803327406e-17,
+            "path": "$.audit.records[16].model_log2fc",
+            "relative_difference": 1.801989575256255e-14,
+            "web": "0.0027917464947694",
+            "wheel": "0.00279174649476945"
+          },
+          {
+            "absolute_difference": 7.025630077706069e-17,
+            "path": "$.audit.records[18].model_log2fc",
+            "relative_difference": 1.8663676586765117e-14,
+            "web": "-0.0037643333804273",
+            "wheel": "-0.00376433338042737"
+          },
+          {
+            "absolute_difference": 5.0306980803327406e-17,
+            "path": "$.audit.records[20].model_log2fc",
+            "relative_difference": 5.0776802095216246e-15,
+            "web": "0.0099074732412238",
+            "wheel": "0.00990747324122385"
+          },
+          {
+            "absolute_difference": 3.0357660829594124e-17,
+            "path": "$.audit.records[44].model_log2fc",
+            "relative_difference": 7.841603764504102e-15,
+            "web": "-0.0038713586839227",
+            "wheel": "-0.00387135868392273"
+          },
+          {
+            "absolute_difference": 2.0816681711721685e-17,
+            "path": "$.audit.records[46].model_log2fc",
+            "relative_difference": 2.1380996931172756e-15,
+            "web": "0.0097360669283721",
+            "wheel": "0.00973606692837212"
+          },
+          {
+            "absolute_difference": 6.071532165918825e-17,
+            "path": "$.audit.records[50].model_log2fc",
+            "relative_difference": 1.5265353673183457e-14,
+            "web": "-0.003977328200777",
+            "wheel": "-0.00397732820077706"
+          },
+          {
+            "absolute_difference": 4.9873299934333204e-17,
+            "path": "$.audit.records[62].model_log2fc",
+            "relative_difference": 1.3703676017347847e-14,
+            "web": "0.0036394103210844",
+            "wheel": "0.00363941032108445"
+          },
+          {
+            "absolute_difference": 3.9898639947466563e-17,
+            "path": "$.audit.records[65].model_log2fc",
+            "relative_difference": 9.773670649634339e-15,
+            "web": "-0.0040822574627025",
+            "wheel": "-0.00408225746270254"
+          },
+          {
+            "absolute_difference": 6.982261990806649e-17,
+            "path": "$.audit.records[73].model_log2fc",
+            "relative_difference": 2.5010372573283368e-14,
+            "web": "0.0027917464925193",
+            "wheel": "0.00279174649251937"
+          },
+          {
+            "absolute_difference": 7.979727989493313e-17,
+            "path": "$.audit.records[74].model_log2fc",
+            "relative_difference": 2.3218735605737617e-14,
+            "web": "-0.0034367625029165",
+            "wheel": "-0.00343676250291658"
+          },
+          {
+            "absolute_difference": 6.028164079019405e-17,
+            "path": "$.audit.records[76].model_log2fc",
+            "relative_difference": 1.656357361915458e-14,
+            "web": "0.0036394103214829",
+            "wheel": "0.00363941032148296"
+          },
+          {
+            "absolute_difference": 1.0408340855860843e-17,
+            "path": "$.audit.records[77].model_log2fc",
+            "relative_difference": 1.127456240925475e-15,
+            "web": "0.0092317027287171",
+            "wheel": "0.00923170272871711"
+          }
+        ],
+        "worker_receipt_sha256": "82c08f80fe5ce0628d22f8ac2276eba6e21b59aa8fb0da4d01bd80f5c4287370"
+      },
+      "comparison_rule": "Execute each GlycoRNA RT-stop mapping source copy with the same R and Python environment; compare candidate coordinates, statistics, FDR, method selection and complete audit-table records.",
+      "execution": {
+        "isolation": "separate Python processes with empty PYTHONPATH",
+        "web": {
+          "command": [
+            "<web-python>",
+            "<package-root>/scripts/run-runtime-equivalence-case.py",
+            "--case",
+            "rt-stop",
+            "--source-root",
+            "<web-root>/main/webserver/glycoserver",
+            "--work-root",
+            "<work-root>/site-level-rt-stop-replicated-and-exact/web-work",
+            "--output",
+            "<work-root>/site-level-rt-stop-replicated-and-exact/web-worker.json",
+            "--rscript",
+            "<rscript>"
+          ],
+          "exit_code": 0,
+          "python": "3.11.16",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "088a265bb0d469f395428c6aa57253ad5e9adbc38236acdd364fcd8dc5af6fd2"
+        },
+        "wheel": {
+          "command": [
+            "<wheel-python>",
+            "<package-root>/scripts/run-runtime-equivalence-case.py",
+            "--case",
+            "rt-stop",
+            "--source-root",
+            "<web-root>/tmp/glycornascout-public-review.wHgueQ/wheel-env/lib/python3.11/site-packages/glycornascout/resources/native-runtime/web/glycoserver",
+            "--work-root",
+            "<work-root>/site-level-rt-stop-replicated-and-exact/wheel-work",
+            "--output",
+            "<work-root>/site-level-rt-stop-replicated-and-exact/wheel-worker.json",
+            "--rscript",
+            "<rscript>"
+          ],
+          "exit_code": 0,
+          "python": "3.11.16",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "d8401bbac2e53b987b37a1be84bbf57ac9b2ded88ac02820f112e9f613257761"
+        }
+      },
+      "kind": "site-workflow",
+      "scientific_receipt": {
+        "audit": {
+          "method_counts": {
+            "Exact RT-stop rate test": 80,
+            "edgeR quasi-likelihood": 80
+          },
+          "path": "rt-stop-statistics.tsv.gz",
+          "records": [
+            {
+              "fdr": "5.627758923956526e-86",
+              "feature_id": "repeat|+|ref:1",
+              "group_id": "A",
+              "model_log2fc": "3.05611582498306",
+              "p_value": "7.034698654945685e-88",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "2.0236577307382537e-85",
+              "feature_id": "repeat|+|ref:2",
+              "group_id": "A",
+              "model_log2fc": "2.9907659398055",
+              "p_value": "5.059144326845664e-87",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:3",
+              "group_id": "A",
+              "model_log2fc": "-0.0326194000467743",
+              "p_value": "0.49202874873754626",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:4",
+              "group_id": "A",
+              "model_log2fc": "-0.0036562364187221",
+              "p_value": "0.9357715997427957",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:5",
+              "group_id": "A",
+              "model_log2fc": "-0.0181735504711395",
+              "p_value": "0.6755659381341017",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:6",
+              "group_id": "A",
+              "model_log2fc": "0.0026552645155322",
+              "p_value": "0.9461586569990887",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:7",
+              "group_id": "A",
+              "model_log2fc": "0.0032092910382001",
+              "p_value": "0.9403862070238683",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:8",
+              "group_id": "A",
+              "model_log2fc": "0.0029295650238385",
+              "p_value": "0.9431476084430475",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:9",
+              "group_id": "A",
+              "model_log2fc": "-0.032656317666923",
+              "p_value": "0.5008706687617217",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:10",
+              "group_id": "A",
+              "model_log2fc": "-0.0463611026273096",
+              "p_value": "0.24402450598913725",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:11",
+              "group_id": "A",
+              "model_log2fc": "-0.0253247019688712",
+              "p_value": "0.5461606459313191",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.16849825091260173",
+              "feature_id": "repeat|+|ref:12",
+              "group_id": "A",
+              "model_log2fc": "-0.0966713300891842",
+              "p_value": "0.02527473763689027",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:13",
+              "group_id": "A",
+              "model_log2fc": "0.0022536462184171",
+              "p_value": "0.9511703428526679",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.29619185391964864",
+              "feature_id": "repeat|+|ref:14",
+              "group_id": "A",
+              "model_log2fc": "-0.0737078469101598",
+              "p_value": "0.04885835632939952",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.916325082881369",
+              "feature_id": "repeat|+|ref:15",
+              "group_id": "A",
+              "model_log2fc": "-0.0185127413243379",
+              "p_value": "0.5956113038728902",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:16",
+              "group_id": "A",
+              "model_log2fc": "0.0033512391685361",
+              "p_value": "0.9391019581004423",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:17",
+              "group_id": "A",
+              "model_log2fc": "0.0027917464947694",
+              "p_value": "0.9446375684695174",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:18",
+              "group_id": "A",
+              "model_log2fc": "0.0170584705383804",
+              "p_value": "0.6780066992891509",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:19",
+              "group_id": "A",
+              "model_log2fc": "-0.0037643333804273",
+              "p_value": "0.9324261930580164",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:20",
+              "group_id": "A",
+              "model_log2fc": "-0.0182440522414498",
+              "p_value": "0.6607262914185152",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:21",
+              "group_id": "A",
+              "model_log2fc": "0.0099074732412238",
+              "p_value": "0.8075203873719266",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:22",
+              "group_id": "A",
+              "model_log2fc": "-0.039247679415424",
+              "p_value": "0.3078874664171172",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.46184814963990356",
+              "feature_id": "repeat|+|ref:23",
+              "group_id": "A",
+              "model_log2fc": "0.0663055762619867",
+              "p_value": "0.1041048932752638",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:24",
+              "group_id": "A",
+              "model_log2fc": "-0.0469920710174191",
+              "p_value": "0.3011261529041256",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:25",
+              "group_id": "A",
+              "model_log2fc": "-0.0039773281991446",
+              "p_value": "0.9253217345311584",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.13764384843457203",
+              "feature_id": "repeat|+|ref:26",
+              "group_id": "A",
+              "model_log2fc": "-0.103615797393266",
+              "p_value": "0.015484932948889363",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:27",
+              "group_id": "A",
+              "model_log2fc": "0.0168517936760976",
+              "p_value": "0.6750448939310313",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.5901820733868943",
+              "feature_id": "repeat|+|ref:28",
+              "group_id": "A",
+              "model_log2fc": "-0.0533055699318643",
+              "p_value": "0.17587846668911716",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6768838861274004",
+              "feature_id": "repeat|+|ref:29",
+              "group_id": "A",
+              "model_log2fc": "-0.0541430683130534",
+              "p_value": "0.22844831156799772",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8705523571003592",
+              "feature_id": "repeat|+|ref:30",
+              "group_id": "A",
+              "model_log2fc": "-0.0324055043845403",
+              "p_value": "0.4352761785501797",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.5512144359541543",
+              "feature_id": "repeat|+|ref:31",
+              "group_id": "A",
+              "model_log2fc": "-0.0607301099529002",
+              "p_value": "0.14469378943796557",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.16849825091260173",
+              "feature_id": "repeat|+|ref:32",
+              "group_id": "A",
+              "model_log2fc": "-0.0963203127527144",
+              "p_value": "0.022701170360997985",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:33",
+              "group_id": "A",
+              "model_log2fc": "-0.0393150345964672",
+              "p_value": "0.3175435730069637",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:34",
+              "group_id": "A",
+              "model_log2fc": "0.044637420648758",
+              "p_value": "0.2572863956666379",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.5901820733868943",
+              "feature_id": "repeat|+|ref:35",
+              "group_id": "A",
+              "model_log2fc": "-0.0533055699331701",
+              "p_value": "0.17571654536145417",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:36",
+              "group_id": "A",
+              "model_log2fc": "-0.0471009364224033",
+              "p_value": "0.3104775757371036",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.13764384843457203",
+              "feature_id": "repeat|+|ref:37",
+              "group_id": "A",
+              "model_log2fc": "-0.103615797395842",
+              "p_value": "0.015430503024024314",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:38",
+              "group_id": "A",
+              "model_log2fc": "-0.0253251555977772",
+              "p_value": "0.5194176916113622",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:39",
+              "group_id": "A",
+              "model_log2fc": "-0.0182440522432284",
+              "p_value": "0.6603897738345197",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:40",
+              "group_id": "A",
+              "model_log2fc": "-0.0253260243951596",
+              "p_value": "0.46317470946340694",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:41",
+              "group_id": "A",
+              "model_log2fc": "0.0331966289993263",
+              "p_value": "0.48945635068175963",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.5901820733868943",
+              "feature_id": "repeat|+|ref:42",
+              "group_id": "A",
+              "model_log2fc": "-0.0534417523561802",
+              "p_value": "0.1842507772453772",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.13598713980799704",
+              "feature_id": "repeat|+|ref:43",
+              "group_id": "A",
+              "model_log2fc": "-0.111373917374756",
+              "p_value": "0.011898874733199748",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:44",
+              "group_id": "A",
+              "model_log2fc": "-0.0390494582459711",
+              "p_value": "0.27896616131127433",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:45",
+              "group_id": "A",
+              "model_log2fc": "-0.0038713586839227",
+              "p_value": "0.9289323886802924",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:46",
+              "group_id": "A",
+              "model_log2fc": "-0.046671918492356",
+              "p_value": "0.27225366074057344",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:47",
+              "group_id": "A",
+              "model_log2fc": "0.0097360669283721",
+              "p_value": "0.8064458524487585",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6752759136111761",
+              "feature_id": "repeat|+|ref:48",
+              "group_id": "A",
+              "model_log2fc": "-0.0540000170077138",
+              "p_value": "0.21946467192363234",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.792027970620864",
+              "feature_id": "repeat|+|ref:49",
+              "group_id": "A",
+              "model_log2fc": "-0.0398054517772079",
+              "p_value": "0.3861136356776713",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.46184814963990356",
+              "feature_id": "repeat|+|ref:50",
+              "group_id": "A",
+              "model_log2fc": "-0.0681270386631768",
+              "p_value": "0.11353404260829005",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:51",
+              "group_id": "A",
+              "model_log2fc": "-0.003977328200777",
+              "p_value": "0.9253455774688509",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:52",
+              "group_id": "A",
+              "model_log2fc": "-0.0253248546598765",
+              "p_value": "0.5374906499772368",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:53",
+              "group_id": "A",
+              "model_log2fc": "-0.0111979842103909",
+              "p_value": "0.7849371097299213",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:54",
+              "group_id": "A",
+              "model_log2fc": "-0.0112669641409336",
+              "p_value": "0.7791044782722789",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.31244651162183323",
+              "feature_id": "repeat|+|ref:55",
+              "group_id": "A",
+              "model_log2fc": "-0.0744129921195643",
+              "p_value": "0.06221963744377151",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:56",
+              "group_id": "A",
+              "model_log2fc": "-0.0111283254952145",
+              "p_value": "0.7908239195311925",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.0950198324688285",
+              "feature_id": "repeat|+|ref:57",
+              "group_id": "A",
+              "model_log2fc": "-0.10888223656159",
+              "p_value": "0.005093515625495787",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.34014836928550196",
+              "feature_id": "repeat|+|ref:58",
+              "group_id": "A",
+              "model_log2fc": "-0.0748946284100369",
+              "p_value": "0.0722815284731692",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.5901820733868943",
+              "feature_id": "repeat|+|ref:59",
+              "group_id": "A",
+              "model_log2fc": "-0.0534417523569785",
+              "p_value": "0.1844318979334045",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.07483126510725017",
+              "feature_id": "repeat|+|ref:60",
+              "group_id": "A",
+              "model_log2fc": "-0.124250859332131",
+              "p_value": "0.0028061724415218833",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.16849825091260173",
+              "feature_id": "repeat|+|ref:61",
+              "group_id": "A",
+              "model_log2fc": "-0.105191635628556",
+              "p_value": "0.024379878233964054",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:62",
+              "group_id": "A",
+              "model_log2fc": "0.0235252270506426",
+              "p_value": "0.5457247491639774",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:63",
+              "group_id": "A",
+              "model_log2fc": "0.0036394103210844",
+              "p_value": "0.9368079015832437",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:64",
+              "group_id": "A",
+              "model_log2fc": "-0.0469920710187248",
+              "p_value": "0.30088372570890354",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.0950198324688285",
+              "feature_id": "repeat|+|ref:65",
+              "group_id": "A",
+              "model_log2fc": "-0.109287440722823",
+              "p_value": "0.005938739529301785",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:66",
+              "group_id": "A",
+              "model_log2fc": "-0.0040822574627025",
+              "p_value": "0.9216291202759579",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.12343586450988994",
+              "feature_id": "repeat|+|ref:67",
+              "group_id": "A",
+              "model_log2fc": "-0.102100978773193",
+              "p_value": "0.00925768983824175",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:68",
+              "group_id": "A",
+              "model_log2fc": "0.0102553590699869",
+              "p_value": "0.8092135996704477",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.7723871118558118",
+              "feature_id": "repeat|+|ref:69",
+              "group_id": "A",
+              "model_log2fc": "-0.0396618512768142",
+              "p_value": "0.3668838781315107",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.6869728113680701",
+              "feature_id": "repeat|+|ref:70",
+              "group_id": "A",
+              "model_log2fc": "-0.0393150345955959",
+              "p_value": "0.31772492525773255",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.29619185391964864",
+              "feature_id": "repeat|+|ref:71",
+              "group_id": "A",
+              "model_log2fc": "-0.0906647331588263",
+              "p_value": "0.05183357443593853",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:72",
+              "group_id": "A",
+              "model_log2fc": "-0.0253253038919617",
+              "p_value": "0.5100919698968692",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.31244651162183323",
+              "feature_id": "repeat|+|ref:73",
+              "group_id": "A",
+              "model_log2fc": "-0.0744129921231534",
+              "p_value": "0.06248930232436667",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:74",
+              "group_id": "A",
+              "model_log2fc": "0.0027917464925193",
+              "p_value": "0.9445664529667183",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:75",
+              "group_id": "A",
+              "model_log2fc": "-0.0034367625029165",
+              "p_value": "0.9422633752084102",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.46184814963990356",
+              "feature_id": "repeat|+|ref:76",
+              "group_id": "A",
+              "model_log2fc": "-0.0600489515640026",
+              "p_value": "0.11546203740997592",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:77",
+              "group_id": "A",
+              "model_log2fc": "0.0036394103214829",
+              "p_value": "0.9367950208418323",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9511703428526679",
+              "feature_id": "repeat|+|ref:78",
+              "group_id": "A",
+              "model_log2fc": "0.0092317027287171",
+              "p_value": "0.8041452282217899",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.8738570334901101",
+              "feature_id": "repeat|+|ref:79",
+              "group_id": "A",
+              "model_log2fc": "-0.0253251555994455",
+              "p_value": "0.5193044191328361",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "0.9069733859631331",
+              "feature_id": "repeat|+|ref:80",
+              "group_id": "A",
+              "model_log2fc": "0.025238552540207",
+              "p_value": "0.5781955335514976",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "edgeR quasi-likelihood"
+            },
+            {
+              "fdr": "4.118355516990528e-22",
+              "feature_id": "repeat|+|ref:1",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "1.0295888792476308e-23",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "4.118355516990528e-22",
+              "feature_id": "repeat|+|ref:2",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "6.3387965691509215e-24",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:3",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.6402407424007945",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:4",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9821496882138862",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:5",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7660869823599691",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:6",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.48607527267842976",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:7",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.4513719605966182",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:8",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9800190699025899",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:9",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7245461883119224",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:10",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9098805808708582",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:11",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "1.0",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:12",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7233534987818045",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:13",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7669060907640577",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:14",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.5802449581305672",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:15",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9972820651227136",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:16",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.660306184933759",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:17",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8358669535532199",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:18",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8582304100286264",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:19",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8792503610601021",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:20",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.6197289185676278",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:21",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7560656070379586",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:22",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8518383440439237",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:23",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7669060907640577",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:24",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7991070674241817",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:25",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8874270051742308",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:26",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.6816862212446777",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:27",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8311938877264706",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:28",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7022368764041578",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:29",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.639902231500908",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:30",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8323504048960955",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:31",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "1.0",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:32",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8093794327216809",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:33",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7239500201251459",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:34",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.48607527267842976",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:35",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.50474601322449",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:36",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7348763931527682",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:37",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9517770276212048",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:38",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9821496882138862",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:39",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7669060907640577",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:40",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8806645802115316",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:41",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7467681704974183",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:42",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "1.0",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:43",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9123534389792829",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:44",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "1.0",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:45",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8543669614161644",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:46",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7348763931527682",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:47",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.6196506765788277",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:48",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.6932287827028433",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:49",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7895387927556338",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:50",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8778475058313093",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:51",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9417804187461626",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:52",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8237837132689815",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:53",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.5037879592551597",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:54",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "1.0",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:55",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9745413280526808",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:56",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.5998001188125085",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:57",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.6400746549227669",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:58",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9001040218998716",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:59",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8900003918387899",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:60",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9972820651227136",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:61",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "1.0",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:62",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7652707286937103",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:63",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.5800033327130649",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:64",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "1.0",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:65",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9932622996135959",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:66",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9764670153628134",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:67",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.5231773164089966",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:68",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9031513506579039",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:69",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.560729136125508",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:70",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.7171635435370424",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:71",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.946451660614601",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:72",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8346867964885024",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:73",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.46820290191841557",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:74",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9517770276212048",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:75",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9429827497979657",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:76",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "1.0",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:77",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.9932622996135959",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:78",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.946451660614601",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:79",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.8300449745761683",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            },
+            {
+              "fdr": "1.0",
+              "feature_id": "repeat|+|ref:80",
+              "group_id": "C",
+              "model_log2fc": "",
+              "p_value": "0.851139810949272",
+              "statistics_depth": "Stratum RT-stop counts",
+              "statistics_method": "Exact RT-stop rate test"
+            }
+          ],
+          "rows": 160
+        },
+        "candidates": [
+          {
+            "candidate_id": "Candidate-000001",
+            "chromosome": "chr1",
+            "coordinate_system": "0-based half-open",
+            "end0": 101,
+            "fdr": "5.627758923956526e-86",
+            "group_id": "A",
+            "model_log2fc": "3.05611582498306",
+            "p_value": "7.034698654945685e-88",
+            "rna_id": "URS_EQUIVALENCE_A",
+            "start0": 100,
+            "statistics_method": "edgeR quasi-likelihood",
+            "statistics_status": "tested",
+            "strand": "+",
+            "tested_source_sites": 80
+          },
+          {
+            "candidate_id": "Candidate-000002",
+            "chromosome": "chr2",
+            "coordinate_system": "0-based half-open",
+            "end0": 201,
+            "fdr": "4.118355516990528e-22",
+            "group_id": "C",
+            "model_log2fc": "",
+            "p_value": "6.3387965691509215e-24",
+            "rna_id": "URS_EQUIVALENCE_C",
+            "start0": 200,
+            "statistics_method": "Exact RT-stop rate test",
+            "statistics_status": "tested",
+            "strand": "+",
+            "tested_source_sites": 80
+          }
+        ],
+        "case_id": "site-level-rt-stop-replicated-and-exact",
+        "inputs": {
+          "candidates.tsv": {
+            "bytes": 76,
+            "sha256": "da52b00fda8989ad446bf18b67e625439d51daeb7341d562d0291de4f0781406"
+          },
+          "evidence-input.tsv": {
+            "bytes": 229,
+            "sha256": "ffc1c265dc7c8bb7e1ba9168592932da2059ee2b0bc0a62edf2341197bf57a2f"
+          },
+          "samples/A-Enriched-1/counts.tsv": {
+            "bytes": 1575,
+            "sha256": "95f3ecec3e36d73f03c317deee2d898de58502bcee19a47837e3c18fc8b1dbda"
+          },
+          "samples/A-Enriched-1/quantification.json": {
+            "bytes": 43,
+            "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+          },
+          "samples/A-Enriched-2/counts.tsv": {
+            "bytes": 1592,
+            "sha256": "05ed01831b3cef4218e430ed55ad84fb0314da6e64747fa9f8baefb75c1623a1"
+          },
+          "samples/A-Enriched-2/quantification.json": {
+            "bytes": 43,
+            "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+          },
+          "samples/A-Input-1/counts.tsv": {
+            "bytes": 1583,
+            "sha256": "92ed2d47c955b44af6b537b41a60cf24e2ee9b29bfbe504f64ef071e62e120ba"
+          },
+          "samples/A-Input-1/quantification.json": {
+            "bytes": 43,
+            "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+          },
+          "samples/A-Input-2/counts.tsv": {
+            "bytes": 1594,
+            "sha256": "68fdd389abd46aab84c45999306c925401ffb56dec4f7b36dfbce132ffe0f547"
+          },
+          "samples/A-Input-2/quantification.json": {
+            "bytes": 43,
+            "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+          },
+          "samples/C-Enriched-1/counts.tsv": {
+            "bytes": 1584,
+            "sha256": "cd598d006846b3d1d23c6047ced08fc399d1238f37c8a1430d9793098f6488ad"
+          },
+          "samples/C-Enriched-1/quantification.json": {
+            "bytes": 43,
+            "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+          },
+          "samples/C-Enriched-2/counts.tsv": {
+            "bytes": 1588,
+            "sha256": "ba79ce9b9957a0244cb526de553b29e69e029b01053ede0f37547c2e84a02f4a"
+          },
+          "samples/C-Enriched-2/quantification.json": {
+            "bytes": 43,
+            "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+          },
+          "samples/C-Enriched-3/counts.tsv": {
+            "bytes": 1591,
+            "sha256": "3ff39c95ecaed516d80bd4dda2dee5bab0760236b96d4b643207e8407863dd74"
+          },
+          "samples/C-Enriched-3/quantification.json": {
+            "bytes": 43,
+            "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+          },
+          "samples/C-Input-1/counts.tsv": {
+            "bytes": 1581,
+            "sha256": "cc77676aedc711882447ba47a8a6d6ea6bf573527cce0696abe6d38d6ffe3382"
+          },
+          "samples/C-Input-1/quantification.json": {
+            "bytes": 43,
+            "sha256": "2af5c4db98befac6239bf5746da138180630a2960f712879ead62d46f3979497"
+          },
+          "source-sites.tsv": {
+            "bytes": 109,
+            "sha256": "bd5f85cb9b429ab00da924109f68d1d2b39a31db80f55fe826c39f41ef96da62"
+          }
+        },
+        "kind": "site-workflow",
+        "parameters": {
+          "design": {
+            "A": {
+              "Enriched": 2,
+              "Input": 2
+            },
+            "C": {
+              "Enriched": 3,
+              "Input": 1
+            }
+          },
+          "fallback_test": "Exact RT-stop rate test",
+          "multiple_testing": "Benjamini-Hochberg over all observed source sites in group",
+          "replicated_test": "edgeR quasi-likelihood",
+          "source_site_feature": "branch|strand|reference_id:reference_position"
+        },
+        "reference": {
+          "coordinate_system": "0-based half-open",
+          "reference_id": "synthetic-equivalence-ref",
+          "source_site_coordinates": [
+            {
+              "branch": "repeat",
+              "cohort": "A",
+              "reference_id": "ref",
+              "reference_position": "1",
+              "site_id": "A:main",
+              "strand": "+"
+            },
+            {
+              "branch": "repeat",
+              "cohort": "C",
+              "reference_id": "ref",
+              "reference_position": "2",
+              "site_id": "C:main",
+              "strand": "+"
+            }
+          ]
+        },
+        "scope": "GlycoRNA RT-stop mapping source-site count matrices through replicated edgeR or exact rate testing, within-group BH and evidence projection",
+        "source": {
+          "probability": {
+            "bytes": 6012,
+            "sha256": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383"
+          },
+          "r_model": {
+            "bytes": 1852,
+            "sha256": "f26a842746a0b0d70c44036b73c78eecb68e5e1f7e0f4f60dab70ac503dc000b"
+          },
+          "statistics": {
+            "bytes": 11098,
+            "sha256": "96b144542f452010f8b504fcc0cc6b482f32c48ab3bf2b6422f1bb2e9105f6b3"
+          }
+        },
+        "tools": {
+          "R": "Rscript (R) version 4.5.3 (2026-03-11)",
+          "edgeR": "4.10.6"
+        },
+        "unit": "RT-stop source-site reads"
+      },
+      "status": "passed"
+    },
+    {
+      "case_id": "downstream-motif-full-meme-suite",
+      "comparison": {
+        "differences": [],
+        "numeric_absolute_tolerance": 1e-15,
+        "numeric_relative_tolerance": 1e-12,
+        "passed": true,
+        "tolerated_differences": [],
+        "worker_receipt_sha256": "2d2203b1d0396b39c19be978e93605075715fec8d4b25a08554d189998402a5f"
+      },
+      "comparison_rule": "Execute complete AME, FIMO and STREME runs with one shared MEME 5.5.8/CD-HIT 4.8.1 toolchain; compare scientific result records, commands and output hashes.",
+      "execution": {
+        "isolation": "separate Python processes with empty PYTHONPATH",
+        "web": {
+          "command": [
+            "<web-python>",
+            "<package-root>/scripts/run-runtime-equivalence-case.py",
+            "--case",
+            "motif",
+            "--source-root",
+            "<web-root>/main/webserver/glycoserver",
+            "--work-root",
+            "<work-root>/downstream-motif-full-meme-suite/web-work",
+            "--output",
+            "<work-root>/downstream-motif-full-meme-suite/web-worker.json"
+          ],
+          "exit_code": 0,
+          "python": "3.11.16",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2c07f593491c0bf5df7bd95046bce47a8037ce1834e03fe4031818582d13d729"
+        },
+        "wheel": {
+          "command": [
+            "<wheel-python>",
+            "<package-root>/scripts/run-runtime-equivalence-case.py",
+            "--case",
+            "motif",
+            "--source-root",
+            "<web-root>/tmp/glycornascout-public-review.wHgueQ/wheel-env/lib/python3.11/site-packages/glycornascout/resources/native-runtime/web/glycoserver",
+            "--work-root",
+            "<work-root>/downstream-motif-full-meme-suite/wheel-work",
+            "--output",
+            "<work-root>/downstream-motif-full-meme-suite/wheel-worker.json"
+          ],
+          "exit_code": 0,
+          "python": "3.11.16",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "2d8ae32440f6a66a76c001c1e67be6bc1b001081db93c29ec4c582bc8a30f2cd"
+        }
+      },
+      "kind": "downstream-tool",
+      "scientific_receipt": {
+        "ame": [
+          {
+            "adjusted_p": 0.00428,
+            "consensus": "ACGUACGU",
+            "control_fraction": 0.2,
+            "control_hits": 2,
+            "e_value": 0.00428,
+            "motif_id": "ACGT-repeat",
+            "p_value": 0.000357,
+            "positive_fraction": 1.0,
+            "positive_hits": 10,
+            "rbp": "Synthetic ACGT-binding protein",
+            "significant": true
+          }
+        ],
+        "case_id": "downstream-motif-full-meme-suite",
+        "fimo": [
+          {
+            "bonferroni_p": 5.412544112234515e-06,
+            "control_fraction": 0.0,
+            "control_hits": 0,
+            "fold_enrichment": null,
+            "motif_id": "ACGT-repeat",
+            "p_value": 5.412544112234515e-06,
+            "positions": [
+              [
+                -2,
+                20
+              ]
+            ],
+            "positive_fraction": 1.0,
+            "positive_hits": 10,
+            "q_value": 5.412544112234515e-06,
+            "rbp": "Synthetic ACGT-binding protein",
+            "significant": true
+          }
+        ],
+        "hit_total": 20,
+        "hits": [
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000007",
+            "site_id": "site_positive_8",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000001",
+            "site_id": "site_positive_2",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000004",
+            "site_id": "site_positive_5",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000000",
+            "site_id": "site_positive_1",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000003",
+            "site_id": "site_positive_4",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000006",
+            "site_id": "site_positive_7",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000002",
+            "site_id": "site_positive_3",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000009",
+            "site_id": "site_positive_10",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000008",
+            "site_id": "site_positive_9",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000005",
+            "site_id": "site_positive_6",
+            "start": 21,
+            "stop": 28,
+            "strand": "+"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000006",
+            "site_id": "site_positive_7",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000005",
+            "site_id": "site_positive_6",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000002",
+            "site_id": "site_positive_3",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000009",
+            "site_id": "site_positive_10",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000004",
+            "site_id": "site_positive_5",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000008",
+            "site_id": "site_positive_9",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000007",
+            "site_id": "site_positive_8",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000003",
+            "site_id": "site_positive_4",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000001",
+            "site_id": "site_positive_2",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          },
+          {
+            "group": "positive",
+            "match": "ACGUACGU",
+            "motif_id": "ACGT-repeat",
+            "offset": -1.5,
+            "p_value": 1.47e-05,
+            "rbp": "Synthetic ACGT-binding protein",
+            "sequence_id": "positive_0000000",
+            "site_id": "site_positive_1",
+            "start": 21,
+            "stop": 28,
+            "strand": "-"
+          }
+        ],
+        "inputs": {
+          "libraries/equivalence.json": {
+            "bytes": 59,
+            "sha256": "0d97f912f9c76351462a756b87ef21e1c99e7c508cc247b8cbebb9069ae033e4"
+          },
+          "libraries/equivalence.meme": {
+            "bytes": 283,
+            "sha256": "945ed8a9a010e9d114969620db15a24be1fa4f8ce2b82459914894bc9bb948a1"
+          },
+          "request.json": {
+            "bytes": 81,
+            "sha256": "6841001d6d60d115babc05354bc695b3276d90714b583b7b5062b58bc67f8f6e"
+          },
+          "sequences.fasta": {
+            "bytes": 1272,
+            "sha256": "e9b595b3241aa39f21881a30aed0c834421bc641ca7e87608b24d17bf2c0fd7b"
+          },
+          "sites.tsv": {
+            "bytes": 789,
+            "sha256": "e7383652fc0451be9cdcc043041a558df3fcff5a7a8c90be32b2144fdac1ceba"
+          }
+        },
+        "kind": "downstream-tool",
+        "methods": [
+          "ame",
+          "fimo",
+          "streme"
+        ],
+        "output_inventory": [
+          "result.json",
+          "windows.tsv",
+          "ame.tsv",
+          "ame-summary.tsv",
+          "fimo-positive/fimo.tsv",
+          "fimo-control/fimo.tsv",
+          "fimo-summary.tsv",
+          "streme/streme.xml",
+          "streme-summary.tsv"
+        ],
+        "parameters": {
+          "ame_method": "fisher",
+          "ame_position_evidence": "FIMO on positive windows at hit P <= 0.0001",
+          "ame_scoring": "totalhits",
+          "ame_significance": "E-value < 0.05 (partition- and motif-adjusted)",
+          "coordinate_basis": "1-based position in the supplied 5-prime to 3-prime FASTA",
+          "dedup_identity": 0.9,
+          "dedup_parameters": "-c 0.90 -n 8 -G 1 -g 1 -d 0 -M 1024 -T 2",
+          "fimo_correction": "Bonferroni and Benjamini-Hochberg across all tested motifs",
+          "fimo_enrichment_test": "one-sided Fisher; motif-bearing sequences",
+          "fimo_hit_p": 0.0001,
+          "known_motif_alphabet": "DNA equivalent (U to T)",
+          "known_motif_strands": "both",
+          "seed": 20261120,
+          "streme_alphabet": "RNA",
+          "streme_maxw": 12,
+          "streme_minw": 4,
+          "streme_significance": "held-out test E-value < 0.05",
+          "window_nt": 51
+        },
+        "provenance": {
+          "commands": [
+            [
+              "<tool-prefix>/bin/cd-hit-est",
+              "-i",
+              "positive.fasta",
+              "-o",
+              "positive.dedup.fasta",
+              "-c",
+              "0.90",
+              "-n",
+              "8",
+              "-G",
+              "1",
+              "-g",
+              "1",
+              "-d",
+              "0",
+              "-M",
+              "1024",
+              "-T",
+              "2"
+            ],
+            [
+              "<tool-prefix>/bin/cd-hit-est",
+              "-i",
+              "control.fasta",
+              "-o",
+              "control.dedup.fasta",
+              "-c",
+              "0.90",
+              "-n",
+              "8",
+              "-G",
+              "1",
+              "-g",
+              "1",
+              "-d",
+              "0",
+              "-M",
+              "1024",
+              "-T",
+              "2"
+            ],
+            [
+              "<tool-prefix>/bin/ame",
+              "--text",
+              "--control",
+              "control.dedup.fasta",
+              "--method",
+              "fisher",
+              "--scoring",
+              "totalhits",
+              "--seed",
+              "20261120",
+              "positive.dedup.fasta",
+              "equivalence.meme"
+            ],
+            [
+              "<tool-prefix>/bin/fimo",
+              "--oc",
+              "fimo-positive",
+              "--thresh",
+              "0.0001",
+              "--max-stored-scores",
+              "10000000",
+              "equivalence.meme",
+              "positive.dedup.fasta"
+            ],
+            [
+              "<tool-prefix>/bin/fimo",
+              "--oc",
+              "fimo-control",
+              "--thresh",
+              "0.0001",
+              "--max-stored-scores",
+              "10000000",
+              "equivalence.meme",
+              "control.dedup.fasta"
+            ],
+            [
+              "<tool-prefix>/bin/streme",
+              "--p",
+              "positive.dedup.fasta",
+              "--n",
+              "control.dedup.fasta",
+              "--rna",
+              "--minw",
+              "4",
+              "--maxw",
+              "12",
+              "--seed",
+              "20261120",
+              "--oc",
+              "streme"
+            ]
+          ],
+          "input_sha256": {
+            "sequences.fasta": "e9b595b3241aa39f21881a30aed0c834421bc641ca7e87608b24d17bf2c0fd7b",
+            "sites.tsv": "e7383652fc0451be9cdcc043041a558df3fcff5a7a8c90be32b2144fdac1ceba"
+          },
+          "library_sha256": "945ed8a9a010e9d114969620db15a24be1fa4f8ce2b82459914894bc9bb948a1",
+          "software": {
+            "ame": "5.5.8",
+            "fimo": "5.5.8",
+            "streme": "5.5.8"
+          }
+        },
+        "reference": {
+          "database": "test-only deterministic library",
+          "library": "synthetic ACGT-repeat matrix",
+          "release": "equivalence-v1"
+        },
+        "scope": "complete site-window preparation, CD-HIT clustering, AME, FIMO and STREME with scientific result parsing",
+        "source": {
+          "analysis": {
+            "bytes": 25756,
+            "sha256": "a3ccbfaa27966ee5655825cdbd74066f47dce7de72d5b42cfe9a8e892a8c7eb7"
+          }
+        },
+        "streme": [
+          {
+            "consensus": "ACGUACGUAGUC",
+            "control_hits": 0,
+            "e_value": 5.0,
+            "matrix": [
+              [
+                0.989514,
+                0.00345874,
+                0.00343029,
+                0.00359669
+              ],
+              [
+                0.00373606,
+                0.989237,
+                0.00343029,
+                0.00359669
+              ],
+              [
+                0.00373606,
+                0.00345874,
+                0.989209,
+                0.00359669
+              ],
+              [
+                0.00373606,
+                0.00345874,
+                0.00343029,
+                0.989375
+              ],
+              [
+                0.989514,
+                0.00345874,
+                0.00343029,
+                0.00359669
+              ],
+              [
+                0.00373606,
+                0.989237,
+                0.00343029,
+                0.00359669
+              ],
+              [
+                0.00373606,
+                0.00345874,
+                0.989209,
+                0.00359669
+              ],
+              [
+                0.00373606,
+                0.00345874,
+                0.00343029,
+                0.989375
+              ],
+              [
+                0.496625,
+                0.299192,
+                0.102008,
+                0.102175
+              ],
+              [
+                0.200892,
+                0.299192,
+                0.397742,
+                0.102175
+              ],
+              [
+                0.102314,
+                0.200614,
+                0.299164,
+                0.397908
+              ],
+              [
+                0.102314,
+                0.693503,
+                0.00343029,
+                0.200752
+              ]
+            ],
+            "motif_id": "1-ACGUACGUMVBC",
+            "p_value": 1.0,
+            "positions": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              10,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "positive_hits": 10,
+            "significant": false,
+            "test_control_hits": 0,
+            "test_positive_hits": 0,
+            "train_p": 5.4e-06,
+            "width": 12
+          },
+          {
+            "consensus": "CGACUGGG",
+            "control_hits": 0,
+            "e_value": 5.0,
+            "matrix": [
+              [
+                0.222861,
+                0.331911,
+                0.33188,
+                0.113348
+              ],
+              [
+                0.00414463,
+                0.00383698,
+                0.87867,
+                0.113348
+              ],
+              [
+                0.332219,
+                0.331911,
+                0.00380542,
+                0.332064
+              ],
+              [
+                0.441577,
+                0.550628,
+                0.00380542,
+                0.00399001
+              ],
+              [
+                0.113503,
+                0.00383698,
+                0.00380542,
+                0.878855
+              ],
+              [
+                0.00414463,
+                0.00383698,
+                0.988028,
+                0.00399001
+              ],
+              [
+                0.113503,
+                0.113195,
+                0.769312,
+                0.00399001
+              ],
+              [
+                0.00414463,
+                0.331911,
+                0.441238,
+                0.222706
+              ]
+            ],
+            "motif_id": "2-VGHMUGGB",
+            "p_value": 1.0,
+            "positions": [
+              0,
+              1,
+              3,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            "positive_hits": 9,
+            "significant": false,
+            "test_control_hits": 0,
+            "test_positive_hits": 0,
+            "train_p": 6e-05,
+            "width": 8
+          },
+          {
+            "consensus": "UAUC",
+            "control_hits": 1,
+            "e_value": 5.0,
+            "matrix": [
+              [
+                0.0739944,
+                0.00606805,
+                0.00601815,
+                0.913919
+              ],
+              [
+                0.635711,
+                0.179014,
+                0.178964,
+                0.00631007
+              ],
+              [
+                0.00655459,
+                0.00606805,
+                0.00601815,
+                0.981359
+              ],
+              [
+                0.00655459,
+                0.981117,
+                0.00601815,
+                0.00631007
+              ]
+            ],
+            "motif_id": "3-UAUC",
+            "p_value": 1.0,
+            "positions": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "positive_hits": 7,
+            "significant": false,
+            "test_control_hits": 0,
+            "test_positive_hits": 0,
+            "train_p": 0.0099,
+            "width": 4
+          },
+          {
+            "consensus": "CAACUA",
+            "control_hits": 0,
+            "e_value": 5.0,
+            "matrix": [
+              [
+                0.00609096,
+                0.82174,
+                0.166305,
+                0.00586374
+              ],
+              [
+                0.822192,
+                0.00563883,
+                0.166305,
+                0.00586374
+              ],
+              [
+                0.982905,
+                0.00563883,
+                0.00559246,
+                0.00586374
+              ],
+              [
+                0.340053,
+                0.648491,
+                0.00559246,
+                0.00586374
+              ],
+              [
+                0.00609096,
+                0.339601,
+                0.166305,
+                0.488003
+              ],
+              [
+                0.822192,
+                0.166352,
+                0.00559246,
+                0.00586374
+              ]
+            ],
+            "motif_id": "4-CAAMYA",
+            "p_value": 1.0,
+            "positions": [
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "positive_hits": 5,
+            "significant": false,
+            "test_control_hits": 0,
+            "test_positive_hits": 0,
+            "train_p": 0.016,
+            "width": 6
+          },
+          {
+            "consensus": "UUUGAACGG",
+            "control_hits": 0,
+            "e_value": 5.0,
+            "matrix": [
+              [
+                0.0120535,
+                0.0111588,
+                0.0110671,
+                0.965721
+              ],
+              [
+                0.0120535,
+                0.0111588,
+                0.0110671,
+                0.965721
+              ],
+              [
+                0.330092,
+                0.0111588,
+                0.0110671,
+                0.647682
+              ],
+              [
+                0.0120535,
+                0.0111588,
+                0.965184,
+                0.0116039
+              ],
+              [
+                0.96617,
+                0.0111588,
+                0.0110671,
+                0.0116039
+              ],
+              [
+                0.330092,
+                0.0111588,
+                0.329106,
+                0.329643
+              ],
+              [
+                0.0120535,
+                0.965276,
+                0.0110671,
+                0.0116039
+              ],
+              [
+                0.330092,
+                0.0111588,
+                0.647145,
+                0.0116039
+              ],
+              [
+                0.330092,
+                0.0111588,
+                0.647145,
+                0.0116039
+              ]
+            ],
+            "motif_id": "5-UUWGADCRR",
+            "p_value": 1.0,
+            "positions": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            "positive_hits": 3,
+            "significant": false,
+            "test_control_hits": 0,
+            "test_positive_hits": 0,
+            "train_p": 0.11,
+            "width": 9
+          }
+        ],
+        "summary": {
+          "ambiguous_windows": 0,
+          "control": 10,
+          "control_analyzed": 10,
+          "input_sequences": 20,
+          "input_sites": 20,
+          "padded_windows": 0,
+          "positive": 10,
+          "positive_analyzed": 10
+        },
+        "unit": "motif hits and per-sequence enrichment fractions"
+      },
+      "status": "passed"
+    }
+  ],
+  "created_at": "2026-12-14T22:55:33+08:00",
+  "environment": {
+    "cd_hit_est": "====== CD-HIT version 4.8.1 (built on Apr 24 2025) ======",
+    "fimo": "5.5.8",
+    "meme_suite": "5.5.8",
+    "rscript": "Rscript (R) version 4.5.3 (2026-03-11)",
+    "streme": "5.5.8",
+    "tool_prefix_layout": "external-prefix/bin"
+  },
+  "limitations": [
+    "The RNA case begins at sealed WGA glycoRNA profiling native sequence counts; it does not rerun FASTQ preprocessing, alignment or transcript quantification.",
+    "The RT-stop case uses a deterministic two-group count fixture to exercise both the replicated edgeR model and exact fallback model.",
+    "The Motif case uses a deterministic synthetic site-window input and motif library while executing the full external MEME Suite and CD-HIT commands.",
+    "A passing receipt establishes representative scientific equivalence, not production Web cutover or coverage of all 84 workflow/species combinations."
+  ],
+  "package": {
+    "distribution": "glycornascout",
+    "scientific_payload_sha256": "db565f8c287f250891202ee373a2e9769d771b1fdc0f8ee71de018146d17d7b6",
+    "source_commit": "93d8e1bc95f8dfd054b6f99fee0e1dd5963a9e64",
+    "version": "0.1.0",
+    "wheel_filename": "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+  },
+  "production_cutover": false,
+  "production_equivalence_verified": true,
+  "receipt_kind": "web-wheel-representative-scientific-equivalence",
+  "schema_version": 1,
+  "status": "passed",
+  "verification_scope": "Three representative scientific cases only: WGA glycoRNA profiling identification from sealed native counts, GlycoRNA RT-stop mapping inference from native site-count matrices, and one complete Motif tool run. This does not certify every workflow or production Web activation."
+}

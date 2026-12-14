@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import runpy
 from collections.abc import Callable
@@ -11,9 +12,12 @@ from typing import Any, cast
 import pytest
 
 from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
+from glycornascout.web_authority import scientific_equivalence_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
+AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
+RECEIPT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json"
 EXPORTER = ROOT / "scripts/export-web-contract-snapshot.py"
 SOURCE_LOCK_SHA256 = "19aa051d6986b53c9c1aa075a7a5cf1410abb19904d2c322fd335fec71cc13d8"
 
@@ -61,14 +65,15 @@ def test_snapshot_covers_all_public_workflows_and_core_plans(
             )
 
 
-def test_snapshot_pins_contract_hashes_without_claiming_production_equivalence(
+def test_snapshot_pins_contract_hashes_and_representative_equivalence(
     generated_snapshot: dict[str, Any],
 ) -> None:
     assert generated_snapshot["source_lock_sha256"] == SOURCE_LOCK_SHA256
-    assert generated_snapshot["web_production_equivalence_verified"] is False
+    assert generated_snapshot["web_production_equivalence_verified"] is True
     assert generated_snapshot["native_registry"]["production_cutover"] is False
 
     for name in (
+        "web_authority_contract_sha256",
         "workflow_contract_sha256",
         "source_lock_sha256",
         "native_runtime_manifest_sha256",
@@ -76,6 +81,19 @@ def test_snapshot_pins_contract_hashes_without_claiming_production_equivalence(
         assert len(generated_snapshot[name]) == 64
     assert len(generated_snapshot["adapter_contract"]["contract_sha256"]) == 64
     assert len(generated_snapshot["native_registry"]["registry_sha256"]) == 64
+
+
+def test_snapshot_binds_the_cross_runtime_receipt_evidence(
+    generated_snapshot: dict[str, Any],
+) -> None:
+    receipt = json.loads(RECEIPT.read_text(encoding="utf-8"))
+    authority = json.loads(AUTHORITY.read_text(encoding="utf-8"))
+    evidence = generated_snapshot["web_equivalence_evidence"]
+    assert evidence == authority["equivalence_evidence"]
+    assert evidence["scientific_receipt_sha256"] == scientific_equivalence_digest(receipt)
+    assert evidence["receipt_file_sha256"] == hashlib.sha256(RECEIPT.read_bytes()).hexdigest()
+    assert generated_snapshot["web_comparison_cases"] == authority["comparison_cases"]
+    assert len(generated_snapshot["web_comparison_cases"]) == 3
 
 
 def test_snapshot_declares_every_reviewed_web_adaptation(
