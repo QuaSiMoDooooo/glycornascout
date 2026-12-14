@@ -121,7 +121,9 @@ def test_rpal_snapshot_archives_match_fixed_pages_root_urls() -> None:
 
     for workflow in ("docs.yml", "publish.yml"):
         text = (root / ".github/workflows" / workflow).read_text(encoding="utf-8")
-        assert "python scripts/publish-pages-root-assets.py" in text
+        assert "scripts/prepare-pages-transaction.py" in text
+        assert "scripts/publish-pages-root-assets.py" not in text
+        assert "scripts/publish-release-pages-assets.py" not in text
 
 
 def test_source_lock_rejects_malformed_static_digest() -> None:

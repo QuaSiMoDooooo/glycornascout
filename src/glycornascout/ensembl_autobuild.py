@@ -497,6 +497,6 @@ def _species_resolution(
         requested=value,
         canonical=compiler_slug,
         scientific_name=genome.scientific_name,
-        aliases=(value, genome.scientific_name, genome.slug, compiler_slug),
+        aliases=tuple(dict.fromkeys((value, genome.scientific_name, genome.slug, compiler_slug))),
         core=False,
     )

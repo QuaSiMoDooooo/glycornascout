@@ -1,6 +1,7 @@
 import gzip
 import hashlib
 import json
+import shutil
 import sys
 import threading
 import zipfile
@@ -599,6 +600,110 @@ def test_cached_sources_can_be_resolved_offline(tmp_path: Path, monkeypatch) -> 
     target = mapping["source__genome"]
     assert target.read_bytes() == b"cached"
     assert AutoBuildManager(object()).download_plan(plan, allow_network=False) == mapping
+
+
+def test_source_lock_supports_cross_directory_offline_reuse(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    first = tmp_path / "first"
+    plan = AutoBuildPlan(
+        "MERR-HRP-seq",
+        resolve_species("human"),
+        "GRCh38",
+        first,
+        [
+            SourcePlanItem(
+                "genome",
+                "source__genome",
+                "genome.fa",
+                "FASTA",
+                ["https://example.invalid/genome.fa"],
+                filenames=["genome.fa"],
+            )
+        ],
+    )
+    manager = AutoBuildManager(object())
+    manager.write_spec(plan, first / "auto-build.yml")
+    requests: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(str(request.url))
+        return httpx.Response(200, content=b">genome\nACGT\n")
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        "glycornascout.autobuild.httpx.Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
+    )
+    first_mapping = manager.download_plan(plan)
+    first_source = first_mapping["source__genome"]
+    assert first_source.read_bytes() == b">genome\nACGT\n"
+    lock = first / "auto-build.lock.yml"
+    assert lock.is_file()
+
+    second = tmp_path / "second"
+    second.mkdir()
+    shutil.copy2(first / "auto-build.yml", second / "auto-build.yml")
+    shutil.copy2(lock, second / "auto-build.lock.yml")
+    shutil.copytree(first / "source", second / "source")
+    reused = manager.plan(
+        "MERR HRP-seq",
+        "human",
+        second,
+        spec_file=second / "auto-build.yml",
+        allow_network=False,
+    )
+    assert reused.source_metadata["source_lock"] == "auto-build.lock.yml"
+    assert all(item.checksum_status == "pinned" for item in reused.sources)
+    second_mapping = manager.download_plan(reused, allow_network=False)
+    assert second_mapping["source__genome"].read_bytes() == first_source.read_bytes()
+    assert requests == ["https://example.invalid/genome.fa"]
+
+
+def test_source_lock_rejects_changed_bytes_before_offline_compile(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    output = tmp_path / "reference"
+    plan = AutoBuildPlan(
+        "MERR-HRP-seq",
+        resolve_species("human"),
+        "GRCh38",
+        output,
+        [
+            SourcePlanItem(
+                "genome",
+                "source__genome",
+                "genome.fa",
+                "FASTA",
+                ["https://example.invalid/genome.fa"],
+                filenames=["genome.fa"],
+            )
+        ],
+    )
+    manager = AutoBuildManager(object())
+    manager.write_spec(plan, output / "auto-build.yml")
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b">genome\nACGT\n")
+
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        "glycornascout.autobuild.httpx.Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
+    )
+    mapping = manager.download_plan(plan)
+    mapping["source__genome"].write_bytes(b">genome\nTGCA\n")
+    locked = manager.plan(
+        "MERR HRP-seq",
+        "human",
+        output,
+        spec_file=output / "auto-build.yml",
+        allow_network=False,
+    )
+    with pytest.raises(ReferenceError, match="SHA-256 mismatch"):
+        manager.download_plan(locked, allow_network=False)
 
 
 def test_same_filename_from_different_origins_uses_distinct_caches(

@@ -142,6 +142,47 @@ glycornascout reference \
 `allow_network: false` in a typed analysis model is the same contract exposed
 as `allow_network=False` in `GlycoRNAScout.reference_build()`.
 
+### Reuse a source cache from another directory
+
+After the first successful download, Auto Build writes:
+
+- `auto-build.yml`: the editable source plan;
+- `auto-build.lock.yml`: observed SHA-256 values for every downloaded file;
+- `source/`: the downloaded files and their `.source.json` provenance records;
+- `source-download.json`: the role-to-file download receipt.
+
+To reuse the cache in another task directory, preserve the relative layout and
+copy all four items:
+
+```bash
+mkdir -p /path/to/reused-reference
+cp /path/to/first/auto-build.yml /path/to/reused-reference/
+cp /path/to/first/auto-build.lock.yml /path/to/reused-reference/
+cp /path/to/first/source-download.json /path/to/reused-reference/
+cp -a /path/to/first/source /path/to/reused-reference/
+
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/reused-reference \
+  --spec /path/to/reused-reference/auto-build.yml \
+  --build \
+  --offline
+```
+
+The source lock is validated against the workflow, normalized species slug,
+assembly and complete source-ID set. Every cached file must match both its
+provenance record and the locked SHA-256. A missing lock, missing provenance,
+extra source or changed byte stops before network access or native compilation.
+The new build directory receives its own `source-download.json`,
+`reference-build.json` and `public-reference.zip`; it never rewrites the source
+directory being reused.
+
+For rPAL-seq this is the supported way to move the validated RNAcentral page
+archive between hosts. The seven public snapshots remain available under the
+`assets/reference-snapshots/` Pages asset path, and the package still verifies
+the archive member set and every page checksum after copying.
+
 ## Auto-build
 
 Auto-build is the self-contained third-party path:
@@ -199,6 +240,12 @@ mismatch, record-count mismatch or checksum mismatch stops before compilation.
 `allow_network: false` reuses only a cache that has passed the same validation;
 a missing or invalid cache fails closed without an HTTP request.
 
+The first verified non-core Ensembl download also writes
+`auto-build.lock.yml`. Keep that lock with the copied `auto-build.yml` and
+`source/` tree. An empty cache can then be rebuilt from the release-pinned
+Ensembl URLs with the observed SHA-256 values, and an upstream replacement at
+the same URL and release is rejected before compilation.
+
 An explicit YAML assembly must match the selected core source contract. The
 analysis inherits the assembly from its source ZIP; an explicit
 `reference.assembly` is checked against the bundle rather than overriding it.
@@ -245,6 +292,10 @@ source YAML.
 For offline reuse, pass `--spec <out>/auto-build.yml`. A non-core Ensembl plan
 cannot be reconstructed offline without that saved metadata because the
 canonical assembly, accession, release and source filenames come from Ensembl.
+Keep `auto-build.lock.yml` alongside it. Reloading restores the provider-resolved
+scientific name, canonical species key and `builder: ensembl` metadata; the
+command fails before download or compilation if `species`, `scientific_name`
+and `ensembl_slug` disagree.
 
 ## Species resolution
 

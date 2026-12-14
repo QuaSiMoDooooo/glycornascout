@@ -1,4 +1,6 @@
 import gzip
+import json
+import shutil
 import zipfile
 from dataclasses import replace
 from pathlib import Path
@@ -6,6 +8,7 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
+import yaml
 
 from glycornascout.autobuild import (
     AutoBuildManager,
@@ -20,7 +23,7 @@ from glycornascout.ensembl_autobuild import (
     _source_role,
     resolve_genome,
 )
-from glycornascout.errors import ReferenceError
+from glycornascout.errors import ConfigurationError, ReferenceError
 
 
 def _genome_payload() -> dict[str, object]:
@@ -139,6 +142,131 @@ def test_ensembl_plan_records_compiler_metadata(tmp_path: Path) -> None:
         )
     )
     assert any("chr_patch_hapl_scaff" in value for value in requested)
+
+
+def test_ensembl_first_download_lock_supports_offline_cross_directory_reuse(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    get_requests: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/info/software"):
+            return httpx.Response(200, json={"release": 114})
+        if "/info/genomes/" in request.url.path:
+            return httpx.Response(200, json=_genome_payload())
+        if request.method == "HEAD":
+            if "chr_patch_hapl_scaff" in request.url.path:
+                return httpx.Response(404)
+            return httpx.Response(200)
+        get_requests.append(str(request.url))
+        payload = (
+            b'chr1\ttest\tgene\t1\t4\t.\t+\t.\tgene_id "gene1";\n'
+            if "/gtf/" in request.url.path
+            else b">chr1\nACGT\n"
+        )
+        return httpx.Response(200, content=gzip.compress(payload))
+
+    first = tmp_path / "first"
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        builder = EnsemblOnlyBuilder(SimpleNamespace(), client=client)
+        plan = builder.plan("MERR HRP-seq", "Canis lupus familiaris", first)
+        manager = AutoBuildManager(object())
+        manager.write_spec(plan, first / "auto-build.yml")
+    real_client = httpx.Client
+    monkeypatch.setattr(
+        "glycornascout.autobuild.httpx.Client",
+        lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
+    )
+    manager.download_plan(plan)
+
+    lock = first / "auto-build.lock.yml"
+    lock_payload = yaml.safe_load(lock.read_text(encoding="utf-8"))
+    assert lock_payload["workflow"] == "MERR-HRP-seq"
+    assert lock_payload["species"] == "canis-lupus-familiaris"
+    assert {row["source_id"] for row in lock_payload["sources"]} == {
+        item.source_id for item in plan.sources
+    }
+    assert all(
+        len(digest) == 64 for row in lock_payload["sources"] for digest in row["files"].values()
+    )
+
+    second = tmp_path / "second"
+    second.mkdir()
+    shutil.copy2(first / "auto-build.yml", second / "auto-build.yml")
+    shutil.copy2(lock, second / "auto-build.lock.yml")
+    shutil.copytree(first / "source", second / "source")
+    reused = manager.plan(
+        "MERR HRP-seq",
+        "Canis lupus familiaris",
+        second,
+        spec_file=second / "auto-build.yml",
+        allow_network=False,
+    )
+    assert reused.species == plan.species
+    assert reused.source_metadata["builder"] == "ensembl"
+    manager.write_spec(reused, second / "auto-build.yml")
+    rewritten = yaml.safe_load((second / "auto-build.yml").read_text(encoding="utf-8"))
+    assert rewritten["species"] == "Canis lupus familiaris"
+    assert rewritten["scientific_name"] == "Canis lupus familiaris"
+    assert rewritten["ensembl_slug"] == "canis_lupus_familiaris"
+    assert rewritten["builder"] == "ensembl"
+    manager.download_plan(reused, allow_network=False)
+    assert len(get_requests) == 2
+    receipt = json.loads((second / "source-download.json").read_text(encoding="utf-8"))
+    assert receipt["species"] == {
+        "requested": "Canis lupus familiaris",
+        "canonical": "canis-lupus-familiaris",
+        "scientific_name": "Canis lupus familiaris",
+        "aliases": [
+            "Canis lupus familiaris",
+            "canis_lupus_familiaris",
+            "canis-lupus-familiaris",
+        ],
+        "core": False,
+    }
+
+    reused_mapping = manager.download_plan(reused, allow_network=False)
+    changed = reused_mapping["source__ensembl-canis-lupus-familiaris-genome"]
+    assert not isinstance(changed, list)
+    changed.write_bytes(b"replacement bytes")
+    with pytest.raises(ReferenceError, match="SHA-256 mismatch"):
+        manager.download_plan(reused, allow_network=False)
+    assert len(get_requests) == 2
+
+
+def test_ensembl_explicit_plan_rejects_conflicting_species_metadata(
+    tmp_path: Path,
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/info/software"):
+            return httpx.Response(200, json={"release": 114})
+        if "/info/genomes/" in request.url.path:
+            return httpx.Response(200, json=_genome_payload())
+        if request.method == "HEAD":
+            return httpx.Response(404 if "chr_patch_hapl_scaff" in request.url.path else 200)
+        raise AssertionError(f"Unexpected request: {request.method} {request.url}")
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        plan = EnsemblOnlyBuilder(SimpleNamespace(), client=client).plan(
+            "MERR HRP-seq",
+            "Canis lupus familiaris",
+            tmp_path / "reference",
+        )
+    manager = AutoBuildManager(object())
+    spec = manager.write_spec(plan, tmp_path / "auto-build.yml")
+    payload = yaml.safe_load(spec.read_text(encoding="utf-8"))
+    payload["ensembl_slug"] = "mus_musculus"
+    spec.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
+
+    with pytest.raises(ConfigurationError, match="identify different species"):
+        manager.plan(
+            "MERR HRP-seq",
+            "Canis lupus familiaris",
+            tmp_path / "reference",
+            spec_file=spec,
+            allow_network=False,
+        )
 
 
 @pytest.mark.parametrize("status_code", [400, 404])

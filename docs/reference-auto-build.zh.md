@@ -129,6 +129,44 @@ glycornascout reference \
 typed analysis model 中的 `allow_network: false` 与
 `GlycoRNAScout.reference_build()` 的 `allow_network=False` 是同一合同。
 
+### 跨目录复用来源缓存
+
+首次下载成功后，Auto Build 会写入：
+
+- `auto-build.yml`：可编辑的来源计划；
+- `auto-build.lock.yml`：每个已下载文件的实测 SHA-256；
+- `source/`：下载文件及其 `.source.json` 来源记录；
+- `source-download.json`：角色到文件的下载回执。
+
+在新任务目录复用缓存时，必须保留相对布局并复制这四项：
+
+```bash
+mkdir -p /path/to/reused-reference
+cp /path/to/first/auto-build.yml /path/to/reused-reference/
+cp /path/to/first/auto-build.lock.yml /path/to/reused-reference/
+cp /path/to/first/source-download.json /path/to/reused-reference/
+cp -a /path/to/first/source /path/to/reused-reference/
+
+glycornascout reference \
+  --workflow "MERR HRP-seq" \
+  --species human \
+  --out /path/to/reused-reference \
+  --spec /path/to/reused-reference/auto-build.yml \
+  --build \
+  --offline
+```
+
+来源锁会核对 workflow、规范化物种 slug、assembly 和完整来源 ID 集合。
+每个缓存文件必须同时匹配 provenance 与锁定 SHA-256。锁文件缺失、provenance
+缺失、多出来源或任意字节变化都会在网络访问及原生编译前停止。新构建目录会生成
+自己的 `source-download.json`、`reference-build.json` 和
+`public-reference.zip`，不会改写待复用的来源目录。
+
+对于 rPAL-seq，这是跨主机迁移已验证 RNAcentral 页面归档的受支持方式。七份公开
+快照继续位于 Pages 的
+`assets/reference-snapshots/` 资产路径；复制后仍会逐成员、
+逐页面校验归档。
+
 ## Auto-build
 
 Auto-build 是自包含的第三方参考路线：
@@ -178,6 +216,13 @@ EBI 页面。package 在解压前核对归档大小与 SHA-256，随后校验 sc
 记录数不一致、任一校验值不符都会在编译前 fail-closed。设置
 `allow_network: false` 时只复用通过同一套验签流程的缓存；缓存缺失或损坏会直接
 失败，且不会发起 HTTP 请求。
+
+首次完成非核心 Ensembl 下载时也会写入 `auto-build.lock.yml`。请将该锁与
+`auto-build.yml`、`source/` 一并保留。空缓存随后可依据 release 固定的 Ensembl
+URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替换文件，会在编译前
+被摘要校验拒绝。重新载入计划时会恢复 provider 返回的科学名、规范物种键和
+`builder: ensembl` 元数据；若 `species`、`scientific_name` 与 `ensembl_slug`
+互相矛盾，会在下载或编译前失败。
 
 ## 仅支持 Ensembl 的非核心流程
 

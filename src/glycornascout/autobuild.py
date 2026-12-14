@@ -78,6 +78,7 @@ COMBINED_SOURCES = {
     "source__rnacentral-metadata-pages": "rnacentral.json.gz",
 }
 DOWNLOAD_MAX_ATTEMPTS = 5
+AUTO_BUILD_LOCK = "auto-build.lock.yml"
 
 
 def _canonical_json_sha256(value: object) -> str:
@@ -147,6 +148,7 @@ def _sha256(path: Path) -> str:
 
 
 def _source_identity(item: SourcePlanItem) -> str:
+    """Hash stable origin identity without making cache paths depend on expectations."""
     payload = {
         "source_id": item.source_id,
         "role": item.role,
@@ -154,18 +156,22 @@ def _source_identity(item: SourcePlanItem) -> str:
         "urls": item.urls,
         "local_source": item.local_source if item.provider == "local" else None,
         "filenames": item.filenames,
-        "sha256": item.sha256,
-        "sha256_by_filename": item.sha256_by_filename,
-        "sha256_by_index": item.sha256_by_index,
         "expected_records": item.expected_records,
+        "database": item.database,
+        "release": item.release,
+        "assembly": item.assembly,
+        "accession": item.accession,
         "snapshot": item.snapshot,
         "archive_schema_version": item.archive_schema_version,
         "archive_url": item.archive_url,
-        "archive_sha256": item.archive_sha256,
-        "archive_bytes": item.archive_bytes,
     }
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
+
+def _species_lock_id(value: str) -> str:
+    """Normalize benign slug separator differences for lock matching."""
+    return re.sub(r"[-_]+", "-", value.strip().casefold())
 
 
 def _redact_url(value: str) -> str:
@@ -688,10 +694,16 @@ class AutoBuildManager:
             context="auto-build output directory",
         )
         if spec_file is not None:
-            return self._explicit_plan(workflow.id, species, destination, Path(spec_file))
+            return self._apply_source_lock(
+                self._explicit_plan(workflow.id, species, destination, Path(spec_file)),
+                Path(spec_file),
+            )
         reusable_spec = destination / "auto-build.yml"
         if not allow_network and reusable_spec.is_file() and not reusable_spec.is_symlink():
-            return self._explicit_plan(workflow.id, species, destination, reusable_spec)
+            return self._apply_source_lock(
+                self._explicit_plan(workflow.id, species, destination, reusable_spec),
+                reusable_spec,
+            )
         if not species.core:
             from glycornascout.ensembl_autobuild import (
                 ENSEMBL_ONLY_WORKFLOWS,
@@ -879,12 +891,20 @@ class AutoBuildManager:
         declared_workflow = payload.get("workflow")
         if not isinstance(declared_workflow, str) or get_workflow(declared_workflow).id != workflow:
             raise ConfigurationError("Auto-build workflow differs from the analysis workflow")
+        source_metadata = _explicit_source_metadata(payload)
         declared_species = payload.get("species")
-        if declared_species is not None and (
-            not isinstance(declared_species, str)
-            or self.resolve(declared_species).canonical != species.canonical
-        ):
-            raise ConfigurationError("Auto-build species differs from the analysis species")
+        resolved_species = species
+        if declared_species is not None:
+            if not isinstance(declared_species, str):
+                raise ConfigurationError("Auto-build species must be a string")
+            resolved_species = self.resolve(declared_species)
+            if resolved_species.canonical != species.canonical:
+                raise ConfigurationError("Auto-build species differs from the analysis species")
+        resolved_species = _restore_explicit_species(
+            resolved_species,
+            declared_species,
+            source_metadata,
+        )
         assembly = payload.get("assembly")
         if not isinstance(assembly, str) or not 1 <= len(assembly.strip()) <= 120:
             raise ConfigurationError("Explicit auto-build requires an assembly label")
@@ -982,12 +1002,12 @@ class AutoBuildManager:
             sources.append(item)
         return AutoBuildPlan(
             workflow=workflow,
-            species=species,
+            species=resolved_species,
             assembly=assembly.strip(),
             output_dir=output_dir,
             sources=sources,
             manual_required=missing,
-            source_metadata=_explicit_source_metadata(payload),
+            source_metadata=source_metadata,
         )
 
     def manual_template(
@@ -1061,6 +1081,122 @@ class AutoBuildManager:
             yaml.safe_dump(payload, sort_keys=False),
             error_type=ReferenceError,
             context="auto-build specification",
+        )
+
+    @staticmethod
+    def _source_lock_path(spec_file: Path) -> Path:
+        candidates = (
+            spec_file.with_name(f"{spec_file.stem}.lock.yml"),
+            spec_file.with_name(AUTO_BUILD_LOCK),
+        )
+        return next((path for path in candidates if path.is_file()), candidates[0])
+
+    def _apply_source_lock(self, plan: AutoBuildPlan, spec_file: Path) -> AutoBuildPlan:
+        """Apply a completed first-download lock to an otherwise editable plan."""
+        lock_path = self._source_lock_path(spec_file)
+        if not lock_path.is_file():
+            return plan
+        try:
+            payload = yaml.safe_load(lock_path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, yaml.YAMLError) as error:
+            raise ReferenceError(
+                f"Could not read auto-build source lock: {public_native_label(str(error))}"
+            ) from None
+        if (
+            not isinstance(payload, dict)
+            or payload.get("schema_version") != 1
+            or payload.get("workflow") != plan.workflow
+            or not isinstance(payload.get("species"), str)
+            or _species_lock_id(payload["species"]) != _species_lock_id(plan.species.canonical)
+            or payload.get("assembly") != plan.assembly
+        ):
+            raise ReferenceError("Auto-build source lock does not match the requested workflow")
+        rows = payload.get("sources")
+        if not isinstance(rows, list):
+            raise ReferenceError("Auto-build source lock has no sources list")
+        locked: dict[str, dict[str, str]] = {}
+        for index, row in enumerate(rows, 1):
+            if not isinstance(row, dict) or not isinstance(row.get("source_id"), str):
+                raise ReferenceError(f"Auto-build source lock row {index} is invalid")
+            source_id = row["source_id"]
+            files = row.get("files")
+            if not isinstance(files, dict) or not files:
+                raise ReferenceError(f"Auto-build source lock has no files for {source_id}")
+            mapping: dict[str, str] = {}
+            for filename, digest in files.items():
+                if (
+                    not isinstance(filename, str)
+                    or not isinstance(digest, str)
+                    or Path(filename).name != filename
+                    or re.fullmatch(r"[0-9a-f]{64}", digest) is None
+                ):
+                    raise ReferenceError(
+                        f"Auto-build source lock has an invalid file digest for {source_id}"
+                    )
+                mapping[filename] = digest
+            if source_id in locked:
+                raise ReferenceError(f"Auto-build source lock repeats {source_id}")
+            locked[source_id] = mapping
+        expected_ids = {item.source_id for item in plan.sources}
+        if set(locked) != expected_ids:
+            raise ReferenceError("Auto-build source lock source set differs from its plan")
+        for item in plan.sources:
+            if item.checksum_status == "snapshot" or item.sha256_by_index:
+                continue
+            item.sha256_by_filename = dict(locked[item.source_id])
+            item.sha256 = ""
+            item.checksum_status = "pinned"
+        plan.source_metadata["source_lock"] = lock_path.name
+        return plan
+
+    def _write_source_lock(
+        self,
+        plan: AutoBuildPlan,
+        mapping: dict[str, Path | list[Path]],
+        spec_file: Path,
+    ) -> Path:
+        """Write the independently reusable digest lock after a verified download."""
+        rows: list[dict[str, object]] = []
+        for item in plan.sources:
+            value = mapping.get(item.role)
+            if value is None:
+                raise ReferenceError(f"Source lock has no downloaded files for {item.source_id}")
+            paths = value if isinstance(value, list) else [value]
+            files = {
+                path.name: _sha256(path)
+                for path in paths
+                if path.is_file() and not path.is_symlink()
+            }
+            if len(files) != len(paths):
+                raise ReferenceError(f"Source lock found a missing file for {item.source_id}")
+            rows.append(
+                {
+                    "source_id": item.source_id,
+                    "role": item.role,
+                    "provider": item.provider,
+                    "urls": [_redact_url(url) for url in item.urls],
+                    "database": item.database,
+                    "release": item.release,
+                    "assembly": item.assembly,
+                    "accession": item.accession,
+                    "snapshot": item.snapshot,
+                    "files": files,
+                }
+            )
+        payload = {
+            "schema_version": 1,
+            "workflow": plan.workflow,
+            "species": _species_lock_id(plan.species.canonical),
+            "assembly": plan.assembly,
+            "plan": spec_file.name,
+            "sources": rows,
+        }
+        destination = self._source_lock_path(spec_file)
+        return write_text_atomic(
+            destination,
+            yaml.safe_dump(payload, sort_keys=False),
+            error_type=ReferenceError,
+            context="auto-build source lock",
         )
 
     def download(
@@ -1271,6 +1407,9 @@ class AutoBuildManager:
                         error_type=ReferenceError,
                         context="source download receipt",
                     )
+                    spec_file = plan.output_dir / "auto-build.yml"
+                    if spec_file.is_file() and not spec_file.is_symlink():
+                        self._write_source_lock(plan, mapping, spec_file)
                     return mapping
         except ReferenceError:
             raise
@@ -1808,7 +1947,16 @@ def _explicit_source_metadata(payload: dict[str, object]) -> dict[str, object]:
         if not isinstance(nested, dict):
             raise ConfigurationError("auto-build source_metadata must be an object")
         metadata.update(nested)
-    for key in ("assembly_accession", "release", "taxonomy_id", "provider"):
+    for key in (
+        "builder",
+        "ensembl_slug",
+        "scientific_name",
+        "assembly_accession",
+        "release",
+        "taxonomy_id",
+        "provider",
+        "integrity_policy",
+    ):
         if key in payload:
             metadata[key] = payload[key]
     provider = str(metadata.get("provider") or "").casefold()
@@ -1817,3 +1965,50 @@ def _explicit_source_metadata(payload: dict[str, object]) -> dict[str, object]:
         "prepared-role" if provider == "prepared-role" else "explicit",
     )
     return metadata
+
+
+def _restore_explicit_species(
+    species: SpeciesResolution,
+    declared_species: str | None,
+    metadata: dict[str, object],
+) -> SpeciesResolution:
+    """Restore provider-resolved identity without trusting contradictory fields."""
+    provider = str(metadata.get("provider") or "").casefold()
+    if provider != "ensembl" or species.core:
+        return species
+    scientific_value = metadata.get("scientific_name", declared_species or species.scientific_name)
+    slug_value = metadata.get("ensembl_slug", scientific_value)
+    if not isinstance(scientific_value, str) or not scientific_value.strip():
+        raise ConfigurationError("Auto-build Ensembl scientific_name must be a non-empty string")
+    if not isinstance(slug_value, str) or not slug_value.strip():
+        raise ConfigurationError("Auto-build Ensembl ensembl_slug must be a non-empty string")
+    scientific = " ".join(scientific_value.strip().split())
+    slug = slug_value.strip()
+    canonical = _species_lock_id(re_slug(slug))
+    scientific_canonical = _species_lock_id(re_slug(scientific))
+    if canonical != scientific_canonical:
+        raise ConfigurationError(
+            "Auto-build Ensembl scientific_name and ensembl_slug identify different species"
+        )
+    if _species_lock_id(species.canonical) != canonical:
+        raise ConfigurationError("Auto-build Ensembl identity differs from the analysis species")
+    aliases = tuple(
+        dict.fromkeys(
+            alias
+            for alias in (
+                *species.aliases,
+                declared_species or "",
+                scientific,
+                slug,
+                canonical,
+            )
+            if alias
+        )
+    )
+    return SpeciesResolution(
+        requested=species.requested,
+        canonical=canonical,
+        scientific_name=scientific,
+        aliases=aliases,
+        core=False,
+    )
