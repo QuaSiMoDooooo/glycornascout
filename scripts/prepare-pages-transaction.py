@@ -165,7 +165,10 @@ def _prepare_candidate(
     else:
         _run([mike, "deploy", "--branch", candidate, "dev"], cwd=ROOT)
 
-    with tempfile.TemporaryDirectory(prefix="glycornascout-pages-candidate-") as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix=".glycornascout-pages-candidate-",
+        dir=ROOT,
+    ) as temporary:
         checkout = Path(temporary) / "site"
         _run(["git", "worktree", "add", "--detach", str(checkout), candidate], cwd=ROOT)
         try:

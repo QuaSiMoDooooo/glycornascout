@@ -333,6 +333,8 @@ def test_pages_export_rejects_traversal_and_materializes_a_clean_tree(tmp_path: 
     assert (output / "latest/zh/index.html").is_file()
     assert (output / ".nojekyll").is_file()
     assert not (output / ".git").exists()
+    with pytest.raises(module.PagesExportError, match="must stay inside"):
+        module.export_ref("HEAD", tmp_path / "outside", root=repository)
 
 
 def test_pages_export_uses_the_exact_published_revision(
@@ -840,7 +842,8 @@ def test_pages_transaction_pushes_once_only_after_every_gate(
     )
 
     def export_ref(revision: str, output: Path, *, root: Path) -> None:
-        del revision, root
+        del revision
+        output.relative_to(root)
         events.append("site-export")
         for relative in module.REQUIRED_SITE_FILES:
             path = output / relative

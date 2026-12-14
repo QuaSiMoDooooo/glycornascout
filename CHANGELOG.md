@@ -9,6 +9,9 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Keep Pages transaction staging inside the repository boundary so the secure
+  site exporter can validate and materialize CI candidates without weakening
+  its path-escape guard.
 - Restore non-core Ensembl scientific identity and canonical species keys from
   saved auto-build metadata, reject contradictory `species`,
   `scientific_name` and `ensembl_slug` fields, and preserve `builder=ensembl`
