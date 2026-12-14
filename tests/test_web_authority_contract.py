@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import copy
+import importlib.util
 import json
+import sys
+from datetime import datetime
 from pathlib import Path
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
@@ -15,6 +19,17 @@ from glycornascout.web_authority import compare_web_authority
 ROOT = Path(__file__).resolve().parents[1]
 AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
 SNAPSHOT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
+
+
+def _script(name: str) -> ModuleType:
+    path = ROOT / "scripts" / name
+    module_name = f"glycornascout_test_{name.replace('-', '_').removesuffix('.py')}"
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -38,6 +53,73 @@ def test_web_authority_matches_every_checked_in_package_contract(
     snapshot: dict[str, Any],
 ) -> None:
     assert compare_web_authority(authority, snapshot) == []
+
+
+@pytest.mark.parametrize(
+    ("change", "expected_path"),
+    [
+        (
+            "parameter-default",
+            "workflows.WGA-glycoRNA-profiling.parameters.fdr.default",
+        ),
+        (
+            "reference-release",
+            "workflows.WGA-glycoRNA-profiling.reference_matrix.mouse.sources.",
+        ),
+        ("result-field", "result_contract"),
+        ("measure-unit", "result_contract"),
+    ],
+)
+def test_current_web_source_gate_reports_independent_contract_changes(
+    authority: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+    expected_path: str,
+) -> None:
+    module = _script("verify-current-web-authority.py")
+    changed = copy.deepcopy(authority)
+    if change == "parameter-default":
+        changed["workflows"]["WGA-glycoRNA-profiling"]["parameters"]["fdr"]["default"] = 0.01
+    elif change == "reference-release":
+        changed["workflows"]["WGA-glycoRNA-profiling"]["reference_matrix"]["mouse"]["sources"][0][
+            "release"
+        ] = "changed-release"
+    elif change == "result-field":
+        changed["result_contract"]["candidate_join_fields"].append("native_candidate_key")
+    else:
+        changed["result_contract"]["measure_units"]["WGA-glycoRNA-profiling"] = "raw_counts"
+    monkeypatch.setattr(
+        module,
+        "_export_module",
+        lambda: SimpleNamespace(build_contract=lambda root, source, commit: changed),
+    )
+    messages = module.verify(
+        root=ROOT,
+        commit="test-commit",
+        authority_path=AUTHORITY,
+        snapshot_path=SNAPSHOT,
+    )
+    assert any(expected_path in message for message in messages), messages
+
+
+def test_reviewed_web_authority_contract_has_a_bounded_freshness_gate(
+    authority: dict[str, Any],
+) -> None:
+    module = _script("check-web-authority-contract.py")
+    assert (
+        module._freshness_errors(
+            authority,
+            max_age_hours=168,
+            now=datetime.fromisoformat("2026-12-14T12:00:00+08:00"),
+        )
+        == []
+    )
+    stale = module._freshness_errors(
+        authority,
+        max_age_hours=168,
+        now=datetime.fromisoformat("2026-12-30T12:00:00+08:00"),
+    )
+    assert any("stale" in error for error in stale)
 
 
 def test_web_authority_is_versioned_and_does_not_overclaim_production(

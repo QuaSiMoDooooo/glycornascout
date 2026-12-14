@@ -20,7 +20,7 @@ Coverage includes:
 ```bash
 ruff check .
 ruff format --check .
-mypy src/
+mypy --strict src
 mkdocs build --strict
 python -m build
 twine check dist/*
@@ -94,6 +94,14 @@ PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
 PYTHONPATH=src python scripts/check-web-authority-contract.py
 ```
 
+When an authorized Web source checkout is mounted in the job, regenerate its
+contract and compare it without changing any package file:
+
+```bash
+PYTHONPATH=src python scripts/verify-current-web-authority.py \
+  --root /path/to/GlycoRNA_webserver
+```
+
 Tests mutate the Web authority baseline one field at a time and require a
 failure path that names the drifted workflow, parameter, source, result field
 or tool contract. The checked scope includes all 12 workflows, the public
@@ -101,6 +109,8 @@ parameter projection, all 84 workflow/species reference plans, database release
 and assembly identities, result schema, coordinate basis, measure units and the
 Motif downstream contract. A package snapshot self-check and cross-repository
 parity check remain separate results.
+The current-checkout gate reports the exact Web commit and every drifted field;
+it does not claim production cutover or production scientific equivalence.
 
 ## Release artifact receipt
 
@@ -128,6 +138,12 @@ python scripts/verify-release-artifacts.py \
   --source-commit "$(git rev-parse HEAD)" \
   --stage-pages-dir .pages-artifact
 ```
+
+The production workflow uses `prepare-pages-transaction.py` to assemble the
+fixed version, immutable commit URL, all aliases and the complete Mike site in
+one candidate commit. It verifies the candidate tree before the only
+non-force `git push`. Re-running the same commit and bytes is idempotent;
+different bytes under the same immutable commit fail before deployment.
 
 ## Full FASTQ acceptance
 

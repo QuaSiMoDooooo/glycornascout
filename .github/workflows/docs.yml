@@ -48,16 +48,17 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Deploy development docs
-        run: mike deploy --push dev
-      - name: Keep latest on the newest stable release
-        run: python scripts/sync-latest-doc-alias.py --repair
-      - name: Publish immutable reference snapshots to fixed root URLs
-        run: python scripts/publish-pages-root-assets.py
+      - name: Assemble and publish one verified development Pages transaction
+        run: |
+          python scripts/prepare-pages-transaction.py \
+            --mode dev \
+            --candidate "pages-dev-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --commit-file "${RUNNER_TEMP}/pages-commit"
       - name: Export Mike data branch as a Pages artifact
-        run: python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
-      - name: Rewrite installation links to immutable candidate assets
-        run: python scripts/rewrite-pages-candidate-links.py --site .pages-artifact
+        run: |
+          python scripts/export-pages-site.py \
+            --revision "$(cat "${RUNNER_TEMP}/pages-commit")" \
+            --output .pages-artifact
       - name: Prune stale Pages artifacts from earlier attempts
         env:
           GITHUB_TOKEN: ${{ github.token }}

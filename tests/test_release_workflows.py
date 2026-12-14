@@ -139,6 +139,67 @@ def test_release_artifacts_are_staged_to_pages_only_after_receipt_verification(
         )
 
 
+def test_pages_artifact_replay_is_idempotent_but_cannot_replace_committed_bytes(
+    tmp_path: Path,
+) -> None:
+    module = _script("verify-release-artifacts.py")
+    dist = _write_release_fixture(tmp_path)
+    commit = "1" * 40
+    receipt = tmp_path / "release-receipt.json"
+    site = tmp_path / "site"
+    site.mkdir()
+    artifacts = module.verify_artifact_set(dist)
+    module.write_receipt(receipt, artifacts, source_commit=commit)
+
+    fixed, immutable = module.stage_pages_artifacts(
+        dist,
+        site,
+        artifacts,
+        receipt=receipt,
+        source_commit=commit,
+    )
+    original = {
+        "fixed": {path.name: path.read_bytes() for path in fixed.iterdir() if path.is_file()},
+        "immutable": {
+            path.name: path.read_bytes() for path in immutable.iterdir() if path.is_file()
+        },
+    }
+
+    replayed_fixed, replayed_immutable = module.stage_pages_artifacts(
+        dist,
+        site,
+        artifacts,
+        receipt=receipt,
+        source_commit=commit,
+    )
+    assert replayed_fixed == fixed
+    assert replayed_immutable == immutable
+    assert {
+        path.name: path.read_bytes() for path in replayed_fixed.iterdir() if path.is_file()
+    } == original["fixed"]
+    assert {
+        path.name: path.read_bytes() for path in replayed_immutable.iterdir() if path.is_file()
+    } == original["immutable"]
+
+    wheel = dist / artifacts[0].filename
+    with wheel.open("ab") as stream:
+        stream.write(b"replacement")
+    changed_artifacts = module.verify_artifact_set(dist)
+    changed_receipt = tmp_path / "changed-release-receipt.json"
+    module.write_receipt(changed_receipt, changed_artifacts, source_commit=commit)
+    with pytest.raises(module.ReleaseContractError, match="replace immutable"):
+        module.stage_pages_artifacts(
+            dist,
+            site,
+            changed_artifacts,
+            receipt=changed_receipt,
+            source_commit=commit,
+        )
+    assert {
+        path.name: path.read_bytes() for path in immutable.iterdir() if path.is_file()
+    } == original["immutable"]
+
+
 def test_rendered_install_pages_use_the_receipt_bound_immutable_candidate(
     tmp_path: Path,
 ) -> None:
@@ -408,17 +469,16 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     docs_job = docs["jobs"]["docs"]
     docs_steps = [step for step in docs_job["steps"] if isinstance(step, dict) and step.get("name")]
     positions = {step["name"]: index for index, step in enumerate(docs_steps)}
-    assert positions["Build strict"] < positions["Deploy development docs"]
     assert (
-        positions["Deploy development docs"]
+        positions["Verify versioned documentation build"]
+        < positions["Assemble and publish one verified development Pages transaction"]
+    )
+    assert (
+        positions["Assemble and publish one verified development Pages transaction"]
         < positions["Export Mike data branch as a Pages artifact"]
     )
     assert (
         positions["Export Mike data branch as a Pages artifact"]
-        < positions["Rewrite installation links to immutable candidate assets"]
-    )
-    assert (
-        positions["Rewrite installation links to immutable candidate assets"]
         < positions["Prune stale Pages artifacts from earlier attempts"]
     )
     assert (
@@ -426,9 +486,14 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
         < positions["Upload Pages artifact"]
     )
     assert positions["Upload Pages artifact"] < positions["Deploy GitHub Pages"]
+    docs_commands = _commands(docs_job)
     assert (
-        "--site .pages-artifact"
-        in _commands(docs_job)["Rewrite installation links to immutable candidate assets"]
+        "scripts/prepare-pages-transaction.py"
+        in docs_commands["Assemble and publish one verified development Pages transaction"]
+    )
+    assert (
+        "--mode dev"
+        in docs_commands["Assemble and publish one verified development Pages transaction"]
     )
     uses = {step.get("uses") for step in docs_steps}
     assert {
@@ -448,12 +513,12 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     release_job = publish["jobs"]["docs-release"]
     assert "release-gate" in release_job["needs"]
     commands = _commands(release_job)
-    deployment = commands["Deploy version and latest after the wheel gate"]
-    deploy_line = next(
-        line.strip() for line in deployment.splitlines() if line.strip().startswith("mike deploy")
-    )
-    assert deploy_line == 'mike deploy --push --alias-type copy "$version"'
-    assert "sync-latest-doc-alias.py --repair" in deployment
+    transaction = commands["Assemble and publish one verified release Pages transaction"]
+    assert "scripts/prepare-pages-transaction.py" in transaction
+    assert "--mode stable" in transaction
+    assert '--source-commit "${GITHUB_SHA}"' in transaction
+    assert '--commit-file "${RUNNER_TEMP}/pages-commit"' in transaction
+    assert all("mike deploy" not in command for command in commands.values())
     assert "publish" not in release_job["needs"]
 
 
@@ -472,26 +537,14 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
     positions = {step["name"]: index for index, step in enumerate(steps)}
     assert (
         positions["Verify stable documentation"]
-        < positions["Deploy stable version and latest after the wheel gate"]
+        < positions["Assemble and publish one verified stable Pages transaction"]
     )
     assert (
-        positions["Deploy stable version and latest after the wheel gate"]
-        < positions["Persist receipt-bound candidate distributions"]
-    )
-    assert (
-        positions["Persist receipt-bound candidate distributions"]
+        positions["Assemble and publish one verified stable Pages transaction"]
         < positions["Export Mike data branch as a Pages artifact"]
     )
     assert (
         positions["Export Mike data branch as a Pages artifact"]
-        < positions["Verify and stage exact candidate distributions"]
-    )
-    assert (
-        positions["Verify and stage exact candidate distributions"]
-        < positions["Rewrite installation links to immutable candidate assets"]
-    )
-    assert (
-        positions["Rewrite installation links to immutable candidate assets"]
         < positions["Prune stale Pages artifacts from earlier attempts"]
     )
     assert (
@@ -507,26 +560,13 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
     }
     assert downloads == {"verified-dist", "release-receipt"}
     commands = _commands(stable["jobs"]["docs-release"])
-    assert (
-        "--stage-pages-dir .pages-artifact"
-        in commands["Verify and stage exact candidate distributions"]
-    )
-    assert (
-        '--source-commit "${GITHUB_SHA}"'
-        in commands["Rewrite installation links to immutable candidate assets"]
-    )
-    assert (
-        'mike deploy --push --alias-type copy "${version}"'
-        in commands["Deploy stable version and latest after the wheel gate"]
-    )
-    assert (
-        '--source-commit "${GITHUB_SHA}"'
-        in commands["Persist receipt-bound candidate distributions"]
-    )
-    assert (
-        '--commit-file "${RUNNER_TEMP}/pages-commit"'
-        in commands["Persist receipt-bound candidate distributions"]
-    )
+    transaction = commands["Assemble and publish one verified stable Pages transaction"]
+    assert "scripts/prepare-pages-transaction.py" in transaction
+    assert "--mode stable" in transaction
+    assert "--dist verified-dist" in transaction
+    assert "--receipt release-receipt/release-receipt.json" in transaction
+    assert '--source-commit "${GITHUB_SHA}"' in transaction
+    assert '--commit-file "${RUNNER_TEMP}/pages-commit"' in transaction
     assert (
         '--revision "$(cat "${RUNNER_TEMP}/pages-commit")"'
         in commands["Export Mike data branch as a Pages artifact"]
@@ -535,22 +575,12 @@ def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> 
 
     publish = _workflow("publish.yml")
     publish_commands = _commands(publish["jobs"]["docs-release"])
-    assert (
-        '--source-commit "${GITHUB_SHA}"'
-        in publish_commands["Persist receipt-bound candidate distributions"]
-    )
-    assert (
-        "--stage-pages-dir .pages-artifact"
-        in publish_commands["Verify and stage exact candidate distributions"]
-    )
-    assert (
-        '--source-commit "${GITHUB_SHA}"'
-        in publish_commands["Rewrite installation links to immutable candidate assets"]
-    )
-    assert (
-        '--commit-file "${RUNNER_TEMP}/pages-commit"'
-        in publish_commands["Persist receipt-bound candidate distributions"]
-    )
+    publish_transaction = publish_commands[
+        "Assemble and publish one verified release Pages transaction"
+    ]
+    assert "scripts/prepare-pages-transaction.py" in publish_transaction
+    assert "--mode stable" in publish_transaction
+    assert '--commit-file "${RUNNER_TEMP}/pages-commit"' in publish_transaction
     assert (
         '--revision "$(cat "${RUNNER_TEMP}/pages-commit")"'
         in publish_commands["Export Mike data branch as a Pages artifact"]
@@ -744,3 +774,186 @@ def test_publish_writes_the_exact_revision_for_the_pages_exporter(
         == 0
     )
     assert commit_file.read_text(encoding="utf-8") == f"{commit}\n"
+
+
+def test_pages_transaction_pushes_once_only_after_every_gate(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("prepare-pages-transaction.py")
+    commit = "2" * 40
+    fixed_commit = "3" * 40
+    events: list[str] = []
+    calls: list[list[str]] = []
+
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    monkeypatch.setattr(module, "_mike_executable", lambda: "mike")
+
+    def fake_run(arguments: list[str], *, cwd: Path) -> str:
+        del cwd
+        calls.append(arguments)
+        if arguments[:4] == ["git", "worktree", "add", "--detach"]:
+            Path(arguments[4]).mkdir(parents=True)
+        elif arguments == ["git", "status", "--porcelain=v1", "--untracked-files=all"]:
+            return ""
+        elif arguments == ["git", "rev-parse", "HEAD"]:
+            return commit
+        elif arguments[:2] == ["git", "push"]:
+            events.append("push")
+        return ""
+
+    def fake_subprocess_run(arguments, **kwargs):
+        del kwargs
+        if arguments[:2] == ["git", "show-ref"]:
+            return subprocess.CompletedProcess(arguments, 1, "", "")
+        if arguments[:3] == ["git", "worktree", "remove"]:
+            return subprocess.CompletedProcess(arguments, 0, "", "")
+        raise AssertionError(f"unexpected subprocess call: {arguments}")
+
+    root_assets = type(
+        "RootAssets",
+        (),
+        {
+            "_source_files": staticmethod(lambda: []),
+            "materialize_immutable_assets": staticmethod(
+                lambda source, checkout: events.append("root-assets") or []
+            ),
+        },
+    )
+    release_assets = type(
+        "ReleaseAssets",
+        (),
+        {
+            "materialize_release_assets": staticmethod(
+                lambda **kwargs: events.append("release-assets")
+            )
+        },
+    )
+    rewrite = type(
+        "Rewrite",
+        (),
+        {
+            "rewrite_pages_candidate_links": staticmethod(
+                lambda checkout, source_commit: events.append("link-rewrite")
+            )
+        },
+    )
+
+    def export_ref(revision: str, output: Path, *, root: Path) -> None:
+        del revision, root
+        events.append("site-export")
+        for relative in module.REQUIRED_SITE_FILES:
+            path = output / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(relative, encoding="utf-8")
+
+    export_site = type("ExportSite", (), {"export_ref": staticmethod(export_ref)})
+
+    def fake_module(name: str, relative: str):
+        del relative
+        return {
+            "root_assets": root_assets,
+            "release_assets": release_assets,
+            "link_rewrite": rewrite,
+            "export_site": export_site,
+        }[name]
+
+    monkeypatch.setattr(module, "_module", fake_module)
+    monkeypatch.setattr(
+        module,
+        "_verify_fixed_release",
+        lambda checkout: events.append("fixed-release") or fixed_commit,
+    )
+    monkeypatch.setattr(module.subprocess, "run", fake_subprocess_run)
+    monkeypatch.setattr(module, "_run", fake_run)
+
+    published = module._prepare_candidate(
+        mode="stable",
+        candidate="pages-test",
+        dist=tmp_path / "dist",
+        receipt=tmp_path / "release-receipt.json",
+        source_commit=commit,
+    )
+
+    assert published == commit
+    assert events == [
+        "root-assets",
+        "release-assets",
+        "fixed-release",
+        "link-rewrite",
+        "site-export",
+        "fixed-release",
+        "push",
+    ]
+    assert sum(arguments[:2] == ["git", "push"] for arguments in calls) == 1
+    push = next(arguments for arguments in calls if arguments[:2] == ["git", "push"])
+    assert push == ["git", "push", "origin", f"{commit}:gh-pages"]
+
+
+def test_pages_transaction_gate_failure_never_pushes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = _script("prepare-pages-transaction.py")
+    calls: list[list[str]] = []
+
+    monkeypatch.setattr(module, "ROOT", tmp_path)
+    monkeypatch.setattr(module, "_mike_executable", lambda: "mike")
+
+    def fake_run(arguments: list[str], *, cwd: Path) -> str:
+        del cwd
+        calls.append(arguments)
+        if arguments[:4] == ["git", "worktree", "add", "--detach"]:
+            Path(arguments[4]).mkdir(parents=True)
+        return ""
+
+    def fake_subprocess_run(arguments, **kwargs):
+        del kwargs
+        if arguments[:2] == ["git", "show-ref"]:
+            return subprocess.CompletedProcess(arguments, 0, "", "")
+        if arguments[:3] == ["git", "worktree", "remove"]:
+            return subprocess.CompletedProcess(arguments, 0, "", "")
+        if arguments[:3] == ["git", "branch", "-D"]:
+            return subprocess.CompletedProcess(arguments, 0, "", "")
+        raise AssertionError(f"unexpected subprocess call: {arguments}")
+
+    root_assets = type(
+        "RootAssets",
+        (),
+        {
+            "_source_files": staticmethod(lambda: []),
+            "materialize_immutable_assets": staticmethod(lambda source, checkout: []),
+        },
+    )
+
+    def reject_release(**kwargs) -> None:
+        del kwargs
+        raise module.PagesTransactionError("release receipt gate failed")
+
+    release_assets = type(
+        "ReleaseAssets",
+        (),
+        {"materialize_release_assets": staticmethod(reject_release)},
+    )
+
+    def fake_module(name: str, relative: str):
+        del relative
+        return {
+            "root_assets": root_assets,
+            "release_assets": release_assets,
+        }[name]
+
+    monkeypatch.setattr(module, "_module", fake_module)
+    monkeypatch.setattr(module.subprocess, "run", fake_subprocess_run)
+    monkeypatch.setattr(module, "_run", fake_run)
+
+    with pytest.raises(module.PagesTransactionError, match="receipt gate failed"):
+        module._prepare_candidate(
+            mode="stable",
+            candidate="pages-test",
+            dist=tmp_path / "dist",
+            receipt=tmp_path / "release-receipt.json",
+            source_commit="4" * 40,
+        )
+
+    assert not any(arguments[:2] == ["git", "push"] for arguments in calls)

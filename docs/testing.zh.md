@@ -20,7 +20,7 @@ pytest
 ```bash
 ruff check .
 ruff format --check .
-mypy src/
+mypy --strict src
 mkdocs build --strict
 python -m build
 twine check dist/*
@@ -95,10 +95,19 @@ PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
 PYTHONPATH=src python scripts/check-web-authority-contract.py
 ```
 
+当任务挂载了经授权的 Web 源码 checkout 时，可在不修改 package 文件的情况下重新生成并
+比较当前合同：
+
+```bash
+PYTHONPATH=src python scripts/verify-current-web-authority.py \
+  --root /path/to/GlycoRNA_webserver
+```
+
 测试会逐字段修改 Web 权威基线，并要求失败信息指出发生漂移的流程、参数、来源、
 结果字段或工具合同。检查范围覆盖全部 12 套流程、公开参数投影、84 个流程／物种
 参考计划、数据库 release 与 assembly 身份、结果 schema、坐标口径、计量单位和
-Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录结果。
+Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录结果。当前 checkout
+门禁会报告准确的 Web commit 和每个漂移字段，但不宣称生产已切换或生产科学等价。
 
 ## 发布工件回执
 
@@ -124,6 +133,10 @@ python scripts/verify-release-artifacts.py \
   --source-commit "$(git rev-parse HEAD)" \
   --stage-pages-dir .pages-artifact
 ```
+
+生产工作流使用 `prepare-pages-transaction.py`，在同一个 candidate commit 中组装固定
+版本、提交级不可变 URL、全部 alias 和完整 Mike 站点。只有完整验证后才执行唯一的
+普通 `git push`。同提交同字节重跑幂等；同提交不同字节会在部署前失败。
 
 ## 完整 FASTQ 验收
 

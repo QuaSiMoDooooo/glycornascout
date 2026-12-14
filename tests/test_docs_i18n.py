@@ -98,12 +98,10 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
         for step in steps
         if isinstance(step, dict) and "name" in step
     }
-    development = commands["Deploy development docs"]
-    assert "mike deploy --push dev" in development
+    development = commands["Assemble and publish one verified development Pages transaction"]
+    assert "scripts/prepare-pages-transaction.py" in development
+    assert "--mode dev" in development
     assert "latest" not in development
-    assert (
-        "sync-latest-doc-alias.py --repair" in commands["Keep latest on the newest stable release"]
-    )
     publish = yaml.safe_load((ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8"))
     release_job = publish["jobs"]["docs-release"]
     assert "release-gate" in release_job["needs"]
@@ -112,10 +110,10 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
         for step in release_job["steps"]
         if isinstance(step, dict) and "name" in step
     }
-    release = release_commands["Deploy version and latest after the wheel gate"]
-    assert 'mike deploy --push --alias-type copy "$version"' in release
-    assert "mike set-default --push latest" in release
-    assert "sync-latest-doc-alias.py --repair" in release
+    release = release_commands["Assemble and publish one verified release Pages transaction"]
+    assert "scripts/prepare-pages-transaction.py" in release
+    assert "--mode stable" in release
+    assert '--source-commit "${GITHUB_SHA}"' in release
     assert workflow["concurrency"] == {
         "group": "docs-gh-pages",
         "cancel-in-progress": False,

@@ -100,14 +100,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Deploy version and latest after the wheel gate
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          mike deploy --push --alias-type copy "$version"
-          python scripts/sync-latest-doc-alias.py --repair
-          mike set-default --push latest
-      - name: Publish immutable reference snapshots to fixed root URLs
-        run: python scripts/publish-pages-root-assets.py
       - uses: actions/download-artifact@v4
         with:
           name: verified-dist
@@ -116,9 +108,11 @@ jobs:
         with:
           name: release-receipt
           path: release-receipt/
-      - name: Persist receipt-bound candidate distributions
+      - name: Assemble and publish one verified release Pages transaction
         run: |
-          python scripts/publish-release-pages-assets.py \
+          python scripts/prepare-pages-transaction.py \
+            --mode stable \
+            --candidate "pages-release-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             --dist verified-dist \
             --receipt release-receipt/release-receipt.json \
             --source-commit "${GITHUB_SHA}" \
@@ -128,18 +122,6 @@ jobs:
           python scripts/export-pages-site.py \
             --revision "$(cat "${RUNNER_TEMP}/pages-commit")" \
             --output .pages-artifact
-      - name: Verify and stage exact candidate distributions
-        run: |
-          python scripts/verify-release-artifacts.py \
-            --dist verified-dist \
-            --receipt release-receipt/release-receipt.json \
-            --source-commit "${GITHUB_SHA}" \
-            --stage-pages-dir .pages-artifact
-      - name: Rewrite installation links to immutable candidate assets
-        run: |
-          python scripts/rewrite-pages-candidate-links.py \
-            --site .pages-artifact \
-            --source-commit "${GITHUB_SHA}"
       - name: Prune stale Pages artifacts from earlier attempts
         env:
           GITHUB_TOKEN: ${{ github.token }}

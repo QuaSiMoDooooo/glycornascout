@@ -267,6 +267,37 @@ def _copy_verified_artifacts(
         shutil.copy2(receipt, destination / "release-receipt.json")
 
 
+def _assert_immutable_artifact_set(
+    directory: Path,
+    dist: Path,
+    artifacts: list[ArtifactRecord],
+    *,
+    receipt: Path | None,
+) -> None:
+    """Require an existing commit-scoped directory to retain exactly its first bytes."""
+    expected = {artifact.filename for artifact in artifacts}
+    if receipt is not None:
+        expected.add("release-receipt.json")
+    actual = {path.name for path in directory.iterdir() if path.is_file() and not path.is_symlink()}
+    if actual != expected:
+        raise ReleaseContractError(
+            f"immutable Pages artifact set differs at {directory}: "
+            f"expected={sorted(expected)}, actual={sorted(actual)}"
+        )
+    for artifact in artifacts:
+        target = directory / artifact.filename
+        if target.stat().st_size != artifact.bytes or _sha256(target) != artifact.sha256:
+            raise ReleaseContractError(
+                f"same source commit would replace immutable Pages artifact {target.name}"
+            )
+    if receipt is not None:
+        target = directory / "release-receipt.json"
+        if target.read_bytes() != receipt.read_bytes():
+            raise ReleaseContractError(
+                "same source commit would replace the immutable Pages release receipt"
+            )
+
+
 def stage_pages_artifacts(
     dist: Path,
     site: Path,
@@ -310,19 +341,27 @@ def stage_pages_artifacts(
             shutil.copytree(destination, staging, dirs_exist_ok=True)
         for entry in list(staging.iterdir()):
             if entry.name == immutable.name and entry.is_dir() and not entry.is_symlink():
-                shutil.rmtree(entry)
-            elif entry.is_file() or entry.is_symlink():
+                continue
+            if entry.is_file() or entry.is_symlink():
                 entry.unlink()
             elif SOURCE_COMMIT.fullmatch(entry.name) is None:
                 shutil.rmtree(entry)
 
         immutable_staging = staging / immutable.name
-        _copy_verified_artifacts(
-            dist,
-            immutable_staging,
-            artifacts,
-            receipt=receipt,
-        )
+        if immutable_staging.exists():
+            _assert_immutable_artifact_set(
+                immutable_staging,
+                dist,
+                artifacts,
+                receipt=receipt,
+            )
+        else:
+            _copy_verified_artifacts(
+                dist,
+                immutable_staging,
+                artifacts,
+                receipt=receipt,
+            )
         _copy_verified_artifacts(
             dist,
             staging,
