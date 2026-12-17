@@ -1816,7 +1816,7 @@
 随包辅助二进制。</p>
 <h2 id="_3">安装已审核候选包<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/f03ebc960c84619932054b71459c646fc9dd08eb/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
 glycornascout<span class="w"> </span>--help
 </code></pre></div>
 <p><code>pip</code> 会按 package 元数据安装 Python 依赖。请将 package 安装在 virtual
@@ -1825,7 +1825,7 @@ environment 或其他隔离 Python 环境中。</p>
 页面是已审核 <code>0.1.0</code> 的安装通道。Pages 导出步骤会把上面的版本级 URL 改写为绑定本次
 源码提交的不可变候选目录，因此复制得到的命令始终指向一组明确的 wheel 与 sdist，
 不会因同版本重建而改变。同一候选目录也发布与 wheel 配套的 source distribution：</p>
-<div class="highlight"><pre><span></span><code>https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/f03ebc960c84619932054b71459c646fc9dd08eb/glycornascout-0.1.0.tar.gz
+<div class="highlight"><pre><span></span><code>https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
 </code></pre></div>
 <p>版本级路径继续作为兼容回执保留；公开 release 页面统一使用
 <code>assets/dist/0.1.0/&lt;source-commit&gt;/</code> 作为安装地址。</p>
@@ -1924,7 +1924,7 @@ Python 解释器绑定到同一 prefix；只有显式设置 <code>GLYCORNASCOUT_
 环境中安装 wheel，再由 <code>bootstrap</code> 准备原生工具：</p>
 <div class="highlight"><pre><span></span><code>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>glycornascout<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.11
 conda<span class="w"> </span>activate<span class="w"> </span>glycornascout
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/f03ebc960c84619932054b71459c646fc9dd08eb/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
 <h2 id="_8">容器<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
