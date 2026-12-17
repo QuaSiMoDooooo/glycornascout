@@ -19,8 +19,10 @@ from glycornascout.errors import ConfigurationError
 class SampleRoleInput(Protocol):
     """Structural interface required from package sample configurations."""
 
+    sample_id: str
     template_role: str | None
     condition: str | None
+    group: str
     assay: str | None
     library_structure: Literal["linker", "illumina"] | None
 
@@ -28,6 +30,44 @@ class SampleRoleInput(Protocol):
     def fastq2_files(self) -> list[Path]:
         """Return mate-2 files."""
         raise NotImplementedError
+
+
+SCOOPS_CONDITIONS = ("Input", "SCOOPS")
+SCOOPS_LEGACY_CONDITIONS = frozenset({"Input_WT", "Input_KO", "SCOOPS_WT", "SCOOPS_KO"})
+
+
+def public_scoops_condition(condition: str, group: str) -> tuple[str, str]:
+    """Map original SCOOPS template roles to the current public cohort contract."""
+    if condition in SCOOPS_LEGACY_CONDITIONS:
+        assay, genotype = condition.rsplit("_", 1)
+        return assay, genotype
+    return condition, group
+
+
+def validate_scoops_groups(samples: Sequence[SampleRoleInput]) -> None:
+    """Require both Input and SCOOPS libraries in every independent SCOOPS group."""
+    groups: dict[str, set[str]] = {}
+    for sample in samples:
+        if sample.condition is None:
+            raise ConfigurationError(
+                f"{sample.sample_id}: SCOOPS requires an Input or SCOOPS condition"
+            )
+        condition, group = public_scoops_condition(sample.condition, sample.group)
+        if condition not in SCOOPS_CONDITIONS:
+            raise ConfigurationError(
+                f"{sample.sample_id}: SCOOPS requires Input or SCOOPS, or an original "
+                "Input_WT/Input_KO/SCOOPS_WT/SCOOPS_KO template role"
+            )
+        if not group:
+            raise ConfigurationError(f"{sample.sample_id}: SCOOPS group must be nonempty")
+        groups.setdefault(group, set()).add(condition)
+    for group, conditions in groups.items():
+        missing = [name for name in SCOOPS_CONDITIONS if name not in conditions]
+        if missing:
+            raise ConfigurationError(
+                f"{group}: SCOOPS group requires Input and SCOOPS libraries; "
+                f"missing {', '.join(missing)}"
+            )
 
 
 class SampleRole(BaseModel):

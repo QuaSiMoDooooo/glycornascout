@@ -12,19 +12,25 @@ Heparan-sulfate-associated cell-surface RNA.
 
 ## Library strategy
 
-WT and EXT2-KO Input/SCOOPS libraries with two matched replicates for each
-condition.
+Input and SCOOPS libraries in independent groups. The source study uses WT and
+EXT2-KO groups with two matched replicates per condition; ordinary submissions
+may use any group labels and any nonempty number of Input and SCOOPS libraries
+per group.
 
 ## Native analysis
 
-Kallisto quantification, eight-library median-of-ratios normalization, four
-SCOOPS background factors and hepRNA gating.
+Kallisto quantification, median-of-ratios normalization estimated from all
+included task libraries, and within-group SCOOPS-versus-Input enrichment
+thresholds.
 
 ## Evidence unit
 
-Background-corrected SCOOPS enrichment of a transcript or hepRNA candidate.
+Within-group normalized SCOOPS enrichment over Input for a transcript
+candidate.
 
 ## Design requirement
 
-One cohort with exactly eight libraries representing four conditions and two
-replicates each.
+One or more independent groups. Every group must contain at least one Input
+library and at least one SCOOPS library. Counts may differ across groups and
+conditions, such as 1v1, 2v2, 3v3, 5v5 or 3v5. The original four-condition,
+eight-library example remains reproducible through its frozen template roles.

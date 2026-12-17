@@ -80,20 +80,26 @@ def minimal_config(public_id, output):
     from glycornascout.contract import workflow_contract
 
     contract = workflow_contract(public_id)
-    role = contract.sample_roles[0]
+    roles = [contract.sample_roles[0]]
+    if public_id == "SCOOPS-seq":
+        roles = [
+            next(role for role in contract.sample_roles if role.condition == condition)
+            for condition in ("Input_WT", "SCOOPS_WT")
+        ]
     return AnalysisConfig(
         workflow=public_id,
         species=contract.example_species,
         reference=ReferenceConfig(mode="prepared"),
         samples=[
             SampleConfig(
-                sample_id="sample",
+                sample_id="sample" if index == 0 else f"sample-{index}",
                 condition=role.condition,
                 assay=role.assay,
                 template_role=role.template_role,
                 fastq1="reads.fastq.gz",
                 fastq2="reads-2.fastq.gz" if role.paired_end else None,
             )
+            for index, role in enumerate(roles)
         ],
         output_dir=output,
         validate_fastq=False,

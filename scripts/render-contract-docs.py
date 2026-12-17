@@ -68,6 +68,17 @@ def render() -> str:
                 f"| `{_cell(role.template_role)}` | `{_cell(role.condition)}` | "
                 f"{assay} | {layout} |"
             )
+        if workflow.public_id == "SCOOPS-seq":
+            lines.extend(
+                [
+                    "",
+                    "For ordinary submissions, omit `template_role` and assign at least one "
+                    "`Input` and one `SCOOPS` sample to the same `group`. The rows above are "
+                    "the frozen historical example roles. All included task libraries "
+                    "contribute to median-of-ratios normalization; each group applies "
+                    "`log2fc` and `replicate_count` only to its own Input and SCOOPS libraries.",
+                ]
+            )
         lines.extend(
             [
                 "",

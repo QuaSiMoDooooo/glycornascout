@@ -14,7 +14,7 @@ evidence unit.
 | [GalNAz-ONT glycoRNA profiling](galnaz-ont-glycorna-profiling.md) | RNA | Exosomal glycoRNA | Long-read transcript and gene differential abundance |
 | [rPAL-seq](rpal-seq.md) | RNA | SialoglycoRNA | UMI-aware RNA/family enrichment |
 | [TnORNA (Tn-type O-glycoRNA)](tnorna-tn-type-o-glycorna.md) | RNA | O-glycosylated small RNA | Class-specific capture abundance |
-| [SCOOPS-seq](scoops-seq.md) | RNA | Heparan-sulfate-associated surface RNA | Eight-library normalization and background correction |
+| [SCOOPS-seq](scoops-seq.md) | RNA | Heparan-sulfate-associated surface RNA | Shared all-library normalization and within-group thresholds |
 | [AMOUR](amour.md) | RNA | Cell-surface RNA | Native TPM selection by cell type |
 | [Large-EV glycoRNA profiling](large-ev-glycorna-profiling.md) | RNA | Extracellular-vesicle glycoRNA | Strand-aware feature and gene enrichment |
 | [VEGF-A165 RNA capture](vegf-a165-rna-capture.md) | RNA | VEGFA165-bound RNA | Centered IP-control enrichment |

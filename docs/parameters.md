@@ -246,6 +246,8 @@ python scripts/render-contract-docs.py
 | `SCOOPS_KO_rep1` | `SCOOPS_KO` | SCOOPS-seq | paired-end |
 | `SCOOPS_KO_rep2` | `SCOOPS_KO` | SCOOPS-seq | paired-end |
 
+For ordinary submissions, omit `template_role` and assign at least one `Input` and one `SCOOPS` sample to the same `group`. The rows above are the frozen historical example roles. All included task libraries contribute to median-of-ratios normalization; each group applies `log2fc` and `replicate_count` only to its own Input and SCOOPS libraries.
+
 ### Parameters
 
 | Parameter | Type | Default | Range or choices | Group | Purpose |

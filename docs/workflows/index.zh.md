@@ -12,7 +12,7 @@
 | [GalNAz-ONT glycoRNA profiling](galnaz-ont-glycorna-profiling.md) | RNA | 外泌体 glycoRNA | 长读长 transcript 和 gene 差异丰度 |
 | [rPAL-seq](rpal-seq.md) | RNA | 唾液酸糖基化 RNA | UMI-aware RNA/家族富集 |
 | [TnORNA (Tn-type O-glycoRNA)](tnorna-tn-type-o-glycorna.md) | RNA | O-糖基化小 RNA | 类别特异捕获丰度 |
-| [SCOOPS-seq](scoops-seq.md) | RNA | 硫酸乙酰肝素相关表面 RNA | 八库归一化和背景校正 |
+| [SCOOPS-seq](scoops-seq.md) | RNA | 硫酸乙酰肝素相关表面 RNA | 全任务文库共享归一化和组内阈值筛选 |
 | [AMOUR](amour.md) | RNA | 细胞表面 RNA | 按细胞类型的原生 TPM 选择 |
 | [Large-EV glycoRNA profiling](large-ev-glycorna-profiling.md) | RNA | 细胞外囊泡 glycoRNA | 保留链方向的 feature 和 gene 富集 |
 | [VEGF-A165 RNA capture](vegf-a165-rna-capture.md) | RNA | VEGFA165 结合 RNA | 中心化 IP-control 富集 |

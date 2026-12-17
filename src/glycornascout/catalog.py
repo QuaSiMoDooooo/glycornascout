@@ -226,12 +226,15 @@ WORKFLOWS: tuple[Workflow, ...] = (
         route="rna",
         target="Heparan-sulfate-associated cell-surface RNA",
         study_type="csRNA",
-        library_strategy="WT and EXT2-KO Input/SCOOPS libraries with two matched replicates each",
-        analysis=(
-            "Kallisto quantification, eight-library median-of-ratios normalization, four "
-            "SCOOPS background factors and hepRNA gating"
+        library_strategy=(
+            "Input and SCOOPS libraries in independent groups with arbitrary "
+            "nonempty library counts"
         ),
-        evidence="Background-corrected SCOOPS enrichment of cell-surface RNA",
+        analysis=(
+            "Kallisto quantification, shared all-library median-of-ratios normalization "
+            "and within-group SCOOPS enrichment thresholds"
+        ),
+        evidence="Within-group normalized SCOOPS enrichment over Input",
         publication=(
             "Cell-surface RNA forms ternary complex with RNA-binding proteins and heparan "
             "sulfate to recruit immune receptors"

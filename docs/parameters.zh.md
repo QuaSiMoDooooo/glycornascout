@@ -246,6 +246,11 @@ python scripts/render-contract-docs.py
 | `SCOOPS_KO_rep1` | `SCOOPS_KO` | SCOOPS-seq | paired-end |
 | `SCOOPS_KO_rep2` | `SCOOPS_KO` | SCOOPS-seq | paired-end |
 
+普通提交可省略 `template_role`，将至少一个 `Input` 和一个 `SCOOPS` 样本
+设为同一 `group`。上表是冻结的历史示例角色。任务内全部文库共同参与
+median-of-ratios 归一化；各组仅对本组的 Input 和 SCOOPS 文库应用
+`log2fc` 与 `replicate_count`。
+
 ### 参数
 
 | 参数 | 类型 | 默认值 | 范围或选项 | 分组 | 用途 |

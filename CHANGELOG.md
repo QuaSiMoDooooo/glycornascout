@@ -9,6 +9,10 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Make SCOOPS-seq accept arbitrary nonempty Input and SCOOPS library counts in
+  each group at both planning and execution time, share all-library
+  median-of-ratios normalization with within-group thresholds, and keep the
+  historical eight-library template roles reproducible.
 - Freeze isolated Web-to-wheel scientific execution evidence for Cell24
   identification, Cell21 RT-stop inference and complete AME/FIMO/STREME Motif
   analysis. Release gates now bind the checked-in receipt, three worker hashes,

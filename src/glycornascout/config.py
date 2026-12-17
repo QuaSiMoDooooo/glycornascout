@@ -23,7 +23,7 @@ from pydantic import (
 
 from glycornascout.autobuild import normalize_name, resolve_species
 from glycornascout.catalog import get_workflow
-from glycornascout.contract import workflow_contract
+from glycornascout.contract import validate_scoops_groups, workflow_contract
 from glycornascout.errors import ConfigurationError
 from glycornascout.paths import lexical_paths_overlap, normalize_lexical_path
 from glycornascout.tools import MOTIF_SPECIES
@@ -538,6 +538,8 @@ class AnalysisConfig(BaseModel):
             }:
                 raise ValueError(f"{sample.sample_id}: condition is required")
         contract.check_sample_roles(self.samples)
+        if workflow.public_id == "SCOOPS-seq":
+            validate_scoops_groups(self.samples)
         self.parameters = contract.effective_parameters(self.parameters)
         if self.motif is not None and workflow.route != "site":
             raise ValueError("one-stop motif analysis requires a site-level workflow")

@@ -18,7 +18,7 @@ REPLICATE_MODES = {
     "merr": "paired_small_and_total_rna_deseq2",
     "ont": "transcript_edger_nonzero_and_filter_by_expression",
     "amour": "cohort_single_end_kallisto",
-    "scoops": "four_condition_two_replicate_matrix",
+    "scoops": "all_library_median_ratios_within_group_threshold",
     "rpal": "paired_site_umi_enrichment",
     "ev": "stranded_edgeR",
     "vegf": "three_condition_deseq2",

@@ -29,7 +29,11 @@ from glycornascout.config import (
     public_species,
     validate_custom_reference_source,
 )
-from glycornascout.contract import workflow_contract
+from glycornascout.contract import (
+    public_scoops_condition,
+    validate_scoops_groups,
+    workflow_contract,
+)
 from glycornascout.distribution import ensure_supported_platform
 from glycornascout.errors import (
     ConfigurationError,
@@ -305,10 +309,7 @@ def _sample_design(
         role = contract.role(sample.template_role)
     group, condition = sample.group, sample.condition
     if condition and workflow == "SCOOPS-seq":
-        assay, separator, genotype = condition.rpartition("_")
-        if separator and assay in {"Input", "SCOOPS"} and genotype in {"WT", "KO"}:
-            condition = assay
-            group = genotype if group in {"default", genotype} else f"{genotype}-{group}"
+        condition, group = public_scoops_condition(condition, group)
     if (
         workflow in {"SPCgRNA-N-glycoRNA", "TnORNA-Tn-type-O-glycoRNA"}
         and role is not None
@@ -372,6 +373,8 @@ def build_design(
     replicate_mode: str | None = None,
 ) -> tuple[dict[str, Any], dict[str, str]]:
     """Convert the package YAML into the exact Web/native design contract."""
+    if config.workflow_id == "SCOOPS-seq":
+        validate_scoops_groups(config.samples)
     samples: list[dict[str, Any]] = []
     paths: dict[str, str] = {}
     for index, sample in enumerate(config.samples, 1):

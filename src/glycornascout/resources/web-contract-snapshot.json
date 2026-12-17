@@ -1,6 +1,6 @@
 {
   "adapter_contract": {
-    "contract_sha256": "fa6a214d501a043dd085ad6d3be581a47d775637dd0ee9229e32f229af8761ca",
+    "contract_sha256": "f33dd5aa3180d5afb2acc92af5663aa6047ea18a1fd9b12615bcfdd1901edfd1",
     "contract_version": "unified-native-adapters-2026-12-10"
   },
   "downstream_tools": {
@@ -11874,8 +11874,8 @@
           "replicate_count": 32
         },
         "engine_key": "scoops",
-        "replicate_mode": "four_condition_two_replicate_matrix",
-        "resource_contract_sha256": "1e7d94ce15ee022c770066255c67d4183f35b3b0b2bec74365ad354ff826ddce",
+        "replicate_mode": "all_library_median_ratios_within_group_threshold",
+        "resource_contract_sha256": "e6fde5404dbdb0c5c21b8fc926ec2d2fedd64125e771f3fe5ceee00da1efd021",
         "resource_count": 8,
         "template_provenance_sha256": "590239d1cb96ff9f22b09d61ed7058fcfae9c5a2583102a304defcd31470a14d",
         "template_revision": "deterministic-v2"

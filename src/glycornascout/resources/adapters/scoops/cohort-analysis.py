@@ -44,34 +44,6 @@ def identification_groups(rows):
         tags.add(tag)
         yield species,cohort,tag,groups[(species,cohort)]
 
-def scoops_statistics(matrix,rows,parameters):
-    """Apply the source eight-library, two-replicate normalization unchanged."""
-    order=['Input_WT','Input_KO','SCOOPS_WT','SCOOPS_KO']
-    replicates={condition:[r['replicate'] for r in rows if r['condition']==condition] for condition in order}
-    if len(rows)!=8 or set(r['condition'] for r in rows)!=set(order):
-        raise ValueError('SCOOPS requires all four source RNA conditions and two replicates each')
-    if any(len(values)!=2 or len(set(values))!=2 for values in replicates.values()):
-        raise ValueError('SCOOPS requires two distinct original replicates per condition')
-    if any(set(values)!=set(replicates[order[0]]) for values in replicates.values()):
-        raise ValueError('SCOOPS condition replicate identifiers must match')
-    rows=sorted(rows,key=lambda r:(order.index(r['condition']),r['replicate']))
-    count=matrix[[r['sample'] for r in rows]].to_numpy(dtype=float)
-    if not np.isfinite(count).all() or (count<0).any():raise ValueError('Invalid SCOOPS counts')
-    rounded=np.round(count);valid=(rounded>0).all(axis=1)
-    if not valid.any():raise ValueError('SCOOPS median-of-ratios requires shared positive transcripts in the original libraries')
-    logs=np.log(rounded[valid]);sf=np.exp(np.median(logs-logs.mean(axis=1)[:,None],axis=0))
-    normalized=rounded/sf;s=normalized[:,4:];wt=s[:,:2].mean(axis=1);ko=s[:,2:].mean(axis=1)
-    replicate_count=parameters['replicate_count']
-    background=(wt<ko/2)&(s>=replicate_count).all(axis=1)
-    if not background.any():raise ValueError('No SCOOPS background satisfies the original threshold in this species/cohort')
-    b=s[background];bf=np.median(b/np.exp(np.log(b).mean(axis=1))[:,None],axis=0);adjusted=s/bf
-    fc, fold_status = log2_ratio(adjusted[:,:2].mean(axis=1), adjusted[:,2:].mean(axis=1) + 1)
-    calls=pd.DataFrame({'transcript_id':matrix.index,'log2FC':fc,'fold_change_status':fold_status,'background':background,
-                        'high_confidence':(fc>parameters['log2fc'])&(adjusted[:,:2]>replicate_count).all(axis=1)})
-    normalization={'samples':[r['sample'] for r in rows],'library_factors':sf.tolist(),
-                   'background_factors':bf.tolist(),'background_transcripts':int(background.sum())}
-    return calls,normalization
-
 class Cohort:
     def __init__(self,config,samples,output):
         self.c=config;self.rows=runtime.read_table(samples);self.samples=Path(samples)
@@ -144,11 +116,7 @@ class Cohort:
     def scoops(self):
         if any(r['assay']!='scoops' for r in self.rows):
             raise ValueError('SCOOPS RNA identification excludes CRISPR guide libraries')
-        matrix=self.group_matrix(self.rows,'scoops')
-        calls,normalization=scoops_statistics(matrix,self.rows,self.c['adapter_parameters'])
-        calls.to_csv(self.dest/'scoops-transcripts.tsv',sep='\t',index=False)
-        calls.loc[calls.high_confidence].to_csv(self.dest/'heprna-candidates.tsv',sep='\t',index=False)
-        runtime.save_json(self.dest/'normalization.json',normalization)
+        self.group_matrix(self.rows,'scoops')
 
     def merr(self):
         workspace=self.dest/'source-layout';folder=workspace/'main/03-differential-compare/result';folder.mkdir(parents=True,exist_ok=True)

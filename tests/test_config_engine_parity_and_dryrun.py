@@ -25,8 +25,9 @@ from glycornascout.config import (
     SampleConfig,
     ToolConfig,
 )
+from glycornascout.contract import workflow_contract
 from glycornascout.engine import WebserverEngine
-from glycornascout.errors import ResultError, ToolError, WorkflowError
+from glycornascout.errors import ConfigurationError, ResultError, ToolError, WorkflowError
 from glycornascout.result_contract import COMPATIBILITY_MARKER
 from glycornascout.task_plan import (
     ANALYSIS_RUN_LOCK,
@@ -1379,3 +1380,129 @@ def test_reference_plan_api_materializes_only_its_plan_directory(tmp_path: Path)
     assert reference_config["workflow"] == "MERR-HRP-seq"
     assert reference_config["species"] == "human"
     assert not (tmp_path / "reference/auto-build.yml").exists()
+
+
+def _scoops_config(
+    tmp_path: Path,
+    groups: dict[str, tuple[int, int]],
+) -> AnalysisConfig:
+    samples: list[SampleConfig] = []
+    for group, (input_count, capture_count) in groups.items():
+        for condition, count in (("Input", input_count), ("SCOOPS", capture_count)):
+            for index in range(1, count + 1):
+                samples.append(
+                    SampleConfig(
+                        sample_id=f"{group.lower()}-{condition.lower()}-{index}",
+                        condition=condition,
+                        group=group,
+                        replicate=str(index),
+                        fastq1=tmp_path / f"{group}-{condition}-{index}.fastq",
+                    )
+                )
+    return AnalysisConfig(
+        workflow="SCOOPS-seq",
+        species="human",
+        reference=ReferenceConfig(mode="prepared"),
+        samples=samples,
+        output_dir=tmp_path / "scoops",
+        validate_fastq=False,
+        execute=False,
+    )
+
+
+@pytest.mark.parametrize(
+    ("input_count", "capture_count"),
+    [(1, 1), (2, 2), (3, 3), (5, 5), (3, 5)],
+)
+def test_scoops_planning_accepts_dynamic_input_and_capture_library_counts(
+    tmp_path: Path,
+    input_count: int,
+    capture_count: int,
+) -> None:
+    config = _scoops_config(tmp_path, {"WT": (input_count, capture_count)})
+    assert len(config.samples) == input_count + capture_count
+    assert {sample.condition for sample in config.samples} == {"Input", "SCOOPS"}
+    assert {sample.group for sample in config.samples} == {"WT"}
+
+
+def test_scoops_planning_supports_independent_groups_with_different_counts(
+    tmp_path: Path,
+) -> None:
+    config = _scoops_config(tmp_path, {"WT": (1, 3), "KO": (4, 1)})
+    assert len(config.samples) == 9
+    for group, expected in {"WT": (1, 3), "KO": (4, 1)}.items():
+        selected = [sample for sample in config.samples if sample.group == group]
+        assert (
+            sum(sample.condition == "Input" for sample in selected),
+            sum(sample.condition == "SCOOPS" for sample in selected),
+        ) == expected
+
+
+def test_scoops_historical_eight_library_roles_remain_reproducible(tmp_path: Path) -> None:
+    from glycornascout.engine import _sample_design
+
+    contract = workflow_contract("SCOOPS-seq")
+    assert len(contract.sample_roles) == 8
+    samples = [
+        SampleConfig(
+            sample_id=role.template_role,
+            condition=role.condition,
+            template_role=role.template_role,
+            fastq1=tmp_path / f"{role.template_role}_1.fastq.gz",
+            fastq2=(tmp_path / f"{role.template_role}_2.fastq.gz" if role.paired_end else None),
+        )
+        for role in contract.sample_roles
+    ]
+    config = AnalysisConfig(
+        workflow="SCOOPS-seq",
+        species="human",
+        reference=ReferenceConfig(mode="prepared"),
+        samples=samples,
+        output_dir=tmp_path / "historical-scoops",
+        validate_fastq=False,
+        execute=False,
+    )
+    rows = [
+        _sample_design("SCOOPS-seq", sample, index)[0]
+        for index, sample in enumerate(config.samples, start=1)
+    ]
+
+    assert {(row["group_id"], row["condition"]) for row in rows} == {
+        ("WT", "Input"),
+        ("WT", "SCOOPS"),
+        ("KO", "Input"),
+        ("KO", "SCOOPS"),
+    }
+    assert sum(row["condition"] == "Input" for row in rows) == 4
+    assert sum(row["condition"] == "SCOOPS" for row in rows) == 4
+
+
+def test_scoops_planning_rejects_group_without_both_conditions(tmp_path: Path) -> None:
+    with pytest.raises(ConfigurationError, match="requires Input and SCOOPS"):
+        _scoops_config(tmp_path, {"WT": (2, 0), "KO": (2, 2)})
+
+
+def test_scoops_planning_rejects_unknown_condition_before_execution(tmp_path: Path) -> None:
+    with pytest.raises(ConfigurationError, match="Input or SCOOPS"):
+        AnalysisConfig(
+            workflow="SCOOPS-seq",
+            species="human",
+            reference=ReferenceConfig(mode="prepared"),
+            samples=[
+                SampleConfig(
+                    sample_id="input",
+                    condition="Input",
+                    group="WT",
+                    fastq1=tmp_path / "input.fastq",
+                ),
+                SampleConfig(
+                    sample_id="other",
+                    condition="Input_OTHER",
+                    group="WT",
+                    fastq1=tmp_path / "other.fastq",
+                ),
+            ],
+            output_dir=tmp_path / "invalid-scoops",
+            validate_fastq=False,
+            execute=False,
+        )
