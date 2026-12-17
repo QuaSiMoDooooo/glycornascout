@@ -35,7 +35,7 @@ from glycornascout.examples import materialize_example
 from glycornascout.execution import read_utf8_text, write_text_atomic
 from glycornascout.logging import configure_logging
 from glycornascout.result_contract import migrate_result_receipt
-from glycornascout.results import PublicArtifact, ResultRepository
+from glycornascout.results import ResultRepository, export_public_result
 from glycornascout.runtime import discover_runtime, public_native_label, public_native_record
 from glycornascout.task_plan import OperationPlan
 from glycornascout.tools import BlastOptions
@@ -482,10 +482,7 @@ def export_command(
         runtime_factory=lambda: _runtime(project_root),
     )
     try:
-        if selected.kind in {"candidates", "evidence", "samples", "alignment"}:
-            path = repository.export_table(selected.kind, selected.output)
-        else:
-            path = repository.export_artifact(cast(PublicArtifact, selected.kind), selected.output)
+        path = export_public_result(repository, selected.kind, selected.output)
     except FileExistsError as error:
         raise typer.BadParameter(
             f"Output file already exists: {selected.output}", param_hint="--out"

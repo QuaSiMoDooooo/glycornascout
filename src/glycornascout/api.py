@@ -23,7 +23,7 @@ from glycornascout.config import (
 from glycornascout.engine import AnalysisResult, WebserverEngine
 from glycornascout.examples import materialize_example
 from glycornascout.result_contract import migrate_result_receipt
-from glycornascout.results import PublicArtifact, ResultRepository
+from glycornascout.results import ResultRepository, export_public_result
 from glycornascout.runtime import RuntimePaths, discover_runtime, doctor
 from glycornascout.task_plan import OperationPlan
 from glycornascout.tools import BlastOptions, BlastTool, MotifTool, SecondaryStructureTool
@@ -234,9 +234,7 @@ class GlycoRNAScout:
             selected.result,
             runtime_factory=lambda: self.runtime,
         )
-        if selected.kind in {"candidates", "evidence", "samples", "alignment"}:
-            return repository.export_table(selected.kind, selected.output)
-        return repository.export_artifact(cast(PublicArtifact, selected.kind), selected.output)
+        return export_public_result(repository, selected.kind, selected.output)
 
     def blast(
         self,

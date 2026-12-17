@@ -44,6 +44,43 @@ from glycornascout.runtime import (
 
 PublicTable = Literal["candidates", "evidence", "samples", "alignment"]
 PublicArtifact = Literal["annotations", "distribution", "reproduction", "native"]
+ExportKind = Literal[
+    "candidates",
+    "evidence",
+    "samples",
+    "alignment",
+    "annotations",
+    "distribution",
+    "reproduction",
+    "native",
+]
+
+
+def export_public_result(
+    repository: ResultRepository,
+    name: ExportKind,
+    destination: str | Path,
+) -> Path:
+    """Dispatch a public export without exposing repository method overloads."""
+    if name == "candidates":
+        return repository.export_table("candidates", destination)
+    if name == "evidence":
+        return repository.export_table("evidence", destination)
+    if name == "samples":
+        return repository.export_table("samples", destination)
+    if name == "alignment":
+        return repository.export_table("alignment", destination)
+    if name == "annotations":
+        return repository.export_artifact("annotations", destination)
+    if name == "distribution":
+        return repository.export_artifact("distribution", destination)
+    if name == "reproduction":
+        return repository.export_artifact("reproduction", destination)
+    if name == "native":
+        return repository.export_artifact("native", destination)
+    raise ResultError(f"Unknown public export kind: {name}")
+
+
 _FASTA_HEADER = re.compile(r"^(>\S+)(\s*)(.*)$")
 _PRIVATE_ANNOTATION_FIELDS = {"source_sha256", "input_signature", "version"}
 _PRIVATE_ANNOTATION_FIELD = re.compile(
