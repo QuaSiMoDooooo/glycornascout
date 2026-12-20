@@ -338,3 +338,113 @@ Cell21 新模板文件冻结值：
 - 未执行真实 FASTQ 级联、全量参考重建或最终发布门禁；留待阶段五集中运行。
 - 既有 8 个 `.orig` 备份仍为未跟踪文件，不提交、不删除。
 - 下一阶段：阶段四，接入 General Pipeline 的公开配置、CLI/API、独立执行与结果体系。
+
+## 阶段四：General Pipeline、独立执行与绑定复算安全
+
+### 状态与工作树
+
+- 记录时间：`2026-12-20T20:55:00+08:00`。
+- 开发工作树：`/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217`。
+- 分支：`codex/glycornascout-web-sync-stage2-20261217`。
+- 阶段四开始基线：`74dbb5d30885b41e7dc98ba19474ac64eefb147a`。
+- 阶段四实现提交：`468b45cdc28a37d886173b807902febd68c576b1`（`feat(web-sync): add general pipeline and binding guard`）。
+- 修改边界：只在上述 package 工作树内修改；未修改正式 Web、生产参考、生产结果、MongoDB 或正式服务。
+- 临时落点：阶段四小夹具位于授权工作树内 `tmp/general-stage4-smoke-p1to5z7d/`；该目录不进入 Git。既有 8 个未跟踪 `.orig` 备份保留且不进入提交。
+
+### 阶段四实现范围
+
+1. **General 公开入口与配置合同**
+   - 在 `catalog.py` 增加第 13 个公开入口 `General Pipeline`；保留原 12 套原生模板与冻结 84 个核心物种组合，General 是独立 RNA-level 入口，不进入原生模板 engine/adapter 映射。
+   - 新增 `general_config.py`、`general_contract.py`、`general_runtime.py`：实现 General 配置、参数/预处理解析、样本条件校验、参考来源选择与离线来源适配。
+   - 默认分析模式为 `enrichment_comparison`，要求每个实验组同时提供 `input` 与 `enriched`；`abundance_detection` 只接受 `input`。默认 `read_layout` 从输入自动推断为 `single_end` 或 `paired_end`，显式值与输入冲突时拒绝。
+   - 默认 `preprocessing_preset="none"`：不裁剪、不捕获 UMI；`rpal-compatible` 必须显式选择，解析为两轮 Cutadapt 与 R1 5′ 12-nt UMI；`custom` 必须提供显式预处理块。
+   - 新任务执行器为 `cutadapt-em-v2`；`cutadapt-em-v1` 与 `legacy-primary-v1` 只保留历史结果读取语义，不作为新任务执行器。`em_tolerance` 严格执行 `0 < value < 1`，默认迭代上限保持 30。
+   - General 支持 7 个核心物种；custom reference 不借用 Cell21 人类专用参考，原生流程的历史默认值不变。
+
+2. **CLI、Python API 与独立执行**
+   - `cli.py` 接入 `--quantification-mode`、`--read-layout`、`--execution-version`、`--preprocessing-preset` 等选项，并在帮助文本中明确默认行为、适用条件与历史版本边界。
+   - `config.py`、`engine.py`、`results.py`、`runtime.py`、`autobuild.py` 补齐 General 的计划、执行、结果、报告、导出、auto-build 与旧结果读取边界。
+   - 包内新增 6 个 General 原生运行模块：`general_alignment_records.py`、`general_em.py`、`general_pipeline.py`、`general_preprocessing.py`、`general_reference.py`、`general_tools.py`；任务执行不依赖 Web 仓库或 MongoDB。
+
+3. **包内资源与契约快照**
+   - `src/glycornascout/resources/native-runtime/manifest.json`：纳入 6 个 General 模块并刷新 4 个共享结果模块的哈希。最终 `files=852`，manifest SHA-256 为 `10f445fffe0e7a04831e6e7b1c4d55615a58496cb65909183540cc87605420b0`。
+   - `src/glycornascout/resources/web-contract-snapshot.json`：刷新包内 12 个原生模板合同的 manifest/源哈希，保持 84 个核心来源计划；没有把该刷新表述为正式 Web authority 等价。
+   - `scripts/export-web-authority-contract.py`、`scripts/export-web-contract-snapshot.py`、`scripts/render-contract-docs.py`、`scripts/verify-docs-i18n.py` 与相关测试按“12 套原生模板 + 1 个独立 General 公开入口”收口。
+   - `docs/support-matrix.md` 与 `docs/support-matrix.zh.md` 同步 General 的能力与来源角色说明；完整双语 General 教程与导航页面留阶段五按最终安装产物补全。
+
+4. **bound General custom-root 复算竞态根因修复**
+   - 问题根因：原 `_write_general_binding()` 只记录任务内 `analysis/native/general-reference/` 的参考文件哈希，没有记录外部 custom root/bundle 与输入 FASTQ 的不可变来源摘要。已 `bound` 任务的同合同重跑可先通过任务内哈希校验，随后 `_prepare_execution_lifecycle()` 删除 `analysis/` 并重新从当前外部 root 归档；外部 `web-reference.json`、参考 FASTQ 或输入 FASTQ 在两次运行之间变化会被静默接纳。
+   - 修复 `template_adapter.py`：
+     - 抽取 `bound_reference_source_record()`，在写入绑定收据前构建外部来源记录；`record_bound_reference_source()` 保持原原生流程调用语义。
+     - General 自定义 root 记录源路径、逐文件 SHA-256 清单、任务内 `reference-root.zip` 相对路径及其 SHA-256；bundle 记录源 ZIP 路径与 SHA-256。
+     - `_verify_bound_general_task()` 在清理或写入前校验：输入 FASTQ 清单（路径、字节数、SHA-256）、任务内参考文件哈希、`reference_mode` 与 effective 一致、custom 模式必须有 `source_input` 且路径与 effective 一致，再调用 `_verify_source_input()` 比较当前外部源与绑定摘要。
+   - 修复 `engine.py`：
+     - `_general_input_records()` 在首次绑定时为每个输入 FASTQ 记录绝对路径、字节数与 SHA-256；`_write_general_binding()` 将输入清单与外部 source receipt 一次写入绑定的 `task-binding.json`。
+     - `_run_general_in_runtime()` 对 custom root/bundle 先调用 `bound_reference_source_record()`，再进行绑定；源内容与任务快照不一致时在标记 `bound` 前拒绝。
+     - `WebserverEngine.execute()` 的既有顺序保持为：获取目录锁 → `verify_bound_task()` → `_prepare_execution_lifecycle()`。外部参考或输入变化在删除 `analysis/`、写运行状态、调用 `_execute_locked()` 之前抛出 `WorkflowError`。
+   - 新增 `tests/test_general_pipeline.py` 最小夹具覆盖：
+     - 未变化 custom root 可通过 `verify_bound_task()` 并进入 `_execute_locked()`；
+     - 外部 `web-reference.json`、参考载荷、输入 FASTQ、任务内参考文件、custom bundle 任一变化均在首次任务写入前拒绝；
+     - 拒绝后 `config.json`、`effective.json`、`config.yaml`、`task-binding.json`、参考快照、已提取任务内参考文件和哨兵文件逐文件 SHA-256 保持不变；
+     - 缺少 custom `source_input` 收据时 fail-closed。
+   - 实测 `job5` 真实小夹具（公开 CLI，custom root，1 个 input + 1 个 enriched FASTQ）成功完成：`workflow="General Pipeline"`，1 条候选；`task-binding.json` 记录外部参考 6 个文件、`analysis/native/reference-root.zip` SHA-256 `5ab009d537fc2594fcba28715d08b63c9af0a85eae66f6e5c6b69ccff491f651`，以及 `s1_r1_1`/`s2_r1_1` 两个输入 FASTQ 的字节数与 SHA-256；写后再次调用 `verify_bound_task(job5)` 通过。
+
+### 阶段四验证命令与实际结果
+
+- General 定向回归：
+
+  ```bash
+  cd /mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217
+  PYTHONPATH=src /mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist/.venv/bin/python -m pytest --no-cov -q tests/test_general_pipeline.py
+  ```
+
+  结果：`23 passed`（0 failed）。覆盖 General 配置默认值、成组/条件与范围校验、处理预设、7 核心物种、参考角色/损坏/逃逸拦截，以及新增的 bound custom-root/bundle 复算拒绝分支。
+
+- 关键调用链回归：
+
+  ```bash
+  PYTHONPATH=src .../python -m pytest --no-cov -q \
+    tests/test_template_adapter_contracts.py tests/test_general_pipeline.py \
+    tests/test_contract.py tests/test_api.py tests/test_cli.py tests/test_engine_runtime_contract.py
+  ```
+
+  结果：全部通过（121 项进度点，无失败）。
+
+- 全量 pytest（排除冻结 Web authority 用例）：
+
+  ```bash
+  PYTHONPATH=src .../python -m pytest -o "addopts=--strict-markers --no-cov" \
+    --ignore=tests/test_web_authority_contract.py
+  ```
+
+  结果：`996 passed in 25.67s`。此前单独运行 `tests/test_web_contract_snapshot.py` 时发现包内快照仍记录旧 manifest 哈希；运行 `scripts/export-web-contract-snapshot.py` 刷新 3 行后，该组 `5 passed`。
+
+- 冻结 Web authority 单独复核：
+
+  ```bash
+  PYTHONPATH=src .../python -m pytest --no-cov -q tests/test_web_authority_contract.py
+  ```
+
+  结果：`1 failed, 16 passed`。唯一失败仍是阶段三已记录的冻结 authority 9 项差异，包括 `motif.max_sites`、共享结果模块哈希及阶段二来源合同哈希；该冻结对照与 equivalence receipt 按计划留阶段五统一更新，未放宽测试或以刷新 snapshot 代替 authority 处理。
+
+- 类型、静态检查与差异检查：
+
+  ```bash
+  .../python -m mypy --strict src
+  .../ruff check src/glycornascout/engine.py src/glycornascout/template_adapter.py \
+    src/glycornascout/contract.py src/glycornascout/general_config.py \
+    src/glycornascout/general_contract.py tests/test_general_pipeline.py
+  .../ruff format --check <同一组 6 个文件>
+  git diff --check
+  ```
+
+  结果：mypy `Success: no issues found in 35 source files`；Ruff `All checks passed!`；格式检查 `6 files already formatted`；`git diff --check` 无输出。
+
+### 阶段四未验证项与交接
+
+- 公开产品级中英文 General 教程、导航、CLI/API 文档与配置示例尚未在本阶段成体系补齐；阶段四只完成 support matrix 和包内合同/测试，完整 `docs/` 页面与 i18n 同步留阶段五。
+- 未运行完整多物种参考重建、全量 FASTQ 或生产 Web 对照；`job5` 是小型合成夹具真实执行，用于验证绑定与公共产物合同，不代表完整数据科学验收。
+- `cutadapt-em-v1` 与 `legacy-primary-v1` 新任务拒绝分支和历史结果读取边界已有合同测试；真实历史结果复算仍按“执行器不可用则明确拒绝”的合同处理。
+- 阶段五仍需集中运行全量 pytest（含覆盖率门禁）、`mypy`、`ruff` 全体范围、`mkdocs build --strict`、i18n 校验、构建 wheel/sdist、`twine check`、隔离安装与 `.venv` 可编辑安装同步；并处理冻结 authority 与最终权威对照。
+- 既有 8 个 `.orig` 仍为未跟踪备份，不提交、不删除；`tmp/general-stage4-smoke-p1to5z7d/` 不进入 Git。
+- 下一阶段：阶段五，冻结源码、补齐全套双语文档与安装产物验收、处理 authority 对照并完成最终本地提交。
