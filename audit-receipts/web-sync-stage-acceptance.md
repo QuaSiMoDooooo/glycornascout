@@ -230,3 +230,111 @@ Cell21 新模板文件冻结值：
 - **未执行真实 FASTQ 级联／全量参考重建**：本阶段验证为小型合成夹具和合同回归，未重跑真实多 FASTQ、全物种参考或生产 Web 对照；不把测试夹具表述为完整科学实跑。该边界需在后续阶段按授权范围复核。
 - **未执行阶段五最终发布门禁**：全量 pytest、完整构建、wheel 隔离安装、twine、mkdocs 严格构建留待最终阶段集中运行。
 - 阶段二后续入口：阶段三，共享结果合同、QC/统计状态、rPAL 可估计性、Motif 上限与结果名称传递。
+
+## 阶段三：共享结果合同、QC/统计状态、rPAL 可估计性与 Motif 上限
+
+### 状态与工作树
+
+- 记录时间：`2026-12-20T19:45:05+08:00`。
+- 开发工作树：`/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217`。
+- 分支：`codex/glycornascout-web-sync-stage2-20261217`。
+- 阶段三开始基线：`624e90b`（阶段二验收记录提交）；阶段二实现提交为 `8429002686681d4653e23d86b2671256341b2a2b`。
+- 阶段三实现提交：`0a02bb9d0d2a198198e47754c536cdc36ca38f2a`。
+- 修改范围：15 个明确文件（13 个原已跟踪资源文件、新增 `comparison_status.py`、新增阶段三回归测试），实现提交统计 `631 insertions(+), 79 deletions(-)`。未修改正式 Web、相邻 `GlycoRNA_pipeline`、既有参考、生产结果或发布配置。
+- 临时落点：仅在 package 工作树 `tmp/` 内生成并删除本次快照核验临时文件；工作树外未新建调试产物。既有 8 个未跟踪 `.orig` 备份继续保留且未暂存。
+
+### 阶段三实现范围
+
+1. **候选与 RNA 身份、公共结果与缓存身份**
+   - `group_runtime.py`：`_merge_candidates()` 仅在 `pipeline_id != 'cell21'` 时把重复 `rna_id` 替换为 `candidate_id`；Cell21 多组汇总保留生物学 `rna_id`。
+   - `public_results.py`：`fold_change_status == 'not_applicable'` 时输出空 log2FC 并保留状态；注释连接优先 `original_candidate`，再回退 `original_rna`。
+   - `result_annotations.py`：纳入 `reference_snapshot/reference_revision/reference_variant/reference_schema` 和 `web_source_binding`；新增 `_compatible_signature()`，兼容 `candidate-annotations-v16` 且拒绝 reference 身份已变化的旧缓存；保留 package 公共 ID 脱敏和旧结果读取。
+   - `result_distributions.py`：缓存版本升至 `native-candidate-counts-v6`，签名纳入 reference 身份；兼容 v4/v5 读取边界并拒绝 reference/schema 变化后的旧缓存；保留现有 12 流程分布与公共脱敏逻辑。
+   - `comparison_status.py`：新增共享比较状态读取/应用/合并/行状态模块，保留设计期状态与运行期 `statistical`/`unavailable` 状态。
+
+2. **共享 QC 数值合同与输出一致性**
+   - `result_alignment.py`：`VERSION` 升至 6；新增 `measurement()` 和 `public_metrics()`，支持有限非负普通十进制与科学计数法，拒绝 NaN、Infinity、负数、溢出和非法类型；布尔度量规范化，未知字段不输出。
+   - `public_qc_rows()`、`legacy_tsv()` 与 `alignment_tsv()` 统一使用公共指标合同；Alignment TSV 保留明细 `value` 与显式 `status`（含 `not_applicable`），避免 JSON/TSV 丢字段。
+   - 保留 package 的 Alignment 摘要重建与缓存失效版本检查；未迁入 General Pipeline 专属 EM 结果构建分支。
+
+3. **比较状态在结果面板与筛选证据中的传递**
+   - `result_sections.py`：比较计划合并 `comparison-status.json`，证据预览输出 `comparison_status`、`comparison_reason`，QC 摘要使用 `public_metrics()`。
+   - `screening_evidence.py`：合入 runtime comparison status，输出不可用比较行与回退状态，不把描述性/不可比较结果补造为显著性结果。
+   - `screening_overview.py`：面板计划合并运行期状态，不可用面板显式标记 unavailable；缓存输入纳入 `comparison-status.json`，版本升至 3。
+
+4. **rPAL 可估计性保护**
+   - `replicate_bindings.py`：`bind_rpal_enrichment()` 在构造 `DESeqDataSetFromMatrix` 前检查 replicate 数和设计秩；不可估计时使用归一化矩阵的 `sweep()` 生成描述性效应及缺失 P/FDR；纠偏步骤允许缺少成对 IP/Control 的 replicate，并把缺失纠正值排除出均值。
+   - 用原生 `isolated-rpal-v4/25-biorixv-rPAL-seq` 模板实际执行绑定验证：绑定产物含 `replicated <-`、秩判定、条件 `DESeqDataSetFromMatrix`、`if (is.null(fitted))`、`sweep(counts[, selected, drop = FALSE], 2L, sf[selected], '/')` 与 `model_status <- 'descriptive'`，且不再调用 `counts(dds, normalized = TRUE)`。
+
+5. **Motif 独立上限**
+   - `motif_analysis.py`：`MAX_SITES = 50000`、`MAX_RNA_RECORDS = 20000` 分别独立；`prepare_windows()`、`prepare_inputs()`、`run_analysis()` 接受 `max_sites` 参数，RNA-level 仍使用独立记录上限。
+   - `motif_worker.py`：向 `run_analysis()` 显式传递 `MAX_SITES`。
+   - `web-contract-snapshot.json`：同步 `downstream_tools.motif.max_sites = 50000`、新 manifest 哈希及 4 个共享模块哈希。
+
+6. **参考输入名称核对**
+   - 只读核对 `prepared_roles.REQUIRED_ROLES`、`template_name()`、`AutoBuildPlan.as_dict()`、`download_plan()` 与 `PreparedRoleBuilder.build()` 的公开 source plan、下载落盘名和最终角色文件关系。
+   - 与 Web `reference_contracts.required_roles()` 的差异属于既有 schema/species 分发与离线来源适配；本轮未发现可复现的公开名称到实际输入不可用断层，因此不强行改动命名，也不新增额外测试。
+
+7. **资源清单与包内契约快照**
+   - `native-runtime/manifest.json`：`files=846`、`copied_files.web_modules=162`，更新 11 个修改模块并新增 `comparison_status.py` 哈希；manifest SHA-256 为 `9e9490365aa57806f82f5d2554f8194cf61108328dbfe2825b9a4006eeb8e1bb`。
+   - `scripts/export-web-contract-snapshot.py --check` 通过；包内 `web-contract-snapshot.json` 与包资源一致。该快照不等同于当前正式 Web 的 authority 结论，冻结 authority 留阶段五更新。
+
+### 阶段三验证命令与实际结果
+
+- 定向 pytest（受影响的共享结果、工具、参考、契约快照与锁文件范围）：
+
+  ```bash
+  cd /mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217
+  PYTHONPATH=src /mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist/.venv/bin/python -m pytest -o addopts="--strict-markers --no-cov" \
+    tests/test_results.py \
+    tests/test_engine_runtime_contract.py \
+    tests/test_result_commit_guards.py \
+    tests/test_public_contract_sanitization.py \
+    tests/test_tools_runtime.py \
+    tests/test_literature_scope_regressions.py \
+    tests/test_distribution.py \
+    tests/test_web_sync_shared_contracts.py \
+    tests/test_prepared_roles.py \
+    tests/test_web_adapter_config.py \
+    tests/test_web_contract_snapshot.py \
+    tests/test_source_lock.py
+  ```
+
+  结果：`210 passed in 9.26s`。新增 5 个最小回归夹具覆盖：QC 科学计数法/非法值及 Alignment TSV、Cell21 重复 `rna_id`、reference/schema 缓存失效、rPAL 可估计性绑定、Motif Site/RNA 独立上限。
+
+- 包含冻结 Web authority 比对的同一批测试：
+
+  ```bash
+  PYTHONPATH=src .../python -m pytest -o addopts="--strict-markers --no-cov" <上述 12 个文件> tests/test_web_authority_contract.py
+  ```
+
+  结果：`226 passed, 1 failed`（共 227 项）。唯一失败为 `test_web_authority_matches_every_checked_in_package_contract`，其原因是包内冻结的 `contracts/web-authority/2026-12-13/f1a17d4e/contract.json` 仍记录旧 `motif.max_sites=20000` 与旧模块哈希；比对器报告 9 项差异：`motif.max_sites`、`motif_analysis.py` 的 package/web 两个哈希、`public_results.py` 的 package/web 两个哈希、`result_annotations.py` 的 package 哈希、`result_distributions.py` 的 package/web 两个哈希，以及阶段二已形成的 `source_contract.py` package 哈希差异。该冻结 authority 与等价收据按阶段五要求更新，本阶段不通过放宽测试或回改科学实现消除差异。
+
+- 类型、静态与语法检查：
+
+  ```bash
+  .../python -m mypy --strict src
+  .../python -m ruff check src tests scripts
+  .../python -m ruff format --check src tests scripts
+  .../python -m py_compile <13 个修改/新增 Python 文件>
+  ```
+
+  结果：`mypy` `Success: no issues found in 32 source files`（仅既有 pyproject unused section 提示）；Ruff `All checks passed!`，格式检查 `112 files already formatted`；13 个 Python 文件语法编译通过。
+
+- 契约与 Git 审计：
+
+  ```bash
+  PYTHONPATH=src .../python scripts/export-web-contract-snapshot.py --check
+  git diff --cached --check
+  git-hygiene audit --repo <worktree> --threshold-mib 10 --max-siblings 100
+  ```
+
+  结果：Web 契约快照验证通过；暂存差异检查通过；候选审计 `OK: audited 23 Git candidate(s); no blocking findings above 10485760 bytes or 100 siblings`（23 = 15 个本次候选 + 8 个既有未跟踪 `.orig`，均未进入暂存）。
+
+### 阶段三未验证项与交接
+
+- `contracts/web-authority/2026-12-13/f1a17d4e/contract.json` 与对应 equivalence receipt 未在阶段三更新；上述 9 项 authority 差异留阶段五依据最终 Web 迁移范围和重新核验结果统一更新，不把包内 snapshot 刷新表述为生产等价。
+- General Pipeline 的公开入口、独立执行、EM/QC 全分支、General 专属结果与复算安全仍属阶段四；阶段三已完成其直接依赖的共享比较状态、QC 数值合同、Motif 上限和缓存身份基础。
+- 未执行真实 FASTQ 级联、全量参考重建或最终发布门禁；留待阶段五集中运行。
+- 既有 8 个 `.orig` 备份仍为未跟踪文件，不提交、不删除。
+- 下一阶段：阶段四，接入 General Pipeline 的公开配置、CLI/API、独立执行与结果体系。
