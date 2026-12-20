@@ -132,3 +132,101 @@ Cell21 新模板文件冻结值：
 - 状态：已完成。
 - 阶段一提交：`cf0473194eb6edd112028a5e2bb983fb88e51ce8`；该提交之后的记录修订提交仅补齐此提交号，不改变基线内容。
 - 下一阶段：阶段二，同步人类 RT-stop 参考与完整执行链。
+
+## 阶段二：同步人类 Cell21 RT-stop 参考合同与执行链
+
+### 状态与工作树
+
+- 记录时间：`2026-12-20T19:19:14+08:00`。
+- 开发工作树：`/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217`。
+- 分支：`codex/glycornascout-web-sync-stage2-20261217`。
+- 阶段二开始基线：`4d346d513af0008f0a0f2cf57b3433a2004e5fc3`（保留 `e3525a4299f0a8b51ed04d34550509dd81420473`、`cf0473194eb6edd112028a5e2bb983fb88e51ce8` 和阶段一补录历史）。
+- 阶段二核心实现提交：`8429002686681d4653e23d86b2671256341b2a2b`。
+- 修改范围：38 个明确文件，其中 26 个原已跟踪文件、11 个新增小型方法资源文件，以及为冻结上游 TSV 增加 1 条精确路径 whitespace 规则的 `.gitattributes`。未修改正式 Web、相邻 `GlycoRNA_pipeline`、既有参考目录或生产结果。
+- 临时落点：本轮未在 package 工作树外创建调试产物；本轮未提交的 8 个 `.orig` 备份位于同一工作树内，已明确排除，不进入暂存或提交。缓存、`.pyc`、`.part`、`.tmp`、`.rej` 未进入候选提交。
+
+### 阶段二实现范围
+
+1. **参考 revision/schema 单一合同**
+   - 在 `reference_cell21.py`、`reference_contracts.py` 中明确：
+     - `PAPERLIKE_REVISION = "paperlike-unified-sources-v3"`
+     - `PAPERLIKE_SCHEMA = "cell21-paperlike-repeat-trna-v1"`
+   - paperlike schema 仅允许人类 Cell21；revision/schema 冲突提前拒绝。
+   - 旧 unified Cell21 schema 保持可读，旧可选 `projection_*`／`reference_catalog` 角色继续兼容。
+   - 未把 revision/schema 扩展到全局 `EffectiveConfig`；由任务配置、参考 manifest、绑定收据和运行时校验共同承载，旧配置可读。
+
+2. **参考编译、上传与完整性链**
+   - synced Web 共享模块覆盖：`reference_builders.py`、`reference_integrity.py`、`raw_references.py`、`reference_uploads.py`、`unified_cell21_uploads.py`、`source_zip.py`、`compact_references.py`、`workflow_selection.py`、`source_compiler/compile_sources.py`、`source_compiler/source_contract.py`。
+   - paperlike 资产被拒绝走旧 concise 路径；缓存身份纳入 revision/schema/method contract；上传在昂贵构建前规范化并校验。
+   - `raw_references` 与构建产物写入解析后的 revision/schema、`web-assets.json`、`build-report.json`。
+
+3. **任务绑定与公开适配器**
+   - `uploaded_task.py` 将 revision/schema 写入任务 `config.yaml`、`references.json`、`uploaded_reference` 与 `task-binding.json`，并拒绝设计/manifest 冲突。
+   - Cell21 三个 adapter 同步：`cell21-analysis.py`、`cell21_cascade.py`、`workflow-runtime.py`；`adapter-contract.json` 更新三份 adapter SHA-256，保留 package 的 1v1、参数绑定、动态 SCOOPS 和 read-level 精确检验路径。
+   - `engine.py` 的 `build_design()` 支持 `reference_schema`，传入设计合同。
+
+4. **方法资源与打包清单**
+   - 新增并提交 11 个小文件：两份源头脚本（`freeze-cell21-human-method.py`、`prepare-cell21-paperlike.py`）、`cell21-human-reference-policy.json`、`cell21-human-reference/` 下 5 个合同/表文件、以及 3 个小型固定 filter FASTA。
+   - `native-runtime/manifest.json` 当前记录：`files=845`、`copied_files.web_modules=161`、`files` 中方法参考源 3 个。
+   - `source-lock.json` 同步 `method_resources` 与 `method_sources`；`source-lock` 生成器新增辅助函数只读回放结果与现有锁文件一致。
+   - 冻结 `trna-sequences.tsv` 保留 Web 原始字节与 SHA-256 `9a291aaee8caff349dd5946f36a4908e17f0204aba081a018fe9f624163c725f`；其 12 列数据行的尾部制表符按上游冻结内容保留，通过 `.gitattributes` 对单一精确路径设置 `whitespace=-trailing-space`，不改变解析字段和 `complete.json` 引用的哈希。
+
+5. **回归测试补充**
+   - 扩展 `test_unified_cell21_upload_contract.py`、`test_uploaded_task_contracts.py`、`test_source_lock.py`、`test_web_contract_snapshot.py`，覆盖 human-only paperlike、revision/schema 冲突、旧 unified schema 兼容、严格角色集合、任务绑定字段、锁文件方法资源与参考快照。
+
+### 阶段二验收命令与实际结果
+
+- 定向 pytest：
+
+  ```bash
+  cd /mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217
+  PYTHONPATH=src /mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist/.venv/bin/python -m pytest --no-cov     tests/test_runtime.py     tests/test_adapter_contract.py     tests/test_web_contract_snapshot.py     tests/test_unified_cell21_upload_contract.py     tests/test_source_lock.py     tests/test_uploaded_task_contracts.py     tests/test_engine_runtime_contract.py     tests/test_public_reference_manifest_runtime.py     tests/test_uploaded_reference_runtime.py
+  ```
+
+  结果：退出码 0，180 项测试通过。
+
+- 静态类型检查：
+
+  ```bash
+  /mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist/.venv/bin/python -m mypy --strict src
+  ```
+
+  结果：`Success: no issues found in 32 source files`（仅保留既有 pyproject unused section 提示）。
+
+- 受影响 Python 文件语法检查：对 `git diff --name-only -- '*.py'` 与新增 `.py` 逐个执行 `python -m py_compile`，全部通过。
+
+- package-owned 范围 Ruff：
+
+  ```bash
+  .../python -m ruff check scripts/generate-source-lock.py src/glycornascout/engine.py src/glycornascout/uploaded_task.py tests/test_source_lock.py tests/test_unified_cell21_upload_contract.py tests/test_uploaded_task_contracts.py tests/test_web_contract_snapshot.py
+  .../python -m ruff format --check <同一组 7 个文件>
+  ```
+
+  结果：`All checks passed!`，格式检查 7 files already formatted。
+
+- 项目配置下的标准 `ruff check src tests scripts`：退出码 0；`pyproject.toml` 已明确排除 `src/glycornascout/resources/adapters` 与 `src/glycornascout/resources/native-runtime`。直接检查同步的 Web/native 源码时存在继承自上游的 E501/C408 等风格差异；本轮未对这些 vendor/native 模板做大规模格式化，也未把该既有 lint 差异包装成本轮新增问题。仅修复了本轮 package-owned `uploaded_task.py` 的一处超长行及 5 个 package-owned 文件的格式。
+
+- 差异与卫生：
+
+  ```bash
+  git diff --cached --check
+  git-hygiene audit --repo <worktree> --threshold-mib 10 --max-siblings 100
+  ```
+
+  结果：`git diff --check` 通过（含单一 `.gitattributes` 精确豁免后）；`git-hygiene` 审计 46 个候选，摘要为 `OK: audited 46 Git candidate(s); no blocking findings above 10485760 bytes or 100 siblings`。
+
+- 清单与资源只读核对：
+  - `source_lock_method_resources_match=yes`
+  - `source_lock_method_sources_match=yes`
+  - `manifest files=845`；`copied_files.web_modules=161`；方法参考源 3 个。
+  - `cell21-human-reference/` 5 个文件、`method-reference-sources/` 3 个文件；`src/`、`tests/`、`scripts/` 未发现大于 10 MiB 的文件，未发现缓存/临时候选。
+
+- 提交与实际状态：核心实现已提交为 `8429002686681d4653e23d86b2671256341b2a2b`；本验收记录随后以独立 docs 提交保存。8 个 `.orig` 仍作为未跟踪备份保留，不进入 Git。
+
+### 阶段二未验证项与边界
+
+- **大型人类 Prepared 参考资产未随 wheel 内置**：本阶段同步了参考合同、方法资源、构建脚本、adapter 与 manifest，不把 Web 服务器绝对路径写入包；完整大型参考仍需外部 prepared source／custom ZIP／独立 auto-build，属于阶段四至阶段五安装产物联调范围。
+- **Dfam 未入 wheel**：继续通过固定 URL、缓存和 SHA-256 物化；本阶段未联网下载或重建 Dfam。
+- **未执行真实 FASTQ 级联／全量参考重建**：本阶段验证为小型合成夹具和合同回归，未重跑真实多 FASTQ、全物种参考或生产 Web 对照；不把测试夹具表述为完整科学实跑。该边界需在后续阶段按授权范围复核。
+- **未执行阶段五最终发布门禁**：全量 pytest、完整构建、wheel 隔离安装、twine、mkdocs 严格构建留待最终阶段集中运行。
+- 阶段二后续入口：阶段三，共享结果合同、QC/统计状态、rPAL 可估计性、Motif 上限与结果名称传递。
