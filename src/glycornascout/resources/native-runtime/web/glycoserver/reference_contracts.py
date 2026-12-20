@@ -10,11 +10,55 @@ import subprocess
 import tempfile
 
 FASTA = ('.fa', '.fa.gz', '.fasta', '.fasta.gz', '.fna', '.fna.gz')
+PAPERLIKE_REVISION = 'paperlike-unified-sources-v3'
+PAPERLIKE_SCHEMA = 'cell21-paperlike-repeat-trna-v1'
 
 
-def optional_roles(pid, reference_snapshot=None):
+def reference_method_contract(pid, species, root):
+    """Read the reference-declared RT-stop method contract for cache identity."""
+    if pid != 'cell21' or species != 'human':
+        return None
+    policy_path = Path(root)/'reference-policy.json'
+    if not policy_path.is_file():
+        return None
+    policy = json.loads(policy_path.read_text(encoding='utf-8'))
+    statistics = policy.get('statistics') or {}
+    trna = policy.get('trna') or {}
+    contract = {
+        'repeat': statistics.get('repeat_filter'),
+        'trna': trna.get('alignment_filter'),
+        'genome': statistics.get('genome_filter'),
+        'trna_cca_policy': trna.get('cca_policy'),
+        'trna_deduplication': trna.get('deduplication'),
+    }
+    return {key: value for key, value in contract.items() if value is not None} or None
+
+
+def _resolve_reference_schema(pid, species, reference_revision, requested_schema):
+    if (reference_revision == PAPERLIKE_REVISION
+            or requested_schema == PAPERLIKE_SCHEMA):
+        if pid != 'cell21' or species != 'human':
+            raise ValueError('The selected Cell21 reference schema is human-specific')
+        if (reference_revision is not None
+                and reference_revision != PAPERLIKE_REVISION):
+            raise ValueError('The selected Cell21 reference revision conflicts with its schema')
+        if (requested_schema is not None
+                and requested_schema != PAPERLIKE_SCHEMA):
+            raise ValueError('The selected Cell21 reference schema conflicts with its revision')
+        return PAPERLIKE_SCHEMA
+    return requested_schema
+
+
+def reference_schema(pid, species, reference_revision=None, reference_schema=None):
+    return _resolve_reference_schema(pid, species, reference_revision, reference_schema)
+
+
+def optional_roles(pid, reference_snapshot=None, reference_revision=None,
+                   reference_schema=None):
     """Annotation-only additions preserve existing source-only upload contracts."""
     if pid == 'cell21' and reference_snapshot == 'unified-2026-11-07-v1':
+        if reference_revision == PAPERLIKE_REVISION or reference_schema == PAPERLIKE_SCHEMA:
+            return set()
         return {'reference_catalog', 'projection_repeat', 'projection_trna', 'projection_loci'}
     if pid == 'ev' and reference_snapshot == 'unified-2026-11-07-v1':
         return {'rna_fasta'}
@@ -100,7 +144,13 @@ def cell24_metadata(root, species, fasta):
     return destination
 
 
-def required_roles(pid, species, reference_snapshot=None, reference_revision=None):
+def required_roles(pid, species, reference_snapshot=None, reference_revision=None,
+                   reference_schema=None):
+    selected_schema = _resolve_reference_schema(
+        pid, species, reference_revision, reference_schema)
+    if pid == 'cell21' and selected_schema == PAPERLIKE_SCHEMA:
+        from .reference_cell21 import PAPERLIKE_REQUIRED
+        return PAPERLIKE_REQUIRED | {role+'_fasta' for role in ('DV', 'ZV', 'HCV_JFH1', 'retroviral')} | {'retroviral_metadata'}
     if pid == 'cell21' and reference_snapshot == 'unified-2026-11-07-v1':
         from .unified_cell21_uploads import roles
         return roles(species)
@@ -233,6 +283,27 @@ def prepared_sources(pid, species):
                       genome=indexed_fasta(pid, species, 'genome', native['genome']) if species == 'human' else folder/'genome.fa',
                       annotation=Path(native['annotation']), metadata=Path(native['metadata']),
                       compatible_annotation=folder/'annotation.genome-compatible.bed')
+        manifest_path = root/'web-assets.json'
+        manifest = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+        variant = native.get('reference_variant') or manifest.get('reference_variant')
+        reference_revision = native.get('reference_revision') or manifest.get('reference_revision') or variant
+        selected_schema = reference_schema(
+            pid, species, reference_revision, manifest.get('reference_schema'))
+        if selected_schema == PAPERLIKE_SCHEMA:
+            reference_revision = PAPERLIKE_REVISION
+            if manifest.get('species') != species or manifest.get('pipeline_id') != pid:
+                raise ValueError('Selected Cell21 reference manifest has an incompatible identity')
+            result = {role: Path(native['genome_fasta' if role == 'genome' else role])
+                      for role in required_roles(pid, species, native.get('reference_snapshot'),
+                                                 reference_revision, reference_schema=selected_schema)}
+            reference_snapshot = manifest.get('reference_snapshot')
+            method_contract = reference_method_contract(pid, species, root)
+            audit_reference(pid, species, result, SERVER/'runtime/reference-annotations'/pid/species/'library-integrity.json',
+                            reference_snapshot=reference_snapshot,
+                            reference_revision=reference_revision,
+                            reference_schema=selected_schema,
+                            method_contract=method_contract)
+            return result
         bundle = json.loads((root/'main/config/bundle.json').read_text())
         if species == 'human':
             for role in ('DV', 'ZV', 'HCV_JFH1', 'retroviral'):
@@ -254,7 +325,15 @@ def prepared_sources(pid, species):
         annotation = coordinate_sidecar(root, species, result)
         if annotation:
             result['rna_coordinates'] = annotation
-    if not required_roles(pid, species) <= set(result) <= required_roles(pid, species) | optional_roles(pid):
+    reference_snapshot = native.get('reference_snapshot')
+    reference_revision = native.get('reference_revision') or (
+        json.loads((Path(settings(pid)['references'][species])/'web-assets.json').read_text()).get('reference_variant')
+        if (Path(settings(pid)['references'][species])/'web-assets.json').is_file() else None)
+    selected_schema = reference_schema(pid, species, reference_revision, native.get('reference_schema'))
+    if not required_roles(pid, species, reference_snapshot, reference_revision,
+                          reference_schema=selected_schema) <= set(result) <= required_roles(
+            pid, species, reference_snapshot, reference_revision,
+            reference_schema=selected_schema) | optional_roles(pid, reference_snapshot, reference_revision, selected_schema):
         raise ValueError(f'Incomplete source-reference contract: {pid}/{species}')
     for role,path in result.items():
         if not path.is_file(): raise ValueError(f'Missing prepared {pid}/{species}/{role}: {path}')
@@ -262,16 +341,39 @@ def prepared_sources(pid, species):
             raise ValueError(f'Empty prepared reference: {role}')
     from .reference_integrity import audit_reference
     from .workflow import ROOT as SERVER
-    audit_reference(pid, species, result, SERVER/'runtime/reference-annotations'/pid/species/'library-integrity.json')
+    method_contract = reference_method_contract(pid, species, Path(settings(pid)['references'][species]))
+    audit_reference(pid, species, result, SERVER/'runtime/reference-annotations'/pid/species/'library-integrity.json',
+                    reference_snapshot=reference_snapshot, reference_revision=reference_revision,
+                    reference_schema=selected_schema, method_contract=method_contract)
     return result
 
 
 def source_manifest(pid, species):
     from .literature import settings
+    from .literature_results import assets
     from .reference_integrity import audit_reference, summary
     from .workflow import ROOT as SERVER
     sources = prepared_sources(pid, species)
-    audit = audit_reference(pid, species, sources, SERVER/'runtime/reference-annotations'/pid/species/'library-integrity.json')
+    native = dict(assets(pid, species))
+    web_assets = Path(settings(pid)['references'][species])/'web-assets.json'
+    if web_assets.is_file():
+        manifest_assets = json.loads(web_assets.read_text())
+        native['reference_snapshot'] = manifest_assets.get('reference_snapshot')
+        native['reference_revision'] = manifest_assets.get('reference_revision') or manifest_assets.get('reference_variant')
+        native['reference_variant'] = manifest_assets.get('reference_variant') or manifest_assets.get('reference_revision')
+        native['reference_schema'] = manifest_assets.get('reference_schema')
+        bundle_path = Path(settings(pid)['references'][species])/'main/config/bundle.json'
+        if bundle_path.is_file():
+            native['assembly'] = json.loads(bundle_path.read_text()).get('assembly') or native.get('assembly')
+    reference_snapshot = native.get('reference_snapshot')
+    reference_revision = native.get('reference_revision')
+    native['reference_schema'] = reference_schema(
+        pid, species, reference_revision, native.get('reference_schema'))
+    method_contract = reference_method_contract(pid, species, Path(settings(pid)['references'][species]))
+    audit = audit_reference(pid, species, sources, SERVER/'runtime/reference-annotations'/pid/species/'library-integrity.json',
+                            reference_snapshot=reference_snapshot, reference_revision=reference_revision,
+                            reference_schema=native['reference_schema'],
+                            method_contract=method_contract)
     files=[]
     for role,path in sources.items():
         suffix = ''.join(path.suffixes)
@@ -280,10 +382,15 @@ def source_manifest(pid, species):
         elif suffix.endswith('.gtf'): suffix = '.gtf'
         elif role == 'transcript_family': suffix = '.csv'
         elif role in {'annotation','compatible_annotation','features'}: suffix = '.bed'
+        elif role in {'repeat_segments','trna_sequences'}: suffix = '.tsv'
         else: suffix = '.tsv.gz' if path.name.endswith('.gz') else '.tsv'
         files.append(dict(path=role+suffix, role=role, required=True,
                           format='FASTA' if path.name.endswith(FASTA) else 'GTF' if role=='gtf' else 'BED' if suffix=='.bed' else 'CSV' if suffix=='.csv' else 'TSV'))
-    return dict(contract_version=3,pipeline_id=pid,species=species,reference_root='reference',
+    return dict(contract_version=3,
+                pipeline_id=pid,species=species,reference_root='reference',
+                reference_snapshot=reference_snapshot, reference_revision=reference_revision,
+                reference_variant=reference_revision,
+                reference_schema=native.get('reference_schema'),
                 annotation_integrity=summary(audit),
-                assembly='Literature bundle · '+Path(settings(pid)['references'][species]).name,
+                assembly=native.get('assembly') or 'Literature bundle · '+Path(settings(pid)['references'][species]).name,
                 files=files,index_policy='Built in the job from uploaded source files')

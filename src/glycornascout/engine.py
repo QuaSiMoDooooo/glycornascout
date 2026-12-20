@@ -368,6 +368,7 @@ def build_design(
     *,
     reference_snapshot: str | None,
     reference_revision: str | None,
+    reference_schema: str | None = None,
     design_species: str | None = None,
     adapter_parameters: dict[str, int | float] | None = None,
     replicate_mode: str | None = None,
@@ -392,6 +393,7 @@ def build_design(
         assembly=assembly,
         reference_snapshot=reference_snapshot,
         reference_revision=reference_revision,
+        reference_schema=reference_schema,
         sample_source=None,
         example_mode=None,
         example_start="fastq",
@@ -1222,6 +1224,7 @@ class WebserverEngine:
                 reference_bundle if config.reference.root is not None else None
             )
             reference_input_schema = None
+            reference_schema = None
             if config.reference.mode == "prepared":
                 reference_source = "literature"
                 reference = f"{native_key}:{config.species}"
@@ -1233,6 +1236,7 @@ class WebserverEngine:
                     )
                 snapshot = template.get("reference_snapshot")
                 revision = template.get("reference_revision")
+                reference_schema = template.get("reference_schema")
             else:
                 if reference_bundle is None:
                     raise ConfigurationError("custom references require a source-only ZIP bundle")
@@ -1259,6 +1263,7 @@ class WebserverEngine:
                 )
                 snapshot = None
                 revision = None
+                reference_schema = None
             effective = read_effective(output)
             execution_config = config.model_copy(
                 update={
@@ -1274,6 +1279,7 @@ class WebserverEngine:
                 assembly,
                 reference_snapshot=snapshot,
                 reference_revision=revision,
+                reference_schema=reference_schema,
                 design_species=design_species,
                 adapter_parameters=effective.adapter_parameters,
                 replicate_mode=effective.replicate_mode,

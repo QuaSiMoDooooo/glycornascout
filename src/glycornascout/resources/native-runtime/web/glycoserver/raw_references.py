@@ -62,6 +62,18 @@ def source_seals(paths):
             for key, value in paths.items() if key.startswith('source__')}
 
 
+def reference_method(design):
+    from .reference_contracts import PAPERLIKE_REVISION, PAPERLIKE_SCHEMA, reference_schema
+    if design.get('pipeline_id') != 'cell21' or design.get('species') != 'human':
+        return {}
+    selected_schema = reference_schema(
+        design.get('pipeline_id'), design.get('species'),
+        design.get('reference_revision'), design.get('reference_schema'))
+    if selected_schema == PAPERLIKE_SCHEMA:
+        return dict(reference_revision=PAPERLIKE_REVISION, reference_schema=PAPERLIKE_SCHEMA)
+    return {}
+
+
 def normalize_direct(directory, design, paths):
     """Compile sealed originals into an internal immutable native source bundle."""
     sources = validate_direct_paths(design, paths)
@@ -71,15 +83,19 @@ def normalize_direct(directory, design, paths):
     with (work/'conversion.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         seals = source_seals(sources)
+        expected_method = reference_method(design)
         if receipt.is_file():
             saved = json.loads(receipt.read_text())
             if (saved['sources'] != seals or sha(output) != saved['output_sha256']
-                    or saved.get('input_schema', ORIGINAL_SCHEMA) != design['reference_input_schema']):
+                    or saved.get('input_schema', ORIGINAL_SCHEMA) != design['reference_input_schema']
+                    or saved['manifest'].get('reference_revision') != expected_method.get('reference_revision')
+                    or saved['manifest'].get('reference_schema') != expected_method.get('reference_schema')):
                 raise ValueError('Original reference sources changed after compilation')
         else:
             manifest = dict(pipeline_id=design['pipeline_id'], species=design['species'],
                             assembly=design['assembly'], direct_sources=True,
                             source_schema=design['reference_input_schema'], files=[])
+            manifest.update(expected_method)
             native, files = expand(manifest, sources, work/'compiled')
             temporary = output.with_suffix('.part')
             with zipfile.ZipFile(temporary, 'w', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
@@ -88,7 +104,9 @@ def normalize_direct(directory, design, paths):
                     archive.write(files[row['role']], native['reference_root']+'/'+row['path'])
             temporary.replace(output)
             receipt.write_bytes(encoded(dict(input_schema=design['reference_input_schema'], sources=seals,
-                                            output_sha256=sha(output), manifest=native)))
+                                            output_sha256=sha(output), manifest=native,
+                                            reference_revision=native.get('reference_revision'),
+                                            reference_schema=native.get('reference_schema'))))
     return dict({key: value for key, value in paths.items() if not key.startswith('source__')},
                 reference_bundle=str(output))
 
@@ -282,15 +300,25 @@ def expand(manifest, paths, destination):
         raise ValueError('Original database source compilation failed: '+(' '.join(detail))+
                          '; inspect the task reference compilation log')
     files = {r:Path(p) for r,p in json.loads(output.read_text()).items()}
-    from .reference_contracts import required_roles,optional_roles
+    from .reference_contracts import (PAPERLIKE_REVISION, PAPERLIKE_SCHEMA,
+        optional_roles, reference_schema as normalize_reference_schema, required_roles)
     revision = {'spcgrna':'native-target-v2','tnorna':'native-target-v2','rpal':'source-supported-v2',
                 'vegf':'native-curated-v2','ev':'source-sequences-v3'}.get(manifest['pipeline_id'])
+    selected_schema = normalize_reference_schema(
+        manifest['pipeline_id'], manifest['species'],
+        manifest.get('reference_revision'), manifest.get('reference_schema'))
+    if selected_schema == PAPERLIKE_SCHEMA:
+        revision = PAPERLIKE_REVISION
     native = dict(contract_version=3,pipeline_id=manifest['pipeline_id'],species=manifest['species'],
                   assembly=manifest['assembly'],reference_snapshot='unified-2026-11-07-v1',reference_root='reference',files=[])
     if revision:
         native['reference_revision'] = revision
-    required = required_roles(native['pipeline_id'],native['species'],native['reference_snapshot'],revision)
-    allowed = required | optional_roles(native['pipeline_id'],native['reference_snapshot'])
+    if selected_schema:
+        native['reference_schema'] = selected_schema
+    required = required_roles(native['pipeline_id'],native['species'],native['reference_snapshot'],
+                              revision, reference_schema=selected_schema)
+    allowed = required | optional_roles(native['pipeline_id'],native['reference_snapshot'],
+                                       revision, selected_schema)
     if not required <= set(files) <= allowed:
         raise ValueError('Raw database compiler did not generate the complete native workflow inputs')
     for role,path in files.items():

@@ -15,6 +15,44 @@ import numpy as np
 MAPQ_VALUES = (30, 42)
 TAG_FILTERS = ("unique", "perfect_unique")
 
+
+def load_repeat_segments(path):
+    if not path:
+        return {}
+    segments = {}
+    seen = set()
+    with Path(path).open(encoding="utf-8") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            reference_id = row["reference_id"] if "reference_id" in row else "Repeat_regions"
+            member_id = row["source_reference_id"]
+            start = int(row["segment_start_0"])
+            end = int(row["segment_end_0"])
+            if member_id in seen:
+                raise ValueError(f"Duplicate repeat member: {member_id}")
+            if start < 0 or end <= start:
+                raise ValueError(f"Invalid repeat window: {member_id}")
+            seen.add(member_id)
+            segments.setdefault(reference_id, []).append((member_id, start, end))
+    for rows in segments.values():
+        rows.sort(key=lambda item: item[1])
+        for left, right in zip(rows, rows[1:]):
+            if right[1] < left[2]:
+                raise ValueError("Overlapping repeat segment windows")
+    return segments
+
+
+def repeat_signal_key(stage_name, chrom, position, segments):
+    raw_key = f"{chrom}:{position}"
+    if stage_name != "repeat" or not segments:
+        return raw_key
+    if chrom not in segments:
+        raise ValueError(f"Repeat segment table lacks container: {chrom}")
+    for member_id, start, end in segments[chrom]:
+        if start <= position < end:
+            return f"{member_id}:{position - start}"
+    return raw_key
+
+
 @lru_cache(maxsize=None)
 def bowtie2_version(executable: str) -> tuple[int, int, int] | None:
     completed = subprocess.run([executable, "--version"], capture_output=True, text=True, check=True)
@@ -138,7 +176,9 @@ def run_stage(
     aligner_args: list[str] | None = None,
     signal_weight: str = "molecule",
     rtstop_rule: str = "plus=start-1;minus=end+1",
+    repeat_segments=None,
 ) -> tuple[dict, dict]:
+    segments = load_repeat_segments(repeat_segments)
     command = [bowtie2]
     if unaligned_format == "gzip" and not requires_legacy_unaligned_workaround(bowtie2):
         command.append("--no-unal")
@@ -198,7 +238,9 @@ def run_stage(
                 reference_counts[key][chrom] += read_weight
                 if position < 0:
                     continue
-                signal_key = f"{canonical_chrom(chrom) if stage_name.endswith('genome') else chrom}:{position}"
+                signal_key = repeat_signal_key(stage_name, chrom, position, segments)
+                if stage_name.endswith("genome"):
+                    signal_key = f"{canonical_chrom(chrom)}:{position}"
                 rtstops_unmasked[key][strand][signal_key] += read_weight
                 if masker is None or not masker.overlaps(chrom, start, end, strand):
                     rtstops[key][strand][signal_key] += read_weight
@@ -236,5 +278,3 @@ def run_stage(
         },
     }
     return stats, signal
-
-

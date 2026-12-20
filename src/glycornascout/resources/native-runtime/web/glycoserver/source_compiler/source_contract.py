@@ -21,6 +21,24 @@ CONFIGURATION_FILES = {
     'ncbi-gene-sources.json',
     'cell24-precursor-sources.json',
     'species.json',
+    'cell21-reference-policy.json',
+    'cell21-human-reference-policy.json',
+    'cell21-repeat-filter-policy.json',
+    'method-reference-sources.json',
+    'cell21-human-reference/annotation-admission.tsv',
+    'cell21-human-reference/repeat-segments.tsv',
+    'cell21-human-reference/trna-sequences.tsv',
+    'cell21-human-reference/reference-policy.json',
+    'cell21-human-reference/complete.json',
+}
+CELL21_HUMAN_METHOD_DIRECTORY = 'cell21-human-reference'
+METHOD_RESOURCE_FILES = {
+    'annotation-admission.tsv', 'reference-policy.json',
+    'repeat-segments.tsv', 'trna-sequences.tsv', 'complete.json',
+}
+METHOD_SOURCE_IDS = {
+    'cell21-human-filter-DV', 'cell21-human-filter-ZV',
+    'cell21-human-filter-HCV_JFH1', 'dfam-human-consensus',
 }
 
 
@@ -30,6 +48,73 @@ def _sha256_file(path):
         for chunk in iter(lambda: stream.read(8 * 1024 * 1024), b''):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _valid_checksum(value):
+    return (isinstance(value, str) and len(value) == 64
+            and all(character in '0123456789abcdef' for character in value))
+
+
+def _safe_relative_path(value):
+    return (isinstance(value, str) and '\\' not in value and not Path(value).is_absolute()
+            and all(part not in {'', '.', '..'} for part in value.split('/')))
+
+
+def _validate_method_resources(value):
+    if not isinstance(value, dict) or set(value) != {'cell21-human-reference'}:
+        raise ValueError('The packaged source lock has an incomplete method-resource contract')
+    record = value['cell21-human-reference']
+    if not isinstance(record, dict) or record.get('directory') != CELL21_HUMAN_METHOD_DIRECTORY:
+        raise ValueError('The packaged human Cell21 method-resource directory differs')
+    if record.get('receipt') != 'complete.json':
+        raise ValueError('The packaged human Cell21 method-resource receipt differs')
+    directory = ROOT/'config'/CELL21_HUMAN_METHOD_DIRECTORY
+    receipt_path = directory/'complete.json'
+    if not _valid_checksum(record.get('receipt_sha256')) or not receipt_path.is_file():
+        raise ValueError('The packaged human Cell21 method-resource receipt is missing or invalid')
+    if _sha256_file(receipt_path) != record['receipt_sha256']:
+        raise ValueError('The packaged human Cell21 method-resource receipt differs')
+    files = record.get('files')
+    if not isinstance(files, dict) or set(files) != METHOD_RESOURCE_FILES:
+        raise ValueError('The packaged human Cell21 method-resource inventory is incomplete')
+    for name, item in files.items():
+        if not isinstance(item, dict) or not _valid_checksum(item.get('sha256')):
+            raise ValueError('The packaged human Cell21 method-resource checksum is invalid: '+name)
+        path = directory/name
+        if not path.is_file() or path.stat().st_size != item.get('bytes') or _sha256_file(path) != item['sha256']:
+            raise ValueError('The packaged human Cell21 method resource differs: '+name)
+    receipt = json.loads(receipt_path.read_text(encoding='utf-8'))
+    policy = json.loads((ROOT/'config/cell21-human-reference-policy.json').read_text(encoding='utf-8'))
+    if not isinstance(receipt, dict) or receipt.get('status') != 'fixed_method_resources_verified':
+        raise ValueError('The packaged human Cell21 method resources lack a verified receipt')
+    revision = receipt.get('reference_revision')
+    schema = receipt.get('reference_schema')
+    accepted = receipt.get('accepted_reference_manifest_sha256')
+    if (record.get('reference_revision') != revision or record.get('reference_schema') != schema
+            or policy.get('revision') != revision or policy.get('schema') != schema
+            or policy.get('method_directory') != 'config/'+CELL21_HUMAN_METHOD_DIRECTORY
+            or policy.get('method_receipt') != 'complete.json'
+            or policy.get('annotation_admission') != 'annotation-admission.tsv'
+            or policy.get('repeat_segments') != 'repeat-segments.tsv'
+            or policy.get('trna_sequences') != 'trna-sequences.tsv'
+            or not _valid_checksum(accepted) or record.get('accepted_reference_manifest_sha256') != accepted):
+        raise ValueError('The packaged human Cell21 method resources differ from their selected policy')
+    receipt_files = receipt.get('files')
+    if not isinstance(receipt_files, dict) or set(receipt_files) != METHOD_RESOURCE_FILES-{'complete.json'}:
+        raise ValueError('The packaged human Cell21 method-resource receipt inventory differs')
+    for name, item in receipt_files.items():
+        if (not isinstance(item, dict) or item.get('bytes') != files[name]['bytes']
+                or item.get('sha256') != files[name]['sha256']):
+            raise ValueError('The packaged human Cell21 method-resource receipt differs: '+name)
+
+
+def _validate_method_sources(value):
+    if not isinstance(value, dict) or set(value) != METHOD_SOURCE_IDS:
+        raise ValueError('The packaged source lock has an incomplete fixed method-source contract')
+    for identifier, record in value.items():
+        if (not isinstance(record, dict) or not _safe_relative_path(record.get('path'))
+                or not _valid_checksum(record.get('sha256'))):
+            raise ValueError('The packaged source lock has an invalid fixed method source: '+identifier)
 
 
 @lru_cache(maxsize=16)
@@ -58,6 +143,8 @@ def _validate_source_lock(value):
         path = ROOT / 'config' / name
         if not path.is_file() or _sha256_file(path) != checksum:
             raise ValueError(f'The packaged source lock configuration differs for {name}')
+    _validate_method_resources(value.get('method_resources'))
+    _validate_method_sources(value.get('method_sources'))
     sources = value.get('sources')
     if not isinstance(sources, dict) or not sources:
         raise ValueError('The packaged source lock has no static source records')

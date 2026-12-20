@@ -1,6 +1,6 @@
 {
   "adapter_contract": {
-    "contract_sha256": "f33dd5aa3180d5afb2acc92af5663aa6047ea18a1fd9b12615bcfdd1901edfd1",
+    "contract_sha256": "f916b5d5959b3c08d98ad1fe3d6a3824e53ddc13b8d0277c6af9f6603af6f2ff",
     "contract_version": "unified-native-adapters-2026-12-10"
   },
   "downstream_tools": {
@@ -111,7 +111,7 @@
     "source_artifact_validation": "84-profile catalogue plus fresh per-use Prepared source verification",
     "status": "verified_unified_bindings_pending_complete_production_acceptance"
   },
-  "native_runtime_manifest_sha256": "431041e8b998ed4cb70c9f807561c3ac4e968eeff7108302b4639a06efc97790",
+  "native_runtime_manifest_sha256": "f6e45d282fd269e75bad3cc63397b5a03b8d6dc76047f7eadec673b6fa99c29f",
   "native_source_hashes": {
     "glycoserver/literature.py": "8d9366c5de8559d1aa29bfa1effb6ac4e7641f1350600c450617bf63a7126183",
     "glycoserver/motif_analysis.py": "a3ccbfaa27966ee5655825cdbd74066f47dce7de72d5b42cfe9a8e892a8c7eb7",
@@ -121,7 +121,7 @@
     "glycoserver/result_annotations.py": "de53ec5e1e0ea53bff3e9ece145a360096055227f7e7a9cbccf05d0378472449",
     "glycoserver/result_distributions.py": "22b5fa3fba0f1f0b10e82c5f8a0eacafc2771f8efa9ddcd117451d7fd3f4a5ed",
     "glycoserver/sample_schema.py": "f4fe0d05c3ffd8b4902b239a4026c77bd49d6e9afe94bee880412caa00b2b66b",
-    "glycoserver/source_compiler/source_contract.py": "4d935a275f55ad1891e15dfb037396ef1609eca7745ec2da7f43429452568f37",
+    "glycoserver/source_compiler/source_contract.py": "9e4aa25a84cab222717c1c7991f213971e3887cc72f2363b88ec07ef803eaf7c",
     "glycoserver/workflow.py": "4f737571e8bd44d4a08ae08c13056675f3f05d074300dec31e02b69a5637ab17"
   },
   "parameter_contracts": {
@@ -1123,7 +1123,7 @@
   },
   "schema_version": 1,
   "snapshot_kind": "package-visible-web-science-contract",
-  "source_lock_sha256": "19aa051d6986b53c9c1aa075a7a5cf1410abb19904d2c322fd335fec71cc13d8",
+  "source_lock_sha256": "afc769e4dddd686c4cfe54cf55cc9fa0412738dbaa4d3031c02e310fc83659b8",
   "web_authority_contract_sha256": "aec9eb49a1ba8f806317d8696f750439d32ff71ce55a037e3f0f81356734cda0",
   "web_comparison_cases": [
     {
@@ -1586,7 +1586,7 @@
         },
         "engine_key": "cell21",
         "replicate_mode": "single_library_site_cascade",
-        "resource_contract_sha256": "3c7e58935e86dc689eba6ceaccb419bad77758030fa286f5efa388abc8346627",
+        "resource_contract_sha256": "ca960c9b1b00f8defcca5d3c8f695271e5775630b1151b3f05c92a470c4fedf0",
         "resource_count": 11,
         "template_provenance_sha256": "d22e7949760aefbd24d1190c87cfade0c43294846266c93c6e4af135ae54fa21",
         "template_revision": "complete-source-upload-v2"

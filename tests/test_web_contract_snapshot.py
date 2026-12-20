@@ -19,7 +19,7 @@ SNAPSHOT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
 AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
 RECEIPT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json"
 EXPORTER = ROOT / "scripts/export-web-contract-snapshot.py"
-SOURCE_LOCK_SHA256 = "19aa051d6986b53c9c1aa075a7a5cf1410abb19904d2c322fd335fec71cc13d8"
+SOURCE_LOCK_SHA256 = "afc769e4dddd686c4cfe54cf55cc9fa0412738dbaa4d3031c02e310fc83659b8"
 
 
 def _builder() -> Callable[[], dict[str, Any]]:

@@ -2,7 +2,7 @@
 # Purpose: Execute provenance-tracked paper-specific RNA preprocessing and quantification stages
 # Created: 2026-10-30
 # Creator: Quasimodo
-# Last modified: 2026-12-10
+# Last modified: 2026-12-15
 
 import argparse
 import collections
@@ -1327,6 +1327,28 @@ class Runner:
         counts = collections.Counter()
         qc = {}
         current = Path(fastq)
+        paperlike = bool(self.assets.get("repeat_segments") and self.assets.get("trna_sequences"))
+        filters = self.config["parameters"].get(
+            "cell21_rtstop_filters",
+            {
+                "repeat": str(integer("mapq")),
+                "trna": "unique" if paperlike else str(integer("mapq")),
+                "genome": str(integer("mapq")),
+            },
+        )
+        if not paperlike:
+            filters = {
+                "repeat": str(integer("mapq")),
+                "trna": str(integer("mapq")),
+                "genome": str(integer("mapq")),
+            }
+            for name in ("DV", "ZV", "HCV_JFH1", "retroviral"):
+                filters[name] = str(integer("mapq"))
+        expected_filters = {"repeat", "trna", "genome"}
+        if not paperlike:
+            expected_filters.update({"DV", "ZV", "HCV_JFH1", "retroviral"})
+        if set(filters) != expected_filters:
+            raise ValueError(f"Invalid Cell21 RT-stop filters: {filters}")
         # Human retains all original filters; other species use their rebuilt cascade.
         stages = cell21_stages(self.species, self.assets)
         bowtie = Path(self.config["tools"]["cell21_bowtie2"])
@@ -1346,13 +1368,17 @@ class Runner:
                 aligner_args=None,
                 signal_weight="molecule",
                 rtstop_rule=self.config["parameters"]["rtstop_rule"],
+                repeat_segments=self.assets.get("repeat_segments") if name == "repeat" else None,
             )
             if not stats["conservation_ok"]:
                 raise ValueError(f"Cascade accounting failure: {self.sid}/{name}")
+            selected_filter = filters[name] if name in filters else "30"
+            if selected_filter not in signal["rtstops_unmasked"]:
+                raise ValueError(f"Missing RT-stop filter {selected_filter}: {self.sid}/{name}")
+            stats["selected_rtstop_filter"] = selected_filter
             save_json(self.result / (name + ".signal.json"), {"stats": stats, "signal": signal})
             if name in ["repeat", "trna", "genome"]:
-                mapq = str(integer("mapq"))
-                for strand, values in signal["rtstops_unmasked"][mapq].items():
+                for strand, values in signal["rtstops_unmasked"][selected_filter].items():
                     for key, value in values.items():
                         counts[name + "|" + strand + "|" + key] += value
             qc[name] = stats

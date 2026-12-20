@@ -21,6 +21,8 @@ from glycornascout.prepared_roles import COORDINATE_REQUIRED
 from glycornascout.runtime import RuntimePaths, workflow_from_engine
 
 _TASK_MODULE_SHA = "1b3ec6e7744f6cd5137cc7056b1167de792a29b81fd62f9211005f48a5f32ecb"
+_PAPERLIKE_REVISION = "paperlike-unified-sources-v3"
+_PAPERLIKE_SCHEMA = "cell21-paperlike-repeat-trna-v1"
 
 
 def _task_helpers(base: Path) -> ModuleType:
@@ -108,6 +110,29 @@ def make_sealed_task(
             frozen = list(csv.DictReader(stream, delimiter="\t"))
         rows = helpers.native_samples(design, frozen, paths, raw.validate_groups)
 
+    revision = manifest.get("reference_revision")
+    schema = manifest.get("reference_schema")
+    if revision == _PAPERLIKE_REVISION or schema == _PAPERLIKE_SCHEMA:
+        if (
+            pid != "cell21"
+            or species != "human"
+            or revision not in (None, _PAPERLIKE_REVISION)
+            or schema not in (None, _PAPERLIKE_SCHEMA)
+        ):
+            raise ReferenceError(
+                "The selected Cell21 reference schema is human-specific or incompatible"
+            )
+        if revision is None:
+            manifest["reference_revision"] = _PAPERLIKE_REVISION
+        if schema is None:
+            manifest["reference_schema"] = _PAPERLIKE_SCHEMA
+    for field in ("reference_snapshot", "reference_revision", "reference_schema"):
+        expected = design.get(field)
+        actual = manifest.get(field)
+        if expected is not None and actual is not None and expected != actual:
+            raise ReferenceError(f"Reference {field} differs from the submitted design")
+        if actual is not None:
+            design[field] = actual
     snapshot = registry.stage_template(base, binding, directory / "native-template")
     before = _hashes(snapshot, registry)
     native_config = snapshot / "main/config/config.json"
@@ -162,6 +187,7 @@ def make_sealed_task(
         files=paths,
         reference_snapshot=manifest.get("reference_snapshot"),
         reference_revision=manifest.get("reference_revision"),
+        reference_schema=manifest.get("reference_schema"),
     )
     if custom:
         cfg["web_reference_profile"] = manifest
@@ -170,6 +196,8 @@ def make_sealed_task(
             "workflow": pid,
             "species": species,
             "snapshot": manifest.get("reference_snapshot"),
+            "revision": manifest.get("reference_revision"),
+            "schema": manifest.get("reference_schema"),
             "root": str(reference),
         }
     cfg["web_source_binding"] = helpers.SOURCES.write_binding(
@@ -211,6 +239,7 @@ def make_sealed_task(
         {
             "reference_snapshot": cfg["reference_snapshot"],
             "reference_revision": cfg["reference_revision"],
+            "reference_schema": cfg["reference_schema"],
             "references": cfg["references"],
         },
     )
@@ -247,6 +276,9 @@ def make_sealed_task(
             "pipeline_id": pid,
             "species": species,
             "mode": "custom" if custom else "prepared",
+            "reference_snapshot": cfg["reference_snapshot"],
+            "reference_revision": cfg["reference_revision"],
+            "reference_schema": cfg["reference_schema"],
             "source_manifest_sha256": manifest_sha,
             "template": binding,
             "config_sha256": registry.sha(config_path),

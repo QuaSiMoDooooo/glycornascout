@@ -1,6 +1,15 @@
 {
   "configuration": {
+    "cell21-human-reference-policy.json": "dcd2e1b944e23151ff384cd5f7ec666e04eaacbabd6a82b8f52abc33a4cacee1",
+    "cell21-human-reference/annotation-admission.tsv": "3cc65fe5aba6202d57c29fc818345330de3bc6f4e0730faaf60e0f8e913351d7",
+    "cell21-human-reference/complete.json": "62930cee9194070d293c38ec20e55cbada46dd816c4a99fcae70b4962dfe6f87",
+    "cell21-human-reference/reference-policy.json": "4fb13d09a0912baa66c75e5739826d4d936cf89aaeff14630a616972864aee08",
+    "cell21-human-reference/repeat-segments.tsv": "8b829759bb9721d4231ec564e2a5523779aeee85be4bc6f9ad4509ff7a27b58f",
+    "cell21-human-reference/trna-sequences.tsv": "9a291aaee8caff349dd5946f36a4908e17f0204aba081a018fe9f624163c725f",
+    "cell21-reference-policy.json": "b1efeebfc2ff3afd97e6d3bfe7f2e6316b9a8ca40564e3859eb5fcbe6fd4215a",
+    "cell21-repeat-filter-policy.json": "35ab80b776d9592814ce9a787dc94abe06ab0220892728d7926db58406569ee5",
     "cell24-precursor-sources.json": "a07ae1b80a625595f0dfa979719096d17de912ba531110060a5f6f3918db065e",
+    "method-reference-sources.json": "4a6173aaf6abc65f6c410c19c8da942767bd9b4d9fc1975ca270f6ffab59416f",
     "ncbi-gene-sources.json": "c1b6608dc9a64a6d579e4140ab1f1ab7bf5e37b18a8cfa56b06826da13ef5ee7",
     "rfam-sources.json": "9b71836bab40e015c35370dc4ceb0912282872b566d9f8c13af30f458ad6e293",
     "sources.json": "984e192e2d98400c78a23c55dc6710f28cf97d0840d3043527778c6a690cc887",
@@ -2052,6 +2061,56 @@
         "snapshot": "ebi-2026-11-07-v1",
         "taxid": 7955
       }
+    }
+  },
+  "method_resources": {
+    "cell21-human-reference": {
+      "accepted_reference_manifest_sha256": "f140dbba4c9711847706b9e0721ee0ecab64619c7958ffc991be6022b6e8bbca",
+      "directory": "cell21-human-reference",
+      "files": {
+        "annotation-admission.tsv": {
+          "bytes": 889811,
+          "sha256": "3cc65fe5aba6202d57c29fc818345330de3bc6f4e0730faaf60e0f8e913351d7"
+        },
+        "complete.json": {
+          "bytes": 1299,
+          "sha256": "62930cee9194070d293c38ec20e55cbada46dd816c4a99fcae70b4962dfe6f87"
+        },
+        "reference-policy.json": {
+          "bytes": 2963,
+          "sha256": "4fb13d09a0912baa66c75e5739826d4d936cf89aaeff14630a616972864aee08"
+        },
+        "repeat-segments.tsv": {
+          "bytes": 5970,
+          "sha256": "8b829759bb9721d4231ec564e2a5523779aeee85be4bc6f9ad4509ff7a27b58f"
+        },
+        "trna-sequences.tsv": {
+          "bytes": 97759,
+          "sha256": "9a291aaee8caff349dd5946f36a4908e17f0204aba081a018fe9f624163c725f"
+        }
+      },
+      "receipt": "complete.json",
+      "receipt_sha256": "62930cee9194070d293c38ec20e55cbada46dd816c4a99fcae70b4962dfe6f87",
+      "reference_revision": "paperlike-unified-sources-v3",
+      "reference_schema": "cell21-paperlike-repeat-trna-v1"
+    }
+  },
+  "method_sources": {
+    "cell21-human-filter-DV": {
+      "path": "cell21-human-filter-DV/U87411.1.fa",
+      "sha256": "34de03a0655ea359ba15f6b22d6c7b4fc815f5d1c30aa91e48ba6d23933029b2"
+    },
+    "cell21-human-filter-HCV_JFH1": {
+      "path": "cell21-human-filter-HCV_JFH1/AB047639.1.fa",
+      "sha256": "bc5c34269d9ae1b0b8bcf44a1ec08a1c9df74b56c4839ff8a2b117075dff62df"
+    },
+    "cell21-human-filter-ZV": {
+      "path": "cell21-human-filter-ZV/KU501215.1.fa",
+      "sha256": "b046895358204aead463fac61aeb5a66f563db265915bd0c79e56d771402a69c"
+    },
+    "dfam-human-consensus": {
+      "path": "dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+      "sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54"
     }
   },
   "policy": {

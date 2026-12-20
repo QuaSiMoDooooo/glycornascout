@@ -70,12 +70,26 @@ def inspect_fasta(path, role):
 def build_reference(reference, manifest, config, threads=4):
     """Return job-local native assets; never resolve prepared reference paths."""
     from .workflow import sha256
-    from .reference_contracts import required_roles, optional_roles
+    from .reference_contracts import (PAPERLIKE_REVISION, PAPERLIKE_SCHEMA,
+        optional_roles, reference_method_contract,
+        reference_schema as normalize_reference_schema, required_roles)
     reference=Path(reference).resolve()
     pid=manifest['pipeline_id']; species=manifest['species']
+    selected_schema = normalize_reference_schema(
+        pid, species, manifest.get('reference_revision'), manifest.get('reference_schema'))
+    selected_revision = manifest.get('reference_revision')
+    if selected_schema == PAPERLIKE_SCHEMA:
+        selected_revision = PAPERLIKE_REVISION
+    manifest = dict(manifest)
+    if selected_revision is not None:
+        manifest['reference_revision'] = selected_revision
+    if selected_schema is not None:
+        manifest['reference_schema'] = selected_schema
     sources={item['role']:reference/item['path'] for item in manifest['files']}
-    expected_roles=required_roles(pid,species,manifest.get('reference_snapshot'),manifest.get('reference_revision'))
-    if not expected_roles <= set(sources) <= expected_roles | optional_roles(pid,manifest.get('reference_snapshot')):
+    expected_roles=required_roles(pid,species,manifest.get('reference_snapshot'),
+                                  selected_revision, reference_schema=selected_schema)
+    if not expected_roles <= set(sources) <= expected_roles | optional_roles(
+            pid,manifest.get('reference_snapshot'),selected_revision,selected_schema):
         raise ValueError('Uploaded reference roles do not match the workflow')
     for role,path in sources.items():
         if not path.resolve().is_relative_to(reference) or not path.is_file():
@@ -98,7 +112,10 @@ def build_reference(reference, manifest, config, threads=4):
     built.mkdir(exist_ok=True)
     from .reference_integrity import audit_reference, summary
     annotation_audit = audit_reference(pid, species, sources, built/'library-integrity.json',
-                                       reference_snapshot=manifest.get('reference_snapshot'))
+                                       reference_snapshot=manifest.get('reference_snapshot'),
+                                       reference_revision=selected_revision,
+                                       reference_schema=selected_schema,
+                                       method_contract=reference_method_contract(pid, species, reference))
     for role, expected in manifest.get('annotation_integrity', {}).get('annotation_sha256', {}).items():
         if annotation_audit['annotation_sha256'].get(role) != expected:
             raise ValueError('Uploaded reference differs from its annotation manifest checksum: '+role)
@@ -219,13 +236,20 @@ def build_reference(reference, manifest, config, threads=4):
     for role,value in assets.items():
         if not Path(value).resolve().is_relative_to(reference):raise ValueError('Built reference leaves the uploaded bundle: '+role)
     result=dict(pipeline_id=pid,species=species,assets={key:str(Path(value).relative_to(reference)) for key,value in assets.items()})
-    if manifest.get('reference_snapshot'):
-        result['reference_snapshot']=manifest['reference_snapshot']
+    for field, value in (('reference_snapshot', manifest.get('reference_snapshot')),
+                         ('reference_revision', selected_revision),
+                         ('reference_variant', selected_revision),
+                         ('reference_schema', selected_schema)):
+        if value is not None:
+            result[field] = value
     # Publish the resolver only after every build command has succeeded.
     (reference/'web-assets.json').write_text(json.dumps(result,indent=2)+'\n')
     report=dict(pipeline_id=pid,species=species,commands=commands,annotation_integrity=summary(annotation_audit),
                 inputs={role:dict(path=str(path.relative_to(reference)),sha256=sha256(path)) for role,path in sources.items()},
                 assets=result['assets'],status='completed')
+    for field in ('reference_snapshot', 'reference_revision', 'reference_variant', 'reference_schema'):
+        if field in result:
+            report[field] = result[field]
     (built/'build-report.json').write_text(json.dumps(report,indent=2)+'\n')
     return report
 

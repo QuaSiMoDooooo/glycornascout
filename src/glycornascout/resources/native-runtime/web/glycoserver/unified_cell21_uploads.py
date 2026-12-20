@@ -1,7 +1,7 @@
 # Purpose: Rebuild the native Cell21 cascade and direct projections using uploaded unified sources only
 # Created: 2026-11-08
 # Creator: Quasimodo
-# Last modified: 2026-12-11
+# Last modified: 2026-12-15
 """The complete source auditor and native 2.4.4 indexes share one explicit contract."""
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ import subprocess
 
 import pysam
 
-from .reference_cell21 import OPTIONAL, REQUIRED, audit
+from .reference_cell21 import (OPTIONAL, REQUIRED, PAPERLIKE_REQUIRED, PAPERLIKE_REVISION,
+                               PAPERLIKE_SCHEMA, audit, audit_paperlike)
 
 SNAPSHOT = 'unified-2026-11-07-v1'
 HUMAN_FILTERS = ('DV', 'ZV', 'HCV_JFH1', 'retroviral')
@@ -33,6 +34,10 @@ def allowed_roles(species):
     return roles(species) | (OPTIONAL_HUMAN_PROJECTIONS if species == 'human' else set())
 
 
+def paperlike_roles():
+    return PAPERLIKE_REQUIRED | {role + '_fasta' for role in HUMAN_FILTERS} | {'retroviral_metadata'}
+
+
 def sha(path):
     with Path(path).open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -45,6 +50,11 @@ def sources(reference, manifest):
             or not isinstance(manifest.get('species'), str) or not manifest['species']
             or not isinstance(manifest.get('assembly'), str) or not manifest['assembly'].strip()):
         raise ValueError('Select an explicitly identified unified Cell21 source bundle')
+    from .reference_contracts import reference_schema
+    selected_schema = reference_schema(
+        manifest.get('pipeline_id'), manifest.get('species'),
+        manifest.get('reference_revision'), manifest.get('reference_schema'))
+    paperlike = selected_schema == PAPERLIKE_SCHEMA
     paths, names = {}, set()
     for row in manifest['files']:
         name, role = row['path'], row['role']
@@ -58,7 +68,10 @@ def sources(reference, manifest):
             raise ValueError('Uploaded Cell21 source is missing, changed or outside the bundle: ' + role)
         paths[role] = path
         names.add(name.casefold())
-    if not roles(manifest['species']) <= set(paths) <= allowed_roles(manifest['species']):
+    required = paperlike_roles() if paperlike else roles(manifest['species'])
+    allowed = paperlike_roles() if paperlike else allowed_roles(manifest['species'])
+    selected = set(paths)
+    if not required <= selected <= allowed:
         raise ValueError('Unified Cell21 requires its complete RNA/source/annotation contract')
     return paths
 
@@ -83,6 +96,13 @@ def build_reference(reference, manifest, config, threads=4):
     if not isinstance(threads, int) or isinstance(threads, bool) or threads < 1:
         raise ValueError('Cell21 index construction requires positive integer threads')
     reference = Path(reference).resolve()
+    from .reference_contracts import reference_schema
+    selected_schema = reference_schema(
+        manifest.get('pipeline_id'), manifest.get('species'),
+        manifest.get('reference_revision'), manifest.get('reference_schema'))
+    if selected_schema == PAPERLIKE_SCHEMA:
+        manifest = dict(manifest, reference_revision=PAPERLIKE_REVISION,
+                        reference_schema=PAPERLIKE_SCHEMA)
     supplied = sources(reference, manifest)
     expected = {row['role']: row['sha256'] for row in manifest['files']}
     environment = dict(os.environ)
@@ -119,9 +139,14 @@ def build_reference(reference, manifest, config, threads=4):
         selected['genome'] = genome
     run(['samtools', 'faidx', genome])
     with pysam.FastaFile(str(genome)) as fasta:
-        report = audit(selected, manifest['species'], dict(zip(fasta.references, fasta.lengths)), fasta.fetch)
+        lengths = dict(zip(fasta.references, fasta.lengths))
+        report = (audit_paperlike(selected, manifest['species'], lengths, fasta.fetch)
+                  if manifest.get('reference_schema') == PAPERLIKE_SCHEMA
+                  else audit(selected, manifest['species'], lengths, fasta.fetch))
     report['annotation_sha256'] = {role: expected[role] for role in supplied if role != 'genome'}
     report['reference_snapshot'] = SNAPSHOT
+    report['reference_revision'] = manifest.get('reference_revision')
+    report['reference_schema'] = manifest.get('reference_schema')
     (built / 'library-integrity.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     for role, checksum in manifest.get('annotation_integrity', {}).get('annotation_sha256', {}).items():
         if report['annotation_sha256'].get(role) != checksum:
@@ -146,6 +171,9 @@ def build_reference(reference, manifest, config, threads=4):
         annotation_bed12=relative['annotation'], annotation_genome_compatible_bed12=relative['compatible_annotation'],
         annotation_metadata=relative['metadata'], reference_loci=relative['reference_loci'],
         reference_catalog=relative['reference_catalog'], viral_layers=list(HUMAN_FILTERS) if manifest['species'] == 'human' else [],
+        reference_snapshot=SNAPSHOT, reference_revision=manifest.get('reference_revision'),
+        reference_variant=manifest.get('reference_revision'), reference_schema=manifest.get('reference_schema'),
+        repeat_segments=relative.get('repeat_segments'), trna_sequences=relative.get('trna_sequences'),
         path_resolution='relative_to_bundle_directory')
     folder = reference / 'main/config'
     folder.mkdir(parents=True, exist_ok=True)
@@ -154,16 +182,21 @@ def build_reference(reference, manifest, config, threads=4):
         raise ValueError('Uploaded Cell21 source changed during native index construction')
     if tool(config, environment)[1] != software:
         raise ValueError('Native Cell21 index software changed during construction')
-    audit_summary = dict(version='unified-cell21-source-v1', scope=report['scope'], status='passed',
+    audit_summary = dict(version=('cell21-paperlike-source-v1' if manifest.get('reference_schema') == PAPERLIKE_SCHEMA
+                                  else 'unified-cell21-source-v1'), scope=report['scope'], status='passed',
         annotation_units=report['full_rna_sequences'], with_genomic_annotation=report['with_direct_genomic_annotation'],
         without_genomic_annotation=report['without_direct_genomic_annotation'],
         records_with_alternate_names=report['records_with_alternate_sources'],
         reason_counts=report['reason_counts'], annotation_sha256=report['annotation_sha256'])
     result = dict(pipeline_id='cell21', species=manifest['species'], reference_snapshot=SNAPSHOT,
+                  reference_revision=manifest.get('reference_revision'), reference_variant=manifest.get('reference_revision'),
+                  reference_schema=manifest.get('reference_schema'),
                   commands=commands, software=software, annotation_integrity=audit_summary,
                   inputs={role: dict(path=str(path.relative_to(reference)), sha256=expected[role]) for role, path in supplied.items()},
                   assets=relative, status='completed', projection_policy='supplied_same_assembly_direct_source_map')
     (built / 'build-report.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     (reference / 'web-assets.json').write_text(json.dumps(dict(pipeline_id='cell21', species=manifest['species'],
-        reference_snapshot=SNAPSHOT, assets=relative), indent=2) + '\n', encoding='utf-8')
+        reference_snapshot=SNAPSHOT, reference_revision=manifest.get('reference_revision'),
+        reference_variant=manifest.get('reference_revision'), reference_schema=manifest.get('reference_schema'),
+        assets=relative), indent=2) + '\n', encoding='utf-8')
     return result

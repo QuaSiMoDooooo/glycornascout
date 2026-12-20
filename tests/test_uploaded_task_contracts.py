@@ -292,3 +292,69 @@ def test_task_helpers_reject_unverified_template_module(tmp_path: Path) -> None:
     source.write_text("raise RuntimeError\n", encoding="utf-8")
     with pytest.raises(WorkflowError, match="verified template helper"):
         module._task_helpers(base)
+
+
+def test_make_sealed_task_propagates_paperlike_reference_contract(
+    tmp_path: Path, monkeypatch
+) -> None:
+    fixture = _fixture(tmp_path, monkeypatch)
+    fixture.raw.defaults["cell21"] = {"minimum_reads": 1}
+    fixture.design.update(pipeline_id="cell21", species="human")
+    fixture.custom_manifest.update(
+        pipeline_id="cell21",
+        species="human",
+        reference_revision=module._PAPERLIKE_REVISION,
+        reference_schema=module._PAPERLIKE_SCHEMA,
+    )
+    output = tmp_path / "task"
+    output.mkdir()
+    path = module.make_sealed_task(
+        SimpleNamespace(raw=fixture.raw), output, fixture.design, fixture.paths
+    )
+    cfg = yaml.safe_load(path.read_text(encoding="utf-8"))
+    references = json.loads(
+        (output / "native-template/main/config/references.json").read_text(encoding="utf-8")
+    )
+    receipt = json.loads((output / "task-binding.json").read_text(encoding="utf-8"))
+    assert cfg["reference_revision"] == module._PAPERLIKE_REVISION
+    assert cfg["reference_schema"] == module._PAPERLIKE_SCHEMA
+    assert cfg["uploaded_reference"]["schema"] == module._PAPERLIKE_SCHEMA
+    assert references["reference_schema"] == module._PAPERLIKE_SCHEMA
+    assert receipt["reference_schema"] == module._PAPERLIKE_SCHEMA
+    assert fixture.design["reference_revision"] == module._PAPERLIKE_REVISION
+
+
+def test_make_sealed_task_rejects_conflicting_or_nonhuman_paperlike_reference(
+    tmp_path: Path, monkeypatch
+) -> None:
+    fixture = _fixture(tmp_path, monkeypatch)
+    fixture.raw.defaults["cell21"] = {"minimum_reads": 1}
+    fixture.design.update(pipeline_id="cell21", species="human")
+    fixture.custom_manifest.update(
+        pipeline_id="cell21",
+        species="human",
+        reference_revision=module._PAPERLIKE_REVISION,
+        reference_schema=module._PAPERLIKE_SCHEMA,
+    )
+    fixture.design["reference_schema"] = "other-schema"
+    output = tmp_path / "conflict"
+    output.mkdir()
+    with pytest.raises(ReferenceError, match="differs from the submitted design"):
+        module.make_sealed_task(
+            SimpleNamespace(raw=fixture.raw), output, fixture.design, fixture.paths
+        )
+    fixture = _fixture(tmp_path / "nonhuman-fixture", monkeypatch)
+    fixture.raw.defaults["cell21"] = {"minimum_reads": 1}
+    fixture.design.update(pipeline_id="cell21", species="custom")
+    fixture.custom_manifest.update(
+        pipeline_id="cell21",
+        species="custom",
+        reference_revision=module._PAPERLIKE_REVISION,
+        reference_schema=module._PAPERLIKE_SCHEMA,
+    )
+    output = tmp_path / "nonhuman"
+    output.mkdir()
+    with pytest.raises(ReferenceError, match="human-specific"):
+        module.make_sealed_task(
+            SimpleNamespace(raw=fixture.raw), output, fixture.design, fixture.paths
+        )

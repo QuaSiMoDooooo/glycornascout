@@ -2,10 +2,11 @@
 # Purpose: Integrate source GSE136967 replicate RT-stops and annotate genomic projections
 # Created: 2026-10-30
 # Creator: Quasimodo
-# Last modified: 2026-12-10
+# Last modified: 2026-12-15
 
 import collections
 import csv
+import hashlib
 import importlib.util
 import json
 import math
@@ -75,24 +76,134 @@ def projection_maps(reference):
         for layer in bundle["cascade"]
         if layer["name"] == branch
     }
+    segments = repeat_segment_maps(reference, bundle)
+    original = repeat_member_original(reference, bundle, segments, original)
     maps = collections.defaultdict(list)
     audit = []
     if bundle["reference_loci"]:
         for row in rt.read_table(reference / bundle["reference_loci"]):
             if row["projection_eligible"] != "True":
                 continue
-            row = dict(
-                row,
-                source_start=0,
-                source_end=int(row["sequence_length"]),
-                target_offset=0,
-                sequence_orientation="+",
-                projection_source="selected_reference_supplied_full_transcript_map",
+            row = dict(row)
+            row["source_start"] = int(row.get("source_start") or 0)
+            row["source_end"] = int(row.get("source_end") or row["sequence_length"])
+            row["target_offset"] = int(row.get("target_offset") or 0)
+            row["sequence_orientation"] = row.get("sequence_orientation") or "+"
+            row["sequence_length"] = int(row["sequence_length"])
+            row.setdefault(
+                "projection_source",
+                "selected_reference_supplied_direct_transcript_map"
+                if segments
+                else "selected_reference_supplied_full_transcript_map",
             )
+            if row["sequence_orientation"] not in STRANDS:
+                raise ValueError(f"Invalid projection orientation: {row['primary_rna_id']}")
+            if not 0 <= row["source_start"] < row["source_end"] <= row["sequence_length"]:
+                raise ValueError(f"Invalid projection window: {row['primary_rna_id']}")
+            sequence = original[row["branch"]][row["reference_id"]]
+            if len(sequence) != row["sequence_length"]:
+                raise ValueError(f"Projection sequence length mismatch: {row['reference_id']}")
+            if (
+                row["target_offset"] < 0
+                or row["target_offset"] + row["source_end"] - row["source_start"]
+                > row["sequence_length"]
+            ):
+                raise ValueError(f"Invalid projection target offset: {row['primary_rna_id']}")
+            source_sha = row.get("source_sequence_sha256")
+            if source_sha:
+                source_sequence = sequence[row["source_start"] : row["source_end"]]
+                candidates = [source_sequence]
+                if row["sequence_orientation"] == "-":
+                    candidates.append(
+                        source_sequence.translate(str.maketrans("ACGTN", "TGCAN"))[::-1]
+                    )
+                if source_sha not in [
+                    hashlib.sha256(value.encode("ascii")).hexdigest() for value in candidates
+                ]:
+                    raise ValueError(f"Projection source sequence mismatch: {row['primary_rna_id']}")
             maps[row["reference_id"]].append(row)
     else:
         raise ValueError("Unified reference requires its own direct projection map")
+    grouped = collections.defaultdict(list)
+    for row in rt.read_table(reference / bundle["reference_loci"]):
+        grouped[(row["branch"], row["reference_id"])].append(row)
+    for (branch, reference_id), rows in sorted(grouped.items()):
+        eligible = [row for row in rows if row["projection_eligible"] == "True"]
+        audit.append(
+            dict(
+                branch=branch,
+                reference_id=reference_id,
+                length=len(original[branch][reference_id]),
+                projection_windows=len(eligible),
+                unprojectable_primary_rna_ids=",".join(
+                    sorted(
+                        {
+                            row["primary_rna_id"]
+                            for row in rows
+                            if row["projection_eligible"] != "True"
+                        }
+                    )
+                ),
+                legacy_hg19_coordinates_used="False",
+                method=",".join(
+                    sorted(
+                        {
+                            row.get("projection_source", "")
+                            for row in eligible
+                            if row.get("projection_source")
+                        }
+                    )
+                )
+                or "no_direct_projection",
+            )
+        )
+    species = bundle.get("species")
+    if not species:
+        raise ValueError("Cell21 reference bundle must identify its species")
+    with Path(
+        str(rt.resolve_assets("21-Cell-GSE136967", reference, species)["genome_fasta"]) + ".fai"
+    ).open() as handle:
+        genome_rows = list(csv.reader(handle, delimiter="\t"))
+    audit.append(
+        dict(
+            branch="genome",
+            reference_id="genome",
+            length=sum(int(row[1]) for row in genome_rows),
+            projection_windows=len(genome_rows),
+            unprojectable_primary_rna_ids="",
+            legacy_hg19_coordinates_used="False",
+            method="direct_genome_alignment",
+        )
+    )
     return original, maps, audit
+
+
+def repeat_segment_maps(reference, bundle):
+    if not bundle.get("repeat_segments"):
+        return []
+    return sorted(
+        rt.read_table(Path(reference) / bundle["repeat_segments"]),
+        key=lambda row: int(row["segment_order"]),
+    )
+
+
+def repeat_member_original(reference, bundle, segments, original):
+    records = fasta(
+        Path(reference)
+        / next(layer["fasta"] for layer in bundle["cascade"] if layer["name"] == "repeat")
+    )
+    for segment in segments:
+        start = int(segment["segment_start_0"])
+        end = int(segment["segment_end_0"])
+        sequence = records["Repeat_regions"][start:end]
+        if sequence_sha(sequence) != segment["source_sequence_sha256"]:
+            raise ValueError(f"Repeat member sequence mismatch: {segment['paper_label']}")
+        original["repeat"][segment["source_reference_id"]] = sequence
+    return original
+
+
+def sequence_sha(sequence):
+    return hashlib.sha256(sequence.encode("ascii")).hexdigest()
 
 
 def merge_replicates(signals):
@@ -120,21 +231,26 @@ def analyze(cohort):
         reference = Path(cohort.c["references"][species])
         bundle = json.loads((reference / "main/config/bundle.json").read_text())
         original, loci, mapaudit = projection_maps(reference)
+        repeat_segments = repeat_segment_maps(reference, bundle)
+        repeat_container_length = len(original["repeat"]["Repeat_regions"]) if repeat_segments else 0
         destination = cohort.dest / species
         destination.mkdir(parents=True, exist_ok=True)
+        audit_fields = [
+            "branch",
+            "reference_id",
+            "length",
+            "projection_windows",
+        ]
+        if repeat_segments:
+            audit_fields.append("unprojectable_primary_rna_ids")
+        audit_fields.extend(["legacy_hg19_coordinates_used", "method"])
         rt.write_table(
             destination / "projection-reference-audit.tsv",
             mapaudit,
-            [
-                "branch",
-                "reference_id",
-                "length",
-                "projection_windows",
-                "legacy_hg19_coordinates_used",
-                "method",
-            ],
+            audit_fields,
         )
         merged = {}
+        repeat_audit = []
         for (sp, group, condition), rows in design.items():
             if sp != species:
                 continue
@@ -147,14 +263,74 @@ def analyze(cohort):
                     payload = json.loads(path.read_text())
                     if not payload["stats"]["conservation_ok"]:
                         raise ValueError(f"Failed source read conservation: {path}")
+                    configured_filters = (
+                        cohort.c["parameters"].get("cell21_rtstop_filters", {})
+                        if repeat_segments
+                        else {}
+                    )
+                    filter_name = configured_filters.get(branch, mapq)
+                    if repeat_segments and payload["stats"].get(
+                        "selected_rtstop_filter"
+                    ) != filter_name:
+                        raise ValueError(f"RT-stop filter mismatch for saved signal: {path}")
                     rtstops = payload["signal"]["rtstops_unmasked"]
-                    if mapq not in rtstops:
-                        raise ValueError(f"RT-stop signal lacks configured mapq {mapq}: {path}")
-                    values.append(rtstops[mapq])
+                    if filter_name not in rtstops:
+                        raise ValueError(
+                            f"RT-stop signal lacks configured filter {filter_name}: {path}"
+                        )
+                    selected = rtstops[filter_name]
+                    if branch == "repeat" and repeat_segments:
+                        labels = {
+                            segment["source_reference_id"]: segment
+                            for segment in repeat_segments
+                        }
+                        for strand in STRANDS:
+                            for key, count in selected[strand].items():
+                                member_id, local_position = key.rsplit(":", 1)
+                                segment = labels.get(member_id)
+                                position = int(local_position)
+                                spacer = 0 <= position <= repeat_container_length
+                                repeat_audit.append(
+                                    dict(
+                                        sample=row["sample"],
+                                        strand=strand,
+                                        segment_order=segment["segment_order"]
+                                        if segment
+                                        else 0,
+                                        paper_label=segment["paper_label"]
+                                        if segment
+                                        else "spacer"
+                                        if spacer
+                                        else "outside_reference",
+                                        source_reference_id=member_id if segment else "",
+                                        local_reference_position=position,
+                                        raw_reference_position=position
+                                        + int(segment["segment_start_0"])
+                                        if segment
+                                        else position,
+                                        rtstops=count,
+                                    )
+                                )
+                    values.append(selected)
                 for strand in STRANDS:
                     merged[(group, condition, branch, strand)] = merge_replicates(
                         [value[strand] for value in values]
                     )
+        if repeat_segments:
+            rt.write_table(
+                destination / "repeat-signal-segment-audit.tsv",
+                repeat_audit,
+                [
+                    "sample",
+                    "strand",
+                    "segment_order",
+                    "paper_label",
+                    "source_reference_id",
+                    "local_reference_position",
+                    "raw_reference_position",
+                    "rtstops",
+                ],
+            )
         sites = []
         denominators = []
         for group in sorted({r["cohort"] for r in cohort.rows if r["species"] == species}):
@@ -239,6 +415,15 @@ def analyze(cohort):
         rt.write_table(destination / "enriched-source-sites.tsv", enriched, site_fields)
         projected = []
         failed = []
+        repeat_member_ids = {row["source_reference_id"] for row in repeat_segments}
+        trna_sequences = (
+            {
+                row["alignment_reference_id"]: row
+                for row in rt.read_table(reference / bundle["trna_sequences"])
+            }
+            if bundle.get("trna_sequences")
+            else {}
+        )
         with (
             Path(
                 str(rt.resolve_assets(cohort.c["study"], reference, species)["genome_fasta"])
@@ -259,7 +444,9 @@ def analyze(cohort):
                 if valid_length is not None and 0 <= pos < valid_length:
                     own[(contig, pos, site["strand"])] = "direct_genome_alignment"
             else:
-                if rid not in original[site["branch"]]:
+                if rid not in original[site["branch"]] and not (
+                    site["branch"] == "repeat" and rid in repeat_member_ids
+                ):
                     raise ValueError(f"Unknown original reference: {rid}")
                 for row in loci[rid]:
                     if not int(row["source_start"]) <= pos < int(row["source_end"]):
@@ -290,12 +477,17 @@ def analyze(cohort):
                     )
                     own[(row["chrom"], target, direction)] = row["projection_source"]
             if not own:
-                failed.append(
-                    dict(
-                        site,
-                        failure_reason="no_direct_same_assembly_source_map_or_RTstop_outside_reference",
+                reason = "no_direct_same_assembly_source_map_or_RTstop_outside_reference"
+                if site["branch"] == "repeat" and rid == "Repeat_regions":
+                    reason = (
+                        "repeat_spacer_no_segment_window"
+                        if 0 <= pos < repeat_container_length
+                        else "repeat_RTstop_outside_concatenated_reference"
                     )
-                )
+                elif site["branch"] == "trna" and rid in trna_sequences:
+                    if pos >= int(trna_sequences[rid]["source_length"]):
+                        reason = "trna_appended_cca_no_direct_genomic_source_sequence"
+                failed.append(dict(site, failure_reason=reason))
             for (contig, position, strand), source in sorted(own.items()):
                 projected.append(
                     dict(
@@ -507,10 +699,17 @@ def analyze(cohort):
             input_samples=sum(row["species"] == species for row in cohort.rows),
             legacy_hg19_coordinates_used=False,
             original_alignment_reference_replaced=False,
-            projection_method="exact_sequence_and_validated_transcript_blocks"
+            projection_method="supplied_direct_segment_and_transcript_blocks"
+            if repeat_segments
+            else "exact_sequence_and_validated_transcript_blocks"
             if mapaudit
             else "selected_reference_transcript_blocks",
         )
+        if repeat_segments:
+            report.update(
+                rtstop_filters=cohort.c["parameters"].get("cell21_rtstop_filters", {}),
+                repeat_segments=len(repeat_segments),
+            )
         rt.save_json(destination / "identification.json", report)
         reports.append(report)
     rt.save_json(

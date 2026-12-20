@@ -10,8 +10,11 @@ import gzip
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
+import tempfile
+import urllib.request
 import sys
 import zipfile
 
@@ -33,6 +36,39 @@ def sha(path):
         for chunk in iter(lambda: stream.read(8*1024*1024), b''):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _method_cache_root():
+    configured = os.environ.get('GLYCORNASCOUT_HOME')
+    if configured:
+        return Path(configured).expanduser() / 'runtime/method-reference-sources'
+    xdg = os.environ.get('XDG_CACHE_HOME')
+    if xdg:
+        return Path(xdg).expanduser() / 'glycornascout/runtime/method-reference-sources'
+    return Path.home() / '.cache/glycornascout/runtime/method-reference-sources'
+
+
+def _method_source_file(entry, installed):
+    declared = entry['sha256']
+    candidates = (installed / entry['path'], _method_cache_root() / entry['path'])
+    for path in candidates:
+        if path.is_file():
+            if sha(path) != declared:
+                raise ValueError('Fixed method source differs from its pinned checksum: ' + entry['id'])
+            return path.resolve(strict=True)
+    path = candidates[1]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + '.part')
+    try:
+        with urllib.request.urlopen(entry['source_url'], timeout=120) as source, temporary.open('wb') as target:
+            shutil.copyfileobj(source, target, 8 * 1024 * 1024)
+        if sha(temporary) != declared:
+            raise ValueError('Downloaded fixed method source differs from its pinned checksum: ' + entry['id'])
+        temporary.replace(path)
+    except (OSError, ValueError) as error:
+        temporary.unlink(missing_ok=True)
+        raise ValueError('Fixed method source is unavailable: ' + entry['id']) from error
+    return path.resolve(strict=True)
 
 
 def save(path, value):
@@ -85,14 +121,12 @@ def stage_method_sources(manifest, stage):
         return
     installed = ROOT.parents[1]/'runtime/method-reference-sources'
     for entry in config('method-reference-sources.json')['sources']:
-        source = installed/entry['path']
-        if not source.is_file() or sha(source) != entry['sha256']:
-            raise ValueError('Server method reference is missing or changed: '+entry['id'])
+        source = _method_source_file(entry, installed)
         target = stage/'data/sources'/source_path(entry['id'])
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists():
-            target.symlink_to(source.resolve(strict=True))
-        elif target.resolve() != source.resolve(strict=True):
+            target.symlink_to(source)
+        elif target.resolve() != source:
             raise ValueError('Fixed method source staging changed: '+entry['id'])
 
 
@@ -180,6 +214,12 @@ def prepare_genome(spec, sources, stage):
 
 def compile_sources(manifest, paths, work):
     pid, name = manifest['pipeline_id'], manifest['species']
+    revision = manifest.get('reference_revision')
+    schema = manifest.get('reference_schema')
+    if pid == 'cell21' and (revision or schema):
+        if (revision != 'paperlike-unified-sources-v3' or name != 'human'
+                or schema != 'cell21-paperlike-repeat-trna-v1'):
+            raise ValueError('The selected Cell21 reference schema is human-specific or incompatible')
     if manifest.get('direct_sources'):
         paths = bind_uploaded_sources(pid, name, paths, manifest.get('source_schema', ORIGINAL_SCHEMA))
     work = Path(work).resolve()
@@ -225,10 +265,18 @@ def compile_sources(manifest, paths, work):
     mirbase = stage/'result/common/mirbase/direct-v1'/name
     centralroot = stage/'result/common/rnacentral/direct-joined-v2'/name
     if pid == 'cell21':
-        library, report = module('prepare-cell21-sources').prepare(spec,stage,config('cell21-reference-policy.json'))
+        paperlike = manifest.get('reference_revision') == 'paperlike-unified-sources-v3'
+        policy = config('cell21-human-reference-policy.json' if paperlike else 'cell21-reference-policy.json')
+        if paperlike:
+            library, report = module('prepare-cell21-paperlike').prepare(spec, stage, policy)
+        else:
+            library, report = module('prepare-cell21-sources').prepare(spec,stage,policy)
         result = {role:library/file for role,file in dict(repeat_fasta='repeat.fa',trna_fasta='trna.fa',
             annotation='annotation.bed',compatible_annotation='annotation.bed',metadata='annotation-metadata.tsv',
             reference_loci='reference-loci.tsv',reference_catalog='rna-catalog.tsv',rna_fasta='rna.fa').items()}
+        if paperlike:
+            result.update(repeat_segments=library/'repeat-segments.tsv',
+                          trna_sequences=library/'trna-sequences.tsv')
         result['genome'] = ensembl/'genome.fa'
         if name == 'human':
             repeat, _ = module('prepare-cell21-repeat-filter').prepare(stage,config('cell21-repeat-filter-policy.json'))

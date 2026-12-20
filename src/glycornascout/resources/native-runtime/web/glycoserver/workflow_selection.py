@@ -98,7 +98,7 @@ class _SubmissionEntry:
                               analysis_parameters=surface_parameters(result['analysis_parameters']))
             return result
         with _group_aware_validation(self.raw):
-            result = self.raw.configuration(_native_role_design(design, self.raw), input_files)
+            result = self.raw.configuration(_reference_method_design(_native_role_design(design, self.raw), self.raw), input_files)
         result.update(analysis=design.get('experiment_name', ''), design=copy.deepcopy(design))
         if design['pipeline_id'] == 'surface':
             result['analysis_parameters'] = surface_parameters(result['analysis_parameters'])
@@ -108,7 +108,7 @@ class _SubmissionEntry:
         if design.get('sample_source') == 'literature-validation':
             return self.raw.make_config(directory, copy.deepcopy(design), paths)
         with _group_aware_validation(self.raw):
-            return self.raw.make_config(directory, _native_role_design(design, self.raw), paths)
+            return self.raw.make_config(directory, _reference_method_design(_native_role_design(design, self.raw), self.raw), paths)
 
 
 def _native_role_design(design, entry=None):
@@ -133,6 +133,20 @@ def _native_role_design(design, entry=None):
             # The suffix selects a sealed assay role. Group labels do not select assay roles.
             sample['condition'] += '_WT'
     return adapted
+
+
+def _reference_method_design(design, entry):
+    """Bind custom Cell21 human inputs to the selected versioned reference method."""
+    if (design.get('pipeline_id') != 'cell21' or design.get('species') != 'human'
+            or design.get('reference_source') != 'custom' or entry is None):
+        return design
+    profile = entry.entry(design['pipeline_id'])['references']['human']
+    if not profile.get('reference_schema'):
+        return design
+    design['reference_snapshot'] = profile.get('reference_snapshot')
+    design['reference_revision'] = profile.get('reference_revision')
+    design['reference_schema'] = profile.get('reference_schema')
+    return design
 
 
 def public_example_design(design):
@@ -341,6 +355,7 @@ def validate(design):
         raise ValueError('Select one of the twelve literature workflows')
     pid = design['pipeline_id']
     entry = current_entry()
+    design = _reference_method_design(design, entry)
     example = design.get('sample_source') == 'literature-validation'
     if pid == 'surface':
         design.update(method=SURFACE_METHOD, analysis_parameters=surface_parameters(design.get('analysis_parameters', {})))
@@ -386,7 +401,7 @@ def validate(design):
     else:
         keys = ('reference', 'assembly')
         if entry is not None:
-            keys += ('reference_snapshot', 'reference_revision')
+            keys += ('reference_snapshot', 'reference_revision', 'reference_schema')
         if design.get('reference_source') != expected.get('reference_source') or \
                 any(design.get(key) != expected.get(key) for key in keys):
             raise ValueError('Use the exact selected workflow reference or a complete reference ZIP')

@@ -1,0 +1,68 @@
+{
+  "annotation": {
+    "additional_reference_member_ids": 19,
+    "admission_scope": "union of the 8,490 paper stable RNA IDs and the explicitly selected 19 RepeatRNA and 354 tRNA reference members",
+    "admission_type_conflicts": {
+      "URS00006C0FA0_9606": {
+        "paper_annotation_type": "ncRNA",
+        "repeat_label_type": "snRNA",
+        "resolution": "retain_existing_paper_annotation_type"
+      }
+    },
+    "admitted_scope_ids": 8509,
+    "catalog_without_direct_annotation_ids": 536,
+    "coordinate_and_name_source": "unified RNAcentral 28/miRBase 23.1 direct annotations",
+    "existing_paper_type_precedence": "an already admitted paper ID keeps its paper annotation type; repeat label type is stored separately",
+    "explicit_repeat_member_ids": 19,
+    "explicit_trna_member_ids": 354,
+    "missing_unified_annotation_ids": 594,
+    "missing_unified_catalog_ids": 58,
+    "paper_scope_ids": 8490,
+    "paper_scope_missing_unified_annotation_ids": 587,
+    "paper_scope_missing_unified_catalog_ids": 58,
+    "scope_status_counts": {
+      "absent_from_unified_reference": 58,
+      "admitted_direct_annotation": 7915,
+      "catalog_without_direct_annotation": 536
+    },
+    "taxonomy": "paper rna_type retained; unified rna_type preserved in unified_rna_type",
+    "unified_catalog_scope_ids": 8451,
+    "unified_scope_ids": 7915
+  },
+  "assembly": "GRCh38.p14",
+  "repeat": {
+    "alignment_record": "Repeat_regions",
+    "member_count": 19,
+    "member_sequence_total_length": 16036,
+    "paper_relation_counts": {
+      "exact": 12,
+      "paper_fragment_contained": 2,
+      "same_member_different_sequence": 2,
+      "unified_sequence_contained": 3
+    },
+    "selection": "one representative for each of the 19 paper RepeatRNA labels",
+    "spacer_policy": "exact 393 nt spacer sequence and 19-slot layout extracted from the paper repeat reference",
+    "spacer_sha256": "92b0ac778aa5fcaad7a5788252bcfb6557938925de3cbc78665aefd8b3d59881",
+    "total_length": 16429
+  },
+  "revision": "paperlike-unified-sources-v3",
+  "source_snapshot": "unified-2026-11-07-v1",
+  "species": "human",
+  "statistics": {
+    "genome_filter": "MAPQ 30",
+    "repeat_filter": "MAPQ 30",
+    "unit": "unchanged unified RT-stop site model; no post-hoc candidate filtering"
+  },
+  "status": "test_only_not_production",
+  "trna": {
+    "alignment_filter": "unique: no XS tag; mismatches allowed",
+    "cca_added_records": 285,
+    "cca_policy": "append CCA only when the mature source sequence does not already end in CCA",
+    "deduplication": "exact complete source sequence before CCA; exact post-CCA sequence check",
+    "direct_projection_records": 345,
+    "post_cca_records": 354,
+    "selection": "all 354 explicit mature GtRNAdb members in the unified Cell21 branch",
+    "source_records": 354,
+    "unique_mapping_evidence": "Cell21 paper command retains NM-tagged primary alignments and removes XS-tagged records; NM:i:0 is not required"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "accepted_reference_artifacts_verified": 83,
+  "accepted_reference_manifest_sha256": "f140dbba4c9711847706b9e0721ee0ecab64619c7958ffc991be6022b6e8bbca",
+  "files": {
+    "annotation-admission.tsv": {
+      "accepted_reference_path": "sources/annotation-scope-audit.tsv",
+      "bytes": 889811,
+      "sha256": "3cc65fe5aba6202d57c29fc818345330de3bc6f4e0730faaf60e0f8e913351d7"
+    },
+    "reference-policy.json": {
+      "accepted_reference_path": "reference-policy.json",
+      "bytes": 2963,
+      "sha256": "4fb13d09a0912baa66c75e5739826d4d936cf89aaeff14630a616972864aee08"
+    },
+    "repeat-segments.tsv": {
+      "accepted_reference_path": "sources/repeat-segments.tsv",
+      "bytes": 5970,
+      "sha256": "8b829759bb9721d4231ec564e2a5523779aeee85be4bc6f9ad4509ff7a27b58f"
+    },
+    "trna-sequences.tsv": {
+      "accepted_reference_path": "sources/trna-sequences.tsv",
+      "bytes": 97759,
+      "sha256": "9a291aaee8caff349dd5946f36a4908e17f0204aba081a018fe9f624163c725f"
+    }
+  },
+  "reference_revision": "paperlike-unified-sources-v3",
+  "reference_schema": "cell21-paperlike-repeat-trna-v1",
+  "scientific_use": "Fixed RNA admission, Repeat representatives/spacer and mature GtRNAdb/CCA rules for human Cell21 source compilation",
+  "status": "fixed_method_resources_verified"
+}

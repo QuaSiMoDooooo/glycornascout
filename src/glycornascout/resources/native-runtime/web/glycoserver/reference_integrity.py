@@ -17,7 +17,8 @@ import re
 import shutil
 import tempfile
 
-VERSION = 5
+VERSION = 6
+CACHE_VERSION = 2
 RNA_ACCESSIONS = ('NR_', 'XR_', 'NM_', 'XM_')
 
 
@@ -172,10 +173,35 @@ def _transcript_catalog(path, sequences):
     return catalog
 
 
-def _audit_unified_cell21(species, sources):
+def _reference_contract(pid, species, reference_revision, reference_schema):
+    # Resolve the versioned human Cell21 schema without losing cache identity.
+    from .reference_cell21 import PAPERLIKE_REVISION, PAPERLIKE_SCHEMA
+    if reference_revision == PAPERLIKE_REVISION or reference_schema == PAPERLIKE_SCHEMA:
+        if pid != 'cell21' or species != 'human':
+            raise ValueError('The selected Cell21 reference schema is human-specific')
+        if reference_revision not in (None, PAPERLIKE_REVISION):
+            raise ValueError('The selected Cell21 reference revision conflicts with its schema')
+        if reference_schema not in (None, PAPERLIKE_SCHEMA):
+            raise ValueError('The selected Cell21 reference schema conflicts with its revision')
+        return PAPERLIKE_REVISION, PAPERLIKE_SCHEMA
+    return reference_revision, reference_schema
+
+
+def _canonical_method_contract(method_contract):
+    if method_contract is None:
+        return None
+    try:
+        return json.loads(json.dumps(method_contract, ensure_ascii=False, sort_keys=True,
+                                     separators=(',', ':')))
+    except (TypeError, ValueError) as error:
+        raise ValueError('Reference method contract must be JSON-serializable') from error
+
+
+def _audit_unified_cell21(species, sources, *, reference_revision=None, reference_schema=None):
     """Check supplied exons with a disposable FAI, preserving immutable inputs."""
     import pysam
-    from .reference_cell21 import audit
+    from .reference_cell21 import (audit, audit_paperlike, PAPERLIKE_REVISION,
+                                   PAPERLIKE_SCHEMA)
     with tempfile.TemporaryDirectory(prefix='cell21-source-audit-') as folder:
         temporary = Path(folder)
         selected = {}
@@ -196,7 +222,12 @@ def _audit_unified_cell21(species, sources):
         selected['genome'] = genome
         pysam.faidx(str(genome))
         with pysam.FastaFile(str(genome)) as reader:
-            checked = audit(selected, species, dict(zip(reader.references, reader.lengths)), reader.fetch)
+            lengths = dict(zip(reader.references, reader.lengths))
+            paperlike = (reference_revision == PAPERLIKE_REVISION
+                         or reference_schema == PAPERLIKE_SCHEMA)
+            checked = (audit_paperlike(selected, species, lengths, reader.fetch)
+                       if paperlike
+                       else audit(selected, species, lengths, reader.fetch))
     return dict(version=VERSION, pipeline_id='cell21', species=species, scope=checked['scope'],
                 status='passed', annotation_units=checked['full_rna_sequences'],
                 sequence_records=checked['full_rna_sequences'],
@@ -205,11 +236,13 @@ def _audit_unified_cell21(species, sources):
                 records_with_alternate_names=checked['records_with_alternate_sources'],
                 coordinate_rows={'genomic': checked['annotation_records']},
                 unresolved_reasons=checked['unresolved_reasons'], reason_counts=checked['reason_counts'],
-                source_contract=checked,
+                source_contract=checked, reference_revision=reference_revision,
+                reference_schema=reference_schema or checked.get('schema'),
                 policy='Version-matched direct source annotations; no sequence-to-genome remapping')
 
 
-def audit_sources(pid, species, sources, *, reference_snapshot=None):
+def audit_sources(pid, species, sources, *, reference_snapshot=None, reference_revision=None,
+                  reference_schema=None, method_contract=None):
     """Audit every RNA unit from the supplied files, independent of demo hits.
 
     Missing optional annotation in a legacy upload is explicit in the report.
@@ -218,8 +251,14 @@ def audit_sources(pid, species, sources, *, reference_snapshot=None):
     recorded reason; multiple genomic occurrences are legitimate.
     """
     sources = {k: Path(p) for k, p in sources.items()}
-    if pid == 'cell21' and reference_snapshot == 'unified-2026-11-07-v1':
-        return _audit_unified_cell21(species, sources)
+    reference_revision, reference_schema = _reference_contract(
+        pid, species, reference_revision, reference_schema)
+    if pid == 'cell21' and (
+            reference_snapshot == 'unified-2026-11-07-v1'
+            or reference_revision == 'paperlike-unified-sources-v3'
+            or reference_schema == 'cell21-paperlike-repeat-trna-v1'):
+        return _audit_unified_cell21(species, sources, reference_revision=reference_revision,
+                                     reference_schema=reference_schema)
     units, genomic, reasons = set(), set(), {}
     locations = {}
     aliases = 0
@@ -432,10 +471,17 @@ def _sha(path, size, mtime):
         return hashlib.file_digest(handle, 'sha256').hexdigest()
 
 
-def audit_reference(pid, species, sources, destination, *, reference_snapshot=None):
+def audit_reference(pid, species, sources, destination, *, reference_snapshot=None,
+                    reference_revision=None, reference_schema=None, method_contract=None):
     """Cache a complete audit by all selected source signatures and save provenance."""
     sources = {role: Path(path) for role, path in sources.items()}
-    signature = dict(version=VERSION, pipeline_id=pid, species=species, reference_snapshot=reference_snapshot,
+    reference_revision, reference_schema = _reference_contract(
+        pid, species, reference_revision, reference_schema)
+    method_contract = _canonical_method_contract(method_contract)
+    signature = dict(version=VERSION, cache_version=CACHE_VERSION, pipeline_id=pid, species=species,
+                     reference_snapshot=reference_snapshot,
+                     reference_revision=reference_revision, reference_schema=reference_schema,
+                     method_contract=method_contract,
                      files=[(role, str(path.resolve()), path.stat().st_size, path.stat().st_mtime_ns)
                             for role, path in sorted(sources.items())])
     signature = json.loads(json.dumps(signature))
@@ -444,7 +490,9 @@ def audit_reference(pid, species, sources, destination, *, reference_snapshot=No
         cached = json.loads(destination.read_text())
         if cached.get('input_signature') == signature:
             return cached
-    report = audit_sources(pid, species, sources, reference_snapshot=reference_snapshot)
+    report = audit_sources(pid, species, sources, reference_snapshot=reference_snapshot,
+                           reference_revision=reference_revision,
+                           reference_schema=reference_schema, method_contract=method_contract)
     report['input_signature'] = signature
     # Genomes are validated by the native builder; hash provenance is recorded
     # by its build report. Avoid reading multi-GB chromosomes to audit RNA labels.

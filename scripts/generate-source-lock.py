@@ -21,6 +21,15 @@ CONFIGURATION_FILES = (
     "ncbi-gene-sources.json",
     "cell24-precursor-sources.json",
     "species.json",
+    "cell21-reference-policy.json",
+    "cell21-human-reference-policy.json",
+    "cell21-repeat-filter-policy.json",
+    "method-reference-sources.json",
+    "cell21-human-reference/annotation-admission.tsv",
+    "cell21-human-reference/repeat-segments.tsv",
+    "cell21-human-reference/trna-sequences.tsv",
+    "cell21-human-reference/reference-policy.json",
+    "cell21-human-reference/complete.json",
 )
 
 
@@ -89,6 +98,42 @@ def _hash_rows(rows: list[dict[str, Any]], source_root: Path) -> dict[str, dict[
             }
             result[identifier] = {key: value for key, value in record.items() if value != ""}
     return result
+
+
+def _method_resources(config_root: Path) -> dict[str, Any]:
+    directory = config_root / "cell21-human-reference"
+    receipt_path = directory / "complete.json"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    files = {}
+    for name in (
+        "annotation-admission.tsv",
+        "repeat-segments.tsv",
+        "trna-sequences.tsv",
+        "reference-policy.json",
+        "complete.json",
+    ):
+        path = directory / name
+        if not path.is_file():
+            raise ValueError("Missing human Cell21 method resource: " + name)
+        files[name] = {"bytes": path.stat().st_size, "sha256": _sha256(path)}
+    return {
+        "cell21-human-reference": {
+            "directory": "cell21-human-reference",
+            "receipt": "complete.json",
+            "receipt_sha256": _sha256(receipt_path),
+            "reference_revision": receipt["reference_revision"],
+            "reference_schema": receipt["reference_schema"],
+            "accepted_reference_manifest_sha256": receipt["accepted_reference_manifest_sha256"],
+            "files": files,
+        }
+    }
+
+
+def _method_sources(config_root: Path) -> dict[str, Any]:
+    payload = json.loads(
+        (config_root / "method-reference-sources.json").read_text(encoding="utf-8")
+    )
+    return {row["id"]: {"path": row["path"], "sha256": row["sha256"]} for row in payload["sources"]}
 
 
 def _write_rpal_archive(
@@ -227,6 +272,8 @@ def main() -> None:
         "source_snapshot": sources_meta.get("snapshot", ""),
         "verification_date": sources_meta.get("verification_date", ""),
         "configuration": {name: _sha256(config_root / name) for name in CONFIGURATION_FILES},
+        "method_resources": _method_resources(config_root),
+        "method_sources": _method_sources(config_root),
         "policy": {
             "static_sources": "sha256-fixed",
             "dynamic_rpal": "immutable-pages+canonical-page-sha256",

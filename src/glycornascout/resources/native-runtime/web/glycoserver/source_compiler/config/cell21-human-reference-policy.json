@@ -1,0 +1,22 @@
+{
+  "revision": "paperlike-unified-sources-v3",
+  "schema": "cell21-paperlike-repeat-trna-v1",
+  "pipeline_id": "cell21",
+  "species": "human",
+  "source_revision": "direct-sources-v2",
+  "method_directory": "config/cell21-human-reference",
+  "method_receipt": "complete.json",
+  "annotation_admission": "annotation-admission.tsv",
+  "repeat_segments": "repeat-segments.tsv",
+  "trna_sequences": "trna-sequences.tsv",
+  "annotation_scope": "paper-8490-plus-selected-members-v3",
+  "native_cascade": [
+    "repeat",
+    "trna",
+    "genome"
+  ],
+  "repeat_alignment_filter": "MAPQ30",
+  "trna_alignment_filter": "unique: no XS tag; mismatches allowed",
+  "genome_alignment_filter": "MAPQ30",
+  "coordinate_policy": "preserve the accepted unified direct annotations and unprojectable states; no remapping or coordinate completion"
+}

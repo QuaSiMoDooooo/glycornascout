@@ -11,7 +11,7 @@ import pytest
 
 from glycornascout.runtime import activated_runtime, discover_runtime
 
-SOURCE_LOCK_SHA256 = "19aa051d6986b53c9c1aa075a7a5cf1410abb19904d2c322fd335fec71cc13d8"
+SOURCE_LOCK_SHA256 = "afc769e4dddd686c4cfe54cf55cc9fa0412738dbaa4d3031c02e310fc83659b8"
 
 
 def _source_contract():  # type: ignore[no-untyped-def]
@@ -51,11 +51,20 @@ def test_source_lock_configuration_hashes_match_packaged_configuration() -> None
     contract = _source_contract()
     configuration = contract.source_lock()["configuration"]
     assert set(configuration) == {
-        "cell24-precursor-sources.json",
-        "ncbi-gene-sources.json",
-        "rfam-sources.json",
         "sources.json",
+        "rfam-sources.json",
+        "ncbi-gene-sources.json",
+        "cell24-precursor-sources.json",
         "species.json",
+        "cell21-reference-policy.json",
+        "cell21-human-reference-policy.json",
+        "cell21-repeat-filter-policy.json",
+        "method-reference-sources.json",
+        "cell21-human-reference/annotation-admission.tsv",
+        "cell21-human-reference/repeat-segments.tsv",
+        "cell21-human-reference/trna-sequences.tsv",
+        "cell21-human-reference/reference-policy.json",
+        "cell21-human-reference/complete.json",
     }
     for name, checksum in configuration.items():
         assert _sha256(contract.ROOT / "config" / name) == checksum
@@ -180,3 +189,39 @@ def test_source_lock_is_valid_json_with_the_expected_release_metadata() -> None:
     assert _sha256(path) == SOURCE_LOCK_SHA256
     assert payload["verification_date"]
     assert payload["rfam"]["index_sha256"]
+
+
+def test_source_lock_pins_human_cell21_method_contract_and_resources() -> None:
+    contract = _source_contract()
+    lock = contract.source_lock()
+    resources = lock["method_resources"]
+    assert set(resources) == {"cell21-human-reference"}
+    record = resources["cell21-human-reference"]
+    assert record["reference_revision"] == "paperlike-unified-sources-v3"
+    assert record["reference_schema"] == "cell21-paperlike-repeat-trna-v1"
+    assert len(record["accepted_reference_manifest_sha256"]) == 64
+    assert set(record["files"]) == {
+        "annotation-admission.tsv",
+        "repeat-segments.tsv",
+        "trna-sequences.tsv",
+        "reference-policy.json",
+        "complete.json",
+    }
+    sources = lock["method_sources"]
+    assert set(sources) == {
+        "cell21-human-filter-DV",
+        "cell21-human-filter-ZV",
+        "cell21-human-filter-HCV_JFH1",
+        "dfam-human-consensus",
+    }
+    shipped = (
+        Path(__file__).resolve().parents[1]
+        / "src/glycornascout/resources/native-runtime/web/runtime/method-reference-sources"
+    )
+    for identifier, item in sources.items():
+        assert len(item["sha256"]) == 64
+        if identifier == "dfam-human-consensus":
+            continue
+        path = shipped / item["path"]
+        assert path.is_file(), path
+        assert _sha256(path) == item["sha256"]

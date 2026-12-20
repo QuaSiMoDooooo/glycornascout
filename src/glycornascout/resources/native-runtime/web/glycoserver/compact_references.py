@@ -24,6 +24,8 @@ import zipfile
 
 SCHEMA = "concise-reference-v1"
 REVISION = 3
+PAPERLIKE_REVISION = "paperlike-unified-sources-v3"
+PAPERLIKE_SCHEMA = "cell21-paperlike-repeat-trna-v1"
 PIDS = {
     "cell21",
     "cell24",
@@ -159,6 +161,18 @@ def native_version(manifest):
     )
 
 
+def reject_cell21_paperlike(manifest):
+    """Keep the Repeat_regions/post-CCA contract out of the legacy concise path."""
+    if (manifest.get("pipeline_id") == "cell21"
+            and manifest.get("species") == "human"
+            and (manifest.get("reference_schema") == PAPERLIKE_SCHEMA
+                 or manifest.get("reference_revision") == PAPERLIKE_REVISION
+                 or manifest.get("reference_variant") == PAPERLIKE_REVISION)):
+        raise ValueError(
+            "Human Cell21 references using the Repeat_regions/post-CCA tRNA schema "
+            "require the complete versioned source bundle; concise reference export is not supported.")
+
+
 def public_roles(pid, species, version, available=None):
     from .reference_contracts import required_roles, optional_roles
 
@@ -209,6 +223,7 @@ def inspect(path, design=None):
         from .workflow_identity import normalize_reference_manifest
 
         manifest = normalize_reference_manifest(manifest)
+        reject_cell21_paperlike(manifest)
         pid, species = manifest.get("pipeline_id"), manifest.get("species")
         if (
             pid not in PIDS
@@ -304,6 +319,7 @@ def _maps(paths):
 
 
 def export(manifest, paths, cache, *, include_optional=False):
+    reject_cell21_paperlike(manifest)
     """Materialise small public tables beside immutable source paths, once per signature."""
     paths = {r: Path(p) for r, p in paths.items()}
     if manifest["pipeline_id"] in {"surface", "merr"}:
@@ -578,6 +594,7 @@ class Expansion:
 
     def expand(self):
         if self.pid == "cell21" and self.unified:
+            reject_cell21_paperlike(self.manifest)
             self.cell21()
         else:
             self.general()
@@ -979,6 +996,7 @@ class Expansion:
 
 def expand(manifest, sources, destination):
     """Return a complete v3 native manifest and files without building alignment indexes."""
+    reject_cell21_paperlike(manifest)
     sources = {r: Path(p) for r, p in sources.items()}
     for item in manifest["files"]:
         path = sources.get(item["role"])

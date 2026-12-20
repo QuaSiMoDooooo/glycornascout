@@ -138,16 +138,21 @@ def inspect(path, design):
 def normalize(path, directory, design):
     """Compile in the worker and always remove extracted temporary sources."""
     from . import raw_references
+    from .raw_references import reference_method
     path=Path(path);directory=Path(directory)
     work=directory/'raw-reference-conversion';work.mkdir(exist_ok=True)
     receipt,output=work/'complete.json',work/'native-reference.zip'
     digest=sha(path)
     with (work/'conversion.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        expected_method = reference_method(design)
         if receipt.is_file():
             saved=json.loads(receipt.read_text())
             if saved['input_sha256']!=digest or sha(output)!=saved['output_sha256']:
                 raise ValueError('Uploaded reference ZIP changed after compilation')
+            saved_manifest = saved.get('manifest') or {}
+            if any(saved_manifest.get(key) != value for key, value in expected_method.items()):
+                raise ValueError('Uploaded reference method changed after compilation')
             return str(output)
         profile=inspect(path,design)
         temporary_output=output.with_suffix('.part')
@@ -174,6 +179,7 @@ def normalize(path, directory, design):
                         paths['source__rnacentral-metadata-pages'][0],folder/'rnacentral-metadata')
                 manifest=dict(pipeline_id=design['pipeline_id'],species=design['species'],assembly=profile['assembly'],
                               direct_sources=True,source_schema=contract.MINIMAL_SCHEMA,files=[])
+                manifest.update(expected_method)
                 try:
                     native,files=raw_references.expand(manifest,paths,folder/'compiled')
                 finally:

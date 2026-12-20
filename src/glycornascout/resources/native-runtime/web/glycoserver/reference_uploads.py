@@ -85,6 +85,15 @@ def inspect_bundle(path, design=None):
                 raise ValueError("Reference manifest must name a supported workflow and species")
             if manifest.get("contract_version") != 3:
                 raise ValueError("Reference manifest uses an unsupported contract version")
+            from .reference_contracts import (PAPERLIKE_REVISION, PAPERLIKE_SCHEMA,
+                reference_schema as normalize_reference_schema)
+            selected_schema = normalize_reference_schema(
+                pid, species, manifest.get("reference_revision"),
+                manifest.get("reference_schema"))
+            if selected_schema is not None:
+                manifest["reference_schema"] = selected_schema
+            if selected_schema == PAPERLIKE_SCHEMA:
+                manifest["reference_revision"] = PAPERLIKE_REVISION
             safe_relative(manifest.get("reference_root"))
             if (
                 not isinstance(manifest.get("assembly"), str)
@@ -116,6 +125,7 @@ def inspect_bundle(path, design=None):
                 manifest["species"],
                 manifest.get("reference_snapshot"),
                 manifest.get("reference_revision"),
+                reference_schema=manifest.get("reference_schema"),
             )
             declared = {}
             for item in files:
@@ -137,7 +147,8 @@ def inspect_bundle(path, design=None):
             roles = [item.get("role") for item in files]
             if len(roles) != len(set(roles)) or not expected_roles <= set(
                 roles
-            ) <= expected_roles | optional_roles(pid, manifest.get("reference_snapshot")):
+            ) <= expected_roles | optional_roles(pid, manifest.get("reference_snapshot"),
+                manifest.get("reference_revision"), manifest.get("reference_schema")):
                 raise ValueError(
                     "Reference ZIP must match the selected workflow and species source-file contract"
                 )
