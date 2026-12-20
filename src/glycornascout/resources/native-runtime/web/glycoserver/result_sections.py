@@ -240,7 +240,7 @@ def samples_tsv(job, directory=None):
     return output.getvalue()
 
 
-def _comparisons(job):
+def _comparisons(job, directory=None):
     if 'state' in job and job.get('state') != 'completed':
         return None
     design = _design(job)
@@ -250,6 +250,9 @@ def _comparisons(job):
         plan = comparison_plan(design)
     except (KeyError, TypeError, ValueError):
         return None
+    if directory:
+        from .comparison_status import merge as merge_comparison_status
+        plan = merge_comparison_status(plan, directory)
     rows = []
     for entry in plan:
         if not isinstance(entry, dict):
@@ -278,7 +281,7 @@ def _comparisons(job):
             'condition_counts': counts,
             'sample_ids': selected,
         }
-        for field in ('reason', 'scope', 'filter_rule'):
+        for field in ('reason', 'scope', 'filter_rule', 'runtime_status'):
             if entry.get(field):
                 row[field] = _public_sample_value(entry[field])
         if 'scope' not in row and design.get('pipeline_id') == 'scoops' and row['name'] == 'SCOOPS WT vs KO':
@@ -292,8 +295,9 @@ def _qc(directory):
     if rows is None:
         return None
     records = [dict(sample=row.get('sample') or row.get('sample_id', ''), stage=row.get('stage', ''),
-                    metrics=result_alignment.qc_metrics(row.get('qc')) if 'qc' in row else
-                    {key: value for key, value in row.items() if key in result_alignment.QC_METRICS})
+                    metrics=result_alignment.public_metrics(
+                        result_alignment.qc_metrics(row.get('qc')) if 'qc' in row else row
+                    ))
                for row in rows]
     return {'total': len(records), 'rows': records}
 
@@ -376,10 +380,12 @@ def _read_evidence_summary(path, grouping=None):
             'fdr': row.get('fdr', ''),
             'model_log2fc': row['model_log2fc'] if finite_effect(row.get('model_log2fc')) is not None else '',
             'statistics_status': row.get('statistics_status', ''),
+            'comparison_status': row.get('comparison_status', ''),
+            'comparison_reason': row.get('comparison_reason', ''),
             'state': row.get('evidence_state', ''),
         })
     columns = ['Candidate', 'Level', 'Group', 'Comparison', 'Scope', 'Sample', 'Condition', 'Count / reads',
-               'RPM', 'log2FC', 'P', 'FDR', 'State']
+               'RPM', 'log2FC', 'P', 'FDR', 'State', 'Comparison status', 'Comparison note']
     if grouping and grouping.pipeline_id == 'cell21':
         columns.append('Model log2FC')
     return {
@@ -400,7 +406,7 @@ def payload(job, directory):
     directory = Path(directory)
     return {
         'samples': _samples(job, directory),
-        'comparisons': _comparisons(job),
+        'comparisons': _comparisons(job, directory),
         'qc': _qc(directory),
         'alignment': result_alignment.payload(directory, _design(job)),
         'evidence': _evidence(directory, _design(job)),

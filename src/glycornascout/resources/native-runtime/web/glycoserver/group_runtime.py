@@ -381,14 +381,16 @@ def _merge_candidates(executions: Sequence[GroupExecution], destination: Path,
                 len(contexts), int(float(row.get('native_contrast_count') or 0))
             )
             candidates[key] = item
-    rna_counts: dict[str, int] = {}
-    for item in candidates.values():
-        rna_id = str(item.get('rna_id') or '')
-        rna_counts[rna_id] = rna_counts.get(rna_id, 0) + 1
-    for item in candidates.values():
-        rna_id = str(item.get('rna_id') or '')
-        if rna_counts[rna_id] > 1:
-            item['rna_id'] = item['candidate_id']
+    pipeline_id = executions[0].design.get('pipeline_id') if executions else None
+    if pipeline_id != 'cell21':
+        rna_counts: dict[str, int] = {}
+        for item in candidates.values():
+            rna_id = str(item.get('rna_id') or '')
+            rna_counts[rna_id] = rna_counts.get(rna_id, 0) + 1
+        for item in candidates.values():
+            rna_id = str(item.get('rna_id') or '')
+            if rna_counts[rna_id] > 1:
+                item['rna_id'] = item['candidate_id']
     _write_tsv(destination/'candidates.tsv', fields, candidates.values())
 
 

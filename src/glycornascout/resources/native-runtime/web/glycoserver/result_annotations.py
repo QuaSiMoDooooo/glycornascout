@@ -451,8 +451,12 @@ def build_annotations(directory, design, sources=None, *, native=None):
         else:
             selected = config.get('references', {}).get(design['species'])
             manifest = Path(selected)/'web-assets.json' if selected else None
-        snapshot = json.loads(manifest.read_text()).get('reference_snapshot') if manifest and manifest.is_file() else None
-        source_bound = config.get('reference_snapshot') == SNAPSHOT or snapshot == SNAPSHOT
+        selected_manifest = json.loads(manifest.read_text()) if manifest and manifest.is_file() else {}
+        snapshot = selected_manifest.get('reference_snapshot')
+        source_bound = (config.get('reference_snapshot') == SNAPSHOT or snapshot == SNAPSHOT
+                        or isinstance(config.get('web_source_binding'), dict)
+                        or any(design.get(key) for key in
+                               ('reference_revision', 'reference_variant', 'reference_schema')))
         if sources is None:
             # Historical Cell21 results already carry their inline annotations;
             # they must not acquire a dependency on today's Prepared selection.
@@ -761,9 +765,27 @@ def validate_annotation_records(records):
 
 
 def _signature(inputs, design):
-    return dict(version=VERSION, design=hashlib.sha256(json.dumps(design,sort_keys=True).encode()).hexdigest(),
+    reference = {key: design.get(key) for key in
+                 ('reference_snapshot', 'reference_revision', 'reference_variant', 'reference_schema')}
+    return dict(version=VERSION,
+                design=hashlib.sha256(json.dumps(design,sort_keys=True).encode()).hexdigest(),
+                reference=reference,
                 files=[dict(role=k,path=str(p.absolute()),bytes=p.stat().st_size,mtime_ns=p.stat().st_mtime_ns)
                        for k,p in sorted(inputs.items())])
+
+
+def _compatible_signature(saved, current, design):
+    if not isinstance(saved, dict) or saved.get('version') not in {
+            VERSION, 'candidate-annotations-v16'}:
+        return False
+    if saved['version'] == VERSION:
+        return saved == current
+    legacy = {key: value for key, value in current.items() if key != 'reference'}
+    legacy['version'] = 'candidate-annotations-v16'
+    return ('reference' not in saved
+            and not any(design.get(key) for key in
+                        ('reference_revision', 'reference_variant', 'reference_schema'))
+            and saved == legacy)
 
 
 def save_annotations(directory, design, sources=None, *, native=None):
@@ -793,9 +815,11 @@ def load_annotations(directory, design):
     try:
         value = _read_saved_annotations(*_stamp(path))
         files = {row['role']: Path(row['path']) for row in value['input_signature']['files']}
-        if (value['version'] == VERSION and isinstance(value.get('candidates'), dict) and
-                value['input_signature'] == _signature(files, design)):
-            return value
+        if isinstance(value.get('candidates'), dict) and value.get('version') in {
+                VERSION, 'candidate-annotations-v16'}:
+            current = _signature(files, design)
+            if _compatible_signature(value['input_signature'], current, design):
+                return value
     except (OSError, ValueError, KeyError, TypeError):
         pass
     return save_annotations(directory, design)

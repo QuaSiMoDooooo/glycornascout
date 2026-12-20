@@ -18,7 +18,8 @@ from scipy.stats import fisher_exact
 METHODS = ('ame', 'fimo', 'streme')
 SEED = 20261120
 MAX_BYTES = 20 * 1024 * 1024
-MAX_SITES = 20000
+MAX_SITES = 50000
+MAX_RNA_RECORDS = 20000
 INPUT_FILES = {
     'site': {'sequences': 'sequences.fasta', 'sites': 'sites.tsv'},
     'rna': {'positive': 'positive.fasta', 'control': 'control.fasta', 'annotations': 'annotations.tsv'},
@@ -96,7 +97,7 @@ def parse_fasta(text: str) -> dict[str, str]:
     return records
 
 
-def prepare_windows(fasta_text: str, sites_text: str) -> tuple[list[dict], dict]:
+def prepare_windows(fasta_text: str, sites_text: str, *, max_sites: int = MAX_SITES) -> tuple[list[dict], dict]:
     sequences = parse_fasta(fasta_text)
     reader = csv.DictReader(io.StringIO(sites_text.lstrip('\ufeff')), delimiter='\t')
     required = {'site_id', 'sequence_id', 'position', 'label'}
@@ -106,8 +107,8 @@ def prepare_windows(fasta_text: str, sites_text: str) -> tuple[list[dict], dict]
     for number, row in enumerate(reader, 2):
         if None in row or any(row.get(key) is None for key in required):
             raise ValueError(f'Sites row {number}: the number of fields does not match the TSV header.')
-        if len(records) >= MAX_SITES:
-            raise ValueError(f'Upload at most {MAX_SITES:,} site rows per analysis.')
+        if len(records) >= max_sites:
+            raise ValueError(f'Upload at most {max_sites:,} site rows per analysis.')
         site, sid = row.get('site_id', ''), row.get('sequence_id', '')
         label = row.get('label', '')
         if (not re.fullmatch(r'[A-Za-z0-9_.:|+()=-]{1,240}', site) or site in seen_ids):
@@ -171,8 +172,8 @@ def checked_mode(value: str) -> str:
 def prepare_rnas(texts: dict[str, str]) -> tuple[list[dict], dict]:
     """Group complete, oriented FASTA sequences and attach optional RNA annotations."""
     groups = {label: parse_fasta(texts[f'{label}.fasta']) for label in ('positive', 'control')}
-    if sum(map(len, groups.values())) > MAX_SITES:
-        raise ValueError(f'Upload at most {MAX_SITES:,} RNA records per analysis.')
+    if sum(map(len, groups.values())) > MAX_RNA_RECORDS:
+        raise ValueError(f'Upload at most {MAX_RNA_RECORDS:,} RNA records per analysis.')
     if set(groups['positive'].values()) & set(groups['control'].values()):
         raise ValueError('Assign identical RNA sequences to one group.')
     annotations = {}
@@ -212,10 +213,10 @@ def prepare_rnas(texts: dict[str, str]) -> tuple[list[dict], dict]:
     return records, summary
 
 
-def prepare_inputs(mode: str, texts: dict[str, str]) -> tuple[list[dict], dict]:
+def prepare_inputs(mode: str, texts: dict[str, str], *, max_sites: int = MAX_SITES) -> tuple[list[dict], dict]:
     if mode == 'rna':
         return prepare_rnas(texts)
-    return prepare_windows(texts['sequences.fasta'], texts['sites.tsv'])
+    return prepare_windows(texts['sequences.fasta'], texts['sites.tsv'], max_sites=max_sites)
 
 
 def fasta_write(path: Path, records: list[tuple[str, str]]) -> None:
@@ -376,13 +377,13 @@ def command_run(args: list[str], directory: Path, commands: list, stdout: Path |
             subprocess.run(args, check=True, stdout=err, stderr=err, timeout=3600)
 
 
-def run_analysis(directory: Path, resource: Path, update) -> dict:
+def run_analysis(directory: Path, resource: Path, update, *, max_sites: int = MAX_SITES) -> dict:
     config = json.loads((directory / 'request.json').read_text())
     mode = checked_mode(config.get('mode', 'site'))
     site_level = mode == 'site'
     inputs = {name: (directory / name).read_text(encoding='utf-8')
               for name in INPUT_FILES[mode].values() if (directory / name).is_file()}
-    records, summary = prepare_inputs(mode, inputs)
+    records, summary = prepare_inputs(mode, inputs, max_sites=max_sites)
     commands, id_map, groups = [], {}, {}
     if site_level:
         write_tsv(directory / 'windows.tsv', records)

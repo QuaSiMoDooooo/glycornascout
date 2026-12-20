@@ -11,7 +11,7 @@ from pathlib import Path
 import signal
 import sys
 
-from .motif_analysis import run_analysis, save_json
+from .motif_analysis import MAX_SITES, run_analysis, save_json
 
 
 def main():
@@ -30,7 +30,7 @@ def main():
     signal.signal(signal.SIGTERM, interrupted)
     try:
         update(state='running', stage='Preparing sequences')
-        run_analysis(directory, resource, update)
+        run_analysis(directory, resource, update, max_sites=MAX_SITES)
         update(state='completed', stage='Analysis completed')
     except Exception as error:
         logging.exception('Motif analysis failed')

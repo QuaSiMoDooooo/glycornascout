@@ -111,7 +111,10 @@ def public_evidence_fields(row):
     except (TypeError, ValueError):
         native = None
     if 'log2fc' in row:
-        value, state = evidence_effect(row, native if native is not None else {})
+        if str(row.get('fold_change_status') or '').strip().casefold() == 'not_applicable':
+            value, state = None, 'not_applicable'
+        else:
+            value, state = evidence_effect(row, native if native is not None else {})
         if value is None:
             projected['log2fc'] = ''
         elif finite_effect(row['log2fc']) != value:
@@ -218,7 +221,8 @@ def public_result_table(directory: Path, design: dict, name: str) -> BinaryIO:
                 original_rna = row.get('rna_id') or ''
                 if original_candidate in candidate_aliases:
                     row['candidate_id'] = candidate_aliases[original_candidate]
-                annotation = annotations.get(original_rna, {})
+                annotation = (annotations.get(original_candidate) or
+                              annotations.get(original_rna) or {})
                 if name == 'candidates.tsv':
                     references = annotation.get('reference_ids') or []
                     public_id = references[0] if references else annotation.get('rna_name') or ''

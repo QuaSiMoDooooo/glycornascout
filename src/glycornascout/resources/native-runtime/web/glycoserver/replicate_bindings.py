@@ -85,10 +85,14 @@ def bind_rpal_enrichment(path: Path) -> None:
     dds <- DESeq(dds, fitType = 'local', quiet = TRUE)
     res <- as.data.frame(results(dds, contrast = c('condition', contrast)))
     res$transcript_id <- rownames(res)""",
-            """    dds <- DESeqDataSetFromMatrix(countData = counts[, selected, drop = FALSE], colData = cc, design = ~ replicate + condition)
-    sizeFactors(dds) <- sf[selected]
-    estimable <- nrow(cc) > qr(model.matrix(~ replicate + condition, data = cc))$rank
+            """    replicated <- nlevels(cc$replicate) > 1L
+    design <- if (replicated) model.matrix(~ replicate + condition, data = cc) else NULL
+    rank <- if (replicated) qr(design)$rank else 0L
+    estimable <- replicated && rank == ncol(design) && nrow(cc) > rank
     fitted <- if (estimable) tryCatch({
+      dds <- DESeqDataSetFromMatrix(countData = counts[, selected, drop = FALSE],
+                                    colData = cc, design = ~ replicate + condition)
+      sizeFactors(dds) <- sf[selected]
       model <- DESeq(dds, fitType = 'local', quiet = TRUE)
       table <- as.data.frame(results(model, contrast = c('condition', contrast)))
       table$model_status <- 'statistical'
@@ -99,7 +103,7 @@ def bind_rpal_enrichment(path: Path) -> None:
       NULL
     }) else NULL
     if (is.null(fitted)) {
-      norm <- counts(dds, normalized = TRUE)
+      norm <- sweep(counts[, selected, drop = FALSE], 2L, sf[selected], '/')
       case <- contrast[1]
       control <- contrast[2]
       case_mean <- rowMeans(norm[, cc$condition == case, drop = FALSE])

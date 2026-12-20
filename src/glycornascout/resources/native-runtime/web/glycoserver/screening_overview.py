@@ -17,12 +17,13 @@ from pathlib import Path
 import sqlite3
 import tempfile
 
+from .comparison_status import merge as merge_comparison_status
 from .effect_size import finite_effect, reported_effect
 from .result_groups import comparison_plan, evidence_groups, public_samples, surface_tag
 
 
 LOG = logging.getLogger(__name__)
-VERSION = 2
+VERSION = 3
 POINT_LIMIT = 20_000
 GRID = 65
 FLOOR = Decimal('2.2e-16')
@@ -216,16 +217,19 @@ def _panel_sources(directory, design, links):
     cohorts = native_cohorts(directory, design)
     params = design.get('analysis_parameters') or {}
     saved_samples = public_samples(design)
-    plan = comparison_plan(design)
+    plan = merge_comparison_status(comparison_plan(design), directory)
     group_order = {group: index for index, group in enumerate(dict.fromkeys(
         sample.get('group_id') for sample in saved_samples))}
     for comparison in sorted(plan, key=lambda row: group_order.get(row['group'], len(group_order))):
         group, name = comparison['group'], comparison['name']
         cohort = cohorts[group]
         samples = [sample for sample in saved_samples if sample.get('group_id') == group]
-        meta = dict(group=group, name=name, method=comparison['method'], design_status=comparison['status'],
+        meta = dict(group=group, name=name, method=comparison['method'],
+                    design_status=comparison.get('design_status', comparison['status']),
                     sample_ids=comparison['sample_ids'], unit='RNA', kind='volcano',
                     x_label='log₂FC', y_label='−log₁₀(FDR)', rules=[], sample_pass_counts={})
+        if comparison.get('runtime_status'):
+            meta['runtime_status'] = comparison['runtime_status']
         if comparison.get('reason'):
             meta['reason'] = comparison['reason']
         if comparison.get('filter_rule'):
@@ -398,6 +402,8 @@ def _summarize(db, panel, metadata):
     states = dict(db.execute('SELECT state,COUNT(*) FROM points WHERE panel=? GROUP BY state', (panel,)))
     metadata.update(background_count=total, plottable_count=plotted, candidate_count=candidates,
                     effect_states=states, status='available' if plotted else 'descriptive' if total else 'unavailable')
+    if metadata.get('runtime_status') == 'unavailable':
+        metadata['status'] = 'unavailable'
     if not total or not any(rule['value'] is not None for rule in metadata.get('rules', ())):
         metadata.pop('sample_pass_counts', None)
     if histogram and plotted:
@@ -433,7 +439,8 @@ def artifact(directory):
 def cache_artifact(runtime, directory):
     directory = Path(directory).resolve()
     inputs = [str(directory), str(VERSION)]
-    for filename in ('candidates.tsv', 'evidence.tsv', 'rt-stop-statistics.tsv.gz'):
+    for filename in ('candidates.tsv', 'evidence.tsv', 'comparison-status.json',
+                     'rt-stop-statistics.tsv.gz'):
         path = directory / 'analysis/result' / filename
         if path.is_file():
             info = path.stat()

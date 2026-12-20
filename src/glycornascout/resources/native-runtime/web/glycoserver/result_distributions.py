@@ -16,7 +16,7 @@ from .result_groups import JOINT_SCOPE, evidence_groups, public_samples
 from .result_index import projected_rows, saved_summary
 from .sample_schema import SMALL_RNA_WORKFLOWS
 
-VERSION = 'native-candidate-counts-v4'
+VERSION = 'native-candidate-counts-v6'
 METRICS = {
     'cell21': ('rt_stop_reads', 'RT-stop reads by RNA category'),
     'cell24': ('weighted_reads', 'Weighted reads by RNA category'),
@@ -107,9 +107,30 @@ def _signature(paths, design):
         evidence = Path(paths[0]).parent/'evidence.tsv'
         if evidence.is_file():
             dependencies.append(evidence)
-    return dict(version=VERSION, design=hashlib.sha256(json.dumps(design, sort_keys=True).encode()).hexdigest(),
+    reference = {key: design.get(key) for key in
+                 ('reference_snapshot', 'reference_revision', 'reference_variant', 'reference_schema')}
+    return dict(version=VERSION,
+                design=hashlib.sha256(json.dumps(design, sort_keys=True).encode()).hexdigest(),
+                reference=reference,
                 files=[dict(path=str(p.absolute()), size=p.stat().st_size, mtime_ns=p.stat().st_mtime_ns)
                        for p in dependencies])
+
+
+def _compatible_signature(saved, current, design):
+    if not isinstance(saved, dict) or saved.get('version') not in {
+            VERSION, 'native-candidate-counts-v5', 'native-candidate-counts-v4'}:
+        return False
+    if saved['version'] == VERSION:
+        return saved == current
+    if saved['version'] == 'native-candidate-counts-v5':
+        legacy = dict(current, version='native-candidate-counts-v5')
+        return saved == legacy
+    legacy = {key: value for key, value in current.items() if key != 'reference'}
+    legacy['version'] = 'native-candidate-counts-v4'
+    return ('reference' not in saved
+            and not any(design.get(key) for key in
+                        ('reference_revision', 'reference_variant', 'reference_schema'))
+            and saved == legacy)
 
 
 def build_distribution(directory, design, native=None):
@@ -323,7 +344,8 @@ def load_distribution(directory, design):
             value = json.loads(saved.read_text())
         except (ValueError, OSError):
             value = {}
-        if isinstance(value, dict) and value.get('input_signature') == signature:
+        compatible = value.get('input_signature') if isinstance(value, dict) else None
+        if _compatible_signature(compatible, signature, design):
             return value
     return _cached(str(Path(directory).absolute()), json.dumps(design, sort_keys=True),
                    json.dumps(signature, sort_keys=True))

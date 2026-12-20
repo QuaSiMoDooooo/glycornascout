@@ -7,6 +7,7 @@ import math
 from collections import defaultdict
 from decimal import Decimal
 
+from .comparison_status import merge as merge_comparison_status, row_status
 from .effect_size import reported_effect, screening_effect
 from .literature import PARAMETERS
 from .result_distributions import METRICS
@@ -194,8 +195,10 @@ def _cell24_plan(plans, native):
 def _comparative(native, design, candidates, evidence, samples, fragments):
     pid = design['pipeline_id']
     plans = defaultdict(list)
+    runtime_plan = []
     try:
-        for plan in comparison_plan(design):
+        runtime_plan = merge_comparison_status(comparison_plan(design), native.parent.parent)
+        for plan in runtime_plan:
             if plan['name'] != 'RT-stop sites':
                 plans[plan['group']].append((plan['name'], plan['sample_ids']))
     except (KeyError, TypeError, ValueError):
@@ -210,6 +213,28 @@ def _comparative(native, design, candidates, evidence, samples, fragments):
         source = _native(row)
         candidate = by_id.get(row.get('candidate_id'))
         if candidate is None:
+            state, reason = row_status(row, source)
+            if state != 'unavailable':
+                continue
+            group = row.get('group_id') or ''
+            baseline = row.get('baseline_condition') or 'input'
+            test = row.get('test_condition') or 'enriched'
+            result.append(dict(
+                group=group,
+                scope=row.get('scope') or 'within_group',
+                comparison=row.get('comparison') or f'{test} vs {baseline}',
+                case=test,
+                baseline=baseline,
+                log2fc=None,
+                fold_change_status='not_comparable',
+                p_value=None,
+                fdr=None,
+                counts=[],
+                comparison_status='unavailable',
+                reason=reason,
+                baseline_library_total=row.get('baseline_library_total'),
+                test_library_total=row.get('test_library_total'),
+            ))
             continue
         group_samples = [sample for sample in samples if (sample.get('group_id') or UNKNOWN_GROUP) == group]
         if scope == JOINT_SCOPE and pid == 'scoops':
@@ -259,10 +284,38 @@ def _comparative(native, design, candidates, evidence, samples, fragments):
                     if observed and not reference:
                         effect_state = 'unbounded_increase'
             item = dict(group=group, scope=scope, comparison=name, case=case, baseline=baseline,
-                        log2fc=effect, fold_change_status=effect_state, p_value=p_value, fdr=fdr, counts=records)
+                        log2fc=effect, fold_change_status=effect_state, p_value=p_value, fdr=fdr,
+                        counts=records, comparison_status='statistical')
             if fragments is not None:
                 item['fragment'] = fragments[candidate['rna_id']]
             result.append(item)
+    observed = {(row.get('group'), row.get('comparison')) for row in result
+                if row.get('comparison_status') == 'unavailable'}
+    for status in runtime_plan:
+        if status.get('status') != 'unavailable':
+            continue
+        group = status.get('group') or status.get('group_id') or ''
+        baseline = status.get('baseline_condition') or 'input'
+        test = status.get('test_condition') or 'enriched'
+        name = f'{test} vs {baseline}'
+        if (group, name) in observed:
+            continue
+        result.append(dict(
+            group=group,
+            scope=status.get('scope') or 'within_group',
+            comparison=name,
+            case=test,
+            baseline=baseline,
+            log2fc=None,
+            fold_change_status='not_comparable',
+            p_value=None,
+            fdr=None,
+            counts=[],
+            comparison_status='unavailable',
+            reason=status.get('reason') or '',
+            baseline_library_total=status.get('baseline_library_total'),
+            test_library_total=status.get('test_library_total'),
+        ))
     return result
 
 

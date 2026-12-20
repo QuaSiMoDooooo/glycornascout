@@ -9,6 +9,7 @@ import csv
 import io
 import json
 import logging
+import math
 import os
 import re
 import tempfile
@@ -18,13 +19,18 @@ from pathlib import Path
 from .result_groups import public_samples
 
 LOG = logging.getLogger(__name__)
-VERSION = 2
+VERSION = 6
 READS = 'Reads'
 PAIRS = 'Read pairs'
+FRAGMENTS = 'Fragments'
 RECORDS = 'Sequence records'
 WEIGHTED = 'Weighted reads'
 UMI_GROUPS = 'UMI groups'
 MOLECULES = 'Molecules'
+ALIGNMENT_UNITS = 'Alignment units'
+ALIGNMENT_RECORDS = 'Alignment records'
+EM_GROUPING_BASES = frozenset({'umi', 'read', 'fragment'})
+EM_GROUP_UNITS = {'umi': UMI_GROUPS, 'read': READS, 'fragment': FRAGMENTS}
 CASCADE = {
     'DV': 'Dengue virus filter', 'ZV': 'Zika virus filter', 'HCV_JFH1': 'Hepatitis C virus filter',
     'repeat': 'Repeat RNA alignment', 'retroviral': 'Retroviral filter',
@@ -42,19 +48,36 @@ UNIQUE = 'Unique matches'
 RPAL_UMIS = 'UMI groups retained for quantification'
 VEGF_UMIS = 'Molecules retained after deduplication'
 
-# This also defines the only numbers that may enter legacy QC responses.
+# These keys define the counters and measurements approved for public QC responses.
 QC_METRICS = frozenset('''
     input_reads aligned_once_reads aligned_multiple_reads unaligned_reads aligned_reads
     mapped_distinct_read_records mapped_primary_sam_records weighted_mapped_reads mapped_weighted_reads
     overall_alignment_rate_percent unique_alignments perfect_unique_alignments assigned assigned_reads
+    input_fragments mapped_fragments unaligned_fragments aligned_multiple_fragments assigned_fragments
     unassigned_reads assigned_queries query_records queries_with_hits tied_best_queries num_processed
     num_mapped percent_mapped n_processed n_pseudoaligned p_pseudoaligned n_unique p_unique
     reads unmapped secondary qc_or_duplicate low_mapq unassigned_after_ncrna usable_groups
     alignment_input_reads deduplicated_molecules hard_bam_mapped_records __alignment_not_unique __ambiguous __no_feature
     __not_aligned __too_low_aQual unique_rtstops_after_mask mapq30_rtstops_after_mask
     mapq42_rtstops_after_mask sequence_count_sum
+    raw_input_reads raw_input_fragments preprocessing_filtered_fragments retained_fragments
+    sam_alignment_records mapped_sam_records_after_mapq alignment_units_after_mapq
+    filtered_mapq_records filtered_strand_records filtered_proper_pair_records
+    valid_umi_units missing_umi_units partial_missing_umi_units invalid_umi_format_units
+    conflicting_umi_units candidate_alignment_units unique_candidate_units multi_candidate_units
+    em_groups em_grouping_basis em_iterations em_convergence_tolerance
+    em_last_l1_change em_conservation_error usable_umi_groups ambiguous_groups
+    estimated_molecules retained_without_candidate_alignment em_converged umi_groups
 '''.split())
+DECIMAL_METRICS = frozenset({
+    'estimated_molecules', 'em_convergence_tolerance',
+    'em_last_l1_change', 'em_conservation_error',
+})
+BOOLEAN_METRICS = frozenset({'em_converged'})
 LEGACY_ID = {'sample', 'sample_id', 'run_id', 'group_id', 'input_format', 'stage'}
+PUBLIC_GENERAL_FIELDS = LEGACY_ID | {
+    'condition', 'execution_version', 'primary_alignments_only', 'em_grouping_basis',
+}
 REPORT_LIMIT = 8 * 1024 * 1024
 
 
@@ -65,6 +88,29 @@ def count(value):
     if isinstance(value, str) and re.fullmatch(r'[0-9]{1,20}', value):
         return int(value)
     return None
+
+
+def measurement(value):
+    """Read a non-negative integer or finite fractional counter."""
+    integer = count(value)
+    if integer is not None:
+        return integer
+    if type(value) in {int, float}:
+        try:
+            number = float(value)
+        except (OverflowError, ValueError):
+            return None
+    elif isinstance(value, str) and re.fullmatch(
+        r'\+?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?',
+        value,
+    ):
+        try:
+            number = float(value)
+        except (OverflowError, ValueError):
+            return None
+    else:
+        return None
+    return number if math.isfinite(number) and number >= 0 else None
 
 
 def total(*values):
@@ -103,10 +149,32 @@ def qc_metrics(raw):
 
 
 def _safe_metrics(metrics):
-    return {key: value for key, value in metrics.items() if key in QC_METRICS
-            and (count(value) is not None or key in {
-                'overall_alignment_rate_percent', 'percent_mapped', 'p_pseudoaligned', 'p_unique',
-            } and type(value) in {int, float} and 0 <= value <= 100)}
+    output = {}
+    for key, value in metrics.items():
+        if key in DECIMAL_METRICS:
+            measured = measurement(value)
+            if measured is not None:
+                output[key] = float(measured)
+        elif key in BOOLEAN_METRICS:
+            if value in (True, False, 'true', 'false'):
+                output[key] = value is True or value == 'true'
+        elif key == 'em_grouping_basis':
+            if value in EM_GROUPING_BASES:
+                output[key] = value
+        elif key in QC_METRICS:
+            measured = count(value)
+            if measured is not None:
+                output[key] = measured
+        elif key in {
+            'overall_alignment_rate_percent', 'percent_mapped', 'p_pseudoaligned', 'p_unique',
+        } and type(value) in {int, float} and math.isfinite(value) and 0 <= value <= 100:
+            output[key] = value
+    return output
+
+
+def public_metrics(metrics):
+    """Return the numeric QC fields approved for public result responses."""
+    return _safe_metrics(metrics)
 
 
 def public_qc_rows(directory):
@@ -116,16 +184,16 @@ def public_qc_rows(directory):
     output = []
     for row in records:
         result = {key: value for key, value in row.items()
-                  if key in LEGACY_ID and isinstance(value, str)
+                  if key in PUBLIC_GENERAL_FIELDS and isinstance(value, str)
                   and re.fullmatch(r'[A-Za-z0-9 ._-]{0,150}', value)
                   and not re.fullmatch(r'[A-Fa-f0-9]{16,}', value)}
         if result.get('stage') == 'quantification_complete':
             continue
-        result.update(_safe_metrics(row))
+        result.update(public_metrics(row))
         if 'qc' in row:
             metrics = qc_metrics(row['qc'])
-            safe = _safe_metrics(metrics)
-            safe.update({key: _safe_metrics(metrics[key]) for key in CASCADE
+            safe = public_metrics(metrics)
+            safe.update({key: public_metrics(metrics[key]) for key in CASCADE
                          if isinstance(metrics.get(key), dict)})
             result['qc'] = json.dumps(safe, allow_nan=False)
         output.append(result)
@@ -142,7 +210,18 @@ def table_tsv(rows, fields):
 
 def legacy_tsv(rows):
     fields = list(dict.fromkeys(key for row in rows for key in row)) or ['sample', 'stage', 'qc']
-    return table_tsv(rows, fields)
+    normalized = [
+        {
+            key: (
+                'true' if value is True
+                else 'false' if value is False
+                else value
+            )
+            for key, value in row.items()
+        }
+        for row in rows
+    ]
+    return table_tsv(normalized, fields)
 
 
 def stage(label, unit, processed=None, matched=None, *, skipped=False):
@@ -160,8 +239,12 @@ def stage(label, unit, processed=None, matched=None, *, skipped=False):
 
 
 def detail(label, unit, value):
-    measured = count(value)
+    measured = measurement(value)
     return [] if measured is None else [dict(stage=label, unit=unit, count=measured)]
+
+
+def detail_text(label, unit, value):
+    return [dict(stage=label, unit=unit, count=None, value=value)]
 
 
 def star_counts(path):
@@ -552,7 +635,7 @@ def payload(directory, design, saved=None):
 
 
 ALIGNMENT_FIELDS = ('sample_id', 'group_id', 'condition', 'stage', 'unit', 'processed', 'matched',
-                    'not_matched', 'match_rate', 'status', 'count')
+                    'not_matched', 'match_rate', 'status', 'count', 'value')
 
 
 def alignment_tsv(alignment):
@@ -560,7 +643,10 @@ def alignment_tsv(alignment):
     for sample in alignment['rows']:
         identities = {key: sample[key] for key in ('sample_id', 'group_id', 'condition')}
         records.extend(dict(identities, **row) for row in sample['stages'])
-        records.extend(dict(identities, **row, status='counting_detail') for row in sample['details'])
+        records.extend(
+            {**identities, **row, 'status': row.get('status', 'counting_detail')}
+            for row in sample['details']
+        )
         if not sample['stages'] and not sample['details']:
             records.append(dict(identities, status='unavailable'))
     return table_tsv(records, ALIGNMENT_FIELDS)
