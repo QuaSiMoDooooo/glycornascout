@@ -502,3 +502,157 @@ Cell21 新模板文件冻结值：
 - 若要收口阶段五 authority，需要在稳定、明确的 Web 提交上重新执行三类跨运行时科学对照（WGA RNA 计数、Cell21 RT-stop、Motif 全套）并生成新 equivalence receipt，再更新 authority 与测试引用；这会超出当前只读与小型夹具验证范围，需用户确认 Web 提交及是否授权重跑对照。
 - 未执行完整 FASTQ、全量参考重建或生产 Web 对比；隔离 wheel 只验证公开入口和 packages 示例，不将小型夹具或示例读取表述为全量科学验收。
 - 因 authority 门禁未通过，本轮不把阶段五标记为已验收，也不创建“阶段五完成”提交；已通过的双语文档、格式化和受阻事实分别以独立 docs/style 提交保存，后续可在解除 authority 阻塞后追加最终收口提交。
+
+## 最终收尾：authority 更新、科学验证与最终安装包验收
+
+- 记录时间：`2026-12-21T00:28:59+08:00`。
+- 有效 package 工作树：`tmp/glycornascout-web-sync-stage2-20261217`，分支
+  `codex/glycornascout-web-sync-stage2-20261217`，起始 HEAD：
+  `64e3e31fca3319bfbe534f13ba01a6123443b9a9`。
+- 正式 Web 只读基线：HEAD
+  `beb0b43d9ac92e8a34d321a958dc37c40a82afe5`。未修改正式 Web 的代码、
+  运行配置、参考登记、示例发布记录或 MongoDB，也未执行 push、发布标签、
+  PyPI/TestPyPI 上传或历史改写。
+
+### Authority 与 General 公开合同
+
+- 旧基线 `contracts/web-authority/2026-12-13/f1a17d4e/` 及其收据保持原样；
+  新基线写入独立位置 `contracts/web-authority/2026-12-20/beb0b43d/`。
+  新收据的 `package.source_commit` 仍为生成时 HEAD `64e3e31`，没有手工改写
+  为后续提交；新 authority 通过固定 Web 提交、工作树补丁摘要和相关源码哈希
+  绑定实际审阅状态。
+- 导出、比较、快照、收据验证和当前 Web 验证入口均显式传递本次 authority
+  与收据路径，旧格式继续可读；`check-web-authority-contract.py` 保持 schema 2。
+- 公开流程层增加独立 General Pipeline 合同，覆盖 RNA-level、SE/PE、
+  Input–Enriched 富集、仅 Input 丰度、默认 `none`（无 UMI、无裁剪）、显式
+  `rpal-compatible` 预设、`cutadapt-em-v2`、UMI、EM、统计、参考选择和
+  结果单位；不把 12 套原生模板适配器改为 13 套，84 个核心参考组合保持
+  原有约束。
+- `ParameterSpec`、authority 导出与比较补充 `exclusive_max`；
+  `em_tolerance` 的有效范围为 `0 < em_tolerance < 1`。
+- schema 1 旧文件保持原样，继续可作为历史 JSON 读取和追溯；它们不直接改写成
+  schema 2 对照。迁移路径是以新审阅的 Web 状态调用
+  `export-web-authority-contract.py --web-root ... --web-commit ... --receipt ... --output <新路径>`
+  独立生成 schema 2 authority，并在快照、检查和当前 Web 验证入口中通过
+  `--authority` 与 `--receipt` 显式指向对应文件；所有旧文件、旧收据及原始来源
+  信息均保留，不覆盖迁移前证据。
+- 两个代表性的包级有意差异保持为 `package-general-runtime-boundary` 与
+  `package-configuration-validation-boundary`；`production_cutover=false`，
+  `production_equivalence_verified=true` 只表示三个代表用例科学等价。
+
+### 证据复用与科学执行范围
+
+- 旧跨运行时收据的 WGA glycoRNA profiling、GlycoRNA RT-stop mapping 与
+  Motif 三个代表用例在输入、参考、参数和相关源码哈希一致时复用；它们分别
+  从封存的原生序列计数、原生位点计数矩阵和完整 Motif 工具执行开始，不称为
+  完整 FASTQ 重跑。新 authority 明确记录 Web 提交、工作树补丁和双端源码哈希。
+- 人类 GlycoRNA RT-stop mapping 小型真实执行：使用最终隔离 wheel 中与
+  `adapter-contract.json` 一致的三个适配器，以及 prepared 人类 Repeat/tRNA
+  真实 Bowtie2 索引。人类级联顺序为
+  `DV -> ZV -> HCV_JFH1 -> repeat -> retroviral -> trna -> genome`，非人类为
+  `repeat -> trna -> genome`。Repeat 面板 19 个成员、顺序 1–19、393 nt
+  spacer、容器长度 16429，MAPQ 30 映射 `URS000000A142_9606:7` 守恒；tRNA
+  354 条经精确 post-CCA 哈希去重、285 条补 CCA，`unique` 通道无 `XS` 且不要求
+  `NM=0`，精确探针映射到预期 tRNA 成员且计数守恒。收据：
+  `tmp/final-general-wheel-validation-20261221-001/cell21-human-prepared-execution-summary.json`；
+  最终 wheel 重装后全部 claims 仍为 true。未运行完整基因组与完整 cohort。
+- General 固定输入重放：同一计数/EM 输入上，30 次上限臂为 29 个候选且
+  四库均未收敛；5000 次上限臂四库分别在 49、50、54、51 次收敛，候选 30 个；
+  候选交集 28，B 新增 `URS0000D54E0F_10090`、`URS00022ADFBC_10090`，
+  移除 `URS00000EF58B_10090`。逐库估计总量与保存计数最大相对差小于
+  `5e-12`，候选 count、baseline count、fold、P 和 FDR 与保存表最大差为 0。
+  同一输入上独立重放原 read 名称臂得到 22 个候选，22 与 29 的交集 19、
+  原名称独有 3、唯一内部身份独有 10。两臂 RPM 分母均为逐库 EM 估计总量；
+  preset 比对分支没有向 Bowtie2 显式传入 `score_min`；名称或内部身份先影响
+  SAM alignment-unit 聚合，再影响候选集合和 EM 输入，UMI 分组键使用 UMI
+  与序列，不包含 read 名称，Bowtie2 名称相关机制仅表述为可能机制。重放所用
+  `general_pipeline.py`、`general_em.py`、`general_preprocessing.py` 哈希
+  与最终 wheel 一致。收据：
+  `tmp/final-general-wheel-validation-20261221-001/fixed-input-replay-summary.json`、
+  `tmp/final-general-wheel-validation-20261221-001/original-name-fixed-input-replay-summary.json`。
+  5000 次只用于灵敏度对照，正式默认值不变。
+- 最终安装态 wheel 在清空 `PYTHONPATH` 后从源码树外运行三类真实 General
+  任务：SE 无 UMI 无裁剪富集（两库各 40 reads，`TX1` count 30、baseline 2、
+  fold 15、P `3.06792436e-11`、FDR `6.135848721e-11`，每库 40 个 read
+  EM 组、2 次迭代收敛）；PE 无 UMI 无裁剪丰度（40 reads 形成 20 个
+  concordant fragment，每库 20 个 fragment EM 组，`TX1`/`TX2` 各 10，
+  RPM 500000，P/FDR 缺失且 `fold_change_status=not_applicable`）；显式
+  `rpal-compatible` 富集（两轮真实 Cutadapt、捕获 R1 5′ 12 nt UMI，每库
+  20 个 UMI 组，`TX1` count 20、baseline 4、fold 5、P `7.708572781e-08`、
+  FDR `1.541714556e-07`）。三条任务公开 workflow 均为 `General Pipeline`，
+  候选 TSV、证据 TSV、`candidate-annotations.json` 与 `report.html` 均生成；
+  收据：`tmp/final-candidate-build-20261221-002/final-installed-wheel-validation-summary.json`。
+
+### 自动化门禁与打包
+
+- 全量 `.venv/bin/python -m pytest`：`1029 passed in 51.80s`，总覆盖率
+  `77.95%`，`tools.py` `87%`、`template_adapter.py` `77%`、
+  `uploaded_task.py` `84%`。
+- `.venv/bin/python -m mypy --strict src`：
+  `Success: no issues found in 35 source files`。
+- `.venv/bin/ruff check src tests scripts`：`All checks passed!`；
+  `.venv/bin/ruff format --check src tests scripts`：
+  `116 files already formatted`。
+- 文档、authority、合同与分发规则定稿后的受影响回归：
+  `tests/test_contract.py`、`tests/test_cross_runtime_equivalence.py`、
+  `tests/test_distribution.py`、`tests/test_docs_cli_parity.py`、
+  `tests/test_docs_i18n.py`、`tests/test_docs_public_contract.py`、
+  `tests/test_web_authority_contract.py`、`tests/test_web_contract_snapshot.py`
+  共 `412 passed in 12.69s`（`--no-cov`，不影响此前全量覆盖率结果）。
+- `.venv/bin/python -m mkdocs build --strict` 通过；
+  `PYTHONPATH=src .venv/bin/python scripts/verify-docs-i18n.py`：
+  阶段五为 35 页与 5227 条内部链接；最终新增双语过程记录后为
+  `Verified 36 English and Chinese documentation pages and 5392 internal links`。
+- authority 定向入口全部通过：
+  `validate-cross-runtime-receipt.py`、`export-web-contract-snapshot.py --check`、
+  `check-web-authority-contract.py`、
+  `verify-current-web-authority.py --root /mnt/raid/wutian/project/GlycoRNA_webserver`。
+- 打包曾发现 `.orig` 被 Hatch `artifacts` 模式重新纳入 wheel/sdist；根因是
+  `artifacts` 优先级高于普通 `exclude`。已在 `pyproject.toml` 的 `artifacts`
+  中追加 `.orig`、`.part`、`.tmp`、`__pycache__`、`.pyc` 与 `.pyo` 的否定模式，
+  并在 `tests/test_distribution.py` 增加回归断言。最终构建扫描 wheel 1036
+  个成员与 sdist 1226 个成员，均无上述残留模式。
+- 首次候选构建位于 `tmp/final-candidate-build-20261221-002/dist/`：
+  `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`（SHA-256
+  `3a78a69578196263c30ce49f219f875bcb9a5bb905124895d7d29ef5d4669bfc`）
+  与 `glycornascout-0.1.0.tar.gz`（SHA-256
+  `2fd30c2db2f0886a9d2937476d9cdad1ffdd93e9662a28ebd06dd3ec9d053386`）。
+- 文档、忽略规则与验收记录定稿后重建至
+  `tmp/final-candidate-build-20261221-003/dist/`。003 wheel 与 002 字节相同，
+  SHA-256 同为
+  `3a78a69578196263c30ce49f219f875bcb9a5bb905124895d7d29ef5d4669bfc`，
+  因此 002 目录中基于该 wheel 的 General 三类安装态真实执行继续绑定同一
+  发行包；003 sdist 因新增双语过程记录由 1226 个成员变为 1228 个，SHA-256 为
+  `a85b06a476a3d208af60b5c35802f7d26e304dbac48c5b0cba68a3ccf457d505`。
+  `twine check` 对两份 003 归档均 `PASSED`，扫描 wheel 1036 个成员与 sdist
+  1228 个成员均未命中 `.orig`、`.part`、`.tmp`、`__pycache__`、`.pyc` 或
+  `.pyo`，sdist 含两份 `docs/PROCESS`。wheel 内 `general_pipeline.py`、
+  `general_em.py`、`general_preprocessing.py` 的 SHA-256 仍分别为
+  `050a38bd...`、`5f7ff685...`、`2664cb03...`，与 authority 收据及固定输入
+  重放使用的模块一致。
+- 003 wheel 强制重装到 `tmp/final-wheel-venv` 后，从 `/tmp`
+  且清除 `PYTHONPATH` 验证导入路径位于 site-packages、版本 `0.1.0`、
+  Python API 返回 13 个流程并包含 `General Pipeline`；最终摘要为
+  `tmp/final-candidate-build-20261221-003/final-installed-wheel-validation-summary.json`，
+  无 `PYTHONPATH` 的帮助输出保存于同目录 `installed-cli-help.txt`
+  （SHA-256 `a04c1405...`）与 `installed-tool-help.txt`（SHA-256
+  `9991bddc...`），导入检查保存于 `installed-import-check.json`。
+- `git diff --check` 与候选文件审计要求所有跟踪候选小于 10 MiB、单目录
+  少于 100 个；8 个既有 `.orig` 备份保留但不跟踪、不进入 wheel/sdist、
+  不提交。`tmp/`、`dist/`、验证环境与收据不计入 Git。
+
+### 未验证边界与复现说明
+
+- 未运行完整原始 FASTQ cohort、全物种参考重建或正式 Web 生产对照；本轮
+  不把这些范围表述为已验证。人类参考使用已封存的小型 prepared 资产验证
+  绑定、索引和信号投影，完整基因组级联仍需在完整样本上按正式流程复算。
+- 若需人工复核 General 三类小型任务，在隔离环境安装最终 wheel 后，以
+  `tmp/final-general-wheel-validation-20261221-001/{se-enrichment,pe-abundance,rpal-enrichment-strong}.yml`
+  为配置模板，清空 `PYTHONPATH` 从工作树外执行
+  `glycornascout identify --config <yml>`（默认执行，不加 `--dry-run`），再读取任务目录中的
+  `glycornascout-run.json` 与 `analysis/public/`。预期公开 workflow 为
+  `General Pipeline`，计数、EM 组和预处理字段与上述收据一致。
+- 若需人工复核人类 RT-stop 小型执行，使用
+  `tmp/final-general-wheel-validation-20261221-001/cell21-human-prepared-execution.py`
+  对已登记的只读 prepared 人类参考运行；预期 `claims` 全部为 true，且不写回
+  正式参考或生产结果。

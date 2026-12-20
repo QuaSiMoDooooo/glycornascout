@@ -92,6 +92,7 @@ plugins:
             Development: 开发
             Architecture: 架构
             Testing: 测试
+            Process log: 过程记录
             Release process: 发布流程
             Contributing: 贡献指南
 
@@ -150,5 +151,6 @@ nav:
   - Development:
       - Architecture: architecture.md
       - Testing: testing.md
+      - Process log: PROCESS.md
       - Release process: release.md
       - Contributing: contributing.md
