@@ -247,3 +247,26 @@ def test_release_platform_contract_and_auditwheel_gate_are_consistent() -> None:
     workflow = (ROOT / ".github/workflows/wheel-gate.yml").read_text(encoding="utf-8")
     assert "auditwheel show dist/*.whl" in workflow
     assert 'manylinux_2_39_x86_64"' in workflow
+
+
+def test_distribution_build_excludes_editor_backups_and_transient_files() -> None:
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    build = project["tool"]["hatch"]["build"]
+    excludes = set(build["exclude"])
+    assert {
+        "**/__pycache__/**",
+        "**/*.pyc",
+        "**/*.pyo",
+        "**/*.orig",
+        "**/*.part",
+        "**/*.tmp",
+    } <= excludes
+    artifacts = set(build["artifacts"])
+    assert {
+        "!src/glycornascout/resources/native-runtime/**/__pycache__/**",
+        "!src/glycornascout/resources/native-runtime/**/*.pyc",
+        "!src/glycornascout/resources/native-runtime/**/*.pyo",
+        "!src/glycornascout/resources/native-runtime/**/*.orig",
+        "!src/glycornascout/resources/native-runtime/**/*.part",
+        "!src/glycornascout/resources/native-runtime/**/*.tmp",
+    } <= artifacts

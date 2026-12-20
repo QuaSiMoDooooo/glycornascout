@@ -93,11 +93,20 @@ Changelog = "https://github.com/QuaSiMoDooooo/glycornascout/blob/main/CHANGELOG.
 [tool.hatch.build]
 artifacts = [
   "src/glycornascout/resources/native-runtime",
+  "!src/glycornascout/resources/native-runtime/**/__pycache__/**",
+  "!src/glycornascout/resources/native-runtime/**/*.pyc",
+  "!src/glycornascout/resources/native-runtime/**/*.pyo",
+  "!src/glycornascout/resources/native-runtime/**/*.orig",
+  "!src/glycornascout/resources/native-runtime/**/*.part",
+  "!src/glycornascout/resources/native-runtime/**/*.tmp",
 ]
 exclude = [
   "**/__pycache__/**",
   "**/*.pyc",
   "**/*.pyo",
+  "**/*.orig",
+  "**/*.part",
+  "**/*.tmp",
 ]
 
 [tool.hatch.build.targets.wheel]
