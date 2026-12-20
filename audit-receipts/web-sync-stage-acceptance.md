@@ -448,3 +448,57 @@ Cell21 新模板文件冻结值：
 - 阶段五仍需集中运行全量 pytest（含覆盖率门禁）、`mypy`、`ruff` 全体范围、`mkdocs build --strict`、i18n 校验、构建 wheel/sdist、`twine check`、隔离安装与 `.venv` 可编辑安装同步；并处理冻结 authority 与最终权威对照。
 - 既有 8 个 `.orig` 仍为未跟踪备份，不提交、不删除；`tmp/general-stage4-smoke-p1to5z7d/` 不进入 Git。
 - 下一阶段：阶段五，冻结源码、补齐全套双语文档与安装产物验收、处理 authority 对照并完成最终本地提交。
+
+## 阶段五：发布门禁、双语文档与安装产物验收（部分完成，authority 受阻）
+
+- 记录时间：`2026-12-20T21:20:00+08:00`。
+- 开发工作树与分支同上；阶段五起始 HEAD：`28c486e`（阶段四验收记录）。
+- 完成范围：
+  - 新增 `docs/workflows/general-pipeline.md` 与 `general-pipeline.zh.md`，并在 `mkdocs.yml` 接入 Workflows 导航。文档覆盖默认 `enrichment_comparison`、仅 Input 的 `abundance_detection`、SE/PE 自动推断、默认无裁剪/无 UMI、显式 `rpal-compatible`、执行版本与 `em_tolerance` 边界、custom 参考角色、CLI/Python API 与输出。
+  - 对阶段四 package-owned 变更运行 Ruff 格式化与必要静态修复；清理 `general_runtime.noop_preprocessing()` 中未使用变量，并使 `config.py`、`general_runtime.py`、相关测试符合仓库格式门禁。
+  - 未修改正式 Web、生产参考、生产结果或 MongoDB；未执行 push、正式标签、PyPI/TestPyPI。
+
+### 阶段五门禁结果
+
+- 全量 `pytest`（含冻结 authority 测试）：
+
+  ```text
+  1018 passed, 1 failed in 49.52s
+  Total coverage: 77.95% (fail-under=75 reached)
+  template_adapter.py 77%, uploaded_task.py 84%, tools.py 87%
+  ```
+
+  唯一失败：`tests/test_web_authority_contract.py::test_web_authority_matches_every_checked_in_package_contract`，仍为已记录的 9 项冻结 authority 差异。
+
+- 全量 `pytest`（排除 authority 测试）：
+
+  ```text
+  1002 passed in 48.39s
+  Total coverage: 74.48% (仅因排除 web_authority 对照测试；不作为覆盖率门禁通过声明)
+  ```
+
+- 静态与文档门禁：
+  - `mypy --strict src`：`Success: no issues found in 35 source files`。
+  - `ruff check src tests scripts`：`All checks passed!`。
+  - `ruff format --check src tests scripts`：`116 files already formatted`。
+  - `mkdocs build --strict`：通过（仅 Material for MkDocs 生命周期提示，无严格构建警告）。
+  - `scripts/verify-docs-i18n.py`：`Verified 35 English and Chinese documentation pages and 5227 internal links`。
+  - 文档与契约定向 pytest：`69 passed`（General、文档 i18n、公开文档合同、web-contract snapshot 组合）。
+
+- 构建与隔离安装：
+  - `python -m build`：成功生成 `glycornascout-0.1.0.tar.gz` 与 `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`。
+  - `twine check dist/*`：wheel 与 sdist 均 `PASSED`。
+  - 在工作树内 `tmp/stage5-venv` 创建隔离环境并安装最终 wheel；从工作树 `tmp/` 目录且不设置 `PYTHONPATH` 验证：
+    - 导入路径位于 `tmp/stage5-venv/lib/python3.11/site-packages/glycornascout/__init__.py`；
+    - `__version__ == "0.1.0"`；
+    - `GlycoRNAScout().workflows()` 返回 13 项且包含 `General Pipeline`；
+    - `glycornascout catalog --route rna --json` 包含 `General Pipeline`；
+    - `glycornascout --help`、`glycornascout tool --help` 正常；
+    - 隔离环境 `glycornascout example --out stage5-install-run` 后 API 读取 39 条候选。
+
+### 阶段五未完成项与明确阻塞
+
+- **Web authority 受阻**：只读核验正式 Web 工作树当前 HEAD 为 `beb0b43d9ac92e8a34d321a958dc37c40a82afe5`，且存在大量用户未提交改动；现有冻结 authority 绑定 `f1a17d4e858e4bb3eb7cfc7e24b42adeabcaadc9` 与对应 equivalence receipt。`scripts/verify-current-web-authority.py` 因 “Cross-runtime receipt Web commit differs from the authority contract commit” 退出，无法以现有收据为移动后的 Web HEAD 签发新 authority。未刷新 `contracts/web-authority/...`，也未把包内 snapshot 刷新表述为生产等价。
+- 若要收口阶段五 authority，需要在稳定、明确的 Web 提交上重新执行三类跨运行时科学对照（WGA RNA 计数、Cell21 RT-stop、Motif 全套）并生成新 equivalence receipt，再更新 authority 与测试引用；这会超出当前只读与小型夹具验证范围，需用户确认 Web 提交及是否授权重跑对照。
+- 未执行完整 FASTQ、全量参考重建或生产 Web 对比；隔离 wheel 只验证公开入口和 packages 示例，不将小型夹具或示例读取表述为全量科学验收。
+- 因 authority 门禁未通过，本轮不把阶段五标记为已验收，也不创建“阶段五完成”提交；已通过的双语文档、格式化和受阻事实分别以独立 docs/style 提交保存，后续可在解除 authority 阻塞后追加最终收口提交。
