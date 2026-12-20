@@ -59,7 +59,8 @@ def _runtime() -> SimpleNamespace:
 def test_client_exposes_catalog_and_identify(monkeypatch) -> None:
     engine = FakeEngine()
     client = GlycoRNAScout(_runtime(), engine=engine)
-    assert len(client.workflows()) == 12
+    assert len(client.workflows()) == 13
+    assert len(client.workflows("rna")) == 12
     assert len(client.workflows("site")) == 1
     with pytest.raises(ValueError, match="route"):
         client.workflows("bad")

@@ -15,6 +15,7 @@ from pydantic import (
     AliasChoices,
     BaseModel,
     ConfigDict,
+    Field as PydanticField,
     Field,
     ValidationError,
     field_validator,
@@ -22,9 +23,15 @@ from pydantic import (
 )
 
 from glycornascout.autobuild import normalize_name, resolve_species
-from glycornascout.catalog import get_workflow
+from glycornascout.catalog import GENERAL_PIPELINE, get_workflow
 from glycornascout.contract import validate_scoops_groups, workflow_contract
 from glycornascout.errors import ConfigurationError
+from glycornascout.general_config import GeneralPreprocessingConfig, infer_read_layout, validate_general_config
+from glycornascout.general_runtime import (
+    CURRENT_EXECUTION_VERSION,
+    GENERAL_SPECIES,
+    validate_execution_version,
+)
 from glycornascout.paths import lexical_paths_overlap, normalize_lexical_path
 from glycornascout.tools import MOTIF_SPECIES
 
@@ -463,6 +470,26 @@ class AnalysisConfig(BaseModel):
     reference: ReferenceConfig
     samples: list[SampleConfig]
     parameters: dict[str, float | int | str] = Field(default_factory=dict)
+    quantification_mode: Literal["enrichment_comparison", "abundance_detection"] | None = PydanticField(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
+    read_layout: Literal["single_end", "paired_end"] | None = PydanticField(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
+    execution_version: str | None = PydanticField(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
+    preprocessing_preset: Literal["none", "rpal-compatible", "custom"] | None = PydanticField(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
+    preprocessing: GeneralPreprocessingConfig | None = PydanticField(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
     target_rna_types: list[str] | None = Field(default=None, min_length=1)
     motif: MotifConfig | None = None
     output_dir: Path
@@ -490,7 +517,6 @@ class AnalysisConfig(BaseModel):
         if self.mode is not None and self.mode != workflow.route:
             raise ValueError(f"{workflow.name} uses route {workflow.route!r}, not {self.mode!r}")
         self.mode = workflow.route
-        contract = workflow_contract(workflow.id)
         self.output_dir = normalize_lexical_path(self.output_dir)
         if self.reference.root is not None:
             self.reference.root = normalize_lexical_path(self.reference.root)
@@ -504,25 +530,6 @@ class AnalysisConfig(BaseModel):
                 self.reference.auto_build.spec_file = normalize_lexical_path(
                     self.reference.auto_build.spec_file
                 )
-        if self.reference.mode == "prepared" and self.species not in contract.species:
-            raise ValueError(
-                "prepared references are limited to the seven registered species; "
-                "select custom or auto-build"
-            )
-        if self.reference.root is not None and lexical_paths_overlap(
-            self.reference.root, self.output_dir
-        ):
-            raise ValueError(
-                "output_dir must be outside custom reference root so task files "
-                "cannot be archived into the reference bundle"
-            )
-        if self.target_rna_types is not None:
-            if self.species not in contract.species:
-                raise ValueError("target_rna_types requires a registered species")
-            if any(not value.strip() for value in self.target_rna_types) or len(
-                set(self.target_rna_types)
-            ) != len(self.target_rna_types):
-                raise ValueError("target_rna_types must contain distinct, nonempty RNA types")
         if not self.samples:
             raise ValueError("at least one sample library is required")
         seen: set[str] = set()
@@ -531,16 +538,105 @@ class AnalysisConfig(BaseModel):
             if folded in seen:
                 raise ValueError(f"duplicate sample_id: {sample.sample_id}")
             seen.add(folded)
-            if sample.condition is None and workflow.id not in {
-                "AMOUR",
-                "SPCgRNA-N-glycoRNA",
-                "TnORNA-Tn-type-O-glycoRNA",
-            }:
-                raise ValueError(f"{sample.sample_id}: condition is required")
-        contract.check_sample_roles(self.samples)
-        if workflow.public_id == "SCOOPS-seq":
-            validate_scoops_groups(self.samples)
-        self.parameters = contract.effective_parameters(self.parameters)
+        if self.reference.root is not None and lexical_paths_overlap(
+            self.reference.root, self.output_dir
+        ):
+            raise ValueError(
+                "output_dir must be outside custom reference root so task files "
+                "cannot be archived into the reference bundle"
+            )
+
+        if workflow.public_id == GENERAL_PIPELINE:
+            if self.species not in GENERAL_SPECIES:
+                raise ValueError(
+                    "General Pipeline supports the seven core species: "
+                    + ", ".join(GENERAL_SPECIES)
+                )
+            if self.quantification_mode is None:
+                self.quantification_mode = "enrichment_comparison"
+            if self.execution_version is None:
+                self.execution_version = CURRENT_EXECUTION_VERSION
+            if self.preprocessing_preset is None:
+                self.preprocessing_preset = "none"
+            if any(
+                sample.template_role is not None
+                or sample.assay is not None
+                or sample.library_structure is not None
+                for sample in self.samples
+            ):
+                raise ValueError("General Pipeline samples do not accept native template_role, assay or library_structure")
+            if any(sample.condition is None for sample in self.samples):
+                raise ValueError("General Pipeline requires an input or enriched condition")
+            self.execution_version = validate_execution_version(self.execution_version)
+            inferred_layout = infer_read_layout(self.samples)
+            if self.read_layout is not None and self.read_layout != inferred_layout:
+                raise ValueError(
+                    f"read_layout is {self.read_layout!r} but supplied FASTQ files use "
+                    f"{inferred_layout!r}"
+                )
+            self.read_layout = inferred_layout
+            preprocessing_payload = (
+                self.preprocessing.payload() if self.preprocessing is not None else None
+            )
+            resolved_parameters, _, preprocessing = validate_general_config(
+                species=self.species,
+                mode=self.quantification_mode,
+                layout=self.read_layout,
+                parameters=self.parameters,
+                samples=self.samples,
+                preprocessing_value=preprocessing_payload,
+                preprocessing_preset=self.preprocessing_preset,
+                target_rna_types=self.target_rna_types,
+            )
+            self.parameters = resolved_parameters
+            self.preprocessing = GeneralPreprocessingConfig.model_validate(
+                preprocessing
+            )
+            if self.reference.mode == "prepared" and self.species not in GENERAL_SPECIES:
+                raise ValueError(
+                    "prepared General references are limited to the seven registered species"
+                )
+        else:
+            if any(
+                value is not None
+                for value in (
+                    self.quantification_mode,
+                    self.read_layout,
+                    self.execution_version,
+                    self.preprocessing_preset,
+                    self.preprocessing,
+                )
+            ):
+                raise ValueError(
+                    "General Pipeline options only apply to the General Pipeline workflow"
+                )
+            contract = workflow_contract(workflow.id)
+            if self.reference.mode == "prepared" and self.species not in contract.species:
+                raise ValueError(
+                    "prepared references are limited to the seven registered species; "
+                    "select custom or auto-build"
+                )
+            if self.target_rna_types is not None:
+                if self.species not in contract.species:
+                    raise ValueError("target_rna_types requires a registered species")
+                if any(not value.strip() for value in self.target_rna_types) or len(
+                    set(self.target_rna_types)
+                ) != len(self.target_rna_types):
+                    raise ValueError(
+                        "target_rna_types must contain distinct, nonempty RNA types"
+                    )
+            for sample in self.samples:
+                if sample.condition is None and workflow.id not in {
+                    "AMOUR",
+                    "SPCgRNA-N-glycoRNA",
+                    "TnORNA-Tn-type-O-glycoRNA",
+                }:
+                    raise ValueError(f"{sample.sample_id}: condition is required")
+            contract.check_sample_roles(self.samples)
+            if workflow.public_id == "SCOOPS-seq":
+                validate_scoops_groups(self.samples)
+            self.parameters = contract.effective_parameters(self.parameters)
+
         if self.motif is not None and workflow.route != "site":
             raise ValueError("one-stop motif analysis requires a site-level workflow")
         if (

@@ -19,7 +19,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import httpx
 import yaml
 
-from glycornascout.catalog import get_workflow, workflow_by_id
+from glycornascout.catalog import GENERAL_PIPELINE, get_workflow, workflow_by_id
 from glycornascout.distribution import ensure_supported_platform
 from glycornascout.errors import ConfigurationError, ReferenceError
 from glycornascout.execution import (
@@ -79,6 +79,11 @@ COMBINED_SOURCES = {
 }
 DOWNLOAD_MAX_ATTEMPTS = 5
 AUTO_BUILD_LOCK = "auto-build.lock.yml"
+
+
+def _native_source_workflow(public_id: str) -> str:
+    """Use the registered rPAL source contract for General references."""
+    return "rPAL-seq" if get_workflow(public_id).public_id == GENERAL_PIPELINE else public_id
 
 
 def _canonical_json_sha256(value: object) -> str:
@@ -742,12 +747,16 @@ class AutoBuildManager:
 
             spec = source_contract.species_spec(species.canonical)
             rows = call_native_workflow(
-                workflow.public_id, source_contract.requirements, species.canonical
+                _native_source_workflow(workflow.public_id),
+                source_contract.requirements,
+                species.canonical,
             )
             from glycoserver import rfam_sources
 
             rfam = call_native_workflow(
-                workflow.public_id, rfam_sources.family_details, species.canonical
+                _native_source_workflow(workflow.public_id),
+                rfam_sources.family_details,
+                species.canonical,
             )
             lock_factory = getattr(source_contract, "source_lock", None)
             lock_payload = lock_factory() if callable(lock_factory) else {}
@@ -1789,7 +1798,9 @@ class AutoBuildManager:
             roles = {
                 row["role"]
                 for row in call_native_workflow(
-                    plan.workflow, source_contract.requirements, plan.species.canonical
+                    _native_source_workflow(plan.workflow),
+                    source_contract.requirements,
+                    plan.species.canonical,
                 )
             }
         if plan.assembly != expected:
@@ -1855,7 +1866,7 @@ class AutoBuildManager:
 
         with activated_runtime(self.runtime):
             design = native_design(
-                plan.workflow,
+                _native_source_workflow(plan.workflow),
                 species=plan.species.canonical,
                 assembly=plan.assembly,
                 reference_source="custom",
@@ -1873,7 +1884,7 @@ class AutoBuildManager:
                     ):
                         published = public_reference_bundle(
                             native,
-                            plan.workflow,
+                            _native_source_workflow(plan.workflow),
                             destination=public,
                         )
                     self._record_build_identity(plan, published, native=native)
@@ -1892,7 +1903,7 @@ class AutoBuildManager:
                             families = [
                                 row["filename"]
                                 for row in call_native_workflow(
-                                    plan.workflow,
+                                    _native_source_workflow(plan.workflow),
                                     rfam_sources.family_details,
                                     plan.species.canonical,
                                 )
@@ -1912,7 +1923,7 @@ class AutoBuildManager:
                         )
                         published = public_reference_bundle(
                             native,
-                            plan.workflow,
+                            _native_source_workflow(plan.workflow),
                             destination=destination / "public-reference.zip",
                         )
                         self._record_build_identity(plan, published, native=native)

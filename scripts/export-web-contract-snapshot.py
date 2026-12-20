@@ -20,7 +20,7 @@ from typing import Any
 
 from glycornascout.adapter_contract import AdapterSpec, adapter_registry
 from glycornascout.autobuild import AutoBuildManager, SourcePlanItem
-from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
+from glycornascout.catalog import CORE_SPECIES, NATIVE_TEMPLATE_WORKFLOWS
 from glycornascout.prepared_roles import REQUIRED_ROLES
 from glycornascout.runtime import discover_runtime, engine_key, native_assay
 
@@ -275,14 +275,14 @@ def build_snapshot() -> dict[str, object]:
         for item in registry.get("workflows", [])
         if isinstance(item, dict) and item.get("pipeline_id")
     }
-    if len(native_by_pipeline) != len(WORKFLOWS):
-        raise ValueError("Bundled native registry must contain twelve workflows")
+    if len(native_by_pipeline) != len(NATIVE_TEMPLATE_WORKFLOWS):
+        raise ValueError("Bundled native registry must contain twelve native template workflows")
 
     manager = AutoBuildManager(runtime)
     workflows: list[dict[str, object]] = []
     with tempfile.TemporaryDirectory(prefix="glycornascout-web-contract-") as temporary:
         root = Path(temporary)
-        for workflow in WORKFLOWS:
+        for workflow in NATIVE_TEMPLATE_WORKFLOWS:
             native_key = engine_key(workflow.public_id)
             spec = adapter.workflows[native_key]
             native = native_by_pipeline[native_key]

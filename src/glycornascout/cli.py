@@ -17,13 +17,14 @@ from glycornascout.bootstrap import (
     plan_bootstrap,
     write_bootstrap_script,
 )
-from glycornascout.catalog import WORKFLOWS
+from glycornascout.catalog import GENERAL_PIPELINE, WORKFLOWS
 from glycornascout.config import (
     DEFAULT_MOTIF_FLANK,
     DEFAULT_MOTIF_MAX_PER_LABEL,
     DEFAULT_MOTIF_METHODS,
     MAX_MOTIF_FLANK,
     MIN_MOTIF_FLANK,
+    AnalysisConfig,
     ExportConfig,
     MotifConfig,
     ReferenceBuildConfig,
@@ -102,7 +103,7 @@ def catalog(
     ] = None,
     json_output: Annotated[bool, typer.Option("--json", help="Emit JSON.")] = False,
 ) -> None:
-    """List the twelve native workflows and their literature context."""
+    """List the public workflows and their scientific context."""
     rows = [
         workflow.as_dict() for workflow in WORKFLOWS if route is None or workflow.route == route
     ]
@@ -123,6 +124,49 @@ def identify(
     project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
     mode: Annotated[
         Literal["site", "rna"] | None, typer.Option("--mode", help="Require site or rna route.")
+    ] = None,
+    quantification_mode: Annotated[
+        Literal["enrichment_comparison", "abundance_detection"] | None,
+        typer.Option(
+            "--quantification-mode",
+            help=(
+                "General Pipeline RNA-level mode: enrichment_comparison (default) or "
+                "abundance_detection. Enrichment requires input and enriched libraries; "
+                "abundance accepts input libraries only."
+            ),
+        ),
+    ] = None,
+    read_layout: Annotated[
+        Literal["single_end", "paired_end"] | None,
+        typer.Option(
+            "--read-layout",
+            help=(
+                "General Pipeline layout: single_end or paired_end. Default: inferred "
+                "from the supplied FASTQ files; an explicit value must match them."
+            ),
+        ),
+    ] = None,
+    execution_version: Annotated[
+        str | None,
+        typer.Option(
+            "--execution-version",
+            help=(
+                "General Pipeline executor. Default: cutadapt-em-v2. cutadapt-em-v1 and "
+                "legacy-primary-v1 are saved-result compatibility versions and are rejected "
+                "for new tasks."
+            ),
+        ),
+    ] = None,
+    preprocessing_preset: Annotated[
+        Literal["none", "rpal-compatible", "custom"] | None,
+        typer.Option(
+            "--preprocessing-preset",
+            help=(
+                "General Pipeline preprocessing preset. Default: none (no UMI capture, no "
+                "trimming). rpal-compatible explicitly selects the two-pass rPAL preset; "
+                "custom uses the preprocessing block in the YAML configuration."
+            ),
+        ),
     ] = None,
     motif: Annotated[
         bool,
@@ -181,6 +225,24 @@ def identify(
     from glycornascout.api import GlycoRNAScout
 
     selected = load_analysis_config(config)
+    general_overrides = {
+        "quantification_mode": quantification_mode,
+        "read_layout": read_layout,
+        "execution_version": execution_version,
+        "preprocessing_preset": preprocessing_preset,
+    }
+    active_general_overrides = {
+        key: value for key, value in general_overrides.items() if value is not None
+    }
+    if active_general_overrides:
+        if selected.workflow_id != GENERAL_PIPELINE:
+            raise typer.BadParameter(
+                "--quantification-mode, --read-layout, --execution-version and "
+                "--preprocessing-preset only apply to the General Pipeline workflow"
+            )
+        selected = AnalysisConfig.model_validate(
+            {**selected.model_dump(mode="python"), **active_general_overrides}
+        )
     if mode is not None and selected.mode != mode:
         raise typer.BadParameter(f"{selected.workflow} uses route {selected.mode!r}, not {mode!r}")
     if not motif and any(

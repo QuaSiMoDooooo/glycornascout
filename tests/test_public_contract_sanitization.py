@@ -16,8 +16,12 @@ from typer.testing import CliRunner
 
 from glycornascout import GlycoRNAScout, cli
 from glycornascout.autobuild import AutoBuildPlan, resolve_species
-from glycornascout.catalog import WORKFLOWS
-from glycornascout.contract import contract_document
+from glycornascout.catalog import (
+    GENERAL_PIPELINE,
+    NATIVE_TEMPLATE_WORKFLOWS,
+    WORKFLOWS,
+)
+from glycornascout.contract import contract_document, workflow_contract
 from glycornascout.engine import AnalysisResult
 from glycornascout.errors import ConfigurationError
 from glycornascout.result_contract import COMPATIBILITY_MARKER
@@ -35,7 +39,7 @@ from glycornascout.runtime import (
     public_reference_bundle,
 )
 
-KEYS = [engine_key(workflow.public_id) for workflow in WORKFLOWS]
+KEYS = [engine_key(workflow.public_id) for workflow in NATIVE_TEMPLATE_WORKFLOWS]
 NATIVE_VALUES = [*KEYS, *_NATIVE_ASSAYS]
 INTERNAL = re.compile(
     r"(?<![A-Za-z0-9])(?:" + "|".join(map(re.escape, NATIVE_VALUES)) + r")(?![A-Za-z0-9])"
@@ -107,11 +111,12 @@ def minimal_config(public_id, output):
     )
 
 
-def test_public_catalog_and_frozen_contract_share_public_ids():
+def test_public_catalog_and_frozen_native_contract_share_public_ids():
     public_ids = {workflow.public_id for workflow in WORKFLOWS}
-    assert set(_WORKFLOW_ADAPTERS) == public_ids
-    assert set(contract_document().workflows) == public_ids
-    for workflow in WORKFLOWS:
+    native_ids = {workflow.public_id for workflow in NATIVE_TEMPLATE_WORKFLOWS}
+    assert set(_WORKFLOW_ADAPTERS) == native_ids
+    assert set(contract_document().workflows) == native_ids
+    for workflow in NATIVE_TEMPLATE_WORKFLOWS:
         contract = contract_document().workflows[workflow.public_id]
         assert contract.name == workflow.display_name
         assert contract.sample_roles
@@ -120,6 +125,13 @@ def test_public_catalog_and_frozen_contract_share_public_ids():
             _NATIVE_ASSAYS[_WORKFLOW_ADAPTERS[workflow.public_id].native_assay]
             == workflow.public_id
         )
+    general = workflow_contract(GENERAL_PIPELINE)
+    assert general.name == GENERAL_PIPELINE
+    assert general.route == "rna"
+    assert general.sample_roles == []
+    assert public_ids == native_ids | {GENERAL_PIPELINE}
+    with pytest.raises(ConfigurationError, match="package-owned"):
+        engine_key(GENERAL_PIPELINE)
 
 
 def test_ambiguous_workflow_keys_do_not_rewrite_scientific_prose():
@@ -387,7 +399,9 @@ def test_bilingual_role_reference_matches_public_contract(filename):
         if line.startswith("## "):
             heading = line[3:]
             public_id = by_heading.get(heading, heading)
-            current = next(item for item in WORKFLOWS if item.public_id == public_id)
+            current = next(
+                item for item in NATIVE_TEMPLATE_WORKFLOWS if item.public_id == public_id
+            )
             observed[current.public_id] = {}
             in_roles = False
         elif line.startswith("### "):
@@ -397,8 +411,8 @@ def test_bilingual_role_reference_matches_public_contract(filename):
             if cells and cells[0] not in {"Template role", "模板角色"}:
                 observed[current.public_id][cells[0]] = cells[2]
 
-    assert set(observed) == {workflow.public_id for workflow in WORKFLOWS}
-    for workflow in WORKFLOWS:
+    assert set(observed) == {workflow.public_id for workflow in NATIVE_TEMPLATE_WORKFLOWS}
+    for workflow in NATIVE_TEMPLATE_WORKFLOWS:
         expected = {
             role.template_role: role.assay
             for role in contract_document().workflows[workflow.public_id].sample_roles
@@ -406,7 +420,9 @@ def test_bilingual_role_reference_matches_public_contract(filename):
         assert observed[workflow.public_id] == expected
 
 
-@pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda item: item.public_id)
+@pytest.mark.parametrize(
+    "workflow", NATIVE_TEMPLATE_WORKFLOWS, ids=lambda item: item.public_id
+)
 def test_rejected_native_assay_values_do_not_leak_in_validation_errors(workflow, tmp_path):
     from glycornascout.config import load_analysis_config
 
@@ -420,7 +436,11 @@ def test_rejected_native_assay_values_do_not_leak_in_validation_errors(workflow,
 
 
 def test_reference_bundle_manifest_stays_public_outside_runtime(tmp_path):
-    workflow = next(item for item in WORKFLOWS if item.public_id == "WGA-glycoRNA-profiling")
+    workflow = next(
+        item
+        for item in NATIVE_TEMPLATE_WORKFLOWS
+        if item.public_id == "WGA-glycoRNA-profiling"
+    )
     source = tmp_path / "native.zip"
     with zipfile.ZipFile(source, "w") as archive:
         archive.writestr(
@@ -461,7 +481,9 @@ def test_reference_bundle_manifest_stays_public_outside_runtime(tmp_path):
         native_reference_bundle(legacy, workflow.public_id, tmp_path / "rejected.zip")
 
 
-@pytest.mark.parametrize("workflow", WORKFLOWS, ids=lambda workflow: workflow.public_id)
+@pytest.mark.parametrize(
+    "workflow", NATIVE_TEMPLATE_WORKFLOWS, ids=lambda workflow: workflow.public_id
+)
 def test_public_workflow_outputs(workflow, tmp_path, monkeypatch, capsys):
     public_id = workflow.public_id
     key = engine_key(public_id)

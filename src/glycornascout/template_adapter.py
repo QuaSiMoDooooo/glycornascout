@@ -16,6 +16,7 @@ from typing import Any, Literal
 import yaml
 
 from glycornascout.adapter_contract import install_adapter_resources
+from glycornascout.catalog import GENERAL_PIPELINE
 from glycornascout.errors import (
     DependencyError,
     ReferenceError,
@@ -96,6 +97,9 @@ def verify_bound_task(directory: Path) -> None:
     effective = _read_json_mapping(effective_path, "effective plan")
     if effective.get("status") != "bound":
         return
+    if effective.get("workflow") == GENERAL_PIPELINE:
+        _verify_bound_general_task(directory, effective)
+        return
 
     config_path = directory / "config.yaml"
     config_bytes = _read_regular_bytes(config_path, "bound task configuration")
@@ -149,19 +153,135 @@ def verify_bound_task(directory: Path) -> None:
         _verify_source_input(directory, receipt)
 
 
-def record_bound_reference_source(
+def _verify_bound_general_task(directory: Path, effective: dict[str, Any]) -> None:
+    """Verify the package-owned General binding before a retry may rewrite files."""
+    config_path = directory / "config.yaml"
+    config_bytes = _read_regular_bytes(config_path, "bound General task configuration")
+    config = _read_yaml_mapping(config_bytes, config_path)
+    receipt = _read_json_mapping(directory / "task-binding.json", "task-binding receipt")
+    if receipt.get("schema_version") != 1:
+        raise WorkflowError("Bound General task receipt has an unsupported schema")
+    if receipt.get("status") != _BOUND_RECEIPT_STATUS:
+        raise WorkflowError("Bound General task receipt has an unsupported status")
+    if receipt.get("workflow") != GENERAL_PIPELINE:
+        raise WorkflowError("Bound General task receipt workflow differs")
+    if receipt.get("config_sha256") != hashlib.sha256(config_bytes).hexdigest():
+        raise WorkflowError(
+            "Bound General task configuration checksum changed; refusing to rewrite the task"
+        )
+    design = config.get("web_design")
+    if not isinstance(design, dict):
+        raise WorkflowError("Bound General task configuration has no web_design object")
+    if receipt.get("species") != design.get("species"):
+        raise WorkflowError("Bound General task receipt species differs from its configuration")
+    if receipt.get("assembly") != effective.get("assembly"):
+        raise WorkflowError("Bound General task receipt assembly differs from the effective plan")
+    reference = effective.get("reference")
+    reference_mode = receipt.get("reference_mode")
+    if (
+        not isinstance(reference, dict)
+        or reference_mode not in {"prepared", "custom", "auto-build"}
+        or reference.get("mode") != reference_mode
+    ):
+        raise WorkflowError(
+            "Bound General task receipt reference mode differs from the effective plan"
+        )
+    reference_files = config.get("reference_files")
+    recorded = receipt.get("reference_files")
+    if not isinstance(reference_files, dict) or not isinstance(recorded, dict):
+        raise WorkflowError("Bound General task receipt has no reference file inventory")
+    for role, row in sorted(recorded.items()):
+        path_value = reference_files.get(role)
+        if not isinstance(path_value, str) or not isinstance(row, dict):
+            raise WorkflowError(f"Bound General task reference role is incomplete: {role}")
+        reference_path = Path(path_value)
+        if reference_path.is_symlink() or not reference_path.is_file():
+            raise WorkflowError(
+                f"Bound General task reference file is missing: {reference_path.name}"
+            )
+        if row.get("bytes") != reference_path.stat().st_size:
+            raise WorkflowError(f"Bound General task reference file changed: {reference_path.name}")
+        digest = hashlib.sha256()
+        with reference_path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(4 * 1024 * 1024), b""):
+                digest.update(chunk)
+        if digest.hexdigest() != row.get("sha256"):
+            raise WorkflowError(f"Bound General task reference file changed: {reference_path.name}")
+    _verify_bound_general_inputs(config, receipt)
+    if reference_mode == "custom":
+        _verify_bound_general_source(directory, reference, receipt)
+
+
+def _verify_bound_general_inputs(config: dict[str, Any], receipt: dict[str, Any]) -> None:
+    """Verify the immutable input FASTQ inventory before a General retry writes."""
+    configured = config.get("files")
+    recorded = receipt.get("input_files")
+    if not isinstance(configured, dict) or not configured:
+        raise WorkflowError("Bound General task configuration has no input FASTQ files")
+    if not isinstance(recorded, dict) or set(recorded) != set(configured):
+        raise WorkflowError("Bound General task receipt has no matching input FASTQ inventory")
+    for key, row in sorted(recorded.items()):
+        path_value = configured.get(key)
+        if not isinstance(path_value, str) or not isinstance(row, dict):
+            raise WorkflowError(f"Bound General task input FASTQ record is incomplete: {key}")
+        if row.get("path") != path_value:
+            raise WorkflowError(f"Bound General task input FASTQ path differs: {key}")
+        path = Path(path_value)
+        if not path.is_absolute() or path.is_symlink() or not path.is_file():
+            raise WorkflowError(f"Bound General task input FASTQ is missing: {key}")
+        expected_bytes = row.get("bytes")
+        expected_sha = row.get("sha256")
+        if (
+            type(expected_bytes) is not int
+            or expected_bytes < 0
+            or not isinstance(expected_sha, str)
+            or len(expected_sha) != 64
+            or any(character not in "0123456789abcdef" for character in expected_sha)
+        ):
+            raise WorkflowError(f"Bound General task input FASTQ receipt is malformed: {key}")
+        try:
+            actual_bytes = path.stat().st_size
+        except OSError as error:
+            raise WorkflowError(
+                f"Cannot inspect bound General input FASTQ {key}: {error}"
+            ) from error
+        if actual_bytes != expected_bytes or _sha256_file(path) != expected_sha:
+            raise WorkflowError(f"Bound General task input FASTQ changed: {key}")
+
+
+def _verify_bound_general_source(
+    directory: Path,
+    reference: dict[str, Any],
+    receipt: dict[str, Any],
+) -> None:
+    """Verify the external custom reference before a bound General retry writes."""
+    source_input = receipt.get("source_input")
+    if not isinstance(source_input, dict):
+        raise WorkflowError("Bound General custom task has no source input receipt")
+    kind = source_input.get("kind")
+    expected_key = {"root": "root", "bundle": "bundle"}.get(kind) if isinstance(kind, str) else None
+    if expected_key is None:
+        raise WorkflowError("Bound General custom source input receipt is malformed")
+    configured = reference.get(expected_key)
+    recorded_value = source_input.get("path")
+    if not isinstance(configured, str) or not isinstance(recorded_value, str):
+        raise WorkflowError("Bound General custom reference source path is missing")
+    configured_path = Path(os.path.abspath(Path(configured).expanduser()))  # noqa: PTH100
+    recorded_path = Path(os.path.abspath(Path(recorded_value).expanduser()))  # noqa: PTH100
+    if configured_path != recorded_path:
+        raise WorkflowError("Bound General custom reference source differs from the plan")
+    _verify_source_input(directory, receipt)
+
+
+def bound_reference_source_record(
     directory: Path,
     source: Path,
     *,
     kind: Literal["root", "bundle"],
     snapshot: Path | None = None,
-) -> None:
-    """Record the exact source input used to create a bound custom reference."""
+) -> dict[str, object]:
+    """Build the immutable source receipt for a bound custom reference."""
     source = Path(os.path.abspath(source.expanduser()))  # noqa: PTH100
-    receipt_path = directory / "task-binding.json"
-    receipt = _read_json_mapping(receipt_path, "task-binding receipt")
-    if receipt.get("status") != _BOUND_RECEIPT_STATUS:
-        raise WorkflowError("Reference source can only be recorded for a bound task")
     if kind == "root":
         if snapshot is None:
             raise WorkflowError("Root reference binding requires its task-local snapshot")
@@ -189,6 +309,27 @@ def record_bound_reference_source(
             "path": str(source),
             "sha256": _sha256_file(source),
         }
+    return source_input
+
+
+def record_bound_reference_source(
+    directory: Path,
+    source: Path,
+    *,
+    kind: Literal["root", "bundle"],
+    snapshot: Path | None = None,
+) -> None:
+    """Record the exact source input used to create a bound custom reference."""
+    receipt_path = directory / "task-binding.json"
+    receipt = _read_json_mapping(receipt_path, "task-binding receipt")
+    if receipt.get("status") != _BOUND_RECEIPT_STATUS:
+        raise WorkflowError("Reference source can only be recorded for a bound task")
+    source_input = bound_reference_source_record(
+        directory,
+        source,
+        kind=kind,
+        snapshot=snapshot,
+    )
     receipt["source_input"] = source_input
     _write_json_atomic(receipt_path, receipt)
 

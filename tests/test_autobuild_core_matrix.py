@@ -15,7 +15,7 @@ def test_all_core_species_workflow_plans_use_bundled_runtime(tmp_path: Path) -> 
         for workflow in WORKFLOWS
     ]
 
-    assert len(plans) == len(CORE_SPECIES) * len(WORKFLOWS) == 84
+    assert len(plans) == len(CORE_SPECIES) * len(WORKFLOWS) == 91
     assert all(plan.executable for plan in plans)
     assert all(plan.integrity["unpinned_count"] == 0 for plan in plans)
     assert all(

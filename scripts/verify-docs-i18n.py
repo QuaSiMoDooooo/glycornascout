@@ -14,7 +14,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
-from glycornascout.catalog import WGA, WORKFLOWS
+from glycornascout.catalog import NATIVE_TEMPLATE_WORKFLOWS, WGA
 
 OBSOLETE = re.compile(
     r"(?<![a-z0-9])(?:cell[\s_-]*(?:21|24)|(?:21|24)[\s_-]+cell|"
@@ -169,7 +169,7 @@ def main() -> int:
             _check_visible_names(f"search index: {entry.get('location')}", entry.get(field, ""))
 
     titles = {entry.get("location"): entry.get("title") for entry in payload.get("docs", [])}
-    for workflow in WORKFLOWS:
+    for workflow in NATIVE_TEMPLATE_WORKFLOWS:
         for prefix in ("", "zh/"):
             location = f"{prefix}workflows/{workflow.public_id.lower()}/"
             page = (args.site / location / "index.html").read_text(encoding="utf-8")

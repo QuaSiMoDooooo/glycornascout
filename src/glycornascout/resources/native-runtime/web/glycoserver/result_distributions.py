@@ -24,6 +24,7 @@ METRICS = {
     'ont': ('estimated_reads', 'Estimated reads by RNA category'),
     'scoops': ('estimated_fragments', 'Estimated fragments by RNA category'),
     'amour': ('estimated_reads', 'Estimated reads by RNA category'),
+    'general': ('estimated_molecules', 'Estimated molecules by RNA category'),
     **{pid: ('assigned_counts', 'Assigned counts by RNA category')
        for pid in ('surface', 'merr', 'spcgrna', 'tnorna', 'ev', 'vegf')},
 }
@@ -116,13 +117,18 @@ def _signature(paths, design):
                        for p in dependencies])
 
 
-def _compatible_signature(saved, current, design):
+def _compatible_signature(saved, current, design, expected_unit=None):
     if not isinstance(saved, dict) or saved.get('version') not in {
             VERSION, 'native-candidate-counts-v5', 'native-candidate-counts-v4'}:
         return False
     if saved['version'] == VERSION:
+        if (design.get('pipeline_id') == 'general' and expected_unit and
+                saved.get('aligned_read_unit') != expected_unit):
+            return False
         return saved == current
     if saved['version'] == 'native-candidate-counts-v5':
+        if design.get('pipeline_id') == 'general':
+            return False
         legacy = dict(current, version='native-candidate-counts-v5')
         return saved == legacy
     legacy = {key: value for key, value in current.items() if key != 'reference'}
@@ -131,6 +137,41 @@ def _compatible_signature(saved, current, design):
             and not any(design.get(key) for key in
                         ('reference_revision', 'reference_variant', 'reference_schema'))
             and saved == legacy)
+
+
+def _general_primary_alignments_only(directory, design):
+    if design.get('pipeline_id') != 'general':
+        return False
+    flags = []
+    for sample in design.get('samples', []):
+        sample_id = sample.get('sample_id')
+        if not sample_id:
+            continue
+        report = Path(directory) / 'analysis/native/samples' / sample_id / 'quantification.json'
+        try:
+            value = json.loads(report.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            continue
+        flags.append(value.get('primary_alignments_only') is True)
+    return bool(flags) and all(flags)
+
+
+def _general_em_metadata(directory, design):
+    from .result_alignment import general_em_grouping
+
+    metadata = {}
+    for sample in _distribution_samples(design):
+        sample_id = sample.get('sample_id')
+        if not sample_id:
+            continue
+        path = (Path(directory) / 'analysis/native/samples' / sample_id /
+                'quantification.json')
+        try:
+            report = json.loads(path.read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            report = {}
+        metadata[sample_id] = general_em_grouping(report, design=design)
+    return metadata
 
 
 def build_distribution(directory, design, native=None):
@@ -143,11 +184,15 @@ def build_distribution(directory, design, native=None):
     """
     pid = design['pipeline_id']
     unit, title = METRICS[pid]
+    if _general_primary_alignments_only(directory, design):
+        unit, title = 'assigned_counts', 'Assigned counts by RNA category'
     native, paths = _paths(directory, design, native)
+    general_em = _general_em_metadata(directory, design) if pid == 'general' else {}
     signature = _signature(paths, design)
     analysis_samples = _distribution_samples(design)
     category_ids = defaultdict(set)
     feature_types = defaultdict(set)
+    general_support = defaultdict(set)
     site_types = defaultdict(set)
     site_rnas = defaultdict(set)
     design_groups = tuple(dict.fromkeys(
@@ -167,11 +212,42 @@ def build_distribution(directory, design, native=None):
                     supported_groups[row['candidate_id']].update(design_groups)
                 elif evidence['group_id'] in design_groups:
                     supported_groups[row['candidate_id']].add(evidence['group_id'])
+    general_level = design.get('analysis_level') if pid == 'general' else None
+
+    def general_join_key(row, candidate_id):
+        if row.get('feature_key'):
+            return row['feature_key']
+        if general_level == 'site':
+            prefix = f"{row.get('group_id') or single_group or ''}:"
+            if prefix != ':' and candidate_id.startswith(prefix):
+                return candidate_id[len(prefix):]
+            return candidate_id
+        return row.get('rna_id') or candidate_id
+
     for row in _rows(paths[0]):
         identity = row.get('rna_id') or row.get('candidate_id')
         kind = (row.get('rna_type') or 'Unclassified RNA').strip() or 'Unclassified RNA'
         if not identity:
             raise ValueError('A final candidate is missing its RNA identity')
+        if pid == 'general':
+            explicit_group = row.get('group_id') or single_group
+            groups = {explicit_group} if explicit_group else supported_groups.get(row.get('candidate_id'))
+            if not groups:
+                raise ValueError('A multi-group candidate is missing its Group')
+            feature = general_join_key(row, row.get('candidate_id') or '')
+            if not feature:
+                raise ValueError('A general candidate is missing its quantified feature key')
+            if general_level == 'site':
+                support_identity = (row.get('rna_id') or '').strip() or feature
+            else:
+                support_identity = feature
+            for group in groups:
+                chart_identity = (f'{group}:{support_identity}'
+                                  if len(design_groups) > 1 else support_identity)
+                category_ids[kind].add(chart_identity)
+                feature_types[(group, feature)].add(kind)
+                general_support[(group, feature)].add(chart_identity)
+            continue
         category_ids[kind].add(identity)
         if pid == 'cell21':
             if not row.get('source_site_id'):
@@ -230,15 +306,24 @@ def build_distribution(directory, design, native=None):
             matched.add((str(sample.get('group_id') or 'Unassigned'), feature))
             selected_total += value
             if value > 0:
-                support.update(source_rnas[(group, feature)] if pid == 'cell21' else (feature,))
+                if pid == 'cell21':
+                    support.update(source_rnas[(group, feature)])
+                elif pid == 'general':
+                    support.update(general_support.get((group, feature), ()))
+                else:
+                    support.add(feature)
             if pid == 'cell21':
                 observed_source_counts[(sample['group_id'], sample['condition'], feature)] += value
             _allocate(counts, selected[feature], value)
         for name, value in counts.items():
             pooled[name] += value
-        per_sample.append(dict(sample_id=sample['sample_id'], group_id=sample.get('group_id'),
-                               condition=sample.get('condition'), native_total=_number(native_total),
-                               selected_total=_number(selected_total), categories=_slices(counts)))
+        record = dict(sample_id=sample['sample_id'], group_id=sample.get('group_id'),
+                      condition=sample.get('condition'), native_total=_number(native_total),
+                      selected_total=_number(selected_total), categories=_slices(counts))
+        if pid == 'general':
+            em_groups, em_basis = general_em.get(sample['sample_id'], (None, None))
+            record.update(em_groups=em_groups, em_grouping_basis=em_basis)
+        per_sample.append(record)
         sample_support[sample['sample_id']] = sorted(support)
 
     if pid == 'ev':
@@ -289,6 +374,26 @@ def build_distribution(directory, design, native=None):
                  if pid == 'cell21' else
                  'Native quantification counts assigned to final RNA candidates, pooled across the selected samples. '
                  'Repeated contrasts do not duplicate counts; fractional quantification weights are retained.')
+    if pid == 'general':
+        grouping_bases = sorted({
+            entry.get('em_grouping_basis') for entry in per_sample
+            if entry.get('em_grouping_basis')
+        })
+        if unit == 'assigned_counts':
+            help_text = ('Assigned primary alignment counts for final RNA candidates, pooled '
+                         'across the selected samples. Each candidate feature contributes once per sample.')
+        else:
+            grouping = ''
+            if len(grouping_bases) == 1:
+                grouping = {
+                    'umi': ' EM groups are defined by UMI and aligned sequence.',
+                    'read': ' Without UMI capture, each independent single-end read is one EM group.',
+                    'fragment': ' Without UMI capture, each concordant paired-end fragment is one EM group.',
+                }[grouping_bases[0]]
+            help_text = ('EM-estimated fractional molecule counts assigned to final RNA candidates, pooled '
+                         'across the selected samples. Each quantified feature contributes once per sample; '
+                         'fractional alignment assignments are retained in the category summary.'
+                         + grouping)
     if pid in {'spcgrna', 'tnorna'}:
         help_text += ' Class-specific assignments retain the original workflow counting rules.'
     source_sha256 = {}
@@ -345,7 +450,11 @@ def load_distribution(directory, design):
         except (ValueError, OSError):
             value = {}
         compatible = value.get('input_signature') if isinstance(value, dict) else None
-        if _compatible_signature(compatible, signature, design):
+        expected_unit = METRICS[design['pipeline_id']][0]
+        if (design['pipeline_id'] == 'general' and
+                _general_primary_alignments_only(directory, design)):
+            expected_unit = 'assigned_counts'
+        if _compatible_signature(compatible, signature, design, expected_unit):
             return value
     return _cached(str(Path(directory).absolute()), json.dumps(design, sort_keys=True),
                    json.dumps(signature, sort_keys=True))

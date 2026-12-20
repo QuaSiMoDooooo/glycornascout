@@ -12,7 +12,7 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from glycornascout.catalog import workflow_by_id
+from glycornascout.catalog import GENERAL_PIPELINE, workflow_by_id
 from glycornascout.errors import ConfigurationError
 
 
@@ -232,8 +232,12 @@ def contract_document() -> WorkflowContractDocument:
 
 
 def workflow_contract(workflow_id: str) -> WorkflowContract:
-    """Return the frozen contract for a public workflow ID."""
+    """Return the contract for a public workflow ID."""
     workflow = workflow_by_id(workflow_id)
+    if workflow.public_id == GENERAL_PIPELINE:
+        from glycornascout.general_contract import general_workflow_contract
+
+        return general_workflow_contract()
     try:
         return contract_document().workflows[workflow.public_id]
     except KeyError as error:

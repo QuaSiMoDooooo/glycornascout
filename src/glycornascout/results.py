@@ -236,6 +236,7 @@ def _write_public_tsv(
     *,
     delimiter: str = "\t",
     candidate_aliases: Mapping[str, str] | None = None,
+    candidate_ids_only: bool = False,
 ) -> None:
     reader = csv.DictReader(source, delimiter=delimiter)
     writer = csv.DictWriter(
@@ -249,6 +250,9 @@ def _write_public_tsv(
         lineterminator="\n",
     )
     writer.writeheader()
+    allowed_candidates = (
+        set(candidate_aliases or {}) | set((candidate_aliases or {}).values())
+    )
     for row in reader:
         projected = public_native_record(row)
         if isinstance(projected, dict) and candidate_aliases is not None:
@@ -257,6 +261,12 @@ def _write_public_tsv(
                 projected["candidate_id"] = candidate_aliases[candidate_id]
             if "candidate_id" not in row and projected.get("rna_id") in candidate_aliases:
                 projected["rna_id"] = candidate_aliases[projected["rna_id"]]
+        if (
+            candidate_ids_only
+            and isinstance(projected, dict)
+            and projected.get("candidate_id") not in allowed_candidates
+        ):
+            continue
         writer.writerow(projected)
 
 
@@ -867,6 +877,10 @@ class ResultRepository:
                             from glycoserver.public_results import public_result_table
 
                             projected = public_result_table(self.root, design, f"{name}.tsv")
+                        candidate_ids_only = (
+                            name == "evidence"
+                            and design.get("pipeline_id") == "general"
+                        )
                         with (
                             projected,
                             io.TextIOWrapper(
@@ -878,6 +892,7 @@ class ResultRepository:
                                 native_text,
                                 out,
                                 candidate_aliases=self._candidate_aliases,
+                                candidate_ids_only=candidate_ids_only,
                             )
                             out.flush()
                             out.detach()

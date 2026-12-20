@@ -12,8 +12,10 @@
 | `yeast` | Saccharomyces cerevisiae | R64 |
 | `arabidopsis` | Arabidopsis thaliana | TAIR10 |
 
-All twelve workflows have a tested planning path for all seven core species,
-giving 84 core workflow/species plan combinations.
+All thirteen public workflows have a tested planning path for all seven core species,
+giving 91 workflow/species plan combinations. Twelve are native literature templates
+that retain their frozen 84 core combinations; General Pipeline supplies the other
+seven combinations.
 The package records the selected assembly and source roles in `auto-build.yml`.
 A successful plan does not imply that an upstream service is available at a
 later time; `--download` and `--build` still verify every response and checksum.
@@ -29,6 +31,7 @@ later time; `--download` and `--build` still verify every response and checksum.
 | WGA glycoRNA profiling | RNA | `adapters_fasta`, `ncrna_fasta`, `genome` |
 | GalNAz-ONT glycoRNA profiling | RNA | `transcripts`, `genome`, `tx2gene` |
 | rPAL-seq | RNA | `transcripts`, `transcript_family` |
+| General Pipeline | RNA | `transcripts`, `transcript_family`, `rna_metadata`, `rna_coordinates`, `rna_catalog` |
 | TnORNA (Tn-type O-glycoRNA) | RNA | `blast_fasta`, `blast_metadata`, `mature`, `hairpin`, `rna_coordinates` |
 | SCOOPS-seq | RNA | `transcripts`, `tx2gene`, `tx2type`, `rna_coordinates` |
 | AMOUR | RNA | `transcripts`, `tx2gene`, `tx2type`, `rna_coordinates` |

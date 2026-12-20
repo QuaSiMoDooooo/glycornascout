@@ -22,7 +22,7 @@ from importlib.resources import files
 from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
-from glycornascout.catalog import WGA, Workflow, workflow_by_id
+from glycornascout.catalog import GENERAL_PIPELINE, WGA, Workflow, workflow_by_id
 from glycornascout.errors import ConfigurationError, DependencyError
 
 
@@ -136,28 +136,44 @@ _INTERNAL_FIELDS = {"engine_key", "native_assay"}
 
 def engine_key(public_id: str) -> str:
     """Translate a registered public ID for a native call or manifest."""
-    return _WORKFLOW_ADAPTERS[workflow_by_id(public_id).public_id].engine_key
+    workflow = workflow_by_id(public_id)
+    if workflow.public_id == GENERAL_PIPELINE:
+        raise ConfigurationError(
+            "General Pipeline uses its package-owned runtime adapter and has no native "
+            "template engine key"
+        )
+    return _WORKFLOW_ADAPTERS[workflow.public_id].engine_key
 
 
 def native_assay(public_id: str) -> str:
     """Resolve a public assay label only at the native sample-design boundary."""
     workflow = workflow_by_id(public_id)
+    if workflow.public_id == GENERAL_PIPELINE:
+        raise ConfigurationError(
+            "General Pipeline has no native template assay label"
+        )
     return _WORKFLOW_ADAPTERS[workflow.public_id].native_assay
 
 
 def call_native_workflow(public_id: str, operation: Any, *args: Any, **kwargs: Any) -> Any:
     """Call a native registry function without exposing its engine key to callers."""
-    return operation(engine_key(public_id), *args, **kwargs)
+    selected = workflow_by_id(public_id)
+    key = "general" if selected.public_id == GENERAL_PIPELINE else engine_key(selected.public_id)
+    return operation(key, *args, **kwargs)
 
 
 def native_design(public_id: str, **fields: Any) -> dict[str, Any]:
     """Create a native design at the runtime adapter boundary."""
-    return {**fields, "pipeline_id": engine_key(public_id)}
+    selected = workflow_by_id(public_id)
+    key = "general" if selected.public_id == GENERAL_PIPELINE else engine_key(selected.public_id)
+    return {**fields, "pipeline_id": key}
 
 
 def native_workflow_for_design(design: Mapping[str, Any]) -> Workflow | None:
     """Resolve a native design's workflow without exposing its engine key."""
     value = design.get("pipeline_id")
+    if value == "general":
+        return workflow_by_id(GENERAL_PIPELINE)
     public_id = _PUBLIC_IDS.get(value) if isinstance(value, str) else None
     return workflow_by_id(public_id) if public_id else None
 
@@ -309,12 +325,17 @@ def _rewrite_reference_manifest(
 
 def workflow_from_engine(key: str) -> Workflow:
     """Resolve an identity read from a native task or template."""
+    if key == "general":
+        return workflow_by_id(GENERAL_PIPELINE)
     return workflow_by_id(_PUBLIC_IDS.get(key, ""))
 
 
 def public_native_label(value: str) -> str:
     """Project unambiguous workflow aliases from prose and native diagnostics."""
     stripped = value.strip()
+    if stripped == "general":
+        start = value.index(stripped)
+        return value[:start] + GENERAL_PIPELINE + value[start + len(stripped) :]
     exact_alias = _PUBLIC_IDS.get(stripped) or _NATIVE_ASSAYS.get(stripped)
     if exact_alias is not None:
         start = value.index(stripped)
@@ -326,6 +347,11 @@ def public_native_label(value: str) -> str:
         lambda match: match[1] + _NATIVE_ASSAYS.get(match[2].lower(), match[2]), projected
     )
     projected = _NATIVE_IDENTIFIER.sub(lambda match: _PUBLIC_IDS.get(match[0], match[0]), projected)
+    projected = re.sub(
+        r"(?i)(\b(?:pipeline_id|workflow_id)\s*(?:is\s+|[:=]\s*)['\"]?)(general)\b",
+        lambda match: match[1] + GENERAL_PIPELINE,
+        projected,
+    )
     return re.sub(
         r"\b(pipeline_id|engine_key|native_assay)\b",
         lambda match: "assay_id" if match[0] == "native_assay" else "workflow_id",
@@ -368,8 +394,14 @@ def public_native_record(value: Any, *, field: str = "") -> Any:
     if isinstance(value, str):
         if field in {"assay", "allowed_assays", "native_assay"}:
             return _NATIVE_ASSAYS.get(value, value)
-        if field in _WORKFLOW_FIELDS or field in _IDENTIFIER_FIELDS:
+        if field in _WORKFLOW_FIELDS:
+            if value == "general" or value == "Unified General Pipeline":
+                return GENERAL_PIPELINE
             return public_native_identifier(value)
+        if field in _IDENTIFIER_FIELDS:
+            return public_native_identifier(value)
+        if field == "workflow_name" and value == "Unified General Pipeline":
+            return GENERAL_PIPELINE
         if field in _WORKFLOW_METADATA_FIELDS or field in {
             "reference",
             "reference_root",

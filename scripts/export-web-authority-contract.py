@@ -22,7 +22,7 @@ from types import ModuleType
 from typing import Any
 
 from glycornascout.adapter_contract import adapter_registry
-from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
+from glycornascout.catalog import CORE_SPECIES, NATIVE_TEMPLATE_WORKFLOWS
 from glycornascout.runtime import discover_runtime
 from glycornascout.web_authority import scientific_equivalence_digest
 
@@ -581,8 +581,8 @@ def build_contract(web_root: Path, source_root: Path, commit: str) -> dict[str, 
     public_by_engine = {
         spec.engine_key: spec.public_id for spec in adapter_registry().workflows.values()
     }
-    if len(public_by_engine) != len(WORKFLOWS):
-        raise ValueError("Adapter registry must contain twelve public workflows")
+    if len(public_by_engine) != len(NATIVE_TEMPLATE_WORKFLOWS):
+        raise ValueError("Adapter registry must contain twelve native template workflows")
     source_files, payloads, worktree_patch_sha256, worktree_status = _source_files(
         web_root,
         commit,

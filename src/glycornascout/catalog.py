@@ -1,4 +1,4 @@
-"""The twelve validated GlycoRNAScout workflows and their literature context."""
+"""Public GlycoRNAScout workflows and their scientific context."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from glycornascout.errors import ConfigurationError
 Route = Literal["site", "rna"]
 RT_STOP = "GlycoRNA-RT-stop-mapping"
 WGA = "WGA-glycoRNA-profiling"
+GENERAL_PIPELINE = "General Pipeline"
 
 CORE_SPECIES: tuple[str, ...] = (
     "human",
@@ -70,7 +71,7 @@ class Workflow:
         return payload
 
 
-WORKFLOWS: tuple[Workflow, ...] = (
+LITERATURE_WORKFLOWS: tuple[Workflow, ...] = (
     Workflow(
         public_id=RT_STOP,
         display_name="GlycoRNA RT-stop mapping",
@@ -296,6 +297,32 @@ WORKFLOWS: tuple[Workflow, ...] = (
     ),
 )
 
+
+GENERAL_WORKFLOW = Workflow(
+    public_id=GENERAL_PIPELINE,
+    display_name="General Pipeline",
+    route="rna",
+    target="RNA-level enrichment and abundance candidates",
+    study_type="General RNA enrichment",
+    library_strategy=(
+        "Input and enriched RNA libraries; abundance detection accepts Input libraries only"
+    ),
+    analysis=(
+        "Cutadapt preprocessing, Bowtie2 alignment, alignment-unit EM quantification "
+        "and exact enrichment statistics"
+    ),
+    evidence=(
+        "Enriched RNA features with fractional molecule estimates and exact Fisher/BH statistics"
+    ),
+    publication="General Pipeline",
+    venue="GlycoRNAScout",
+    year=2026,
+    dataset_accessions=(),
+)
+
+NATIVE_TEMPLATE_WORKFLOWS = LITERATURE_WORKFLOWS
+WORKFLOWS: tuple[Workflow, ...] = (*LITERATURE_WORKFLOWS, GENERAL_WORKFLOW)
+
 _BY_ID = {workflow.id: workflow for workflow in WORKFLOWS}
 _BY_NAME = {workflow.name: workflow for workflow in WORKFLOWS}
 
@@ -327,5 +354,14 @@ def workflows_for_route(route: Route) -> tuple[Workflow, ...]:
 
 
 def supported_combinations() -> tuple[tuple[str, str], ...]:
-    """Return all 12 by 7 core workflow/species combinations."""
+    """Return all public workflow by core-species combinations."""
     return tuple((workflow.id, species) for workflow in WORKFLOWS for species in CORE_SPECIES)
+
+
+def native_template_combinations() -> tuple[tuple[str, str], ...]:
+    """Return the frozen 12 by 7 native-template workflow/species combinations."""
+    return tuple(
+        (workflow.id, species)
+        for workflow in NATIVE_TEMPLATE_WORKFLOWS
+        for species in CORE_SPECIES
+    )

@@ -14,7 +14,7 @@ from typing import Any
 
 import pytest
 
-from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
+from glycornascout.catalog import CORE_SPECIES, NATIVE_TEMPLATE_WORKFLOWS
 from glycornascout.web_authority import (
     compare_web_authority,
     scientific_equivalence_digest,
@@ -151,7 +151,7 @@ def test_web_authority_covers_all_workflows_and_all_84_reference_contracts(
     authority: dict[str, Any],
 ) -> None:
     workflows = authority["workflows"]
-    assert set(workflows) == {workflow.public_id for workflow in WORKFLOWS}
+    assert set(workflows) == {workflow.public_id for workflow in NATIVE_TEMPLATE_WORKFLOWS}
     assert len(workflows) == 12
     assert sum(len(record["reference_matrix"]) for record in workflows.values()) == 84
     for record in workflows.values():

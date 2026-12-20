@@ -111,15 +111,15 @@
     "source_artifact_validation": "84-profile catalogue plus fresh per-use Prepared source verification",
     "status": "verified_unified_bindings_pending_complete_production_acceptance"
   },
-  "native_runtime_manifest_sha256": "9e9490365aa57806f82f5d2554f8194cf61108328dbfe2825b9a4006eeb8e1bb",
+  "native_runtime_manifest_sha256": "10f445fffe0e7a04831e6e7b1c4d55615a58496cb65909183540cc87605420b0",
   "native_source_hashes": {
     "glycoserver/literature.py": "8d9366c5de8559d1aa29bfa1effb6ac4e7641f1350600c450617bf63a7126183",
     "glycoserver/motif_analysis.py": "0d5d7bbf0dcff1255d5029451a5df92dc282a2891452a286a930c67ebe3f71ec",
     "glycoserver/parameter_contract.py": "a2cd67a11f9cb2b859c22cc574c0149994692f266d9151da0aa44dc24d94d79c",
     "glycoserver/parameters.py": "81c79b973f850354b55de615b36d0bb3ca583ea64a55993dc70f86a575d24368",
     "glycoserver/public_results.py": "01bd74a162dcae22b2a9df72931ea418a4dd19657fb0c4a987ffdf62c1093a6a",
-    "glycoserver/result_annotations.py": "d7216040eb159ebd5cc7f3fc8773ff913ba85ec37afffbdbba77228aed03c623",
-    "glycoserver/result_distributions.py": "0674d39a8f95371094497372f7dd6854f7d5a883a4b4b1297fdaab02000f5df9",
+    "glycoserver/result_annotations.py": "90815179f6ec08680f9d5fd8e703ebc8367012742553a7fb2947d78270067593",
+    "glycoserver/result_distributions.py": "b6053469780c82d91adeb7bda96de7453332382345612e7c6e5a2983e483e980",
     "glycoserver/sample_schema.py": "f4fe0d05c3ffd8b4902b239a4026c77bd49d6e9afe94bee880412caa00b2b66b",
     "glycoserver/source_compiler/source_contract.py": "9e4aa25a84cab222717c1c7991f213971e3887cc72f2363b88ec07ef803eaf7c",
     "glycoserver/workflow.py": "4f737571e8bd44d4a08ae08c13056675f3f05d074300dec31e02b69a5637ab17"

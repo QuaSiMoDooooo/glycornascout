@@ -11,7 +11,7 @@ from typing import Any, cast
 
 import pytest
 
-from glycornascout.catalog import CORE_SPECIES, WORKFLOWS
+from glycornascout.catalog import CORE_SPECIES, NATIVE_TEMPLATE_WORKFLOWS
 from glycornascout.web_authority import scientific_equivalence_digest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,13 +44,13 @@ def test_snapshot_covers_all_public_workflows_and_core_plans(
 ) -> None:
     records = generated_snapshot["workflows"]
     assert isinstance(records, list)
-    assert len(records) == len(WORKFLOWS) == 12
+    assert len(records) == len(NATIVE_TEMPLATE_WORKFLOWS) == 12
 
     public_ids = [record["public_id"] for record in records]
     pipeline_ids = [record["pipeline_id"] for record in records]
     assert len(set(public_ids)) == len(public_ids) == 12
     assert len(set(pipeline_ids)) == len(pipeline_ids) == 12
-    assert set(public_ids) == {workflow.public_id for workflow in WORKFLOWS}
+    assert set(public_ids) == {workflow.public_id for workflow in NATIVE_TEMPLATE_WORKFLOWS}
 
     for record in records:
         source_plans = record["source_plans"]

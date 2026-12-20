@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 import shutil
@@ -22,7 +23,7 @@ from typing import Any, cast
 import yaml
 
 from glycornascout.autobuild import AutoBuildManager, resolve_species
-from glycornascout.catalog import RT_STOP, Workflow, workflow_by_id
+from glycornascout.catalog import GENERAL_PIPELINE, RT_STOP, Workflow, workflow_by_id
 from glycornascout.config import (
     AnalysisConfig,
     SampleConfig,
@@ -49,6 +50,14 @@ from glycornascout.execution import (
     open_utf8_text,
     read_utf8_text,
     write_text_atomic,
+)
+from glycornascout.general_runtime import (
+    REFERENCE_ROLES,
+    SOURCE_ROLES,
+    extract_general_bundle,
+    resolve_preprocessing,
+    sanitize_general_outputs,
+    selection_from_root,
 )
 from glycornascout.logging import get_logger
 from glycornascout.paths import assert_physical_paths_disjoint
@@ -83,6 +92,7 @@ from glycornascout.task_plan import (
 from glycornascout.template_adapter import (
     _source_inventory,
     _zip_inventory,
+    bound_reference_source_record,
     materialize_native_template,
     record_bound_reference_source,
     verify_bound_task,
@@ -118,6 +128,135 @@ class AnalysisResult:
         fields = {key: "" if value is None else str(value) for key, value in asdict(self).items()}
         fields["workflow_name"] = workflow_by_id(self.workflow).name
         return fields
+
+
+def _sha256_path(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(4 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _general_reference_receipt(
+    *,
+    species: str,
+    assembly: str,
+    runtime_files: Mapping[str, Path],
+    source_files: Mapping[str, Path],
+    reference_snapshot: str,
+    reference_revision: str,
+    selection_kind: str,
+) -> dict[str, object]:
+    roles = [
+        {
+            "role": role,
+            "bytes": Path(runtime_files[role]).stat().st_size,
+            "sha256": _sha256_path(Path(runtime_files[role])),
+        }
+        for role in REFERENCE_ROLES
+    ]
+    source_roles = [
+        {
+            "role": role,
+            "bytes": Path(source_files[role]).stat().st_size,
+            "sha256": _sha256_path(Path(source_files[role])),
+        }
+        for role in SOURCE_ROLES
+    ]
+    return {
+        "schema_version": 1,
+        "workflow": GENERAL_PIPELINE,
+        "species": species,
+        "assembly": assembly,
+        "reference_snapshot": reference_snapshot,
+        "reference_revision": reference_revision,
+        "selection_kind": selection_kind,
+        "files": roles,
+        "source_files": source_roles,
+    }
+
+
+def _general_input_records(input_files: Mapping[str, str]) -> dict[str, dict[str, object]]:
+    """Snapshot each external input FASTQ before a General task is marked bound."""
+    if not input_files:
+        raise WorkflowError("General task binding requires at least one input FASTQ")
+    records: dict[str, dict[str, object]] = {}
+    try:
+        for key, value in sorted(input_files.items()):
+            path = Path(value)
+            if not path.is_absolute() or path.is_symlink() or not path.is_file():
+                raise WorkflowError(f"General input FASTQ must be an existing absolute file: {key}")
+            records[str(key)] = {
+                "path": str(path),
+                "bytes": path.stat().st_size,
+                "sha256": _sha256_path(path),
+            }
+    except OSError as error:
+        raise WorkflowError(
+            f"Could not bind General input FASTQ: {public_native_label(str(error))}"
+        ) from None
+    return records
+
+
+def _write_general_binding(
+    output: Path,
+    *,
+    config: AnalysisConfig,
+    validated_design: Mapping[str, Any],
+    assembly: str,
+    runtime_files: Mapping[str, Path],
+    config_path: Path,
+    input_files: Mapping[str, str],
+    source_input: Mapping[str, object] | None = None,
+) -> None:
+    """Bind the materialized General configuration and reference before execution."""
+    import hashlib
+
+    input_rows = _general_input_records(input_files)
+    reference_rows = {
+        role: {
+            "bytes": Path(path).stat().st_size,
+            "sha256": _sha256_path(Path(path)),
+        }
+        for role, path in sorted(runtime_files.items())
+    }
+    if config.reference.mode == "custom" and source_input is None:
+        raise WorkflowError("General custom binding requires a source reference receipt")
+    if config.reference.mode != "custom" and source_input is not None:
+        raise WorkflowError("General source reference receipt requires a custom reference")
+    payload = {
+        "schema_version": 1,
+        "status": "task_configuration_bound_not_scientific_execution_accepted",
+        "workflow": GENERAL_PIPELINE,
+        "species": config.species,
+        "assembly": assembly,
+        "reference_mode": config.reference.mode,
+        "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
+        "design_sha256": hashlib.sha256(
+            json.dumps(validated_design, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest(),
+        "reference_files": reference_rows,
+        "input_files": input_rows,
+    }
+    if source_input is not None:
+        payload["source_input"] = dict(source_input)
+    write_text_atomic(
+        output / "task-binding.json",
+        json.dumps(payload, indent=2, sort_keys=True) + "\n",
+        error_type=WorkflowError,
+        context="General task binding receipt",
+    )
+    effective = read_effective(output)
+    bound_effective = EffectiveConfig.model_validate(
+        {
+            **effective.model_dump(mode="python"),
+            "status": "bound",
+            "assembly": assembly,
+            "comparisons": public_native_record(validated_design.get("comparison_plan", [])),
+        }
+    )
+    save_bound_effective(output, bound_effective)
 
 
 def _runtime_for(config: AnalysisConfig) -> RuntimePaths:
@@ -814,7 +953,13 @@ def _prepare_execution_lifecycle(output: Path) -> None:
             ) from None
         for path in temporary_paths:
             _remove_generated_path(path)
-    effective_status = read_effective(output).status
+    effective = read_effective(output)
+    effective_status = effective.status
+    if effective_status == "bound" and effective.workflow == GENERAL_PIPELINE:
+        # General recomputes its native products from the bound inputs; retaining
+        # partial analysis files from an interrupted attempt would let stale
+        # products survive a retry.
+        _remove_generated_path(output / "analysis")
     if effective_status != "bound":
         for path in (
             output / "config.yaml",
@@ -1182,6 +1327,15 @@ class WebserverEngine:
         *,
         runtime: RuntimePaths,
     ) -> AnalysisResult:
+        if workflow.public_id == GENERAL_PIPELINE:
+            return self._run_general_in_runtime(
+                config,
+                workflow,
+                output,
+                reference_bundle,
+                source_species,
+                runtime=runtime,
+            )
         try:
             from flask import Flask
             from glycoserver.fastq_validation import inspect_fastq
@@ -1498,3 +1652,344 @@ class WebserverEngine:
                     public_native_label(str(error)),
                 )
             return analysis_result
+
+    def _run_general_in_runtime(
+        self,
+        config: AnalysisConfig,
+        workflow: Workflow,
+        output: Path,
+        reference_bundle: Path | None,
+        source_species: str,
+        *,
+        runtime: RuntimePaths,
+    ) -> AnalysisResult:
+        """Execute the General Pipeline through the package-owned public contract."""
+        del source_species
+        try:
+            from glycoserver import general_pipeline, general_reference, reference_integrity
+            from glycoserver.fastq_validation import inspect_fastq
+            from glycoserver.literature_worker import check_pairs
+            from glycoserver.public_results import redact_text
+            from glycoserver.result_groups import evidence_groups
+        except ImportError as error:
+            raise WorkflowError(f"Could not import the General runtime: {error}") from None
+
+        species = config.species
+        paired = config.read_layout == "paired_end"
+        preprocessing_value = (
+            config.preprocessing.payload() if config.preprocessing is not None else None
+        )
+        if config.preprocessing_preset is None:
+            raise ConfigurationError("General Pipeline preprocessing preset is missing")
+        preprocessing = resolve_preprocessing(
+            preprocessing_value,
+            preset=config.preprocessing_preset,
+            paired=paired,
+        )
+        samples: list[dict[str, Any]] = []
+        files: dict[str, str] = {}
+        for index, sample in enumerate(config.samples, 1):
+            r1_key = f"s{index}_r1_1"
+            r2_keys = [f"s{index}_r2_1"] if sample.fastq2_files else []
+            samples.append(
+                {
+                    "sample_id": sample.sample_id,
+                    "run_id": sample.sample_id,
+                    "group_id": sample.group,
+                    "condition": (sample.condition or "").casefold(),
+                    "replicate_id": sample.replicate or sample.sample_id,
+                    "replicate_provided": sample.replicate is not None,
+                    "file_key": r1_key,
+                    "read1_keys": [r1_key],
+                    "read2_keys": r2_keys,
+                    "paired_end": bool(r2_keys),
+                    "slot_id": index,
+                }
+            )
+            files[r1_key] = str(
+                normalize_absolute_path(
+                    sample.fastq1_files[0],
+                    error_type=WorkflowError,
+                    context=f"sample FASTQ {r1_key}",
+                )
+            )
+            if r2_keys:
+                files[r2_keys[0]] = str(
+                    normalize_absolute_path(
+                        sample.fastq2_files[0],
+                        error_type=WorkflowError,
+                        context=f"sample FASTQ {r2_keys[0]}",
+                    )
+                )
+
+        runtime_files: dict[str, Path]
+        source_files: dict[str, Path]
+        selection: Any
+        assembly: str
+        if config.reference.mode == "prepared":
+            selection = general_reference.resolve(species, audit=False)
+            runtime_files = {role: Path(value) for role, value in selection.files.items()}
+            source_files = {role: Path(value) for role, value in selection.source_files.items()}
+            assembly = str(selection.assembly)
+            if config.reference.assembly is not None and config.reference.assembly != assembly:
+                raise ReferenceError(
+                    f"Prepared General reference assembly is {assembly!r}; "
+                    f"expected {config.reference.assembly!r}"
+                )
+        else:
+            if reference_bundle is None:
+                raise ReferenceError("General custom analysis requires a reference ZIP")
+            extracted = extract_general_bundle(
+                reference_bundle,
+                output / "analysis/native/general-reference",
+            )
+            validated_reference = selection_from_root(
+                extracted,
+                species=species,
+                assembly=config.reference.assembly,
+            )
+            runtime_files = validated_reference.files
+            source_files = validated_reference.source_files
+            assembly = validated_reference.assembly
+            pinned = {
+                str(path): _sha256_path(path)
+                for path in [extracted / "web-reference.json", *source_files.values()]
+            }
+            selection = general_reference.GeneralReferenceSelection(
+                species=species,
+                files=dict(runtime_files),
+                source_files=dict(source_files),
+                assembly=assembly,
+                profile=dict(validated_reference.manifest),
+                state_path=None,
+                registry_directory=None,
+                registry_sha256=None,
+                completion_sha256=None,
+                metadata_paths=tuple(str(path) for path in pinned),
+                pinned_files=pinned,
+                receipt=dict(validated_reference.manifest),
+            )
+
+        design: dict[str, Any] = {
+            "pipeline_id": "general",
+            "workflow_name": "Unified General Pipeline",
+            "execution_version": config.execution_version,
+            "project_name": "",
+            "experiment_name": config.analysis_name.strip() or output.name,
+            "species": species,
+            "species_label": general_pipeline.SPECIES_LABELS[species],
+            "reference": general_pipeline.REFERENCE,
+            "reference_source": general_pipeline.REFERENCE_SOURCE,
+            "reference_snapshot": general_pipeline.RPAL_SNAPSHOT,
+            "reference_revision": general_pipeline.RPAL_REVISION,
+            "assembly": assembly,
+            "protocol": "rna_enrichment",
+            "input_format": "fastq",
+            "analysis_level": "rna",
+            "quantification_mode": config.quantification_mode,
+            "read_layout": config.read_layout,
+            "samples": samples,
+            "comparisons": [],
+            "target_rna_types": list(config.target_rna_types or []),
+            "analysis_parameters": dict(config.parameters),
+            "preprocessing": preprocessing,
+            "sample_source": None,
+            "example_mode": None,
+            "example_start": "fastq",
+        }
+        validated_design = general_pipeline.validate(dict(design), selection=selection)
+
+        if config.validate_fastq:
+            for _key, path in files.items():
+                inspect_fastq(path, full=True)
+            if paired:
+                try:
+                    check_pairs(validated_design, files)
+                except ValueError as error:
+                    raise ConfigurationError(str(error)) from None
+
+        audit_path = output / "analysis/native/general-reference-audit.json"
+        reference_audit = reference_integrity.audit_reference(
+            "general",
+            species,
+            source_files,
+            audit_path,
+            reference_snapshot=general_pipeline.RPAL_SNAPSHOT,
+            reference_revision=general_pipeline.RPAL_REVISION,
+        )
+        reference_receipt = _general_reference_receipt(
+            species=species,
+            assembly=assembly,
+            runtime_files=runtime_files,
+            source_files=source_files,
+            reference_snapshot=general_pipeline.RPAL_SNAPSHOT,
+            reference_revision=general_pipeline.RPAL_REVISION,
+            selection_kind=config.reference.mode,
+        )
+        reference_receipt["audit_status"] = reference_audit.get("status")
+        reference_receipt["annotation_units"] = reference_audit.get("annotation_units")
+        reference_receipt["source_bundle"] = (
+            str(reference_bundle.resolve()) if reference_bundle is not None else None
+        )
+        write_text_atomic(
+            output / "reference-build.json",
+            json.dumps(public_native_record(reference_receipt), indent=2, sort_keys=True) + "\n",
+            error_type=WorkflowError,
+            context="General reference build receipt",
+        )
+
+        config_path = general_pipeline.make_config(
+            output,
+            validated_design,
+            files,
+            selection=selection,
+        )
+        configuration = yaml.safe_load(
+            read_utf8_text(
+                config_path,
+                error_type=WorkflowError,
+                context="General native configuration",
+            )
+        )
+        if not isinstance(configuration, dict):
+            raise WorkflowError("General native configuration must be a YAML object")
+        configuration["web_design"] = validated_design
+        configuration["workflow_id"] = GENERAL_PIPELINE
+        configuration["reference_snapshot"] = general_pipeline.RPAL_SNAPSHOT
+        configuration["reference_revision"] = general_pipeline.RPAL_REVISION
+        write_text_atomic(
+            config_path,
+            yaml.safe_dump(configuration, allow_unicode=True, sort_keys=False),
+            error_type=WorkflowError,
+            context="General native configuration",
+        )
+
+        source_input: dict[str, object] | None = None
+        if config.reference.mode == "custom":
+            if config.reference.root is not None:
+                if reference_bundle is None:
+                    raise ReferenceError("General custom root requires a task-local snapshot")
+                source_input = bound_reference_source_record(
+                    output,
+                    config.reference.root,
+                    kind="root",
+                    snapshot=reference_bundle,
+                )
+            elif config.reference.bundle is not None:
+                source_input = bound_reference_source_record(
+                    output,
+                    config.reference.bundle,
+                    kind="bundle",
+                )
+            else:
+                raise ReferenceError(
+                    "General custom reference requires exactly one of root or bundle"
+                )
+        _write_general_binding(
+            output,
+            config=config,
+            validated_design=validated_design,
+            assembly=assembly,
+            runtime_files=runtime_files,
+            config_path=config_path,
+            input_files=files,
+            source_input=source_input,
+        )
+        general_pipeline._run_task(
+            output,
+            validated_design,
+            files,
+            dict(runtime_files),
+            compatibility=False,
+            selection=selection,
+        )
+        sanitize_general_outputs(output)
+
+        repository = ResultRepository(
+            output,
+            runtime=runtime,
+            allow_internal_staging=True,
+        )
+        public_configuration = output / "config.json"
+        public_dir = output / _PUBLIC_RESULTS
+        analysis_root = output / "analysis"
+        with tempfile.TemporaryDirectory(
+            prefix=_PUBLISH_TEMP_PREFIX,
+            dir=analysis_root,
+        ) as temporary:
+            staged_public, artifacts, candidate_contract = _stage_public_results(
+                output,
+                repository,
+                Path(temporary) / "public",
+            )
+            report_path = (
+                generate_result_report(
+                    output,
+                    workflow_id=GENERAL_PIPELINE,
+                    species=public_species(config.species),
+                    sections=repository.sections(),
+                    distribution=repository.distribution(),
+                    project_evidence=evidence_groups(validated_design).project_many,
+                    public_text=lambda text, aliases: public_native_label(
+                        redact_text(text, aliases)
+                    ),
+                )
+                if config.generate_report
+                else None
+            )
+            analysis_result = AnalysisResult(
+                job_directory=output,
+                workflow=GENERAL_PIPELINE,
+                species=public_species(config.species),
+                route=workflow.route,
+                candidates=public_dir / "candidates.tsv",
+                evidence=public_dir / "evidence.tsv",
+                annotations=public_dir / "candidate-annotations.json",
+                configuration=public_configuration,
+                report=report_path,
+            )
+            intermediates_removed = (
+                False if config.keep_intermediates else _remove_intermediate_data(output)
+            )
+            payload = {
+                "schema_version": 3,
+                "status": "committed",
+                "workflow": GENERAL_PIPELINE,
+                "species": public_species(config.species),
+                "requested_species": (
+                    config.species if public_species(config.species) != config.species else None
+                ),
+                "route": workflow.route,
+                "engine": "GlycoRNAScout General Pipeline",
+                "python": sys.version,
+                "runtime": public_native_record(runtime.metadata()),
+                "path_schema": "task-relative-v1",
+                "configuration": _task_relative_path(output, public_configuration),
+                "effective_configuration": _task_relative_path(output, output / "effective.json"),
+                "public_directory": _task_relative_path(output, public_dir),
+                "candidates": _task_relative_path(output, analysis_result.candidates),
+                "evidence": _task_relative_path(output, analysis_result.evidence),
+                "annotations": _task_relative_path(output, analysis_result.annotations),
+                "report": _task_relative_path(output, report_path),
+                "motif_directory": _task_relative_path(output, None),
+                "motif_receipt": _task_relative_path(output, None),
+                "reference_build": public_native_record(reference_receipt),
+                "artifacts": artifacts,
+                "candidate_contract": candidate_contract,
+                "keep_intermediates": config.keep_intermediates,
+                "intermediates_removed": intermediates_removed,
+            }
+            _publish_public_results(output, staged_public, payload)
+        try:
+            _write_run_state(
+                output,
+                status="committed",
+                workflow=GENERAL_PIPELINE,
+                config=config,
+            )
+        except WorkflowError as error:
+            LOGGER.warning(
+                "Result committed but lifecycle state could not be updated: %s",
+                public_native_label(str(error)),
+            )
+        return analysis_result

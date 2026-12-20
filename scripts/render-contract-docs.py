@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from glycornascout.catalog import WORKFLOWS
+from glycornascout.catalog import NATIVE_TEMPLATE_WORKFLOWS
 from glycornascout.contract import contract_document, workflow_contract
 
 
@@ -36,7 +36,7 @@ def render() -> str:
         "This reference is generated from the frozen unified Web registry.",
         "",
         f"- Reference snapshot: `{document.reference_snapshot}`",
-        f"- Registered workflows: {len(document.workflows)}",
+        f"- Registered native workflows: {len(document.workflows)}",
         "- Species supported for every workflow plan: seven",
         "",
         "Regenerate with:",
@@ -46,7 +46,7 @@ def render() -> str:
         "```",
         "",
     ]
-    for workflow in WORKFLOWS:
+    for workflow in NATIVE_TEMPLATE_WORKFLOWS:
         contract = workflow_contract(workflow.public_id)
         lines.extend(
             [

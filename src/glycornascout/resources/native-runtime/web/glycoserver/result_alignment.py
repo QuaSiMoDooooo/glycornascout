@@ -1,7 +1,7 @@
 # Purpose: Publish per-library alignment counts from saved workflow reports
 # Created: 2026-12-05
 # Creator: Quasimodo
-# Last modified: 2026-12-05
+# Last modified: 2026-12-19
 """Project native counters without mixing alignment stages or counting units."""
 from __future__ import annotations
 
@@ -43,6 +43,7 @@ SMALL_RNA = 'Small RNA reference search'
 MIRNA = 'miRNA precursor alignment'
 ADAPTER = 'Adapter sequence filter'
 NCRNA = 'ncRNA alignment'
+RNA_ALIGNMENT = 'RNA reference alignment'
 FEATURES = 'Assignment to annotated features'
 UNIQUE = 'Unique matches'
 RPAL_UMIS = 'UMI groups retained for quantification'
@@ -420,7 +421,206 @@ def _paired(sample, quant):
     return PAIRS if sample.get('paired_end') or sample.get('read2_keys') else READS
 
 
-def _make_stages(pid, qc, quant, unit, roots, files, heavy):
+def _truthy_flag(value):
+    return value is True or (
+        isinstance(value, str) and value.strip().casefold() == 'true'
+    )
+
+
+def _saved_umi_source(quant, design=None):
+    for container in (quant.get('preprocessing'), quant):
+        if not isinstance(container, dict):
+            continue
+        umi = container.get('umi')
+        cutadapt = container.get('cutadapt')
+        if not isinstance(umi, dict) and isinstance(cutadapt, dict):
+            umi = cutadapt.get('umi')
+        if isinstance(umi, dict) and isinstance(umi.get('source'), str):
+            return umi['source']
+    preprocessing = (design or {}).get('preprocessing')
+    if isinstance(preprocessing, dict):
+        cutadapt = preprocessing.get('cutadapt')
+        if isinstance(cutadapt, dict) and isinstance(cutadapt.get('umi'), dict):
+            source = cutadapt['umi'].get('source')
+            if isinstance(source, str):
+                return source
+    return None
+
+
+def general_em_grouping(quant, metrics=None, design=None):
+    """Resolve the neutral EM group count and the basis used to form groups."""
+    quant = quant if isinstance(quant, dict) else {}
+    metrics = metrics if isinstance(metrics, dict) else {}
+    if (_truthy_flag(quant.get('primary_alignments_only'))
+            or _truthy_flag(metrics.get('primary_alignments_only'))):
+        return None, None
+    basis = quant.get('em_grouping_basis') or metrics.get('em_grouping_basis')
+    if basis not in EM_GROUPING_BASES:
+        basis = None
+    source = _saved_umi_source(quant, design)
+    layout = quant.get('read_layout') or (design or {}).get('read_layout')
+    if basis is None:
+        if isinstance(source, str) and source != 'none':
+            basis = 'umi'
+        elif source == 'none':
+            basis = 'fragment' if layout == 'paired_end' else 'read'
+    if basis is None:
+        em = quant.get('em')
+        parameters = em.get('parameters') if isinstance(em, dict) else None
+        expected = parameters.get('umi_expected') if isinstance(parameters, dict) else None
+        if isinstance(expected, bool):
+            basis = 'umi' if expected else (
+                'fragment' if layout == 'paired_end' else 'read'
+            )
+    if basis is None:
+        return None, None
+    groups = None
+    for value in (quant.get('em_groups'), metrics.get('em_groups')):
+        if (measured := count(value)) is not None:
+            groups = measured
+            break
+    em = quant.get('em')
+    if groups is None and isinstance(em, dict):
+        groups = count(em.get('usable_groups'))
+    if groups is None and basis == 'umi':
+        for value in (quant.get('usable_umi_groups'), metrics.get('usable_umi_groups')):
+            if (measured := count(value)) is not None:
+                groups = measured
+                break
+    if groups is None:
+        for value in (quant.get('assigned_fragments'), metrics.get('assigned_fragments')):
+            if (measured := count(value)) is not None:
+                groups = measured
+                break
+    return groups, basis
+
+
+def _make_stages(pid, qc, quant, unit, roots, files, heavy, *, design=None, saved_row=None):
+    if pid == 'general':
+        saved = saved_row or {}
+        metrics = dict(saved)
+        metrics.update(qc)
+        raw = count(quant.get('input_fragments'))
+        retained = count(quant.get('alignment_input_fragments'))
+        if retained is None:
+            retained = count(metrics.get('input_fragments'))
+        mapped = total(quant.get('aligned_once_reads'), quant.get('aligned_multiple_reads'))
+        if mapped is None:
+            mapped = count(quant.get('library_total'))
+        if mapped is None:
+            mapped = count(metrics.get('mapped_fragments'))
+        em_groups, em_basis = general_em_grouping(quant, metrics, design)
+        em_unit = EM_GROUP_UNITS.get(em_basis)
+        level = quant.get('analysis_level') or (design or {}).get('analysis_level')
+        label = RNA_ALIGNMENT if level == 'rna' else GENOME
+        rows = []
+        preprocessing = quant.get('preprocessing')
+        passes = preprocessing.get('passes') if isinstance(preprocessing, dict) else None
+        if isinstance(passes, list) and any(
+                isinstance(item, dict) and item.get('status') == 'complete'
+                for item in passes):
+            rows.append(stage('Cutadapt preprocessing', unit, raw, retained))
+        rows.append(stage(label, ALIGNMENT_UNITS, retained, mapped))
+        details = []
+        details += detail('Raw sequencing reads', READS, metrics.get('raw_input_reads'))
+        details += detail('Raw sequencing units', unit, raw)
+        details += detail('Preprocessing retained', unit, retained)
+        details += detail(
+            'Preprocessing filtered', unit,
+            metrics.get('preprocessing_filtered_fragments'),
+        )
+        details += detail(
+            'SAM alignment records', ALIGNMENT_RECORDS,
+            metrics.get('sam_alignment_records'),
+        )
+        details += detail(
+            'Mapped SAM records after MAPQ', ALIGNMENT_RECORDS,
+            metrics.get('mapped_sam_records_after_mapq'),
+        )
+        details += detail(
+            'Alignment units after MAPQ', ALIGNMENT_UNITS,
+            metrics.get('alignment_units_after_mapq'),
+        )
+        details += detail(
+            'Filtered by MAPQ', ALIGNMENT_RECORDS,
+            metrics.get('filtered_mapq_records'),
+        )
+        details += detail(
+            'Filtered by strand', ALIGNMENT_RECORDS,
+            metrics.get('filtered_strand_records'),
+        )
+        details += detail(
+            'Filtered by concordant pairing', ALIGNMENT_RECORDS,
+            metrics.get('filtered_proper_pair_records'),
+        )
+        details += detail(
+            'Candidate alignment units', ALIGNMENT_UNITS,
+            metrics.get('candidate_alignment_units'),
+        )
+        details += detail(
+            'Units with one candidate RNA', ALIGNMENT_UNITS,
+            metrics.get('unique_candidate_units'),
+        )
+        details += detail(
+            'Units with multiple candidate RNAs', ALIGNMENT_UNITS,
+            metrics.get('multi_candidate_units'),
+        )
+        if em_unit is not None:
+            em = quant.get('em')
+            em = em if isinstance(em, dict) else {}
+            ambiguous = em.get('ambiguous_groups', metrics.get('ambiguous_groups'))
+            details += detail('EM groups', em_unit, em_groups)
+            details += detail('Multi-candidate EM groups', em_unit, ambiguous)
+            details += detail(
+                'EM iterations', 'Iterations',
+                em.get('iterations', metrics.get('em_iterations')),
+            )
+            converged = em.get('converged', metrics.get('em_converged'))
+            if converged in (True, False, 'true', 'false'):
+                details += detail_text(
+                    'EM convergence', 'Status',
+                    'Converged'
+                    if converged is True or converged == 'true'
+                    else 'Not converged',
+                )
+            em_parameters = em.get('parameters')
+            em_parameters = em_parameters if isinstance(em_parameters, dict) else {}
+            details += detail(
+                'EM convergence tolerance', 'Relative change',
+                em_parameters.get(
+                    'relative_tolerance',
+                    metrics.get('em_convergence_tolerance'),
+                ),
+            )
+            details += detail(
+                'Final EM L1 change', 'Counts',
+                em.get('last_l1_change', metrics.get('em_last_l1_change')),
+            )
+            details += detail(
+                'EM conservation error', 'Counts',
+                em.get('conservation_error', metrics.get('em_conservation_error')),
+            )
+        if em_basis == 'umi':
+            details += detail(
+                'Valid UMI units', ALIGNMENT_UNITS, metrics.get('valid_umi_units')
+            )
+            details += detail(
+                'Usable UMI groups', UMI_GROUPS,
+                em_groups if em_groups is not None else metrics.get('usable_umi_groups'),
+            )
+        else:
+            details += [
+                dict(stage='Valid UMI units', unit=ALIGNMENT_UNITS, count=None,
+                     status='not_applicable'),
+                dict(stage='Usable UMI groups', unit=UMI_GROUPS, count=None,
+                     status='not_applicable'),
+            ]
+        details += detail('Estimated molecules', MOLECULES, metrics.get('estimated_molecules'))
+        details += detail(
+            'Retained without candidate alignment', unit,
+            metrics.get('retained_without_candidate_alignment'),
+        )
+        return rows, details
     if pid == 'cell21':
         rows = []
         details = []
@@ -563,6 +763,7 @@ def collect(directory, design, saved=None, *, heavy=False):
         if not isinstance(sample_id, str) or not re.fullmatch(r'[A-Za-z0-9._-]+', sample_id) or sample_id in {'.', '..'}:
             continue
         saved_rows = by_sample.get(sample_id) or by_sample.get(sample.get('run_id'), [])
+        em_groups = em_grouping_basis = None
         if pid:
             quant = read_report(directory / 'analysis/native/samples' / sample_id / 'quantification.json')
             saved_metrics = qc_metrics(saved_rows[0].get('qc')) if saved_rows else {}
@@ -575,15 +776,23 @@ def collect(directory, design, saved=None, *, heavy=False):
                 unit = PAIRS if len(prep_files) == 2 else READS
             else:
                 unit = _paired(sample, quant)
+            saved_row = saved_rows[0] if saved_rows else {}
             try:
-                stages, details = _make_stages(pid, qc, quant, unit, roots, files, heavy)
+                stages, details = _make_stages(pid, qc, quant, unit, roots, files, heavy,
+                                               design=design, saved_row=saved_row)
             except (OSError, ValueError, KeyError, TypeError):
                 LOG.warning('Unable to reconstruct detailed alignment counters for %s (%s)', sample_id, pid)
-                stages, details = _make_stages(pid, qc, quant, unit, (), [], False)
+                stages, details = _make_stages(pid, qc, quant, unit, (), [], False,
+                                               design=design, saved_row=saved_row)
+            if pid == 'general':
+                em_groups, em_grouping_basis = general_em_grouping(
+                    quant, qc, design
+                )
         else:
             stages, details = _legacy_stages(saved_rows, design)
         rows.append(dict(sample_id=_label(sample_id) or f'Sample {len(rows) + 1}', group_id=_label(sample.get('group_id') or sample.get('group')),
-                         condition=_label(sample.get('condition')), stages=stages, details=details))
+                         condition=_label(sample.get('condition')), em_groups=em_groups,
+                         em_grouping_basis=em_grouping_basis, stages=stages, details=details))
     return dict(total=len(rows), rows=rows) if rows else None
 
 
@@ -634,14 +843,17 @@ def payload(directory, design, saved=None):
     return collect(directory, design, saved, heavy=False)
 
 
-ALIGNMENT_FIELDS = ('sample_id', 'group_id', 'condition', 'stage', 'unit', 'processed', 'matched',
-                    'not_matched', 'match_rate', 'status', 'count', 'value')
+ALIGNMENT_FIELDS = ('sample_id', 'group_id', 'condition', 'em_groups', 'em_grouping_basis',
+                    'stage', 'unit', 'processed', 'matched', 'not_matched', 'match_rate',
+                    'status', 'count', 'value')
 
 
 def alignment_tsv(alignment):
     records = []
     for sample in alignment['rows']:
-        identities = {key: sample[key] for key in ('sample_id', 'group_id', 'condition')}
+        identities = {key: sample.get(key) for key in (
+            'sample_id', 'group_id', 'condition', 'em_groups', 'em_grouping_basis',
+        )}
         records.extend(dict(identities, **row) for row in sample['stages'])
         records.extend(
             {**identities, **row, 'status': row.get('status', 'counting_detail')}

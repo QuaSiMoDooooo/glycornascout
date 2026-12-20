@@ -136,7 +136,8 @@ def _new():
                 reference_intervals=set(), lengths=set(), sources=set(), gene_ids=set(),
                 location_assemblies=set(), location_scopes=set(), name_order=[], preferred_name='',
                 reference_scope='', source_records=[], reference_source_ids=set(), reference_kind='rna_reference', preferred_id='',
-                location_reasons=set(), reference_hashes={}, genomic_mapping_records=[])
+                location_reasons=set(), reference_hashes={}, genomic_mapping_records=[],
+                occurrences=[], interval_lengths=set())
 
 
 def _add(item, *, identifier='', name='', location='', length=None, source='', gene=''):
@@ -160,6 +161,15 @@ def reference_sources(directory, design):
     from .task_reference_sources import consumer
     directory = Path(directory)
     config = yaml.safe_load((directory/'config.yaml').read_text())
+    if design['pipeline_id'] == 'general':
+        files = config.get('reference_files') or {}
+        roles = {'rna_fasta', 'genome_fasta', 'annotation_bed', 'metadata',
+                 'reference_catalog', 'rna_coordinates'}
+        sources = {role: Path(path) for role, path in files.items()
+                   if role in roles and Path(path).is_file()}
+        if not sources:
+            raise ValueError('General annotation task lacks its saved reference sources')
+        return sources
     bound = consumer(directory, config)
     if bound is not None:
         return bound.annotations(design)
@@ -424,11 +434,489 @@ def _coordinate_sidecar(path, data, *, authoritative=False, separate_precursors=
                 raise ValueError('Unknown source coordinate system')
 
 
+def _general_public_id(value):
+    value = unquote(str(value or '')).strip()
+    if not value or value.startswith(('ANN_', 'site:')) or re.fullmatch(r'RNA_[0-9A-Fa-f]{16,}', value):
+        return ''
+    return _public_reference_label(value)
+
+
+def _general_metadata_keys(row):
+    keys = set()
+    for value in (row.get('transcript_id'), row.get('rna_id'), row.get('feature_key'),
+                  row.get('reference_id'), row.get('primary_rna_id'),
+                  row.get('source_reference_id')):
+        if value:
+            keys.add(str(value))
+    if row.get('sequence_sha256'):
+        keys.add('RNA_' + str(row['sequence_sha256']))
+    return keys
+
+
+def _general_public_ids(row):
+    values = []
+
+    def add(value):
+        value = _general_public_id(value)
+        if value and value not in values:
+            values.append(value)
+
+    for key in ('source_reference_id', 'primary_rna_id', 'transcript_id',
+                'reference_id', 'alternate_reference_ids'):
+        raw = row.get(key)
+        if not raw:
+            continue
+        if key == 'alternate_reference_ids':
+            try:
+                parsed = json.loads(raw) if isinstance(raw, str) and raw.strip().startswith('[') else raw
+            except ValueError:
+                parsed = raw
+            items = parsed if isinstance(parsed, list) else re.split(r'[,;]', str(parsed))
+            for item in items:
+                add(item)
+        else:
+            add(raw)
+    annotations = row.get('source_annotations')
+    if annotations:
+        try:
+            parsed = json.loads(annotations) if isinstance(annotations, str) else annotations
+        except ValueError:
+            parsed = []
+        for item in parsed if isinstance(parsed, list) else []:
+            if isinstance(item, dict):
+                add(item.get('source_reference_id'))
+                add(item.get('accession'))
+    return values
+
+
+def _general_type(row):
+    return (row.get('biotype') or row.get('rna_type')
+            or row.get('canonical_rna_type') or '')
+
+
+def _general_provider(row):
+    return (row.get('source_provider') or row.get('databases')
+            or row.get('expert_db') or '')
+
+
+def _general_coordinates(row, *, site=False):
+    if row.get('location_kind') not in (None, '', 'genomic'):
+        return None
+    chrom = row.get('chrom')
+    start = (row.get('annotation_start_0') if row.get('annotation_start_0') not in (None, '')
+             else row.get('start_0') if row.get('start_0') not in (None, '')
+             else row.get('start'))
+    end = (row.get('annotation_end_0') if row.get('annotation_end_0') not in (None, '')
+           else row.get('end_exclusive') if row.get('end_exclusive') not in (None, '')
+           else row.get('end'))
+    strand = row.get('strand')
+    if not chrom or start in (None, '') or end in (None, '') or strand not in {'+', '-'}:
+        return None
+    try:
+        start, end = int(start), int(end)
+    except (TypeError, ValueError):
+        return None
+    if start < 0 or end <= start:
+        return None
+    return chrom, start, end, strand
+
+
+def _build_general_annotations(directory, design, sources=None, *, native=None):
+    directory = Path(directory)
+    level = design['analysis_level']
+    assembly = design.get('assembly') or ''
+    candidate_path = directory/'analysis/result/candidates.tsv'
+    candidates = read_rows(candidate_path)
+    inputs = {'candidates': candidate_path}
+    config_path = directory/'config.yaml'
+    if config_path.is_file():
+        inputs['config'] = config_path
+    if sources is None:
+        sources = reference_sources(directory, design)
+    allowed_roles = {'rna_fasta', 'annotation_bed', 'metadata',
+                     'reference_catalog', 'rna_coordinates'}
+    sources = {role: Path(path) for role, path in sources.items()
+               if role in allowed_roles and Path(path).is_file()}
+    inputs.update(sources)
+    metadata_path = sources.get('metadata')
+    metadata_rows = list(_table(metadata_path)) if metadata_path else []
+    catalog_path = sources.get('reference_catalog')
+    catalog_rows = list(_table(catalog_path)) if catalog_path else []
+    coordinates_path = sources.get('rna_coordinates')
+    coordinate_rows = list(_table(coordinates_path)) if coordinates_path else []
+
+    metadata_by_key = defaultdict(list)
+    for row in metadata_rows:
+        for key in _general_metadata_keys(row):
+            metadata_by_key[key].append(row)
+    catalog_by_key = defaultdict(list)
+    for row in catalog_rows:
+        for key in _general_metadata_keys(row):
+            catalog_by_key[key].append(row)
+    coordinates_by_key = defaultdict(list)
+    for row in coordinate_rows:
+        for key in _general_metadata_keys(row):
+            coordinates_by_key[key].append(row)
+
+    wanted = set(metadata_by_key) | set(catalog_by_key) | set(coordinates_by_key)
+    for row in candidates:
+        wanted.update(value for value in (row.get('rna_id'), row.get('feature_key')) if value)
+    for row in [*metadata_rows, *catalog_rows, *coordinate_rows]:
+        wanted.update(value for value in (
+            row.get('primary_rna_id'), row.get('source_reference_id'),
+            row.get('transcript_id'), row.get('reference_id')) if value)
+    fasta_lengths = {}
+    if 'rna_fasta' in sources:
+        for header, length, _sequence_hash in _fasta(sources['rna_fasta'], wanted):
+            fasta_lengths[header.split()[0]] = length
+
+    primary_lengths = defaultdict(set)
+    for row in [*metadata_rows, *catalog_rows, *coordinate_rows]:
+        primary = next((value for value in (
+            _general_public_id(row.get('primary_rna_id')),
+            _general_public_id(row.get('source_reference_id')),
+            _general_public_id(row.get('transcript_id')),
+            _general_public_id(row.get('reference_id')),
+        ) if value), '')
+        if not primary:
+            continue
+        options = []
+        if row.get('sequence_sha256'):
+            options.append('RNA_' + str(row['sequence_sha256']))
+        options.extend(value for value in (
+            row.get('transcript_id'), row.get('rna_id'), row.get('reference_id'),
+            row.get('primary_rna_id'), row.get('source_reference_id')) if value)
+        lengths = {fasta_lengths[value] for value in options
+                   if value in fasta_lengths and fasta_lengths[value] > 0}
+        if lengths:
+            primary_lengths[primary].update(lengths)
+
+    data = {}
+    if level == 'rna':
+        for candidate in candidates:
+            ident = candidate.get('rna_id') or candidate.get('feature_key') or candidate.get('candidate_id')
+            if not ident:
+                continue
+            item = data.setdefault(ident, _new())
+            lookup = [ident, candidate.get('rna_id'), candidate.get('feature_key'),
+                      candidate.get('sequence_sha256') and 'RNA_' + str(candidate['sequence_sha256'])]
+            members = []
+            for key in lookup:
+                for row in metadata_by_key.get(key, []):
+                    if row not in members:
+                        members.append(row)
+            catalog_members = []
+            for key in lookup:
+                for row in catalog_by_key.get(key, []):
+                    if row not in catalog_members:
+                        catalog_members.append(row)
+            coordinate_members = []
+            for key in lookup:
+                for row in coordinates_by_key.get(key, []):
+                    if row not in coordinate_members:
+                        coordinate_members.append(row)
+            rows = members or catalog_members or coordinate_members
+            identity_rows = [*members, *catalog_members, *coordinate_members]
+            ids = []
+            for row in identity_rows:
+                for value in _general_public_ids(row):
+                    if value not in ids:
+                        ids.append(value)
+            source_id = ids[0] if ids else ''
+            names = []
+            for row in identity_rows:
+                for key in ('rna_name', 'canonical_rna_name', 'source_rna_name'):
+                    value = _public_rna_name(row.get(key) or '')
+                    if value and value not in names:
+                        names.append(value)
+            for value in (_public_rna_name(candidate.get('rna_name') or ''),
+                          _public_rna_name(candidate.get('description') or '')):
+                if value and value not in names:
+                    names.append(value)
+            name = names[0] if names else 'Not annotated'
+            kind = next((str(_general_type(row)) for row in identity_rows
+                         if _general_type(row)), '') or candidate.get('rna_type') or ''
+            provider = next((str(_general_provider(row)) for row in identity_rows
+                             if _general_provider(row)), '')
+            lengths = set()
+            if ident in fasta_lengths and fasta_lengths[ident] > 0:
+                lengths.add(fasta_lengths[ident])
+            if not lengths:
+                for row in identity_rows:
+                    value = row.get('length') or row.get('sequence_length')
+                    if str(value or '').isdigit() and int(value) > 0:
+                        lengths.add(int(value))
+                        break
+            item['lengths'].update(lengths)
+            item['length_basis'] = 'RNA sequence length'
+            item['source_provider'] = provider
+            item['source_reference_id'] = source_id
+            item['assembly'] = assembly
+            if source_id:
+                item['reference_ids'].add(source_id)
+                item['preferred_id'] = source_id
+                item['reference_source_ids'].add(source_id)
+            for value in ids[1:]:
+                item['reference_ids'].add(value)
+                item['reference_source_ids'].add(value)
+            for value in names or [name]:
+                item['names'].add(value)
+                if value not in item['name_order']:
+                    item['name_order'].append(value)
+            item['preferred_name'] = name
+            seen_occurrences = set()
+            for row in [*coordinate_members, *members]:
+                coordinates = _general_coordinates(row)
+                if not coordinates:
+                    continue
+                chrom, start, end, strand = coordinates
+                annotation_id = (row.get('annotation_record_id') or row.get('annotation_id')
+                                 or row.get('source_reference_id') or '')
+                occurrence_key = (annotation_id, chrom, start, end, strand)
+                if occurrence_key in seen_occurrences:
+                    continue
+                seen_occurrences.add(occurrence_key)
+                occurrence = dict(chrom=chrom, start=start, end=end, strand=strand,
+                                  assembly=row.get('assembly') or assembly)
+                if annotation_id:
+                    occurrence['annotation_id'] = annotation_id
+                for field in ('annotation_coordinate', 'location_scope', 'source',
+                              'source_provider'):
+                    if row.get(field):
+                        occurrence[field] = row[field]
+                item['occurrences'].append(dict(occurrence))
+                item['genomic_intervals'].add(_location(chrom, start, end, strand))
+                item['location_assemblies'].add(occurrence['assembly'])
+                item['location_scopes'].add(
+                    row.get('location_scope') or 'Direct genomic RNA annotation')
+            if item['genomic_intervals']:
+                item['sources'].add(
+                    'rna_coordinates' if coordinate_members else 'metadata')
+            elif coordinate_members or members or catalog_members:
+                reasons = {
+                    str(row.get('reason')).strip()
+                    for row in [*coordinate_members, *catalog_members]
+                    if str(row.get('reason') or '').strip()
+                }
+                if not reasons:
+                    if source_id and lengths:
+                        reasons.add(
+                            'The selected RNA reference supplies no direct genomic coordinates '
+                            'for this RNA sequence; the full RNA reference interval is retained.')
+                    else:
+                        reasons.add(
+                            'The selected RNA reference reports no direct genomic occurrence '
+                            'for this RNA sequence.')
+                item['location_reasons'].update(reasons)
+                if coordinate_members:
+                    item['sources'].add('rna_coordinates')
+                if members:
+                    item['sources'].add('metadata')
+                if catalog_members:
+                    item['sources'].add('reference_catalog')
+            else:
+                reason = ('The selected task reference supplies no direct genomic coordinates or public '
+                          'RNA reference accession for this candidate.')
+                item['location_reasons'].add(reason)
+                item['sources'].add('native candidates')
+            if source_id and len(lengths) == 1:
+                length = next(iter(lengths))
+                item['reference_intervals'].add(_location(source_id, 0, length, '+'))
+                item['reference_kind'] = 'rna_reference'
+                item['reference_scope'] = 'Full RNA reference sequence'
+                item['location_scopes'].add('Full RNA reference sequence')
+                if 'rna_fasta' in sources and ident in fasta_lengths:
+                    item['sources'].add('rna_fasta')
+    else:
+        metadata_by_feature = {
+            row['feature_key']: row for row in metadata_rows if row.get('feature_key')
+        }
+        metadata_coordinates = []
+        for row in metadata_rows:
+            coordinates = _general_coordinates(row, site=True)
+            if coordinates:
+                metadata_coordinates.append((row, coordinates))
+        for candidate in candidates:
+            ident = (candidate.get('rna_id') or candidate.get('feature_key') or
+                     candidate.get('candidate_id'))
+            if not ident:
+                continue
+            item = data.setdefault(ident, _new())
+            meta = metadata_by_feature.get(candidate.get('feature_key'))
+            if meta is None:
+                chrom, start, end, strand = (candidate.get('chrom'), candidate.get('start'),
+                                             candidate.get('end'), candidate.get('strand'))
+                try:
+                    start, end = int(start), int(end)
+                except (TypeError, ValueError):
+                    start = end = None
+                primary = _general_public_id(candidate.get('rna_id'))
+                for row, coordinates in metadata_coordinates:
+                    row_primary = (_general_public_id(row.get('primary_rna_id')) or
+                                   _general_public_id(row.get('source_reference_id')))
+                    if (row_primary == primary and coordinates[0] == chrom and coordinates[1] == start
+                            and coordinates[2] == end and coordinates[3] == strand):
+                        meta = row
+                        break
+                if meta is None and start is not None and candidate.get('rt_stop') not in (None, ''):
+                    try:
+                        stop = int(candidate['rt_stop'])
+                    except (TypeError, ValueError):
+                        stop = None
+                    if stop is not None:
+                        meta = next((row for row, coordinates in metadata_coordinates
+                                     if (row_primary == primary and coordinates[0] == chrom
+                                         and coordinates[3] == strand
+                                         and coordinates[1] <= stop < coordinates[2])), None)
+            ids = list(_general_public_ids(meta)) if meta else []
+            primary = _general_public_id(candidate.get('rna_id'))
+            if primary and primary not in ids:
+                ids.insert(0, primary)
+            source_id = ids[0] if ids else ''
+            name = (_public_rna_name((meta or {}).get('rna_name') or '') or
+                    _public_rna_name(candidate.get('rna_name') or '') or 'Not annotated')
+            kind = ((meta or {}).get('rna_type') or candidate.get('rna_type') or '')
+            provider = next((str(row.get(key) or '') for row in (meta,) if row
+                             for key in ('databases', 'source_provider') if row.get(key)), '')
+            item['names'].add(name)
+            if name not in item['name_order']:
+                item['name_order'].append(name)
+            item['preferred_name'] = item['name_order'][0]
+            for value in ids:
+                item['reference_ids'].add(value)
+                item['reference_source_ids'].add(value)
+            if source_id:
+                item['preferred_id'] = source_id
+            item['source_provider'] = provider or item.get('source_provider', '')
+            item['source_reference_id'] = source_id or item.get('source_reference_id', '')
+            item['assembly'] = assembly
+            item['sources'].add('metadata' if meta else 'native candidates')
+            if meta is None and not primary:
+                item['location_reasons'].add(
+                    'No directly annotated RNA interval overlaps this RT-stop coordinate.')
+                continue
+            chrom = candidate.get('chrom') or (meta or {}).get('chrom') or ''
+            start = candidate.get('start')
+            if start in (None, ''):
+                start = (meta or {}).get('annotation_start_0') or (meta or {}).get('start')
+            end = candidate.get('end')
+            if end in (None, ''):
+                end = (meta or {}).get('annotation_end_0') or (meta or {}).get('end')
+            strand = candidate.get('strand') or (meta or {}).get('strand') or ''
+            stop = candidate.get('rt_stop')
+            if stop in (None, ''):
+                stop = (meta or {}).get('rt_stop_coordinate_0')
+            coordinates = _general_coordinates(dict(chrom=chrom, start=start, end=end, strand=strand))
+            if coordinates:
+                chrom, start, end, strand = coordinates
+                annotation_id = ((meta or {}).get('annotation_id') or
+                                 (meta or {}).get('annotation_record_id') or '')
+                occurrence = dict(chrom=chrom, start=start, end=end, strand=strand,
+                                  assembly=(meta or {}).get('assembly') or assembly)
+                if annotation_id:
+                    occurrence['annotation_id'] = annotation_id
+                if str(stop or '').lstrip('-').isdigit():
+                    occurrence['rt_stop'] = int(stop)
+                marker = tuple((key, occurrence[key]) for key in sorted(occurrence))
+                if not any(tuple((key, old[key]) for key in sorted(old)) == marker
+                           for old in item['occurrences']):
+                    item['occurrences'].append(occurrence)
+                item['genomic_intervals'].add(_location(chrom, start, end, strand))
+                item['location_assemblies'].add(assembly)
+                item['location_scopes'].add('Direct genomic RNA annotation')
+                item['interval_lengths'].add(end - start)
+            if not item['genomic_intervals']:
+                item['location_reasons'].add(
+                    'The selected annotation metadata supplies no genomic interval for this RT-stop candidate.')
+        for ident, item in data.items():
+            full = primary_lengths.get(ident, set())
+            if len(full) == 1 and ident and _general_public_id(ident):
+                length = next(iter(full))
+                item['lengths'] = {length}
+                item['length_basis'] = 'Full RNA sequence length'
+                item['reference_intervals'].add(_location(ident, 0, length, '+'))
+                item['reference_kind'] = 'rna_reference'
+                item['reference_scope'] = 'Full RNA reference sequence'
+                item['location_scopes'].add('Full RNA reference sequence')
+                item['sources'].add('rna_fasta')
+            else:
+                item['lengths'] = set(item.pop('interval_lengths', set()))
+                item['length_basis'] = 'Annotation interval length'
+    output = {}
+    for ident, item in data.items():
+        item['reference_ids'] = {_public_reference_label(value) for value in item['reference_ids']
+                                 if _public_reference_label(value)}
+        item['names'] = {_public_rna_name(value) for value in item['names'] if _public_rna_name(value)}
+        item['name_order'] = [_public_rna_name(value) for value in item['name_order']
+                              if _public_rna_name(value)]
+        item['preferred_name'] = _public_rna_name(item['preferred_name'])
+        item['preferred_id'] = _public_reference_label(item['preferred_id'])
+        item['reference_intervals'] = {_public_reference_interval(value)
+                                       for value in item['reference_intervals']}
+        ids = sorted(item['reference_ids'])
+        primary_id = item['preferred_id'] if item['preferred_id'] in ids else (ids[0] if ids else '')
+        names = sorted(item['names'])
+        preferred = item['preferred_name'] or next(
+            (name for name in item['name_order'] if name in item['names']), '')
+        representative_name = preferred or (names[0] if names else primary_id or 'Not annotated')
+        location_reason = ('' if item['genomic_intervals'] else
+                           '; '.join(sorted(item['location_reasons'])) or
+                           'The selected reference bundle does not supply a direct location for this candidate')
+        output[ident] = dict(
+            rna_id=ident,
+            reference_ids=[primary_id] if primary_id else [],
+            rna_name=representative_name,
+            alternate_reference_ids=[value for value in ids if value != primary_id],
+            alternate_rna_names=[name for name in names if name != representative_name],
+            name_policy='Source metadata name, then first reference annotation',
+            source_records=item['source_records'],
+            genomic_mapping_records=item['genomic_mapping_records'],
+            location_notes=sorted(item['location_reasons']),
+            genomic_intervals=sorted(item['genomic_intervals']),
+            reference_intervals=sorted(item['reference_intervals']),
+            sequence_length=next(iter(item['lengths'])) if len(item['lengths']) == 1 else None,
+            sequence_lengths=sorted(item['lengths']),
+            gene_ids=sorted(item['gene_ids']),
+            annotation_sources=sorted(item['sources']),
+            location_assemblies=sorted(item['location_assemblies']),
+            location_scopes=sorted(item['location_scopes']),
+            annotation_status='available' if ids else 'unavailable',
+            location_status=('available' if item['genomic_intervals'] else
+                             item['reference_kind'] if item['reference_intervals'] else 'not_provided'),
+            reference_location_kind=item['reference_kind'],
+            reference_source_ids=sorted(item['reference_source_ids']),
+            reference_location_scope=item['reference_scope'],
+            location_reason=location_reason,
+            length_basis=item.get('length_basis') or 'RNA reference sequence',
+            occurrences=[dict(value) for value in item['occurrences']],
+            source_provider=item.get('source_provider', ''),
+            source_reference_id=item.get('source_reference_id', ''),
+            assembly=item.get('assembly', assembly),
+        )
+    validate_annotation_records(output)
+    from .workflow import sha256
+    quality = dict(total=len(output),
+                   multiple_primary_ids=sum(len(row['reference_ids']) > 1 for row in output.values()),
+                   with_genomic_location=sum(bool(row['genomic_intervals']) for row in output.values()),
+                   with_rna_reference_only=sum(not row['genomic_intervals'] and bool(row['reference_intervals'])
+                                               for row in output.values()),
+                   without_location=sum(not row['genomic_intervals'] and not row['reference_intervals']
+                                        for row in output.values()),
+                   with_alternate_names=sum(bool(row['alternate_rna_names']) for row in output.values()))
+    return dict(version=VERSION, workflow_id=public_native_label('general'), annotation_quality=quality,
+                species=design['species'], assembly=assembly,
+                coordinate_system='0-based, half-open; strand explicit', candidates=output,
+                source_sha256={key: sha256(path) for key, path in inputs.items()},
+                input_signature=_signature(inputs, design))
+
+
 def build_annotations(directory, design, sources=None, *, native=None):
     """Create one annotation record per native RNA identity, preserving one-to-many matches."""
     directory = Path(directory)
     native = Path(native or directory/'analysis/native')
     candidates = read_rows(directory/'analysis/result/candidates.tsv')
+    if design['pipeline_id'] == 'general':
+        return _build_general_annotations(directory, design, sources, native=native)
     data = {r['rna_id']: _new() for r in candidates}
     pid = design['pipeline_id']
     for row in candidates:

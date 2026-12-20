@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 from glycornascout.autobuild import AutoBuildPlan
-from glycornascout.catalog import RT_STOP, WGA
+from glycornascout.catalog import GENERAL_PIPELINE, RT_STOP, WGA
 from glycornascout.errors import ReferenceError
 
 COORDINATE_REQUIRED = frozenset(
@@ -26,6 +26,13 @@ REQUIRED_ROLES: dict[str, tuple[str, ...]] = {
         "reference_loci",
     ),
     WGA: ("adapters_fasta", "ncrna_fasta", "genome"),
+    GENERAL_PIPELINE: (
+        "transcripts",
+        "transcript_family",
+        "rna_metadata",
+        "rna_coordinates",
+        "rna_catalog",
+    ),
     "Surface-FISHseq": ("genome", "gtf", "adapter"),
     "MERR-HRP-seq": ("genome", "gtf"),
     "AMOUR": ("transcripts", "tx2gene", "tx2type"),

@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from glycornascout.adapter_contract import adapter_parameters, adapter_spec_for_public_id
-from glycornascout.catalog import Workflow, workflow_by_id
+from glycornascout.catalog import GENERAL_PIPELINE, Workflow, workflow_by_id
 from glycornascout.config import AnalysisConfig, ReferenceConfig, public_species
 from glycornascout.errors import WorkflowError
 from glycornascout.paths import normalize_lexical_path, normalize_operation_payload
@@ -55,6 +55,26 @@ class EffectiveConfig(BaseModel):
     adapter_parameters: dict[str, int | float]
     replicate_mode: str
     target_rna_types: list[str] | None
+    quantification_mode: Literal["enrichment_comparison", "abundance_detection"] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
+    read_layout: Literal["single_end", "paired_end"] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
+    execution_version: str | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
+    preprocessing_preset: Literal["none", "rpal-compatible", "custom"] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
+    preprocessing: dict[str, object] | None = Field(
+        default=None,
+        exclude_if=lambda value: value is None,
+    )
     status: Literal["planned", "bound"] = "planned"
     assembly: str | None = None
     comparisons: list[dict[str, JsonValue]] | None = None
@@ -72,7 +92,11 @@ class TaskPlan:
         """Snapshot validated settings without opening inputs or probing executables."""
         selected = AnalysisConfig.model_validate(config.model_dump(mode="python"))
         workflow = workflow_by_id(selected.workflow_id)
-        adapter = adapter_spec_for_public_id(workflow.public_id)
+        adapter = (
+            None
+            if workflow.public_id == GENERAL_PIPELINE
+            else adapter_spec_for_public_id(workflow.public_id)
+        )
         # Lexical normalization must not follow symlinks during planning.
         output = normalize_lexical_path(selected.output_dir)
         selected.output_dir = output
@@ -105,12 +129,30 @@ class TaskPlan:
                 threads=selected.threads,
                 reference=reference,
                 parameters=selected.parameters,
-                adapter_parameters=adapter_parameters(
-                    adapter.engine_key,
-                    selected.parameters,
+                adapter_parameters=(
+                    {}
+                    if adapter is None
+                    else adapter_parameters(adapter.engine_key, selected.parameters)
                 ),
-                replicate_mode=adapter.replicate_mode,
+                replicate_mode=(
+                    "rna" if adapter is None else adapter.replicate_mode
+                ),
                 target_rna_types=selected.target_rna_types,
+                quantification_mode=(
+                    selected.quantification_mode if adapter is None else None
+                ),
+                read_layout=selected.read_layout if adapter is None else None,
+                execution_version=(
+                    selected.execution_version if adapter is None else None
+                ),
+                preprocessing_preset=(
+                    selected.preprocessing_preset if adapter is None else None
+                ),
+                preprocessing=(
+                    selected.preprocessing.model_dump(mode="python")
+                    if adapter is None and selected.preprocessing is not None
+                    else None
+                ),
             ),
         )
 

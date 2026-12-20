@@ -402,9 +402,10 @@ def audit_sources(pid, species, sources, *, reference_snapshot=None, reference_r
                     genomic.add(identity)
                 else:
                     reasons[identity] = row.get('reason') or ('Independent '+row['chrom']+' RNA source; this bundle supplies no direct source-to-genome annotation.')
-        elif pid in {'rpal', 'vegf'}:
+        elif pid in {'rpal', 'vegf', 'general'}:
             from .result_annotations import _header, _new
-            mapping_role = 'transcript_family' if pid == 'rpal' else 'transcripts_metadata'
+            mapping_role = ('transcript_family' if pid in {'rpal', 'general'}
+                            else 'transcripts_metadata')
             mapping = _unique(table(sources[mapping_role]), 'transcript_id')
             _coverage(sequences, mapping, 'Transcript source metadata')
             if 'rna_catalog' in sources:
@@ -435,11 +436,12 @@ def audit_sources(pid, species, sources, *, reference_snapshot=None, reference_r
             if pid not in {'spcgrna', 'tnorna'}:
                 targets = {('transcripts', identity): seq for identity, seq in targets.items()}
             role_aliases = ({role: 'transcripts' for role in ('rnacentral', 'mature', 'hairpin')}
-                            if pid in {'rpal', 'vegf'} else None)
+                            if pid in {'rpal', 'vegf', 'general'} else None)
             genomic, reasons, locations = _sidecar(sources['rna_coordinates'], targets,
                                                   role_aliases=role_aliases,
-                                                  require_identity=pid in {'rpal', 'vegf'} and 'rna_catalog' in sources)
-            if pid in {'rpal', 'vegf'} and 'rna_catalog' in sources:
+                                                  require_identity=(pid in {'rpal', 'vegf', 'general'}
+                                                                    and 'rna_catalog' in sources))
+            if pid in {'rpal', 'vegf', 'general'} and 'rna_catalog' in sources:
                 catalog = _transcript_catalog(sources['rna_catalog'], sequences)
                 for identity, row in catalog.items():
                     if bool(int(row['valid_genomic_occurrences'])) != (('transcripts', identity) in genomic):

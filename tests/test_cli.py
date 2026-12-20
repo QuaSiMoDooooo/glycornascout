@@ -21,7 +21,9 @@ def test_catalog_json_does_not_need_native_runtime() -> None:
     result = CliRunner().invoke(app, ["catalog", "--json"])
     assert result.exit_code == 0
     payload = json.loads(result.stdout)
-    assert len(payload) == 12
+    assert len(payload) == 13
+    assert payload[-1]["public_id"] == "General Pipeline"
+    assert payload[-1]["route"] == "rna"
     assert payload[0]["id"] == payload[0]["public_id"] == "GlycoRNA-RT-stop-mapping"
     assert payload[0]["name"] == "GlycoRNA RT-stop mapping"
     assert all("engine_key" not in workflow for workflow in payload)

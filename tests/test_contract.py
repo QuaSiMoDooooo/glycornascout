@@ -2,10 +2,11 @@ from pathlib import Path
 
 import pytest
 
-from glycornascout.catalog import WORKFLOWS
+from glycornascout.catalog import GENERAL_PIPELINE, NATIVE_TEMPLATE_WORKFLOWS
 from glycornascout.config import AnalysisConfig, ReferenceConfig, SampleConfig
 from glycornascout.contract import contract_document, workflow_contract
 from glycornascout.errors import ConfigurationError
+from glycornascout.general_runtime import CURRENT_EXECUTION_VERSION
 
 
 def _minimal_config(workflow_id: str) -> AnalysisConfig:
@@ -40,17 +41,25 @@ def _minimal_config(workflow_id: str) -> AnalysisConfig:
 def test_contract_contains_all_workflows_and_seven_species() -> None:
     document = contract_document()
     assert document.reference_snapshot == "unified-2026-11-07-v1"
-    assert set(document.workflows) == {workflow.public_id for workflow in WORKFLOWS}
-    public_ids = {workflow.public_id for workflow in WORKFLOWS}
+    native_ids = {workflow.public_id for workflow in NATIVE_TEMPLATE_WORKFLOWS}
+    assert set(document.workflows) == native_ids
+    public_ids = native_ids
     for contract in document.workflows.values():
         assert len(contract.species) == 7
         assert contract.sample_roles
         assert {role.assay for role in contract.sample_roles} <= public_ids
         assert contract.parameters
         assert set(contract.parameter_defaults) == set(contract.parameters)
+    general = workflow_contract(GENERAL_PIPELINE)
+    assert general.name == GENERAL_PIPELINE
+    assert general.route == "rna"
+    assert len(general.species) == 7
+    assert general.sample_roles == []
+    assert general.parameters
+    assert set(general.parameter_defaults) <= set(general.parameters)
 
 
-@pytest.mark.parametrize("workflow_id", [workflow.id for workflow in WORKFLOWS])
+@pytest.mark.parametrize("workflow_id", [workflow.id for workflow in NATIVE_TEMPLATE_WORKFLOWS])
 def test_all_twelve_workflow_templates_have_valid_package_designs(
     workflow_id: str,
 ) -> None:
@@ -58,6 +67,54 @@ def test_all_twelve_workflow_templates_have_valid_package_designs(
     contract = workflow_contract(workflow_id)
     assert config.mode == contract.route
     assert config.parameters == contract.parameter_defaults
+
+
+def _general_config(**overrides: object) -> AnalysisConfig:
+    payload: dict[str, object] = {
+        "workflow": GENERAL_PIPELINE,
+        "species": "mouse",
+        "reference": ReferenceConfig(mode="prepared"),
+        "samples": [
+            SampleConfig(
+                sample_id="input-1",
+                condition="input",
+                group="culture",
+                replicate="1",
+                fastq1=Path("/data/input.fastq.gz"),
+            ),
+            SampleConfig(
+                sample_id="enriched-1",
+                condition="enriched",
+                group="culture",
+                replicate="1",
+                fastq1=Path("/data/enriched.fastq.gz"),
+            ),
+        ],
+        "output_dir": Path("/tmp/general-pipeline"),
+        "validate_fastq": False,
+        "execute": False,
+    }
+    payload.update(overrides)
+    return AnalysisConfig.model_validate(payload)
+
+
+def test_general_pipeline_contract_has_a_valid_package_design() -> None:
+    config = _general_config()
+    contract = workflow_contract(GENERAL_PIPELINE)
+    assert config.mode == contract.route == "rna"
+    assert config.quantification_mode == "enrichment_comparison"
+    assert config.read_layout == "single_end"
+    assert config.execution_version == CURRENT_EXECUTION_VERSION
+    assert config.preprocessing_preset == "none"
+    assert set(config.parameters) <= set(contract.parameters)
+    for name, value in config.parameters.items():
+        assert value == contract.parameter_defaults[name]
+    assert {"minimum_rpm", "minimum_tpm", "minimum_replicates"} <= set(contract.parameters)
+
+
+def test_general_pipeline_rejects_legacy_execution_versions() -> None:
+    with pytest.raises(ValueError, match="cutadapt-em-v1"):
+        _general_config(execution_version="cutadapt-em-v1")
 
 
 def test_parameter_schema_rejects_unknown_and_out_of_range_values() -> None:

@@ -5,7 +5,7 @@ from typing import cast
 import pytest
 import yaml
 
-from glycornascout.catalog import WORKFLOWS
+from glycornascout.catalog import NATIVE_TEMPLATE_WORKFLOWS
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
@@ -150,7 +150,7 @@ def test_documentation_language_links_preserve_the_release_channel() -> None:
 
 
 def test_all_public_workflow_names_match_navigation_and_bilingual_pages() -> None:
-    expected = {f"workflows/{item.public_id.lower()}.md": item.name for item in WORKFLOWS}
+    expected = {f"workflows/{item.public_id.lower()}.md": item.name for item in NATIVE_TEMPLATE_WORKFLOWS}
     nav = next(entry["Workflows"] for entry in _load_mkdocs()["nav"] if "Workflows" in entry)
     observed = {path: label for entry in nav for label, path in entry.items() if path in expected}
     assert observed == expected

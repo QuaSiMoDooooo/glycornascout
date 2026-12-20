@@ -251,6 +251,7 @@ def test_support_matrix_names_every_core_workflow_and_species(name: str) -> None
     text = (ROOT / "docs" / name).read_text(encoding="utf-8")
     assert all(workflow.name in text for workflow in WORKFLOWS)
     assert all(species in text for species in CORE_SPECIES)
+    assert "91" in text
     assert "84" in text
     for workflow in WORKFLOWS:
         row = next(line for line in text.splitlines() if line.startswith(f"| {workflow.name} |"))
@@ -259,7 +260,7 @@ def test_support_matrix_names_every_core_workflow_and_species(name: str) -> None
 
 
 def test_support_matrix_matches_the_executable_auto_build_matrix(tmp_path: Path) -> None:
-    """Keep the public 12 x 7 claim tied to the packaged planner, not prose alone."""
+    """Keep the public workflow matrix tied to the packaged planner, not prose alone."""
     from glycornascout.autobuild import AutoBuildManager
     from glycornascout.catalog import CORE_SPECIES, WORKFLOWS, supported_combinations
     from glycornascout.runtime import discover_runtime
@@ -278,7 +279,7 @@ def test_support_matrix_matches_the_executable_auto_build_matrix(tmp_path: Path)
         for workflow in WORKFLOWS
         for species in CORE_SPECIES
     ]
-    assert len(plans) == 84
+    assert len(plans) == 91
     assert all(plan.executable for plan in plans)
     assert all(plan.manual_required == [] for plan in plans)
     assert {(plan.workflow, plan.species.canonical) for plan in plans} == expected
