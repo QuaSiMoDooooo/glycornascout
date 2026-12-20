@@ -119,6 +119,7 @@ nav:
   - Workflows:
       - Selection guide: workflows/index.md
       - Supported species and sources: support-matrix.md
+      - General Pipeline: workflows/general-pipeline.md
       - GlycoRNA RT-stop mapping: workflows/glycorna-rt-stop-mapping.md
       - Surface-FISHseq: workflows/surface-fishseq.md
       - MERR HRP-seq: workflows/merr-hrp-seq.md

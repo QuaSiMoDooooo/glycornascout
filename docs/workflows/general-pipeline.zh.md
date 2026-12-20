@@ -1,0 +1,89 @@
+# General Pipeline
+
+General Pipeline 是面向富集比较和丰度检出的 RNA-level 独立入口。它使用
+rPAL 来源参考合同，支持 7 个核心物种，不依赖 Web 应用、MongoDB 或
+GlycoRNA RT-stop mapping 的人类专用参考。
+
+## 分析模式
+
+- `enrichment_comparison`（默认）：每个实验组必须同时提供 `input` 和
+  `enriched` 文库。比较采用合并精确右尾 Fisher 检验、独立 BH 校正、RPM
+  fold change 和分数形式分子估计。
+- `abundance_detection`：仅接受 `input` 文库，保留 count、RPM、TPM 和
+  通过文库条件，不输出富集检验的 P/FDR。
+
+单端与双端布局从输入文件自动推断；显式 `read_layout` 必须与输入一致。
+双端分析使用 concordant pairs，每个 fragment 计一次。
+
+## 预处理与执行版本
+
+默认 `preprocessing_preset` 为 `none`，即不裁剪、不捕获 UMI。需要 rPAL
+兼容流程时必须显式选择 `rpal-compatible`，对应两轮 Cutadapt 和 R1 5′
+12-nt UMI。其他设置使用 `custom` 并提供显式预处理块。
+
+新任务使用 `cutadapt-em-v2`。`cutadapt-em-v1` 与 `legacy-primary-v1`
+仅用于读取历史保存结果，新提交会被拒绝。默认 `em_max_iterations` 为
+30，`em_tolerance` 必须严格位于 0 与 1 之间。
+
+## 输入示例
+
+```yaml
+workflow: General Pipeline
+species: mouse
+reference:
+  mode: custom
+  root: /data/references/mouse-general
+samples:
+  - sample_id: input-1
+    condition: input
+    group: culture
+    replicate: "1"
+    fastq1: /data/fastq/input-1_R1.fastq.gz
+  - sample_id: enriched-1
+    condition: enriched
+    group: culture
+    replicate: "1"
+    fastq1: /data/fastq/enriched-1_R1.fastq.gz
+output_dir: /data/results/general-enrichment
+threads: 8
+execute: false
+```
+
+默认模式是 `enrichment_comparison`。进行丰度检出时设置
+`quantification_mode: abundance_detection`，并只提供 `input` 文库。
+
+## 运行
+
+```bash
+glycornascout identify --config general.yml --dry-run
+glycornascout identify --config general.yml
+```
+
+dry-run 只写入 `config.json` 和 `effective.json`。只有在科学合同未变化时，
+才可在同一目录正式执行；任一输入、参考、流程或参数变化都必须使用新目录。
+
+```python
+from glycornascout import GlycoRNAScout
+
+client = GlycoRNAScout()
+result = client.identify("general.yml")
+print(result.workflow, result.candidates, result.evidence)
+```
+
+## 参考来源
+
+custom root 包含 `web-reference.json` 和该清单声明的来源文件；custom
+bundle 是该目录的 ZIP。wheel 不内置 prepared 参考，请使用 custom root、
+custom bundle 或包内参考 auto-build 路径。
+
+General 的参考角色为 `transcripts`、`transcript_family`、`rna_metadata`、
+`rna_coordinates` 和 `rna_catalog`。物种与角色矩阵见
+[支持物种与数据源](../support-matrix.md)。
+
+## 输出
+
+完成的任务会写入 `analysis/public/` 和 `analysis/result/` 产物，包括
+`candidates.tsv`、`evidence.tsv`、`qc.tsv`、`candidate-annotations.json`、
+`rna-distribution.json`、`report.html`、`config.yaml`、`effective.json`、
+`task-binding.json` 和 `glycornascout-run.json`。绑定收据记录输入 FASTQ
+和 custom 参考来源的不可变摘要；来源变化会在重写任务输出之前被拒绝。
