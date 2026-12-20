@@ -2,7 +2,7 @@
 # Purpose: Produce an isolated Web-to-wheel representative scientific equivalence receipt
 # Created: 2026-12-14
 # Creator: Quasimodo
-# Last modified: 2026-12-14
+# Last modified: 2026-12-20
 """Run the same scientific cases against Web source and an installed wheel."""
 
 from __future__ import annotations
@@ -22,8 +22,14 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKER = ROOT / "scripts/run-runtime-equivalence-case.py"
-EXPECTED_WEB_COMMIT = "f1a17d4e858e4bb3eb7cfc7e24b42adeabcaadc9"
+EXPECTED_WEB_COMMIT = "beb0b43d9ac92e8a34d321a958dc37c40a82afe5"
 WEB_SOURCE_PATHS = {
+    "general_alignment_records": "main/webserver/glycoserver/general_alignment_records.py",
+    "general_em": "main/webserver/glycoserver/general_em.py",
+    "general_pipeline": "main/webserver/glycoserver/general_pipeline.py",
+    "general_preprocessing": "main/webserver/glycoserver/general_preprocessing.py",
+    "general_reference": "main/webserver/glycoserver/general_reference.py",
+    "general_tools": "main/webserver/glycoserver/general_tools.py",
     "rt_stop_statistics": "main/webserver/glycoserver/cell21_statistics.py",
     "rt_stop_r_model": "main/webserver/glycoserver/cell21-site-statistics.R",
     "motif_analysis": "main/webserver/glycoserver/motif_analysis.py",
@@ -40,6 +46,12 @@ PIPELINE_SOURCE_PATHS = {
     ),
 }
 WHEEL_SOURCE_PATHS = {
+    "general_alignment_records": "web/glycoserver/general_alignment_records.py",
+    "general_em": "web/glycoserver/general_em.py",
+    "general_pipeline": "web/glycoserver/general_pipeline.py",
+    "general_preprocessing": "web/glycoserver/general_preprocessing.py",
+    "general_reference": "web/glycoserver/general_reference.py",
+    "general_tools": "web/glycoserver/general_tools.py",
     "rt_stop_statistics": "web/glycoserver/cell21_statistics.py",
     "rt_stop_r_model": "web/glycoserver/cell21-site-statistics.R",
     "motif_analysis": "web/glycoserver/motif_analysis.py",
@@ -289,7 +301,12 @@ def _wheel_metadata(
             "import glycornascout; print(glycornascout.__file__)",
         )
     ).resolve()
-    if repository_root.resolve() in package_file.parents:
+    repository = repository_root.resolve()
+    isolated_tmp = (repository / "tmp").resolve()
+    source_checkout_import = (
+        repository in package_file.parents and isolated_tmp not in package_file.parents
+    )
+    if source_checkout_import or "site-packages" not in package_file.parts:
         raise ValueError(
             "The wheel Python imports glycornascout from the source checkout instead of "
             f"the isolated environment: {package_file}"

@@ -2,7 +2,7 @@
 # Purpose: Capture a versioned public science contract from the GlycoRNA Web checkout
 # Created: 2026-12-13
 # Creator: Quasimodo
-# Last modified: 2026-12-14
+# Last modified: 2026-12-20
 """Capture a versioned public science contract from the GlycoRNA Web checkout."""
 
 from __future__ import annotations
@@ -17,18 +17,21 @@ import subprocess
 import sys
 import tempfile
 import types
+from datetime import datetime
 from pathlib import Path
 from types import ModuleType
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from glycornascout.adapter_contract import adapter_registry
 from glycornascout.catalog import CORE_SPECIES, NATIVE_TEMPLATE_WORKFLOWS
+from glycornascout.general_contract import general_public_contract
 from glycornascout.runtime import discover_runtime
 from glycornascout.web_authority import scientific_equivalence_digest
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_OUTPUT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
-DEFAULT_RECEIPT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json"
+DEFAULT_OUTPUT = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/contract.json"
+DEFAULT_RECEIPT = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json"
 EQUIVALENCE_CASE_METADATA = {
     "rna-level-wga-native-counts": {
         "kind": "rna-workflow",
@@ -49,13 +52,24 @@ EQUIVALENCE_CASE_METADATA = {
     },
 }
 WEB_SOURCE_FILES = (
+    "main/webserver/glycoserver/cell21_statistics.py",
+    "main/webserver/glycoserver/cell21-site-statistics.R",
+    "main/webserver/glycoserver/comparison_status.py",
+    "main/webserver/glycoserver/general_alignment_records.py",
+    "main/webserver/glycoserver/general_em.py",
+    "main/webserver/glycoserver/general_pipeline.py",
+    "main/webserver/glycoserver/general_preprocessing.py",
+    "main/webserver/glycoserver/general_reference.py",
+    "main/webserver/glycoserver/general_tools.py",
     "main/webserver/glycoserver/literature.py",
     "main/webserver/glycoserver/motif_analysis.py",
     "main/webserver/glycoserver/motif_api.py",
     "main/webserver/glycoserver/parameter_contract.py",
     "main/webserver/glycoserver/parameters.py",
     "main/webserver/glycoserver/public_results.py",
+    "main/webserver/glycoserver/probability.R",
     "main/webserver/glycoserver/reference_contracts.py",
+    "main/webserver/glycoserver/result_alignment.py",
     "main/webserver/glycoserver/result_annotations.py",
     "main/webserver/glycoserver/result_distributions.py",
     "main/webserver/glycoserver/sample_schema.py",
@@ -70,11 +84,22 @@ WEB_SOURCE_FILES = (
     "main/webserver/glycoserver/source_compiler/config/species.json",
 )
 NATIVE_SOURCE_FILES = (
+    "glycoserver/cell21_statistics.py",
+    "glycoserver/cell21-site-statistics.R",
+    "glycoserver/comparison_status.py",
+    "glycoserver/general_alignment_records.py",
+    "glycoserver/general_em.py",
+    "glycoserver/general_pipeline.py",
+    "glycoserver/general_preprocessing.py",
+    "glycoserver/general_reference.py",
+    "glycoserver/general_tools.py",
     "glycoserver/literature.py",
     "glycoserver/motif_analysis.py",
     "glycoserver/parameters.py",
     "glycoserver/parameter_contract.py",
     "glycoserver/public_results.py",
+    "glycoserver/probability.R",
+    "glycoserver/result_alignment.py",
     "glycoserver/result_annotations.py",
     "glycoserver/result_distributions.py",
     "glycoserver/sample_schema.py",
@@ -90,6 +115,7 @@ PARAMETER_FIELDS = (
     "minimum",
     "maximum",
     "exclusive_min",
+    "exclusive_max",
     "options",
     "formats",
     "group",
@@ -283,7 +309,9 @@ def _result_contract(result_distributions: ModuleType) -> dict[str, object]:
         spec.engine_key: spec.public_id for spec in adapter_registry().workflows.values()
     }
     units = {
-        public_by_engine[pid]: unit for pid, (unit, _title) in result_distributions.METRICS.items()
+        public_by_engine[pid]: unit
+        for pid, (unit, _title) in result_distributions.METRICS.items()
+        if pid in public_by_engine
     }
     return {
         "annotation_key_fields": ["candidate_id"],
@@ -416,6 +444,14 @@ def _native_sources(payloads: dict[str, bytes]) -> dict[str, dict[str, str]]:
         if pipeline_root is not None:
             os.environ["GLYCO_PIPELINE_ROOT"] = pipeline_root
     result: dict[str, dict[str, str]] = {}
+    intentional_differences = {
+        "glycoserver/source_compiler/source_contract.py": ("offline-source-compiler-adaptations"),
+        "glycoserver/result_annotations.py": "public-identity-redaction",
+        "glycoserver/literature.py": "package-configuration-validation-boundary",
+        "glycoserver/parameters.py": "package-general-runtime-boundary",
+        "glycoserver/sample_schema.py": "package-general-runtime-boundary",
+        "glycoserver/workflow.py": "package-general-runtime-boundary",
+    }
     for relative in NATIVE_SOURCE_FILES:
         web_relative = f"main/webserver/{relative}"
         web_sha256 = _sha256(payloads[web_relative])
@@ -424,10 +460,9 @@ def _native_sources(payloads: dict[str, bytes]) -> dict[str, dict[str, str]]:
             "web_sha256": web_sha256,
             "package_sha256": package_sha256,
         }
-        if relative == "glycoserver/source_compiler/source_contract.py":
-            record["intentional_difference_id"] = "offline-source-compiler-adaptations"
-        elif relative == "glycoserver/result_annotations.py":
-            record["intentional_difference_id"] = "public-identity-redaction"
+        difference_id = intentional_differences.get(relative)
+        if difference_id is not None:
+            record["intentional_difference_id"] = difference_id
         elif package_sha256 != web_sha256:
             raise ValueError(
                 f"Unexpected package source mismatch: {relative}; "
@@ -437,8 +472,8 @@ def _native_sources(payloads: dict[str, bytes]) -> dict[str, dict[str, str]]:
     return result
 
 
-def _equivalence_receipt() -> dict[str, Any]:
-    payload = json.loads(DEFAULT_RECEIPT.read_text(encoding="utf-8"))
+def _equivalence_receipt(receipt_path: Path) -> dict[str, Any]:
+    payload = json.loads(receipt_path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
         raise ValueError("Cross-runtime equivalence receipt must be an object")
     if (
@@ -522,7 +557,11 @@ def _comparison_cases(receipt: dict[str, Any]) -> list[dict[str, object]]:
     return result
 
 
-def _equivalence_evidence(receipt: dict[str, Any], commit: str) -> dict[str, object]:
+def _equivalence_evidence(
+    receipt_path: Path,
+    receipt: dict[str, Any],
+    commit: str,
+) -> dict[str, object]:
     authority = receipt.get("authority")
     package = receipt.get("package")
     if not isinstance(authority, dict) or not isinstance(package, dict):
@@ -543,9 +582,15 @@ def _equivalence_evidence(receipt: dict[str, Any], commit: str) -> dict[str, obj
         if not isinstance(comparison, dict):
             raise ValueError(f"Equivalence case {case_id} has no comparison")
         case_hashes[case_id] = str(comparison.get("worker_receipt_sha256") or "")
+    try:
+        relative_receipt = receipt_path.resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError as error:
+        raise ValueError(
+            "Equivalence receipt must be stored inside the package repository"
+        ) from error
     return {
-        "receipt_path": DEFAULT_RECEIPT.relative_to(ROOT).as_posix(),
-        "receipt_file_sha256": _sha256(DEFAULT_RECEIPT.read_bytes()),
+        "receipt_path": relative_receipt,
+        "receipt_file_sha256": _sha256(receipt_path.read_bytes()),
         "scientific_receipt_sha256": scientific_equivalence_digest(receipt),
         "status": receipt.get("status"),
         "production_cutover": receipt.get("production_cutover"),
@@ -562,18 +607,28 @@ def _equivalence_evidence(receipt: dict[str, Any], commit: str) -> dict[str, obj
     }
 
 
-def build_contract(web_root: Path, source_root: Path, commit: str) -> dict[str, object]:
+def build_contract(
+    web_root: Path,
+    source_root: Path,
+    commit: str,
+    *,
+    receipt_path: Path | None = None,
+    captured_at: str | None = None,
+) -> dict[str, object]:
     """Build the authority contract from the exact Web source checkout."""
     web_root = web_root.resolve()
     source_root = source_root.resolve()
     _verify_authority_tree(web_root, source_root, commit)
-    receipt = _equivalence_receipt()
-    equivalence_evidence = _equivalence_evidence(receipt, commit)
+    selected_receipt = (receipt_path or DEFAULT_RECEIPT).resolve()
+    receipt = _equivalence_receipt(selected_receipt)
+    equivalence_evidence = _equivalence_evidence(selected_receipt, receipt, commit)
     comparison_cases = _comparison_cases(receipt)
     literature = _module(source_root, "glycoserver.literature")
     parameter_contract = _module(source_root, "glycoserver.parameter_contract")
     result_distributions = _module(source_root, "glycoserver.result_distributions")
     motif_analysis = _module(source_root, "glycoserver.motif_analysis")
+    general_pipeline = _module(source_root, "glycoserver.general_pipeline")
+    general_preprocessing = _module(source_root, "glycoserver.general_preprocessing")
     source_contract = _module(
         source_root,
         "glycoserver.source_compiler.source_contract",
@@ -611,13 +666,15 @@ def build_contract(web_root: Path, source_root: Path, commit: str) -> dict[str, 
                 for species in CORE_SPECIES
             },
         }
+    general_contract = general_public_contract(general_pipeline, general_preprocessing)
+    captured = captured_at or datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds")
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "contract_kind": "web-authority-public-science-contract",
         "authority": {
             "repository": "GlycoRNA_webserver",
             "commit": commit,
-            "captured_at": "2026-12-13T00:00:00+08:00",
+            "captured_at": captured,
             "worktree_state": (
                 "modified"
                 if any(record["worktree_modified"] is True for record in source_files)
@@ -640,6 +697,7 @@ def build_contract(web_root: Path, source_root: Path, commit: str) -> dict[str, 
         },
         "equivalence_evidence": equivalence_evidence,
         "workflows": workflows,
+        "general_pipeline": general_contract,
         "result_contract": _result_contract(result_distributions),
         "downstream_tools": _motif_contract(motif_analysis),
         "native_sources": _native_sources(payloads),
@@ -683,6 +741,24 @@ def build_contract(web_root: Path, source_root: Path, commit: str) -> dict[str, 
                 "reason": (
                     "The package retains the validated site-window analysis and adds "
                     "complete-RNA positive/control analysis through the same native module."
+                ),
+            },
+            {
+                "id": "package-general-runtime-boundary",
+                "scope": "parameters.py, sample_schema.py and workflow.py",
+                "reason": (
+                    "General Pipeline dispatch is owned by package engine.py and "
+                    "general_runtime.py; bundled shared Web modules retain their "
+                    "literature-workflow dispatch."
+                ),
+            },
+            {
+                "id": "package-configuration-validation-boundary",
+                "scope": "literature.py",
+                "reason": (
+                    "Public group validation is owned by package config.py for its "
+                    "distribution contract; bundled literature.py preserves the native "
+                    "twelve-workflow runtime implementation."
                 ),
             },
             {
@@ -732,17 +808,29 @@ def main(argv: list[str] | None = None) -> int:
         help="Optional verification path; must equal --web-root.",
     )
     parser.add_argument("--web-commit", required=True)
+    parser.add_argument("--receipt", type=Path, default=DEFAULT_RECEIPT)
+    parser.add_argument(
+        "--captured-at",
+        help="ISO-8601 capture time with timezone; defaults to the current +08:00 time.",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args(argv)
     source_root = args.source_root or args.web_root
-    contract = build_contract(args.web_root, source_root, args.web_commit)
+    contract = build_contract(
+        args.web_root,
+        source_root,
+        args.web_commit,
+        receipt_path=args.receipt,
+        captured_at=args.captured_at,
+    )
     _atomic_json(args.output, contract)
     workflows = contract["workflows"]
     if not isinstance(workflows, dict):
         raise ValueError("Generated authority contract has no workflow object")
     print(
         f"wrote Web authority {args.web_commit} with {len(workflows)} workflows "
-        f"and {len(workflows) * len(CORE_SPECIES)} reference contracts to {args.output}"
+        f"and {len(workflows) * len(CORE_SPECIES)} reference contracts plus General Pipeline "
+        f"to {args.output}"
     )
     return 0
 

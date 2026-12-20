@@ -2,7 +2,7 @@
 # Purpose: Freeze package-visible Web workflow and reference contracts for drift checks
 # Created: 2026-12-12
 # Creator: Quasimodo
-# Last modified: 2026-12-14
+# Last modified: 2026-12-20
 """Generate or verify the internal Web-contract compatibility snapshot."""
 
 from __future__ import annotations
@@ -21,21 +21,34 @@ from typing import Any
 from glycornascout.adapter_contract import AdapterSpec, adapter_registry
 from glycornascout.autobuild import AutoBuildManager, SourcePlanItem
 from glycornascout.catalog import CORE_SPECIES, NATIVE_TEMPLATE_WORKFLOWS
+from glycornascout.general_contract import general_public_contract
+from glycornascout.general_runtime import bundled_general_module
 from glycornascout.prepared_roles import REQUIRED_ROLES
 from glycornascout.runtime import discover_runtime, engine_key, native_assay
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_OUTPUT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
-AUTHORITY_CONTRACT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
+DEFAULT_AUTHORITY_CONTRACT = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/contract.json"
 SOURCE_COMPILER_ADAPTATIONS = Path(
     "native-runtime/web/glycoserver/source_compiler/source-adaptations.json"
 )
 NATIVE_SOURCE_PATHS = (
+    "glycoserver/cell21_statistics.py",
+    "glycoserver/cell21-site-statistics.R",
+    "glycoserver/comparison_status.py",
+    "glycoserver/general_alignment_records.py",
+    "glycoserver/general_em.py",
+    "glycoserver/general_pipeline.py",
+    "glycoserver/general_preprocessing.py",
+    "glycoserver/general_reference.py",
+    "glycoserver/general_tools.py",
     "glycoserver/literature.py",
     "glycoserver/motif_analysis.py",
     "glycoserver/parameter_contract.py",
     "glycoserver/parameters.py",
     "glycoserver/public_results.py",
+    "glycoserver/probability.R",
+    "glycoserver/result_alignment.py",
     "glycoserver/result_annotations.py",
     "glycoserver/result_distributions.py",
     "glycoserver/sample_schema.py",
@@ -68,8 +81,8 @@ def _resource_json(relative: str) -> dict[str, Any]:
     return payload
 
 
-def _authority_contract() -> tuple[dict[str, Any], str]:
-    payload_bytes = AUTHORITY_CONTRACT.read_bytes()
+def _authority_contract(path: Path) -> tuple[dict[str, Any], str]:
+    payload_bytes = path.read_bytes()
     payload = json.loads(payload_bytes)
     if not isinstance(payload, dict):
         raise ValueError("Web authority contract must be a JSON object")
@@ -243,6 +256,12 @@ def _downstream_tool_contracts(runtime: Any) -> dict[str, object]:
     }
 
 
+def _general_contract() -> dict[str, object]:
+    pipeline = bundled_general_module("general_pipeline")
+    preprocessing = bundled_general_module("general_preprocessing")
+    return general_public_contract(pipeline, preprocessing)
+
+
 def _native_source_hashes(runtime: Any) -> dict[str, str]:
     result: dict[str, str] = {}
     for relative in NATIVE_SOURCE_PATHS:
@@ -251,10 +270,12 @@ def _native_source_hashes(runtime: Any) -> dict[str, str]:
     return result
 
 
-def build_snapshot() -> dict[str, object]:
+def build_snapshot(
+    authority_contract: Path = DEFAULT_AUTHORITY_CONTRACT,
+) -> dict[str, object]:
     """Build a deterministic snapshot from the package's bundled contracts."""
     runtime = discover_runtime()
-    authority, authority_sha256 = _authority_contract()
+    authority, authority_sha256 = _authority_contract(authority_contract)
     authority_metadata = authority.get("authority")
     equivalence = authority.get("equivalence_evidence")
     comparison_cases = authority.get("comparison_cases")
@@ -348,7 +369,7 @@ def build_snapshot() -> dict[str, object]:
 
     adaptations = _resource_json(SOURCE_COMPILER_ADAPTATIONS.as_posix())
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "snapshot_kind": "package-visible-web-science-contract",
         "native_registry": {
             "schema_version": registry.get("schema_version"),
@@ -368,6 +389,7 @@ def build_snapshot() -> dict[str, object]:
         "parameter_contracts": _parameter_contracts(),
         "result_contract": _resource_json("result-contract.json"),
         "downstream_tools": _downstream_tool_contracts(runtime),
+        "general_pipeline": _general_contract(),
         "native_source_hashes": _native_source_hashes(runtime),
         "native_runtime_manifest_sha256": _sha256_bytes(
             _resource_bytes("native-runtime/manifest.json")
@@ -427,6 +449,24 @@ def build_snapshot() -> dict[str, object]:
                 ),
             },
             {
+                "id": "package-general-runtime-boundary",
+                "scope": "parameters.py, sample_schema.py and workflow.py",
+                "reason": (
+                    "General Pipeline dispatch is owned by package engine.py and "
+                    "general_runtime.py; bundled shared Web modules retain their "
+                    "literature-workflow dispatch."
+                ),
+            },
+            {
+                "id": "package-configuration-validation-boundary",
+                "scope": "literature.py",
+                "reason": (
+                    "Public group validation is owned by package config.py for its "
+                    "distribution contract; bundled literature.py preserves the native "
+                    "twelve-workflow runtime implementation."
+                ),
+            },
+            {
                 "id": "rpal-immutable-page-snapshot",
                 "scope": "rPAL RNAcentral metadata",
                 "reason": (
@@ -467,6 +507,12 @@ def _atomic_json(path: Path, payload: object) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--authority",
+        type=Path,
+        default=DEFAULT_AUTHORITY_CONTRACT,
+        help="Reviewed Web authority contract to bind into the snapshot.",
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument(
         "--check",
@@ -474,7 +520,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Fail if the checked-in snapshot differs from the package contracts.",
     )
     args = parser.parse_args(argv)
-    expected = build_snapshot()
+    expected = build_snapshot(args.authority.resolve())
     if args.check:
         if not args.output.is_file():
             print(f"Web contract snapshot is missing: {args.output}")

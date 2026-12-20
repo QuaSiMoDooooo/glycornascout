@@ -117,6 +117,14 @@ def test_general_pipeline_rejects_legacy_execution_versions() -> None:
         _general_config(execution_version="cutadapt-em-v1")
 
 
+@pytest.mark.parametrize("value", [0, 0.0, 1, 1.0, -0.1, 1.1])
+def test_general_contract_enforces_strict_em_tolerance_bounds(value: float) -> None:
+    tolerance = workflow_contract(GENERAL_PIPELINE).parameters["em_tolerance"]
+    with pytest.raises(ConfigurationError, match="em_tolerance"):
+        tolerance.checked("em_tolerance", value)
+    assert tolerance.checked("em_tolerance", 0.001) == 0.001
+
+
 def test_parameter_schema_rejects_unknown_and_out_of_range_values() -> None:
     contract = workflow_contract("WGA-glycoRNA-profiling")
     with pytest.raises(ConfigurationError, match="Unknown workflow"):

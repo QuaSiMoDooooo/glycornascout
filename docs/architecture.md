@@ -28,7 +28,9 @@ YAML config / Python API / CLI
 
 | Module | Responsibility |
 | --- | --- |
-| `catalog` | Frozen 12-workflow metadata and literature context |
+| `catalog` | Frozen 12 native-workflow metadata plus the independent General Pipeline entry |
+| `general_config` | General Pipeline RNA-level configuration, read layout and preprocessing contract |
+| `general_runtime` | General Pipeline bundled runtime dispatch and result contract |
 | `config` | Pydantic analysis, sample and reference schemas |
 | `runtime` | Native path discovery, activation and doctor checks |
 | `autobuild` | Species resolution, source plans and downloads |
@@ -80,14 +82,15 @@ Two layers keep package behavior aligned with the Web baseline:
 
 - `src/glycornascout/resources/web-contract-snapshot.json` is the deterministic
   package-side snapshot used by release tests;
-- `contracts/web-authority/2026-12-13/f1a17d4e/contract.json` records the full
-  reviewed Web baseline for workflows, public parameters, 84 reference plans,
-  result fields, coordinate and unit rules, downstream tools and intentional
-  differences.
-- `contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json`
+- `contracts/web-authority/2026-12-20/beb0b43d/contract.json` records the
+  reviewed Web baseline for the 12 native workflows, 84 reference plans, the
+  independent General Pipeline public contract, result fields, coordinate and
+  unit rules, downstream tools, parameter bounds and intentional differences.
+- `contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json`
   records the isolated Web-source and installed-wheel executions for WGA
   glycoRNA profiling identification, GlycoRNA RT-stop mapping inference and
-  the complete Motif tool.
+  the complete Motif tool. The earlier `2026-12-13/f1a17d4e` authority and
+  receipt remain unchanged for historical comparison.
 
 The authority document records the committed source hashes, the current
 worktree hashes and a digest of the reviewed worktree patch. This permits a
@@ -101,10 +104,10 @@ PYTHONPATH=src python scripts/export-web-contract-snapshot.py --check
 PYTHONPATH=src python scripts/check-web-authority-contract.py
 ```
 
-The first command verifies the package snapshot can be regenerated from bundled
-contracts. The second validates the frozen cross-runtime evidence and its
-scientific digest. The third compares the snapshot field by field with the
-versioned Web authority. `production_cutover=false` remains mandatory;
+The first command validates the frozen cross-runtime evidence and its scientific
+digest. The second verifies the package snapshot can be regenerated from bundled
+contracts. The third compares the snapshot field by field with the versioned
+Web authority. `production_cutover=false` remains mandatory;
 `production_equivalence_verified=true` means the three representative cases
 passed, not that every workflow or the production Web service was activated.
 

@@ -28,7 +28,9 @@ YAML config / Python API / CLI
 
 | 模块 | 职责 |
 | --- | --- |
-| `catalog` | 冻结的 12 套流程元数据和文献背景 |
+| `catalog` | 冻结的 12 套原生流程元数据，以及独立的 General Pipeline 公开入口 |
+| `general_config` | General Pipeline RNA 级配置、读段布局和预处理合同 |
+| `general_runtime` | General Pipeline 包内运行时调度与结果合同 |
 | `config` | Pydantic 分析、样本和参考结构 |
 | `runtime` | 原生路径发现、激活和 doctor 检查 |
 | `autobuild` | 物种解析、来源计划和下载 |
@@ -71,11 +73,13 @@ CLI 的 `identify --dry-run`、`reference --dry-run`、`export --dry-run` 和
 
 - `src/glycornascout/resources/web-contract-snapshot.json` 是 package 侧用于发行测试的
   确定性快照；
-- `contracts/web-authority/2026-12-13/f1a17d4e/contract.json` 记录完整 Web 审阅基线，
-  覆盖流程、公开参数、84 个参考计划、结果字段、坐标与计量单位、下游工具和有意差异。
-- `contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json` 记录
+- `contracts/web-authority/2026-12-20/beb0b43d/contract.json` 记录完整 Web 审阅基线，
+  覆盖 12 套原生流程、84 个参考计划、独立的 General Pipeline 公开合同、结果字段、
+  坐标与计量单位、下游工具、参数边界和有意差异。
+- `contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json` 记录
   WGA glycoRNA profiling 鉴定、GlycoRNA RT-stop mapping 推断和完整 Motif 工具在
-  隔离 Web 源码与安装态 wheel 上的双端执行结果。
+  隔离 Web 源码与安装态 wheel 上的双端执行结果。较早的
+  `2026-12-13/f1a17d4e` authority 与收据保持原样，供历史比较。
 
 权威合同同时记录固定提交中的源码哈希、当前工作树哈希和已审阅工作树补丁摘要。
 因此，开发分支可以准确表达实际审阅的 Web 状态，而不会把它伪装成干净提交。wheel

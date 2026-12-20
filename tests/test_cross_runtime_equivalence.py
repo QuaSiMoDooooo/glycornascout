@@ -14,8 +14,8 @@ from typing import Any
 from glycornascout.web_authority import scientific_equivalence_digest
 
 ROOT = Path(__file__).resolve().parents[1]
-AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
-RECEIPT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json"
+AUTHORITY = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/contract.json"
+RECEIPT = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json"
 
 
 def _script(name: str) -> ModuleType:
@@ -131,6 +131,12 @@ def test_validator_rejects_overclaim_missing_case_and_path_leak() -> None:
     leaked = copy.deepcopy(receipt)
     leaked["verification_scope"] = "/mnt/private/web/source"
     assert any("absolute path" in error for error in validator.validate_receipt(leaked))
+
+    missing_general_source = copy.deepcopy(receipt)
+    missing_general_source["authority"]["source_hashes"].pop("general_em")
+    assert any(
+        "general_em" in error for error in validator.validate_receipt(missing_general_source)
+    )
 
 
 def test_contract_link_rejects_changed_scientific_output() -> None:

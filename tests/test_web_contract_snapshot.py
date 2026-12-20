@@ -16,8 +16,8 @@ from glycornascout.web_authority import scientific_equivalence_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 SNAPSHOT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
-AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
-RECEIPT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json"
+AUTHORITY = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/contract.json"
+RECEIPT = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json"
 EXPORTER = ROOT / "scripts/export-web-contract-snapshot.py"
 SOURCE_LOCK_SHA256 = "afc769e4dddd686c4cfe54cf55cc9fa0412738dbaa4d3031c02e310fc83659b8"
 
@@ -96,6 +96,17 @@ def test_snapshot_binds_the_cross_runtime_receipt_evidence(
     assert len(generated_snapshot["web_comparison_cases"]) == 3
 
 
+def test_snapshot_projects_the_general_pipeline_contract(
+    generated_snapshot: dict[str, Any],
+) -> None:
+    authority = json.loads(AUTHORITY.read_text(encoding="utf-8"))
+    assert generated_snapshot["schema_version"] == 2
+    assert generated_snapshot["general_pipeline"] == authority["general_pipeline"]
+    assert generated_snapshot["general_pipeline"]["execution_version"]["current"] == (
+        "cutadapt-em-v2"
+    )
+
+
 def test_snapshot_declares_every_reviewed_web_adaptation(
     generated_snapshot: dict[str, Any],
 ) -> None:
@@ -107,6 +118,8 @@ def test_snapshot_declares_every_reviewed_web_adaptation(
         "offline-source-compiler-adaptations",
         "cell21-optional-prepared-roles",
         "motif-rna-level-extension",
+        "package-general-runtime-boundary",
+        "package-configuration-validation-boundary",
         "rpal-immutable-page-snapshot",
         "rfam-family-package-materialization",
     ]

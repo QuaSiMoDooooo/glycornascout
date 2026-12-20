@@ -47,6 +47,1866 @@
       ]
     }
   },
+  "general_pipeline": {
+    "analysis_levels": [
+      "rna"
+    ],
+    "conditions": [
+      "input",
+      "enriched"
+    ],
+    "execution_version": {
+      "current": "cutadapt-em-v2",
+      "legacy_saved_result_only": [
+        "cutadapt-em-v1",
+        "legacy-primary-v1"
+      ],
+      "new_task_legacy_versions_allowed": false
+    },
+    "internal_pipeline_id": "general",
+    "parameter_defaults": {
+      "abundance_detection": {
+        "align_d": 15,
+        "align_r": 2,
+        "align_strand": "forward",
+        "alignment_mode": "local",
+        "alignment_seed": 0,
+        "alignment_sensitivity": "very-sensitive",
+        "em_beta": 0.1,
+        "em_gamma": 1.0,
+        "em_max_iterations": 30,
+        "em_per_read_delta_as": 2,
+        "em_per_read_top_k": 0,
+        "em_tolerance": 0.001,
+        "em_weight_mode": "AS",
+        "mapq": 0,
+        "max_alignments": 10,
+        "minimum_count": 1,
+        "minimum_replicates": 1,
+        "minimum_rpm": 0.0,
+        "minimum_tpm": 0.0,
+        "score_min": "G,20,8",
+        "seed_interval": "S,1,1.15",
+        "seed_length": 22,
+        "seed_mismatches": 0
+      },
+      "enrichment_comparison": {
+        "align_d": 15,
+        "align_r": 2,
+        "align_strand": "forward",
+        "alignment_mode": "local",
+        "alignment_seed": 0,
+        "alignment_sensitivity": "very-sensitive",
+        "em_beta": 0.1,
+        "em_gamma": 1.0,
+        "em_max_iterations": 30,
+        "em_per_read_delta_as": 2,
+        "em_per_read_top_k": 0,
+        "em_tolerance": 0.001,
+        "em_weight_mode": "AS",
+        "fisher_alternative": "greater",
+        "mapq": 0,
+        "max_alignments": 10,
+        "minimum_count": 1,
+        "minimum_rpm_fold": 4.0,
+        "pseudocount": 0.0,
+        "score_min": "G,20,8",
+        "seed_interval": "S,1,1.15",
+        "seed_length": 22,
+        "seed_mismatches": 0,
+        "significance_cutoff": 0.05,
+        "significance_filter": "fdr"
+      }
+    },
+    "parameters": {
+      "align_d": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 15,
+        "group": "mapping",
+        "kind": "integer",
+        "label": "Failed extensions (-D)",
+        "maximum": 40,
+        "minimum": 1,
+        "visible_when": {
+          "alignment_sensitivity": "custom"
+        }
+      },
+      "align_r": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 2,
+        "group": "mapping",
+        "kind": "integer",
+        "label": "Reseeding attempts (-R)",
+        "maximum": 5,
+        "minimum": 1,
+        "visible_when": {
+          "alignment_sensitivity": "custom"
+        }
+      },
+      "align_strand": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": "forward",
+        "group": "mapping",
+        "kind": "choice",
+        "label": "Alignment strand",
+        "options": [
+          "both",
+          "forward",
+          "reverse"
+        ]
+      },
+      "alignment_mode": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": "local",
+        "group": "mapping",
+        "kind": "choice",
+        "label": "Alignment mode",
+        "options": [
+          "local",
+          "end_to_end"
+        ]
+      },
+      "alignment_seed": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 0,
+        "group": "mapping",
+        "kind": "integer",
+        "label": "Alignment seed",
+        "maximum": 2147483647,
+        "minimum": 0
+      },
+      "alignment_sensitivity": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": "very-sensitive",
+        "group": "mapping",
+        "kind": "choice",
+        "label": "Alignment sensitivity",
+        "options": [
+          "fast",
+          "sensitive",
+          "very-sensitive",
+          "custom"
+        ]
+      },
+      "em_beta": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 0.1,
+        "exclusive_min": true,
+        "group": "quantification",
+        "kind": "number",
+        "label": "Alignment-score weight",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "visible_when": {
+          "em_weight_mode": "AS"
+        }
+      },
+      "em_gamma": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 1.0,
+        "exclusive_min": true,
+        "group": "quantification",
+        "kind": "number",
+        "label": "Error-distance exponent",
+        "maximum": 100.0,
+        "minimum": 0.0,
+        "visible_when": {
+          "em_weight_mode": "NM"
+        }
+      },
+      "em_max_iterations": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 30,
+        "group": "quantification",
+        "kind": "integer",
+        "label": "EM iteration limit",
+        "maximum": 10000,
+        "minimum": 1
+      },
+      "em_per_read_delta_as": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 2,
+        "group": "quantification",
+        "kind": "integer",
+        "label": "Maximum AS difference",
+        "maximum": 100,
+        "minimum": 0
+      },
+      "em_per_read_top_k": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 0,
+        "group": "quantification",
+        "kind": "integer",
+        "label": "Candidates retained per read",
+        "maximum": 100,
+        "minimum": 0
+      },
+      "em_tolerance": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 0.001,
+        "exclusive_max": true,
+        "exclusive_min": true,
+        "group": "quantification",
+        "kind": "number",
+        "label": "EM convergence tolerance",
+        "maximum": 1.0,
+        "minimum": 0.0
+      },
+      "em_weight_mode": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": "AS",
+        "group": "quantification",
+        "kind": "choice",
+        "label": "EM weight mode",
+        "options": [
+          "AS",
+          "NM"
+        ]
+      },
+      "fisher_alternative": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison"
+          ]
+        },
+        "default": "greater",
+        "group": "statistics",
+        "kind": "choice",
+        "label": "Fisher test",
+        "options": [
+          "greater",
+          "two-sided"
+        ]
+      },
+      "mapq": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 0,
+        "group": "mapping",
+        "kind": "integer",
+        "label": "Minimum MAPQ",
+        "maximum": 60,
+        "minimum": 0
+      },
+      "max_alignments": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 10,
+        "group": "mapping",
+        "kind": "integer",
+        "label": "Reported alignments per input",
+        "maximum": 100,
+        "minimum": 1
+      },
+      "minimum_count": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 1,
+        "group": "results",
+        "kind": "integer",
+        "label": "Minimum feature count",
+        "maximum": 10000000,
+        "minimum": 0
+      },
+      "minimum_length": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 10,
+        "group": "quality",
+        "kind": "integer",
+        "label": "Minimum read length (nt)",
+        "legacy": true,
+        "maximum": 1000,
+        "minimum": 1
+      },
+      "minimum_replicates": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "abundance_detection"
+          ]
+        },
+        "default": 1,
+        "group": "results",
+        "kind": "integer",
+        "label": "Minimum passing libraries",
+        "maximum": 100,
+        "minimum": 1
+      },
+      "minimum_rpm": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "abundance_detection"
+          ]
+        },
+        "default": 0.0,
+        "group": "results",
+        "kind": "number",
+        "label": "Minimum RPM",
+        "maximum": 1000000.0,
+        "minimum": 0.0
+      },
+      "minimum_rpm_fold": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison"
+          ]
+        },
+        "default": 4.0,
+        "group": "results",
+        "kind": "number",
+        "label": "Minimum RPM fold enrichment",
+        "maximum": 1000000.0,
+        "minimum": 0.0
+      },
+      "minimum_tpm": {
+        "applies_to": {
+          "analysis_level": [
+            "rna"
+          ],
+          "quantification_mode": [
+            "abundance_detection"
+          ]
+        },
+        "default": 0.0,
+        "group": "results",
+        "kind": "number",
+        "label": "Minimum TPM",
+        "maximum": 1000000.0,
+        "minimum": 0.0
+      },
+      "pseudocount": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison"
+          ]
+        },
+        "default": 0.0,
+        "group": "statistics",
+        "kind": "number",
+        "label": "RPM pseudocount",
+        "maximum": 1.0,
+        "minimum": 0.0
+      },
+      "quality_percent": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 100,
+        "group": "quality",
+        "kind": "integer",
+        "label": "Required bases passing quality (%)",
+        "legacy": true,
+        "maximum": 100,
+        "minimum": 0
+      },
+      "quality_phred": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 0,
+        "group": "quality",
+        "kind": "integer",
+        "label": "Minimum base quality (Phred)",
+        "legacy": true,
+        "maximum": 40,
+        "minimum": 0
+      },
+      "score_min": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": "G,20,8",
+        "depends_on": "alignment_mode",
+        "group": "mapping",
+        "kind": "choice",
+        "label": "Minimum alignment score",
+        "mode_defaults": {
+          "end_to_end": "L,-0.6,-0.6",
+          "local": "G,20,8"
+        },
+        "mode_options": {
+          "end_to_end": [
+            "L,-0.6,-0.6",
+            "L,0,-0.6",
+            "L,-1,-1"
+          ],
+          "local": [
+            "G,20,8"
+          ]
+        },
+        "options": [
+          "G,20,8",
+          "L,-0.6,-0.6",
+          "L,0,-0.6",
+          "L,-1,-1"
+        ],
+        "visible_when": {
+          "alignment_sensitivity": "custom"
+        }
+      },
+      "seed_interval": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": "S,1,1.15",
+        "group": "mapping",
+        "kind": "choice",
+        "label": "Seed interval (-i)",
+        "options": [
+          "S,1,1.15",
+          "S,1,0.50",
+          "S,0,2.50"
+        ],
+        "visible_when": {
+          "alignment_sensitivity": "custom"
+        }
+      },
+      "seed_length": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 22,
+        "group": "mapping",
+        "kind": "integer",
+        "label": "Seed length (-L, nt)",
+        "maximum": 31,
+        "minimum": 4,
+        "visible_when": {
+          "alignment_sensitivity": "custom"
+        }
+      },
+      "seed_mismatches": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison",
+            "abundance_detection"
+          ]
+        },
+        "default": 0,
+        "group": "mapping",
+        "kind": "choice",
+        "label": "Seed mismatches (-N)",
+        "options": [
+          0,
+          1
+        ],
+        "visible_when": {
+          "alignment_sensitivity": "custom"
+        }
+      },
+      "significance_cutoff": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison"
+          ]
+        },
+        "default": 0.05,
+        "exclusive_min": true,
+        "group": "results",
+        "kind": "number",
+        "label": "Significance cutoff",
+        "maximum": 1.0,
+        "minimum": 0.0
+      },
+      "significance_filter": {
+        "applies_to": {
+          "analysis_level": [
+            "rna",
+            "site"
+          ],
+          "quantification_mode": [
+            "enrichment_comparison"
+          ]
+        },
+        "default": "fdr",
+        "group": "results",
+        "kind": "choice",
+        "label": "Significance filter",
+        "options": [
+          "fdr",
+          "p_value",
+          "none"
+        ]
+      }
+    },
+    "preprocessing": {
+      "default_preset": "none",
+      "max_adapters_per_pass": 32,
+      "max_passes": 8,
+      "pair_filters": [
+        "any",
+        "both",
+        "first"
+      ],
+      "paired_end_schema": {
+        "constraints": [
+          {
+            "kind": "mutually_exclusive",
+            "message": "discard_trimmed and discard_untrimmed cannot both be enabled",
+            "paths": [
+              "discard_trimmed",
+              "discard_untrimmed"
+            ],
+            "within": "pass"
+          },
+          {
+            "kind": "mutually_exclusive",
+            "message": "nextseq_trim cannot be combined with Phred quality trimming",
+            "paths": [
+              "nextseq_trim",
+              "quality_5prime",
+              "quality_3prime"
+            ],
+            "within": "pass"
+          },
+          {
+            "kind": "required_when_present",
+            "message": "Adapter options require at least one adapter",
+            "paths": [
+              "error_rate",
+              "minimum_overlap",
+              "discard_trimmed",
+              "discard_untrimmed"
+            ],
+            "requires": "adapters",
+            "within": "pass"
+          },
+          {
+            "kind": "less_or_equal",
+            "message": "minimum_length must not exceed maximum_length",
+            "paths": [
+              "minimum_length",
+              "maximum_length"
+            ],
+            "within": "pass"
+          },
+          {
+            "kind": "read2_unavailable",
+            "message": "R2 operations are unavailable for single-end input",
+            "paths": [
+              "read2"
+            ],
+            "when": {
+              "paired": false
+            },
+            "within": "pass"
+          },
+          {
+            "allowed_values": [
+              "any"
+            ],
+            "kind": "required_value",
+            "message": "Non-default pair filters require paired-end input",
+            "paths": [
+              "pair_filter"
+            ],
+            "when": {
+              "paired": false
+            },
+            "within": "pass"
+          }
+        ],
+        "defaults": {
+          "cutadapt": {
+            "passes": [
+              {
+                "adapters": [
+                  {
+                    "anchored": false,
+                    "end": "three_prime",
+                    "read": "read1",
+                    "sequence": "A{10}"
+                  },
+                  {
+                    "anchored": false,
+                    "end": "three_prime",
+                    "read": "read1",
+                    "sequence": "G{10}"
+                  }
+                ],
+                "discard_trimmed": false,
+                "discard_untrimmed": false,
+                "error_rate": 0.2,
+                "max_expected_errors": null,
+                "max_n": null,
+                "maximum_length": {
+                  "read1": null,
+                  "read2": null
+                },
+                "minimum_length": {
+                  "read1": 15,
+                  "read2": null
+                },
+                "minimum_overlap": 8,
+                "name": "Cutadapt 1",
+                "nextseq_trim": null,
+                "pair_filter": "any",
+                "poly_a": false,
+                "quality_3prime": {
+                  "read1": 20,
+                  "read2": null
+                },
+                "quality_5prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_3prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_5prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_n": false
+              },
+              {
+                "adapters": [
+                  {
+                    "anchored": false,
+                    "end": "three_prime",
+                    "read": "read1",
+                    "sequence": "AGATCGGAAGAG"
+                  }
+                ],
+                "discard_trimmed": false,
+                "discard_untrimmed": false,
+                "error_rate": 0.1,
+                "max_expected_errors": null,
+                "max_n": null,
+                "maximum_length": {
+                  "read1": null,
+                  "read2": null
+                },
+                "minimum_length": {
+                  "read1": 15,
+                  "read2": null
+                },
+                "minimum_overlap": 12,
+                "name": "Cutadapt 2",
+                "nextseq_trim": null,
+                "pair_filter": "any",
+                "poly_a": false,
+                "quality_3prime": {
+                  "read1": 20,
+                  "read2": null
+                },
+                "quality_5prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_3prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_5prime": {
+                  "read1": 3,
+                  "read2": null
+                },
+                "trim_n": false
+              }
+            ],
+            "umi": {
+              "read1_length": 12,
+              "read2_length": 0,
+              "separator": "_",
+              "source": "r1_5prime"
+            }
+          },
+          "version": 1
+        },
+        "empty_value": "Omit the optional field or leave it empty to skip that operation.",
+        "passes": {
+          "fields": [
+            {
+              "default": "Cutadapt",
+              "key": "name",
+              "kind": "string",
+              "maximum_length": 80
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "trim_5prime",
+              "kind": "read_lengths",
+              "maximum": 100000,
+              "minimum": 1,
+              "reads": [
+                "read1",
+                "read2"
+              ]
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "trim_3prime",
+              "kind": "read_lengths",
+              "maximum": 100000,
+              "minimum": 1,
+              "reads": [
+                "read1",
+                "read2"
+              ]
+            },
+            {
+              "adapter_fields": {
+                "anchored": {
+                  "applies_when": {
+                    "end": {
+                      "in": [
+                        "three_prime",
+                        "five_prime"
+                      ]
+                    }
+                  },
+                  "kind": "boolean"
+                },
+                "end": {
+                  "kind": "choice",
+                  "options": [
+                    "three_prime",
+                    "five_prime",
+                    "anywhere"
+                  ]
+                },
+                "read": {
+                  "kind": "choice",
+                  "options": [
+                    "read1",
+                    "read2"
+                  ]
+                },
+                "sequence": {
+                  "kind": "sequence"
+                }
+              },
+              "default": [],
+              "key": "adapters",
+              "kind": "adapter_list",
+              "maximum_items": 32
+            },
+            {
+              "default": null,
+              "exclusive_max": 1,
+              "key": "error_rate",
+              "kind": "number",
+              "minimum": 0
+            },
+            {
+              "default": null,
+              "key": "minimum_overlap",
+              "kind": "integer",
+              "maximum": 500,
+              "minimum": 1
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "quality_5prime",
+              "kind": "read_lengths",
+              "maximum": 93,
+              "minimum": 0,
+              "reads": [
+                "read1",
+                "read2"
+              ]
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "quality_3prime",
+              "kind": "read_lengths",
+              "maximum": 93,
+              "minimum": 0,
+              "reads": [
+                "read1",
+                "read2"
+              ]
+            },
+            {
+              "default": null,
+              "key": "nextseq_trim",
+              "kind": "integer",
+              "maximum": 93,
+              "minimum": 1
+            },
+            {
+              "default": false,
+              "key": "poly_a",
+              "kind": "boolean"
+            },
+            {
+              "default": false,
+              "key": "trim_n",
+              "kind": "boolean"
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "minimum_length",
+              "kind": "read_lengths",
+              "maximum": 100000,
+              "minimum": 0,
+              "reads": [
+                "read1",
+                "read2"
+              ]
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "maximum_length",
+              "kind": "read_lengths",
+              "maximum": 100000,
+              "minimum": 1,
+              "reads": [
+                "read1",
+                "read2"
+              ]
+            },
+            {
+              "default": null,
+              "key": "max_n",
+              "kind": "number",
+              "minimum": 0
+            },
+            {
+              "default": null,
+              "exclusive_minimum": 0,
+              "key": "max_expected_errors",
+              "kind": "number"
+            },
+            {
+              "default": false,
+              "key": "discard_trimmed",
+              "kind": "boolean"
+            },
+            {
+              "default": false,
+              "key": "discard_untrimmed",
+              "kind": "boolean"
+            },
+            {
+              "default": "any",
+              "key": "pair_filter",
+              "kind": "choice",
+              "options": [
+                "any",
+                "both",
+                "first"
+              ]
+            }
+          ],
+          "maximum_items": 8,
+          "minimum_items": 0
+        },
+        "umi": {
+          "fields": {
+            "read1_length": {
+              "applies_when": {
+                "source": {
+                  "in": [
+                    "r1_5prime",
+                    "r1_r2_5prime",
+                    "read_name"
+                  ]
+                }
+              },
+              "default": 12,
+              "kind": "integer",
+              "maximum": 100,
+              "minimum": 0
+            },
+            "read2_length": {
+              "applies_when": {
+                "source": {
+                  "in": [
+                    "r2_5prime",
+                    "r1_r2_5prime"
+                  ]
+                }
+              },
+              "default": 0,
+              "kind": "integer",
+              "maximum": 100,
+              "minimum": 0
+            },
+            "separator": {
+              "applies_when": {
+                "source": {
+                  "equals": "read_name"
+                }
+              },
+              "default": "_",
+              "kind": "string",
+              "maximum_length": 4
+            },
+            "source": {
+              "kind": "choice",
+              "options": [
+                "none",
+                "r1_5prime",
+                "r2_5prime",
+                "r1_r2_5prime",
+                "read_name"
+              ]
+            }
+          },
+          "source_labels": {
+            "none": "No UMI",
+            "r1_5prime": "R1 5\u2032 prefix",
+            "r1_r2_5prime": "R1 + R2 5\u2032 prefixes",
+            "r2_5prime": "R2 5\u2032 prefix",
+            "read_name": "Existing read-name UMI"
+          },
+          "sources": [
+            "none",
+            "r1_5prime",
+            "r2_5prime",
+            "r1_r2_5prime",
+            "read_name"
+          ]
+        },
+        "version": 1
+      },
+      "presets": {
+        "none": {
+          "cutadapt": {
+            "passes": [],
+            "umi": {
+              "read1_length": 0,
+              "read2_length": 0,
+              "separator": "_",
+              "source": "none"
+            }
+          },
+          "version": 1
+        },
+        "rpal-compatible": {
+          "cutadapt": {
+            "passes": [
+              {
+                "adapters": [
+                  {
+                    "anchored": false,
+                    "end": "three_prime",
+                    "read": "read1",
+                    "sequence": "A{10}"
+                  },
+                  {
+                    "anchored": false,
+                    "end": "three_prime",
+                    "read": "read1",
+                    "sequence": "G{10}"
+                  }
+                ],
+                "discard_trimmed": false,
+                "discard_untrimmed": false,
+                "error_rate": 0.2,
+                "max_expected_errors": null,
+                "max_n": null,
+                "maximum_length": {
+                  "read1": null,
+                  "read2": null
+                },
+                "minimum_length": {
+                  "read1": 15,
+                  "read2": null
+                },
+                "minimum_overlap": 8,
+                "name": "Cutadapt 1",
+                "nextseq_trim": null,
+                "pair_filter": "any",
+                "poly_a": false,
+                "quality_3prime": {
+                  "read1": 20,
+                  "read2": null
+                },
+                "quality_5prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_3prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_5prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_n": false
+              },
+              {
+                "adapters": [
+                  {
+                    "anchored": false,
+                    "end": "three_prime",
+                    "read": "read1",
+                    "sequence": "AGATCGGAAGAG"
+                  }
+                ],
+                "discard_trimmed": false,
+                "discard_untrimmed": false,
+                "error_rate": 0.1,
+                "max_expected_errors": null,
+                "max_n": null,
+                "maximum_length": {
+                  "read1": null,
+                  "read2": null
+                },
+                "minimum_length": {
+                  "read1": 15,
+                  "read2": null
+                },
+                "minimum_overlap": 12,
+                "name": "Cutadapt 2",
+                "nextseq_trim": null,
+                "pair_filter": "any",
+                "poly_a": false,
+                "quality_3prime": {
+                  "read1": 20,
+                  "read2": null
+                },
+                "quality_5prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_3prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_5prime": {
+                  "read1": 3,
+                  "read2": null
+                },
+                "trim_n": false
+              }
+            ],
+            "umi": {
+              "read1_length": 12,
+              "read2_length": 0,
+              "separator": "_",
+              "source": "r1_5prime"
+            }
+          },
+          "version": 1
+        }
+      },
+      "single_end_schema": {
+        "constraints": [
+          {
+            "kind": "mutually_exclusive",
+            "message": "discard_trimmed and discard_untrimmed cannot both be enabled",
+            "paths": [
+              "discard_trimmed",
+              "discard_untrimmed"
+            ],
+            "within": "pass"
+          },
+          {
+            "kind": "mutually_exclusive",
+            "message": "nextseq_trim cannot be combined with Phred quality trimming",
+            "paths": [
+              "nextseq_trim",
+              "quality_5prime",
+              "quality_3prime"
+            ],
+            "within": "pass"
+          },
+          {
+            "kind": "required_when_present",
+            "message": "Adapter options require at least one adapter",
+            "paths": [
+              "error_rate",
+              "minimum_overlap",
+              "discard_trimmed",
+              "discard_untrimmed"
+            ],
+            "requires": "adapters",
+            "within": "pass"
+          },
+          {
+            "kind": "less_or_equal",
+            "message": "minimum_length must not exceed maximum_length",
+            "paths": [
+              "minimum_length",
+              "maximum_length"
+            ],
+            "within": "pass"
+          },
+          {
+            "kind": "read2_unavailable",
+            "message": "R2 operations are unavailable for single-end input",
+            "paths": [
+              "read2"
+            ],
+            "when": {
+              "paired": false
+            },
+            "within": "pass"
+          },
+          {
+            "allowed_values": [
+              "any"
+            ],
+            "kind": "required_value",
+            "message": "Non-default pair filters require paired-end input",
+            "paths": [
+              "pair_filter"
+            ],
+            "when": {
+              "paired": false
+            },
+            "within": "pass"
+          }
+        ],
+        "defaults": {
+          "cutadapt": {
+            "passes": [
+              {
+                "adapters": [
+                  {
+                    "anchored": false,
+                    "end": "three_prime",
+                    "read": "read1",
+                    "sequence": "A{10}"
+                  },
+                  {
+                    "anchored": false,
+                    "end": "three_prime",
+                    "read": "read1",
+                    "sequence": "G{10}"
+                  }
+                ],
+                "discard_trimmed": false,
+                "discard_untrimmed": false,
+                "error_rate": 0.2,
+                "max_expected_errors": null,
+                "max_n": null,
+                "maximum_length": {
+                  "read1": null,
+                  "read2": null
+                },
+                "minimum_length": {
+                  "read1": 15,
+                  "read2": null
+                },
+                "minimum_overlap": 8,
+                "name": "Cutadapt 1",
+                "nextseq_trim": null,
+                "pair_filter": "any",
+                "poly_a": false,
+                "quality_3prime": {
+                  "read1": 20,
+                  "read2": null
+                },
+                "quality_5prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_3prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_5prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_n": false
+              },
+              {
+                "adapters": [
+                  {
+                    "anchored": false,
+                    "end": "three_prime",
+                    "read": "read1",
+                    "sequence": "AGATCGGAAGAG"
+                  }
+                ],
+                "discard_trimmed": false,
+                "discard_untrimmed": false,
+                "error_rate": 0.1,
+                "max_expected_errors": null,
+                "max_n": null,
+                "maximum_length": {
+                  "read1": null,
+                  "read2": null
+                },
+                "minimum_length": {
+                  "read1": 15,
+                  "read2": null
+                },
+                "minimum_overlap": 12,
+                "name": "Cutadapt 2",
+                "nextseq_trim": null,
+                "pair_filter": "any",
+                "poly_a": false,
+                "quality_3prime": {
+                  "read1": 20,
+                  "read2": null
+                },
+                "quality_5prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_3prime": {
+                  "read1": null,
+                  "read2": null
+                },
+                "trim_5prime": {
+                  "read1": 3,
+                  "read2": null
+                },
+                "trim_n": false
+              }
+            ],
+            "umi": {
+              "read1_length": 12,
+              "read2_length": 0,
+              "separator": "_",
+              "source": "r1_5prime"
+            }
+          },
+          "version": 1
+        },
+        "empty_value": "Omit the optional field or leave it empty to skip that operation.",
+        "passes": {
+          "fields": [
+            {
+              "default": "Cutadapt",
+              "key": "name",
+              "kind": "string",
+              "maximum_length": 80
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "trim_5prime",
+              "kind": "read_lengths",
+              "maximum": 100000,
+              "minimum": 1,
+              "reads": [
+                "read1"
+              ]
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "trim_3prime",
+              "kind": "read_lengths",
+              "maximum": 100000,
+              "minimum": 1,
+              "reads": [
+                "read1"
+              ]
+            },
+            {
+              "adapter_fields": {
+                "anchored": {
+                  "applies_when": {
+                    "end": {
+                      "in": [
+                        "three_prime",
+                        "five_prime"
+                      ]
+                    }
+                  },
+                  "kind": "boolean"
+                },
+                "end": {
+                  "kind": "choice",
+                  "options": [
+                    "three_prime",
+                    "five_prime",
+                    "anywhere"
+                  ]
+                },
+                "read": {
+                  "kind": "choice",
+                  "options": [
+                    "read1"
+                  ]
+                },
+                "sequence": {
+                  "kind": "sequence"
+                }
+              },
+              "default": [],
+              "key": "adapters",
+              "kind": "adapter_list",
+              "maximum_items": 32
+            },
+            {
+              "default": null,
+              "exclusive_max": 1,
+              "key": "error_rate",
+              "kind": "number",
+              "minimum": 0
+            },
+            {
+              "default": null,
+              "key": "minimum_overlap",
+              "kind": "integer",
+              "maximum": 500,
+              "minimum": 1
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "quality_5prime",
+              "kind": "read_lengths",
+              "maximum": 93,
+              "minimum": 0,
+              "reads": [
+                "read1"
+              ]
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "quality_3prime",
+              "kind": "read_lengths",
+              "maximum": 93,
+              "minimum": 0,
+              "reads": [
+                "read1"
+              ]
+            },
+            {
+              "default": null,
+              "key": "nextseq_trim",
+              "kind": "integer",
+              "maximum": 93,
+              "minimum": 1
+            },
+            {
+              "default": false,
+              "key": "poly_a",
+              "kind": "boolean"
+            },
+            {
+              "default": false,
+              "key": "trim_n",
+              "kind": "boolean"
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "minimum_length",
+              "kind": "read_lengths",
+              "maximum": 100000,
+              "minimum": 0,
+              "reads": [
+                "read1"
+              ]
+            },
+            {
+              "default": {
+                "read1": null,
+                "read2": null
+              },
+              "key": "maximum_length",
+              "kind": "read_lengths",
+              "maximum": 100000,
+              "minimum": 1,
+              "reads": [
+                "read1"
+              ]
+            },
+            {
+              "default": null,
+              "key": "max_n",
+              "kind": "number",
+              "minimum": 0
+            },
+            {
+              "default": null,
+              "exclusive_minimum": 0,
+              "key": "max_expected_errors",
+              "kind": "number"
+            },
+            {
+              "default": false,
+              "key": "discard_trimmed",
+              "kind": "boolean"
+            },
+            {
+              "default": false,
+              "key": "discard_untrimmed",
+              "kind": "boolean"
+            },
+            {
+              "default": "any",
+              "key": "pair_filter",
+              "kind": "choice",
+              "options": [
+                "any",
+                "both",
+                "first"
+              ]
+            }
+          ],
+          "maximum_items": 8,
+          "minimum_items": 0
+        },
+        "umi": {
+          "fields": {
+            "read1_length": {
+              "applies_when": {
+                "source": {
+                  "in": [
+                    "r1_5prime",
+                    "r1_r2_5prime",
+                    "read_name"
+                  ]
+                }
+              },
+              "default": 12,
+              "kind": "integer",
+              "maximum": 100,
+              "minimum": 0
+            },
+            "read2_length": {
+              "applies_when": {
+                "source": {
+                  "in": [
+                    "r2_5prime",
+                    "r1_r2_5prime"
+                  ]
+                }
+              },
+              "default": 0,
+              "kind": "integer",
+              "maximum": 100,
+              "minimum": 0
+            },
+            "separator": {
+              "applies_when": {
+                "source": {
+                  "equals": "read_name"
+                }
+              },
+              "default": "_",
+              "kind": "string",
+              "maximum_length": 4
+            },
+            "source": {
+              "kind": "choice",
+              "options": [
+                "none",
+                "r1_5prime",
+                "r2_5prime",
+                "r1_r2_5prime",
+                "read_name"
+              ]
+            }
+          },
+          "source_labels": {
+            "none": "No UMI",
+            "r1_5prime": "R1 5\u2032 prefix",
+            "r1_r2_5prime": "R1 + R2 5\u2032 prefixes",
+            "r2_5prime": "R2 5\u2032 prefix",
+            "read_name": "Existing read-name UMI"
+          },
+          "sources": [
+            "none",
+            "r1_5prime",
+            "r2_5prime",
+            "r1_r2_5prime",
+            "read_name"
+          ]
+        },
+        "version": 1
+      },
+      "umi_sources": [
+        "none",
+        "r1_5prime",
+        "r2_5prime",
+        "r1_r2_5prime",
+        "read_name"
+      ],
+      "version": 1
+    },
+    "public_id": "General Pipeline",
+    "quantification_modes": [
+      "enrichment_comparison",
+      "abundance_detection"
+    ],
+    "read_layouts": [
+      "single_end",
+      "paired_end"
+    ],
+    "reference": {
+      "contract": "unified-rpal-source-supported-v2",
+      "revision": "source-supported-v2",
+      "roles": [
+        {
+          "label": "RNA reference FASTA",
+          "role": "rna_fasta"
+        },
+        {
+          "label": "RNA annotation metadata",
+          "role": "metadata"
+        },
+        {
+          "label": "Reference sequence catalog",
+          "role": "reference_catalog"
+        },
+        {
+          "label": "Direct RNA coordinate annotations",
+          "role": "rna_coordinates"
+        }
+      ],
+      "selection_modes": [
+        "prepared",
+        "custom",
+        "auto-build"
+      ],
+      "snapshot": "unified-2026-11-07-v1",
+      "source": "unified",
+      "species": [
+        "human",
+        "mouse",
+        "rat",
+        "zebrafish",
+        "fruit-fly",
+        "yeast",
+        "arabidopsis"
+      ]
+    },
+    "result_contract": {
+      "analysis_levels": [
+        "rna"
+      ],
+      "candidate_identity": {
+        "fields": [
+          "candidate_id",
+          "feature_key",
+          "rna_id"
+        ],
+        "strategy": "feature_key for one analysis group; group_id:feature_key when multiple groups are present"
+      },
+      "missing_value_semantics": {
+        "abundance_fisher_fields": "not_applicable",
+        "no_umi_usable_group_counter": "empty_or_null",
+        "umi_grouping_basis": "umi",
+        "without_umi_grouping_basis": [
+          "read",
+          "fragment"
+        ]
+      },
+      "qc_fields": {
+        "execution": [
+          "execution_version",
+          "primary_alignments_only",
+          "raw_input_reads",
+          "raw_input_fragments",
+          "retained_fragments",
+          "em_iterations",
+          "em_convergence_tolerance",
+          "em_last_l1_change",
+          "em_conservation_error",
+          "em_converged"
+        ],
+        "quantification": [
+          "candidate_alignment_units",
+          "em_groups",
+          "em_grouping_basis",
+          "usable_umi_groups",
+          "ambiguous_groups",
+          "estimated_molecules"
+        ],
+        "umi": [
+          "valid_umi_units",
+          "missing_umi_units",
+          "partial_missing_umi_units",
+          "invalid_umi_format_units",
+          "conflicting_umi_units"
+        ]
+      },
+      "quantification_modes": {
+        "abundance_detection": {
+          "candidate_filter": "per-library minimum_count, minimum_rpm and minimum_tpm, then minimum_replicates",
+          "fisher_fields": "not_applicable",
+          "required_conditions": [
+            "input"
+          ]
+        },
+        "enrichment_comparison": {
+          "fold_change_status_values": [
+            "finite",
+            "unbounded_increase",
+            "unbounded_decrease",
+            "not_comparable",
+            "not_applicable"
+          ],
+          "required_conditions": [
+            "input",
+            "enriched"
+          ],
+          "statistics": {
+            "candidate_filter": "minimum_rpm_fold plus significance_filter/significance_cutoff",
+            "multiple_testing": "independent BH FDR per comparison",
+            "test": "Fisher exact test on pooled enriched and input counts"
+          }
+        }
+      },
+      "result_files": {
+        "candidate_annotations": "analysis/result/candidate-annotations.json",
+        "candidates": "analysis/result/candidates.tsv",
+        "comparison_status": "analysis/result/comparison-status.json",
+        "evidence": "analysis/result/evidence.tsv",
+        "qc": "analysis/result/qc.tsv",
+        "rna_distribution": "analysis/result/rna-distribution.json",
+        "signals": "analysis/result/signals.tsv",
+        "summary": "analysis/result/summary.json"
+      },
+      "schema_version": 1,
+      "units": {
+        "count": "fractional estimated molecules from EM candidate allocation",
+        "enrichment_statistical_counts": "nearest-even integer rounding of fractional estimated counts",
+        "library_total": "EM estimated total molecules for the sample",
+        "rpm": "estimated molecules per million EM estimated total",
+        "tpm": "RNA-length-normalized estimated molecules per million"
+      }
+    },
+    "route": "rna",
+    "web_label": "Unified General Pipeline"
+  },
   "intentional_differences": [
     {
       "id": "public-identity-redaction",
@@ -92,6 +1952,16 @@
       "scope": "Motif tool"
     },
     {
+      "id": "package-general-runtime-boundary",
+      "reason": "General Pipeline dispatch is owned by package engine.py and general_runtime.py; bundled shared Web modules retain their literature-workflow dispatch.",
+      "scope": "parameters.py, sample_schema.py and workflow.py"
+    },
+    {
+      "id": "package-configuration-validation-boundary",
+      "reason": "Public group validation is owned by package config.py for its distribution contract; bundled literature.py preserves the native twelve-workflow runtime implementation.",
+      "scope": "literature.py"
+    },
+    {
       "id": "rpal-immutable-page-snapshot",
       "reason": "The package consumes the fixed ebi-2026-11-07-v1 page archive and validates every page instead of relying on mutable online pagination.",
       "scope": "rPAL RNAcentral metadata"
@@ -113,11 +1983,22 @@
   },
   "native_runtime_manifest_sha256": "10f445fffe0e7a04831e6e7b1c4d55615a58496cb65909183540cc87605420b0",
   "native_source_hashes": {
+    "glycoserver/cell21-site-statistics.R": "f26a842746a0b0d70c44036b73c78eecb68e5e1f7e0f4f60dab70ac503dc000b",
+    "glycoserver/cell21_statistics.py": "96b144542f452010f8b504fcc0cc6b482f32c48ab3bf2b6422f1bb2e9105f6b3",
+    "glycoserver/comparison_status.py": "10ff8f745ab3ad94c9eb4b41f95fe5902d4d3295e34eb1190621477b60476afe",
+    "glycoserver/general_alignment_records.py": "760a586a25c5447862d2ea83143e210add16eb2be70005a4816df15d03ad1799",
+    "glycoserver/general_em.py": "5f7ff685bbaa2e2bd791262e747dd6ce13ae8917fc061b22dde5b8eb980397d4",
+    "glycoserver/general_pipeline.py": "050a38bd47261c70420733635a36f07f1a8d9b910b85934a745e887c2115762a",
+    "glycoserver/general_preprocessing.py": "2664cb03e7980e505717eaee14b81639a1c059806ca00256fb50ac720ec926c6",
+    "glycoserver/general_reference.py": "a7ba693e39c585e11591b56cbcdc3b56dddbb2b1f93503d7f644db180b07fcad",
+    "glycoserver/general_tools.py": "e27a7c47033e58bd17786f11ce96cf24a55efd35fdaddcc140817dc2ea488803",
     "glycoserver/literature.py": "8d9366c5de8559d1aa29bfa1effb6ac4e7641f1350600c450617bf63a7126183",
     "glycoserver/motif_analysis.py": "0d5d7bbf0dcff1255d5029451a5df92dc282a2891452a286a930c67ebe3f71ec",
     "glycoserver/parameter_contract.py": "a2cd67a11f9cb2b859c22cc574c0149994692f266d9151da0aa44dc24d94d79c",
     "glycoserver/parameters.py": "81c79b973f850354b55de615b36d0bb3ca583ea64a55993dc70f86a575d24368",
+    "glycoserver/probability.R": "b3c86a3076ac8bf555f3c7812912b66d3a4b74c455e96592c02e29d9c1237383",
     "glycoserver/public_results.py": "01bd74a162dcae22b2a9df72931ea418a4dd19657fb0c4a987ffdf62c1093a6a",
+    "glycoserver/result_alignment.py": "5a68903383d59d8e503ed73cfc0d57029a21a8f966dfdeed185edc6949c260cd",
     "glycoserver/result_annotations.py": "90815179f6ec08680f9d5fd8e703ebc8367012742553a7fb2947d78270067593",
     "glycoserver/result_distributions.py": "b6053469780c82d91adeb7bda96de7453332382345612e7c6e5a2983e483e980",
     "glycoserver/sample_schema.py": "f4fe0d05c3ffd8b4902b239a4026c77bd49d6e9afe94bee880412caa00b2b66b",
@@ -1121,10 +3002,10 @@
     },
     "schema_version": 1
   },
-  "schema_version": 1,
+  "schema_version": 2,
   "snapshot_kind": "package-visible-web-science-contract",
   "source_lock_sha256": "afc769e4dddd686c4cfe54cf55cc9fa0412738dbaa4d3031c02e310fc83659b8",
-  "web_authority_contract_sha256": "aec9eb49a1ba8f806317d8696f750439d32ff71ce55a037e3f0f81356734cda0",
+  "web_authority_contract_sha256": "5a6cb1d7f2d61c1d2f202a6eb3f631b734042bb413eff5ab21f56883a1c56f35",
   "web_comparison_cases": [
     {
       "comparison_rule": "Execute each WGA glycoRNA profiling source copy in a separate Python process; compare complete prefilter evidence, Fisher/BH statistics, candidate set and representative annotation.",
@@ -1286,134 +3167,7 @@
         }
       },
       "kind": "site-workflow",
-      "measured_differences": [
-        {
-          "absolute_difference": 4.9873299934333204e-17,
-          "path": "$.audit.records[3].model_log2fc",
-          "relative_difference": 1.364061133436329e-14,
-          "web": "-0.0036562364187221",
-          "wheel": "-0.00365623641872215"
-        },
-        {
-          "absolute_difference": 6.028164079019405e-17,
-          "path": "$.audit.records[5].model_log2fc",
-          "relative_difference": 2.270268759951033e-14,
-          "web": "0.0026552645155322",
-          "wheel": "0.00265526451553226"
-        },
-        {
-          "absolute_difference": 8.977193988179977e-17,
-          "path": "$.audit.records[6].model_log2fc",
-          "relative_difference": 2.797251443176839e-14,
-          "web": "0.0032092910382001",
-          "wheel": "0.00320929103820019"
-        },
-        {
-          "absolute_difference": 5.984795992119984e-17,
-          "path": "$.audit.records[7].model_log2fc",
-          "relative_difference": 2.0428957689692127e-14,
-          "web": "0.0029295650238385",
-          "wheel": "0.00292956502383856"
-        },
-        {
-          "absolute_difference": 7.979727989493313e-17,
-          "path": "$.audit.records[12].model_log2fc",
-          "relative_difference": 3.540807747143992e-14,
-          "web": "0.0022536462184171",
-          "wheel": "0.00225364621841718"
-        },
-        {
-          "absolute_difference": 6.028164079019405e-17,
-          "path": "$.audit.records[15].model_log2fc",
-          "relative_difference": 1.798786590827697e-14,
-          "web": "0.0033512391685361",
-          "wheel": "0.00335123916853616"
-        },
-        {
-          "absolute_difference": 5.0306980803327406e-17,
-          "path": "$.audit.records[16].model_log2fc",
-          "relative_difference": 1.801989575256255e-14,
-          "web": "0.0027917464947694",
-          "wheel": "0.00279174649476945"
-        },
-        {
-          "absolute_difference": 7.025630077706069e-17,
-          "path": "$.audit.records[18].model_log2fc",
-          "relative_difference": 1.8663676586765117e-14,
-          "web": "-0.0037643333804273",
-          "wheel": "-0.00376433338042737"
-        },
-        {
-          "absolute_difference": 5.0306980803327406e-17,
-          "path": "$.audit.records[20].model_log2fc",
-          "relative_difference": 5.0776802095216246e-15,
-          "web": "0.0099074732412238",
-          "wheel": "0.00990747324122385"
-        },
-        {
-          "absolute_difference": 3.0357660829594124e-17,
-          "path": "$.audit.records[44].model_log2fc",
-          "relative_difference": 7.841603764504102e-15,
-          "web": "-0.0038713586839227",
-          "wheel": "-0.00387135868392273"
-        },
-        {
-          "absolute_difference": 2.0816681711721685e-17,
-          "path": "$.audit.records[46].model_log2fc",
-          "relative_difference": 2.1380996931172756e-15,
-          "web": "0.0097360669283721",
-          "wheel": "0.00973606692837212"
-        },
-        {
-          "absolute_difference": 6.071532165918825e-17,
-          "path": "$.audit.records[50].model_log2fc",
-          "relative_difference": 1.5265353673183457e-14,
-          "web": "-0.003977328200777",
-          "wheel": "-0.00397732820077706"
-        },
-        {
-          "absolute_difference": 4.9873299934333204e-17,
-          "path": "$.audit.records[62].model_log2fc",
-          "relative_difference": 1.3703676017347847e-14,
-          "web": "0.0036394103210844",
-          "wheel": "0.00363941032108445"
-        },
-        {
-          "absolute_difference": 3.9898639947466563e-17,
-          "path": "$.audit.records[65].model_log2fc",
-          "relative_difference": 9.773670649634339e-15,
-          "web": "-0.0040822574627025",
-          "wheel": "-0.00408225746270254"
-        },
-        {
-          "absolute_difference": 6.982261990806649e-17,
-          "path": "$.audit.records[73].model_log2fc",
-          "relative_difference": 2.5010372573283368e-14,
-          "web": "0.0027917464925193",
-          "wheel": "0.00279174649251937"
-        },
-        {
-          "absolute_difference": 7.979727989493313e-17,
-          "path": "$.audit.records[74].model_log2fc",
-          "relative_difference": 2.3218735605737617e-14,
-          "web": "-0.0034367625029165",
-          "wheel": "-0.00343676250291658"
-        },
-        {
-          "absolute_difference": 6.028164079019405e-17,
-          "path": "$.audit.records[76].model_log2fc",
-          "relative_difference": 1.656357361915458e-14,
-          "web": "0.0036394103214829",
-          "wheel": "0.00363941032148296"
-        },
-        {
-          "absolute_difference": 1.0408340855860843e-17,
-          "path": "$.audit.records[77].model_log2fc",
-          "relative_difference": 1.127456240925475e-15,
-          "web": "0.0092317027287171",
-          "wheel": "0.00923170272871711"
-        }
-      ],
+      "measured_differences": [],
       "numeric_absolute_tolerance": 1e-15,
       "numeric_relative_tolerance": 1e-12,
       "parameters": {
@@ -1464,11 +3218,11 @@
           "edgeR quasi-likelihood": 80
         }
       },
-      "scientific_receipt_sha256": "82c08f80fe5ce0628d22f8ac2276eba6e21b59aa8fb0da4d01bd80f5c4287370",
+      "scientific_receipt_sha256": "2b2309666e0d11bce37550a234e1ed6b5220a2821620c0b9caa0e9b6ef6772d0",
       "species": "human",
       "status": "passed",
       "unit": "RT-stop source-site reads",
-      "worker_receipt_sha256": "82c08f80fe5ce0628d22f8ac2276eba6e21b59aa8fb0da4d01bd80f5c4287370"
+      "worker_receipt_sha256": "2b2309666e0d11bce37550a234e1ed6b5220a2821620c0b9caa0e9b6ef6772d0"
     },
     {
       "comparison_rule": "Execute complete AME, FIMO and STREME runs with one shared MEME 5.5.8/CD-HIT 4.8.1 toolchain; compare scientific result records, commands and output hashes.",
@@ -1538,19 +3292,19 @@
           "streme": "5.5.8"
         }
       },
-      "scientific_receipt_sha256": "2d2203b1d0396b39c19be978e93605075715fec8d4b25a08554d189998402a5f",
+      "scientific_receipt_sha256": "ec3702e0697b9cee9c0602bf518aaeba485626a152178c3cb28e467254c7b9c2",
       "species": "synthetic-equivalence",
       "status": "passed",
       "tool": "motif",
       "unit": "motif hits and per-sequence enrichment fractions",
-      "worker_receipt_sha256": "2d2203b1d0396b39c19be978e93605075715fec8d4b25a08554d189998402a5f"
+      "worker_receipt_sha256": "ec3702e0697b9cee9c0602bf518aaeba485626a152178c3cb28e467254c7b9c2"
     }
   ],
   "web_equivalence_evidence": {
     "case_receipt_sha256": {
-      "downstream-motif-full-meme-suite": "2d2203b1d0396b39c19be978e93605075715fec8d4b25a08554d189998402a5f",
+      "downstream-motif-full-meme-suite": "ec3702e0697b9cee9c0602bf518aaeba485626a152178c3cb28e467254c7b9c2",
       "rna-level-wga-native-counts": "426babcb525532ba0bb0b1f9f4b8b7373b20381c8c54678706aac49735563223",
-      "site-level-rt-stop-replicated-and-exact": "82c08f80fe5ce0628d22f8ac2276eba6e21b59aa8fb0da4d01bd80f5c4287370"
+      "site-level-rt-stop-replicated-and-exact": "2b2309666e0d11bce37550a234e1ed6b5220a2821620c0b9caa0e9b6ef6772d0"
     },
     "limitations": [
       "The RNA case begins at sealed WGA glycoRNA profiling native sequence counts; it does not rerun FASTQ preprocessing, alignment or transcript quantification.",
@@ -1560,17 +3314,17 @@
     ],
     "numeric_absolute_tolerance": 1e-15,
     "numeric_relative_tolerance": 1e-12,
-    "package_scientific_payload_sha256": "db565f8c287f250891202ee373a2e9769d771b1fdc0f8ee71de018146d17d7b6",
+    "package_scientific_payload_sha256": "844987133eccc673fd8a5b4d36d1cbdb0c46fcc12bd6570f44005eaa71f4e6c6",
     "package_version": "0.1.0",
-    "pipeline_revision": "2c24988b4bb28e623e3cb3788bd4cb1be66e5006",
+    "pipeline_revision": "41c2e11b5477d04d104c17fb115f729ac3db584c",
     "production_cutover": false,
     "production_equivalence_verified": true,
-    "receipt_file_sha256": "817dbb20a0be6f0f982079a130d99ec264f23d1f2654b7fa2cf15c408007e76c",
-    "receipt_path": "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json",
-    "scientific_receipt_sha256": "3f21071f0f618240d1d2a6e6756e7725094fdedcd8e2e2c337f2a09c1f6d175d",
+    "receipt_file_sha256": "ebe0e6f6261be5525d3a332c84aa2e605ff1850b9ae7d384e4b882315ffa39f9",
+    "receipt_path": "contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json",
+    "scientific_receipt_sha256": "21c759ee68cd9cf89dfc474bef13c597e22ab02fe55c3504f098afe7cfda757e",
     "status": "passed",
     "verification_scope": "Three representative scientific cases only: WGA glycoRNA profiling identification from sealed native counts, GlycoRNA RT-stop mapping inference from native site-count matrices, and one complete Motif tool run. This does not certify every workflow or production Web activation.",
-    "web_commit": "f1a17d4e858e4bb3eb7cfc7e24b42adeabcaadc9"
+    "web_commit": "beb0b43d9ac92e8a34d321a958dc37c40a82afe5"
   },
   "web_production_equivalence_verified": true,
   "workflow_contract_sha256": "a07604208b8ea709b3031bc476e9d6d7fd8b2f3dff0909e1212bb8c223bd8ba4",

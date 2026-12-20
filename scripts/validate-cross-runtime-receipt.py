@@ -2,7 +2,7 @@
 # Purpose: Validate representative Web-to-wheel scientific equivalence evidence
 # Created: 2026-12-14
 # Creator: Quasimodo
-# Last modified: 2026-12-14
+# Last modified: 2026-12-20
 """Validate a checked-in cross-runtime scientific equivalence receipt."""
 
 from __future__ import annotations
@@ -17,13 +17,27 @@ from typing import Any
 from glycornascout.web_authority import scientific_equivalence_digest
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_RECEIPT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json"
-DEFAULT_AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
-EXPECTED_WEB_COMMIT = "f1a17d4e858e4bb3eb7cfc7e24b42adeabcaadc9"
+DEFAULT_RECEIPT = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json"
+DEFAULT_AUTHORITY = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/contract.json"
+EXPECTED_WEB_COMMIT = "beb0b43d9ac92e8a34d321a958dc37c40a82afe5"
 EXPECTED_CASES = {
     "rna-level-wga-native-counts": "rna-workflow",
     "site-level-rt-stop-replicated-and-exact": "site-workflow",
     "downstream-motif-full-meme-suite": "downstream-tool",
+}
+REQUIRED_SOURCE_KEYS = {
+    "general_alignment_records",
+    "general_em",
+    "general_pipeline",
+    "general_preprocessing",
+    "general_reference",
+    "general_tools",
+    "motif_analysis",
+    "probability",
+    "rt_stop_r_model",
+    "rt_stop_statistics",
+    "wga_analysis",
+    "wga_annotations",
 }
 
 
@@ -181,8 +195,11 @@ def validate_receipt(
     if package.get("distribution") != "glycornascout" or package.get("version") != "0.1.0":
         errors.append("package identity must be glycornascout 0.1.0")
     source_hashes = _mapping(authority.get("source_hashes"), "authority.source_hashes")
-    if len(source_hashes) < 6:
-        errors.append("source_hashes must cover all six scientific source files")
+    missing_sources = sorted(REQUIRED_SOURCE_KEYS - set(source_hashes))
+    if missing_sources:
+        errors.append(
+            "source_hashes is missing scientific source files: " + ", ".join(missing_sources)
+        )
     payload_hashes: dict[str, object] = {}
     for name, raw in source_hashes.items():
         record = _mapping(raw, f"authority.source_hashes.{name}")

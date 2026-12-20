@@ -7,7 +7,7 @@ import hashlib
 import importlib.util
 import json
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 from typing import Any
@@ -21,8 +21,8 @@ from glycornascout.web_authority import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
-RECEIPT = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json"
+AUTHORITY = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/contract.json"
+RECEIPT = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json"
 SNAPSHOT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
 
 
@@ -96,12 +96,13 @@ def test_current_web_source_gate_reports_independent_contract_changes(
     monkeypatch.setattr(
         module,
         "_export_module",
-        lambda: SimpleNamespace(build_contract=lambda root, source, commit: changed),
+        lambda: SimpleNamespace(build_contract=lambda root, source, commit, **kwargs: changed),
     )
     messages = module.verify(
         root=ROOT,
         commit="test-commit",
         authority_path=AUTHORITY,
+        receipt_path=RECEIPT,
         snapshot_path=SNAPSHOT,
     )
     assert any(expected_path in message for message in messages), messages
@@ -111,18 +112,19 @@ def test_reviewed_web_authority_contract_has_a_bounded_freshness_gate(
     authority: dict[str, Any],
 ) -> None:
     module = _script("check-web-authority-contract.py")
+    captured = datetime.fromisoformat(authority["authority"]["captured_at"])
     assert (
         module._freshness_errors(
             authority,
             max_age_hours=168,
-            now=datetime.fromisoformat("2026-12-14T12:00:00+08:00"),
+            now=captured + timedelta(hours=1),
         )
         == []
     )
     stale = module._freshness_errors(
         authority,
         max_age_hours=168,
-        now=datetime.fromisoformat("2026-12-30T12:00:00+08:00"),
+        now=captured + timedelta(hours=169),
     )
     assert any("stale" in error for error in stale)
 
@@ -131,7 +133,8 @@ def test_web_authority_is_versioned_and_does_not_overclaim_production(
     authority: dict[str, Any],
 ) -> None:
     metadata = authority["authority"]
-    assert metadata["commit"] == "f1a17d4e858e4bb3eb7cfc7e24b42adeabcaadc9"
+    assert authority["schema_version"] == 2
+    assert metadata["commit"] == "beb0b43d9ac92e8a34d321a958dc37c40a82afe5"
     assert metadata["worktree_state"] == "modified"
     assert len(metadata["worktree_patch_sha256"]) == 64
     assert metadata["worktree_status"]
@@ -144,7 +147,10 @@ def test_web_authority_is_versioned_and_does_not_overclaim_production(
         for record in metadata["source_files"]
     )
     assert any(record["worktree_modified"] for record in metadata["source_files"])
-    assert any(record["committed_state"] == "untracked" for record in metadata["source_files"])
+    assert {record["committed_state"] for record in metadata["source_files"]} <= {
+        "present",
+        "untracked",
+    }
 
 
 def test_web_authority_covers_all_workflows_and_all_84_reference_contracts(
@@ -160,6 +166,53 @@ def test_web_authority_covers_all_workflows_and_all_84_reference_contracts(
             assert reference["assembly"]
             assert reference["reference_snapshot"] == "unified-2026-11-07-v1"
             assert reference["sources"]
+
+
+def test_web_authority_covers_the_general_pipeline_public_contract(
+    authority: dict[str, Any],
+) -> None:
+    general = authority["general_pipeline"]
+    assert general["public_id"] == "General Pipeline"
+    assert general["route"] == "rna"
+    assert general["analysis_levels"] == ["rna"]
+    assert general["quantification_modes"] == [
+        "enrichment_comparison",
+        "abundance_detection",
+    ]
+    assert general["read_layouts"] == ["single_end", "paired_end"]
+    assert general["conditions"] == ["input", "enriched"]
+    assert general["execution_version"] == {
+        "current": "cutadapt-em-v2",
+        "legacy_saved_result_only": ["cutadapt-em-v1", "legacy-primary-v1"],
+        "new_task_legacy_versions_allowed": False,
+    }
+    preprocessing = general["preprocessing"]
+    assert preprocessing["default_preset"] == "none"
+    assert preprocessing["presets"]["none"]["cutadapt"] == {
+        "umi": {
+            "source": "none",
+            "read1_length": 0,
+            "read2_length": 0,
+            "separator": "_",
+        },
+        "passes": [],
+    }
+    rpal = preprocessing["presets"]["rpal-compatible"]
+    assert rpal["cutadapt"]["umi"]["source"] == "r1_5prime"
+    assert rpal["cutadapt"]["umi"]["read1_length"] == 12
+    assert len(rpal["cutadapt"]["passes"]) == 2
+    tolerance = general["parameters"]["em_tolerance"]
+    assert tolerance["minimum"] == 0.0
+    assert tolerance["maximum"] == 1.0
+    assert tolerance["exclusive_min"] is True
+    assert tolerance["exclusive_max"] is True
+    assert general["parameter_defaults"]["enrichment_comparison"]["em_max_iterations"] == 30
+    assert general["parameter_defaults"]["abundance_detection"]["minimum_tpm"] == 0.0
+    assert general["reference"]["snapshot"] == "unified-2026-11-07-v1"
+    assert general["reference"]["revision"] == "source-supported-v2"
+    assert general["result_contract"]["units"]["count"] == (
+        "fractional estimated molecules from EM candidate allocation"
+    )
 
 
 def test_web_authority_records_three_representative_comparison_cases(
@@ -243,6 +296,25 @@ def test_mutated_web_baselines_fail_with_an_actionable_path(
     assert any(path.startswith(expected_path) for path in messages), messages
 
 
+def test_comparator_detects_exclusive_bound_and_general_parameter_drift(
+    authority: dict[str, Any],
+    snapshot: dict[str, Any],
+) -> None:
+    changed = copy.deepcopy(authority)
+    changed["general_pipeline"]["parameters"]["em_tolerance"]["exclusive_max"] = False
+    paths = [issue.path for issue in compare_web_authority(changed, snapshot)]
+    assert any(path.endswith("em_tolerance.exclusive_max") for path in paths)
+
+    changed_default = copy.deepcopy(authority)
+    changed_default["general_pipeline"]["parameter_defaults"]["abundance_detection"][
+        "minimum_tpm"
+    ] = 1.0
+    paths = [issue.path for issue in compare_web_authority(changed_default, snapshot)]
+    assert any(
+        path.endswith("parameter_defaults.abundance_detection.minimum_tpm") for path in paths
+    )
+
+
 def test_web_authority_declares_every_exception_from_the_web_baseline(
     authority: dict[str, Any],
 ) -> None:
@@ -253,6 +325,8 @@ def test_web_authority_declares_every_exception_from_the_web_baseline(
         "offline-source-compiler-adaptations",
         "cell21-optional-prepared-roles",
         "motif-rna-level-extension",
+        "package-general-runtime-boundary",
+        "package-configuration-validation-boundary",
         "rpal-immutable-page-snapshot",
         "rfam-family-package-materialization",
     ]

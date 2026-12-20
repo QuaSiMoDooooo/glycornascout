@@ -103,6 +103,7 @@ class ParameterSpec(BaseModel):
     minimum: float | None = None
     maximum: float | None = None
     exclusive_min: bool = False
+    exclusive_max: bool = False
     options: list[int | float | str] = Field(default_factory=list)
     formats: list[str] = Field(default_factory=list)
     group: str = ""
@@ -127,8 +128,11 @@ class ParameterSpec(BaseModel):
             if outside:
                 operator = ">" if self.exclusive_min else ">="
                 raise ConfigurationError(f"{name}: value must be {operator} {self.minimum}")
-        if self.maximum is not None and number > self.maximum:
-            raise ConfigurationError(f"{name}: value must be <= {self.maximum}")
+        if self.maximum is not None:
+            outside_upper = number >= self.maximum if self.exclusive_max else number > self.maximum
+            if outside_upper:
+                operator = "<" if self.exclusive_max else "<="
+                raise ConfigurationError(f"{name}: value must be {operator} {self.maximum}")
         return value
 
 

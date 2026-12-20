@@ -414,6 +414,12 @@ def compare_web_authority(
 ) -> list[WebAuthorityDifference]:
     """Return every field-level difference from the reviewed Web contract."""
     differences: list[WebAuthorityDifference] = []
+    _compare_value(
+        authority.get("schema_version"),
+        snapshot.get("schema_version"),
+        path="schema_version",
+        differences=differences,
+    )
     web_workflows = _mapping(
         authority.get("workflows"),
         path="workflows",
@@ -495,6 +501,7 @@ def compare_web_authority(
                 "minimum",
                 "maximum",
                 "exclusive_min",
+                "exclusive_max",
                 "options",
                 "formats",
             ):
@@ -522,6 +529,13 @@ def compare_web_authority(
             authority.get(name),
             snapshot.get(name),
             path=name,
+            differences=differences,
+        )
+    if "general_pipeline" in authority or "general_pipeline" in snapshot:
+        _compare_value(
+            authority.get("general_pipeline"),
+            snapshot.get("general_pipeline"),
+            path="general_pipeline",
             differences=differences,
         )
     _compare_native_sources(authority, snapshot, differences)

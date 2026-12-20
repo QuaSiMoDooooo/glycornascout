@@ -2,7 +2,7 @@
 # Purpose: Detect current-checkout Web contract drift before package release
 # Created: 2026-12-14
 # Creator: Quasimodo
-# Last modified: 2026-12-14
+# Last modified: 2026-12-20
 """Regenerate the Web contract from this checkout and compare the packaged gates."""
 
 from __future__ import annotations
@@ -19,7 +19,8 @@ from typing import Any, cast
 from glycornascout.web_authority import compare_web_authority
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
+DEFAULT_AUTHORITY = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/contract.json"
+DEFAULT_RECEIPT = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json"
 DEFAULT_SNAPSHOT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
 
 
@@ -61,12 +62,18 @@ def verify(
     root: Path,
     commit: str,
     authority_path: Path,
+    receipt_path: Path,
     snapshot_path: Path,
 ) -> list[str]:
     """Return actionable drift messages for the current Web source checkout."""
     generated = cast(
         dict[str, Any],
-        _export_module().build_contract(root, root, commit),
+        _export_module().build_contract(
+            root,
+            root,
+            commit,
+            receipt_path=receipt_path,
+        ),
     )
     snapshot = _object(snapshot_path)
     authority = _object(authority_path)
@@ -83,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--commit")
     parser.add_argument("--authority", type=Path, default=DEFAULT_AUTHORITY)
+    parser.add_argument("--receipt", type=Path, default=DEFAULT_RECEIPT)
     parser.add_argument("--snapshot", type=Path, default=DEFAULT_SNAPSHOT)
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -92,6 +100,7 @@ def main(argv: list[str] | None = None) -> int:
             root=root,
             commit=commit,
             authority_path=args.authority.resolve(),
+            receipt_path=args.receipt.resolve(),
             snapshot_path=args.snapshot.resolve(),
         )
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:

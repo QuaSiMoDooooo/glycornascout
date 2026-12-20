@@ -2,7 +2,7 @@
 # Purpose: Fail when package science contracts drift from the versioned Web authority
 # Created: 2026-12-13
 # Creator: Quasimodo
-# Last modified: 2026-12-14
+# Last modified: 2026-12-20
 """Fail when package science contracts drift from the versioned Web authority."""
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ from typing import Any
 from glycornascout.web_authority import compare_web_authority
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_AUTHORITY = ROOT / "contracts/web-authority/2026-12-13/f1a17d4e/contract.json"
+DEFAULT_AUTHORITY = ROOT / "contracts/web-authority/2026-12-20/beb0b43d/contract.json"
 DEFAULT_SNAPSHOT = ROOT / "src/glycornascout/resources/web-contract-snapshot.json"
 DEFAULT_MAX_AGE_HOURS = 168.0
 
