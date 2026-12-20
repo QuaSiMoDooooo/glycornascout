@@ -15,18 +15,24 @@ from pydantic import (
     AliasChoices,
     BaseModel,
     ConfigDict,
-    Field as PydanticField,
     Field,
     ValidationError,
     field_validator,
     model_validator,
+)
+from pydantic import (
+    Field as PydanticField,
 )
 
 from glycornascout.autobuild import normalize_name, resolve_species
 from glycornascout.catalog import GENERAL_PIPELINE, get_workflow
 from glycornascout.contract import validate_scoops_groups, workflow_contract
 from glycornascout.errors import ConfigurationError
-from glycornascout.general_config import GeneralPreprocessingConfig, infer_read_layout, validate_general_config
+from glycornascout.general_config import (
+    GeneralPreprocessingConfig,
+    infer_read_layout,
+    validate_general_config,
+)
 from glycornascout.general_runtime import (
     CURRENT_EXECUTION_VERSION,
     GENERAL_SPECIES,
@@ -470,9 +476,11 @@ class AnalysisConfig(BaseModel):
     reference: ReferenceConfig
     samples: list[SampleConfig]
     parameters: dict[str, float | int | str] = Field(default_factory=dict)
-    quantification_mode: Literal["enrichment_comparison", "abundance_detection"] | None = PydanticField(
-        default=None,
-        exclude_if=lambda value: value is None,
+    quantification_mode: Literal["enrichment_comparison", "abundance_detection"] | None = (
+        PydanticField(
+            default=None,
+            exclude_if=lambda value: value is None,
+        )
     )
     read_layout: Literal["single_end", "paired_end"] | None = PydanticField(
         default=None,
@@ -564,7 +572,10 @@ class AnalysisConfig(BaseModel):
                 or sample.library_structure is not None
                 for sample in self.samples
             ):
-                raise ValueError("General Pipeline samples do not accept native template_role, assay or library_structure")
+                raise ValueError(
+                    "General Pipeline samples do not accept native template_role, assay "
+                    "or library_structure"
+                )
             if any(sample.condition is None for sample in self.samples):
                 raise ValueError("General Pipeline requires an input or enriched condition")
             self.execution_version = validate_execution_version(self.execution_version)
@@ -589,9 +600,7 @@ class AnalysisConfig(BaseModel):
                 target_rna_types=self.target_rna_types,
             )
             self.parameters = resolved_parameters
-            self.preprocessing = GeneralPreprocessingConfig.model_validate(
-                preprocessing
-            )
+            self.preprocessing = GeneralPreprocessingConfig.model_validate(preprocessing)
             if self.reference.mode == "prepared" and self.species not in GENERAL_SPECIES:
                 raise ValueError(
                     "prepared General references are limited to the seven registered species"
@@ -622,9 +631,7 @@ class AnalysisConfig(BaseModel):
                 if any(not value.strip() for value in self.target_rna_types) or len(
                     set(self.target_rna_types)
                 ) != len(self.target_rna_types):
-                    raise ValueError(
-                        "target_rna_types must contain distinct, nonempty RNA types"
-                    )
+                    raise ValueError("target_rna_types must contain distinct, nonempty RNA types")
             for sample in self.samples:
                 if sample.condition is None and workflow.id not in {
                     "AMOUR",

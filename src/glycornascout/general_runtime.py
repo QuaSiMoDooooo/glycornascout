@@ -18,7 +18,7 @@ from importlib.machinery import ModuleSpec
 from importlib.resources import files
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Literal
+from typing import Literal
 
 from glycornascout.catalog import CORE_SPECIES, GENERAL_PIPELINE
 from glycornascout.errors import ReferenceError
@@ -30,7 +30,13 @@ CURRENT_EXECUTION_VERSION = "cutadapt-em-v2"
 LEGACY_EXECUTION_VERSIONS = frozenset({"cutadapt-em-v1", "legacy-primary-v1"})
 GENERAL_WORKFLOW_NAME = "Unified General Pipeline"
 REFERENCE_ROLES = ("rna_fasta", "metadata", "reference_catalog", "rna_coordinates")
-SOURCE_ROLES = ("transcripts", "transcript_family", "rna_metadata", "rna_coordinates", "rna_catalog")
+SOURCE_ROLES = (
+    "transcripts",
+    "transcript_family",
+    "rna_metadata",
+    "rna_coordinates",
+    "rna_catalog",
+)
 _WORKFLOW_FIELDS = frozenset({"pipeline_id", "workflow_id", "workflow", "source_workflow_id"})
 _WORKFLOW_NAMES = frozenset({GENERAL_PIPELINE, GENERAL_WORKFLOW_NAME})
 _BUNDLED_RUNTIME_PACKAGE = "_glycornascout_bundled_runtime"
@@ -58,13 +64,13 @@ def _install_bundled_root() -> None:
 
 
 @lru_cache(maxsize=2)
-def bundled_general_module(name: Literal["general_pipeline", "general_preprocessing"]) -> ModuleType:
+def bundled_general_module(
+    name: Literal["general_pipeline", "general_preprocessing"],
+) -> ModuleType:
     """Import a bundled planning module inside a private runtime package namespace."""
     _install_bundled_root()
     with _BUNDLED_RUNTIME_LOCK:
-        return importlib.import_module(
-            f"{_BUNDLED_RUNTIME_PACKAGE}.glycoserver.{name}"
-        )
+        return importlib.import_module(f"{_BUNDLED_RUNTIME_PACKAGE}.glycoserver.{name}")
 
 
 def validate_execution_version(value: object) -> str:
@@ -77,9 +83,7 @@ def validate_execution_version(value: object) -> str:
             "saved-result reading only and their exact executors are unavailable; "
             "set execution_version: cutadapt-em-v2"
         )
-    raise ValueError(
-        "execution_version: unknown value; use execution_version: cutadapt-em-v2"
-    )
+    raise ValueError("execution_version: unknown value; use execution_version: cutadapt-em-v2")
 
 
 def default_parameters(mode: str) -> dict[str, int | float | str]:
@@ -91,9 +95,7 @@ def default_parameters(mode: str) -> dict[str, int | float | str]:
     return {str(key): value for key, value in values.items()}
 
 
-def resolve_parameters(
-    mode: str, given: Mapping[str, object]
-) -> dict[str, int | float | str]:
+def resolve_parameters(mode: str, given: Mapping[str, object]) -> dict[str, int | float | str]:
     """Validate and canonicalize General analysis parameters from the Web contract."""
     pipeline = bundled_general_module("general_pipeline")
     for name in ("minimum_length", "quality_phred", "quality_percent"):
@@ -116,7 +118,7 @@ def resolve_parameters(
 
 def noop_preprocessing(paired: bool = False) -> dict[str, object]:
     """Return the explicit no-UMI, no-trimming configuration for ordinary tasks."""
-    preprocessing = bundled_general_module("general_preprocessing")
+    bundled_general_module("general_preprocessing")
     payload = {
         "version": 1,
         "cutadapt": {
@@ -212,7 +214,9 @@ def _sha256(path: Path) -> str:
             for chunk in iter(lambda: handle.read(4 * 1024 * 1024), b""):
                 digest.update(chunk)
     except OSError as error:
-        raise ReferenceError(f"Could not read General reference file: {path.name}: {error}") from None
+        raise ReferenceError(
+            f"Could not read General reference file: {path.name}: {error}"
+        ) from None
     return digest.hexdigest()
 
 

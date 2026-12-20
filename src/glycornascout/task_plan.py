@@ -134,20 +134,12 @@ class TaskPlan:
                     if adapter is None
                     else adapter_parameters(adapter.engine_key, selected.parameters)
                 ),
-                replicate_mode=(
-                    "rna" if adapter is None else adapter.replicate_mode
-                ),
+                replicate_mode=("rna" if adapter is None else adapter.replicate_mode),
                 target_rna_types=selected.target_rna_types,
-                quantification_mode=(
-                    selected.quantification_mode if adapter is None else None
-                ),
+                quantification_mode=(selected.quantification_mode if adapter is None else None),
                 read_layout=selected.read_layout if adapter is None else None,
-                execution_version=(
-                    selected.execution_version if adapter is None else None
-                ),
-                preprocessing_preset=(
-                    selected.preprocessing_preset if adapter is None else None
-                ),
+                execution_version=(selected.execution_version if adapter is None else None),
+                preprocessing_preset=(selected.preprocessing_preset if adapter is None else None),
                 preprocessing=(
                     selected.preprocessing.model_dump(mode="python")
                     if adapter is None and selected.preprocessing is not None

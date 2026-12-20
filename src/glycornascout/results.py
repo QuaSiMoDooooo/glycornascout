@@ -250,9 +250,7 @@ def _write_public_tsv(
         lineterminator="\n",
     )
     writer.writeheader()
-    allowed_candidates = (
-        set(candidate_aliases or {}) | set((candidate_aliases or {}).values())
-    )
+    allowed_candidates = set(candidate_aliases or {}) | set((candidate_aliases or {}).values())
     for row in reader:
         projected = public_native_record(row)
         if isinstance(projected, dict) and candidate_aliases is not None:
@@ -878,8 +876,7 @@ class ResultRepository:
 
                             projected = public_result_table(self.root, design, f"{name}.tsv")
                         candidate_ids_only = (
-                            name == "evidence"
-                            and design.get("pipeline_id") == "general"
+                            name == "evidence" and design.get("pipeline_id") == "general"
                         )
                         with (
                             projected,

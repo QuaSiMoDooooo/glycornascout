@@ -149,9 +149,7 @@ def native_assay(public_id: str) -> str:
     """Resolve a public assay label only at the native sample-design boundary."""
     workflow = workflow_by_id(public_id)
     if workflow.public_id == GENERAL_PIPELINE:
-        raise ConfigurationError(
-            "General Pipeline has no native template assay label"
-        )
+        raise ConfigurationError("General Pipeline has no native template assay label")
     return _WORKFLOW_ADAPTERS[workflow.public_id].native_assay
 
 

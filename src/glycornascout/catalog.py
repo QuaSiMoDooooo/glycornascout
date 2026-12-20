@@ -361,7 +361,5 @@ def supported_combinations() -> tuple[tuple[str, str], ...]:
 def native_template_combinations() -> tuple[tuple[str, str], ...]:
     """Return the frozen 12 by 7 native-template workflow/species combinations."""
     return tuple(
-        (workflow.id, species)
-        for workflow in NATIVE_TEMPLATE_WORKFLOWS
-        for species in CORE_SPECIES
+        (workflow.id, species) for workflow in NATIVE_TEMPLATE_WORKFLOWS for species in CORE_SPECIES
     )

@@ -420,9 +420,7 @@ def test_bilingual_role_reference_matches_public_contract(filename):
         assert observed[workflow.public_id] == expected
 
 
-@pytest.mark.parametrize(
-    "workflow", NATIVE_TEMPLATE_WORKFLOWS, ids=lambda item: item.public_id
-)
+@pytest.mark.parametrize("workflow", NATIVE_TEMPLATE_WORKFLOWS, ids=lambda item: item.public_id)
 def test_rejected_native_assay_values_do_not_leak_in_validation_errors(workflow, tmp_path):
     from glycornascout.config import load_analysis_config
 
@@ -437,9 +435,7 @@ def test_rejected_native_assay_values_do_not_leak_in_validation_errors(workflow,
 
 def test_reference_bundle_manifest_stays_public_outside_runtime(tmp_path):
     workflow = next(
-        item
-        for item in NATIVE_TEMPLATE_WORKFLOWS
-        if item.public_id == "WGA-glycoRNA-profiling"
+        item for item in NATIVE_TEMPLATE_WORKFLOWS if item.public_id == "WGA-glycoRNA-profiling"
     )
     source = tmp_path / "native.zip"
     with zipfile.ZipFile(source, "w") as archive:
