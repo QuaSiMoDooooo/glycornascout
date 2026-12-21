@@ -1,0 +1,81 @@
+schema_version: 1
+workflow: General Pipeline
+species: mouse
+reference:
+  mode: custom
+  bundle: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/source-bundles/rpal/source-supported-v2/mouse.zip
+  assembly: GRCm39
+quantification_mode: abundance_detection
+read_layout: paired_end
+preprocessing_preset: custom
+preprocessing:
+  version: 1
+  cutadapt:
+    umi:
+      source: none
+      read1_length: 0
+      read2_length: 0
+      separator: "_"
+    passes:
+      - name: Illumina paired-end adapter and quality trimming
+        adapters:
+          - read: read1
+            end: three_prime
+            sequence: AGATCGGAAGAGC
+            anchored: false
+          - read: read2
+            end: three_prime
+            sequence: AGATCGGAAGAGC
+            anchored: false
+        error_rate: 0.1
+        minimum_overlap: 5
+        quality_3prime:
+          read1: 20
+          read2: 20
+        minimum_length:
+          read1: 20
+          read2: 20
+        pair_filter: both
+execution_version: cutadapt-em-v2
+samples:
+  - sample_id: SRR23286303
+    condition: input
+    group: polya_mock
+    replicate: "1"
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata/24-Cell-rerun-GSE224128/GSE224128/fastq/SRR23286303_1.fastq.gz
+    fastq2: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata/24-Cell-rerun-GSE224128/GSE224128/fastq/SRR23286303_2.fastq.gz
+  - sample_id: SRR23286302
+    condition: input
+    group: polya_mock
+    replicate: "2"
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata/24-Cell-rerun-GSE224128/GSE224128/fastq/SRR23286302_1.fastq.gz
+    fastq2: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata/24-Cell-rerun-GSE224128/GSE224128/fastq/SRR23286302_2.fastq.gz
+parameters:
+  minimum_count: 1
+  minimum_rpm: 0.0
+  minimum_tpm: 0.0
+  minimum_replicates: 1
+  mapq: 0
+  alignment_mode: local
+  alignment_sensitivity: very-sensitive
+  align_strand: forward
+  max_alignments: 10
+  alignment_seed: 0
+  em_beta: 0.1
+  em_gamma: 1.0
+  em_weight_mode: AS
+  em_max_iterations: 30
+  em_tolerance: 0.001
+  em_per_read_delta_as: 2
+  em_per_read_top_k: 0
+  align_d: 15
+  align_r: 2
+  seed_mismatches: 0
+  seed_length: 22
+  seed_interval: S,1,1.15
+  score_min: G,20,8
+output_dir: /mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-pe-abundance/full
+threads: 8
+validate_fastq: true
+execute: true
+generate_report: true

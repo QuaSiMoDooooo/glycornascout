@@ -1,0 +1,296 @@
+{
+  "checks": {
+    "committed_directory_repeat": {
+      "run": {
+        "command": [
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/glycornascout",
+          "identify",
+          "--config",
+          "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217/test/real-world-end-to-end/main/02-general-enrichment/data/general-enrichment-full.yml"
+        ],
+        "exit_code": 1,
+        "stderr_tail": [
+          "Error: Output directory already contains a committed GlycoRNAScout lifecycle; choose a new output directory"
+        ],
+        "stdout_tail": []
+      },
+      "sealed_hashes_after": {
+        "candidate-annotations.json:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full/analysis/public": "7f893e300ba097a2f28e413dc1952e2b0f670cb503de5c9ea3e4a51079715757",
+        "candidates.tsv:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full/analysis/public": "e38f2af0187141669fbb4c1a7825b9c7bd4834197a7da5713c8930566e78d24b",
+        "config.json:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full": "485986433fd67b51e6b1b62549a3686ded3a94867baf57f5ccbcf7342d155289",
+        "effective.json:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full": "005f470adfaf746112ef0058bb2155457f7f8502f5c88e681bab1cc3929671ca",
+        "evidence.tsv:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full/analysis/public": "3e498c7f3cb95e1c373c2e2eee24ac5550e4d121a23b3bb09abdfcffa51f7eff",
+        "glycornascout-run.json:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full": "393bfb0ff94e4b1a50131849c5096c24cfd9a7f7b0653b329e5f5ad577778924"
+      },
+      "sealed_hashes_before": {
+        "candidate-annotations.json:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full/analysis/public": "7f893e300ba097a2f28e413dc1952e2b0f670cb503de5c9ea3e4a51079715757",
+        "candidates.tsv:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full/analysis/public": "e38f2af0187141669fbb4c1a7825b9c7bd4834197a7da5713c8930566e78d24b",
+        "config.json:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full": "485986433fd67b51e6b1b62549a3686ded3a94867baf57f5ccbcf7342d155289",
+        "effective.json:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full": "005f470adfaf746112ef0058bb2155457f7f8502f5c88e681bab1cc3929671ca",
+        "evidence.tsv:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full/analysis/public": "3e498c7f3cb95e1c373c2e2eee24ac5550e4d121a23b3bb09abdfcffa51f7eff",
+        "glycornascout-run.json:/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full": "393bfb0ff94e4b1a50131849c5096c24cfd9a7f7b0653b329e5f5ad577778924"
+      },
+      "status": "passed",
+      "top_level_after": [
+        ".glycornascout-run-state.json",
+        ".glycornascout-run.lock",
+        "analysis",
+        "config.json",
+        "config.yaml",
+        "configuration.json",
+        "effective.json",
+        "glycornascout-run.json",
+        "reference-build.json",
+        "report.html",
+        "task-binding.json"
+      ],
+      "top_level_before": [
+        ".glycornascout-run-state.json",
+        ".glycornascout-run.lock",
+        "analysis",
+        "config.json",
+        "config.yaml",
+        "configuration.json",
+        "effective.json",
+        "glycornascout-run.json",
+        "reference-build.json",
+        "report.html",
+        "task-binding.json"
+      ]
+    },
+    "missing_tools": {
+      "blast_output_entries": [
+        ".plan",
+        ".plan/config.json",
+        ".plan/effective.json"
+      ],
+      "blast_run": {
+        "command": [
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/glycornascout",
+          "tool",
+          "--blast",
+          "--query",
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/tiny-query.fa",
+          "--target",
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/tiny-target.fa",
+          "--out",
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/missing-tool-blast"
+        ],
+        "exit_code": 1,
+        "stderr_tail": [
+          "Error: blastn is not available in the active environment"
+        ],
+        "stdout_tail": []
+      },
+      "doctor_run": {
+        "command": [
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/glycornascout",
+          "doctor",
+          "--json"
+        ],
+        "exit_code": 1,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "    \"name\": \"native_tool:streme\",",
+          "    \"status\": \"missing\",",
+          "    \"detail\": \"Native tool 'streme' is missing: streme (environment 'primary'). Run `glycornascout bootstrap --execute`.\",",
+          "    \"remediation\": \"Run `glycornascout bootstrap --execute`, then repeat `glycornascout doctor`.\"",
+          "  },",
+          "  {",
+          "    \"name\": \"native_tool:meme\",",
+          "    \"status\": \"missing\",",
+          "    \"detail\": \"Native tool 'meme' is missing: meme (environment 'primary'). Run `glycornascout bootstrap --execute`.\",",
+          "    \"remediation\": \"Run `glycornascout bootstrap --execute`, then repeat `glycornascout doctor`.\"",
+          "  }",
+          "]"
+        ]
+      },
+      "doctor_total": 40,
+      "missing_count": 33,
+      "missing_names": [
+        "native_python_imports",
+        "bootstrap_receipt",
+        "native_tool:rt_stop_bowtie2",
+        "native_tool:rt_stop_bowtie2_build",
+        "native_tool:bowtie2",
+        "native_tool:kallisto",
+        "native_tool:salmon",
+        "native_tool:snakemake",
+        "native_tool:bowtie",
+        "native_tool:samtools",
+        "native_tool:blastn",
+        "native_tool:makeblastdb",
+        "native_tool:STAR",
+        "native_tool:hisat2",
+        "native_tool:minimap2",
+        "native_tool:cutadapt",
+        "native_tool:trimmomatic",
+        "native_tool:umi_tools",
+        "native_tool:featureCounts",
+        "native_tool:htseq-count",
+        "native_tool:fastx_collapser",
+        "native_tool:clumpify.sh",
+        "native_tool:bedtools",
+        "native_tool:rsem-calculate-expression",
+        "native_tool:quantifier.pl",
+        "native_tool:RNAfold",
+        "native_tool:RNAforester",
+        "native_tool:RNAdistance",
+        "native_tool:ame",
+        "native_tool:cd-hit-est",
+        "native_tool:fimo",
+        "native_tool:streme",
+        "native_tool:meme"
+      ],
+      "remediation": [
+        "Run `glycornascout bootstrap --execute`, or set GLYCORNASCOUT_PYTHON and GLYCORNASCOUT_TOOL_PREFIX to one prepared native environment.",
+        "Run `glycornascout bootstrap --execute`, then repeat `glycornascout doctor`."
+      ],
+      "status": "passed"
+    },
+    "pe_missing_pair": {
+      "output_exists": true,
+      "output_files": [
+        ".glycornascout-run-state.json",
+        ".glycornascout-run.lock",
+        "analysis",
+        "analysis/native",
+        "analysis/native/general-reference",
+        "analysis/native/general-reference/reference",
+        "analysis/native/general-reference/reference/sources",
+        "analysis/native/general-reference/reference/sources/rna_catalog.tsv",
+        "analysis/native/general-reference/reference/sources/rna_coordinates.tsv",
+        "analysis/native/general-reference/reference/sources/rna_metadata.tsv",
+        "analysis/native/general-reference/reference/sources/transcript_family.csv",
+        "analysis/native/general-reference/reference/sources/transcripts.fa",
+        "analysis/native/general-reference/web-reference.json",
+        "config.json",
+        "effective.json"
+      ],
+      "public_tables": [],
+      "run": {
+        "command": [
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/glycornascout",
+          "identify",
+          "--config",
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/general-pe-missing-pair.json"
+        ],
+        "exit_code": 1,
+        "stderr_tail": [
+          "Error: General Pipeline: missing_R2.fastq.gz: FASTQ file is missing or empty"
+        ],
+        "stdout_tail": []
+      },
+      "scientific_result_directories": [],
+      "status": "passed"
+    },
+    "planned_input_change": {
+      "additional_entries": [
+        "config.json",
+        "effective.json"
+      ],
+      "plan_hashes_after": {
+        "config.json": "4c3e80cf66449e7536852aa2d6c8f1f52450dd87e802bcce4fb2d15247a28517",
+        "effective.json": "edcdc87c976515441a3318cbcf270ca41bd64f5d8c99e5d7b756321a5a93077e"
+      },
+      "plan_hashes_before": {
+        "config.json": "4c3e80cf66449e7536852aa2d6c8f1f52450dd87e802bcce4fb2d15247a28517",
+        "effective.json": "edcdc87c976515441a3318cbcf270ca41bd64f5d8c99e5d7b756321a5a93077e"
+      },
+      "plan_render": {
+        "command": [
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/glycornascout",
+          "identify",
+          "--config",
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/planned-input-original.json"
+        ],
+        "exit_code": 0,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "  \"workflow\": \"General Pipeline\",",
+          "  \"species\": \"mouse\",",
+          "  \"route\": \"rna\",",
+          "  \"candidates\": \"\",",
+          "  \"evidence\": \"\",",
+          "  \"annotations\": \"\",",
+          "  \"configuration\": \"/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/planned-input-change/config.json\",",
+          "  \"report\": \"\",",
+          "  \"motif_directory\": \"\",",
+          "  \"motif_receipt\": \"\",",
+          "  \"workflow_name\": \"General Pipeline\"",
+          "}"
+        ]
+      },
+      "reuse_attempt": {
+        "command": [
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/glycornascout",
+          "identify",
+          "--config",
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/planned-input-changed.json"
+        ],
+        "exit_code": 1,
+        "stderr_tail": [
+          "Error: Existing plan file differs from the requested contract: /mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/planned-input-change/config.json; differences: config.samples[0].fastq1: '/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/tiny_r1.fastq.gz' -> '/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/tiny_r1_alt.fastq.gz'"
+        ],
+        "stdout_tail": []
+      },
+      "status": "passed"
+    },
+    "planned_reference_change": {
+      "additional_entries": [
+        "config.json",
+        "effective.json"
+      ],
+      "plan_hashes_after": {
+        "config.json": "d8dfdb4c9d3294ae0b75cfc7367af9bae89df40dc72807ccec88c97c0637ba0c",
+        "effective.json": "edcdc87c976515441a3318cbcf270ca41bd64f5d8c99e5d7b756321a5a93077e"
+      },
+      "plan_hashes_before": {
+        "config.json": "d8dfdb4c9d3294ae0b75cfc7367af9bae89df40dc72807ccec88c97c0637ba0c",
+        "effective.json": "edcdc87c976515441a3318cbcf270ca41bd64f5d8c99e5d7b756321a5a93077e"
+      },
+      "plan_render": {
+        "command": [
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/glycornascout",
+          "identify",
+          "--config",
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/planned-reference-original.json"
+        ],
+        "exit_code": 0,
+        "stderr_tail": [],
+        "stdout_tail": [
+          "  \"workflow\": \"General Pipeline\",",
+          "  \"species\": \"mouse\",",
+          "  \"route\": \"rna\",",
+          "  \"candidates\": \"\",",
+          "  \"evidence\": \"\",",
+          "  \"annotations\": \"\",",
+          "  \"configuration\": \"/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/planned-reference-change/config.json\",",
+          "  \"report\": \"\",",
+          "  \"motif_directory\": \"\",",
+          "  \"motif_receipt\": \"\",",
+          "  \"workflow_name\": \"General Pipeline\"",
+          "}"
+        ]
+      },
+      "reuse_attempt": {
+        "command": [
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/glycornascout",
+          "identify",
+          "--config",
+          "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/planned-reference-changed.json"
+        ],
+        "exit_code": 1,
+        "stderr_tail": [
+          "Error: Existing plan file differs from the requested contract: /mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/planned-reference-change/config.json; differences: config.reference.bundle: '/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/source-bundles/rpal/source-supported-v2/mouse.zip' -> '/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/mouse-alt.zip'; effective.reference.bundle: '/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/source-bundles/rpal/source-supported-v2/mouse.zip' -> '/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/failure-checks/fixtures/mouse-alt.zip'"
+        ],
+        "stdout_tail": []
+      },
+      "status": "passed"
+    }
+  },
+  "passed": true,
+  "python": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/python",
+  "scratch": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800",
+  "worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217"
+}

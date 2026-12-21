@@ -1,0 +1,63 @@
+schema_version: 1
+workflow: GlycoRNA RT-stop mapping
+species: human
+reference:
+  mode: custom
+  bundle: /mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/cell21-rtstop/reference-build-paperlike-7130b38/public-reference.zip
+samples:
+  - sample_id: SRR10075164
+    condition: Input
+    group: HeLa
+    replicate: "1"
+    template_role: SRR10075164
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075164.fastq.gz
+  - sample_id: SRR10075165
+    condition: Input
+    group: HeLa
+    replicate: "2"
+    template_role: SRR10075165
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075165.fastq.gz
+  - sample_id: SRR10075166
+    condition: Enriched
+    group: HeLa
+    replicate: "1"
+    template_role: SRR10075166
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075166.fastq.gz
+  - sample_id: SRR10075167
+    condition: Enriched
+    group: HeLa
+    replicate: "2"
+    template_role: SRR10075167
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075167.fastq.gz
+  - sample_id: SRR10075168
+    condition: Input
+    group: H9
+    replicate: "1"
+    template_role: SRR10075168
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075168.fastq.gz
+  - sample_id: SRR10075169
+    condition: Input
+    group: H9
+    replicate: "2"
+    template_role: SRR10075169
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075169.fastq.gz
+  - sample_id: SRR10075170
+    condition: Enriched
+    group: H9
+    replicate: "1"
+    template_role: SRR10075170
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075170.fastq.gz
+  - sample_id: SRR10075171
+    condition: Enriched
+    group: H9
+    replicate: "2"
+    template_role: SRR10075171
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075171.fastq.gz
+parameters:
+  log2fc_strict_threshold: 1
+  mapq: 30
+output_dir: /mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/cell21-rtstop/full
+threads: 8
+validate_fastq: true
+execute: true
+generate_report: true

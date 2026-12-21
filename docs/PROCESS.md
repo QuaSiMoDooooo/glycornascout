@@ -241,8 +241,9 @@ remaining boundary.
 
 - The real WGA Cell24 evaluation exposed a public-boundary rejection of an
   official source-only `mouse.zip`: its `web-reference.json` declares the
-  registered internal `pipeline_id: cell24`, while execution was routed through
-  `native_reference_bundle()`, which only allows a public `workflow_id`.
+  registered internal identity for `WGA-glycoRNA-profiling`, while execution
+  was routed through `native_reference_bundle()`, which only allows a public
+  `workflow_id`.
 - Added `source_reference_bundle()` for user-supplied source-only ZIP inputs.
   It accepts a matching public `workflow_id` or the exact registered native
   `pipeline_id` for the selected workflow, rejects missing or mismatched
@@ -254,3 +255,64 @@ remaining boundary.
   contract sanitization and public manifest runtime passed (108 tests); Ruff
   check/format, mypy strict on the two changed source modules and
   `git diff --check` passed.
+
+## 2026-12-22T06:11:46+08:00
+
+- Completed the real-world end-to-end evaluation with installed
+  `glycornascout 0.1.0` wheels in an isolated Python 3.12.3 venv, outside
+  the source tree and with `PYTHONPATH` unset.
+- Full raw FASTQ runs completed for General Pipeline four-library Mouse
+  enrichment (29 candidates, final wheel from `55fa1c3`, wall 59:30.42, max
+  RSS 1,111,660 KiB), human GlycoRNA RT-stop mapping eight runs (23,373
+  candidates, final resumed run from `90a4a0a`, wall 2:39:49, max RSS
+  6,262,208 KiB), WGA-glycoRNA-profiling two-library Mouse compatibility
+  (2,779 public candidates after Genome exclusion, wheel from `7dfa08e`,
+  wall 3:21:37, max RSS 16,088,024 KiB), and paired-end poly(A) mock General
+  Pipeline abundance validation (3,606 candidates, wheel from `7dfa08e`, wall
+  35:43.12, max RSS 501,752 KiB).
+- Evaluation fixes were committed as `9bbd9bb` (lexical report paths),
+  `55fa1c3` (General alignment thread propagation), `4baed18` (native archive
+  export for schema-3 committed tasks), `7130b38` (human RT-stop method
+  contract in auto-build), `b474234`, `191748f`, `1bfa2f4`, `fc0e78f`
+  (Cell21 filters and bound-task recovery), `90a4a0a` (verified Cell21 build
+  reuse), `7dfa08e` (registered source-only bundle identity) and `4c2d99e`
+  (Repeat member site windows with segment SHA-256 validation and 0-based
+  reference coordinates). The first scenario A wheel `61b8d6e` established
+  the native tool binding used at evaluation start.
+- Reopening the four committed outputs in a fresh process (wheel from
+  `7dfa08e`, cwd `/tmp`, import from site-packages) exported all four public
+  tables byte-identically and all annotations, distribution, reproduction and
+  native artifacts successfully. Receipt:
+  `test/real-world-end-to-end/main/06-result-consumption/result/result-consumption-summary.json`.
+- Motif site analysis on the committed H9 RT-stop output first failed before
+  external tool execution with `Task reference FASTA lacks 16 requested
+  record(s)`. Commit `4c2d99e` resolved repeat member IDs through
+  `repeat_segments.tsv` and validated source segment SHA-256 values. The
+  rebuilt wheel (SHA-256
+  `2fbcd299bc94dab2f9301463709b73c36afef435e8b2239c9eaa7c7277b03c08`) was
+  installed and one retry succeeded: exit 0, wall 1:06.13, max RSS
+  126,832 KiB, 1,000 51-nt windows (500 positive/500 control), 0 padded, 89
+  ambiguous, 431/469 analyzed, AME 0, FIMO 599, STREME 4 and 5,403 total
+  hits. This reused committed scenario C output and did not rerun FASTQ.
+- Five isolated failure-boundary checks passed in 5.23 seconds (max RSS
+  96,288 KiB): missing paired mate, changed input or reference plan reuse,
+  committed-directory reuse and missing-tool diagnostics. The harness now
+  distinguishes reference staging TSVs from public result tables and matches
+  the current committed-lifecycle error text.
+- Final targeted checks: `pytest --no-cov -q tests/test_site_evidence.py
+  tests/test_docs_cli_parity.py` passed 314 tests; `mypy --strict
+  src/glycornascout/site_evidence.py` succeeded; Ruff check and format check
+  passed for both evaluation scripts. A lowercase internal workflow key in
+  two earlier process entries was replaced with the public workflow name to
+  satisfy the public documentation sanitization gate.
+- Scratch cleanup was executed after confirming no active task process, open
+  file descriptor or working directory referenced the temporary tree. The
+  ignored project mapping was unlinked and the unique scratch directory
+  `/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800`
+  (122 GiB allocated; 246,062,907,311 apparent bytes) was removed with
+  `rm -rf --one-file-system`. The path, logical path and mapping link are
+  absent; tank available bytes increased from 38,774,077,390,848 to
+  39,102,662,168,576 (128,584,777,728 bytes freed). Original FASTQ and
+  source reference files remained present.
+- No push, release tag, PyPI/TestPyPI upload, Pages deployment, formal Web
+  modification or MongoDB change was performed.

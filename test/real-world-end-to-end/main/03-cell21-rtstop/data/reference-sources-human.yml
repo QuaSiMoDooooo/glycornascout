@@ -1,0 +1,169 @@
+schema_version: 1
+workflow: GlycoRNA-RT-stop-mapping
+species: Homo sapiens
+assembly: GRCh38.p14
+provider: bundled-source-lock
+source_snapshot: unified-2026-11-07-v1
+sources:
+  - source_id: ensembl-human-genome
+    role: source__ensembl-human-genome
+    name: Homo_sapiens.GRCh38.dna.toplevel.fa.gz
+    format: fasta.gz
+    urls:
+      - https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.toplevel.fa.gz
+    sha256: a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/ensembl/human/Homo_sapiens.GRCh38.dna.toplevel.fa.gz
+    destination: source/Homo_sapiens.GRCh38.dna.toplevel.fa.gz
+    database: Ensembl
+    release: "116"
+    assembly: GRCh38.p14
+  - source_id: ensembl-human-gtf
+    role: source__ensembl-human-gtf
+    name: Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz
+    format: gtf.gz
+    urls:
+      - https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz
+    sha256: ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/ensembl/human/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz
+    destination: source/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz
+    database: Ensembl
+    release: "116"
+    assembly: GRCh38.p14
+  - source_id: rnacentral-human-sequences
+    role: source__rnacentral-human-sequences
+    name: homo_sapiens.fasta.gz
+    format: fasta.gz
+    urls:
+      - https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/sequences/by-species/vertebrates/homo_sapiens.fasta.gz
+    sha256: d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/rnacentral/28.0/human/homo_sapiens.fasta.gz
+    destination: source/homo_sapiens.fasta.gz
+    database: RNAcentral
+    release: "28.0"
+    assembly: GRCh38
+  - source_id: rnacentral-human-bed
+    role: source__rnacentral-human-bed
+    name: homo_sapiens.GRCh38.bed.gz
+    format: bed.gz
+    urls:
+      - https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/genome_coordinates/bed/homo_sapiens.GRCh38.bed.gz
+    sha256: b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/rnacentral/28.0/human/homo_sapiens.GRCh38.bed.gz
+    destination: source/homo_sapiens.GRCh38.bed.gz
+    database: RNAcentral
+    release: "28.0"
+    assembly: GRCh38
+  - source_id: ncbi-human-assembly-report
+    role: source__ncbi-human-assembly-report
+    name: GCA_000001405.29_GRCh38.p14_assembly_report.txt
+    format: text
+    urls:
+      - https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.29_GRCh38.p14/GCA_000001405.29_GRCh38.p14_assembly_report.txt
+    sha256: 64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/ncbi/human/GCA_000001405.29_GRCh38.p14_assembly_report.txt
+    destination: source/GCA_000001405.29_GRCh38.p14_assembly_report.txt
+    database: NCBI Assembly
+    release: GCA_000001405.29
+    assembly: GRCh38.p14
+  - source_id: rnacentral-mapping-mirbase
+    role: source__rnacentral-mapping-mirbase
+    name: mirbase.tsv
+    format: tsv
+    urls:
+      - https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/mirbase.tsv
+    sha256: d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/rnacentral/28.0/mappings/mirbase.tsv
+    destination: source/mirbase.tsv
+    database: RNAcentral
+    release: "28.0"
+  - source_id: rnacentral-mapping-gtrnadb
+    role: source__rnacentral-mapping-gtrnadb
+    name: gtrnadb.tsv
+    format: tsv
+    urls:
+      - https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/gtrnadb.tsv
+    sha256: 0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/rnacentral/28.0/mappings/gtrnadb.tsv
+    destination: source/gtrnadb.tsv
+    database: RNAcentral
+    release: "28.0"
+  - source_id: rnacentral-mapping-refseq
+    role: source__rnacentral-mapping-refseq
+    name: refseq.tsv
+    format: tsv
+    urls:
+      - https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/refseq.tsv
+    sha256: 8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/rnacentral/28.0/mappings/refseq.tsv
+    destination: source/refseq.tsv
+    database: RNAcentral
+    release: "28.0"
+  - source_id: rnacentral-mapping-rfam
+    role: source__rnacentral-mapping-rfam
+    name: rfam.tsv
+    format: tsv
+    urls:
+      - https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/rfam.tsv
+    sha256: c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/rnacentral/28.0/mappings/rfam.tsv
+    destination: source/rfam.tsv
+    database: RNAcentral
+    release: "28.0"
+  - source_id: rnacentral-mapping-ensembl
+    role: source__rnacentral-mapping-ensembl
+    name: ensembl.tsv
+    format: tsv
+    urls:
+      - https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/ensembl.tsv
+    sha256: a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/rnacentral/28.0/mappings/ensembl.tsv
+    destination: source/ensembl.tsv
+    database: RNAcentral
+    release: "28.0"
+  - source_id: mirbase-mature-fa
+    role: source__mirbase-mature-fa
+    name: mature.fa
+    format: fasta
+    urls:
+      - https://www.mirbase.org/download_version_files/23.1/mature.fa
+    sha256: 52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/mirbase/23.1/mature.fa
+    destination: source/mature.fa
+    database: miRBase
+    release: "23.1"
+  - source_id: mirbase-hairpin-fa
+    role: source__mirbase-hairpin-fa
+    name: hairpin.fa
+    format: fasta
+    urls:
+      - https://www.mirbase.org/download_version_files/23.1/hairpin.fa
+    sha256: 0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/mirbase/23.1/hairpin.fa
+    destination: source/hairpin.fa
+    database: miRBase
+    release: "23.1"
+  - source_id: mirbase-human-gff
+    role: source__mirbase-human-gff
+    name: hsa.gff3
+    format: gff3
+    urls:
+      - https://www.mirbase.org/download/hsa.gff3
+    sha256: 45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07
+    provider: local
+    local_source: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/data/sources/mirbase/23.1/hsa.gff3
+    destination: source/hsa.gff3
+    database: miRBase
+    release: "23.1"
+    assembly: GRCh38

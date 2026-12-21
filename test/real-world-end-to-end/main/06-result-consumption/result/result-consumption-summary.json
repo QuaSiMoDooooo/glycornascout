@@ -1,0 +1,930 @@
+{
+  "cwd": "/tmp",
+  "package_file": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/lib/python3.12/site-packages/glycornascout/__init__.py",
+  "python": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/python",
+  "python_version": "3.12.3",
+  "results": [
+    {
+      "candidate_count": 29,
+      "cwd": "/tmp",
+      "distribution": {
+        "aligned_read_categories": 7,
+        "aligned_read_status": "available",
+        "aligned_read_title": "Estimated molecules by RNA category",
+        "aligned_read_unit": "estimated_molecules",
+        "final_rna_categories": 7,
+        "sample_count": 4,
+        "selected_total": 42674.720901,
+        "version": "native-candidate-counts-v6"
+      },
+      "effective": {
+        "execution_version": "cutadapt-em-v2",
+        "preprocessing_preset": "rpal-compatible",
+        "quantification_mode": "enrichment_comparison",
+        "read_layout": "single_end",
+        "requested_species": null,
+        "species": "mouse",
+        "threads": 8,
+        "workflow": "General Pipeline"
+      },
+      "exports": {
+        "artifacts": {
+          "annotations": {
+            "bytes": 54116,
+            "sha256": "7f893e300ba097a2f28e413dc1952e2b0f670cb503de5c9ea3e4a51079715757",
+            "status": "ok"
+          },
+          "distribution": {
+            "bytes": 4782,
+            "sha256": "7d45fa22b8e91945b1c4b22d644c338c25d9c5bdee44a390312dc0f85c249120",
+            "status": "ok"
+          },
+          "native": {
+            "bytes": 5149931,
+            "sha256": "955789a9646e1b45fb6421c3f23dc383749d3c5e6d92657bc3375f1330e00efc",
+            "status": "ok"
+          },
+          "reproduction": {
+            "bytes": 1483,
+            "sha256": "0ea54a2f33391e17f4eb3e332d6db3fea9d139a02e4b777dcc36b8c72492842c",
+            "status": "ok"
+          }
+        },
+        "tables": {
+          "alignment": {
+            "bytes": 11145,
+            "matches_sealed_bytes": true,
+            "sha256": "946f7a260d255baa61442ffa2be431b11a7399c3550066b8ec1735c138eed38b",
+            "status": "ok"
+          },
+          "candidates": {
+            "bytes": 12472,
+            "matches_sealed_bytes": true,
+            "sha256": "e38f2af0187141669fbb4c1a7825b9c7bd4834197a7da5713c8930566e78d24b",
+            "status": "ok"
+          },
+          "evidence": {
+            "bytes": 37949,
+            "matches_sealed_bytes": true,
+            "sha256": "3e498c7f3cb95e1c373c2e2eee24ac5550e4d121a23b3bb09abdfcffa51f7eff",
+            "status": "ok"
+          },
+          "samples": {
+            "bytes": 166,
+            "matches_sealed_bytes": true,
+            "sha256": "23024c22d0566581563ac70bc35f48a0ea7e2a2ef73d321e1926627f2174da6e",
+            "status": "ok"
+          }
+        }
+      },
+      "label": "general-enrichment",
+      "package_file": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/lib/python3.12/site-packages/glycornascout/__init__.py",
+      "python": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/python",
+      "python_version": "3.12.3",
+      "receipt": {
+        "artifact_kinds": [
+          "alignment",
+          "annotations",
+          "candidates",
+          "distribution",
+          "evidence",
+          "samples",
+          "sections"
+        ],
+        "reference_build": {
+          "annotation_units": 12217,
+          "assembly": "GRCm39",
+          "audit_status": "passed",
+          "schema_version": 1,
+          "selection_kind": "custom",
+          "species": "mouse",
+          "workflow": "General Pipeline"
+        },
+        "requested_species": null,
+        "route": "rna",
+        "schema_version": 3,
+        "species": "mouse",
+        "status": "committed",
+        "workflow": "General Pipeline"
+      },
+      "reproduction": {
+        "assembly": "GRCm39",
+        "records": [
+          "config.json",
+          "effective.json",
+          "glycornascout-run.json",
+          "reference-build.json"
+        ],
+        "species": "mouse",
+        "workflow": "General Pipeline",
+        "workflow_name": "General Pipeline"
+      },
+      "result_root": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full",
+      "rna_type_counts": {
+        "SRP RNA": 2,
+        "miRNA": 1,
+        "mt-tRNA": 1,
+        "rRNA": 3,
+        "snRNA": 16,
+        "snoRNA": 3,
+        "tRNA": 3
+      },
+      "sections": {
+        "alignment": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 4
+        },
+        "comparisons": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 3
+        },
+        "evidence": {
+          "keys": [
+            "across_groups",
+            "columns",
+            "groups",
+            "levels",
+            "preview",
+            "rna_candidates_by_group",
+            "total",
+            "unassigned"
+          ],
+          "total": 3780
+        },
+        "qc": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 4
+        },
+        "samples": {
+          "keys": [
+            "columns",
+            "rows",
+            "total"
+          ],
+          "total": 4
+        }
+      },
+      "top_candidates": [
+        {
+          "baseline_count": "2133.0258493211522",
+          "candidate_id": "Candidate-000008",
+          "count": "12800.38995183715",
+          "fdr": "0",
+          "fold_change": "5.685388892",
+          "p_value": "0",
+          "rna_id": "URS00003C3031_10090",
+          "rna_name": "U2 snRNA",
+          "rna_type": "snRNA"
+        },
+        {
+          "baseline_count": "2758.456126078837",
+          "candidate_id": "Candidate-000027",
+          "count": "12686.828142284256",
+          "fdr": "0",
+          "fold_change": "4.357326175",
+          "p_value": "0",
+          "rna_id": "URS0000E60B2B_10090",
+          "rna_name": "Snord3a",
+          "rna_type": "snoRNA"
+        },
+        {
+          "baseline_count": "1101.9670313788079",
+          "candidate_id": "Candidate-000010",
+          "count": "6193.577109594921",
+          "fdr": "0",
+          "fold_change": "5.32483362",
+          "p_value": "0",
+          "rna_id": "URS0000474FB8_10090",
+          "rna_name": "U7snRNA",
+          "rna_type": "snRNA"
+        },
+        {
+          "baseline_count": "280.6535775226571",
+          "candidate_id": "Candidate-000012",
+          "count": "2826.269492206214",
+          "fdr": "0",
+          "fold_change": "9.540608677",
+          "p_value": "0",
+          "rna_id": "URS00005F95BE_10090",
+          "rna_name": "tRNA-Tyr",
+          "rna_type": "mt-tRNA"
+        },
+        {
+          "baseline_count": "124.48212967845097",
+          "candidate_id": "Candidate-000009",
+          "count": "618.568559434304",
+          "fdr": "1.344296673e-72",
+          "fold_change": "4.7077558",
+          "p_value": "1.67147999e-74",
+          "rna_id": "URS000045C804_10090",
+          "rna_name": "U3 snRNA",
+          "rna_type": "snoRNA"
+        }
+      ]
+    },
+    {
+      "candidate_count": 23373,
+      "cwd": "/tmp",
+      "distribution": {
+        "aligned_read_categories": 11,
+        "aligned_read_status": "available",
+        "aligned_read_title": "RT-stop reads by RNA category",
+        "aligned_read_unit": "rt_stop_reads",
+        "final_rna_categories": 11,
+        "sample_count": 8,
+        "selected_total": 4551465,
+        "version": "native-candidate-counts-v6"
+      },
+      "effective": {
+        "execution_version": null,
+        "preprocessing_preset": null,
+        "quantification_mode": null,
+        "read_layout": null,
+        "requested_species": null,
+        "species": "human",
+        "threads": 8,
+        "workflow": "GlycoRNA-RT-stop-mapping"
+      },
+      "exports": {
+        "artifacts": {
+          "annotations": {
+            "bytes": 684381,
+            "sha256": "84a8b11d4de93cb6b49a694e7d0e5d793c5f5ab67fdd03dca692b977c6f1a613",
+            "status": "ok"
+          },
+          "distribution": {
+            "bytes": 9855,
+            "sha256": "76a21ad8368741a4af9848f7b6f8727e1d0e0684bb885fe947249475eed30b6a",
+            "status": "ok"
+          },
+          "native": {
+            "bytes": 18574509,
+            "sha256": "8086a0b5f0daeaa04ba33e2090ec38c738359a7bb474c8ad0538605eddf35f19",
+            "status": "ok"
+          },
+          "reproduction": {
+            "bytes": 1728,
+            "sha256": "1a1fad23082ef212a9a8cf91bf3b91e11820e4cce9c86ebbd89fa71658aa277d",
+            "status": "ok"
+          }
+        },
+        "tables": {
+          "alignment": {
+            "bytes": 12433,
+            "matches_sealed_bytes": true,
+            "sha256": "f1c938fc8a5194e18feb3ea61aec40b96137b25e456e52995b7007a9d3a83321",
+            "status": "ok"
+          },
+          "candidates": {
+            "bytes": 8062038,
+            "matches_sealed_bytes": true,
+            "sha256": "a43d68f80f08dd51a313475eeb8efe404d687992a9928b69dc099ca6209db2b7",
+            "status": "ok"
+          },
+          "evidence": {
+            "bytes": 6428750,
+            "matches_sealed_bytes": true,
+            "sha256": "701f18cb289ca93b2741b35466e4ce25f574c83c1b5f5a8bc87bb68cbb4ad5a2",
+            "status": "ok"
+          },
+          "samples": {
+            "bytes": 250,
+            "matches_sealed_bytes": true,
+            "sha256": "724ce7001717e99c9fc1f14e0cf3311c5bfce3f8bd13856472f9b7c8af7bb2a7",
+            "status": "ok"
+          }
+        }
+      },
+      "label": "cell21-rtstop",
+      "package_file": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/lib/python3.12/site-packages/glycornascout/__init__.py",
+      "python": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/python",
+      "python_version": "3.12.3",
+      "receipt": {
+        "artifact_kinds": [
+          "alignment",
+          "annotations",
+          "candidates",
+          "distribution",
+          "evidence",
+          "samples",
+          "sections"
+        ],
+        "reference_build": {
+          "annotation_units": null,
+          "assembly": null,
+          "audit_status": null,
+          "schema_version": null,
+          "selection_kind": null,
+          "species": "human",
+          "workflow": null
+        },
+        "requested_species": null,
+        "route": "site",
+        "schema_version": 3,
+        "species": "human",
+        "status": "committed",
+        "workflow": "GlycoRNA-RT-stop-mapping"
+      },
+      "reproduction": {
+        "assembly": "GRCh38.p14",
+        "records": [
+          "config.json",
+          "effective.json",
+          "glycornascout-run.json",
+          "reference-build.json"
+        ],
+        "species": "human",
+        "workflow": "GlycoRNA-RT-stop-mapping",
+        "workflow_name": "GlycoRNA RT-stop mapping"
+      },
+      "result_root": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/cell21-rtstop/full",
+      "rna_type_counts": {
+        "SRP_RNA": 651,
+        "Y_RNA": 398,
+        "miRNA": 41,
+        "ncRNA": 124,
+        "pre_miRNA": 110,
+        "rRNA": 2752,
+        "scaRNA": 100,
+        "snRNA": 4890,
+        "snoRNA": 5323,
+        "tRNA": 8979,
+        "telomerase_RNA": 5
+      },
+      "sections": {
+        "alignment": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 8
+        },
+        "comparisons": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 2
+        },
+        "evidence": {
+          "keys": [
+            "across_groups",
+            "columns",
+            "groups",
+            "levels",
+            "preview",
+            "rna_candidates_by_group",
+            "statistics_note",
+            "total",
+            "unassigned"
+          ],
+          "total": 23373
+        },
+        "qc": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 0
+        },
+        "samples": {
+          "keys": [
+            "columns",
+            "rows",
+            "total"
+          ],
+          "total": 8
+        }
+      },
+      "top_candidates": [
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000001",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "URS000000A142_9606",
+          "rna_name": null,
+          "rna_type": "snRNA"
+        },
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000002",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "URS000000A142_9606",
+          "rna_name": null,
+          "rna_type": "snRNA"
+        },
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000003",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "URS000000A142_9606",
+          "rna_name": null,
+          "rna_type": "snRNA"
+        },
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000004",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "URS000000A142_9606",
+          "rna_name": null,
+          "rna_type": "snRNA"
+        },
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000005",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "URS000000A142_9606",
+          "rna_name": null,
+          "rna_type": "snRNA"
+        }
+      ]
+    },
+    {
+      "candidate_count": 2779,
+      "cwd": "/tmp",
+      "distribution": {
+        "aligned_read_categories": 11,
+        "aligned_read_status": "available",
+        "aligned_read_title": "Weighted reads by RNA category",
+        "aligned_read_unit": "weighted_reads",
+        "final_rna_categories": 11,
+        "sample_count": 2,
+        "selected_total": 6847291,
+        "version": "native-candidate-counts-v6"
+      },
+      "effective": {
+        "execution_version": null,
+        "preprocessing_preset": null,
+        "quantification_mode": null,
+        "read_layout": null,
+        "requested_species": null,
+        "species": "mouse",
+        "threads": 8,
+        "workflow": "WGA-glycoRNA-profiling"
+      },
+      "exports": {
+        "artifacts": {
+          "annotations": {
+            "bytes": 3178744,
+            "sha256": "de2a57694d9877b5a24fd80321f6640e20fa49c3d745529d70ffd577982d7e86",
+            "status": "ok"
+          },
+          "distribution": {
+            "bytes": 3740,
+            "sha256": "b96575748a23d82ca53e5ef976f3b9a5c965f08600f98c653b23a6fbf7eb2879",
+            "status": "ok"
+          },
+          "native": {
+            "bytes": 3656671,
+            "sha256": "c6b343d5dd5b0399428f3a130ed0fbed5964306d589cb5114cc2bb21486b7b22",
+            "status": "ok"
+          },
+          "reproduction": {
+            "bytes": 889,
+            "sha256": "ff91e42ad65223feb12ad14f6ac4327f1479783dab878ac4e13ff24a16168b42",
+            "status": "ok"
+          }
+        },
+        "tables": {
+          "alignment": {
+            "bytes": 769,
+            "matches_sealed_bytes": true,
+            "sha256": "49d53833d334ff703f33166a54ae48a050e21dc7d6ff9b0ea25fca7e2129b66e",
+            "status": "ok"
+          },
+          "candidates": {
+            "bytes": 1186096,
+            "matches_sealed_bytes": true,
+            "sha256": "9ff17dc11475fd4004533bf642ff53085feb3d5b0dfb1f4f08701f0fa620a9f5",
+            "status": "ok"
+          },
+          "evidence": {
+            "bytes": 2191463,
+            "matches_sealed_bytes": true,
+            "sha256": "21742b568dc0e23060c5b23415b8b8fa023bbc6deaf8b07f6ccc80a4ad14912b",
+            "status": "ok"
+          },
+          "samples": {
+            "bytes": 86,
+            "matches_sealed_bytes": true,
+            "sha256": "e1b25e4f3e30471269e9132961b6ccc20fc4b87bdfd9d2662e8a9bdd217ba9ab",
+            "status": "ok"
+          }
+        }
+      },
+      "label": "wga-cell24",
+      "package_file": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/lib/python3.12/site-packages/glycornascout/__init__.py",
+      "python": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/python",
+      "python_version": "3.12.3",
+      "receipt": {
+        "artifact_kinds": [
+          "alignment",
+          "annotations",
+          "candidates",
+          "distribution",
+          "evidence",
+          "samples",
+          "sections"
+        ],
+        "reference_build": {
+          "annotation_units": null,
+          "assembly": null,
+          "audit_status": null,
+          "schema_version": null,
+          "selection_kind": null,
+          "species": "mouse",
+          "workflow": null
+        },
+        "requested_species": null,
+        "route": "rna",
+        "schema_version": 3,
+        "species": "mouse",
+        "status": "committed",
+        "workflow": "WGA-glycoRNA-profiling"
+      },
+      "reproduction": {
+        "assembly": "GRCm39",
+        "records": [
+          "config.json",
+          "effective.json",
+          "glycornascout-run.json",
+          "reference-build.json"
+        ],
+        "species": "mouse",
+        "workflow": "WGA-glycoRNA-profiling",
+        "workflow_name": "WGA glycoRNA profiling"
+      },
+      "result_root": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/wga-cell24/full",
+      "rna_type_counts": {
+        "SRP_RNA": 1,
+        "antisense_RNA": 1,
+        "circRNA": 1855,
+        "miRNA": 20,
+        "ncRNA": 11,
+        "pre_miRNA": 3,
+        "rRNA": 772,
+        "scaRNA": 1,
+        "snRNA": 39,
+        "snoRNA": 41,
+        "tRNA": 35
+      },
+      "sections": {
+        "alignment": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 2
+        },
+        "comparisons": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 1
+        },
+        "evidence": {
+          "keys": [
+            "across_groups",
+            "columns",
+            "groups",
+            "levels",
+            "preview",
+            "rna_candidates_by_group",
+            "total",
+            "unassigned"
+          ],
+          "total": 2779
+        },
+        "qc": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 0
+        },
+        "samples": {
+          "keys": [
+            "columns",
+            "rows",
+            "total"
+          ],
+          "total": 2
+        }
+      },
+      "top_candidates": [
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000001",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "URS000062D1CA_10090",
+          "rna_name": null,
+          "rna_type": "snoRNA"
+        },
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000002",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "URS00027E28C6_10090",
+          "rna_name": null,
+          "rna_type": "rRNA"
+        },
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000003",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "URS00027E33A2_10090",
+          "rna_name": null,
+          "rna_type": "rRNA"
+        },
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000004",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "circRNA__URS00034E9D24_10090",
+          "rna_name": null,
+          "rna_type": "circRNA"
+        },
+        {
+          "baseline_count": null,
+          "candidate_id": "Candidate-000005",
+          "count": null,
+          "fdr": null,
+          "fold_change": null,
+          "p_value": null,
+          "rna_id": "URS00009A4A28_10090",
+          "rna_name": null,
+          "rna_type": "ncRNA"
+        }
+      ]
+    },
+    {
+      "candidate_count": 3606,
+      "cwd": "/tmp",
+      "distribution": {
+        "aligned_read_categories": 12,
+        "aligned_read_status": "available",
+        "aligned_read_title": "Estimated molecules by RNA category",
+        "aligned_read_unit": "estimated_molecules",
+        "final_rna_categories": 12,
+        "sample_count": 2,
+        "selected_total": 1100140.431136,
+        "version": "native-candidate-counts-v6"
+      },
+      "effective": {
+        "execution_version": "cutadapt-em-v2",
+        "preprocessing_preset": "custom",
+        "quantification_mode": "abundance_detection",
+        "read_layout": "paired_end",
+        "requested_species": null,
+        "species": "mouse",
+        "threads": 8,
+        "workflow": "General Pipeline"
+      },
+      "exports": {
+        "artifacts": {
+          "annotations": {
+            "bytes": 9862119,
+            "sha256": "ce642fd9e27aa8d4933a64257d0a90cc1a6c2718d9fa814dfe04ea452bc76c46",
+            "status": "ok"
+          },
+          "distribution": {
+            "bytes": 4641,
+            "sha256": "4d51c9e70c12a25e6b587d4061e25aebf6b8d694323f65c8b7d6fb3fe1c02223",
+            "status": "ok"
+          },
+          "native": {
+            "bytes": 5118687,
+            "sha256": "e78f779b205a2193d24936e2a6ceefa0476a03970d2161cd2365cd8b2d9e86d4",
+            "status": "ok"
+          },
+          "reproduction": {
+            "bytes": 928,
+            "sha256": "74d448dd9c0ddc654d49c6a0a8ebd72458889c3683da71e0feb9b19dbc41b16b",
+            "status": "ok"
+          }
+        },
+        "tables": {
+          "alignment": {
+            "bytes": 5849,
+            "matches_sealed_bytes": true,
+            "sha256": "9a4e3d6a9359ab73bbc33e9389254a35c2667bae337c43d6131a27eb5e8b8a36",
+            "status": "ok"
+          },
+          "candidates": {
+            "bytes": 1212563,
+            "matches_sealed_bytes": true,
+            "sha256": "7ac88dbeef035ef60a2e7fa1085051f4294b69498b5f96f33cdc58909f2217b7",
+            "status": "ok"
+          },
+          "evidence": {
+            "bytes": 2338814,
+            "matches_sealed_bytes": true,
+            "sha256": "ee48081a3fab75921c8ad47a8a007b33c7c94d6ad293422a3b9693d331b7b60a",
+            "status": "ok"
+          },
+          "samples": {
+            "bytes": 108,
+            "matches_sealed_bytes": true,
+            "sha256": "dadb57fe7e6c9ccfea81d171e9e8bcd0b98648ddfdc51300e3249933e068b7c3",
+            "status": "ok"
+          }
+        }
+      },
+      "label": "general-pe-abundance",
+      "package_file": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/lib/python3.12/site-packages/glycornascout/__init__.py",
+      "python": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/venv/bin/python",
+      "python_version": "3.12.3",
+      "receipt": {
+        "artifact_kinds": [
+          "alignment",
+          "annotations",
+          "candidates",
+          "distribution",
+          "evidence",
+          "samples",
+          "sections"
+        ],
+        "reference_build": {
+          "annotation_units": 12217,
+          "assembly": "GRCm39",
+          "audit_status": "passed",
+          "schema_version": 1,
+          "selection_kind": "custom",
+          "species": "mouse",
+          "workflow": "General Pipeline"
+        },
+        "requested_species": null,
+        "route": "rna",
+        "schema_version": 3,
+        "species": "mouse",
+        "status": "committed",
+        "workflow": "General Pipeline"
+      },
+      "reproduction": {
+        "assembly": "GRCm39",
+        "records": [
+          "config.json",
+          "effective.json",
+          "glycornascout-run.json",
+          "reference-build.json"
+        ],
+        "species": "mouse",
+        "workflow": "General Pipeline",
+        "workflow_name": "General Pipeline"
+      },
+      "result_root": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-pe-abundance/full",
+      "rna_type_counts": {
+        "7SK-RNA": 56,
+        "RNase P RNA": 4,
+        "SRP RNA": 23,
+        "miRNA": 158,
+        "mt-rRNA": 16,
+        "mt-tRNA": 51,
+        "rRNA": 151,
+        "scRNA": 4,
+        "scaRNA": 4,
+        "snRNA": 196,
+        "snoRNA": 151,
+        "tRNA": 2792
+      },
+      "sections": {
+        "alignment": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 2
+        },
+        "comparisons": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 1
+        },
+        "evidence": {
+          "keys": [
+            "across_groups",
+            "columns",
+            "groups",
+            "levels",
+            "preview",
+            "rna_candidates_by_group",
+            "total",
+            "unassigned"
+          ],
+          "total": 12217
+        },
+        "qc": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 2
+        },
+        "samples": {
+          "keys": [
+            "columns",
+            "rows",
+            "total"
+          ],
+          "total": 2
+        }
+      },
+      "top_candidates": [
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-003164",
+          "count": "530527.1461922373",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "URS000073C540_10090",
+          "rna_name": "MSUR1",
+          "rna_type": "rRNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-003353",
+          "count": "116681.33599216024",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "URS00009BAF41_10090",
+          "rna_name": "Mus musculus long non-coding RNA chr18:22725874-22726150",
+          "rna_type": "SRP RNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-002891",
+          "count": "48244.657650714056",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "URS0000639A7E_10090",
+          "rna_name": "7SK RNA",
+          "rna_type": "7SK-RNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-003364",
+          "count": "34739.907533152356",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "URS00009C2BF4_10090",
+          "rna_name": "Mus musculus long non-coding RNA chr9:40203348-40203665",
+          "rna_type": "SRP RNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-003300",
+          "count": "31913.523295581384",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "URS0000852361_10090",
+          "rna_name": "snoU2-30",
+          "rna_type": "snoRNA"
+        }
+      ]
+    }
+  ]
+}

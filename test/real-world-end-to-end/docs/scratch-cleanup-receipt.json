@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "completed_at": "2026-12-22T06:11:09+08:00",
+  "worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "logical_scratch": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800",
+  "resolved_scratch": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800",
+  "project_mapping": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217/test/real-world-end-to-end/scratch",
+  "project_mapping_target": "/mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800",
+  "before_delete": {
+    "resolved_path_verified": true,
+    "basename_verified": true,
+    "owner": "wutian:wutian",
+    "mode": "775",
+    "device": 39,
+    "inode": 4563935,
+    "du_allocated_human": "122G",
+    "du_apparent_bytes": 246062907311,
+    "tank_available_bytes": 38774077390848,
+    "active_task_processes": [],
+    "open_file_descriptors": [],
+    "open_cwd": []
+  },
+  "deletion": {
+    "mapping_was_symlink": true,
+    "mapping_unlinked": true,
+    "command": "rm -rf --one-file-system -- /mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800",
+    "exit_code": 0
+  },
+  "after_delete": {
+    "scratch_path_exists": false,
+    "mapping_link_exists": false,
+    "logical_scratch_exists": false,
+    "tank_available_bytes": 38902662168576,
+    "freed_available_bytes": 128584777728,
+    "tank_df_human": "49T size, 13T used, 36T available, 27% used"
+  }
+}

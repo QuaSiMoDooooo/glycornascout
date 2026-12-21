@@ -1,0 +1,63 @@
+schema_version: 1
+workflow: General Pipeline
+species: mouse
+reference:
+  mode: custom
+  bundle: /mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-unified-version/02-reference-rebuild/main/01-build-reference/result/source-bundles/rpal/source-supported-v2/mouse.zip
+  assembly: GRCm39
+quantification_mode: enrichment_comparison
+read_layout: single_end
+preprocessing_preset: rpal-compatible
+execution_version: cutadapt-em-v2
+samples:
+  - sample_id: input-r01
+    condition: input
+    group: group-01
+    replicate: "1"
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_webserver/example/general-pipeline/input-r01.fastq.gz
+  - sample_id: input-r02
+    condition: input
+    group: group-01
+    replicate: "2"
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_webserver/example/general-pipeline/input-r02.fastq.gz
+  - sample_id: enriched-r01
+    condition: enriched
+    group: group-01
+    replicate: "1"
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_webserver/example/general-pipeline/enriched-r01.fastq.gz
+  - sample_id: enriched-r02
+    condition: enriched
+    group: group-01
+    replicate: "2"
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_webserver/example/general-pipeline/enriched-r02.fastq.gz
+parameters:
+  minimum_count: 1
+  minimum_rpm_fold: 4.0
+  significance_filter: fdr
+  significance_cutoff: 0.05
+  fisher_alternative: greater
+  pseudocount: 0.0
+  mapq: 0
+  alignment_mode: local
+  alignment_sensitivity: very-sensitive
+  align_strand: forward
+  max_alignments: 10
+  alignment_seed: 0
+  em_beta: 0.1
+  em_gamma: 1.0
+  em_weight_mode: AS
+  em_max_iterations: 30
+  em_tolerance: 0.001
+  em_per_read_delta_as: 2
+  em_per_read_top_k: 0
+  align_d: 15
+  align_r: 2
+  seed_mismatches: 0
+  seed_length: 22
+  seed_interval: S,1,1.15
+  score_min: G,20,8
+output_dir: /mnt/raid/wutian/mytank/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/general-enrichment/full
+threads: 8
+validate_fastq: true
+execute: true
+generate_report: true

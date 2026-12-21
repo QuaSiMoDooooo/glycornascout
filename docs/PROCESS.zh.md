@@ -202,8 +202,8 @@
 ## 2026-12-22T01:44:26+08:00
 
 - 真实 WGA Cell24 评估在正式计算前暴露了公开输入边界缺陷：正式 source-only
-  `mouse.zip` 的 `web-reference.json` 声明已登记的精确内部
-  `pipeline_id: cell24`，而执行入口此前调用仅接受公开 `workflow_id` 的
+  `mouse.zip` 的 `web-reference.json` 声明已登记的 `WGA-glycoRNA-profiling`
+  内部标识，而执行入口此前调用仅接受公开 `workflow_id` 的
   `native_reference_bundle()`，因此合法输入被拒绝。
 - 新增面向用户 source-only ZIP 的 `source_reference_bundle()`：接受与所选流程
   匹配的公开 `workflow_id` 或精确注册的内部 `pipeline_id`，拒绝缺失或错配身份，
@@ -213,3 +213,54 @@
   聚焦 pytest（runtime、engine runtime contract、public contract sanitization、
   public manifest runtime）共 108 项通过；Ruff 检查与格式、两个改动源码模块的
   mypy strict 及 `git diff --check` 均通过。
+
+## 2026-12-22T06:11:46+08:00
+
+- 在源码树之外以隔离 Python 3.12.3 venv 安装的 `glycornascout 0.1.0` wheel
+  完成真实应用端到端评估；未设置 `PYTHONPATH`，导入来自 `site-packages`。
+- 四类真实 FASTQ 全量场景完成：General Pipeline 四库 Mouse 富集（29 个候选，
+  最终 wheel 来自 `55fa1c3`，耗时 59:30.42，峰值 RSS 1,111,660 KiB）、人类
+  GlycoRNA RT-stop mapping 八 run（23,373 个候选，最终续跑 wheel 来自
+  `90a4a0a`，耗时 2:39:49，峰值 RSS 6,262,208 KiB）、WGA-glycoRNA-profiling
+  两库 Mouse 兼容（排除 Genome 后 2,779 个公开候选，wheel 来自 `7dfa08e`，
+  耗时 3:21:37，峰值 RSS 16,088,024 KiB），以及双端 poly(A) mock 的
+  General Pipeline 丰度工程验证（3,606 个候选，wheel 来自 `7dfa08e`，
+  耗时 35:43.12，峰值 RSS 501,752 KiB）。
+- 评估暴露并修复的提交：`9bbd9bb`（词法报告路径）、`55fa1c3`（General
+  实际线程传播）、`4baed18`（schema-3 已提交任务的 native 归档导出）、
+  `7130b38`（人类 RT-stop 方法合同进入 auto-build）、`b474234`、`191748f`、
+  `1bfa2f4`、`fc0e78f`（Cell21 过滤与绑定任务恢复）、`90a4a0a`（已验证完整
+  Cell21 构建复用）、`7dfa08e`（已登记 source-only bundle 身份）和
+  `4c2d99e`（通过 `repeat_segments.tsv` 解析 Repeat 成员窗口，校验 segment
+  SHA-256 并保持 0-based 参考坐标）。场景 A 起始 wheel `61b8d6e` 建立了评估
+  开始时的 native 工具绑定。
+- 在新 Python 进程中重新打开四个已提交结果（wheel 来自 `7dfa08e`，cwd 为
+  `/tmp`）：四个任务的候选、证据、样本与比对表导出均与封存字节一致，注释、
+  分布、复现与 native 四类工件均成功导出。机器收据位于
+  `test/real-world-end-to-end/main/06-result-consumption/result/result-consumption-summary.json`。
+- 基于已完成 H9 RT-stop 结果的 Motif 位点分析首次在外部工具执行前失败，
+  错误为 `Task reference FASTA lacks 16 requested record(s)`。提交 `4c2d99e`
+  使用 `repeat_segments.tsv` 解析 repeat 成员并校验源 segment SHA-256。
+  重建 wheel（SHA-256
+  `2fbcd299bc94dab2f9301463709b73c36afef435e8b2239c9eaa7c7277b03c08`）安装后
+  仅重试一次即成功：退出码 0，耗时 1:06.13，峰值 RSS 126,832 KiB；1,000 条
+  51-nt 窗口（500 positive／500 control），0 条 padded，89 条 ambiguous，
+  431／469 条进入分析；AME 0、FIMO 599、STREME 4，共 5,403 个 hit。本阶段
+  复用场景 C 已完成产物，未重跑 FASTQ。
+- 五项隔离失败边界检查在 5.23 秒内通过（峰值 RSS 96,288 KiB）：缺少配对端、
+  修改输入或参考后复用计划目录、复用已提交目录及缺失工具诊断。检查脚本已区分
+  任务内参考暂存 TSV 与公开结果表，并匹配当前已提交生命周期错误文本。
+- 最终定向检查：`pytest --no-cov -q tests/test_site_evidence.py
+  tests/test_docs_cli_parity.py` 共 314 项通过；`mypy --strict
+  src/glycornascout/site_evidence.py` 通过；两个评估脚本的 Ruff 检查与格式
+  检查通过。为通过公开文档脱敏门禁，两条历史过程记录中的小写内部工作流键已
+  替换为公开工作流名称，事实范围保持不变。
+- 清理前确认无活动任务进程、打开文件描述符或工作目录引用临时树；随后仅解除
+  已忽略的项目内符号链接，并以 `rm -rf --one-file-system` 删除唯一临时目录
+  `/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800`
+  （分配占用 122 GiB，表观大小 246,062,907,311 字节）。删除后该路径、逻辑
+  路径与映射链接均不存在；tank 可用字节从 38,774,077,390,848 增至
+  39,102,662,168,576（释放 128,584,777,728 字节）。原始 FASTQ 与来源参考
+  文件均仍在。
+- 未执行 push、发布标签、PyPI／TestPyPI 上传、Pages 部署，也未修改正式 Web
+  代码、MongoDB、正式参考选择或生产结果。

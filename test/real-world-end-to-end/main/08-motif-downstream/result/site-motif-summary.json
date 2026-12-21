@@ -1,0 +1,66 @@
+{
+  "cohort": "H9",
+  "control_sites": 500,
+  "coordinate_system": {
+    "genomic_interval": "0-based half-open",
+    "reference_position": "0-based",
+    "window_position": "1-based single-base center"
+  },
+  "filtered_low_information_control": 0,
+  "filtered_low_information_positive": 0,
+  "flank_nt": 25,
+  "generated_at": "2026-12-21T22:02:12.898782+00:00",
+  "inputs": {
+    "native_archive": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/GlycoRNA-RT-stop-mapping-rtstop/full/analysis/result/native-results.tar.gz",
+    "native_archive_sha256": "4d700eaa7ed5e56da9fa808a169cbe301a20ebecaae6122b02ded0d0798466f8",
+    "reference_sources": {
+      "DV_fasta": {
+        "path": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/GlycoRNA-RT-stop-mapping-rtstop/full/custom-reference/reference/DV_fasta.fa",
+        "sha256": "34de03a0655ea359ba15f6b22d6c7b4fc815f5d1c30aa91e48ba6d23933029b2"
+      },
+      "HCV_JFH1_fasta": {
+        "path": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/GlycoRNA-RT-stop-mapping-rtstop/full/custom-reference/reference/HCV_JFH1_fasta.fa",
+        "sha256": "bc5c34269d9ae1b0b8bcf44a1ec08a1c9df74b56c4839ff8a2b117075dff62df"
+      },
+      "ZV_fasta": {
+        "path": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/GlycoRNA-RT-stop-mapping-rtstop/full/custom-reference/reference/ZV_fasta.fa",
+        "sha256": "b046895358204aead463fac61aeb5a66f563db265915bd0c79e56d771402a69c"
+      },
+      "genome": {
+        "path": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/GlycoRNA-RT-stop-mapping-rtstop/full/custom-reference/reference/genome.fa",
+        "sha256": "3de3ef4d804e8df197ca66683056d30995756fe60c351449a1629b31d67bb436"
+      },
+      "repeat_fasta": {
+        "path": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/GlycoRNA-RT-stop-mapping-rtstop/full/custom-reference/reference/repeat_fasta.fa",
+        "sha256": "509cd74aba13c775c1839c8adf18aa6dd514d4e0f5e1c86584569ed5c34a3f89"
+      },
+      "repeat_segments": {
+        "path": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/GlycoRNA-RT-stop-mapping-rtstop/full/custom-reference/reference/repeat_segments.tsv",
+        "sha256": "8b829759bb9721d4231ec564e2a5523779aeee85be4bc6f9ad4509ff7a27b58f"
+      },
+      "retroviral_fasta": {
+        "path": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/GlycoRNA-RT-stop-mapping-rtstop/full/custom-reference/reference/retroviral_fasta.fa",
+        "sha256": "9e0d26a1b23d1712da8d1b88f3566d7b77a4b86f1d936fdf0936919dc7b0ccdd"
+      },
+      "trna_fasta": {
+        "path": "/mnt/tank/wutian/project/glycornascout-real-world-e2e-20261221T1246+0800/scenarios/GlycoRNA-RT-stop-mapping-rtstop/full/custom-reference/reference/trna_fasta.fa",
+        "sha256": "4c3a1e9525a9eb9ff583cfbe3645079ea39c76202e2547e054d541db284df455"
+      }
+    }
+  },
+  "positive_sites": 500,
+  "sampled_control_sites": 500,
+  "sampled_positive_sites": 500,
+  "sampling": {
+    "control_sampled": true,
+    "max_per_label": 500,
+    "positive_sampled": true,
+    "seed": "sha256(cohort:label)"
+  },
+  "schema_version": 1,
+  "scored_window_nt": 51,
+  "source_sites": 33065,
+  "species": "human",
+  "window_nt": 51,
+  "workflow": "GlycoRNA-RT-stop-mapping"
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "package": {
+    "name": "glycornascout",
+    "version": "0.1.0",
+    "commit": "4c2d99e",
+    "wheel_sha256": "2fbcd299bc94dab2f9301463709b73c36afef435e8b2239c9eaa7c7277b03c08"
+  },
+  "stage": "motif-downstream",
+  "workflow": "GlycoRNA-RT-stop-mapping",
+  "species": "human",
+  "cohort": "H9",
+  "motif_mode": "site",
+  "flank_nt": 25,
+  "window_nt": 51,
+  "max_per_label": 500,
+  "input": {
+    "source_result": "scenarios/cell21-rtstop/full",
+    "source_sites": 33065,
+    "positive_sites": 500,
+    "control_sites": 500,
+    "window_rows": 1000,
+    "branches": {
+      "genome": 545,
+      "repeat": 310,
+      "trna": 145
+    },
+    "distinct_repeat_reference_ids": 17,
+    "window_positions_1_based": [26]
+  },
+  "execution": {
+    "exit_code": 0,
+    "wall": "1:06.13",
+    "cpu_percent": 122,
+    "max_rss_kib": 126832,
+    "retry": 1,
+    "cached": false
+  },
+  "output": {
+    "input_sequences": 1000,
+    "input_sites": 1000,
+    "padded_windows": 0,
+    "ambiguous_windows": 89,
+    "positive_analyzed": 431,
+    "control_analyzed": 469,
+    "ame_motifs": 0,
+    "fimo_motifs": 599,
+    "streme_motifs": 4,
+    "hit_total": 5403,
+    "methods": ["ame", "fimo", "streme"]
+  },
+  "sha256": {
+    "sequences.fasta": "0e8c1c155296ec87279d653e36f2628e3a2b5a05bd7cd563d34db57c66a14eb8",
+    "sites.tsv": "e348b0c83817b06fc1b61d0a37369f74d5b017b17ff46b866372e99137c6a8a5",
+    "result.json": "e2094e7e68452a1c552e1bd62067665c31ad38d1417c7cfeacc879b789ce52a2"
+  },
+  "interpretation": {
+    "ame_zero_is_failure": false,
+    "reran_fastq": false,
+    "reused_upstream": "committed scenario C site result"
+  }
+}
