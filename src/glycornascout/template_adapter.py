@@ -18,13 +18,14 @@ import yaml
 from glycornascout.adapter_contract import install_adapter_resources
 from glycornascout.catalog import GENERAL_PIPELINE
 from glycornascout.errors import (
+    ConfigurationError,
     DependencyError,
     ReferenceError,
     TemplateCompatibilityError,
     WorkflowError,
 )
 from glycornascout.native_tools import verify_bound_native_tools
-from glycornascout.runtime import RuntimePaths, public_native_label
+from glycornascout.runtime import RuntimePaths, engine_key, public_native_label
 from glycornascout.uploaded_task import make_sealed_task
 
 _BOUND_RECEIPT_STATUS = "task_configuration_bound_not_scientific_execution_accepted"
@@ -602,6 +603,24 @@ def _verify_source_runtime(directory: Path, runtime: object) -> None:
             raise WorkflowError(f"Bound task reference runtime checksum changed: {relative}")
 
 
+def _normalize_reference_manifest_identity(manifest: dict[str, Any]) -> dict[str, Any]:
+    if "workflow_id" not in manifest:
+        return manifest
+    normalized = dict(manifest)
+    public_id = normalized.pop("workflow_id")
+    if not isinstance(public_id, str):
+        raise WorkflowError("Custom bound task reference workflow identity is malformed")
+    try:
+        native_id = engine_key(public_id)
+    except (ConfigurationError, KeyError, ValueError):
+        raise WorkflowError("Custom bound task reference workflow is not registered") from None
+    declared = normalized.get("pipeline_id")
+    if declared is not None and declared not in (native_id, public_id):
+        raise WorkflowError("Custom bound task reference workflow identities disagree")
+    normalized["pipeline_id"] = native_id
+    return normalized
+
+
 def _verify_custom_reference(directory: Path, config: dict[str, Any]) -> None:
     profile = config.get("web_reference_profile")
     if not isinstance(profile, dict):
@@ -615,7 +634,9 @@ def _verify_custom_reference(directory: Path, config: dict[str, Any]) -> None:
         if not path.is_dir() and not path.is_file():
             raise WorkflowError(f"Custom bound task reference contains a non-regular entry: {path}")
     manifest_path = root / "web-reference.json"
-    manifest = _read_json_mapping(manifest_path, "custom reference manifest")
+    manifest = _normalize_reference_manifest_identity(
+        _read_json_mapping(manifest_path, "custom reference manifest")
+    )
     if manifest != profile:
         raise WorkflowError("Custom bound task reference manifest differs from its saved profile")
     prefix = profile.get("reference_root")

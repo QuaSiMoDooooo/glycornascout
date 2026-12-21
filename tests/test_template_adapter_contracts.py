@@ -364,6 +364,21 @@ def test_verify_bound_task_rejects_extra_payload_and_runtime_changes(tmp_path: P
         adapter_module.verify_bound_task(output)
 
 
+def test_verify_bound_task_accepts_registered_public_reference_workflow_id(tmp_path: Path) -> None:
+    output = _bound_task(tmp_path / "public-identity")
+    manifest_path = output / "custom-reference/web-reference.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest.pop("pipeline_id")
+    manifest["workflow_id"] = "MERR-HRP-seq"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    adapter_module.verify_bound_task(output)
+
+    manifest["workflow_id"] = "Unregistered workflow"
+    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    with pytest.raises(WorkflowError, match="workflow is not registered"):
+        adapter_module.verify_bound_task(output)
+
+
 def test_verify_bound_task_rejects_custom_reference_tampering(tmp_path: Path) -> None:
     output = _bound_task(tmp_path)
     (output / "custom-reference/reference/genome.fa").write_text(">chr1\nTGCA\n", encoding="utf-8")

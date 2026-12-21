@@ -146,3 +146,18 @@
 - 验证结果：`tests/test_web_sync_shared_contracts.py` 通过；该测试文件的
   `ruff check` 与 `ruff format --check` 通过；`git diff --check` 通过。
   同步运行时模块既有 lint 提示保持不变。
+
+
+## 2026-12-21T21:58:09+08:00
+
+- 复用已校验的自定义参考绑定任务时发现参考清单身份口径差异：
+  `web-reference.json` 解包后保留公开 `workflow_id`，而保存的 profile 和
+  bundle 检查使用原生 `pipeline_id`。新增的绑定任务校验直接逐字段比较，
+  因而误拒绝合法任务。`template_adapter.py` 现在先通过 package 工作流注册表
+  规范化公开工作流标识，再执行严格 profile 比较；未知、冲突身份和参考
+  payload 改动仍被拒绝。
+- 新增回归覆盖合法公开参考 `workflow_id` 接受及未注册工作流身份拒绝。
+- 验证结果：`tests/test_template_adapter_contracts.py` 与
+  `tests/test_web_sync_shared_contracts.py` 共 26 项测试通过；
+  `mypy --strict src/glycornascout/template_adapter.py` 通过；两个改动文件的
+  Ruff 检查与格式检查通过；`git diff --check` 通过。

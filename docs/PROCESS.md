@@ -174,3 +174,21 @@ remaining boundary.
   `ruff check` and `ruff format --check` passed for the test file;
   `git diff --check` passed. Existing lint findings in the synchronized
   runtime module remain unchanged.
+
+
+## 2026-12-21T21:58:09+08:00
+
+- Reusing a verified custom-reference bound task exposed a reference
+  manifest identity mismatch: the extracted `web-reference.json` keeps the
+  public `workflow_id`, while the saved profile and bundle inspection use the
+  native `pipeline_id`. The new bound-task verification compared them
+  verbatim and rejected valid tasks. `template_adapter.py` now normalizes the
+  public workflow identity through the package workflow registry before the
+  exact profile comparison, while still rejecting unregistered or conflicting
+  identities and payload changes.
+- Added a regression covering acceptance of a registered public reference
+  `workflow_id` and rejection of an unregistered workflow identity.
+- Verification: `tests/test_template_adapter_contracts.py` and
+  `tests/test_web_sync_shared_contracts.py` passed (26 tests),
+  `mypy --strict src/glycornascout/template_adapter.py` passed, Ruff check and
+  format check passed for both modified files, and `git diff --check` passed.
