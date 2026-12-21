@@ -656,3 +656,100 @@ Cell21 新模板文件冻结值：
   `tmp/final-general-wheel-validation-20261221-001/cell21-human-prepared-execution.py`
   对已登记的只读 prepared 人类参考运行；预期 `claims` 全部为 true，且不写回
   正式参考或生产结果。
+
+---
+
+## 2026-12-21T10:37:08+08:00 发布工作流与 GitHub Pages 验收
+
+### 基线、修复与本地提交
+
+- 本轮发布工作树为 `tmp/glycornascout-web-sync-stage2-20261217`，起始
+  `HEAD` 为 `fefa148ef9563c6efd64f6d0d55f2fd619f8201e`；远端
+  `origin/main` 为 `e3525a4299f0a8b51ed04d34550509dd81420473`，是本地
+  14 个已验收 package 提交的祖先，因此采用普通快进推送，没有 force push
+  或历史重写。
+- `.github/workflows/wheel-gate.yml` 的安装态 smoke 不再硬编码公开流程
+  数量 12，而是从 `catalog.WORKFLOWS`、`catalog.NATIVE_TEMPLATE_WORKFLOWS`
+  与 `catalog.GENERAL_PIPELINE` 单一事实来源验证：13 个唯一公开流程且包含
+  `General Pipeline`；12 个原生模板适配器与 84 个
+  `NATIVE_TEMPLATE_WORKFLOWS x CORE_SPECIES` 参考组合保持独立合同；Python
+  API 与 CLI `catalog --json` 的公开流程集合与 catalog 一致。
+- `tests/test_release_workflows.py` 从 YAML 中提取实际 Python heredoc 并
+  执行：正常 13/12/84 合同通过，删除 `General Pipeline` 的陈旧 12 流程
+  catalog 必须失败，避免仅做无效字符串匹配。
+- 本次发布修复提交为
+  `a7bce90f5375cf823dca8e892118fb9ecf8f2d6f`
+  （`fix(release): align wheel gate with public workflow catalog`），仅包含
+  `.github/workflows/wheel-gate.yml` 与 `tests/test_release_workflows.py`。
+
+### 定向验收
+
+- `ruff check tests/test_release_workflows.py`：`All checks passed!`；
+  `ruff format --check tests/test_release_workflows.py`：通过。
+- `PYTHONPATH=src .../.venv/bin/python -m pytest --no-cov
+  tests/test_release_workflows.py`：`31 passed in 2.38s`。
+- 从工作流 YAML 提取的同一 Python smoke 在最终安装态 wheel 上运行，实际
+  输出：`wheel=0.1.0 runtime=bundled workflows=13 native_adapters=12
+  reference_combinations=84`，并验证 import 来自隔离安装目录。
+- `.../.venv/bin/python -m mkdocs build --strict`：通过；
+  `PYTHONPATH=src .../.venv/bin/python scripts/verify-docs-i18n.py`：
+  `Verified 36 English and Chinese documentation pages and 5392 internal links`；
+  `.../.venv/bin/python scripts/verify-versioned-docs.py`：
+  `verified versioned docs: dev, 0.1.0, latest, English and Chinese`。
+- `git diff --check` 与 git-hygiene 候选审计通过；未重跑未受影响的完整
+  pytest、FASTQ 或参考重建，继续复用上一轮已绑定源码与 wheel 身份的收据。
+
+### 推送、Actions 与 Pages
+
+- 发布提交已普通快进推送至 `QuaSiMoDooooo/glycornascout` 的 `main`：
+  `e3525a4..a7bce90 HEAD -> main`，远端 `main` 为
+  `a7bce90f5375cf823dca8e892118fb9ecf8f2d6f`。
+- GitHub Actions：
+  - Documentation run `50714504000`
+    （`https://github.com/QuaSiMoDooooo/glycornascout/actions/runs/50714504000`）：
+    `completed / success`，`docs` job 成功。
+  - CI run `50714504026`
+    （`https://github.com/QuaSiMoDooooo/glycornascout/actions/runs/50714504026`）：
+    `completed / success`；Python 3.11、3.12、3.13 测试，lint/类型/文档，
+    distribution build 与 release-candidate gate 全部成功。
+- 既有 Pages 事务发布完成：`origin/gh-pages` 为
+  `1a922a23642bac9f10cb678288ae3097c38a7a0f`
+  （`Publish verified Pages transaction for e3525a4...`），包含部署提交
+  `30dab00cc849267f70c703baa8db6461550524f0`
+  （`Deployed a7bce90 to dev with MkDocs 1.6.1 and mike 2.2.0`）。
+- `https://quasimodooooo.github.io/glycornascout/versions.json` 实际内容保持
+  `dev` 与 `0.1.0`（alias `latest`）。本次 General Pipeline 文档位于
+  `dev`；`0.1.0` 与 `latest` 继续展示既有发行文档，不包含本次新增的
+  General Pipeline 页面，未被伪装为已发布版本。
+
+### 线上中英文验收
+
+- 英文页面：
+  `https://quasimodooooo.github.io/glycornascout/dev/workflows/general-pipeline/`；
+  中文页面：
+  `https://quasimodooooo.github.io/glycornascout/dev/zh/workflows/general-pipeline/`。
+  两页 HTTP 200，`Last-Modified` 均为本次发布窗口，标题为
+  `General Pipeline - GlycoRNAScout`，语言分别为 `en` 与 `zh`。
+- 真实 Chrome 验收（桌面 2504x1253、窄屏 390x844）：
+  - 通过语言菜单实际完成英文到中文、中文到英文切换，切换目标 URL 正确；
+  - 桌面导航显示 13 个公开流程入口，窄屏导航抽屉可展开并显示
+    `Workflows` 与 `General Pipeline`；
+  - 正文在两种语言与窄屏下均无横向溢出（`scrollWidth - innerWidth = -15`），
+    标题、正文与版本/语言入口可见；
+  - 两页各检查 42 个同源页面链接与静态资源，全部 2xx，失败数 0；
+  - 两页浏览器控制台错误与警告数均为 0；
+  - 实际渲染正文覆盖 RNA-level、SE/PE 与 concordant pairs、
+    `enrichment_comparison` 的 input/enriched、`abundance_detection` 的
+    input/RPM/TPM、默认 `preprocessing_preset: none` 与不裁剪/不捕获 UMI、
+    显式 `rpal-compatible` 两轮 Cutadapt 与 R1 5′ 12-nt UMI、`custom`
+    Cutadapt、`cutadapt-em-v2`、`em_max_iterations` 默认 30、
+    `0 < em_tolerance < 1`，以及 `qc.tsv`、`candidate-annotations.json`、
+    `rna-distribution.json` 与报告输出。
+
+### 范围与工作树状态
+
+- 本轮未发布 PyPI/TestPyPI，未创建发布标签，未修改正式 Web 服务、参考资产、
+  MongoDB 或生产结果，也未重启正式 Web。
+- 8 个既有 `.orig` 备份继续保留、不跟踪、不提交；`tmp/`、构建产物与验证
+  环境未进入 Git。最终过程记录以独立文档提交追加到 `main`，随后按同一
+  `docs.yml` 事务再次验证 `dev` 页面。

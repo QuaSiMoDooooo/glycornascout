@@ -27,3 +27,48 @@
 - 剩余边界：未重跑完整 FASTQ cohort，未重建完整参考库，也不声明正式
   Web 已切换。本轮只修改独立包工作树；未修改 Web 代码、参考资产、
   MongoDB、生产结果或发布记录，也未执行 push、发布标签或 PyPI 上传。
+
+## 2026-12-21T10:37:08+08:00
+
+- 发布基线：包工作树为 `tmp/glycornascout-web-sync-stage2-20261217`，分支为
+  `codex/glycornascout-web-sync-stage2-20261217`，起始提交为
+  `fefa148ef9563c6efd64f6d0d55f2fd619f8201e`。远端 `origin/main` 为
+  `e3525a4299f0a8b51ed04d34550509dd81420473`，且是本地发布提交范围的
+  祖先，因此本次采用普通快进推送，没有改写历史。
+- `.github/workflows/wheel-gate.yml` 改为从 catalog 单一事实来源校验安装态
+  合同：公开流程 13 个且包含 `General Pipeline`，原生模板适配器保持 12 个，
+  文献流程与核心物种参考组合保持 `12 x 7 = 84` 个。
+  `tests/test_release_workflows.py` 会实际执行从工作流提取的 smoke 逻辑，
+  并验证缺少 General Pipeline 的陈旧 12 流程 catalog 会被拒绝。
+- 定向验收通过：对 `tests/test_release_workflows.py` 运行 `ruff check` 与
+  `ruff format --check`；`pytest --no-cov tests/test_release_workflows.py`
+  为 `31 passed in 2.38s`；从工作流提取的安装态 smoke 输出为
+  `wheel=0.1.0 runtime=bundled workflows=13 native_adapters=12
+  reference_combinations=84`；`mkdocs build --strict` 通过；
+  `verify-docs-i18n.py` 验证 36 个中英文页面与 5392 条内部链接；
+  `verify-versioned-docs.py` 验证 `dev`、`0.1.0`、`latest` 的中英文版本；
+  `git diff --check` 与候选文件卫生审计通过。
+- 发布提交 `a7bce90f5375cf823dca8e892118fb9ecf8f2d6f`
+  （`fix(release): align wheel gate with public workflow catalog`）已推送到
+  `QuaSiMoDooooo/glycornascout` 的 `main`。GitHub Actions 全部成功：
+  Documentation run `50714504000` 与 CI run `50714504026`（含 Python
+  3.11/3.12/3.13 测试、lint/类型/文档检查、发行包构建及 release-candidate
+  门禁）。
+- GitHub Pages 通过既有事务发布 `dev` 更新，`gh-pages` 提交为
+  `1a922a23642bac9f10cb678288ae3097c38a7a0f`，其中包含部署提交
+  `30dab00cc849267f70c703baa8db6461550524f0`。`versions.json` 保持 `dev`
+  与带 `latest` 别名的 `0.1.0`；General Pipeline 页面位于 `dev`：
+  `https://quasimodooooo.github.io/glycornascout/dev/workflows/general-pipeline/`
+  与
+  `https://quasimodooooo.github.io/glycornascout/dev/zh/workflows/general-pipeline/`。
+  既有 `0.1.0`/`latest` 页面仍为上一发行版本的文档，未把本轮尚未发布的
+  `dev` 内容伪装为该版本。
+- 使用真实 Chrome 在桌面视口与 390 px 窄屏下检查两个页面。语言菜单可双向
+  切换，窄屏导航抽屉可展开并显示流程列表；每页 42 个同源链接与资源均无
+  HTTP 失败，控制台无错误或警告。页面正文实际覆盖 RNA-level 富集与丰度、
+  单端/双端与 concordant pairs、默认不裁剪/不捕获 UMI、显式
+  `rpal-compatible` 两轮 Cutadapt 与 R1 5′ 12-nt UMI、自定义 Cutadapt、
+  `cutadapt-em-v2`、EM 边界以及 QC/结果产物。
+- 范围确认：本次发布只更新包源码、测试、文档与 Pages 部署；未上传
+  PyPI/TestPyPI，未创建发布标签，未修改正式 Web 代码或配置，也未重启
+  Web。8 个既有 `.orig` 备份继续保留为未跟踪文件，未被修改或提交。

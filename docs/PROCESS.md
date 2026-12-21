@@ -36,3 +36,56 @@ remaining boundary.
   work only changed the standalone package worktree; Web code, reference
   assets, MongoDB, production results and publication records were not
   modified. No push, release tag or PyPI upload was performed.
+
+## 2026-12-21T10:37:08+08:00
+
+- Release baseline: package worktree
+  `tmp/glycornascout-web-sync-stage2-20261217`, branch
+  `codex/glycornascout-web-sync-stage2-20261217`, starting commit
+  `fefa148ef9563c6efd64f6d0d55f2fd619f8201e`. Remote `origin/main` was
+  `e3525a4299f0a8b51ed04d34550509dd81420473`, an ancestor of the local
+  release range, so the push was a normal fast-forward without rewriting
+  history.
+- `.github/workflows/wheel-gate.yml` now checks the installed package through
+  the catalog single source of truth: 13 public workflows including
+  `General Pipeline`, 12 native template adapters, and
+  `12 x 7 = 84` literature-workflow/core-species reference combinations.
+  `tests/test_release_workflows.py` executes the extracted workflow smoke
+  logic and rejects a stale 12-workflow catalog.
+- Targeted verification passed: `ruff check` and `ruff format --check` on
+  `tests/test_release_workflows.py`; `pytest --no-cov
+  tests/test_release_workflows.py` (`31 passed in 2.38s`); extracted
+  installed-wheel smoke
+  (`wheel=0.1.0 runtime=bundled workflows=13 native_adapters=12
+  reference_combinations=84`); `mkdocs build --strict`;
+  `verify-docs-i18n.py` (36 English and Chinese pages, 5392 internal links);
+  `verify-versioned-docs.py` (`dev`, `0.1.0`, `latest`, English and Chinese);
+  `git diff --check` and candidate-file hygiene audit.
+- Release commit `a7bce90f5375cf823dca8e892118fb9ecf8f2d6f`
+  (`fix(release): align wheel gate with public workflow catalog`) was pushed
+  to `QuaSiMoDooooo/glycornascout` `main`. GitHub Actions completed
+  successfully: Documentation run `50714504000` and CI run `50714504026`
+  (including Python 3.11/3.12/3.13 tests, lint/type/docs, distribution build
+  and release-candidate gates).
+- GitHub Pages published the `dev` update through the existing transaction:
+  `gh-pages` commit `1a922a23642bac9f10cb678288ae3097c38a7a0f`, containing
+  deploy commit `30dab00cc849267f70c703baa8db6461550524f0`. `versions.json`
+  keeps `dev` and `0.1.0` with alias `latest`; the General Pipeline page is
+  available under `dev` at
+  `https://quasimodooooo.github.io/glycornascout/dev/workflows/general-pipeline/`
+  and
+  `https://quasimodooooo.github.io/glycornascout/dev/zh/workflows/general-pipeline/`.
+  The existing `0.1.0`/`latest` pages remain the prior release documentation
+  and are not presented as this unreleased `dev` content.
+- Real Chrome checks covered both pages at desktop size and a 390 px narrow
+  viewport. The language menu switched in both directions, the narrow
+  navigation drawer exposed the workflow list, and each page had 42
+  same-origin links/assets with zero HTTP failures and no console errors or
+  warnings. The rendered text covered RNA-level enrichment and abundance,
+  SE/PE and concordant pairs, default no-UMI/no-trimming, explicit
+  `rpal-compatible` two-pass Cutadapt and R1 5' 12-nt UMI, custom Cutadapt,
+  `cutadapt-em-v2`, EM bounds, and QC/result outputs.
+- Scope confirmation: this release updated only package source, tests,
+  documentation and Pages deployment. No PyPI/TestPyPI upload, release tag,
+  formal Web code/configuration change or Web restart was performed. The
+  eight pre-existing `.orig` backups remain untracked and unmodified.
