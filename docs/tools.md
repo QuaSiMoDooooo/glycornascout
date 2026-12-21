@@ -99,6 +99,11 @@ The exporter reads the task's native `all-rtstop-sites.tsv`, separates
 oriented 51-nt windows from the task reference. Large groups are sampled with a
 fixed seed and recorded in `site-motif-summary.json`. Windows with fewer than
 26 known bases are removed before native parsing.
+Native site `reference_position` values are 0-based. For human Cell21
+Repeat branched sites, member RNA IDs are resolved through `repeat_segments.tsv`
+against the `Repeat_regions` container and checked against the recorded sequence
+SHA-256 before the oriented window is extracted; `sites.tsv` records the center
+as the 1-based `position` within the extracted window.
 `--flank` defaults to 25 bases per side and `--max-per-label` to 10,000 sites
 before filtering. Both options apply to extraction from a saved result. The
 motif scoring stage still uses a fixed 51-nt window. The default methods are

@@ -275,6 +275,68 @@ def _selected_fasta(path: Path, wanted: set[str]) -> dict[str, str]:
     return found
 
 
+def _repeat_reference_sequences(
+    fasta_path: Path,
+    segments_path: Path,
+) -> tuple[str, dict[str, str]]:
+    """Resolve admitted Cell21 repeat members from the assembled container."""
+    container = _selected_fasta(fasta_path, {"Repeat_regions"})["Repeat_regions"]
+    segments: dict[str, str] = {}
+    required = {
+        "source_reference_id",
+        "segment_start_0",
+        "segment_end_0",
+        "source_sequence_sha256",
+    }
+    try:
+        with open_utf8_text(
+            segments_path,
+            error_type=ResultError,
+            context=f"task repeat segment table {segments_path.name}",
+            newline="",
+        ) as stream:
+            reader = csv.DictReader(stream, delimiter="\t")
+            missing_columns = required - set(reader.fieldnames or [])
+            if missing_columns:
+                raise ResultError(
+                    f"{segments_path.name} is missing columns: "
+                    + ", ".join(sorted(missing_columns))
+                )
+            for row in reader:
+                member = (row.get("source_reference_id") or "").strip()
+                if not member or member == "Repeat_regions" or member in segments:
+                    raise ResultError(
+                        f"{segments_path.name} has an invalid or duplicate repeat member: "
+                        f"{member or '<empty>'}"
+                    )
+                try:
+                    start = int(row["segment_start_0"])
+                    end = int(row["segment_end_0"])
+                except (TypeError, ValueError):
+                    raise ResultError(
+                        f"{segments_path.name} has a non-integer repeat segment for {member}"
+                    ) from None
+                if start < 0 or end <= start or end > len(container):
+                    raise ResultError(
+                        f"{segments_path.name} has an invalid repeat segment window for {member}"
+                    )
+                sequence = container[start:end]
+                expected = (row.get("source_sequence_sha256") or "").strip()
+                if hashlib.sha256(sequence.encode("ascii")).hexdigest() != expected:
+                    raise ResultError(
+                        f"Task repeat member sequence differs from its source: {member}"
+                    )
+                segments[member] = sequence
+    except ResultError:
+        raise
+    except (OSError, UnicodeError, csv.Error, ValueError) as error:
+        message = public_native_label(str(error))
+        raise ResultError(f"Could not read task repeat segment table: {message}") from None
+    if not segments:
+        raise ResultError(f"{segments_path.name} contains no repeat members")
+    return container, segments
+
+
 def _padded_window(
     sequence: str,
     *,
@@ -294,6 +356,28 @@ def _padded_window(
     return _reverse_complement(window) if strand == "-" else window
 
 
+def _reference_window(
+    sequence: str,
+    *,
+    reference_position: str,
+    flank: int,
+    strand: str,
+) -> str:
+    """Use the native 0-based reference position as the window center."""
+    try:
+        position_0 = int(reference_position)
+    except (TypeError, ValueError):
+        raise ResultError("Site reference position must be an integer") from None
+    if position_0 < 0:
+        raise ResultError("Site reference position must be nonnegative")
+    return _padded_window(
+        sequence,
+        position_1=position_0 + 1,
+        flank=flank,
+        strand=strand,
+    )
+
+
 def _genome_interval(row: dict[str, str]) -> tuple[int, int]:
     """Return one validated 0-based half-open genomic interval."""
     public_id = public_native_identifier(row.get("site_id", "unknown"))
@@ -302,11 +386,11 @@ def _genome_interval(row: dict[str, str]) -> tuple[int, int]:
         position = int(raw_position)
     except (TypeError, ValueError):
         raise ResultError(
-            f"Genome site {public_id} needs a positive 1-based reference position"
+            f"Genome site {public_id} needs a nonnegative 0-based reference position"
         ) from None
-    if position < 1:
-        raise ResultError(f"Genome site {public_id} needs a positive 1-based reference position")
-    return position - 1, position
+    if position < 0:
+        raise ResultError(f"Genome site {public_id} needs a nonnegative 0-based reference position")
+    return position, position + 1
 
 
 def _genome_index(genome: Path, cache: Path, runtime: RuntimePaths) -> Path:
@@ -370,11 +454,11 @@ def _genome_windows(
             chrom = matches[0]
             _, position = _genome_interval(row)
             length = fasta.get_reference_length(chrom)
-            start = max(0, position - 1 - flank)
-            end = min(length, position + flank)
+            start = max(0, position - flank)
+            end = min(length, position + flank + 1)
             sequence = fasta.fetch(chrom, start, end).upper()
-            sequence = "N" * max(0, -(position - 1 - flank)) + sequence
-            sequence += "N" * max(0, position + flank - length)
+            sequence = "N" * max(0, -(position - flank)) + sequence
+            sequence += "N" * max(0, position + flank + 1 - length)
             if len(sequence) != 2 * flank + 1 or row["strand"] not in {"+", "-"}:
                 raise ResultError("Genome site window has invalid length or strand")
             result[row["site_id"]] = (
@@ -490,16 +574,41 @@ def prepare_site_motif_inputs(
             "HCV_JFH1": "HCV_JFH1_fasta",
             "retroviral": "retroviral_fasta",
         }
+        repeat_container: str | None = None
+        repeat_members: dict[str, str] | None = None
+        if "repeat_segments" in sources:
+            if "repeat_fasta" not in sources:
+                raise ResultError("The task repeat segment table requires a repeat FASTA container")
+            repeat_container, repeat_members = _repeat_reference_sequences(
+                sources["repeat_fasta"],
+                sources["repeat_segments"],
+            )
         for branch, values in branch_rows.items():
             role = role_for_branch.get(branch)
             if role is None or role not in sources:
                 raise ResultError(f"No task reference FASTA is declared for branch {branch!r}")
             path = sources[role]
-            sequences = _selected_fasta(path, {row["reference_id"] for row in values})
+            sequences = (
+                {}
+                if branch == "repeat" and repeat_members is not None
+                else _selected_fasta(path, {row["reference_id"] for row in values})
+            )
             for row in values:
-                sequences_by_site[row["site_id"]] = _padded_window(
-                    sequences[row["reference_id"]],
-                    position_1=int(row["reference_position"]),
+                reference_id = row["reference_id"]
+                if branch == "repeat" and repeat_members is not None:
+                    if reference_id == "Repeat_regions":
+                        sequence = repeat_container or ""
+                    elif reference_id in repeat_members:
+                        sequence = repeat_members[reference_id]
+                    else:
+                        raise ResultError(
+                            f"Task repeat segment table lacks requested member: {reference_id}"
+                        )
+                else:
+                    sequence = sequences[reference_id]
+                sequences_by_site[row["site_id"]] = _reference_window(
+                    sequence,
+                    reference_position=row["reference_position"],
                     flank=flank,
                     strand=row["strand"],
                 )
@@ -527,6 +636,7 @@ def prepare_site_motif_inputs(
         if role
         in {
             "repeat_fasta",
+            "repeat_segments",
             "trna_fasta",
             "genome",
             "DV_fasta",
@@ -639,6 +749,7 @@ def prepare_site_motif_inputs(
                 "cohort": selected_cohort,
                 "coordinate_system": {
                     "window_position": "1-based single-base center",
+                    "reference_position": "0-based",
                     "genomic_interval": "0-based half-open",
                 },
                 "window_nt": 2 * flank + 1,

@@ -90,6 +90,8 @@ glycornascout tool \
 来生成 AME 位置证据。运行前的 `doctor` 会报告这些依赖。
 
 导出器读取任务原生的 `all-rtstop-sites.tsv`，在选定 cohort 内分开 `site_enriched=True` 与 `False`，再从任务参考中提取带方向信息的 51-nt 窗口。大组按固定随机种子采样并记录到 `site-motif-summary.json`。已知碱基少于 26 个的窗口会在原生解析前删除。
+原生位点的 `reference_position` 为 0-based。人类 Cell21 Repeat 分支的成员 RNA ID
+会经 `repeat_segments.tsv` 映射到 `Repeat_regions` 容器中的区间，并在提取带方向窗口前按记录的序列 SHA-256 校验；`sites.tsv` 的 `position` 表示窗口内 1-based 中心位置。
 从保存结果提取时，`--flank` 默认为中心两侧各 25 nt，`--max-per-label` 默认为过滤前每种标签最多 10,000 个位点。
 motif 打分固定使用 51 nt 窗口，默认方法为 `ame,fimo,streme`。
 
