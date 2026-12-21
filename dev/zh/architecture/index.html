@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -416,6 +416,8 @@
       
         
       
+        
+      
     
     
     
@@ -485,6 +487,34 @@
     
   
     支持物种与数据源
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflows/general-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General Pipeline
   
 
     
@@ -1345,6 +1375,8 @@
       
         
       
+        
+      
     
     
     
@@ -1588,6 +1620,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../PROCESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    过程记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../release/" class="md-nav__link">
         
   
@@ -1811,7 +1871,15 @@
 <tbody>
 <tr>
 <td><code>catalog</code></td>
-<td>冻结的 12 套流程元数据和文献背景</td>
+<td>冻结的 12 套原生流程元数据，以及独立的 General Pipeline 公开入口</td>
+</tr>
+<tr>
+<td><code>general_config</code></td>
+<td>General Pipeline RNA 级配置、读段布局和预处理合同</td>
+</tr>
+<tr>
+<td><code>general_runtime</code></td>
+<td>General Pipeline 包内运行时调度与结果合同</td>
 </tr>
 <tr>
 <td><code>config</code></td>
@@ -1877,11 +1945,13 @@
 <ul>
 <li><code>src/glycornascout/resources/web-contract-snapshot.json</code> 是 package 侧用于发行测试的
   确定性快照；</li>
-<li><code>contracts/web-authority/2026-12-13/f1a17d4e/contract.json</code> 记录完整 Web 审阅基线，
-  覆盖流程、公开参数、84 个参考计划、结果字段、坐标与计量单位、下游工具和有意差异。</li>
-<li><code>contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json</code> 记录
+<li><code>contracts/web-authority/2026-12-20/beb0b43d/contract.json</code> 记录完整 Web 审阅基线，
+  覆盖 12 套原生流程、84 个参考计划、独立的 General Pipeline 公开合同、结果字段、
+  坐标与计量单位、下游工具、参数边界和有意差异。</li>
+<li><code>contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json</code> 记录
   WGA glycoRNA profiling 鉴定、GlycoRNA RT-stop mapping 推断和完整 Motif 工具在
-  隔离 Web 源码与安装态 wheel 上的双端执行结果。</li>
+  隔离 Web 源码与安装态 wheel 上的双端执行结果。较早的
+  <code>2026-12-13/f1a17d4e</code> authority 与收据保持原样，供历史比较。</li>
 </ul>
 <p>权威合同同时记录固定提交中的源码哈希、当前工作树哈希和已审阅工作树补丁摘要。
 因此，开发分支可以准确表达实际审阅的 Web 状态，而不会把它伪装成干净提交。wheel

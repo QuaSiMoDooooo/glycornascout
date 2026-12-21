@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -59,7 +59,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -414,6 +414,8 @@
       
         
       
+        
+      
     
     
     
@@ -483,6 +485,34 @@
     
   
     Supported species and sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflows/general-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General Pipeline
   
 
     
@@ -1343,6 +1373,8 @@
       
         
       
+        
+      
     
     
     
@@ -1586,6 +1618,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../PROCESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process log
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../release/" class="md-nav__link">
         
   
@@ -1809,7 +1869,15 @@
 <tbody>
 <tr>
 <td><code>catalog</code></td>
-<td>Frozen 12-workflow metadata and literature context</td>
+<td>Frozen 12 native-workflow metadata plus the independent General Pipeline entry</td>
+</tr>
+<tr>
+<td><code>general_config</code></td>
+<td>General Pipeline RNA-level configuration, read layout and preprocessing contract</td>
+</tr>
+<tr>
+<td><code>general_runtime</code></td>
+<td>General Pipeline bundled runtime dispatch and result contract</td>
 </tr>
 <tr>
 <td><code>config</code></td>
@@ -1884,14 +1952,15 @@ tests or reference identities.</p>
 <ul>
 <li><code>src/glycornascout/resources/web-contract-snapshot.json</code> is the deterministic
   package-side snapshot used by release tests;</li>
-<li><code>contracts/web-authority/2026-12-13/f1a17d4e/contract.json</code> records the full
-  reviewed Web baseline for workflows, public parameters, 84 reference plans,
-  result fields, coordinate and unit rules, downstream tools and intentional
-  differences.</li>
-<li><code>contracts/web-authority/2026-12-13/f1a17d4e/equivalence-receipt.json</code>
+<li><code>contracts/web-authority/2026-12-20/beb0b43d/contract.json</code> records the
+  reviewed Web baseline for the 12 native workflows, 84 reference plans, the
+  independent General Pipeline public contract, result fields, coordinate and
+  unit rules, downstream tools, parameter bounds and intentional differences.</li>
+<li><code>contracts/web-authority/2026-12-20/beb0b43d/equivalence-receipt.json</code>
   records the isolated Web-source and installed-wheel executions for WGA
   glycoRNA profiling identification, GlycoRNA RT-stop mapping inference and
-  the complete Motif tool.</li>
+  the complete Motif tool. The earlier <code>2026-12-13/f1a17d4e</code> authority and
+  receipt remain unchanged for historical comparison.</li>
 </ul>
 <p>The authority document records the committed source hashes, the current
 worktree hashes and a digest of the reviewed worktree patch. This permits a
@@ -1902,10 +1971,10 @@ snapshot and never reads the Web checkout.</p>
 <span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/export-web-contract-snapshot.py<span class="w"> </span>--check
 <span class="nv">PYTHONPATH</span><span class="o">=</span>src<span class="w"> </span>python<span class="w"> </span>scripts/check-web-authority-contract.py
 </code></pre></div>
-<p>The first command verifies the package snapshot can be regenerated from bundled
-contracts. The second validates the frozen cross-runtime evidence and its
-scientific digest. The third compares the snapshot field by field with the
-versioned Web authority. <code>production_cutover=false</code> remains mandatory;
+<p>The first command validates the frozen cross-runtime evidence and its scientific
+digest. The second verifies the package snapshot can be regenerated from bundled
+contracts. The third compares the snapshot field by field with the versioned
+Web authority. <code>production_cutover=false</code> remains mandatory;
 <code>production_equivalence_verified=true</code> means the three representative cases
 passed, not that every workflow or the production Web service was activated.</p>
 <h2 id="dependency-inversion">Dependency inversion<a class="headerlink" href="#dependency-inversion" title="Permanent link">&para;</a></h2>
