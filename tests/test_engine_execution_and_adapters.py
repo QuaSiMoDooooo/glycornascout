@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import zipfile
@@ -21,6 +22,7 @@ from glycornascout.engine import (
     WebserverEngine,
     _archive_reference_root,
     _execute_native,
+    _general_thread_environment,
     _publish_result_sections,
     _runtime_for,
 )
@@ -75,6 +77,19 @@ def _effective_config(path: Path, parameters: dict[str, int | float], monkeypatc
     helper = sys.modules.get("web_adapter_config")
     if helper is not None:
         helper._document.cache_clear()
+
+
+def test_general_thread_environment_sets_and_restores(monkeypatch) -> None:
+    monkeypatch.delenv("GLYCO_GENERAL_THREADS", raising=False)
+    with _general_thread_environment(8):
+        assert os.environ["GLYCO_GENERAL_THREADS"] == "8"
+    assert "GLYCO_GENERAL_THREADS" not in os.environ
+
+    monkeypatch.setenv("GLYCO_GENERAL_THREADS", "2")
+    with pytest.raises(RuntimeError), _general_thread_environment(6):
+        assert os.environ["GLYCO_GENERAL_THREADS"] == "6"
+        raise RuntimeError("synthetic failure")
+    assert os.environ["GLYCO_GENERAL_THREADS"] == "2"
 
 
 @pytest.mark.parametrize(

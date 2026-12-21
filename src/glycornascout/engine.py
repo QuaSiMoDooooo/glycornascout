@@ -12,8 +12,8 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from collections.abc import Callable, Mapping, Sequence
-from contextlib import AbstractContextManager
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import AbstractContextManager, contextmanager
 from copy import deepcopy
 from dataclasses import asdict, dataclass, replace
 from datetime import UTC, datetime
@@ -105,6 +105,20 @@ _RUN_STATE = ANALYSIS_RUN_STATE
 _RUN_LOCK = ANALYSIS_RUN_LOCK
 _PUBLIC_RESULTS = PUBLIC_RESULT_DIRECTORY
 _PUBLISH_TEMP_PREFIX = ".glycornascout-publish-"
+
+
+@contextmanager
+def _general_thread_environment(threads: int) -> Iterator[None]:
+    """Expose the validated public thread count to the General native runtime."""
+    previous = os.environ.get("GLYCO_GENERAL_THREADS")
+    os.environ["GLYCO_GENERAL_THREADS"] = str(threads)
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop("GLYCO_GENERAL_THREADS", None)
+        else:
+            os.environ["GLYCO_GENERAL_THREADS"] = previous
 
 
 @dataclass(frozen=True)
@@ -1895,14 +1909,15 @@ class WebserverEngine:
             input_files=files,
             source_input=source_input,
         )
-        general_pipeline._run_task(
-            output,
-            validated_design,
-            files,
-            dict(runtime_files),
-            compatibility=False,
-            selection=selection,
-        )
+        with _general_thread_environment(config.threads):
+            general_pipeline._run_task(
+                output,
+                validated_design,
+                files,
+                dict(runtime_files),
+                compatibility=False,
+                selection=selection,
+            )
         sanitize_general_outputs(output)
 
         repository = ResultRepository(
