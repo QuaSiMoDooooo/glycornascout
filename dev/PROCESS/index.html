@@ -1553,6 +1553,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-21t1037080800" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-21T10:37:08+08:00
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1662,6 +1673,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-21t1037080800" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-21T10:37:08+08:00
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1718,6 +1740,59 @@ remaining boundary.</p>
   work only changed the standalone package worktree; Web code, reference
   assets, MongoDB, production results and publication records were not
   modified. No push, release tag or PyPI upload was performed.</li>
+</ul>
+<h2 id="2026-12-21t1037080800">2026-12-21T10:37:08+08:00<a class="headerlink" href="#2026-12-21t1037080800" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Release baseline: package worktree
+  <code>tmp/glycornascout-web-sync-stage2-20261217</code>, branch
+  <code>codex/glycornascout-web-sync-stage2-20261217</code>, starting commit
+  <code>fefa148ef9563c6efd64f6d0d55f2fd619f8201e</code>. Remote <code>origin/main</code> was
+  <code>e3525a4299f0a8b51ed04d34550509dd81420473</code>, an ancestor of the local
+  release range, so the push was a normal fast-forward without rewriting
+  history.</li>
+<li><code>.github/workflows/wheel-gate.yml</code> now checks the installed package through
+  the catalog single source of truth: 13 public workflows including
+  <code>General Pipeline</code>, 12 native template adapters, and
+  <code>12 x 7 = 84</code> literature-workflow/core-species reference combinations.
+  <code>tests/test_release_workflows.py</code> executes the extracted workflow smoke
+  logic and rejects a stale 12-workflow catalog.</li>
+<li>Targeted verification passed: <code>ruff check</code> and <code>ruff format --check</code> on
+  <code>tests/test_release_workflows.py</code>; <code>pytest --no-cov
+  tests/test_release_workflows.py</code> (<code>31 passed in 2.38s</code>); extracted
+  installed-wheel smoke
+  (<code>wheel=0.1.0 runtime=bundled workflows=13 native_adapters=12
+  reference_combinations=84</code>); <code>mkdocs build --strict</code>;
+  <code>verify-docs-i18n.py</code> (36 English and Chinese pages, 5392 internal links);
+  <code>verify-versioned-docs.py</code> (<code>dev</code>, <code>0.1.0</code>, <code>latest</code>, English and Chinese);
+  <code>git diff --check</code> and candidate-file hygiene audit.</li>
+<li>Release commit <code>a7bce90f5375cf823dca8e892118fb9ecf8f2d6f</code>
+  (<code>fix(release): align wheel gate with public workflow catalog</code>) was pushed
+  to <code>QuaSiMoDooooo/glycornascout</code> <code>main</code>. GitHub Actions completed
+  successfully: Documentation run <code>50714504000</code> and CI run <code>50714504026</code>
+  (including Python 3.11/3.12/3.13 tests, lint/type/docs, distribution build
+  and release-candidate gates).</li>
+<li>GitHub Pages published the <code>dev</code> update through the existing transaction:
+  <code>gh-pages</code> commit <code>1a922a23642bac9f10cb678288ae3097c38a7a0f</code>, containing
+  deploy commit <code>30dab00cc849267f70c703baa8db6461550524f0</code>. <code>versions.json</code>
+  keeps <code>dev</code> and <code>0.1.0</code> with alias <code>latest</code>; the General Pipeline page is
+  available under <code>dev</code> at
+  <code>https://quasimodooooo.github.io/glycornascout/dev/workflows/general-pipeline/</code>
+  and
+  <code>https://quasimodooooo.github.io/glycornascout/dev/zh/workflows/general-pipeline/</code>.
+  The existing <code>0.1.0</code>/<code>latest</code> pages remain the prior release documentation
+  and are not presented as this unreleased <code>dev</code> content.</li>
+<li>Real Chrome checks covered both pages at desktop size and a 390 px narrow
+  viewport. The language menu switched in both directions, the narrow
+  navigation drawer exposed the workflow list, and each page had 42
+  same-origin links/assets with zero HTTP failures and no console errors or
+  warnings. The rendered text covered RNA-level enrichment and abundance,
+  SE/PE and concordant pairs, default no-UMI/no-trimming, explicit
+  <code>rpal-compatible</code> two-pass Cutadapt and R1 5' 12-nt UMI, custom Cutadapt,
+  <code>cutadapt-em-v2</code>, EM bounds, and QC/result outputs.</li>
+<li>Scope confirmation: this release updated only package source, tests,
+  documentation and Pages deployment. No PyPI/TestPyPI upload, release tag,
+  formal Web code/configuration change or Web restart was performed. The
+  eight pre-existing <code>.orig</code> backups remain untracked and unmodified.</li>
 </ul>
 
 
