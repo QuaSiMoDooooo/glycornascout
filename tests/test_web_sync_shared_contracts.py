@@ -128,10 +128,7 @@ def test_cell21_group_merge_keeps_duplicate_rna_identity(tmp_path: Path) -> None
     assert all(candidate == rna_id for candidate, rna_id in other.items())
 
 
-def test_cell21_group_prepare_backfills_fixed_filters_without_retiming(tmp_path: Path) -> None:
-    with activated_runtime(_bundled_runtime(tmp_path)):
-        group_runtime = importlib.import_module("glycoserver.group_runtime")
-    directory = tmp_path / "task"
+def _cell21_group_prepare_fixture(directory: Path) -> dict[str, object]:
     directory.mkdir()
     design = {
         "pipeline_id": "cell21",
@@ -148,6 +145,16 @@ def test_cell21_group_prepare_backfills_fixed_filters_without_retiming(tmp_path:
         "web_design": design,
     }
     (directory / "config.yaml").write_text(yaml.safe_dump(root_config), encoding="utf-8")
+    return design
+
+
+def test_cell21_group_prepare_backfills_legacy_effective_without_rewriting_config(
+    tmp_path: Path,
+) -> None:
+    with activated_runtime(_bundled_runtime(tmp_path)):
+        group_runtime = importlib.import_module("glycoserver.group_runtime")
+    directory = tmp_path / "task"
+    design = _cell21_group_prepare_fixture(directory)
     effective_path = directory / "analysis/groups/group-hela/analysis/native/config/effective.json"
     effective_path.parent.mkdir(parents=True)
     effective_path.write_text(json.dumps({"parameters": {"mapq_min": 30}}), encoding="utf-8")
@@ -157,11 +164,7 @@ def test_cell21_group_prepare_backfills_fixed_filters_without_retiming(tmp_path:
     group_config = yaml.safe_load(
         (directory / "analysis/groups/group-hela/config.yaml").read_text(encoding="utf-8")
     )
-    assert group_config["parameters"]["cell21_rtstop_filters"] == {
-        "repeat": "30",
-        "trna": "unique",
-        "genome": "30",
-    }
+    assert "cell21_rtstop_filters" not in group_config["parameters"]
     effective = json.loads(effective_path.read_text(encoding="utf-8"))
     assert effective["parameters"]["cell21_rtstop_filters"] == {
         "repeat": "30",
@@ -169,6 +172,26 @@ def test_cell21_group_prepare_backfills_fixed_filters_without_retiming(tmp_path:
         "genome": "30",
     }
     assert effective_path.stat().st_mtime_ns == fixed[1]
+
+
+def test_cell21_group_prepare_sets_fixed_filters_before_first_materialization(
+    tmp_path: Path,
+) -> None:
+    with activated_runtime(_bundled_runtime(tmp_path)):
+        group_runtime = importlib.import_module("glycoserver.group_runtime")
+    directory = tmp_path / "task"
+    design = _cell21_group_prepare_fixture(directory)
+    group_runtime.prepare(directory, design)
+    group_config = yaml.safe_load(
+        (directory / "analysis/groups/group-hela/config.yaml").read_text(encoding="utf-8")
+    )
+    assert group_config["parameters"]["cell21_rtstop_filters"] == {
+        "repeat": "30",
+        "trna": "unique",
+        "genome": "30",
+    }
+    effective_path = directory / "analysis/groups/group-hela/analysis/native/config/effective.json"
+    assert not effective_path.exists()
 
 
 def test_reference_identity_participates_in_result_cache_compatibility(tmp_path: Path) -> None:

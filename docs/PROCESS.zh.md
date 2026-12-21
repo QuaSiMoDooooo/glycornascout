@@ -161,3 +161,22 @@
   `tests/test_web_sync_shared_contracts.py` 共 26 项测试通过；
   `mypy --strict src/glycornascout/template_adapter.py` 通过；两个改动文件的
   Ruff 检查与格式检查通过；`git diff --check` 通过。
+
+
+## 2026-12-21T22:10:12+08:00
+
+- 复核首次场景 C 续跑后进一步收紧了旧 Cell21 任务的组级恢复逻辑。此前
+  修改会把 `cell21_rtstop_filters` 写入派生 `config.yaml`，从而改变
+  Snakemake `effective_configuration` 的参数快照，并可能使已完成的四个
+  HeLa 定量任务失效。本次在公开入口 FASTQ 验证阶段、尚未重新启动任何
+  科学命令前终止了该续跑进程。
+- 对已有组级 `effective.json` 的任务，`group_runtime` 现在保持派生
+  `config.yaml` 参数快照不变，仅补齐 effective 参数对象并恢复原时间戳，
+  使 cohort 规则采用固定的 Repeat MAPQ 30、tRNA unique 与 genome MAPQ 30
+  合同，同时继续复用已完成的样本定量。新任务仍在首次生成 effective
+  配置前写入固定映射；显式冲突值继续 fail-closed。
+- 更新聚焦回归，分别断言旧参数快照保持并补录 effective，以及首次物化前
+  写入固定过滤映射。
+- 验证结果：`tests/test_web_sync_shared_contracts.py` 共 7 项通过，
+  `git diff --check` 与 `py_compile` 通过；同步运行时模块既有 mypy 提示
+  保持不变。

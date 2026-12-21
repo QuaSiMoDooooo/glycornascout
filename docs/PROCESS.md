@@ -192,3 +192,25 @@ remaining boundary.
   `tests/test_web_sync_shared_contracts.py` passed (26 tests),
   `mypy --strict src/glycornascout/template_adapter.py` passed, Ruff check and
   format check passed for both modified files, and `git diff --check` passed.
+
+
+## 2026-12-21T22:10:12+08:00
+
+- Tightened the legacy Cell21 group recovery after reviewing the first resume
+  attempt. The previous change wrote `cell21_rtstop_filters` into derived
+  `config.yaml`, which changes the Snakemake `effective_configuration`
+  parameter snapshot and can invalidate the four already completed HeLa
+  quantification jobs. The process was stopped during public-entry FASTQ
+  validation, before any scientific command restarted.
+- For a task that already has a group-level `effective.json`, `group_runtime`
+  now preserves the derived `config.yaml` snapshot and backfills only the
+  effective parameter object, restoring the original file timestamp so the
+  cohort rule can consume the fixed Repeat MAPQ 30, tRNA unique and genome
+  MAPQ 30 contract without rerunning completed samples. New tasks still receive
+  the fixed mapping before their first effective configuration is materialized;
+  conflicting explicit values fail closed.
+- Updated the focused regression to assert both legacy-snapshot preservation
+  with effective backfill and first-materialization filter insertion.
+- Verification: seven tests in `tests/test_web_sync_shared_contracts.py`
+  passed, `git diff --check` passed and `py_compile` passed. Existing mypy
+  findings in the synchronized runtime module are unchanged.

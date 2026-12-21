@@ -219,9 +219,13 @@ def prepare(directory: str | Path, design: Mapping[str, Any],
         group_result = group_directory/'analysis/result'
         group_samples = group_directory/'native-samples.tsv'
         group_config = group_directory/'config.yaml'
+        effective_path = group_native/'config/effective.json'
         group_directory.mkdir(parents=True, exist_ok=True)
         current = copy.deepcopy(root_config)
-        cell21_paperlike = _ensure_cell21_filters(current)
+        cell21_paperlike = _prepare_cell21_filters(
+            current,
+            preserve_derived_config=effective_path.is_file(),
+        )
         current['samples'] = str(group_samples)
         current['output'] = str(group_native)
         current['web_design'] = group_design
@@ -232,25 +236,7 @@ def prepare(directory: str | Path, design: Mapping[str, Any],
         _write_tsv(group_samples, fields, [by_sample[sample] for sample in sample_ids])
         _write_yaml(group_config, current)
         if cell21_paperlike:
-            effective_path = group_native/'config/effective.json'
-            if effective_path.is_file():
-                original = effective_path.stat()
-                effective = json.loads(effective_path.read_text(encoding='utf-8'))
-                parameters = effective.get('parameters')
-                if not isinstance(parameters, dict):
-                    raise ValueError('Cell21 effective parameters must be an object')
-                existing = parameters.get('cell21_rtstop_filters')
-                if existing is not None and existing != _CELL21_HUMAN_FILTERS:
-                    raise ValueError(
-                        'Cell21 human fixed RT-stop filters differ from the reference contract'
-                    )
-                if existing is None:
-                    parameters['cell21_rtstop_filters'] = dict(_CELL21_HUMAN_FILTERS)
-                    _write_json(effective_path, effective)
-                    os.utime(
-                        effective_path,
-                        ns=(original.st_atime_ns, original.st_mtime_ns),
-                    )
+            _backfill_cell21_effective(effective_path)
         executions.append(GroupExecution(
             label=label,
             safe_id=safe_id,
@@ -300,7 +286,9 @@ def _update(store, job_id: str, **fields: Any) -> None:
         store.update(job_id, **fields)
 
 
-def _ensure_cell21_filters(config: dict[str, Any]) -> bool:
+def _prepare_cell21_filters(
+    config: dict[str, Any], *, preserve_derived_config: bool
+) -> bool:
     design = config.get('web_design') or {}
     contract = config.get('adapter_contract') or {}
     pipeline_id = design.get('pipeline_id') or contract.get('engine_key')
@@ -317,8 +305,33 @@ def _ensure_cell21_filters(config: dict[str, Any]) -> bool:
         raise ValueError(
             'Cell21 human fixed RT-stop filters differ from the reference contract'
         )
-    parameters['cell21_rtstop_filters'] = dict(_CELL21_HUMAN_FILTERS)
+    # Existing derived configs are an immutable Snakemake settings snapshot.
+    # Backfill effective.json instead so completed sample jobs remain reusable.
+    if existing is None and not preserve_derived_config:
+        parameters['cell21_rtstop_filters'] = dict(_CELL21_HUMAN_FILTERS)
     return True
+
+
+def _backfill_cell21_effective(effective_path: Path) -> None:
+    if not effective_path.is_file():
+        return
+    original = effective_path.stat()
+    effective = json.loads(effective_path.read_text(encoding='utf-8'))
+    parameters = effective.get('parameters')
+    if not isinstance(parameters, dict):
+        raise ValueError('Cell21 effective parameters must be an object')
+    existing = parameters.get('cell21_rtstop_filters')
+    if existing is not None and existing != _CELL21_HUMAN_FILTERS:
+        raise ValueError(
+            'Cell21 human fixed RT-stop filters differ from the reference contract'
+        )
+    if existing is None:
+        parameters['cell21_rtstop_filters'] = dict(_CELL21_HUMAN_FILTERS)
+        _write_json(effective_path, effective)
+        os.utime(
+            effective_path,
+            ns=(original.st_atime_ns, original.st_mtime_ns),
+        )
 
 
 def _log(logger: Callable[[Path, str], None] | None, directory: Path, message: str) -> None:
