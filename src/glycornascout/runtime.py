@@ -1221,6 +1221,9 @@ def activated_runtime(runtime: RuntimePaths) -> Iterator[RuntimePaths]:
                 "GLYCORNASCOUT_RUNTIME_MANIFEST_SHA256"
             ),
             "GLYCORNASCOUT_TOOL_PREFIX": os.environ.get("GLYCORNASCOUT_TOOL_PREFIX"),
+            "GLYCO_BOWTIE2": os.environ.get("GLYCO_BOWTIE2"),
+            "GLYCO_BOWTIE2_BUILD": os.environ.get("GLYCO_BOWTIE2_BUILD"),
+            "GLYCO_CUTADAPT": os.environ.get("GLYCO_CUTADAPT"),
             "PYTHONDONTWRITEBYTECODE": os.environ.get("PYTHONDONTWRITEBYTECODE"),
             "PYTHONPATH": os.environ.get("PYTHONPATH"),
             "PATH": os.environ.get("PATH"),
@@ -1259,6 +1262,16 @@ def activated_runtime(runtime: RuntimePaths) -> Iterator[RuntimePaths]:
         if inherited_path:
             active_paths.append(inherited_path)
         os.environ["PATH"] = os.pathsep.join(active_paths)
+        for variable, executable in (
+            ("GLYCO_BOWTIE2", "bowtie2"),
+            ("GLYCO_BOWTIE2_BUILD", "bowtie2-build"),
+            ("GLYCO_CUTADAPT", "cutadapt"),
+        ):
+            if variable in os.environ:
+                continue
+            selected = runtime.binary(executable)
+            if selected is not None:
+                os.environ[variable] = str(selected)
         sys.path.insert(0, str(runtime.glycoserver_root))
         try:
             yield runtime

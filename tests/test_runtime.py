@@ -10,6 +10,7 @@ import tarfile
 import threading
 import time
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -479,6 +480,38 @@ def test_activated_runtime_disables_bytecode_writes_and_restores_state(
 
     assert sys.dont_write_bytecode is previous_dont_write_bytecode
     assert "PYTHONDONTWRITEBYTECODE" not in os.environ
+
+
+def test_activated_runtime_binds_general_tools_from_tool_prefix(
+    tmp_path: Path, monkeypatch
+) -> None:
+    for variable in (
+        "GLYCO_BOWTIE2",
+        "GLYCO_BOWTIE2_BUILD",
+        "GLYCO_CUTADAPT",
+    ):
+        monkeypatch.delenv(variable, raising=False)
+    monkeypatch.setenv("GLYCORNASCOUT_HOME", str(tmp_path / "home"))
+    prefix = tmp_path / "tools"
+    (prefix / "bin").mkdir(parents=True)
+    for name in ("bowtie2", "bowtie2-build", "cutadapt"):
+        executable = prefix / "bin" / name
+        executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        executable.chmod(0o755)
+
+    runtime = replace(discover_runtime(), tool_prefix=prefix, environment_prefix=prefix)
+    with activated_runtime(runtime):
+        assert os.environ["GLYCO_BOWTIE2"] == str(prefix / "bin/bowtie2")
+        assert os.environ["GLYCO_BOWTIE2_BUILD"] == str(prefix / "bin/bowtie2-build")
+        assert os.environ["GLYCO_CUTADAPT"] == str(prefix / "bin/cutadapt")
+        general_tools = importlib.import_module("glycoserver.general_tools")
+        assert (
+            Path(general_tools.resolve("bowtie2-build")) == (prefix / "bin/bowtie2-build").resolve()
+        )
+
+    assert "GLYCO_BOWTIE2" not in os.environ
+    assert "GLYCO_BOWTIE2_BUILD" not in os.environ
+    assert "GLYCO_CUTADAPT" not in os.environ
 
 
 def test_activated_runtime_serializes_concurrent_process_state(tmp_path: Path) -> None:
