@@ -14,6 +14,7 @@ from typing import Any
 
 from glycornascout.catalog import workflow_by_id
 from glycornascout.errors import ResultError
+from glycornascout.paths import normalize_lexical_path
 from glycornascout.runtime import public_native_record
 
 COLORS = (
@@ -124,7 +125,7 @@ def generate_result_report(
     public_text: Callable[[str, dict[str, str]], str] | None = None,
 ) -> Path:
     """Write a self-contained HTML report and return its path."""
-    job = Path(job_directory).expanduser().resolve()
+    job = normalize_lexical_path(job_directory)
     result = job / "analysis/result"
     candidates = _table(result / "candidates.tsv")
     evidence = _table(result / "evidence.tsv")
@@ -169,9 +170,7 @@ def generate_result_report(
         else Counter(row.get("rna_type") or "Unspecified" for row in candidates)
     )
     workflow = workflow_by_id(workflow_id)
-    output = (
-        Path(destination).expanduser().resolve() if destination is not None else job / "report.html"
-    )
+    output = normalize_lexical_path(destination) if destination is not None else job / "report.html"
     output.parent.mkdir(parents=True, exist_ok=True)
     table_rows = "".join(
         "<tr>"

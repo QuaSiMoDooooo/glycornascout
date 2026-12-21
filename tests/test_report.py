@@ -61,3 +61,36 @@ def test_report_is_self_contained_and_uses_public_identifiers(tmp_path: Path) ->
     assert "Candidate-000002" in text and "SEQ_" not in text
     assert "sha256" not in text.lower()
     assert "ACGT" not in text
+
+
+def test_report_preserves_lexical_task_path_through_symlink(tmp_path: Path) -> None:
+    physical = tmp_path / "tank" / "job"
+    result = physical / "analysis/result"
+    result.mkdir(parents=True)
+    (result / "candidates.tsv").write_text(
+        "candidate_id\trna_id\trna_name\trna_type\tsequence\tevidence_state\n",
+        encoding="utf-8",
+    )
+    (result / "evidence.tsv").write_text(
+        "candidate_id\tevidence_level\tcondition\tcount\n",
+        encoding="utf-8",
+    )
+    (result / "candidate-annotations.json").write_text(
+        json.dumps({"candidates": {}}),
+        encoding="utf-8",
+    )
+    lexical = tmp_path / "mapped" / "job"
+    lexical.parent.mkdir()
+    lexical.symlink_to(physical, target_is_directory=True)
+
+    report = generate_result_report(
+        lexical,
+        workflow_id="WGA-glycoRNA-profiling",
+        species="mouse",
+    )
+
+    assert report == lexical / "report.html"
+    assert report.relative_to(lexical) == Path("report.html")
+    assert report.read_text(encoding="utf-8") == (physical / "report.html").read_text(
+        encoding="utf-8"
+    )
