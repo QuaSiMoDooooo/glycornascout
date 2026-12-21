@@ -129,3 +129,20 @@
   全部通过。
 - 失败尝试中已完成的 HeLa 定量文件保留在隔离评估树内，未删除任何上游
   定量结果。
+
+
+## 2026-12-21T21:53:28+08:00
+
+- 恢复已绑定的场景 C 任务时发现上一轮失败尝试遗留的派生配置缺口：根任务
+  合同早于固定 `cell21_rtstop_filters` 的写入且必须保持不可变，因此
+  `group_runtime` 需在按声明的 `cell21-paperlike-repeat-trna-v1` 参考
+  schema 派生组级配置时应用固定的 Repeat MAPQ 30、tRNA unique 和 genome
+  MAPQ 30 映射。
+- 既有组级 `effective.json` 仅在缺少该过滤映射时补录，并保留原时间戳，
+  使 Snakemake 复用已完成的样本定量，仅执行缺失的 cohort 和组级阶段；
+  显式过滤值冲突时继续 fail-closed。
+- 新增聚焦回归，覆盖组级配置派生、effective 参数补录、时间戳保持及固定
+  过滤值。
+- 验证结果：`tests/test_web_sync_shared_contracts.py` 通过；该测试文件的
+  `ruff check` 与 `ruff format --check` 通过；`git diff --check` 通过。
+  同步运行时模块既有 lint 提示保持不变。

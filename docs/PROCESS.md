@@ -154,3 +154,23 @@ remaining boundary.
   changed files and `git diff --check` passed.
 - The completed HeLa quantification files from the failed attempt remain in
   the isolated evaluation tree; no upstream quantification result was removed.
+
+
+## 2026-12-21T21:53:28+08:00
+
+- Resuming the bound scenario C task exposed a derived-config gap left by the
+  earlier failed attempt: the root task contract predates the fixed
+  `cell21_rtstop_filters` write and remains immutable, so `group_runtime`
+  must apply the fixed Repeat MAPQ 30, tRNA unique and genome MAPQ 30 mapping
+  when deriving group configurations from the declared
+  `cell21-paperlike-repeat-trna-v1` reference schema.
+- Existing group-level `effective.json` files are backfilled only when the
+  filter mapping is absent, and their timestamps are preserved so Snakemake
+  reuses already completed sample quantification and runs only the missing
+  cohort and group stages. Conflicting explicit filter values fail closed.
+- Added a focused regression covering derived group configuration, effective
+  parameter backfill, retained mtime and fixed-filter values.
+- Verification: `tests/test_web_sync_shared_contracts.py` passed;
+  `ruff check` and `ruff format --check` passed for the test file;
+  `git diff --check` passed. Existing lint findings in the synchronized
+  runtime module remain unchanged.

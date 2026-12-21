@@ -5,11 +5,13 @@ from __future__ import annotations
 import csv
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import yaml
 
 from glycornascout.runtime import RuntimePaths, activated_runtime
 
@@ -124,6 +126,49 @@ def test_cell21_group_merge_keeps_duplicate_rna_identity(tmp_path: Path) -> None
     other = _merge_group_candidates(tmp_path, "rpal")
     assert set(cell21.values()) == {"URS-shared"}
     assert all(candidate == rna_id for candidate, rna_id in other.items())
+
+
+def test_cell21_group_prepare_backfills_fixed_filters_without_retiming(tmp_path: Path) -> None:
+    with activated_runtime(_bundled_runtime(tmp_path)):
+        group_runtime = importlib.import_module("glycoserver.group_runtime")
+    directory = tmp_path / "task"
+    directory.mkdir()
+    design = {
+        "pipeline_id": "cell21",
+        "samples": [{"sample_id": "S1", "group_id": "HeLa"}],
+    }
+    with (directory / "native-samples.tsv").open("w", encoding="utf-8") as stream:
+        stream.write("sample\tgroup_id\nS1\tHeLa\n")
+    root_config = {
+        "samples": str(directory / "native-samples.tsv"),
+        "files": {},
+        "parameters": {"mapq_min": 30},
+        "reference_schema": "cell21-paperlike-repeat-trna-v1",
+        "adapter_contract": {"engine_key": "cell21"},
+        "web_design": design,
+    }
+    (directory / "config.yaml").write_text(yaml.safe_dump(root_config), encoding="utf-8")
+    effective_path = directory / "analysis/groups/group-hela/analysis/native/config/effective.json"
+    effective_path.parent.mkdir(parents=True)
+    effective_path.write_text(json.dumps({"parameters": {"mapq_min": 30}}), encoding="utf-8")
+    fixed = (1_700_000_000_000_000_000, 1_700_000_000_000_000_000)
+    os.utime(effective_path, ns=fixed)
+    group_runtime.prepare(directory, design)
+    group_config = yaml.safe_load(
+        (directory / "analysis/groups/group-hela/config.yaml").read_text(encoding="utf-8")
+    )
+    assert group_config["parameters"]["cell21_rtstop_filters"] == {
+        "repeat": "30",
+        "trna": "unique",
+        "genome": "30",
+    }
+    effective = json.loads(effective_path.read_text(encoding="utf-8"))
+    assert effective["parameters"]["cell21_rtstop_filters"] == {
+        "repeat": "30",
+        "trna": "unique",
+        "genome": "30",
+    }
+    assert effective_path.stat().st_mtime_ns == fixed[1]
 
 
 def test_reference_identity_participates_in_result_cache_compatibility(tmp_path: Path) -> None:
