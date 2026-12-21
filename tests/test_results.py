@@ -222,6 +222,29 @@ def test_schema3_repository_revalidates_after_open(tmp_path: Path) -> None:
         repository.candidates()
 
 
+def test_schema3_native_export_reads_task_result_archive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repository = _schema3_repository(tmp_path)
+    native = tmp_path / "analysis/result"
+    native.mkdir(parents=True)
+    archive_path = native / "native-results.tar.gz"
+    with tarfile.open(archive_path, "w:gz") as archive:
+        data = b'{"workflow":"general"}\n'
+        member = tarfile.TarInfo("summary.json")
+        member.size = len(data)
+        archive.addfile(member, io.BytesIO(data))
+    monkeypatch.setattr("glycornascout.results.activated_runtime", lambda runtime: nullcontext())
+    projection = ModuleType("glycoserver.public_results")
+    projection.public_native_archive = lambda path, candidates: None
+    monkeypatch.setitem(sys.modules, projection.__name__, projection)
+    repository.runtime = object()
+    exported = repository.export_artifact("native", tmp_path / "exported-native.tar.gz")
+    with tarfile.open(exported, "r:gz") as archive:
+        assert json.load(archive.extractfile("summary.json")) == {"workflow": "General Pipeline"}
+    assert archive_path.is_file()
+
+
 @pytest.mark.parametrize(
     ("kind", "filename", "payload", "message"),
     [

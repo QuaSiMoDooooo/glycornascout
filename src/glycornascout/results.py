@@ -785,6 +785,8 @@ class ResultRepository:
                             from glycoserver.public_results import public_native_archive
 
                             archive = self.result_dir / "native-results.tar.gz"
+                            if not archive.is_file() and self._validated_public_result:
+                                archive = self.root / "analysis/result/native-results.tar.gz"
                             if not archive.is_file():
                                 raise ResultError("The saved native result archive is unavailable")
                             projected = public_native_archive(archive, self.candidates_path)

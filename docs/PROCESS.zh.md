@@ -72,3 +72,21 @@
 - 范围确认：本次发布只更新包源码、测试、文档与 Pages 部署；未上传
   PyPI/TestPyPI，未创建发布标签，未修改正式 Web 代码或配置，也未重启
   Web。8 个既有 `.orig` 备份继续保留为未跟踪文件，未被修改或提交。
+
+## 2026-12-21T17:33:40+08:00
+
+- 真实应用端到端结果消费发现，`ResultRepository.export_artifact("native",
+  ...)` 只在 `analysis/public/native-results.tar.gz` 查找归档；已完成
+  General Pipeline 任务的 schema 3 回执将归档保存在
+  `analysis/result/native-results.tar.gz`，导致文档声明的 `native` 导出
+  在已提交结果上失败。
+- `results.py` 现在对通过校验的公开回执回退到任务自身的
+  `analysis/result/native-results.tar.gz`；导出仍沿用既有公开投影，对成员
+  名与内部别名进行脱敏后再写出归档。
+- 在 `tests/test_results.py` 新增 schema 3 回归：从任务自身归档执行
+  `native` 导出，并验证内部流程别名被投影为公开名称 `General Pipeline`。
+- 验证结果：`pytest --no-cov -q tests/test_results.py`（30 项通过）、
+  `mypy --strict src`（35 个源文件无问题）、两个改动文件的 Ruff 检查与
+  格式检查、`git diff --check`。
+- 范围：本次只修复导出路径，不修改任何科学执行或预处理代码，因此不
+  重复已完成的 FASTQ 完整执行。

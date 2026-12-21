@@ -89,3 +89,23 @@ remaining boundary.
   documentation and Pages deployment. No PyPI/TestPyPI upload, release tag,
   formal Web code/configuration change or Web restart was performed. The
   eight pre-existing `.orig` backups remain untracked and unmodified.
+
+## 2026-12-21T17:33:40+08:00
+
+- Real-world end-to-end result consumption found that
+  `ResultRepository.export_artifact("native", ...)` searched only
+  `analysis/public/native-results.tar.gz`. Schema-3 committed results store
+  the archive at `analysis/result/native-results.tar.gz`, so the documented
+  `native` export failed for completed General Pipeline results.
+- `results.py` now falls back to the task-local
+  `analysis/result/native-results.tar.gz` when a validated public receipt has
+  no public archive. The existing public projection still sanitizes member
+  names and values before writing the exported archive.
+- Added a schema-3 regression in `tests/test_results.py` that exports the
+  task-local archive and checks internal workflow aliases are projected to
+  the public `General Pipeline` label.
+- Verification: `pytest --no-cov -q tests/test_results.py` (`30 passed`),
+  `mypy --strict src` (`Success: no issues found in 35 source files`), Ruff
+  check/format on the two changed files, and `git diff --check`.
+- Scope: this is an export-path fix only; no scientific execution or
+  preprocessing code changed, so completed FASTQ runs are not repeated.
