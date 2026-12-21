@@ -250,6 +250,50 @@ def test_materialize_native_template_updates_config_and_receipt(
     assert receipt["adapter_contract"] == {"engine_key": "merr"}
 
 
+def test_materialize_native_template_reuses_verified_bound_task(
+    tmp_path: Path, monkeypatch
+) -> None:
+    output = _bound_task(tmp_path)
+    design = {
+        "pipeline_id": "merr",
+        "species": "custom",
+        "assembly": "synthetic-v1",
+        "reference_source": "custom",
+        "analysis_parameters": {"minimum_reads": 1},
+        "adapter_parameters": {"minimum_reads": 1},
+    }
+    config_path = output / "config.yaml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config["web_design"] = design
+    config_path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8")
+    _refresh_bound_config_hash(output)
+    before = config_path.read_bytes()
+
+    _install_materializer(
+        monkeypatch,
+        lambda *args, **kwargs: pytest.fail("bound task was restaged"),
+    )
+    path = adapter_module.materialize_native_template(
+        output,
+        design,
+        {"reference_bundle": str(output / "reference.zip")},
+        type_subset=False,
+        saved_design=design,
+    )
+    assert path == config_path
+    assert config_path.read_bytes() == before
+
+    changed = {**design, "analysis_parameters": {"minimum_reads": 2}}
+    with pytest.raises(WorkflowError, match="differs from the requested task design"):
+        adapter_module.materialize_native_template(
+            output,
+            design,
+            {"reference_bundle": str(output / "reference.zip")},
+            type_subset=False,
+            saved_design=changed,
+        )
+
+
 def test_verify_bound_task_rejects_config_binding_and_payload_tampering(tmp_path: Path) -> None:
     output = _bound_task(tmp_path)
     adapter_module.verify_bound_task(output)

@@ -134,3 +134,23 @@ remaining boundary.
 - The aborted scenario C ordinary-unified attempt and its reference build
   directory were retained in the scratch tree; the correct method reference
   must be rebuilt before restarting the eight-run execution.
+
+## 2026-12-21T21:40:03+08:00
+
+- Scenario C exposed two package-side task-binding defects. The sealed task
+  writer omitted the fixed `cell21_rtstop_filters` mapping for the human
+  `cell21-paperlike-repeat-trna-v1` reference, so quantification defaulted to
+  the correct `unique` tRNA filter while cohort analysis expected `30`.
+  `uploaded_task.py` now writes the fixed Repeat MAPQ 30, tRNA unique, genome
+  MAPQ 30 mapping and rejects non-30 paperlike MAPQ values.
+- A retry on an already `bound` literature task called `stage_template`
+  again against an existing task directory. `materialize_native_template()`
+  now verifies the bound task first, reuses its immutable `config.yaml`, and
+  rejects a changed public design instead of restaging.
+- Added regressions for the Cell21 filter contract, nonstandard MAPQ
+  rejection, verified bound-task reuse and changed-design rejection.
+- Verification: targeted `pytest --no-cov` suite (124 passed),
+  `mypy --strict` on both changed modules, Ruff check/format on the four
+  changed files and `git diff --check` passed.
+- The completed HeLa quantification files from the failed attempt remain in
+  the isolated evaluation tree; no upstream quantification result was removed.

@@ -300,6 +300,9 @@ def test_make_sealed_task_propagates_paperlike_reference_contract(
     fixture = _fixture(tmp_path, monkeypatch)
     fixture.raw.defaults["cell21"] = {"minimum_reads": 1}
     fixture.design.update(pipeline_id="cell21", species="human")
+    fixture.design["adapter_parameters"] = {"mapq": 30}
+    fixture.design["analysis_parameters"] = {"mapq": 30}
+    monkeypatch.setattr(module, "adapter_parameters", lambda pid, values: {"mapq": 30})
     fixture.custom_manifest.update(
         pipeline_id="cell21",
         species="human",
@@ -319,9 +322,37 @@ def test_make_sealed_task_propagates_paperlike_reference_contract(
     assert cfg["reference_revision"] == module._PAPERLIKE_REVISION
     assert cfg["reference_schema"] == module._PAPERLIKE_SCHEMA
     assert cfg["uploaded_reference"]["schema"] == module._PAPERLIKE_SCHEMA
+    assert cfg["parameters"]["cell21_rtstop_filters"] == {
+        "repeat": "30",
+        "trna": "unique",
+        "genome": "30",
+    }
     assert references["reference_schema"] == module._PAPERLIKE_SCHEMA
     assert receipt["reference_schema"] == module._PAPERLIKE_SCHEMA
     assert fixture.design["reference_revision"] == module._PAPERLIKE_REVISION
+
+
+def test_make_sealed_task_rejects_nonstandard_human_cell21_mapq(
+    tmp_path: Path, monkeypatch
+) -> None:
+    fixture = _fixture(tmp_path, monkeypatch)
+    fixture.raw.defaults["cell21"] = {"minimum_reads": 1}
+    fixture.design.update(pipeline_id="cell21", species="human")
+    fixture.design["adapter_parameters"] = {"mapq": 29}
+    fixture.design["analysis_parameters"] = {"mapq": 29}
+    monkeypatch.setattr(module, "adapter_parameters", lambda pid, values: {"mapq": 29})
+    fixture.custom_manifest.update(
+        pipeline_id="cell21",
+        species="human",
+        reference_revision=module._PAPERLIKE_REVISION,
+        reference_schema=module._PAPERLIKE_SCHEMA,
+    )
+    output = tmp_path / "task"
+    output.mkdir()
+    with pytest.raises(WorkflowError, match="MAPQ 30"):
+        module.make_sealed_task(
+            SimpleNamespace(raw=fixture.raw), output, fixture.design, fixture.paths
+        )
 
 
 def test_make_sealed_task_rejects_conflicting_or_nonhuman_paperlike_reference(

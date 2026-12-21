@@ -111,3 +111,21 @@
   检查通过；`git diff --check` 通过。
 - 已中止的场景 C 普通 unified 尝试及其参考构建目录保留在临时评估树中；
   重新启动八 run 执行前必须重建正确的方法参考。
+
+## 2026-12-21T21:40:03+08:00
+
+- 场景 C 暴露了 package 侧两处任务绑定缺陷。封存任务写入器遗漏了人类
+  `cell21-paperlike-repeat-trna-v1` 参考的固定 `cell21_rtstop_filters`
+  映射，导致定量层按默认值正确使用 tRNA `unique`，而 cohort 层却按
+  `30` 校验。`uploaded_task.py` 现在写入固定的 Repeat MAPQ 30、tRNA
+  unique、genome MAPQ 30 映射，并拒绝 paperlike 参考下非 30 的 MAPQ。
+- 已 `bound` 文献任务重试时再次对既有任务目录调用 `stage_template`。
+  `materialize_native_template()` 现在先校验绑定任务，再复用不可变的
+  `config.yaml`；公开设计变化时直接拒绝，不再重新 staging。
+- 新增 Cell21 过滤合同、非标准 MAPQ 拒绝、已绑定任务复用与公开设计
+  变化拒绝的回归测试。
+- 验证结果：定向 `pytest --no-cov`（124 项通过）、两个改动模块的
+  `mypy --strict`、四个改动文件的 Ruff 检查与格式检查、`git diff --check`
+  全部通过。
+- 失败尝试中已完成的 HeLa 定量文件保留在隔离评估树内，未删除任何上游
+  定量结果。

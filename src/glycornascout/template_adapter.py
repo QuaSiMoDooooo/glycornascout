@@ -42,6 +42,20 @@ def materialize_native_template(
     """Bind one registered adapter without editing source by textual anchors."""
     binding = deepcopy(design)
     verify_bound_task(output)
+    effective_path = output / "effective.json"
+    if effective_path.exists():
+        effective = _read_json_mapping(effective_path, "effective plan")
+        if effective.get("status") == "bound":
+            if effective.get("workflow") == GENERAL_PIPELINE:
+                raise WorkflowError("General Pipeline uses its package-owned binding path")
+            config_path = _task_file(output, "config.yaml")
+            config = _read_yaml_mapping(
+                _read_regular_bytes(config_path, "bound task configuration"),
+                config_path,
+            )
+            if config.get("web_design") != saved_design:
+                raise WorkflowError("Bound native template differs from the requested task design")
+            return config_path
     previous = set(output.iterdir())
     try:
         path = _make_task_config(

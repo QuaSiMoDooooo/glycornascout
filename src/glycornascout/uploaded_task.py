@@ -23,6 +23,7 @@ from glycornascout.runtime import RuntimePaths, workflow_from_engine
 _TASK_MODULE_SHA = "1b3ec6e7744f6cd5137cc7056b1167de792a29b81fd62f9211005f48a5f32ecb"
 _PAPERLIKE_REVISION = "paperlike-unified-sources-v3"
 _PAPERLIKE_SCHEMA = "cell21-paperlike-repeat-trna-v1"
+_CELL21_HUMAN_FILTERS = {"repeat": "30", "trna": "unique", "genome": "30"}
 
 
 def _task_helpers(base: Path) -> ModuleType:
@@ -142,6 +143,16 @@ def make_sealed_task(
         raise WorkflowError("Native adapter parameters must be an object")
     values = adapter_parameters(pid, submitted)
     cfg["adapter_parameters"] = values
+    if pid == "cell21" and manifest.get("reference_schema") == _PAPERLIKE_SCHEMA:
+        if values.get("mapq") != 30:
+            raise WorkflowError(
+                "Human Cell21 analyses require MAPQ 30 for Repeat and genome; "
+                "tRNA uses unique mapping"
+            )
+        parameters = cfg.setdefault("parameters", {})
+        if not isinstance(parameters, dict):
+            raise WorkflowError("Native configuration parameters must be an object")
+        parameters["cell21_rtstop_filters"] = dict(_CELL21_HUMAN_FILTERS)
     adapter = adapter_spec(pid)
     cfg["adapter_contract"] = {
         "schema_version": 1,
