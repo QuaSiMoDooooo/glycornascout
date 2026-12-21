@@ -235,3 +235,22 @@ remaining boundary.
   check. On the real preserved 6.3 GiB reference, `build_reference()` reused
   the completed build in 2.65 seconds with no file changes; `py_compile` and
   `git diff --check` passed.
+
+
+## 2026-12-22T01:44:26+08:00
+
+- The real WGA Cell24 evaluation exposed a public-boundary rejection of an
+  official source-only `mouse.zip`: its `web-reference.json` declares the
+  registered internal `pipeline_id: cell24`, while execution was routed through
+  `native_reference_bundle()`, which only allows a public `workflow_id`.
+- Added `source_reference_bundle()` for user-supplied source-only ZIP inputs.
+  It accepts a matching public `workflow_id` or the exact registered native
+  `pipeline_id` for the selected workflow, rejects missing or mismatched
+  identities, and leaves the original archive unchanged. Execution now uses
+  this boundary before native staging; `native_reference_bundle()` remains
+  strict for public task-runtime bundles.
+- Added helper acceptance/rejection tests and engine parameterization for both
+  manifest forms. Focused pytest for runtime, engine runtime contract, public
+  contract sanitization and public manifest runtime passed (108 tests); Ruff
+  check/format, mypy strict on the two changed source modules and
+  `git diff --check` passed.

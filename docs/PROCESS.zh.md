@@ -197,3 +197,19 @@
   清单与文件哈希一致性检查；在真实保留的 6.3 GiB 参考上，
   `build_reference()` 以 2.65 秒复用已完成构建且未改动任何文件；
   `py_compile` 与 `git diff --check` 通过。
+
+
+## 2026-12-22T01:44:26+08:00
+
+- 真实 WGA Cell24 评估在正式计算前暴露了公开输入边界缺陷：正式 source-only
+  `mouse.zip` 的 `web-reference.json` 声明已登记的精确内部
+  `pipeline_id: cell24`，而执行入口此前调用仅接受公开 `workflow_id` 的
+  `native_reference_bundle()`，因此合法输入被拒绝。
+- 新增面向用户 source-only ZIP 的 `source_reference_bundle()`：接受与所选流程
+  匹配的公开 `workflow_id` 或精确注册的内部 `pipeline_id`，拒绝缺失或错配身份，
+  且不改写原始归档。执行入口改由该边界校验后再进入 native staging；
+  `native_reference_bundle()` 继续严格约束公开任务运行时 bundle。
+- 新增辅助函数接受／拒绝回归，并将引擎接入测试参数化为公开与内部两种 manifest。
+  聚焦 pytest（runtime、engine runtime contract、public contract sanitization、
+  public manifest runtime）共 108 项通过；Ruff 检查与格式、两个改动源码模块的
+  mypy strict 及 `git diff --check` 均通过。

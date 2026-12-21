@@ -262,6 +262,34 @@ def public_reference_bundle(
     return _rewrite_reference_manifest(source, manifest, destination=target)
 
 
+def source_reference_bundle(path: str | Path, public_id: str) -> Path:
+    """Validate a source-only ZIP that declares either public or registered native identity."""
+    source = Path(path)
+    workflow = workflow_by_id(public_id)
+    expected_native = engine_key(workflow.public_id)
+    with zipfile.ZipFile(source) as archive:
+        try:
+            manifest_info = archive.getinfo("web-reference.json")
+        except KeyError:
+            return source.resolve()
+        if manifest_info.file_size > 65_536:
+            raise ConfigurationError("Reference bundle manifest exceeds 64 KiB")
+        manifest = json.loads(archive.read(manifest_info))
+    if not isinstance(manifest, dict):
+        raise ConfigurationError("Reference bundle manifest must be a JSON object")
+    declared_public = manifest.get("workflow_id")
+    declared_native = manifest.get("pipeline_id")
+    if declared_public is None and declared_native is None:
+        raise ConfigurationError("Reference bundle must declare a workflow identity")
+    if declared_public is not None and declared_public != workflow.public_id:
+        raise ConfigurationError(
+            "Reference bundle public workflow ID does not match the selected workflow"
+        )
+    if declared_native is not None and declared_native != expected_native:
+        raise ConfigurationError("Reference bundle workflow does not match the selected workflow")
+    return source.resolve()
+
+
 def native_reference_bundle(
     path: str | Path,
     public_id: str,

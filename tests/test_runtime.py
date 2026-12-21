@@ -380,6 +380,34 @@ def test_activated_runtime_switches_same_named_package_without_module_leak(
     assert "glycoserver" not in sys.modules
 
 
+def test_source_reference_bundle_accepts_registered_public_or_native_identity(
+    tmp_path: Path,
+) -> None:
+    for manifest in (
+        {"workflow_id": "WGA-glycoRNA-profiling"},
+        {"pipeline_id": "cell24"},
+    ):
+        bundle = tmp_path / "source.zip"
+        with zipfile.ZipFile(bundle, "w") as archive:
+            archive.writestr("web-reference.json", json.dumps(manifest))
+        assert runtime_module.source_reference_bundle(bundle, "WGA-glycoRNA-profiling") == bundle
+
+
+def test_source_reference_bundle_rejects_unregistered_or_mismatched_identity(
+    tmp_path: Path,
+) -> None:
+    for manifest, message in (
+        ({}, "must declare a workflow identity"),
+        ({"pipeline_id": "cell21"}, "does not match the selected workflow"),
+        ({"workflow_id": "GlycoRNA-RT-stop-mapping"}, "public workflow ID does not match"),
+    ):
+        bundle = tmp_path / "source.zip"
+        with zipfile.ZipFile(bundle, "w") as archive:
+            archive.writestr("web-reference.json", json.dumps(manifest))
+        with pytest.raises(runtime_module.ConfigurationError, match=message):
+            runtime_module.source_reference_bundle(bundle, "WGA-glycoRNA-profiling")
+
+
 def test_bundled_reference_upload_maps_public_workflow_without_external_runtime(
     tmp_path: Path, monkeypatch
 ) -> None:

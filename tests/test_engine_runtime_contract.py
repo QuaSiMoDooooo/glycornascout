@@ -346,9 +346,17 @@ def test_prepared_reference_rejects_explicit_assembly_mismatch(tmp_path: Path, m
         WebserverEngine(_runtime(tmp_path), runtime_context=nullcontext).run(config)
 
 
-def test_custom_non_core_reference_uses_example_template_and_custom_identity(
+@pytest.mark.parametrize(
+    "manifest",
+    [
+        {"workflow_id": "MERR-HRP-seq"},
+        {"pipeline_id": "merr"},
+    ],
+)
+def test_custom_non_core_reference_uses_example_template_and_source_identity(
     tmp_path: Path,
     monkeypatch,
+    manifest: dict[str, str],
 ) -> None:
     class CustomEntry(FakeEntry):
         def validate(self, design):
@@ -365,7 +373,7 @@ def test_custom_non_core_reference_uses_example_template_and_custom_identity(
     )
     reference_bundle = tmp_path / "reference.zip"
     with zipfile.ZipFile(reference_bundle, "w") as archive:
-        archive.writestr("web-reference.json", json.dumps({"workflow_id": "MERR-HRP-seq"}))
+        archive.writestr("web-reference.json", json.dumps(manifest))
     config = _config(tmp_path, execute=True).model_copy(
         update={
             "species": "canis_lupus_familiaris",
@@ -1081,7 +1089,7 @@ def test_run_receipt_uses_public_species_for_custom_reference(tmp_path: Path, mo
     config.generate_report = False
 
     monkeypatch.setattr(
-        "glycornascout.engine.native_reference_bundle",
+        "glycornascout.engine.source_reference_bundle",
         lambda path, *args: path,
     )
     monkeypatch.setattr(

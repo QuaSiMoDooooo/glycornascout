@@ -74,9 +74,9 @@ from glycornascout.runtime import (
     discover_runtime,
     engine_key,
     native_assay,
-    native_reference_bundle,
     public_native_label,
     public_native_record,
+    source_reference_bundle,
 )
 from glycornascout.task_plan import (
     ANALYSIS_RUN_LOCK,
@@ -1411,10 +1411,9 @@ class WebserverEngine:
                 reference_source = "custom"
                 reference = "custom"
                 try:
-                    reference_bundle = native_reference_bundle(
+                    reference_bundle = source_reference_bundle(
                         reference_bundle.expanduser().resolve(),
                         workflow.public_id,
-                        output / "analysis/native/reference-upload.zip",
                     )
                 except (OSError, zipfile.BadZipFile, ValueError) as error:
                     message = public_native_label(str(error))
