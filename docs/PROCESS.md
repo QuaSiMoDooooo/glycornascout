@@ -214,3 +214,24 @@ remaining boundary.
 - Verification: seven tests in `tests/test_web_sync_shared_contracts.py`
   passed, `git diff --check` passed and `py_compile` passed. Existing mypy
   findings in the synchronized runtime module are unchanged.
+
+
+## 2026-12-21T22:55:26+08:00
+
+- A completed Cell21 custom reference could not be reused when a bound task
+  resumed after a later cohort failure: `build_reference()` rejected any
+  existing `built/` directory even when the build report, source hashes,
+  Bowtie2 identity and resolver bundle still matched. The public resume now
+  validates the completed build against the selected manifest, source
+  checksums, software hashes, every index component, library integrity and
+  `bundle.json`, then returns the stored build report. Missing or changed
+  identity continues to fail closed.
+- The bundled native-runtime manifest was also synchronized with the changed
+  `group_runtime.py` and `unified_cell21_uploads.py`. Without this inventory
+  update, an installed wheel reused a previous materialized runtime cache and
+  silently loaded stale runtime modules.
+- Verification: thirteen focused tests passed, including a synthetic
+  completed-build reuse/tamper regression and the manifest-to-file inventory
+  check. On the real preserved 6.3 GiB reference, `build_reference()` reused
+  the completed build in 2.65 seconds with no file changes; `py_compile` and
+  `git diff --check` passed.

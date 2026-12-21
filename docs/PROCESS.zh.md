@@ -180,3 +180,20 @@
 - 验证结果：`tests/test_web_sync_shared_contracts.py` 共 7 项通过，
   `git diff --check` 与 `py_compile` 通过；同步运行时模块既有 mypy 提示
   保持不变。
+
+
+## 2026-12-21T22:55:26+08:00
+
+- 已完成的 Cell21 自定义参考在后续 cohort 失败后恢复绑定时无法复用：
+  `build_reference()` 只要发现已有 `built/` 就拒绝，即使构建报告、源文件
+  哈希、Bowtie2 身份和解析器 bundle 仍完全匹配。公开入口续跑现在会按
+  所选 manifest、源校验和、软件哈希、全部索引组件、库完整性及
+  `bundle.json` 校验已完成构建，再返回保存的构建报告；缺失或身份变化仍
+  fail-closed。
+- 同时同步包内 native-runtime 清单中已修改的 `group_runtime.py` 与
+  `unified_cell21_uploads.py` 哈希。若未更新该清单，安装后的 wheel 会
+  复用旧运行时缓存并静默加载过期模块。
+- 验证结果：13 项聚焦测试通过，包含合成已完成构建复用／篡改回归和
+  清单与文件哈希一致性检查；在真实保留的 6.3 GiB 参考上，
+  `build_reference()` 以 2.65 秒复用已完成构建且未改动任何文件；
+  `py_compile` 与 `git diff --check` 通过。

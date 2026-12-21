@@ -1,7 +1,7 @@
 # Purpose: Rebuild the native Cell21 cascade and direct projections using uploaded unified sources only
 # Created: 2026-11-08
 # Creator: Quasimodo
-# Last modified: 2026-12-15
+# Last modified: 2026-12-21
 """The complete source auditor and native 2.4.4 indexes share one explicit contract."""
 from __future__ import annotations
 
@@ -91,6 +91,133 @@ def tool(config, environment):
                             sha256={name: sha(path) for name, path in files.items()})
 
 
+def _load_build_json(path):
+    if not path.is_file():
+        raise ValueError('Cell21 build output already exists but is incomplete: ' + str(path.name))
+    try:
+        value = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError('Cell21 build output already exists but has invalid ' + path.name) from error
+    if not isinstance(value, dict):
+        raise ValueError('Cell21 build output already exists but ' + path.name + ' is not an object')
+    return value
+
+
+def _asset_relative(reference, value):
+    if not isinstance(value, str) or not value or Path(value).is_absolute():
+        raise ValueError('Cell21 build output already exists with an unsafe asset path')
+    relative = Path(value)
+    if any(part in {'', '.', '..'} for part in relative.parts):
+        raise ValueError('Cell21 build output already exists with an unsafe asset path')
+    if not (reference / relative).resolve().is_relative_to(reference):
+        raise ValueError('Cell21 build output already exists with an asset outside the reference')
+    return relative
+
+
+def _reuse_completed_build(reference, manifest, supplied, expected, software):
+    """Return a completed index report only when every build identity still matches."""
+    built = reference / 'built'
+    if not built.exists():
+        return None
+    if not built.is_dir():
+        raise ValueError('Cell21 build output already exists but is not a directory')
+    report = _load_build_json(built / 'build-report.json')
+    identity = {
+        'pipeline_id': 'cell21',
+        'species': manifest['species'],
+        'reference_snapshot': SNAPSHOT,
+        'reference_revision': manifest.get('reference_revision'),
+        'reference_variant': manifest.get('reference_revision'),
+        'reference_schema': manifest.get('reference_schema'),
+    }
+    for key, value in identity.items():
+        if report.get(key) != value:
+            raise ValueError('Cell21 build output already exists with a different ' + key)
+    if report.get('status') != 'completed':
+        raise ValueError('Cell21 build output already exists but is not completed')
+    inputs = {
+        role: dict(path=str(path.relative_to(reference)), sha256=expected[role])
+        for role, path in supplied.items()
+    }
+    if report.get('inputs') != inputs:
+        raise ValueError('Cell21 build output already exists for different source files')
+    if report.get('software') != software:
+        raise ValueError('Cell21 build output already exists for different Bowtie2 software')
+    assets = report.get('assets')
+    if not isinstance(assets, dict) or not assets:
+        raise ValueError('Cell21 build output already exists without an asset manifest')
+    web_assets = _load_build_json(reference / 'web-assets.json')
+    if any(web_assets.get(key) != value for key, value in identity.items()):
+        raise ValueError('Cell21 web assets already exist for a different reference contract')
+    if web_assets.get('assets') != assets:
+        raise ValueError('Cell21 web assets disagree with the completed build report')
+    order = (['DV', 'ZV', 'HCV_JFH1', 'repeat', 'retroviral', 'trna', 'genome']
+             if manifest['species'] == 'human' else ['repeat', 'trna', 'genome'])
+    source_roles = set(supplied) - {'genome'}
+    if set(assets) != source_roles | {'genome_fasta', 'genome_fai'} | set(order):
+        raise ValueError('Cell21 build output already exists with an incomplete asset set')
+    for role in source_roles:
+        expected_path = str(supplied[role].relative_to(reference))
+        if assets.get(role) != expected_path:
+            raise ValueError('Cell21 build output already exists for a different source asset: ' + role)
+    if assets.get('genome_fasta') != str(Path('built') / 'genome.fa'):
+        raise ValueError('Cell21 build output already exists with a different genome FASTA')
+    if assets.get('genome_fai') != str(Path('built') / 'genome.fa.fai'):
+        raise ValueError('Cell21 build output already exists with a different genome FASTA index')
+    for role, value in assets.items():
+        relative = _asset_relative(reference, value)
+        if role in order:
+            prefix = reference / relative
+            if not any(all((path := Path(str(prefix) + '.' + part + suffix)).is_file()
+                           and path.stat().st_size > 0 for part in COMPONENTS)
+                       for suffix in ('.bt2', '.bt2l')):
+                raise ValueError('Cell21 build output already exists with incomplete index: ' + role)
+        else:
+            path = reference / relative
+            if not path.is_file() or path.stat().st_size == 0:
+                raise ValueError('Cell21 build output already exists with a missing asset: ' + role)
+    for role in order:
+        if assets[role] != str(Path('built') / 'indexes' / role / role):
+            raise ValueError('Cell21 build output already exists with a different index path: ' + role)
+    integrity = _load_build_json(built / 'library-integrity.json')
+    expected_annotation = {role: expected[role] for role in supplied if role != 'genome'}
+    if integrity.get('annotation_sha256') != expected_annotation:
+        raise ValueError('Cell21 build output already exists for different annotation sources')
+    if (integrity.get('species') != manifest['species']
+            or integrity.get('reference_snapshot') != SNAPSHOT
+            or integrity.get('reference_revision') != manifest.get('reference_revision')
+            or integrity.get('reference_schema') != manifest.get('reference_schema')):
+        raise ValueError('Cell21 library integrity already exists for a different contract')
+    audit = report.get('annotation_integrity')
+    if not isinstance(audit, dict) or audit.get('annotation_sha256') != expected_annotation:
+        raise ValueError('Cell21 build report already exists for different annotation sources')
+    relative = {role: str(path.relative_to(reference)) for role, path in supplied.items()}
+    cascade = []
+    for role in order:
+        source = assets['genome_fasta'] if role == 'genome' else relative[role + '_fasta']
+        cascade.append(dict(name=role, fasta=source, bowtie2_index=assets[role]))
+    expected_bundle = dict(
+        species=manifest['species'], assembly=manifest['assembly'], genome_mask=False,
+        cascade=cascade,
+        annotation_bed12=relative['annotation'],
+        annotation_genome_compatible_bed12=relative['compatible_annotation'],
+        annotation_metadata=relative['metadata'], reference_loci=relative['reference_loci'],
+        reference_catalog=relative['reference_catalog'],
+        viral_layers=list(HUMAN_FILTERS) if manifest['species'] == 'human' else [],
+        reference_snapshot=SNAPSHOT, reference_revision=manifest.get('reference_revision'),
+        reference_variant=manifest.get('reference_revision'),
+        reference_schema=manifest.get('reference_schema'),
+        repeat_segments=relative.get('repeat_segments'),
+        trna_sequences=relative.get('trna_sequences'),
+        path_resolution='relative_to_bundle_directory')
+    bundle = _load_build_json(reference / 'main/config/bundle.json')
+    if bundle != expected_bundle:
+        raise ValueError('Cell21 bundle resolver already exists for a different build contract')
+    if not (built / 'commands.log').is_file():
+        raise ValueError('Cell21 build output already exists without its command log')
+    return report
+
+
 def build_reference(reference, manifest, config, threads=4):
     """Produce a task-local native resolver; preserve all source annotations and aliases."""
     if not isinstance(threads, int) or isinstance(threads, bool) or threads < 1:
@@ -110,9 +237,10 @@ def build_reference(reference, manifest, config, threads=4):
     for name in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'):
         environment[name] = '1'
     executable, software = tool(config, environment)
+    reused = _reuse_completed_build(reference, manifest, supplied, expected, software)
+    if reused is not None:
+        return reused
     built = reference / 'built'
-    if built.exists():
-        raise ValueError('Cell21 build output already exists; inspect the preserved build before retrying')
     built.mkdir()
     commands, selected = [], {}
     def run(arguments):
