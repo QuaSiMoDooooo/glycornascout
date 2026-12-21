@@ -120,6 +120,7 @@ jobs:
           PYTHONNOUSERSITE: "1"
           GLYCORNASCOUT_HOME: /tmp/glycornascout-runtime-cache
           GLYCORNASCOUT_TOOL_PREFIX: /tmp/glycornascout-tool-prefix
+          GLYCORNASCOUT_SMOKE_INSTALL_ROOT: /tmp/glycornascout-wheel
           PYTHONPATH: ""
         run: |
           cd /tmp
@@ -129,18 +130,51 @@ jobs:
           /tmp/glycornascout-wheel/bin/glycornascout tool --help
           /tmp/glycornascout-wheel/bin/python - <<'PY'
           import json
+          import os
           from importlib.metadata import version
           from pathlib import Path
 
           import glycornascout
           from glycornascout import GlycoRNAScout
+          from glycornascout.adapter_contract import adapter_registry
+          from glycornascout.catalog import (
+              CORE_SPECIES,
+              GENERAL_PIPELINE,
+              NATIVE_TEMPLATE_WORKFLOWS,
+              WORKFLOWS,
+          )
           from glycornascout.config import ReferenceBuildConfig
 
           package_path = Path(glycornascout.__file__).resolve()
-          assert Path("/tmp/glycornascout-wheel").resolve() in package_path.parents, package_path
+          expected_root = Path(os.environ["GLYCORNASCOUT_SMOKE_INSTALL_ROOT"]).resolve()
+          assert expected_root in package_path.parents, package_path
           client = GlycoRNAScout()
           assert client.runtime.source == "bundled"
-          assert len(client.workflows()) == 12
+          public_ids = {workflow.public_id for workflow in WORKFLOWS}
+          native_ids = {workflow.public_id for workflow in NATIVE_TEMPLATE_WORKFLOWS}
+          assert len(public_ids) == len(WORKFLOWS) == 13, (
+              "public workflow catalog must expose 13 unique workflows"
+          )
+          assert len(native_ids) == len(NATIVE_TEMPLATE_WORKFLOWS) == 12, (
+              "native template adapter registry must retain 12 workflows"
+          )
+          assert GENERAL_PIPELINE in public_ids, "General Pipeline is missing from catalog"
+          assert public_ids - native_ids == {GENERAL_PIPELINE}, (
+              "General Pipeline must be the public extension beyond native templates"
+          )
+          assert len(native_ids) * len(CORE_SPECIES) == 84, (
+              "native workflow and core-species reference combinations must remain 84"
+          )
+          adapters = adapter_registry()
+          assert len(adapters.workflows) == 12, "adapter registry must retain 12 workflows"
+          assert {spec.public_id for spec in adapters.workflows.values()} == native_ids
+          api_workflows = client.workflows()
+          api_ids = {str(row["public_id"]) for row in api_workflows}
+          assert len(api_workflows) == len(api_ids) == 13, (
+              "Python API must expose 13 unique public workflows"
+          )
+          assert api_ids == public_ids, "Python API workflows differ from catalog source"
+          assert GENERAL_PIPELINE in api_ids, "Python API is missing General Pipeline"
           offline = ReferenceBuildConfig(
               workflow="MERR HRP-seq",
               species="human",
@@ -150,11 +184,18 @@ jobs:
               allow_network=False,
           )
           assert offline.allow_network is False
-          catalog = json.loads(Path("/tmp/catalog.json").read_text(encoding="utf-8"))
-          assert len(catalog) == 12
+          catalog = json.loads(Path("catalog.json").read_text(encoding="utf-8"))
+          catalog_ids = {str(row["public_id"]) for row in catalog}
+          assert len(catalog) == len(catalog_ids) == 13, (
+              "installed CLI catalog must expose the 13 public workflows"
+          )
+          assert catalog_ids == public_ids, "CLI catalog workflows differ from catalog source"
+          assert GENERAL_PIPELINE in catalog_ids, "CLI catalog is missing General Pipeline"
           print(
               f"wheel={version('glycornascout')} "
-              f"runtime={client.runtime.source} workflows={len(catalog)}"
+              f"runtime={client.runtime.source} workflows={len(catalog_ids)} "
+              f"native_adapters={len(native_ids)} "
+              f"reference_combinations={len(native_ids) * len(CORE_SPECIES)}"
           )
           PY
       - name: Doctor reports actionable unbootstrapped state

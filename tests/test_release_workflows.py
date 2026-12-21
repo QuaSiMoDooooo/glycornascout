@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import json
+import os
 import subprocess
 import sys
 import tarfile
@@ -40,6 +42,21 @@ def _commands(job: dict[str, Any]) -> dict[str, str]:
         for step in job.get("steps", [])
         if isinstance(step, dict) and step.get("name") and step.get("run")
     }
+
+
+def _python_heredoc(command: str, marker: str = "PY") -> str:
+    lines = command.splitlines()
+    start = next(
+        (index + 1 for index, line in enumerate(lines) if line.rstrip().endswith(f"<<'{marker}'")),
+        None,
+    )
+    assert start is not None, "Python heredoc was not found"
+    end = next(
+        (index for index in range(start, len(lines)) if lines[index].strip() == marker),
+        None,
+    )
+    assert end is not None, "Python heredoc terminator was not found"
+    return "\n".join(lines[start:end])
 
 
 def _assert_pages_artifact_visibility_gate(job: dict[str, Any]) -> None:
@@ -475,6 +492,53 @@ def test_shared_wheel_gate_builds_docs_before_i18n_verification() -> None:
     assert "python scripts/verify-docs-i18n.py" in contracts
     assert "python scripts/verify-versioned-docs.py" in contracts
     assert "python -m mkdocs build --strict" not in contracts
+
+
+def test_wheel_gate_smoke_executes_public_contract_against_installed_catalog(
+    tmp_path: Path,
+) -> None:
+    from glycornascout.catalog import GENERAL_PIPELINE, WORKFLOWS
+
+    gate = _workflow("wheel-gate.yml")
+    smoke = _commands(gate["jobs"]["verify"])["Wheel CLI and Python API smoke"]
+    assert "/tmp/glycornascout-wheel/bin/glycornascout catalog --json > catalog.json" in smoke
+    script = _python_heredoc(smoke)
+    assert "len(client.workflows()) == 12" not in script
+    assert "len(catalog) == 12" not in script
+
+    catalog_path = tmp_path / "catalog.json"
+    catalog = [item.as_dict() for item in WORKFLOWS]
+    catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
+    environment = os.environ.copy()
+    environment["GLYCORNASCOUT_HOME"] = str(tmp_path / "runtime-cache")
+    environment["GLYCORNASCOUT_TOOL_PREFIX"] = str(tmp_path / "tool-prefix")
+    environment["GLYCORNASCOUT_SMOKE_INSTALL_ROOT"] = str(ROOT / "src")
+    environment["PYTHONNOUSERSITE"] = "1"
+    environment["PYTHONPATH"] = str(ROOT / "src")
+
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert "workflows=13 native_adapters=12 reference_combinations=84" in completed.stdout
+
+    stale_catalog = [item for item in catalog if item["public_id"] != GENERAL_PIPELINE]
+    catalog_path.write_text(json.dumps(stale_catalog), encoding="utf-8")
+    stale = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=tmp_path,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert stale.returncode != 0
+    assert "installed CLI catalog must expose the 13 public workflows" in stale.stderr
 
 
 def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
