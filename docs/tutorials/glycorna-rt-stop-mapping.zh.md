@@ -57,6 +57,8 @@ glycornascout reference \
 
 构建完成后写入 `refs/human-rtstop/public-reference.zip` 与
 `refs/human-rtstop/source-download.json`。公开 ZIP 只包含 source-only 内容；任务本地索引在分析目录内生成，不混入公开参考身份。
+人类 RT-stop mapping 构建会记录固定人类方法合同，并包含
+`repeat-segments.tsv` 与 `trna-sequences.tsv` 及其中 Repeat 与 post-CCA tRNA 规则。
 
 断网复用：
 

@@ -501,6 +501,85 @@ def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> No
         AutoBuildManager(object()).build(plan)
 
 
+def test_core_source_build_applies_human_cell21_paperlike_method_contract(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parent = ModuleType("glycoserver")
+    parent.__path__ = []
+    raw = ModuleType("glycoserver.raw_references")
+    compiler = ModuleType("glycoserver.source_compiler")
+    compiler.__path__ = []
+    contract = ModuleType("glycoserver.source_compiler.source_contract")
+    contract.MINIMAL_SCHEMA = "original-files-v2"
+    compiler.source_contract = contract
+    contracts = ModuleType("glycoserver.reference_contracts")
+    contracts.PAPERLIKE_REVISION = "paperlike-unified-sources-v3"
+    contracts.PAPERLIKE_SCHEMA = "cell21-paperlike-repeat-trna-v1"
+    captured: dict[str, object] = {}
+
+    def normalize_direct(directory: Path, design: dict[str, object], sources: object):
+        captured.update(directory=directory, design=design, sources=sources)
+        path = tmp_path / "native-reference.zip"
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr(
+                "web-reference.json",
+                json.dumps(
+                    {
+                        "pipeline_id": "cell21",
+                        "reference_revision": design.get("reference_revision"),
+                        "reference_schema": design.get("reference_schema"),
+                    }
+                ),
+            )
+        return {"reference_bundle": str(path)}
+
+    raw.normalize_direct = normalize_direct
+    for module in (parent, raw, compiler, contract, contracts):
+        monkeypatch.setitem(sys.modules, module.__name__, module)
+    monkeypatch.setattr("glycornascout.autobuild.activated_runtime", lambda runtime: nullcontext())
+    manager = AutoBuildManager(object())
+    human_plan = AutoBuildPlan(
+        "GlycoRNA-RT-stop-mapping",
+        resolve_species("human"),
+        "GRCh38.p14",
+        tmp_path / "human",
+        [],
+    )
+    result = manager._compile_core_sources(human_plan, {})
+    assert captured["design"] == {
+        "pipeline_id": "cell21",
+        "species": "human",
+        "assembly": "GRCh38.p14",
+        "reference_source": "custom",
+        "reference_input_schema": "original-files-v2",
+        "reference_revision": "paperlike-unified-sources-v3",
+        "reference_schema": "cell21-paperlike-repeat-trna-v1",
+    }
+    with zipfile.ZipFile(result) as archive:
+        manifest = json.loads(archive.read("web-reference.json"))
+    assert manifest == {
+        "workflow_id": "GlycoRNA-RT-stop-mapping",
+        "reference_revision": "paperlike-unified-sources-v3",
+        "reference_schema": "cell21-paperlike-repeat-trna-v1",
+    }
+
+    mouse_plan = AutoBuildPlan(
+        "GlycoRNA-RT-stop-mapping",
+        resolve_species("mouse"),
+        "GRCm39",
+        tmp_path / "mouse",
+        [],
+    )
+    manager._compile_core_sources(mouse_plan, {})
+    assert captured["design"] == {
+        "pipeline_id": "cell21",
+        "species": "mouse",
+        "assembly": "GRCm39",
+        "reference_source": "custom",
+        "reference_input_schema": "original-files-v2",
+    }
+
+
 def test_combined_sources_are_expanded_for_one_compile(tmp_path: Path, monkeypatch) -> None:
     parent = ModuleType("glycoserver")
     parent.__path__ = []

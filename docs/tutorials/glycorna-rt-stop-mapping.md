@@ -71,7 +71,9 @@ glycornascout reference \
 The build writes `refs/human-rtstop/public-reference.zip` and
 `refs/human-rtstop/source-download.json`. The public ZIP remains source-only.
 Task-local indexes are created under the analysis directory and are not mixed
-into the published reference identity.
+into the published reference identity. For human RT-stop mapping the build
+records the fixed human method contract and includes `repeat-segments.tsv`
+and `trna-sequences.tsv` with the Repeat and post-CCA tRNA rules.
 
 For offline reuse:
 

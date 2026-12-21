@@ -19,7 +19,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 import httpx
 import yaml
 
-from glycornascout.catalog import GENERAL_PIPELINE, get_workflow, workflow_by_id
+from glycornascout.catalog import GENERAL_PIPELINE, RT_STOP, get_workflow, workflow_by_id
 from glycornascout.distribution import ensure_supported_platform
 from glycornascout.errors import ConfigurationError, ReferenceError
 from glycornascout.execution import (
@@ -84,6 +84,30 @@ AUTO_BUILD_LOCK = "auto-build.lock.yml"
 def _native_source_workflow(public_id: str) -> str:
     """Use the registered rPAL source contract for General references."""
     return "rPAL-seq" if get_workflow(public_id).public_id == GENERAL_PIPELINE else public_id
+
+
+def _core_source_design(
+    public_id: str,
+    species: str,
+    assembly: str,
+    *,
+    reference_input_schema: str,
+) -> dict[str, Any]:
+    """Select the fixed human Cell21 method contract for core source builds."""
+    fields: dict[str, Any] = {
+        "species": species,
+        "assembly": assembly,
+        "reference_source": "custom",
+        "reference_input_schema": reference_input_schema,
+    }
+    if workflow_by_id(public_id).public_id == RT_STOP and species == "human":
+        from glycoserver.reference_contracts import PAPERLIKE_REVISION, PAPERLIKE_SCHEMA
+
+        fields.update(
+            reference_revision=PAPERLIKE_REVISION,
+            reference_schema=PAPERLIKE_SCHEMA,
+        )
+    return native_design(_native_source_workflow(public_id), **fields)
 
 
 def _canonical_json_sha256(value: object) -> str:
@@ -1865,11 +1889,10 @@ class AutoBuildManager:
             raise ReferenceError(f"Could not load the reference compiler: {message}") from None
 
         with activated_runtime(self.runtime):
-            design = native_design(
-                _native_source_workflow(plan.workflow),
-                species=plan.species.canonical,
-                assembly=plan.assembly,
-                reference_source="custom",
+            design = _core_source_design(
+                plan.workflow,
+                plan.species.canonical,
+                plan.assembly,
                 reference_input_schema=MINIMAL_SCHEMA,
             )
             combined = _combined_inputs(sources)

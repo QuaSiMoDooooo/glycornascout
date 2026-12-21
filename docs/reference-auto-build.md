@@ -25,6 +25,13 @@ upstream service is permanently available. Execution additionally requires a
 successful source download, a complete compiled bundle and the native tools
 reported by `doctor`.
 
+For `GlycoRNA RT-stop mapping` with `human`, core source builds select the
+fixed human RT-stop method contract. The public reference ZIP records that
+contract and includes `repeat-segments.tsv` and `trna-sequences.tsv`, retaining
+the 19 Repeat representatives with their 393 nt spacer layout and the 354
+mature tRNA members with post-CCA identity rules. Other workflows and
+non-human species do not select this human-specific schema.
+
 For non-core species:
 
 - Surface-FISHseq, MERR HRP-seq, AMOUR, SCOOPS-seq and GalNAz-ONT glycoRNA

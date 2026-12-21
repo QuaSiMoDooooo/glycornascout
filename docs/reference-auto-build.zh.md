@@ -20,6 +20,12 @@ Auto-build 解析原始数据库来源、校验来源身份，并在原生编译
 即 84 个流程/物种计划组合。计划可生成不等于上游服务永久可用。实际执行还需要成功下载
 来源、完成编译，并通过 `doctor` 检查所需原生工具。
 
+对于 `GlycoRNA RT-stop mapping` 的 `human` 任务，核心来源构建会采用固定
+人类 RT-stop 方法合同。公开参考 ZIP 会记录该合同并包含
+`repeat-segments.tsv` 与 `trna-sequences.tsv`，保留 19 类 Repeat 代表及其
+393 nt spacer 排列，以及 354 条成熟 tRNA 成员和 post-CCA 身份规则。
+其他流程及非人类物种不会选择该人类专用 schema。
+
 非核心物种：
 
 - Surface-FISHseq、MERR HRP-seq、AMOUR、SCOOPS-seq 和 GalNAz-ONT

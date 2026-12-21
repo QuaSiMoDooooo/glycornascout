@@ -109,3 +109,28 @@ remaining boundary.
   check/format on the two changed files, and `git diff --check`.
 - Scope: this is an export-path fix only; no scientific execution or
   preprocessing code changed, so completed FASTQ runs are not repeated.
+
+## 2026-12-21T17:57:15+08:00
+
+- Real-world end-to-end scenario C exposed a public reference-build contract
+  gap: `reference --build` for human `GlycoRNA RT-stop mapping` created the
+  ordinary unified source reference (`repeat_fasta.fa` 33,311,721 bytes,
+  35,220 short repeat sequences, and no `repeat_segments`/`trna_sequences`).
+  It therefore omitted the fixed 19-class Repeat panel with 393 nt spacers and
+  the 354-member post-CCA tRNA method resource contract.
+- `AutoBuildManager._compile_core_sources()` now routes human RT-stop core
+  source builds through `_core_source_design()`, selecting the fixed human
+  RT-stop method revision and schema.
+  Non-human species and other workflows remain unchanged. The compiler rejects
+  missing or changed packaged method resources before producing a public ZIP.
+- Added a `tests/test_autobuild.py` regression covering human and mouse design
+  selection and public manifest preservation. The bilingual reference
+  documentation now states the human method contract and its method files.
+- Verification: `pytest --no-cov -q tests/test_autobuild.py
+  tests/test_source_lock.py tests/test_uploaded_task_contracts.py` plus the
+  unified upload contract suite passed; targeted autobuild tests passed;
+  `mypy --strict src/glycornascout/autobuild.py` passed; Ruff check/format
+  passed; `git diff --check` passed.
+- The aborted scenario C ordinary-unified attempt and its reference build
+  directory were retained in the scratch tree; the correct method reference
+  must be rebuilt before restarting the eight-run execution.

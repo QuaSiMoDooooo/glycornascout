@@ -90,3 +90,24 @@
   格式检查、`git diff --check`。
 - 范围：本次只修复导出路径，不修改任何科学执行或预处理代码，因此不
   重复已完成的 FASTQ 完整执行。
+
+## 2026-12-21T17:57:15+08:00
+
+- 真实应用端到端场景 C 暴露了公开参考构建合同缺口：对人类的
+  `GlycoRNA RT-stop mapping` 执行 `reference --build` 时生成了普通 unified
+  来源参考（`repeat_fasta.fa` 为 33,311,721 字节、35,220 条短 Repeat 序列，
+  且没有 `repeat_segments`／`trna_sequences`），遗漏了固定 19 类 Repeat
+  面板及 393 nt spacer，以及 354 条成熟 tRNA 的 post-CCA 方法资源合同。
+- `AutoBuildManager._compile_core_sources()` 现在通过
+  `_core_source_design()` 将人类 RT-stop 核心来源构建路由到固定人类
+  方法 revision 与 schema；非人类物种及其他流程保持不变。编译器会在
+  产出公开 ZIP 前拒绝缺失或被改动的包内方法资源。
+- 在 `tests/test_autobuild.py` 增加人类与小鼠设计选择、公开清单保留的
+  回归。双语参考文档同步说明人类固定方法合同及方法文件。
+- 验证结果：`pytest --no-cov -q tests/test_autobuild.py
+  tests/test_source_lock.py tests/test_uploaded_task_contracts.py` 及统一上传
+  合同测试套件通过；定向 autobuild 测试通过；
+  `mypy --strict src/glycornascout/autobuild.py` 通过；Ruff 检查与格式
+  检查通过；`git diff --check` 通过。
+- 已中止的场景 C 普通 unified 尝试及其参考构建目录保留在临时评估树中；
+  重新启动八 run 执行前必须重建正确的方法参考。
