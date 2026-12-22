@@ -2,9 +2,9 @@
 
 GlycoRNAScout is an independently installable Python package for reproducible
 glycoRNA, cell-surface RNA and ER-RNA analysis. It provides a command-line
-interface and Python API for twelve identification workflows, reference
-auto-build, result export, BLAST, RNA secondary-structure comparison, and
-site-level or RNA-level motif analysis.
+interface and Python API for twelve literature workflows and General Pipeline
+(13 public workflows), reference auto-build, result export, BLAST, RNA
+secondary-structure comparison, and site-level or RNA-level motif analysis.
 
 The package does not require the GlycoRNA Web application, MongoDB, a Web
 runtime checkout, or an adjacent pipeline working tree. A pinned native
@@ -128,8 +128,11 @@ payloads, so clean third-party installations must use a generated
 
 ## References
 
-All twelve workflows have a tested planning path for the seven registered core
-species: human, mouse, rat, zebrafish, fruit-fly, yeast and Arabidopsis.
+The twelve literature workflows have a tested planning path for the seven
+registered core species: human, mouse, rat, zebrafish, fruit-fly, yeast and
+Arabidopsis, giving 84 native workflow/species reference combinations.
+General Pipeline also accepts custom and auto-build references for non-core
+species; its prepared mode remains limited to the seven core species.
 
 ```bash
 glycornascout reference \
@@ -148,9 +151,12 @@ requires either `--spec` or a previously written
 Custom and auto-build reference modes are the supported third-party routes.
 `prepared` is a Web-integration compatibility mode and requires references
 that the Web deployment has already staged. Surface-FISHseq, MERR HRP-seq,
-AMOUR, SCOOPS-seq and GalNAz-ONT glycoRNA profiling can plan non-core Ensembl
-references directly. Cross-database workflows use a complete explicit source
-specification for non-core species.
+AMOUR, SCOOPS-seq, GalNAz-ONT glycoRNA profiling and General Pipeline can plan
+non-core Ensembl references directly. Cross-database workflows use a complete
+explicit source specification for non-core species. The
+[bilingual reference guide](https://quasimodooooo.github.io/glycornascout/latest/reference-auto-build/)
+documents validated species, workflow roles, coordinate contracts and
+recoverable missing-source cases.
 
 ## Tools
 

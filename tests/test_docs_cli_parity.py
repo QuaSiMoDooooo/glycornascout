@@ -45,6 +45,14 @@ DOCUMENTED_AUTO_BUILD_SPEC = "/path/to/reference-sources.yml"
 def _materialize_reference(reference: dict[str, object], tmp_path: Path) -> dict[str, object]:
     """Give a documented path contract a real temporary target without touching docs."""
     selected = dict(reference)
+    auto_build = selected.get("auto_build")
+    if isinstance(auto_build, dict):
+        auto_build = dict(auto_build)
+        if auto_build.get("spec_file") == DOCUMENTED_AUTO_BUILD_SPEC:
+            spec = tmp_path / "reference-sources.yml"
+            spec.write_text("sources: []\n", encoding="utf-8")
+            auto_build["spec_file"] = str(spec)
+        selected["auto_build"] = auto_build
     if selected.get("mode") != "custom":
         return selected
 

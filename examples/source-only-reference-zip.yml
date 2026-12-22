@@ -1,0 +1,22 @@
+schema_version: 1
+workflow: General Pipeline
+species: Canis lupus familiaris
+reference:
+  mode: custom
+  bundle: "references/dog-general-auto/General Pipeline-custom-reference.zip"
+  assembly: ROS_Cfam_1.0
+quantification_mode: abundance_detection
+read_layout: single_end
+preprocessing_preset: none
+execution_version: cutadapt-em-v2
+samples:
+  - sample_id: SRR3659971
+    condition: input
+    group: dog
+    replicate: "1"
+    fastq1: /data/SRR3659971.fastq.gz
+output_dir: results/dog-general
+threads: 8
+validate_fastq: true
+execute: true
+generate_report: true

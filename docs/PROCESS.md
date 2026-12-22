@@ -418,3 +418,24 @@ remaining boundary.
   reference builds, and result reopening. No production Web, MongoDB,
   production reference, original FASTQ or external source was modified; no
   push, release tag, PyPI upload or Pages deployment was performed.
+
+## 2026-12-22T19:06:00+08:00 — Auto-build stage 4 bilingual help and examples
+
+- Updated `README.md` and the bilingual
+  `docs/reference-auto-build.md` / `docs/reference-auto-build.zh.md` guides
+  with the 13-public-workflow versus 12-native-template/84-core-combination
+  boundary, validated reference paths, non-core Ensembl roles including
+  AMOUR/SCOOPS-seq `rna_coordinates`, human official-source Auto-build,
+  dog/chicken General examples, bat missing-role RefSeq recovery and
+  source-only ZIP reuse.
+- Added `examples/source-only-reference-zip.yml` and aligned the documented
+  CLI and YAML examples with the installed CLI and configuration models. The
+  documentation parity fixture now materializes the documented auto-build
+  `spec_file` placeholder before validating full analysis configurations.
+- Validation: `mkdocs build --strict` passed for 36 pages;
+  `scripts/verify-docs-i18n.py` passed for 5,410 internal links;
+  `tests/test_docs_cli_parity.py` passed 332 tests;
+  `tests/test_ensembl_autobuild.py` passed 32 tests; `git diff --check` and
+  Git candidate audit passed. No production Web, MongoDB, original FASTQ or
+  external reference was modified; no push, release tag, PyPI upload or Pages
+  deployment was performed.
