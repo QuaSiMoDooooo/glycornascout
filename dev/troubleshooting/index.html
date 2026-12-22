@@ -1229,6 +1229,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-reference-source-download-was-interrupted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A reference source download was interrupted
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output-directory-contains-a-different-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1859,6 +1870,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-reference-source-download-was-interrupted" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A reference source download was interrupted
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#output-directory-contains-a-different-plan" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2025,6 +2047,17 @@ change also fails.</p>
 <p>Choose a clean output directory, or remove the specific failed cache only after
 reading the error and confirming it is generated content. Do not delete an
 input FASTQ or a completed successful result.</p>
+<h2 id="a-reference-source-download-was-interrupted">A reference source download was interrupted<a class="headerlink" href="#a-reference-source-download-was-interrupted" title="Permanent link">&para;</a></h2>
+<p>The downloader retains incomplete <code>.part</code> bytes and <code>.part.json</code> diagnostics in
+the persistent cache (<code>GLYCORNASCOUT_DOWNLOAD_CACHE</code>, or the default cache under
+<code>GLYCORNASCOUT_HOME</code>, <code>XDG_CACHE_HOME</code>, or <code>~/.cache</code>). Re-run the same
+<code>glycornascout reference</code> or <code>identify</code> command with the same source plan. It
+continues from the last verified checkpoint with bounded byte ranges and
+<code>If-Range</code>; verified complete files are reused even if an earlier output
+transaction rolled back. <code>allow_network: false</code> accepts only complete verified
+cache entries. Do not delete a valid <code>.part</code> file merely because a transfer was
+interrupted. Permanent HTTP errors, checksum mismatches and local I/O errors are
+reported separately and stop the build.</p>
 <h2 id="output-directory-contains-a-different-plan">Output directory contains a different plan<a class="headerlink" href="#output-directory-contains-a-different-plan" title="Permanent link">&para;</a></h2>
 <p><code>Existing plan file differs from the requested contract</code> means the directory
 was previously planned for another input, reference, workflow or parameter set.

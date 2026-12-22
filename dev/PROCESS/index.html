@@ -1751,6 +1751,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-22t2306050800-complete-resumable-human-http-cold-start-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22T23:06:05+08:00 — Complete resumable Human HTTP cold-start recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2052,6 +2063,17 @@
     <span class="md-ellipsis">
       
         2026-12-22T20:16:50+08:00 — Lock Auto-build native adaptations and clarify local recovery sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-22t2306050800-complete-resumable-human-http-cold-start-recovery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22T23:06:05+08:00 — Complete resumable Human HTTP cold-start recovery
       
     </span>
   </a>
@@ -2646,6 +2668,69 @@ remaining boundary.</p>
   candidate audit passed. No FASTQ analysis was rerun and no production Web,
   MongoDB, reference asset, release tag or PyPI/TestPyPI publication was
   modified.</li>
+</ul>
+<h2 id="2026-12-22t2306050800-complete-resumable-human-http-cold-start-recovery">2026-12-22T23:06:05+08:00 — Complete resumable Human HTTP cold-start recovery<a class="headerlink" href="#2026-12-22t2306050800-complete-resumable-human-http-cold-start-recovery" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Added <code>src/glycornascout/http_download.py</code> and connected
+  <code>src/glycornascout/autobuild.py</code> to a persistent, process-locked source cache.
+  Incomplete transfers use single-connection finite ranges up to 64 MiB,
+  16 MiB checkpoints, strong-ETag <code>If-Range</code>, bounded backoff and
+  <code>Retry-After</code>, protocol validation, final byte-count and SHA-256 checks, and
+  atomic publication. Complete pinned files reuse offline without an ETag;
+  incomplete checkpoints still require a strong ETag. Terminal attempt fields
+  are written before the verified cache state is saved. Implementation commit:
+  <code>c1756e5</code> (<code>fix(autobuild): resume HTTP source downloads across transactions</code>).</li>
+<li>The first installed-wheel cold start with an empty cache exited 1 after
+  <code>1:08:46</code> and maximum RSS <code>84,064 KiB</code>. Eight of 13 sources completed; Rfam
+  retained <code>5,559,683 / 324,064,825</code> bytes and its strong ETag before reconnect
+  TLS handshake timeouts. A second process in the same output directory
+  resumed Rfam from the confirmed offset and exited 0 after <code>20:10.19</code>;
+  all 13 sources totalled <code>2,492,069,288</code> bytes with pinned SHA-256 matches.
+  Seven of the eight previously verified sources reused their checkpoints
+  without network transfer; the 80,454-byte NCBI assembly report had no ETag.
+  The previous candidate wheel recorded <code>last_outcome=pending</code> in that
+  historical receipt because it saved state before terminal fields; the
+  historical receipt was retained unchanged and the final wheel records
+  <code>success</code> with <code>completed_offset</code>.</li>
+<li>The final isolated wheel had SHA-256
+  <code>26dfe1a9f461e7f0f1acfa85b2a500e3af741248ba3dd48b3b4e6230398d259f</code> and
+  imported from <code>site-packages/glycornascout/__init__.py</code> with <code>PYTHONPATH</code>
+  unset. With the task <code>source/</code> tree removed, <code>--download --offline</code> reused all
+  13 verified sources in <code>0:33.87</code> with maximum RSS <code>73,520 KiB</code>; every source
+  reported <code>reused-partial</code>, every final attempt was <code>success</code>, and all cache
+  states were <code>verified</code>.</li>
+<li><code>reference --build --offline</code> compiled the Human reference from that cache
+  with exit 0 in <code>19:02.03</code> and maximum RSS <code>1,844,140 KiB</code>.
+  <code>public-reference.zip</code> is <code>3,362,238,661</code> bytes with SHA-256
+  <code>e4e79c2ec8f821670f7a41fce6adaacb339752eb99183288566144bbe59aca26</code>;
+  build, download and lock receipts agree. Whole-library Human metrics and all
+  16 reference role hashes match the accepted baseline: 8,451 catalog IDs,
+  587 loci, 8,826 metadata rows, 536 catalog records without a valid genomic
+  occurrence and all with reasons, 19 ordered Repeat representatives with
+  393 nt total spacer, and 354 unique tRNA records (285 CCA additions, 69
+  unchanged). The independent build directory was required because reusing
+  the download plan directory as a build was rejected in <code>2.00</code> seconds for
+  <code>action=download -&gt; build</code>, as designed.</li>
+<li>Validation: <code>tests/test_autobuild.py</code> plus
+  <code>tests/test_autobuild_download_recovery.py</code> passed <code>57</code> tests (<code>14</code> recovery
+  cases); bilingual documentation contract tests passed <code>374</code>; final MkDocs
+  strict output passed with 36 pages and 5,533 internal links; <code>mypy --strict src</code>
+  reported no issues in 36 files; Ruff check passed and format reported 118
+  files; <code>twine check</code> passed for the wheel and sdist. Concise receipt:
+  <code>test/auto-build-end-to-end/main/04-http-recovery/result/http-recovery-summary.json</code>
+  and <code>http-recovery-summary.md</code>.</li>
+<li>The dedicated scratch
+  <code>/mnt/raid/wutian/mytank/project/glycornascout-http-coldstart-20261222T210234+0800</code>
+  resolved to
+  <code>/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800</code>.
+  After verifying ownership, exact path, no open files or active working
+  directories, and only task-owned links, it was removed with
+  <code>rm -rf --one-file-system</code> (exit 0). Apparent size was <code>29,138,509,283</code> bytes
+  (<code>15G</code> on disk); both logical and real paths are absent. Original inputs,
+  external references and other directories were not modified.</li>
+<li>No FASTQ analysis was rerun. No production Web, MongoDB, reference
+  registration, source data, release tag, PyPI/TestPyPI publication or Pages
+  deployment was modified.</li>
 </ul>
 
 
