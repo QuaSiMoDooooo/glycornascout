@@ -41,12 +41,18 @@ General Pipeline 另外支持非核心物种的 custom 与 auto-build 参考；�
 
 | 流程 | 物种 | 官方来源 | 编译后的参考与注释 | 验收范围 |
 | --- | --- | --- | --- | --- |
-| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl 基因组与 GTF；RNAcentral 序列、BED 与映射；NCBI assembly report；miRBase；GtRNAdb；RefSeq；Rfam | 基因组、注释、固定 Repeat 面板、393 nt spacer 排列、成熟 tRNA 面板与直接投射窗口 | 使用已校验官方来源缓存完成 H9 四 run RT-stop 执行 |
+| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl 基因组与 GTF；RNAcentral 序列、BED 与映射；NCBI assembly report；miRBase；GtRNAdb；RefSeq；Rfam | 基因组、注释、固定 Repeat 面板、393 nt spacer 排列、成熟 tRNA 面板与直接投射窗口 | 通过本地来源 YAML 使用 13 个已校验官方原始文件完成 H9 四 run 执行；内置 HTTP 冷启动在 RNAcentral 下载阶段中断 |
 | General Pipeline | `Canis lupus familiaris`、`Gallus gallus` | Ensembl release 116 基因组、GTF、cDNA 与 ncRNA | transcripts、transcript_family、RNA metadata、整库 `rna_coordinates` 与 `rna_catalog` | 完整单端丰度分析及直接基因组注释 |
 | MERR HRP-seq | `Eptesicus fuscus` | NCBI RefSeq `GCF_027574615.1` 基因组 FASTA 与 GTF | 序列 ID 一致的基因组与注释 | 自动缺件响应、手工补齐 RefSeq 文件与真实双端技术执行 |
 
-Human 构建既支持在线下载这些 release 固定的官方文件，也支持在长下载需要续传时
-使用显式本地来源 YAML。本地来源路径仍执行同一套校验、编译器和任务绑定。
+Human 构建既支持在线下载这些 release 固定的官方文件，也支持在长下载中断时使用
+显式本地来源 YAML。安装态评估实际执行了内置 HTTP 冷启动路径，该路径在 RNAcentral
+序列下载阶段连续五次断流后停止（`peer closed connection without sending complete
+message body`），当时尚未进入参考编译、索引或 FASTQ 分析；因此不宣称内置 HTTP
+冷启动连续成功。恢复路径使用同一 release 的 13 个官方原始文件，通过显式本地来源
+YAML 与 `allow_network: false` 提交给正常 `identify` 入口；程序完成来源校验、参考
+构建与任务绑定，并完成 H9 四个 run，已有验收收据包含 11,927 条公开 RT-stop 位点
+候选、覆盖 10 个 RNA 类型。
 
 ## Web 已准备的 Prepared 参考
 
@@ -527,10 +533,17 @@ Rfam 来源下载到 auto-build 目录，编译人类 RT-stop 方法合同，然
 公开参考包含固定 Repeat 面板、393 nt spacer 排列、`repeat_segments.tsv`、成熟
 tRNA 序列和 post-CCA 身份规则。
 
-若长下载中断，可保留已校验的官方原始文件，将本地路径或固定 release 的官方 URL 写入
-显式来源 YAML，并设置 `reference.auto_build.spec_file` 与 `allow_network: false` 复用
-该已校验缓存。随后仍通过同一个 `identify` 入口完成校验、编译与分析；显式本地来源
-YAML 不会替代原生编译器。
+安装态评估实际执行了内置 HTTP 冷启动路径。该路径在 RNAcentral 序列下载阶段连续
+五次断流后停止（`peer closed connection without sending complete message body`），
+当时尚未进入参考编译、索引或 FASTQ 分析；该失败尝试保留为证据，因此不宣称内置
+HTTP 冷启动连续成功。
+
+恢复时保留同一 release 的 13 个已校验官方原始文件，将本地路径或固定 release 的官方
+URL 写入显式来源 YAML，并设置 `reference.auto_build.spec_file` 与
+`allow_network: false`。随后仍通过正常 `identify` 入口完成文件校验、参考编译与绑定，
+并执行 FASTQ 分析。已验证的恢复运行完成了 H9 全部四个 run，生成 11,927 条公开
+RT-stop 位点候选，覆盖 10 个 RNA 类型。本地来源 YAML 不替代原生编译器，恢复成功也
+不将中断的 HTTP 尝试改写为冷启动成功。
 
 ### Dog General Pipeline：Ensembl 自动构建
 

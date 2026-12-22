@@ -50,14 +50,22 @@ release-pinned official files:
 
 | Workflow | Species | Official sources | Compiled reference and annotation | Acceptance scope |
 | --- | --- | --- | --- | --- |
-| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl genome and GTF; RNAcentral sequences, BED and mappings; NCBI assembly report; miRBase; GtRNAdb; RefSeq; Rfam | Genome, annotation, fixed Repeat panel, 393 nt spacer layout, mature tRNA panel and direct projection windows | Complete H9 four-run RT-stop execution from the verified official source cache |
+| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl genome and GTF; RNAcentral sequences, BED and mappings; NCBI assembly report; miRBase; GtRNAdb; RefSeq; Rfam | Genome, annotation, fixed Repeat panel, 393 nt spacer layout, mature tRNA panel and direct projection windows | Complete H9 four-run execution from 13 verified official source files through local-source YAML; built-in HTTP cold start interrupted during RNAcentral download |
 | General Pipeline | `Canis lupus familiaris`, `Gallus gallus` | Ensembl release 116 genome, GTF, cDNA and ncRNA | Transcripts, transcript family, RNA metadata, whole-library `rna_coordinates` and `rna_catalog` | Complete single-end abundance runs and direct genomic annotation |
 | MERR HRP-seq | `Eptesicus fuscus` | NCBI RefSeq `GCF_027574615.1` genome FASTA and GTF | Genome and annotation with matching sequence IDs | Automatic missing-role response, manual RefSeq completion and a real paired technical execution |
 
 The Human build accepts the same release-pinned official files through the
-online downloader or an explicit local-source YAML when a long download must
-be resumed. The local-source path still runs the same validation, compiler and
-task binding.
+online downloader or an explicit local-source YAML when a long download is
+interrupted. The evaluated built-in HTTP cold start stopped during the
+RNAcentral sequences download after five consecutive connection failures
+(`peer closed connection without sending complete message body`), before
+reference compilation, indexing or FASTQ analysis. Uninterrupted built-in
+HTTP cold-start success is not claimed. The recovery path supplied the 13
+official files obtained from the same release-pinned sources through an
+explicit local-source YAML with `allow_network: false`; the normal `identify`
+entry validated those files, compiled and bound the reference, and completed
+the four H9 runs. The verified receipt contains 11,927 public RT-stop site
+candidates across 10 RNA types.
 
 ## Web-staged prepared references
 
@@ -598,11 +606,22 @@ human RT-stop method contract and then starts FASTQ analysis. The public
 reference contains the fixed Repeat panel, 393 nt spacer layout,
 `repeat_segments.tsv`, mature tRNA sequences and post-CCA identity rules.
 
-For an interrupted long download, keep the verified official files, write
-their local paths or release-pinned URLs into an explicit source YAML, and set
-`reference.auto_build.spec_file` and `allow_network: false` to reuse that
-verified cache. The same identify entry then performs validation, compilation
-and analysis without treating a local source YAML as a replacement compiler.
+The installed-wheel evaluation exercised the built-in HTTP cold-start path.
+It stopped during the RNAcentral sequences download after five consecutive
+connection failures (`peer closed connection without sending complete message
+body`), before reference compilation, indexing or FASTQ analysis; that failed
+attempt remains part of the evidence and uninterrupted built-in HTTP
+cold-start success is not claimed.
+
+For recovery, keep the 13 verified official files obtained from the same
+release-pinned sources, write their local paths or official URLs into an
+explicit source YAML, and set `reference.auto_build.spec_file` and
+`allow_network: false`. The normal `identify` entry then validates the files,
+compiles and binds the human reference, and completes FASTQ analysis. In the
+verified recovery run this path completed all four H9 runs and produced
+11,927 public RT-stop site candidates across 10 RNA types. The local-source
+YAML does not replace the compiler, and the successful recovery does not turn
+the interrupted HTTP attempt into a cold-start success.
 
 ### Dog General Pipeline from Ensembl
 

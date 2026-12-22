@@ -494,3 +494,26 @@ remaining boundary.
   external references and unrelated processes were untouched. No production
   Web, MongoDB, reference registration or production result was modified; no
   push, release tag, PyPI/TestPyPI upload or Pages deployment was performed.
+
+## 2026-12-22T20:01:21+08:00 — Clarify Human Auto-build cold-start and recovery evidence
+
+- Updated `docs/reference-auto-build.md` and
+  `docs/reference-auto-build.zh.md` to distinguish the evaluated built-in
+  HTTP cold-start attempt from the successful local-source recovery run for
+  human GlycoRNA RT-stop mapping.
+- Both pages now state that the built-in HTTP cold-start attempt stopped
+  during the RNAcentral sequences download after five consecutive connection
+  failures (`peer closed connection without sending complete message body`),
+  before reference compilation, indexing or FASTQ analysis, so uninterrupted
+  HTTP cold-start success is not claimed.
+- Both pages document the recovery path using the 13 verified official files
+  from the same release-pinned sources through an explicit local-source YAML
+  with `allow_network: false`; the normal `identify` entry validated and
+  compiled the reference, completed all four H9 runs, and produced 11,927
+  public RT-stop site candidates across 10 RNA types.
+- Validation: `mkdocs build --strict` passed; `scripts/verify-docs-i18n.py`
+  verified 36 bilingual pages and 5,410 internal links;
+  `scripts/verify-versioned-docs.py` verified dev, 0.1.0 and latest routes in
+  English and Chinese; documentation contract tests passed; `git diff --check`
+  passed. No FASTQ analysis was rerun and no production Web, MongoDB, reference
+  asset or release tag was modified.
