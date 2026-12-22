@@ -1762,6 +1762,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-22t2333380800-clarify-installed-wheel-human-http-recovery-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22T23:33:38+08:00 — Clarify installed-wheel Human HTTP recovery evidence
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2074,6 +2085,17 @@
     <span class="md-ellipsis">
       
         2026-12-22T23:06:05+08:00 — Complete resumable Human HTTP cold-start recovery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-22t2333380800-clarify-installed-wheel-human-http-recovery-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22T23:33:38+08:00 — Clarify installed-wheel Human HTTP recovery evidence
       
     </span>
   </a>
@@ -2731,6 +2753,34 @@ remaining boundary.</p>
 <li>No FASTQ analysis was rerun. No production Web, MongoDB, reference
   registration, source data, release tag, PyPI/TestPyPI publication or Pages
   deployment was modified.</li>
+</ul>
+<h2 id="2026-12-22t2333380800-clarify-installed-wheel-human-http-recovery-evidence">2026-12-22T23:33:38+08:00 — Clarify installed-wheel Human HTTP recovery evidence<a class="headerlink" href="#2026-12-22t2333380800-clarify-installed-wheel-human-http-recovery-evidence" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Refined <code>docs/reference-auto-build.md</code> and <code>docs/reference-auto-build.zh.md</code>
+  so the Human Auto-build evidence distinguishes the earlier stage-3
+  RNAcentral cold-start failure, the successful prior H9 four-run FASTQ run
+  using a local-source YAML, the cross-process HTTP cold-start recovery, and
+  the final wheel's offline reuse/build verification.</li>
+<li>Both pages now record the evaluated details: an empty source cache with no
+  prepared reference or local-source YAML; automatic human RNAcentral FASTA
+  resume with bounded ranges and pinned-digest verification; the first process
+  exiting 1 after <code>1:08:46</code> with 8 of 13 sources validated and Rfam retaining
+  <code>5,559,683 / 324,064,825</code> bytes plus a strong ETag; a second process reusing
+  7 of 8 prior sources without network transfer while re-fetching the
+  <code>80,454</code>-byte NCBI assembly report that had no ETag; all 13 sources completing
+  at <code>2,492,069,288</code> bytes with matching pinned SHA-256 values; and the final
+  wheel reusing all 13 sources with <code>--download --offline</code> before compiling
+  GRCh38.p14 with <code>--build --offline</code> in <code>19:02.03</code>, with all 16
+  reference-role digests matching the accepted Human baseline.</li>
+<li>Validation: <code>mkdocs build --strict</code> passed; <code>scripts/verify-docs-i18n.py</code>
+  verified 36 bilingual pages and 5,541 internal links;
+  <code>scripts/verify-versioned-docs.py</code> verified dev, 0.1.0 and latest routes in
+  English and Chinese; the three documentation contract test files passed 374
+  tests with <code>--no-cov</code> (the targeted selection does not exercise enough code
+  to meet the repository's global 75% coverage threshold); <code>git diff --check</code>
+  passed. No scientific code changed, no source was downloaded again, no FASTQ
+  was rerun, and no production Web, MongoDB, reference asset or release tag was
+  modified.</li>
 </ul>
 
 
