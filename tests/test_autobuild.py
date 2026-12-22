@@ -23,6 +23,12 @@ from glycornascout.autobuild import (
 from glycornascout.errors import ConfigurationError, ReferenceError
 
 
+@pytest.fixture(autouse=True)
+def _isolated_download_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GLYCORNASCOUT_DOWNLOAD_CACHE", str(tmp_path / "download-cache"))
+    monkeypatch.setattr("glycornascout.autobuild._download_sleep", lambda _: None)
+
+
 def test_species_aliases_are_normalized() -> None:
     assert normalize_name("Homo_sapiens") == "homo sapiens"
     assert resolve_species("GRCh38").canonical == "human"
@@ -905,6 +911,7 @@ def test_partial_http_failure_leaves_no_output_or_partial_file(
         "glycornascout.autobuild.httpx.Client",
         lambda **kwargs: real_client(transport=httpx.MockTransport(handler)),
     )
+    monkeypatch.setattr("glycornascout.autobuild._download_sleep", lambda _: None)
     with pytest.raises(ReferenceError, match="Download failed"):
         AutoBuildManager(object()).download_plan(plan)
     assert not output.exists()
@@ -949,11 +956,23 @@ def test_interrupted_source_download_resumes_from_the_partial_byte_offset(
         byte_range = request.headers.get("Range")
         ranges.append(byte_range)
         if byte_range is None:
-            return httpx.Response(200, stream=BrokenStream())
-        assert byte_range == f"bytes={split}-"
+            return httpx.Response(
+                200,
+                headers={
+                    "Content-Length": str(len(payload)),
+                    "ETag": '"genome-v1"',
+                },
+                stream=BrokenStream(),
+            )
+        assert byte_range == f"bytes={split}-{len(payload) - 1}"
+        assert request.headers["If-Range"] == '"genome-v1"'
         return httpx.Response(
             206,
-            headers={"Content-Range": f"bytes {split}-{len(payload) - 1}/{len(payload)}"},
+            headers={
+                "Content-Range": f"bytes {split}-{len(payload) - 1}/{len(payload)}",
+                "Content-Length": str(len(payload) - split),
+                "ETag": '"genome-v1"',
+            },
             stream=RemainingStream(),
         )
 
@@ -965,7 +984,7 @@ def test_interrupted_source_download_resumes_from_the_partial_byte_offset(
     mapping = AutoBuildManager(object()).download_plan(plan)
     target = mapping["source__genome"]
     assert target.read_bytes() == payload
-    assert ranges == [None, f"bytes={split}-"]
+    assert ranges == [None, f"bytes={split}-{len(payload) - 1}"]
     assert not target.with_name(f".{target.name}.part").exists()
 
 

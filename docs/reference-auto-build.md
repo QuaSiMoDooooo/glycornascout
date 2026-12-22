@@ -50,22 +50,25 @@ release-pinned official files:
 
 | Workflow | Species | Official sources | Compiled reference and annotation | Acceptance scope |
 | --- | --- | --- | --- | --- |
-| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl genome and GTF; RNAcentral sequences, BED and mappings; NCBI assembly report; miRBase; GtRNAdb; RefSeq; Rfam | Genome, annotation, fixed Repeat panel, 393 nt spacer layout, mature tRNA panel and direct projection windows | Complete H9 four-run execution from 13 verified official source files through local-source YAML; built-in HTTP cold start interrupted during RNAcentral download |
+| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl genome and GTF; RNAcentral sequences, BED and mappings; NCBI assembly report; miRBase; GtRNAdb; RefSeq; Rfam | Genome, annotation, fixed Repeat panel, 393 nt spacer layout, mature tRNA panel and direct projection windows | Complete H9 four-run execution from 13 verified official source files through local-source YAML; later installed-wheel HTTP cold start downloaded all 13 sources with automatic resume and compiled the reference offline from the same cache |
 | General Pipeline | `Canis lupus familiaris`, `Gallus gallus` | Ensembl release 116 genome, GTF, cDNA and ncRNA | Transcripts, transcript family, RNA metadata, whole-library `rna_coordinates` and `rna_catalog` | Complete single-end abundance runs and direct genomic annotation |
 | MERR HRP-seq | `Eptesicus fuscus` | NCBI RefSeq `GCF_027574615.1` genome FASTA and GTF | Genome and annotation with matching sequence IDs | Automatic missing-role response, manual RefSeq completion and a real paired technical execution |
 
 The Human build accepts the same release-pinned official files through the
-online downloader or an explicit local-source YAML when a long download is
-interrupted. The evaluated built-in HTTP cold start stopped during the
-RNAcentral sequences download after five consecutive connection failures
-(`peer closed connection without sending complete message body`), before
-reference compilation, indexing or FASTQ analysis. Uninterrupted built-in
-HTTP cold-start success is not claimed. The recovery path supplied the 13
-official files obtained from the same release-pinned sources through an
-explicit local-source YAML with `allow_network: false`; the normal `identify`
-entry validated those files, compiled and bound the reference, and completed
-the four H9 runs. The verified receipt contains 11,927 public RT-stop site
-candidates across 10 RNA types.
+online downloader or an explicit local-source YAML. An earlier evaluation's
+built-in HTTP cold start stopped during the RNAcentral sequences download after
+five consecutive connection failures (`peer closed connection without sending
+complete message body`), before reference compilation, indexing or FASTQ
+analysis; that failure remains recorded in the stage 3 evidence. The recovery
+path supplied the 13 official files through an explicit local-source YAML with
+`allow_network: false`; the normal `identify` entry validated those files,
+compiled and bound the reference, and completed the four H9 runs with 11,927
+public RT-stop site candidates across 10 RNA types. A later installed-wheel
+HTTP recovery evaluation started with an empty source cache, downloaded all 13
+release-pinned sources through the built-in resolver and downloader, resumed a
+naturally interrupted RNAcentral transfer from its confirmed offset using a
+strong ETag and `If-Range`, and compiled the reference offline from the same
+persistent cache without rerunning FASTQ analysis.
 
 ## Web-staged prepared references
 
@@ -180,6 +183,44 @@ glycornascout reference \
 
 `allow_network: false` in a typed analysis model is the same contract exposed
 as `allow_network=False` in `GlycoRNAScout.reference_build()`.
+
+### Resumable HTTP downloads
+
+The shared HTTP downloader keeps incomplete bytes and validation metadata in a
+persistent source cache outside the task output directory. The cache location
+is `GLYCORNASCOUT_DOWNLOAD_CACHE` when set, otherwise
+`$GLYCORNASCOUT_HOME/source-download-cache`,
+`$XDG_CACHE_HOME/glycornascout/source-download-cache`, or
+`~/.cache/glycornascout/source-download-cache`.
+
+Each source file uses a per-file lock, a `.part` file and a `.part.json` state
+file keyed by source identity, role, URL, filename and expected SHA-256. The
+key does not include the output directory. A verified complete download remains
+in this cache, so if a later source fails and the task output transaction rolls
+back, retrying the same plan can restore the earlier verified source without a
+network request. `allow_network: false` also accepts only complete verified
+cache entries. A complete cached file with a pinned SHA-256 is verified and
+reused even when the origin supplied no ETag; incomplete bytes require a
+strong ETag before any range request.
+
+Connection resets, read timeouts, HTTP 408, 425, 429, 500, 502, 503 and 504 are
+retried with bounded exponential backoff, jitter and `Retry-After` support.
+Defaults allow 64 total attempts, stop after 5 consecutive attempts without
+byte progress, and enforce a 6-hour per-file elapsed limit with a 120-second
+read timeout. The initial request establishes the strong ETag and total length.
+Resume requests use a bounded 64 MiB single-connection byte range with
+`If-Range`, and progress is checkpointed every 16 MiB. A `206` response must
+match the requested offset, finite range, total length, strong ETag,
+`Content-Range`, `Content-Length` and identity encoding. A changed object,
+missing strong validator, ignored range or invalid range restarts safely from
+zero. Each chunk is checked against both the current range segment and the
+total before it is written.
+
+HTTP 4xx errors other than retryable statuses fail immediately. Transport
+failures retain the partial state and report the retry diagnostics. Final byte
+length and the locked SHA-256 are verified before the verified file and its
+provenance record are published atomically. A checksum mismatch discards the
+partial file and never reaches compilation.
 
 ### Reuse a source cache from another directory
 
@@ -606,12 +647,18 @@ human RT-stop method contract and then starts FASTQ analysis. The public
 reference contains the fixed Repeat panel, 393 nt spacer layout,
 `repeat_segments.tsv`, mature tRNA sequences and post-CCA identity rules.
 
-The installed-wheel evaluation exercised the built-in HTTP cold-start path.
-It stopped during the RNAcentral sequences download after five consecutive
+The installed-wheel evaluation exercised both the built-in HTTP cold-start path
+and the explicit local-source recovery path. The earlier built-in HTTP cold
+start stopped during the RNAcentral sequences download after five consecutive
 connection failures (`peer closed connection without sending complete message
 body`), before reference compilation, indexing or FASTQ analysis; that failed
-attempt remains part of the evidence and uninterrupted built-in HTTP
-cold-start success is not claimed.
+attempt remains part of the evidence. In the later HTTP recovery evaluation,
+an installed wheel starting with an empty source cache downloaded all 13
+release-pinned sources through the built-in resolver and downloader, resumed
+naturally interrupted transfers from confirmed offsets with strong ETags and
+`If-Range`, verified every final byte count and SHA-256, and compiled the
+reference offline from the same persistent cache. That evaluation did not
+rerun FASTQ analysis.
 
 For recovery, keep the 13 verified official files obtained from the same
 release-pinned sources and write them into an explicit source YAML: in the
@@ -625,8 +672,8 @@ already exists. The normal `identify` entry then validates the local files,
 compiles and binds the human reference, and completes FASTQ analysis. In the
 verified recovery run this path completed all four H9 runs and produced
 11,927 public RT-stop site candidates across 10 RNA types. The local-source
-YAML does not replace the compiler, and the successful recovery does not turn
-the interrupted HTTP attempt into a cold-start success.
+YAML remains a supported offline recovery path and does not replace the
+compiler.
 
 ### Dog General Pipeline from Ensembl
 
@@ -806,8 +853,10 @@ another machine.
 
 ## Integrity
 
-Each downloaded source is written through a temporary file and moved into place
-only after a successful response. Source IDs, roles, filenames, URLs, official
-release metadata and checksums remain in the auto-build YAML and result
-provenance. A missing role, malformed metadata, checksum mismatch or failed
-download stops the build before task execution.
+Each downloaded source is staged in the persistent source cache, resumed with
+bounded validated ranges when interrupted, checked against its locked byte
+length and SHA-256, and published into place only after verification. Source
+IDs, roles, filenames, URLs, official release metadata, checksums and download
+attempt diagnostics remain in the auto-build YAML and result provenance. A
+missing role, malformed metadata, checksum mismatch or failed download stops
+the build before task execution.

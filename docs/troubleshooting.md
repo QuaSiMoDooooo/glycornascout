@@ -128,6 +128,19 @@ Choose a clean output directory, or remove the specific failed cache only after
 reading the error and confirming it is generated content. Do not delete an
 input FASTQ or a completed successful result.
 
+## A reference source download was interrupted
+
+The downloader retains incomplete `.part` bytes and `.part.json` diagnostics in
+the persistent cache (`GLYCORNASCOUT_DOWNLOAD_CACHE`, or the default cache under
+`GLYCORNASCOUT_HOME`, `XDG_CACHE_HOME`, or `~/.cache`). Re-run the same
+`glycornascout reference` or `identify` command with the same source plan. It
+continues from the last verified checkpoint with bounded byte ranges and
+`If-Range`; verified complete files are reused even if an earlier output
+transaction rolled back. `allow_network: false` accepts only complete verified
+cache entries. Do not delete a valid `.part` file merely because a transfer was
+interrupted. Permanent HTTP errors, checksum mismatches and local I/O errors are
+reported separately and stop the build.
+
 ## Output directory contains a different plan
 
 `Existing plan file differs from the requested contract` means the directory

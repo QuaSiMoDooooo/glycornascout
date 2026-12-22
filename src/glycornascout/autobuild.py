@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import errno
 import fcntl
 import gzip
 import hashlib
 import json
+import os
 import re
 import shutil
 import tempfile
+import time
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, cast
@@ -34,6 +37,7 @@ from glycornascout.execution import (
     validate_utf8_source,
     write_text_atomic,
 )
+from glycornascout.http_download import DownloadPolicy, download_resumable
 from glycornascout.runtime import (
     RuntimePaths,
     activated_runtime,
@@ -82,8 +86,34 @@ COMBINED_SOURCES = {
     "source__rfam-family-fastas": "rfam.fa.gz",
     "source__rnacentral-metadata-pages": "rnacentral.json.gz",
 }
-DOWNLOAD_MAX_ATTEMPTS = 5
+DOWNLOAD_MAX_ATTEMPTS = 64
+DOWNLOAD_MAX_NO_PROGRESS_ATTEMPTS = 5
+DOWNLOAD_MAX_ELAPSED_SECONDS = 21600.0
+DOWNLOAD_BACKOFF_BASE_SECONDS = 1.0
+DOWNLOAD_BACKOFF_MAX_SECONDS = 60.0
+DOWNLOAD_READ_CHUNK_BYTES = 1024 * 1024
+DOWNLOAD_STATE_UPDATE_BYTES = 16 * 1024 * 1024
+DOWNLOAD_RANGE_CHUNK_BYTES = 64 * 1024 * 1024
+DOWNLOAD_CONNECT_TIMEOUT_SECONDS = 30.0
+DOWNLOAD_READ_TIMEOUT_SECONDS = 120.0
+DOWNLOAD_WRITE_TIMEOUT_SECONDS = 60.0
+DOWNLOAD_POOL_TIMEOUT_SECONDS = 30.0
+DOWNLOAD_POLICY = DownloadPolicy(
+    max_attempts=DOWNLOAD_MAX_ATTEMPTS,
+    max_no_progress_attempts=DOWNLOAD_MAX_NO_PROGRESS_ATTEMPTS,
+    max_elapsed_seconds=DOWNLOAD_MAX_ELAPSED_SECONDS,
+    backoff_base_seconds=DOWNLOAD_BACKOFF_BASE_SECONDS,
+    backoff_max_seconds=DOWNLOAD_BACKOFF_MAX_SECONDS,
+    read_chunk_bytes=DOWNLOAD_READ_CHUNK_BYTES,
+    state_update_bytes=DOWNLOAD_STATE_UPDATE_BYTES,
+    range_chunk_bytes=DOWNLOAD_RANGE_CHUNK_BYTES,
+)
 AUTO_BUILD_LOCK = "auto-build.lock.yml"
+
+
+def _download_sleep(seconds: float) -> None:
+    """Sleep between retries through one testable boundary."""
+    time.sleep(seconds)
 
 
 def _native_source_workflow(public_id: str) -> str:
@@ -253,6 +283,41 @@ def _source_cache_directory(plan: AutoBuildPlan, item: SourcePlanItem) -> Path:
     return plan.output_dir / destination.parent / f"{slug}-{_source_identity(item)[:16]}"
 
 
+def _download_cache_root() -> Path:
+    """Locate the persistent cache used only for resumable partial downloads."""
+    configured = os.environ.get("GLYCORNASCOUT_DOWNLOAD_CACHE")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    home = os.environ.get("GLYCORNASCOUT_HOME")
+    if home:
+        return Path(home).expanduser().resolve() / "source-download-cache"
+    xdg = os.environ.get("XDG_CACHE_HOME")
+    if xdg:
+        return Path(xdg).expanduser().resolve() / "glycornascout" / "source-download-cache"
+    return Path.home() / ".cache" / "glycornascout" / "source-download-cache"
+
+
+def _download_cache_directory(
+    item: SourcePlanItem,
+    filename: str,
+    url: str,
+    expected_sha256: str,
+    index: int | None,
+) -> Path:
+    """Key partial download state by source identity, URL and expected digest."""
+    payload = {
+        "identity_sha256": _source_identity(item),
+        "filename": filename,
+        "url_sha256": hashlib.sha256(url.encode("utf-8")).hexdigest(),
+        "expected_sha256": expected_sha256.casefold(),
+        "index": index,
+    }
+    file_key = hashlib.sha256(
+        json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()[:32]
+    return _download_cache_root() / file_key
+
+
 def _source_provenance_path(target: Path) -> Path:
     return target.with_name(f"{target.name}.source.json")
 
@@ -261,8 +326,10 @@ def _source_provenance(
     item: SourcePlanItem,
     target: Path,
     observed_sha256: str,
+    *,
+    download: dict[str, object] | None = None,
 ) -> dict[str, object]:
-    return {
+    payload: dict[str, object] = {
         "schema_version": 1,
         "source_id": item.source_id,
         "role": item.role,
@@ -288,15 +355,20 @@ def _source_provenance(
         if item.archive_url
         else None,
     }
+    if download is not None:
+        payload["download"] = download
+    return payload
 
 
 def _write_source_provenance(
     item: SourcePlanItem,
     target: Path,
     observed_sha256: str,
+    *,
+    download: dict[str, object] | None = None,
 ) -> None:
     path = _source_provenance_path(target)
-    payload = _source_provenance(item, target, observed_sha256)
+    payload = _source_provenance(item, target, observed_sha256, download=download)
     write_text_atomic(
         path,
         json.dumps(payload, indent=2, sort_keys=True) + "\n",
@@ -305,9 +377,34 @@ def _write_source_provenance(
     )
 
 
+def _source_provenance_record(
+    item: SourcePlanItem,
+    target: Path,
+    observed_sha256: str,
+) -> dict[str, object]:
+    """Read the persisted provenance so download diagnostics stay in the receipt."""
+    path = _source_provenance_path(target)
+    if not path.is_file():
+        return _source_provenance(item, target, observed_sha256)
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ReferenceError(
+            f"Source provenance is unreadable for {item.source_id}: {error}"
+        ) from None
+    if not isinstance(payload, dict):
+        raise ReferenceError(f"Source provenance is invalid for {item.source_id}")
+    return payload
+
+
 def _verify_cached_source(target: Path, item: SourcePlanItem) -> str:
     provenance_path = _source_provenance_path(target)
-    if not target.is_file() or not provenance_path.is_file():
+    if (
+        target.is_symlink()
+        or provenance_path.is_symlink()
+        or not target.is_file()
+        or not provenance_path.is_file()
+    ):
         raise ReferenceError(
             f"Source cache has no matching provenance: {item.source_id}/{target.name}"
         )
@@ -322,7 +419,12 @@ def _verify_cached_source(target: Path, item: SourcePlanItem) -> str:
         raise ReferenceError(
             f"Source cache belongs to a different origin: {item.source_id}/{target.name}"
         )
-    observed = _sha256(target)
+    try:
+        observed = _sha256(target)
+    except OSError as error:
+        raise ReferenceError(
+            f"Local I/O error while reading cached source {item.source_id}: {error}"
+        ) from None
     if payload.get("observed_sha256") != observed:
         raise ReferenceError(
             f"SHA-256 mismatch from cache provenance: {item.source_id}/{target.name}"
@@ -331,6 +433,98 @@ def _verify_cached_source(target: Path, item: SourcePlanItem) -> str:
     if expected and observed != expected:
         raise ReferenceError(f"SHA-256 mismatch for {item.source_id}: {target.name}")
     return observed
+
+
+def _install_staged_source(staged: Path, target: Path, observed_sha256: str) -> None:
+    """Atomically install a verified staged file, copying across filesystems."""
+    if target.is_symlink():
+        raise ReferenceError(f"Source cache destination must not be a symlink: {target}")
+    try:
+        os.link(staged, target)
+        return
+    except OSError as error:
+        if error.errno not in {errno.EXDEV, errno.EPERM, errno.EACCES, errno.EOPNOTSUPP}:
+            raise ReferenceError(
+                f"Local I/O error while installing {target.name}: {error}"
+            ) from None
+    temporary: Path | None = None
+    try:
+        with (
+            tempfile.NamedTemporaryFile(
+                mode="wb",
+                dir=target.parent,
+                prefix=f".{target.name}.",
+                suffix=".install",
+                delete=False,
+            ) as destination,
+            staged.open("rb") as source,
+        ):
+            temporary = Path(destination.name)
+            digest = hashlib.sha256()
+            for chunk in iter(lambda: source.read(8 * 1024 * 1024), b""):
+                destination.write(chunk)
+                digest.update(chunk)
+            destination.flush()
+            os.fsync(destination.fileno())
+        if digest.hexdigest() != observed_sha256:
+            raise ReferenceError(f"SHA-256 mismatch while installing {target.name}")
+        temporary.replace(target)
+        temporary = None
+    except ReferenceError:
+        raise
+    except OSError as error:
+        raise ReferenceError(f"Local I/O error while installing {target.name}: {error}") from None
+    finally:
+        if temporary is not None:
+            with suppress(OSError):
+                temporary.unlink(missing_ok=True)
+
+
+def _publish_verified_source(
+    staged: Path,
+    target: Path,
+    item: SourcePlanItem,
+    observed_sha256: str,
+    report: dict[str, object],
+    *,
+    overwrite: bool,
+) -> None:
+    """Publish a verified source and provenance with rollback of replaced files."""
+    provenance = _source_provenance_path(target)
+    if target.exists() and not overwrite:
+        raise ReferenceError(f"Source cache destination already exists: {target.name}")
+    backups: list[tuple[Path, Path]] = []
+    target_installed = False
+    try:
+        for path in (target, provenance):
+            if path.exists():
+                if path.is_symlink():
+                    raise ReferenceError(f"Source cache file must not be a symlink: {path.name}")
+                backup = path.with_name(f".{path.name}.backup-{os.getpid()}-{time.time_ns()}")
+                path.replace(backup)
+                backups.append((path, backup))
+        _install_staged_source(staged, target, observed_sha256)
+        target_installed = True
+        _write_source_provenance(
+            item,
+            target,
+            observed_sha256,
+            download=report,
+        )
+    except BaseException:
+        if target_installed:
+            with suppress(OSError):
+                target.unlink(missing_ok=True)
+        for original, backup in reversed(backups):
+            with suppress(OSError):
+                if backup.exists():
+                    original.unlink(missing_ok=True)
+                    backup.replace(original)
+        raise
+    else:
+        for _, backup in backups:
+            with suppress(OSError):
+                backup.unlink(missing_ok=True)
 
 
 @contextmanager
@@ -1370,7 +1564,12 @@ class AutoBuildManager:
                 records: list[dict[str, object]] = []
                 with httpx.Client(
                     follow_redirects=True,
-                    timeout=httpx.Timeout(120.0),
+                    timeout=httpx.Timeout(
+                        connect=DOWNLOAD_CONNECT_TIMEOUT_SECONDS,
+                        read=DOWNLOAD_READ_TIMEOUT_SECONDS,
+                        write=DOWNLOAD_WRITE_TIMEOUT_SECONDS,
+                        pool=DOWNLOAD_POOL_TIMEOUT_SECONDS,
+                    ),
                     headers={
                         "User-Agent": "GlycoRNAScout/0.1",
                         "Accept-Encoding": "identity",
@@ -1411,7 +1610,7 @@ class AutoBuildManager:
                             else:
                                 observed = _verify_cached_source(target, item)
                             mapping[item.role] = target
-                            records.append(_source_provenance(item, target, observed))
+                            records.append(_source_provenance_record(item, target, observed))
                             continue
                         if item.provider == "rnacentral-pages":
                             files = self._download_rnacentral_pages(
@@ -1424,7 +1623,7 @@ class AutoBuildManager:
                             )
                             mapping[item.role] = files
                             for path in files:
-                                records.append(_source_provenance(item, path, _sha256(path)))
+                                records.append(_source_provenance_record(item, path, _sha256(path)))
                             continue
                         files = self._download_urls(
                             client,
@@ -1435,7 +1634,7 @@ class AutoBuildManager:
                         )
                         mapping[item.role] = files if item.multiple else files[0]
                         for path in files:
-                            records.append(_source_provenance(item, path, _sha256(path)))
+                            records.append(_source_provenance_record(item, path, _sha256(path)))
                     receipt = plan.output_dir / "source-download.json"
                     write_text_atomic(
                         receipt,
@@ -1490,71 +1689,65 @@ class AutoBuildManager:
         result: list[Path] = []
         for index, url in enumerate(item.urls):
             filename = item.filenames[index] if item.filenames else Path(urlsplit(url).path).name
-            target = _source_cache_directory(plan, item) / _source_filename(filename)
+            cache_filename = _source_filename(filename)
+            target = _source_cache_directory(plan, item) / cache_filename
             if target.exists() and not overwrite:
                 _verify_cached_source(target, item)
                 result.append(target)
                 continue
-            if not allow_network:
-                raise ReferenceError(
-                    f"Network download is disabled and source is not cached: "
-                    f"{item.source_id}/{filename}"
-                )
-            partial = target.with_name(f".{target.name}.part")
-            with OutputDirectoryTransaction(target.parent, error_type=ReferenceError):
-                try:
-                    last_error: httpx.HTTPError | OSError | None = None
-                    attempts_made = 0
-                    for attempt in range(1, DOWNLOAD_MAX_ATTEMPTS + 1):
-                        attempts_made = attempt
-                        offset = partial.stat().st_size if partial.is_file() else 0
-                        headers = {"Range": f"bytes={offset}-"} if offset else {}
-                        try:
-                            with client.stream("GET", url, headers=headers) as response:
-                                response.raise_for_status()
-                                append = (
-                                    offset > 0
-                                    and response.status_code == httpx.codes.PARTIAL_CONTENT
-                                )
-                                if append:
-                                    content_range = response.headers.get("Content-Range", "")
-                                    match = re.fullmatch(
-                                        r"bytes ([0-9]+)-([0-9]+)/([0-9]+|\*)",
-                                        content_range,
-                                    )
-                                    if match is None or int(match.group(1)) != offset:
-                                        raise ReferenceError(
-                                            f"{item.source_id}: range response does not "
-                                            f"resume at byte {offset}"
-                                        )
-                                with partial.open("ab" if append else "wb") as stream:
-                                    if response.is_stream_consumed:
-                                        stream.write(response.content)
-                                    else:
-                                        for chunk in response.iter_raw():
-                                            stream.write(chunk)
-                            _verify_source(partial, item, filename=filename, index=index)
-                            partial.replace(target)
-                            _write_source_provenance(item, target, _sha256(target))
-                            last_error = None
-                            break
-                        except httpx.HTTPStatusError as error:
-                            last_error = error
-                            status = error.response.status_code
-                            if status not in {429, 500, 502, 503, 504}:
-                                break
-                        except (httpx.TransportError, OSError) as error:
-                            last_error = error
-                        if attempt == DOWNLOAD_MAX_ATTEMPTS:
-                            break
-                    if last_error is not None:
-                        message = public_native_label(_redact_url_text(str(last_error)))
-                        raise ReferenceError(
-                            f"Download failed for {item.source_id} after "
-                            f"{attempts_made} attempt(s): {message}"
-                        ) from None
-                finally:
-                    partial.unlink(missing_ok=True)
+            if target.is_symlink():
+                raise ReferenceError(f"Source cache destination must not be a symlink: {target}")
+            expected_sha256 = _expected_source_sha256(
+                item,
+                filename=filename,
+                index=index,
+            ).casefold()
+            cache_directory = _download_cache_directory(
+                item,
+                cache_filename,
+                url,
+                expected_sha256,
+                index,
+            )
+
+            def publish(
+                staged: Path,
+                observed: str,
+                report: dict[str, object],
+                *,
+                selected_target: Path = target,
+                selected_item: SourcePlanItem = item,
+                selected_overwrite: bool = overwrite,
+            ) -> None:
+                with OutputDirectoryTransaction(
+                    selected_target.parent,
+                    error_type=ReferenceError,
+                ):
+                    _publish_verified_source(
+                        staged,
+                        selected_target,
+                        selected_item,
+                        observed,
+                        report,
+                        overwrite=selected_overwrite,
+                    )
+
+            download_resumable(
+                client,
+                url=url,
+                cache_directory=cache_directory,
+                source_id=item.source_id,
+                filename=cache_filename,
+                identity_sha256=_source_identity(item),
+                expected_sha256=expected_sha256,
+                redacted_url=_redact_url(url),
+                sanitize=_redact_url_text,
+                publish=publish,
+                policy=DOWNLOAD_POLICY,
+                sleep=_download_sleep,
+                restart=overwrite,
+                allow_network=allow_network,
+            )
             result.append(target)
         return result
 
@@ -1595,7 +1788,7 @@ class AutoBuildManager:
         pointer = directory / f"rnacentral-pages-{key}.json"
         if pointer.is_file() and not overwrite:
             return self._cached_rnacentral_pages(pointer, key, item)
-        if not allow_network:
+        if not allow_network and not item.archive_url:
             raise ReferenceError("RNAcentral metadata has no complete cache for this query")
         directory.mkdir(parents=True, exist_ok=True)
 
@@ -1605,25 +1798,65 @@ class AutoBuildManager:
         canonical_pages: list[str] = []
         try:
             if item.archive_url:
-                archive_bytes = bytearray()
                 expected_bytes = cast(int, item.archive_bytes)
+                archive_filename = f"{re_slug(item.source_id)}-snapshot.json.gz"
+                archive_cache = _download_cache_directory(
+                    item,
+                    archive_filename,
+                    item.archive_url,
+                    item.archive_sha256,
+                    None,
+                )
+                archive_path = archive_cache / f"{archive_filename}.verified"
+
+                def publish_archive(
+                    staged: Path,
+                    observed: str,
+                    _report: dict[str, object],
+                ) -> None:
+                    if archive_path.is_symlink():
+                        raise ReferenceError(
+                            "Immutable RNAcentral snapshot cache must not be a symlink"
+                        )
+                    with suppress(FileNotFoundError):
+                        archive_path.unlink()
+                    _install_staged_source(staged, archive_path, observed)
+
                 try:
-                    with client.stream("GET", item.archive_url) as response:
-                        response.raise_for_status()
-                        for chunk in response.iter_bytes(8 * 1024 * 1024):
-                            archive_bytes.extend(chunk)
-                            if len(archive_bytes) > expected_bytes:
-                                raise ReferenceError(
-                                    "RNAcentral snapshot archive is larger than its lock"
-                                )
-                except httpx.HTTPError as error:
-                    message = public_native_label(_redact_url_text(str(error)))
-                    raise ReferenceError(
-                        f"Could not download immutable RNAcentral snapshot "
-                        f"{item.snapshot!r} for {item.source_id} from "
-                        f"{_redact_url(item.archive_url)}: {message}. Restore the locked "
-                        "public archive and retry with overwrite."
-                    ) from None
+                    try:
+                        download_resumable(
+                            client,
+                            url=item.archive_url,
+                            cache_directory=archive_cache,
+                            source_id=item.source_id,
+                            filename=archive_filename,
+                            identity_sha256=_source_identity(item),
+                            expected_sha256=item.archive_sha256,
+                            redacted_url=_redact_url(item.archive_url),
+                            sanitize=_redact_url_text,
+                            publish=publish_archive,
+                            policy=DOWNLOAD_POLICY,
+                            sleep=_download_sleep,
+                            restart=overwrite,
+                            allow_network=allow_network,
+                        )
+                    except ReferenceError as error:
+                        if str(error).startswith("SHA-256 mismatch for"):
+                            raise ReferenceError(
+                                f"{item.source_id}: immutable snapshot archive SHA-256 "
+                                "differs from the source lock; restore "
+                                f"{item.snapshot!r} and retry with overwrite"
+                            ) from None
+                        raise
+                    try:
+                        archive_bytes = archive_path.read_bytes()
+                    except OSError as error:
+                        raise ReferenceError(
+                            f"Local I/O error while reading immutable RNAcentral snapshot: {error}"
+                        ) from None
+                finally:
+                    with suppress(OSError):
+                        archive_path.unlink(missing_ok=True)
                 if len(archive_bytes) != expected_bytes:
                     raise ReferenceError(
                         f"{item.source_id}: immutable snapshot archive size differs from "

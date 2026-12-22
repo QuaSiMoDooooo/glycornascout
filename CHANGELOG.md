@@ -9,6 +9,10 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Make Auto Build HTTP source downloads resumable across processes and rolled
+  back output transactions through a persistent source cache with bounded
+  64 MiB ranges, strong ETag and `If-Range` validation, finite backoff with
+  `Retry-After`, and atomic checksum-verified publication.
 - Make SCOOPS-seq accept arbitrary nonempty Input and SCOOPS library counts in
   each group at both planning and execution time, share all-library
   median-of-ratios normalization with within-group thresholds, and keep the

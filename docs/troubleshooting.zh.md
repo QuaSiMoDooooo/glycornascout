@@ -119,6 +119,16 @@ glycornascout reference \
 请选择干净输出目录；确认错误指向生成缓存后，才可删除该特定失败缓存。不得删除输入
 FASTQ 或已成功完成的结果。
 
+## 参考来源下载被中断
+
+下载器会在持久化缓存中保留未完成的 `.part` 字节与 `.part.json` 诊断信息
+（`GLYCORNASCOUT_DOWNLOAD_CACHE`，或位于 `GLYCORNASCOUT_HOME`、`XDG_CACHE_HOME`
+或 `~/.cache` 下的默认缓存）。按同一来源计划重新执行相同的 `glycornascout reference`
+或 `identify` 命令即可从最后一个已验证检查点继续，续传使用有限字节范围和
+`If-Range`；即使此前输出事务已回滚，完整且校验通过的来源文件仍会直接复用。
+`allow_network: false` 只接受完整且已验证的缓存条目。不要仅因传输中断而删除有效的
+`.part` 文件。永久 HTTP 错误、checksum 不一致与本地 I/O 错误会分别报告并停止构建。
+
 ## 输出目录包含不同计划
 
 `Existing plan file differs from the requested contract` 表示该目录曾为其他输入、
