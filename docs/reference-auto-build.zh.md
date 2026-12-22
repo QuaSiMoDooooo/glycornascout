@@ -538,12 +538,16 @@ tRNA 序列和 post-CCA 身份规则。
 当时尚未进入参考编译、索引或 FASTQ 分析；该失败尝试保留为证据，因此不宣称内置
 HTTP 冷启动连续成功。
 
-恢复时保留同一 release 的 13 个已校验官方原始文件，将本地路径或固定 release 的官方
-URL 写入显式来源 YAML，并设置 `reference.auto_build.spec_file` 与
-`allow_network: false`。随后仍通过正常 `identify` 入口完成文件校验、参考编译与绑定，
-并执行 FASTQ 分析。已验证的恢复运行完成了 H9 全部四个 run，生成 11,927 条公开
-RT-stop 位点候选，覆盖 10 个 RNA 类型。本地来源 YAML 不替代原生编译器，恢复成功也
-不将中断的 HTTP 尝试改写为冷启动成功。
+恢复时保留同一 release 的 13 个已校验官方原始文件，在显式来源 YAML 的 `sources`
+列表中为每个角色设置 `provider: local` 与
+`local_source: /path/to/downloaded/file`，保留 release 固定的 `sha256` 和原始
+`urls` 作为来源记录，并将 `reference.auto_build.spec_file` 指向该 YAML、设置
+`allow_network: false`。禁网恢复时 `local_source` 必须指向已经下载的本地文件；
+官方 URL 仅作为来源记录，只有在启用网络或已有通过校验的缓存时才用于获取文件。
+随后仍通过正常 `identify` 入口完成本地文件校验、参考编译与绑定，并执行 FASTQ
+分析。已验证的恢复运行完成了 H9 全部四个 run，生成 11,927 条公开 RT-stop 位点
+候选，覆盖 10 个 RNA 类型。本地来源 YAML 不替代原生编译器，恢复成功也不将中断的
+HTTP 尝试改写为冷启动成功。
 
 ### Dog General Pipeline：Ensembl 自动构建
 

@@ -537,3 +537,39 @@ remaining boundary.
   English/Chinese routes; documentation contract tests, Ruff check/format and
   `git diff --check` passed. No FASTQ analysis was rerun and no production Web,
   MongoDB, reference asset or release tag was modified.
+
+## 2026-12-22T20:16:50+08:00 — Lock Auto-build native adaptations and clarify local recovery sources
+
+- CI #26/#27 exposed three follow-up gates after the Auto-build migration:
+  the checked-in Web contract snapshot did not record the package-only
+  changes to bundled `general_pipeline.py` and `general_reference.py`,
+  `ruff check .` reported 17 findings across the Auto-build scripts and tests,
+  and Mypy rejected `write_table()` receiving `list[dict[str, str]]` where
+  `list[dict[str, object]]` was declared.
+- Added a hash-locked `autobuild-general-reference-support` declaration in
+  the package snapshot and authority comparison path. It pins both the
+  unchanged Web baseline hashes and the reviewed package hashes for the two
+  General native files, rejects undeclared or tampered native differences,
+  and leaves the historical `2026-12-20/beb0b43d` authority receipt unchanged.
+  Updated the snapshot exporter and future authority exporter accordingly;
+  commit `d8a7b50` (`fix(contracts): lock autobuild native source adaptations`).
+- Formatted the affected package and evaluation scripts and widened
+  `write_table()` to accept `Sequence[Mapping[str, object]]`; commit
+  `61542a5` (`style(ci): satisfy Ruff and mypy gates`).
+- Corrected the Human recovery wording in both
+  `docs/reference-auto-build.md` and `docs/reference-auto-build.zh.md` to match
+  the verified run: the explicit source YAML uses `sources[].provider: local`
+  and `sources[].local_source: /path/to/downloaded/file` for the 13 verified
+  files with `allow_network: false`; official URLs are provenance records and
+  are download inputs only with network access or a validated cache.
+- Validation: full `pytest` passed `1103` tests with `78.17%` total coverage
+  in `52.97s`; the focused authority/snapshot/Auto-build/docs tests passed
+  `400` tests; documentation contract and release-workflow tests passed `63`
+  tests; `ruff check .` and `ruff format --check .` passed; Mypy reported no
+  issues in 35 source files; `mkdocs build --strict` passed; bilingual
+  verification covered 36 pages and 5,515 internal links; versioned docs
+  verified dev, 0.1.0 and latest in English and Chinese; snapshot, authority
+  and cross-runtime receipt checks passed; `git diff --check` and the Git
+  candidate audit passed. No FASTQ analysis was rerun and no production Web,
+  MongoDB, reference asset, release tag or PyPI/TestPyPI publication was
+  modified.

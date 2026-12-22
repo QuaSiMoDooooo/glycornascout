@@ -614,9 +614,14 @@ attempt remains part of the evidence and uninterrupted built-in HTTP
 cold-start success is not claimed.
 
 For recovery, keep the 13 verified official files obtained from the same
-release-pinned sources, write their local paths or official URLs into an
-explicit source YAML, and set `reference.auto_build.spec_file` and
-`allow_network: false`. The normal `identify` entry then validates the files,
+release-pinned sources and write them into an explicit source YAML: in the
+`sources` list, set `provider: local` and `local_source: /path/to/downloaded/file`
+for each role, retain its release-pinned `sha256` and original `urls` as
+provenance, and set `reference.auto_build.spec_file` to that YAML with
+`allow_network: false`. In this offline recovery mode, `local_source` must
+point to an already downloaded file; remote URLs are provenance records, or
+download inputs only when network access is enabled or a validated cache
+already exists. The normal `identify` entry then validates the local files,
 compiles and binds the human reference, and completes FASTQ analysis. In the
 verified recovery run this path completed all four H9 runs and produced
 11,927 public RT-stop site candidates across 10 RNA types. The local-source
