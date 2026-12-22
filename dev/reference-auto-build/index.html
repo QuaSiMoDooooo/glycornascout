@@ -2759,9 +2759,14 @@ body</code>), before reference compilation, indexing or FASTQ analysis; that fai
 attempt remains part of the evidence and uninterrupted built-in HTTP
 cold-start success is not claimed.</p>
 <p>For recovery, keep the 13 verified official files obtained from the same
-release-pinned sources, write their local paths or official URLs into an
-explicit source YAML, and set <code>reference.auto_build.spec_file</code> and
-<code>allow_network: false</code>. The normal <code>identify</code> entry then validates the files,
+release-pinned sources and write them into an explicit source YAML: in the
+<code>sources</code> list, set <code>provider: local</code> and <code>local_source: /path/to/downloaded/file</code>
+for each role, retain its release-pinned <code>sha256</code> and original <code>urls</code> as
+provenance, and set <code>reference.auto_build.spec_file</code> to that YAML with
+<code>allow_network: false</code>. In this offline recovery mode, <code>local_source</code> must
+point to an already downloaded file; remote URLs are provenance records, or
+download inputs only when network access is enabled or a validated cache
+already exists. The normal <code>identify</code> entry then validates the local files,
 compiles and binds the human reference, and completes FASTQ analysis. In the
 verified recovery run this path completed all four H9 runs and produced
 11,927 public RT-stop site candidates across 10 RNA types. The local-source

@@ -1740,6 +1740,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-22t2016500800-lock-auto-build-native-adaptations-and-clarify-local-recovery-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22T20:16:50+08:00 — Lock Auto-build native adaptations and clarify local recovery sources
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2030,6 +2041,17 @@
     <span class="md-ellipsis">
       
         2026-12-22T20:06:15+08:00 — Fix Documentation Pages name gate
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-22t2016500800-lock-auto-build-native-adaptations-and-clarify-local-recovery-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-22T20:16:50+08:00 — Lock Auto-build native adaptations and clarify local recovery sources
       
     </span>
   </a>
@@ -2588,6 +2610,42 @@ remaining boundary.</p>
   English/Chinese routes; documentation contract tests, Ruff check/format and
   <code>git diff --check</code> passed. No FASTQ analysis was rerun and no production Web,
   MongoDB, reference asset or release tag was modified.</li>
+</ul>
+<h2 id="2026-12-22t2016500800-lock-auto-build-native-adaptations-and-clarify-local-recovery-sources">2026-12-22T20:16:50+08:00 — Lock Auto-build native adaptations and clarify local recovery sources<a class="headerlink" href="#2026-12-22t2016500800-lock-auto-build-native-adaptations-and-clarify-local-recovery-sources" title="Permanent link">&para;</a></h2>
+<ul>
+<li>CI #26/#27 exposed three follow-up gates after the Auto-build migration:
+  the checked-in Web contract snapshot did not record the package-only
+  changes to bundled <code>general_pipeline.py</code> and <code>general_reference.py</code>,
+  <code>ruff check .</code> reported 17 findings across the Auto-build scripts and tests,
+  and Mypy rejected <code>write_table()</code> receiving <code>list[dict[str, str]]</code> where
+  <code>list[dict[str, object]]</code> was declared.</li>
+<li>Added a hash-locked <code>autobuild-general-reference-support</code> declaration in
+  the package snapshot and authority comparison path. It pins both the
+  unchanged Web baseline hashes and the reviewed package hashes for the two
+  General native files, rejects undeclared or tampered native differences,
+  and leaves the historical <code>2026-12-20/beb0b43d</code> authority receipt unchanged.
+  Updated the snapshot exporter and future authority exporter accordingly;
+  commit <code>d8a7b50</code> (<code>fix(contracts): lock autobuild native source adaptations</code>).</li>
+<li>Formatted the affected package and evaluation scripts and widened
+  <code>write_table()</code> to accept <code>Sequence[Mapping[str, object]]</code>; commit
+  <code>61542a5</code> (<code>style(ci): satisfy Ruff and mypy gates</code>).</li>
+<li>Corrected the Human recovery wording in both
+  <code>docs/reference-auto-build.md</code> and <code>docs/reference-auto-build.zh.md</code> to match
+  the verified run: the explicit source YAML uses <code>sources[].provider: local</code>
+  and <code>sources[].local_source: /path/to/downloaded/file</code> for the 13 verified
+  files with <code>allow_network: false</code>; official URLs are provenance records and
+  are download inputs only with network access or a validated cache.</li>
+<li>Validation: full <code>pytest</code> passed <code>1103</code> tests with <code>78.17%</code> total coverage
+  in <code>52.97s</code>; the focused authority/snapshot/Auto-build/docs tests passed
+  <code>400</code> tests; documentation contract and release-workflow tests passed <code>63</code>
+  tests; <code>ruff check .</code> and <code>ruff format --check .</code> passed; Mypy reported no
+  issues in 35 source files; <code>mkdocs build --strict</code> passed; bilingual
+  verification covered 36 pages and 5,515 internal links; versioned docs
+  verified dev, 0.1.0 and latest in English and Chinese; snapshot, authority
+  and cross-runtime receipt checks passed; <code>git diff --check</code> and the Git
+  candidate audit passed. No FASTQ analysis was rerun and no production Web,
+  MongoDB, reference asset, release tag or PyPI/TestPyPI publication was
+  modified.</li>
 </ul>
 
 
