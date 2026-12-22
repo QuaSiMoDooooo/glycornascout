@@ -1,0 +1,76 @@
+{
+  "created_at": "2026-12-22T11:20:00+08:00",
+  "package_baseline": {
+    "branch": "codex/glycornascout-web-sync-stage2-20261217",
+    "commit": "d4e6c7ddfbbf1f8be357793f936eecac750fddc0",
+    "worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217"
+  },
+  "scratch": {
+    "logical": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800",
+    "real": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800",
+    "project_link": "test/auto-build-end-to-end/scratch"
+  },
+  "scenarios": {
+    "human": {
+      "workflow": "GlycoRNA RT-stop mapping",
+      "scientific_name": "Homo sapiens",
+      "taxonomy_id": 9606,
+      "study": "GSE136967",
+      "project": "PRJNA564122",
+      "runs": [
+        {"accession": "SRR10075168", "condition": "input", "experiment": "SRX6808580", "local_bytes": 1348229826},
+        {"accession": "SRR10075169", "condition": "input", "experiment": "SRX6808580", "local_bytes": 877664821},
+        {"accession": "SRR10075170", "condition": "enriched", "experiment": "SRX6808581", "local_bytes": 3431046998},
+        {"accession": "SRR10075171", "condition": "enriched", "experiment": "SRX6808581", "local_bytes": 4401757390}
+      ],
+      "reference_route": "online core source auto-build from empty reference and source cache",
+      "comparison": "prior H9 site candidates only if input, reference and executor identities match"
+    },
+    "dog": {
+      "workflow": "General Pipeline",
+      "mode": "abundance_detection",
+      "scientific_name": "Canis lupus familiaris",
+      "taxonomy_id": 9615,
+      "run": "SRR3659971",
+      "experiment": "SRX1839042",
+      "project": "PRJNA325490",
+      "layout": "single_end",
+      "assembly": "ROS_Cfam_1.0",
+      "assembly_accession": "GCA_014441545.1",
+      "ensembl_release": 116
+    },
+    "chicken": {
+      "workflow": "General Pipeline",
+      "mode": "abundance_detection",
+      "scientific_name": "Gallus gallus",
+      "taxonomy_id": 9031,
+      "run": "SRR10868942",
+      "experiment": "SRX7538965",
+      "project": "PRJNA600484",
+      "layout": "single_end",
+      "assembly": "bGalGal1.mat.broiler.GRCg7b",
+      "assembly_accession": "GCA_016699485.1",
+      "ensembl_release": 116
+    },
+    "bat": {
+      "workflow": "MERR HRP-seq",
+      "scientific_name": "Eptesicus fuscus",
+      "taxonomy_id": 29078,
+      "run": "SRR36489423",
+      "experiment": "SRX31510915",
+      "project": "PRJNA1390181",
+      "layout": "paired_end",
+      "assembly": "DD_ASM_mEF_20220401",
+      "assembly_accession": "GCF_027574615.1",
+      "annotation_release": "GCF_027574615.1-RS_2023_03",
+      "execution_scope": "small real technical read subset after manual RefSeq recovery"
+    }
+  },
+  "budgets": {
+    "threads": 8,
+    "initial_memory_gib": 32,
+    "scratch_budget_gib": 1024,
+    "expected_scratch_gib": 150,
+    "estimated_wall_hours": {"human": "1-4", "dog": "0.25-1", "chicken": "0.25-1", "bat": "0.25-1"}
+  }
+}

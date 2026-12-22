@@ -1,0 +1,109 @@
+{
+  "ensembl_metadata": {
+    "bat": {
+      "final_url": "https://rest.ensembl.org/info/genomes/eptesicus_fuscus?content-type=application/json",
+      "status": 400,
+      "url": "https://rest.ensembl.org/info/genomes/eptesicus_fuscus?content-type=application/json"
+    },
+    "chicken": {
+      "content_length": "0",
+      "final_url": "https://rest.ensembl.org/info/genomes/gallus_gallus?content-type=application/json",
+      "status": 200,
+      "url": "https://rest.ensembl.org/info/genomes/gallus_gallus?content-type=application/json"
+    },
+    "dog": {
+      "content_length": "0",
+      "final_url": "https://rest.ensembl.org/info/genomes/canis_lupus_familiaris?content-type=application/json",
+      "status": 200,
+      "url": "https://rest.ensembl.org/info/genomes/canis_lupus_familiaris?content-type=application/json"
+    }
+  },
+  "local_fastq": {},
+  "probed_at": "2026-12-22T03:14:56.825801+00:00",
+  "remote": {
+    "bat_fastq_r1": {
+      "content_length": "555720353",
+      "final_url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR364/023/SRR36489423/SRR36489423_1.fastq.gz",
+      "status": 200,
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR364/023/SRR36489423/SRR36489423_1.fastq.gz"
+    },
+    "bat_fastq_r2": {
+      "content_length": "589950191",
+      "final_url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR364/023/SRR36489423/SRR36489423_2.fastq.gz",
+      "status": 200,
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR364/023/SRR36489423/SRR36489423_2.fastq.gz"
+    },
+    "bat_refseq_genome": {
+      "content_length": "636397032",
+      "final_url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/027/574/615/GCF_027574615.1_DD_ASM_mEF_20220401/GCF_027574615.1_DD_ASM_mEF_20220401_genomic.fna.gz",
+      "status": 200,
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/027/574/615/GCF_027574615.1_DD_ASM_mEF_20220401/GCF_027574615.1_DD_ASM_mEF_20220401_genomic.fna.gz"
+    },
+    "bat_refseq_gtf": {
+      "content_length": "11769307",
+      "final_url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/027/574/615/GCF_027574615.1_DD_ASM_mEF_20220401/GCF_027574615.1_DD_ASM_mEF_20220401_genomic.gtf.gz",
+      "status": 200,
+      "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/027/574/615/GCF_027574615.1_DD_ASM_mEF_20220401/GCF_027574615.1_DD_ASM_mEF_20220401_genomic.gtf.gz"
+    },
+    "chicken_ensembl_cdna": {
+      "content_length": "32069590",
+      "final_url": "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/cdna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.cdna.all.fa.gz",
+      "status": 200,
+      "url": "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/cdna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.cdna.all.fa.gz"
+    },
+    "chicken_ensembl_genome": {
+      "content_length": "318286756",
+      "final_url": "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/dna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa.gz",
+      "status": 200,
+      "url": "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/dna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa.gz"
+    },
+    "chicken_ensembl_gtf": {
+      "content_length": "18494869",
+      "final_url": "https://ftp.ensembl.org/pub/release-116/gtf/gallus_gallus/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.116.gtf.gz",
+      "status": 200,
+      "url": "https://ftp.ensembl.org/pub/release-116/gtf/gallus_gallus/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.116.gtf.gz"
+    },
+    "chicken_ensembl_ncrna": {
+      "content_length": "17413708",
+      "final_url": "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/ncrna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.ncrna.fa.gz",
+      "status": 200,
+      "url": "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/ncrna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.ncrna.fa.gz"
+    },
+    "chicken_fastq": {
+      "content_length": "26465866",
+      "final_url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR108/042/SRR10868942/SRR10868942.fastq.gz",
+      "status": 200,
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR108/042/SRR10868942/SRR10868942.fastq.gz"
+    },
+    "dog_ensembl_cdna": {
+      "content_length": "27695406",
+      "final_url": "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/cdna/Canis_lupus_familiaris.ROS_Cfam_1.0.cdna.all.fa.gz",
+      "status": 200,
+      "url": "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/cdna/Canis_lupus_familiaris.ROS_Cfam_1.0.cdna.all.fa.gz"
+    },
+    "dog_ensembl_genome": {
+      "content_length": "726351326",
+      "final_url": "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/dna/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz",
+      "status": 200,
+      "url": "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/dna/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz"
+    },
+    "dog_ensembl_gtf": {
+      "content_length": "16823418",
+      "final_url": "https://ftp.ensembl.org/pub/release-116/gtf/canis_lupus_familiaris/Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz",
+      "status": 200,
+      "url": "https://ftp.ensembl.org/pub/release-116/gtf/canis_lupus_familiaris/Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz"
+    },
+    "dog_ensembl_ncrna": {
+      "content_length": "6276102",
+      "final_url": "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/ncrna/Canis_lupus_familiaris.ROS_Cfam_1.0.ncrna.fa.gz",
+      "status": 200,
+      "url": "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/ncrna/Canis_lupus_familiaris.ROS_Cfam_1.0.ncrna.fa.gz"
+    },
+    "dog_fastq": {
+      "content_length": "80129272",
+      "final_url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR365/001/SRR3659971/SRR3659971.fastq.gz",
+      "status": 200,
+      "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR365/001/SRR3659971/SRR3659971.fastq.gz"
+    }
+  }
+}

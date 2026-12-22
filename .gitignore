@@ -20,6 +20,7 @@ release-receipt/
 tmp/
 work/
 test/real-world-end-to-end/scratch
+test/auto-build-end-to-end/scratch
 
 # The sealed runtime manifest includes these tiny source-work fixtures.
 !src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/deterministic-v2/25-MolCell-SCOOPS-seq/source/work/

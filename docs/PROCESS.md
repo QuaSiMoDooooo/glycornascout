@@ -316,3 +316,29 @@ remaining boundary.
   source reference files remained present.
 - No push, release tag, PyPI/TestPyPI upload, Pages deployment, formal Web
   modification or MongoDB change was performed.
+
+## 2026-12-22T11:20:00+08:00 — Auto-build and non-core species evaluation baseline
+
+- Started the Auto-build end-to-end evaluation at package commit
+  `d4e6c7ddfbbf1f8be357793f936eecac750fddc0` in the clean isolated worktree
+  `tmp/glycornascout-web-sync-stage2-20261217`.
+- Created the task-specific scratch tree
+  `/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800`
+  with the ignored project mapping
+  `test/auto-build-end-to-end/scratch`. The tank filesystem reported
+  38,902,662,430,720 bytes available before execution.
+- Froze four scenarios under `test/auto-build-end-to-end/`: human H9 RT-stop
+  (`SRR10075168`-`SRR10075171`), dog General abundance (`SRR3659971`),
+  chicken General abundance (`SRR10868942`) and bat MERR HRP-seq manual
+  recovery with a real `SRR36489423` technical subset.
+- Probed all frozen Ensembl release 116, NCBI RefSeq and ENA URLs. Every
+  payload returned HTTP 200. Ensembl metadata resolved dog assembly
+  `ROS_Cfam_1.0` and chicken assembly `bGalGal1.mat.broiler.GRCg7b`;
+  Ensembl returned HTTP 400 for `eptesicus_fuscus`, confirming the documented
+  manual RefSeq route `GCF_027574615.1` / `DD_ASM_mEF_20220401`.
+- Confirmed the implementation gaps to be handled in stage 2: General rejects
+  non-core species before planning, bundled General validation is core-only,
+  Ensembl Auto-build excludes General and omits `rna_coordinates.tsv` for
+  AMOUR/SCOOPS, and General runtime receipts overwrite custom reference
+  identity with rPAL core constants. No production Web or original data was
+  modified.
