@@ -439,3 +439,58 @@ remaining boundary.
   Git candidate audit passed. No production Web, MongoDB, original FASTQ or
   external reference was modified; no push, release tag, PyPI upload or Pages
   deployment was performed.
+
+## 2026-12-22T19:26:24+08:00 — Chicken AMOUR coordinate handoff and cleanup
+
+- Fixed local official source receipt generation for Ensembl builds in
+  `531f2dc` (`ensembl_autobuild.py` now retains local official genome, GTF,
+  cDNA and ncRNA inputs in `source_specs` and `source-receipts`). Built and
+  installed the follow-up wheel
+  `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`, SHA-256
+  `a167df0172469017737f9d685deb8975ab78a2d94be9f074cbd079cd7bfc0c1d`,
+  into `scratch/venv-runtime`; a fresh process from `/tmp` with `PYTHONPATH`
+  unset imported `glycornascout` from that environment's site-packages.
+- The real 20,000-read `SRR10868942` subset did not complete AMOUR
+  quantification: all reads are 20-30 nt (19,187 at 30 nt), Clumpify retained
+  2,365 reads, and the preserved Kallisto `k=31` contract pseudoaligned 0
+  reads. The failed run exited 1 after 4:50.86, 114% CPU and 1,410,404 KiB
+  max RSS. The prior attempt failed before execution because local official
+  files were omitted from Ensembl receipts (fixed in `531f2dc`), and one
+  retry omitted the isolated tool prefix and correctly reported missing
+  `salmon`. No AMOUR default, k-mer length or statistical threshold was
+  changed.
+- The deterministic technical positive derived from annotated chicken
+  transcript `ENSGALT00010000007.1` (`ND1-201`, 975 nt) used 120 unique 50-nt
+  reads (FASTQ SHA-256
+  `950322ce79aaa276b9ca026f955fb2503ec5641bacc01d45abf0ef5e0338bc27`). It
+  completed through normal `identify` with exit 0, wall 5:00.59, 118% CPU and
+  1,401,304 KiB max RSS. Kallisto 0.51.1 processed 120 reads, pseudoaligned
+  117 and reported 117 unique reads; the target transcript had count 117.0
+  and TPM 1,000,000.0. `Candidate-000001` resolved to `MT:2823-3798(+)`
+  (assembly `bGalGal1.mat.broiler.GRCg7b`, 0-based half-open) with
+  `rna_coordinates` as the annotation source; whole-library integrity passed
+  for 72,689/72,689 reference units. The result was reopened in a fresh
+  installed-wheel process from `/tmp` with `PYTHONPATH` unset; all four table
+  exports matched sealed bytes and annotation, distribution and reproduction
+  exports succeeded.
+- Retained the failed-attempt and positive-run configurations, the synthetic
+  fixture generator, the coordinate-handoff receipt
+  (`chicken-amour-coordinate-handoff.json`), and updated the stage-3
+  summary/progress and project README. Targeted validation:
+  `PYTHONPATH=src .../python -m pytest -q --no-cov tests/test_ensembl_autobuild.py`
+  passed 32 tests; `py_compile`, `git diff --check` and the Git candidate
+  audit passed.
+- After verifying no task process or open file referenced the scratch tree,
+  confirmed the real path
+  `/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800`
+  and logical path
+  `/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800`
+  resolved identically, the ignored project mapping pointed to that logical
+  path, and the directory occupied 46 GiB. Unlinked the mapping, removed the
+  verified directory with `rm -rf --one-file-system --` (exit 0), and
+  confirmed the real path, logical path and mapping no longer exist. Tank
+  available space increased from 38,790,703,349,760 to
+  38,811,292,794,880 bytes (about 19.2 GiB reclaimed). Original FASTQ,
+  external references and unrelated processes were untouched. No production
+  Web, MongoDB, reference registration or production result was modified; no
+  push, release tag, PyPI/TestPyPI upload or Pages deployment was performed.

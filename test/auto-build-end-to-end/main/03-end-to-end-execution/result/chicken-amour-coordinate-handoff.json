@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-22T19:23:25+08:00",
+  "workflow": "AMOUR",
+  "purpose": "Verify installed-wheel coordinate sidecar handoff through the normal identify entry while preserving the real chicken subset failure evidence.",
+  "species": {
+    "scientific_name": "Gallus gallus",
+    "resolved_species": "custom",
+    "assembly": "bGalGal1.mat.broiler.GRCg7b",
+    "assembly_accession": "GCA_016699485.1",
+    "database": "Ensembl",
+    "release": "116"
+  },
+  "package": {
+    "worktree_head": "c206b135cd8f7dd3f811800b51737051f4c50d07",
+    "coordinate_fix_commit": "531f2dc68321d42c6a1849130050055d5c114d8a",
+    "wheel": {
+      "version": "0.1.0",
+      "filename": "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+      "sha256": "a167df0172469017737f9d685deb8975ab78a2d94be9f074cbd079cd7bfc0c1d",
+      "isolated_venv": "scratch/venv-runtime",
+      "python": "3.11.16",
+      "installed_import": "scratch/venv-runtime/lib/python3.11/site-packages/glycornascout/__init__.py",
+      "import_verified_from": "/tmp",
+      "pythonpath_set": false
+    }
+  },
+  "reference": {
+    "reference_zip": {
+      "path": "scratch/references/chicken-amour-retry-2/AMOUR-custom-reference.zip",
+      "bytes": 277447989,
+      "sha256": "f47400a39e615a8d082b0c43130057dedee6fddc3e5a612c62ec75f959f1ff9e"
+    },
+    "roles": [
+      "transcripts",
+      "tx2gene",
+      "tx2type",
+      "rna_coordinates"
+    ],
+    "assets": {
+      "transcripts": {
+        "bytes": 236954970,
+        "sha256": "fcac47b0e7b8c7ed347bdb7c46cd783a9cb2ceeb2eec6d366fd151f57cfc846d"
+      },
+      "tx2gene": {
+        "bytes": 3052938,
+        "sha256": "510f8a4273ea6bb00109c9a17f7a1c2ac592d4b75b6603c8ccbc643e7ec7c511"
+      },
+      "tx2type": {
+        "bytes": 2393788,
+        "sha256": "29e2d5aa8871959f04581193606e92e7a379465d9492931a09c915c955af4f5c"
+      },
+      "rna_coordinates": {
+        "bytes": 35044594,
+        "sha256": "da80b4ff4a23469d74b78528aed93128e10c454d65af5d0d8d15ec4f26fd8db3"
+      }
+    },
+    "annotation_integrity": {
+      "status": "passed",
+      "scope": "complete_selected_reference_library",
+      "annotation_units": 72689,
+      "with_genomic_annotation": 72689,
+      "without_genomic_annotation": 0,
+      "coordinate_system": "0-based half-open, strand explicit"
+    }
+  },
+  "real_chicken_subset_attempts": [
+    {
+      "attempt": 1,
+      "config": "test/auto-build-end-to-end/main/03-end-to-end-execution/data/chicken-amour-subset.yml",
+      "wheel_sha256": "90810dedc26f94815853aa676e159c4f516f4f08db7127233643d70d15d89dc6",
+      "exit_code": 1,
+      "elapsed": "0:25.76",
+      "cpu_percent": 95,
+      "max_rss_kib": 70160,
+      "error": "Ensembl reference build failed: 'ensembl-gallus-gallus-genome'",
+      "classification": "package_defect_fixed_by_531f2dc",
+      "cause": "EnsemblOnlyBuilder skipped local official files when writing source_specs and source-receipts."
+    },
+    {
+      "attempt": 2,
+      "config": "test/auto-build-end-to-end/main/03-end-to-end-execution/data/chicken-amour-subset-retry-1.yml",
+      "wheel_sha256": "a167df0172469017737f9d685deb8975ab78a2d94be9f074cbd079cd7bfc0c1d",
+      "exit_code": 1,
+      "elapsed": "0:49.91",
+      "cpu_percent": 111,
+      "max_rss_kib": 271448,
+      "error": "Native template binding failed for AMOUR: Native tool 'salmon' is missing: bin/salmon (environment 'salmon'). Run `glycornascout bootstrap --execute`.",
+      "classification": "invocation_missing_tool_prefix",
+      "cause": "The isolated tool prefix was not exported for this retry; salmon 1.10.0 was present in the bootstrapped tool prefix and passed doctor with the prefix set."
+    },
+    {
+      "attempt": 3,
+      "config": "test/auto-build-end-to-end/main/03-end-to-end-execution/data/chicken-amour-subset-retry-2.yml",
+      "wheel_sha256": "a167df0172469017737f9d685deb8975ab78a2d94be9f074cbd079cd7bfc0c1d",
+      "exit_code": 1,
+      "elapsed": "0:04:50.86",
+      "cpu_percent": 114,
+      "max_rss_kib": 1410404,
+      "input": {
+        "path": "scratch/inputs/chicken/SRR10868942.subset-20k.fastq.gz",
+        "bytes": 388984,
+        "sha256": "ac4c2d13838a6c1b230f8e6d2d19294218d6730918f447b0cbed3a505ceffc80",
+        "reads": 20000,
+        "read_lengths_nt": {
+          "20": 206,
+          "21": 64,
+          "22": 59,
+          "23": 71,
+          "24": 122,
+          "25": 237,
+          "26": 8,
+          "27": 5,
+          "28": 17,
+          "29": 24,
+          "30": 19187
+        },
+        "reads_after_clumpify": 2365
+      },
+      "kallisto": {
+        "index_kmer_length": 31,
+        "n_processed": 2365,
+        "n_pseudoaligned": 0,
+        "p_pseudoaligned": 0.0
+      },
+      "classification": "library_length_incompatible_with_k31_contract",
+      "cause": "Every input read is 20-30 nt, shorter than Kallisto k=31. The existing AMOUR/Web contract was preserved without changing k-mer length or statistics."
+    }
+  ],
+  "synthetic_technical_positive": {
+    "config": "test/auto-build-end-to-end/main/03-end-to-end-execution/data/chicken-amour-synthetic.yml",
+    "generator": "test/auto-build-end-to-end/main/03-end-to-end-execution/script/make-chicken-amour-technical-fixture.py",
+    "transcript": {
+      "reference_id": "ENSGALT00010000007.1",
+      "rna_name": "ND1-201",
+      "gene_id": "ENSGALG00010000007.1",
+      "length_nt": 975
+    },
+    "fastq": {
+      "path": "scratch/inputs/chicken/amour-synthetic-ENSGALT00010000007.1-120x50.fastq.gz",
+      "bytes": 1775,
+      "sha256": "950322ce79aaa276b9ca026f955fb2503ec5641bacc01d45abf0ef5e0338bc27",
+      "read_count": 120,
+      "read_length_nt": 50,
+      "unique_sequences": 120,
+      "first_offset": 0,
+      "last_offset": 925,
+      "strand": "+"
+    },
+    "execution": {
+      "entry": "glycornascout identify --config .../chicken-amour-synthetic.yml",
+      "exit_code": 0,
+      "elapsed": "0:05:00.59",
+      "cpu_percent": 118,
+      "max_rss_kib": 1401304,
+      "configured_threads": 8,
+      "observed_kallisto_threads": 1,
+      "kallisto_version": "0.51.1",
+      "kallisto_options": [
+        "--single",
+        "-l",
+        "70.0",
+        "-s",
+        "10.0"
+      ]
+    },
+    "quantification": {
+      "n_processed": 120,
+      "n_pseudoaligned": 117,
+      "n_unique": 117,
+      "p_pseudoaligned": 97.5,
+      "kmer_length": 31,
+      "count_sum": 117.0,
+      "target_count": 117.0,
+      "target_tpm": 1000000.0
+    },
+    "public_candidate": {
+      "candidate_id": "Candidate-000001",
+      "reference_id": "ENSGALT00010000007.1",
+      "rna_name": "ND1-201",
+      "rna_type": "protein_coding",
+      "gene_id": "ENSGALG00010000007.1",
+      "sequence_length": 975,
+      "length_basis": "RNA reference sequence",
+      "genomic_intervals": [
+        "MT:2823-3798(+)"
+      ],
+      "reference_intervals": [
+        "ENSGALT00010000007.1:0-975(+)"
+      ],
+      "assembly": "bGalGal1.mat.broiler.GRCg7b",
+      "location_status": "available",
+      "location_reason": "",
+      "annotation_sources": [
+        "rna_coordinates",
+        "rna_coordinates: official source RNA name",
+        "rna_coordinates: official source gene_id",
+        "transcripts"
+      ]
+    },
+    "public_artifacts": {
+      "candidates_tsv_sha256": "b0da5367252b5f0c7c837436f47d84d96f131c5a67bebd83faf52d29e26f630d",
+      "evidence_tsv_sha256": "ed000485c67428202addef1fdd0ae6f5654a76e00d0d84da1d2b781b7f7e7435",
+      "candidate_annotations_sha256": "1272c49ae125035f454e987919ed292ad8b7bb065f7ae86c9b99f7b06cb5500d",
+      "distribution_sha256": "c398723d71186134e6c0cb140a24c1761d5c71df7a18edf825f4d67779426c93"
+    },
+    "installed_result_reopening": {
+      "python": "scratch/venv-runtime/bin/python",
+      "cwd": "/tmp",
+      "pythonpath_set": false,
+      "package_file": "scratch/venv-runtime/lib/python3.11/site-packages/glycornascout/__init__.py",
+      "exit_code": 0,
+      "sealed_exports_match": {
+        "candidates": true,
+        "evidence": true,
+        "samples": true,
+        "alignment": true
+      },
+      "artifact_exports_ok": {
+        "annotations": true,
+        "distribution": true,
+        "reproduction": true
+      },
+      "distribution_selected_total": 117
+    }
+  },
+  "validation": {
+    "targeted_tests": "tests/test_ensembl_autobuild.py: 32 passed",
+    "ruff_check": "All checks passed",
+    "ruff_format_check": "formatted",
+    "script_py_compile": "passed",
+    "git_diff_check": "passed",
+    "git_candidate_audit": "passed"
+  },
+  "evidence_boundaries": [
+    "The real chicken SRR10868942 subset did not complete AMOUR quantification because all reads were shorter than the preserved k=31 index contract.",
+    "The successful AMOUR execution used a deterministic 120-read synthetic technical fixture derived from one annotated reference transcript.",
+    "The synthetic fixture verifies installed-wheel normal identify entry, reference binding, Kallisto quantification, candidate generation and rna_coordinates annotation handoff; it is not a biological result from the original chicken library.",
+    "The package fix in 531f2dc preserves local official source files in Ensembl receipts; it does not change AMOUR defaults, k-mer length or statistics."
+  ],
+  "temporary_storage": {
+    "logical_path": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800",
+    "real_path": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800",
+    "large_artifacts_retained_in_git": false,
+    "cleanup": "Removed after concise receipts were written and verified; paths under scratch are execution-time identities only."
+  }
+}

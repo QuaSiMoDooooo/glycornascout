@@ -1,0 +1,22 @@
+schema_version: 1
+workflow: AMOUR
+species: Gallus gallus
+reference:
+  mode: custom
+  bundle: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/chicken-amour-retry-2/AMOUR-custom-reference.zip
+  assembly: bGalGal1.mat.broiler.GRCg7b
+samples:
+  - sample_id: chicken-amour-synthetic
+    condition: surface
+    group: chicken
+    replicate: "1"
+    fastq1: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/inputs/chicken/amour-synthetic-ENSGALT00010000007.1-120x50.fastq.gz
+parameters:
+  fragment_mean: 70
+  fragment_sd: 10
+  tpm: 50
+output_dir: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/scenarios/chicken-amour/synthetic-positive
+threads: 8
+validate_fastq: true
+execute: true
+generate_report: true

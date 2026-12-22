@@ -1,0 +1,78 @@
+schema_version: 1
+workflow: AMOUR
+species: Gallus gallus
+assembly: bGalGal1.mat.broiler.GRCg7b
+builder: ensembl
+provider: Ensembl
+ensembl_slug: gallus_gallus
+scientific_name: Gallus gallus
+assembly_accession: GCA_016699485.1
+release: 116
+taxonomy_id: 9031
+integrity_policy: Ensembl URLs are release-pinned; content is verified after first
+  download
+sources:
+  - source_id: ensembl-gallus-gallus-genome
+    role: source__ensembl-gallus-gallus-genome
+    name: Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa.gz
+    format: FASTA.GZ
+    urls: []
+    sha256: b7ce3c7dd3cb01205daaf51c135bbaab56089b5456c248570cda64e06d385165
+    destination: source/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa.gz
+    filenames:
+      - Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa.gz
+    provider: local
+    local_source: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/chicken-auto/source/ensembl_gallus_gallus_genome-bc4355eaea3169bc/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa.gz
+    database: Ensembl
+    release: "116"
+    assembly: bGalGal1.mat.broiler.GRCg7b
+    accession: GCA_016699485.1
+    checksum_status: pinned
+  - source_id: ensembl-gallus-gallus-gtf
+    role: source__ensembl-gallus-gallus-gtf
+    name: Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.116.gtf.gz
+    format: GTF.GZ
+    urls: []
+    sha256: 407e3e270da9668eecc205b685493d157abbd8fa80bc698a65bfd3ed3a5f8009
+    destination: source/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.116.gtf.gz
+    filenames:
+      - Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.116.gtf.gz
+    provider: local
+    local_source: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/chicken-auto/source/ensembl_gallus_gallus_gtf-c79bf78eeb93ff7a/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.116.gtf.gz
+    database: Ensembl
+    release: "116"
+    assembly: bGalGal1.mat.broiler.GRCg7b
+    accession: GCA_016699485.1
+    checksum_status: pinned
+  - source_id: ensembl-gallus-gallus-cdna
+    role: source__ensembl-gallus-gallus-cdna
+    name: Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.cdna.all.fa.gz
+    format: FASTA.GZ
+    urls: []
+    sha256: 1ff0531c8d024677a931bf522a9421e9e823d6914641ee441c41f73fbaae2b92
+    destination: source/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.cdna.all.fa.gz
+    filenames:
+      - Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.cdna.all.fa.gz
+    provider: local
+    local_source: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/chicken-auto/source/ensembl_gallus_gallus_cdna-0cf665a8742af8f2/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.cdna.all.fa.gz
+    database: Ensembl
+    release: "116"
+    assembly: bGalGal1.mat.broiler.GRCg7b
+    accession: GCA_016699485.1
+    checksum_status: pinned
+  - source_id: ensembl-gallus-gallus-ncrna
+    role: source__ensembl-gallus-gallus-ncrna
+    name: Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.ncrna.fa.gz
+    format: FASTA.GZ
+    urls: []
+    sha256: 3b791ac01ec17d30a3c0fe06682a68f38cb7453bc044e4827d89f2c6fa3cd6cf
+    destination: source/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.ncrna.fa.gz
+    filenames:
+      - Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.ncrna.fa.gz
+    provider: local
+    local_source: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/chicken-auto/source/ensembl_gallus_gallus_ncrna-943a3eae9d533797/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.ncrna.fa.gz
+    database: Ensembl
+    release: "116"
+    assembly: bGalGal1.mat.broiler.GRCg7b
+    accession: GCA_016699485.1
+    checksum_status: pinned

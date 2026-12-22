@@ -32,6 +32,10 @@ RT-stop run from the round's verified official source cache, and the bat
 MERR HRP-seq missing-role recovery using NCBI RefSeq and a real paired
 technical subset. The summary, result-consumption receipt, whole-reference
 coordinate audit and bat source traceability receipt are stored in that
-stage's `result/` directory. Large inputs, references, indexes, environments
-and execution outputs remain in the ignored `scratch` mapping and are removed
+stage's `result/` directory. A supplemental AMOUR coordinate-handoff receipt
+records the real chicken subset's `k=31` length incompatibility, the local
+official-source receipt fix in `531f2dc`, and a deterministic synthetic
+technical positive that verifies the installed-wheel `rna_coordinates`
+annotation path. Large inputs, references, indexes, environments and
+execution outputs remain in the ignored `scratch` mapping and are removed
 after the concise receipts are committed.

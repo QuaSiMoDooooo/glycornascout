@@ -1,6 +1,7 @@
 # Stage 3 Auto-build end-to-end execution
 
 Recorded: 2026-12-22T18:53:42+08:00
+Updated: 2026-12-22T19:23:25+08:00
 
 ## Frozen installation and evidence boundary
 
@@ -15,6 +16,12 @@ Recorded: 2026-12-22T18:53:42+08:00
 - The evidence below distinguishes complete real FASTQ executions, a real
   paired technical subset, independent reference compilation checks, and
   result reopening through the installed public API.
+- Supplemental AMOUR coordinate-handoff verification used the follow-up wheel
+  built from commit `531f2dc68321d42c6a1849130050055d5c114d8a`:
+  `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`, SHA-256
+  `a167df0172469017737f9d685deb8975ab78a2d94be9f074cbd079cd7bfc0c1d`.
+  The follow-up fix preserved local official source files in Ensembl
+  receipts; it did not change AMOUR defaults, k-mer length or statistics.
 
 ## Scenario results
 
@@ -93,6 +100,46 @@ Recorded: 2026-12-22T18:53:42+08:00
   `score_min: L,0,-0.6`; a separate `subset-local` attempt was stopped by
   scope steering and is retained only as an aborted attempt, not as evidence.
 
+### Chicken AMOUR: RNA-coordinate handoff
+
+- The supplemental AMOUR path used the same Ensembl release 116 chicken
+  sources and produced a source-only reference ZIP of 277,447,989 bytes,
+  SHA-256
+  `f47400a39e615a8d082b0c43130057dedee6fddc3e5a612c62ec75f959f1ff9e`,
+  containing `transcripts`, `tx2gene`, `tx2type` and `rna_coordinates`.
+  `rna_coordinates.tsv` has 72,689 rows, SHA-256
+  `da80b4ff4a23469d74b78528aed93128e10c454d65af5d0d8d15ec4f26fd8db3`;
+  whole-library annotation integrity passed with 72,689/72,689 units carrying
+  direct genomic coordinates and 0 unresolved records.
+- The real 20,000-read `SRR10868942` technical subset preserved the existing
+  AMOUR contract but did not complete quantification: 19,187 reads are 30 nt
+  and all reads are 20-30 nt, while the index and Web contract use Kallisto
+  `k=31`. After Clumpify retained 2,365 reads, Kallisto processed 2,365 reads
+  and pseudoaligned 0, exiting non-zero. The wrapper failed in 4:50.86 with
+  114% CPU and 1,410,404 KiB max RSS. No k-mer or threshold was changed to
+  force a result. An earlier attempt failed before execution because local
+  official files were omitted from Ensembl receipts and was fixed in
+  `531f2dc`; a retry without the isolated tool prefix failed on missing
+  `salmon`, which was present after exporting the prefix and passed doctor.
+- The deterministic technical positive used one annotated reference
+  transcript, `ENSGALT00010000007.1` (`ND1-201`, 975 nt), to generate 120
+  unique 50-nt reads spanning offsets 0-925. The synthetic FASTQ is 1,775
+  bytes, SHA-256
+  `950322ce79aaa276b9ca026f955fb2503ec5641bacc01d45abf0ef5e0338bc27`.
+  The normal `identify` entry completed in 5:00.59 with exit 0, 118% CPU and
+  1,401,304 KiB max RSS. Kallisto 0.51.1 processed 120 reads, pseudoaligned
+  117 and reported 117 unique reads (97.5%); the target transcript had count
+  117.0 and TPM 1,000,000.0.
+- Public output contains `Candidate-000001` for `ENSGALT00010000007.1`
+  (`ND1-201`, `protein_coding`, gene `ENSGALG00010000007.1`), length 975 nt,
+  genomic interval `MT:2823-3798(+)`, reference interval
+  `ENSGALT00010000007.1:0-975(+)`, assembly
+  `bGalGal1.mat.broiler.GRCg7b`, and annotation source `rna_coordinates`.
+  A fresh installed-wheel Python process from `/tmp` with `PYTHONPATH` unset
+  reopened the result; all four table exports matched sealed bytes and
+  annotations, distribution and reproduction exports succeeded. Receipt:
+  `chicken-amour-coordinate-handoff.json`.
+
 ### Bat: MERR HRP-seq missing-role recovery
 
 - Normal Auto-build with `Eptesicus fuscus` first returned HTTP 400 from
@@ -146,6 +193,10 @@ Recorded: 2026-12-22T18:53:42+08:00
   564/564 candidate annotation records with genomic locations; Bat 48 genome
   sequences and 30,977 GTF gene IDs with 0 GTF/genome sequence mismatches.
   Receipt: `reference-library-coordinate-audit-all.json`.
+- The supplemental AMOUR synthetic positive was reopened separately with the
+  `531f2dc` wheel. It returned 1 candidate, 117 estimated reads and a
+  complete coordinate annotation record; the full receipt is
+  `chicken-amour-coordinate-handoff.json`.
 
 ## Commands and reproducibility
 
@@ -157,6 +208,10 @@ Recorded: 2026-12-22T18:53:42+08:00
   `test/auto-build-end-to-end/main/03-end-to-end-execution/data/chicken-full.yml`.
 - Bat configuration:
   `test/auto-build-end-to-end/main/03-end-to-end-execution/data/bat-full.yml`.
+- Chicken AMOUR real-subset attempts and synthetic positive:
+  `chicken-amour-subset.yml`, `chicken-amour-subset-retry-1.yml`,
+  `chicken-amour-subset-retry-2.yml` and `chicken-amour-synthetic.yml` under
+  `test/auto-build-end-to-end/main/03-end-to-end-execution/data/`.
 - The exact command template for every scenario is:
 
 ```bash
@@ -188,6 +243,11 @@ cd /tmp
   path, not a complete biological MERR experiment. Its one-replicate-per-
   condition design supports descriptive effects only and produces 0 public
   candidates by design.
+- The real chicken AMOUR subset did not produce a quantification result
+  because all reads are shorter than the preserved `k=31` contract. The
+  successful AMOUR result is a deterministic synthetic technical positive
+  used to verify the installed-wheel coordinate sidecar handoff; it is not a
+  biological AMOUR result from the original chicken library.
 - No production Web, MongoDB, production reference, original FASTQ or
   external source file was modified. No push, release tag, PyPI upload or
   Pages deployment was performed.

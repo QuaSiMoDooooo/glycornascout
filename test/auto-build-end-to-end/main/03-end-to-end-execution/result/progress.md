@@ -1,6 +1,6 @@
 # Stage 3 end-to-end execution progress
 
-Last updated: 2026-12-22T18:53:42+08:00
+Last updated: 2026-12-22T19:23:25+08:00
 
 ## Frozen installation and inputs
 
@@ -10,6 +10,11 @@ Last updated: 2026-12-22T18:53:42+08:00
 - Runtime import: `<scratch>/venv-runtime/lib/python3.11/site-packages/glycornascout/__init__.py`.
 - `PYTHONPATH` is unset and commands run from `/tmp`.
 - Bootstrap and doctor completed; `doctor.json` has 40 checks, all `ok`.
+- Supplemental AMOUR coordinate-handoff wheel: `531f2dc` follow-up wheel
+  `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`, SHA-256
+  `a167df0172469017737f9d685deb8975ab78a2d94be9f074cbd079cd7bfc0c1d`;
+  installed in `scratch/venv-runtime` and re-imported from `/tmp` with
+  `PYTHONPATH` unset.
 - Dog FASTQ `SRR3659971.fastq.gz`: 80,129,272 bytes, MD5 `6ba0ad07d55fa63c36afcb36288bcbaf`.
 - Chicken FASTQ `SRR10868942.fastq.gz`: 26,465,866 bytes, MD5 `4d9fc2b647669ecc0b58e63f21cc9484`.
 - Dog and chicken 20,000-read real subsets exist under `scratch/inputs/`.
@@ -33,7 +38,8 @@ Last updated: 2026-12-22T18:53:42+08:00
 - Human first cold-start `identify` attempt failed during the RNAcentral download after five attempts before compilation or FASTQ analysis. The successful `human-full-retry-1` run used the same round's 13 verified official files through an explicit local-source YAML with `allow_network: false`; the normal `identify` entry validated, compiled, bound and ran the H9 four-run task. Result: exit 0, wall 2:53:19, max RSS 6,538,900 KiB, 11,927 public candidates across 10 RNA types; whole-reference audit found 8,451 catalog IDs and 536 non-genomic records, all with explicit reasons (0 without reason). Built-in HTTP cold-start success remains unclaimed.
 - Bat manual RefSeq recovery completed through the normal `identify` entry with the explicit `prepared-role` YAML. Result: exit 0, wall 10:50.78, max RSS 4,906,240 KiB; 48 genome sequences, 30,977 GTF gene IDs, 0 sequence-ID mismatches; 7,314 non-zero genes across two 20,000-pair technical subsets. The 1-vs-1 design produces descriptive statistics without P/FDR and therefore 0 public candidates by design; all 7,314 non-zero feature IDs resolve to GTF gene IDs, names and genomic coordinates.
 - All four scenarios were reopened through the installed public API in a fresh process: exported tables match sealed files byte-for-byte and annotations/distribution/reproduction artifacts exported successfully. Whole-reference audit and Bat source traceability receipts are stored under `result/`.
+- AMOUR supplemental coordinate handoff: the first real-subset attempt failed in Ensembl source receipt construction (`ensembl-gallus-gallus-genome`); commit `531f2dc` fixed local official source inclusion and the follow-up wheel was installed. A retry without the tool prefix failed on missing `salmon`; with the isolated prefix exported, the real 20,000-read subset failed in Kallisto because all reads are 20-30 nt and the preserved index uses `k=31` (2,365 deduplicated reads, 0 pseudoaligned). The deterministic synthetic positive from `ENSGALT00010000007.1` (120 reads, 50 nt) completed the normal `identify` entry: exit 0, wall 5:00.59, CPU 118%, max RSS 1,401,304 KiB; 117/120 pseudoaligned, count 117.0, TPM 1,000,000.0, and `Candidate-000001` annotated to `MT:2823-3798(+)` via `rna_coordinates`. Fresh installed-wheel reopening matched sealed exports. Receipt: `chicken-amour-coordinate-handoff.json`.
 
 ## Status
 
-- Stage 3 execution and evidence collection are complete. Stage 3 documentation and local commit are the next actions before Stage 4 bilingual documentation.
+- Stage 3 execution and evidence collection, including the supplemental AMOUR coordinate-handoff receipt, are complete. Large scratch artifacts are retained only until final receipt verification and cleanup.
