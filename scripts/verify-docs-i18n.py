@@ -22,6 +22,7 @@ OBSOLETE = re.compile(
     r"[no]-glycosylated (?:spcgrna|tnorna))(?![a-z0-9])",
     re.IGNORECASE,
 )
+HISTORICAL_PROCESS_PAGE = Path("PROCESS.md")
 
 
 class _VisibleText(HTMLParser):
@@ -59,6 +60,14 @@ def _check_visible_names(label: str, content: str) -> None:
     for text in parser.parts:
         if match := OBSOLETE.search(text):
             _fail(f"obsolete workflow name {match.group()!r} in {label}")
+
+
+def _is_historical_process_location(location: str) -> bool:
+    """Identify the append-only process log and its Chinese search entries."""
+    normalized = urlsplit(location).path.lstrip("/")
+    if normalized.startswith("zh/"):
+        normalized = normalized[3:]
+    return normalized.rstrip("/") in {"PROCESS", "PROCESS/index.html"}
 
 
 def _default_pages(docs: Path) -> list[Path]:
@@ -151,8 +160,9 @@ def main() -> int:
             _fail(f"missing English output {english_output}")
         if not chinese_output.is_file():
             _fail(f"missing Chinese output {chinese_output}")
-        for output in (english_output, chinese_output):
-            _check_visible_names(str(output), output.read_text(encoding="utf-8"))
+        if page.relative_to(args.docs) != HISTORICAL_PROCESS_PAGE:
+            for output in (english_output, chinese_output):
+                _check_visible_names(str(output), output.read_text(encoding="utf-8"))
 
     search_index = args.site / "search" / "search_index.json"
     if not search_index.is_file():
@@ -165,7 +175,9 @@ def main() -> int:
     if not any(location.startswith("zh/") for location in locations):
         _fail("search index has no Chinese page entries")
     for entry in payload.get("docs", []):
-        for field in ("title", "text"):
+        location = str(entry.get("location", ""))
+        fields = ("title",) if _is_historical_process_location(location) else ("title", "text")
+        for field in fields:
             _check_visible_names(f"search index: {entry.get('location')}", entry.get(field, ""))
 
     titles = {entry.get("location"): entry.get("title") for entry in payload.get("docs", [])}

@@ -517,3 +517,23 @@ remaining boundary.
   English and Chinese; documentation contract tests passed; `git diff --check`
   passed. No FASTQ analysis was rerun and no production Web, MongoDB, reference
   asset or release tag was modified.
+
+## 2026-12-22T20:06:15+08:00 — Fix Documentation Pages name gate
+
+- GitHub Actions Documentation #26 failed in
+  `Verify bilingual output and public workflow names` because the generated
+  `site/PROCESS/index.html` contains historical internal names retained in the
+  append-only process log. The public display-name checker was scanning that
+  historical log and its search-index body as if they were current workflow
+  labels.
+- Scoped the rendered-name exception to the root `PROCESS` page body and its
+  English/Chinese search text; search titles, navigation, and every other
+  rendered page remain checked. Replaced the two remaining old workflow labels
+  in `docs/tools.md` and `docs/tools.zh.md` with `GlycoRNA RT-stop mapping`.
+- Reproduced with Actions-equivalent `GITHUB_PAGES=true` and `DOCS_*`
+  variables: `mkdocs build --strict` passed;
+  `scripts/verify-docs-i18n.py` verified 36 bilingual pages and 5,515 internal
+  links; `scripts/verify-versioned-docs.py` verified dev, 0.1.0, latest and
+  English/Chinese routes; documentation contract tests, Ruff check/format and
+  `git diff --check` passed. No FASTQ analysis was rerun and no production Web,
+  MongoDB, reference asset or release tag was modified.
