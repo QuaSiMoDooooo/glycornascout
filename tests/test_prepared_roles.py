@@ -69,7 +69,12 @@ def test_prepared_role_builder_packages_every_workflow_role(
         assert {row["role"] for row in manifest["files"]} == set(roles)
         assert manifest["species"] == "custom"
         assert manifest["workflow_id"] == workflow
-        assert "pipeline_id" not in manifest
+        if workflow == "General Pipeline":
+            assert manifest["pipeline_id"] == "general"
+            assert manifest["reference"] == "auto-build-prepared-role"
+            assert manifest["reference_revision"] == "prepared-role-v1"
+        else:
+            assert "pipeline_id" not in manifest
         assert len(manifest["files"]) == len(roles)
         assert all(f"reference/{row['path']}" in archive.namelist() for row in manifest["files"])
 

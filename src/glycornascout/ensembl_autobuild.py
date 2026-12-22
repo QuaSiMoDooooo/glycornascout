@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import importlib.util
 import json
 import re
+import shutil
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -15,8 +17,13 @@ from typing import TYPE_CHECKING
 import httpx
 
 from glycornascout.autobuild import AutoBuildPlan, SourcePlanItem
-from glycornascout.catalog import get_workflow, workflow_by_id
-from glycornascout.errors import ReferenceError
+from glycornascout.catalog import GENERAL_PIPELINE, get_workflow, workflow_by_id
+from glycornascout.errors import (
+    MissingReferenceRolesError,
+    ReferenceError,
+    ReferenceProviderUnavailableError,
+    SpeciesResolutionError,
+)
 from glycornascout.execution import (
     OutputDirectoryTransaction,
     normalize_absolute_path,
@@ -40,8 +47,15 @@ ENSEMBL_ONLY_WORKFLOWS = {
     "AMOUR",
     "SCOOPS-seq",
     "GalNAz-ONT-glycoRNA-profiling",
+    GENERAL_PIPELINE,
 }
 ENSEMBL_SOURCE_ROLES = {"genome", "gtf", "cdna", "ncrna", "adapter"}
+ENSEMBL_TRANSCRIPT_WORKFLOWS = {
+    "AMOUR",
+    "SCOOPS-seq",
+    "GalNAz-ONT-glycoRNA-profiling",
+    GENERAL_PIPELINE,
+}
 
 
 def _sha256(path: Path) -> str:
@@ -94,19 +108,41 @@ def resolve_genome(value: str, client: httpx.Client) -> EnsemblGenome:
             params={"content-type": "application/json"},
         )
     except httpx.HTTPError as error:
-        raise ReferenceError(f"Ensembl species resolution failed: {error}") from error
+        raise ReferenceProviderUnavailableError(
+            f"Ensembl species resolution failed: {error}"
+        ) from error
     if response.status_code in {400, 404}:
-        raise ReferenceError(
+        raise SpeciesResolutionError(
             f"Ensembl does not list {value!r}. Supply a scientific name, an Ensembl "
             "species slug, or an explicit auto-build YAML."
+        )
+    if response.status_code >= 500 or response.status_code == 429:
+        raise ReferenceProviderUnavailableError(
+            f"Ensembl species resolution is unavailable (HTTP {response.status_code}). "
+            "Retry later or supply an explicit auto-build YAML."
         )
     try:
         response.raise_for_status()
         genome = response.json()
+    except (httpx.HTTPError, ValueError) as error:
+        raise ReferenceProviderUnavailableError(
+            f"Ensembl species resolution failed: {error}"
+        ) from error
+    try:
         software = client.get(
             "https://rest.ensembl.org/info/software",
             params={"content-type": "application/json"},
         )
+    except httpx.HTTPError as error:
+        raise ReferenceProviderUnavailableError(
+            f"Ensembl release lookup failed: {error}"
+        ) from error
+    if software.status_code != 200:
+        raise ReferenceProviderUnavailableError(
+            f"Ensembl release lookup is unavailable (HTTP {software.status_code}). "
+            "Retry later or supply an explicit auto-build YAML."
+        )
+    try:
         software.raise_for_status()
         return EnsemblGenome(
             slug=str(genome["name"]),
@@ -127,10 +163,18 @@ def _available_url(client: httpx.Client, candidates: list[str], role: str) -> st
         try:
             response = client.head(url, follow_redirects=True)
         except httpx.HTTPError as error:
-            raise ReferenceError(f"Ensembl source check failed for {role}: {error}") from error
+            raise ReferenceProviderUnavailableError(
+                f"Ensembl source check failed for {role}: {error}"
+            ) from error
+        if response.status_code == 429 or response.status_code >= 500:
+            raise ReferenceProviderUnavailableError(
+                f"Ensembl source check is unavailable for {role} "
+                f"(HTTP {response.status_code}). Retry later or supply an explicit "
+                "auto-build YAML."
+            )
         if response.status_code == 200:
             return url
-    raise ReferenceError(
+    raise MissingReferenceRolesError(
         f"Ensembl source {role} was not found. Tried:\n- " + "\n- ".join(candidates)
     )
 
@@ -184,7 +228,7 @@ class EnsemblOnlyBuilder:
             genome = resolve_genome(species, client)
             compiler_slug = _compiler_slug(genome.slug)
             roles = ["genome", "gtf"]
-            if workflow in {"AMOUR", "SCOOPS-seq", "GalNAz-ONT-glycoRNA-profiling"}:
+            if workflow in ENSEMBL_TRANSCRIPT_WORKFLOWS:
                 roles.extend(["cdna", "ncrna"])
             release = f"https://ftp.ensembl.org/pub/release-{genome.release}/"
             fasta = f"{release}fasta/{genome.slug}"
@@ -398,7 +442,13 @@ class EnsemblOnlyBuilder:
                         "transcripts": common / "transcripts.fa",
                         "tx2gene": common / "tx2gene.tsv",
                         "tx2type": common / "tx2type.tsv",
+                        "rna_coordinates": common / "rna_coordinates.tsv",
                     }
+                elif plan.workflow == GENERAL_PIPELINE:
+                    role_files = _general_reference_roles(
+                        common,
+                        stage / "result/common/general" / slug,
+                    )
                 elif plan.workflow == "GalNAz-ONT-glycoRNA-profiling":
                     role_files = {
                         "genome": common / "genome.fa",
@@ -433,6 +483,24 @@ class EnsemblOnlyBuilder:
                     "source_species": compiler_slug,
                     "files": files,
                 }
+                if plan.workflow == GENERAL_PIPELINE:
+                    normalized_release = str(metadata.get("release") or "").strip()
+                    scientific_name = str(
+                        metadata.get("scientific_name") or plan.species.scientific_name
+                    ).strip()
+                    manifest.update(
+                        {
+                            "pipeline_id": "general",
+                            "scientific_name": scientific_name,
+                            "species_label": scientific_name,
+                            "provider": str(metadata.get("provider") or "Ensembl"),
+                            "assembly_accession": assembly_accession,
+                            "release": normalized_release,
+                            "reference": "auto-build-ensembl",
+                            "reference_source": "auto-build",
+                            "reference_revision": f"ensembl-release-{normalized_release}",
+                        }
+                    )
                 output = plan.output_dir / f"{plan.workflow}-custom-reference.zip"
                 partial = output.with_suffix(".part")
                 partial.unlink(missing_ok=True)
@@ -452,6 +520,8 @@ class EnsemblOnlyBuilder:
                     partial.replace(output)
                 finally:
                     partial.unlink(missing_ok=True)
+                if plan.workflow == GENERAL_PIPELINE:
+                    return output
                 return public_reference_bundle(output, plan.workflow)
         except ReferenceError:
             raise
@@ -483,6 +553,229 @@ def _source_role(item: SourcePlanItem) -> str:
             if candidate == role or candidate.endswith("-" + role):
                 return role
     raise ReferenceError(f"Could not map auto-build source {item.source_id!r} to an Ensembl role")
+
+
+def _general_reference_roles(common: Path, destination: Path) -> dict[str, Path]:
+    """Convert one compiled Ensembl library into the five General source roles."""
+    transcripts = common / "transcripts.fa"
+    coordinates_path = common / "rna_coordinates.tsv"
+    for path in (transcripts, coordinates_path):
+        if not path.is_file():
+            raise MissingReferenceRolesError(
+                f"Ensembl compilation omitted General source: {path.name}"
+            )
+    sequences: dict[str, tuple[int, str]] = {}
+    identity: str | None = None
+    length = 0
+    digest = hashlib.sha256()
+
+    def finish() -> None:
+        if identity is None:
+            return
+        if not length:
+            raise ReferenceError(f"Ensembl transcript sequence is empty: {identity}")
+        if identity in sequences:
+            raise ReferenceError(f"Duplicate Ensembl transcript sequence: {identity}")
+        sequences[identity] = (length, digest.hexdigest())
+
+    with transcripts.open("r", encoding="utf-8") as handle:
+        for raw in handle:
+            if raw.startswith(">"):
+                finish()
+                header = raw[1:].strip()
+                identity = header.split()[0] if header else ""
+                if not identity:
+                    raise ReferenceError("Ensembl transcript FASTA has an empty identifier")
+                length = 0
+                digest = hashlib.sha256()
+            else:
+                sequence = "".join(raw.split()).upper().replace("U", "T")
+                if not sequence:
+                    continue
+                if identity is None or re.search("[^ACGTNRYKMSWBDHV]", sequence):
+                    raise ReferenceError(
+                        "Ensembl transcript FASTA contains an invalid sequence record"
+                    )
+                length += len(sequence)
+                digest.update(sequence.encode("ascii"))
+    finish()
+    if not sequences:
+        raise ReferenceError("Ensembl transcript FASTA contains no RNA records")
+
+    with coordinates_path.open("r", encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle, delimiter="\t")
+        required = {
+            "reference_id",
+            "reference_role",
+            "reference_sha256",
+            "gene_id",
+            "rna_name",
+            "rna_type",
+            "sequence_length",
+            "chrom",
+            "start_0",
+            "end_exclusive",
+            "strand",
+            "assembly",
+            "location_kind",
+            "location_scope",
+            "source",
+            "reason",
+            "sequence_origin",
+            "source_annotations",
+        }
+        missing = sorted(required - set(reader.fieldnames or ()))
+        if missing:
+            raise ReferenceError(
+                "Ensembl coordinate export lacks columns: " + ", ".join(missing)
+            )
+        rows: dict[str, dict[str, str]] = {}
+        for row in reader:
+            transcript_id = (row.get("reference_id") or "").strip()
+            if not transcript_id or transcript_id in rows:
+                raise ReferenceError(
+                    f"Duplicate or empty Ensembl coordinate identity: {transcript_id!r}"
+                )
+            if row.get("reference_role") != "transcripts":
+                raise ReferenceError(
+                    f"Unexpected reference role for Ensembl transcript: {transcript_id}"
+                )
+            rows[transcript_id] = row
+    if set(rows) != set(sequences):
+        missing_rows = sorted(set(sequences) - set(rows))
+        missing_fasta = sorted(set(rows) - set(sequences))
+        raise ReferenceError(
+            "Ensembl transcript FASTA and coordinate export differ; "
+            f"missing coordinates={missing_rows[:3]}, missing FASTA={missing_fasta[:3]}"
+        )
+
+    destination.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(transcripts, destination / "transcripts.fa")
+    shutil.copyfile(coordinates_path, destination / "rna_coordinates.tsv")
+    family_rows: list[dict[str, str]] = []
+    metadata_rows: list[dict[str, object]] = []
+    catalog_rows: list[dict[str, object]] = []
+    for transcript_id, row in rows.items():
+        observed_length, observed_digest = sequences[transcript_id]
+        if (
+            str(row.get("sequence_length") or "") != str(observed_length)
+            or str(row.get("reference_sha256") or "").lower() != observed_digest
+        ):
+            raise ReferenceError(
+                f"Ensembl coordinate sequence digest differs for transcript: {transcript_id}"
+            )
+        gene_id = str(row.get("gene_id") or "").strip()
+        rna_name = str(row.get("rna_name") or "").strip()
+        rna_type = str(row.get("rna_type") or "").strip()
+        reason = str(row.get("reason") or "").strip()
+        if not gene_id or not rna_name or not rna_type:
+            raise ReferenceError(
+                f"Ensembl annotation identity is incomplete for transcript: {transcript_id}"
+            )
+        location_kind = str(row.get("location_kind") or "").strip()
+        if location_kind not in {"genomic", "rna_reference", "reference_sequence"}:
+            raise ReferenceError(
+                f"Ensembl transcript has an unknown coordinate system: {transcript_id}"
+            )
+        genomic = location_kind == "genomic"
+        if not genomic and not reason:
+            raise ReferenceError(
+                f"Non-genomic Ensembl transcript lacks a specific reason: {transcript_id}"
+            )
+        family_rows.append({"transcript_id": transcript_id, "family": gene_id})
+        metadata_rows.append(
+            {
+                "transcript_id": transcript_id,
+                "gene_id": gene_id,
+                "rna_name": rna_name,
+                "rna_type": rna_type,
+                "length": observed_length,
+                "sequence_sha256": observed_digest,
+                "assembly": row.get("assembly", ""),
+                "location_kind": location_kind,
+                "location_scope": row.get("location_scope", ""),
+                "chrom": row.get("chrom", ""),
+                "start_0": row.get("start_0", ""),
+                "end_exclusive": row.get("end_exclusive", ""),
+                "strand": row.get("strand", ""),
+                "source": row.get("source", ""),
+                "reason": reason,
+                "sequence_origin": row.get("sequence_origin", ""),
+                "source_annotations": row.get("source_annotations", ""),
+            }
+        )
+        catalog_rows.append(
+            {
+                "reference_id": transcript_id,
+                "rna_name": rna_name,
+                "rna_type": rna_type,
+                "sequence_length": observed_length,
+                "sequence_sha256": observed_digest,
+                "valid_genomic_occurrences": 1 if genomic else 0,
+                "alignment_eligible": "True",
+                "reason": "" if genomic else reason,
+                "alternate_reference_ids": "[]",
+            }
+        )
+
+    def write_table(name: str, columns: list[str], values: list[dict[str, object]]) -> Path:
+        path = destination / name
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(
+                handle,
+                fieldnames=columns,
+                delimiter="\t",
+                lineterminator="\n",
+            )
+            writer.writeheader()
+            writer.writerows(values)
+        return path
+
+    return {
+        "transcripts": destination / "transcripts.fa",
+        "transcript_family": write_table(
+            "transcript_family.tsv", ["transcript_id", "family"], family_rows
+        ),
+        "rna_metadata": write_table(
+            "rna_metadata.tsv",
+            [
+                "transcript_id",
+                "gene_id",
+                "rna_name",
+                "rna_type",
+                "length",
+                "sequence_sha256",
+                "assembly",
+                "location_kind",
+                "location_scope",
+                "chrom",
+                "start_0",
+                "end_exclusive",
+                "strand",
+                "source",
+                "reason",
+                "sequence_origin",
+                "source_annotations",
+            ],
+            metadata_rows,
+        ),
+        "rna_coordinates": destination / "rna_coordinates.tsv",
+        "rna_catalog": write_table(
+            "rna_catalog.tsv",
+            [
+                "reference_id",
+                "rna_name",
+                "rna_type",
+                "sequence_length",
+                "sequence_sha256",
+                "valid_genomic_occurrences",
+                "alignment_eligible",
+                "reason",
+                "alternate_reference_ids",
+            ],
+            catalog_rows,
+        ),
+    }
 
 
 def _species_resolution(

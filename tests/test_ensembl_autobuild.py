@@ -1,4 +1,6 @@
+import csv
 import gzip
+import hashlib
 import json
 import shutil
 import zipfile
@@ -16,14 +18,21 @@ from glycornascout.autobuild import (
     SourcePlanItem,
     resolve_species,
 )
-from glycornascout.catalog import workflow_by_id
+from glycornascout.catalog import GENERAL_PIPELINE, workflow_by_id
 from glycornascout.ensembl_autobuild import (
     EnsemblOnlyBuilder,
     _compiler_slug,
     _source_role,
     resolve_genome,
 )
-from glycornascout.errors import ConfigurationError, ReferenceError
+from glycornascout.errors import (
+    ConfigurationError,
+    MissingReferenceRolesError,
+    ReferenceError,
+    ReferenceProviderUnavailableError,
+    SpeciesResolutionError,
+)
+from glycornascout.general_runtime import selection_from_root
 
 
 def _genome_payload() -> dict[str, object]:
@@ -306,6 +315,7 @@ def test_source_role_accepts_automatic_and_explicit_names() -> None:
         ("AMOUR", ["genome", "gtf", "cdna", "ncrna"]),
         ("SCOOPS-seq", ["genome", "gtf", "cdna", "ncrna"]),
         ("GalNAz-ONT-glycoRNA-profiling", ["genome", "gtf", "cdna", "ncrna"]),
+        (GENERAL_PIPELINE, ["genome", "gtf", "cdna", "ncrna"]),
     ],
 )
 def test_ensembl_transcript_workflow_plans_complete_source_set(
@@ -435,6 +445,342 @@ def test_ensembl_build_uses_source_metadata_and_writes_manifest(
         manifest = archive.read("web-reference.json").decode("utf-8")
     assert '"species": "custom"' in manifest
     assert '"source_species": "canis-lupus-familiaris"' in manifest
+
+
+def _ensembl_source_bundle(
+    tmp_path: Path,
+    workflow: str,
+) -> tuple[AutoBuildPlan, dict[str, Path]]:
+    source_dir = tmp_path / "source"
+    source_dir.mkdir()
+    sources: list[SourcePlanItem] = []
+    mapping: dict[str, Path] = {}
+    for role in ("genome", "gtf", "cdna", "ncrna"):
+        name = "annotation.gtf" if role == "gtf" else f"{role}.fa"
+        path = source_dir / name
+        if role == "gtf":
+            path.write_text(
+                'chr1\ttest\tgene\t1\t4\t.\t+\t.\tgene_id "G1";\n',
+                encoding="utf-8",
+            )
+        else:
+            path.write_text(">chr1\nACGT\n", encoding="utf-8")
+        item = SourcePlanItem(
+            source_id=f"ensembl-gallus-gallus-{role}",
+            role=f"source__{role}",
+            name=name,
+            format="GTF" if role == "gtf" else "FASTA",
+        )
+        sources.append(item)
+        mapping[item.role] = path
+    plan = AutoBuildPlan(
+        workflow,
+        resolve_species("Gallus gallus"),
+        "bGalGal1.mat.broiler.GRCg7b",
+        tmp_path / "build",
+        sources,
+        source_metadata={
+            "builder": "ensembl",
+            "provider": "Ensembl",
+            "ensembl_slug": "gallus_gallus",
+            "scientific_name": "Gallus gallus",
+            "assembly_accession": "GCA_016699485.1",
+            "release": 116,
+            "taxonomy_id": 9031,
+        },
+    )
+    return plan, mapping
+
+
+@pytest.mark.parametrize("workflow", ["AMOUR", "SCOOPS-seq"])
+def test_ensembl_transcript_workflows_package_rna_coordinates(
+    tmp_path: Path,
+    monkeypatch,
+    workflow: str,
+) -> None:
+    plan, mapping = _ensembl_source_bundle(tmp_path, workflow)
+
+    def prepare(spec, stage, sources, annotation_only=False):
+        root = stage / "result/common/ensembl/complete-v2" / spec["species"]
+        root.mkdir(parents=True)
+        (root / "transcripts.fa").write_text(">TX1\nACGT\n", encoding="utf-8")
+        (root / "tx2gene.tsv").write_text("TX1\tG1\n", encoding="utf-8")
+        (root / "tx2type.tsv").write_text("TX1\tmRNA\n", encoding="utf-8")
+        (root / "rna_coordinates.tsv").write_text(
+            "reference_id\tlocation_kind\nTX1\tgenomic\n",
+            encoding="utf-8",
+        )
+
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild.activated_runtime",
+        lambda runtime: _NullContext(),
+    )
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild._module",
+        lambda name, path: SimpleNamespace(prepare=prepare),
+    )
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild.public_reference_bundle",
+        lambda output, selected: output,
+    )
+    builder = EnsemblOnlyBuilder(SimpleNamespace(glycoserver_root=tmp_path))
+    output = builder.build(plan, mapping)
+
+    with zipfile.ZipFile(output) as archive:
+        manifest = json.loads(archive.read("web-reference.json"))
+        assert "rna_coordinates" in {row["role"] for row in manifest["files"]}
+        assert archive.read("reference/rna_coordinates.tsv").decode("utf-8").startswith(
+            "reference_id\tlocation_kind\n"
+        )
+
+
+def test_ensembl_general_build_emits_valid_source_roles(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    plan, mapping = _ensembl_source_bundle(tmp_path, GENERAL_PIPELINE)
+    sequences = {
+        "TX1": ("ACGT", "genomic", ""),
+        "TX2": ("GGCC", "reference_sequence", "No direct genomic annotation"),
+    }
+
+    def prepare(spec, stage, sources, annotation_only=False):
+        root = stage / "result/common/ensembl/complete-v2" / spec["species"]
+        root.mkdir(parents=True)
+        (root / "transcripts.fa").write_text(
+            "".join(f">{key}\n{value[0]}\n" for key, value in sequences.items()),
+            encoding="utf-8",
+        )
+        columns = [
+            "reference_id",
+            "reference_role",
+            "reference_sha256",
+            "gene_id",
+            "rna_name",
+            "rna_type",
+            "sequence_length",
+            "chrom",
+            "start_0",
+            "end_exclusive",
+            "strand",
+            "assembly",
+            "location_kind",
+            "location_scope",
+            "source",
+            "reason",
+            "sequence_origin",
+            "source_annotations",
+        ]
+        rows = []
+        for key, (sequence, location_kind, reason) in sequences.items():
+            genomic = location_kind == "genomic"
+            rows.append(
+                {
+                    "reference_id": key,
+                    "reference_role": "transcripts",
+                    "reference_sha256": hashlib.sha256(
+                        sequence.encode("ascii")
+                    ).hexdigest(),
+                    "gene_id": f"G-{key}",
+                    "rna_name": key,
+                    "rna_type": "mRNA",
+                    "sequence_length": len(sequence),
+                    "chrom": "chr1" if genomic else "",
+                    "start_0": "10" if genomic else "",
+                    "end_exclusive": "14" if genomic else "",
+                    "strand": "+" if genomic else "",
+                    "assembly": plan.assembly,
+                    "location_kind": location_kind,
+                    "location_scope": "chromosome" if genomic else "reference",
+                    "source": "Ensembl",
+                    "reason": reason,
+                    "sequence_origin": "genomic" if genomic else "reference",
+                    "source_annotations": "Ensembl GTF",
+                }
+            )
+        with (root / "rna_coordinates.tsv").open(
+            "w",
+            encoding="utf-8",
+            newline="",
+        ) as handle:
+            writer = csv.DictWriter(handle, fieldnames=columns, delimiter="\t")
+            writer.writeheader()
+            writer.writerows(rows)
+
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild.activated_runtime",
+        lambda runtime: _NullContext(),
+    )
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild._module",
+        lambda name, path: SimpleNamespace(prepare=prepare),
+    )
+    builder = EnsemblOnlyBuilder(SimpleNamespace(glycoserver_root=tmp_path))
+    output = builder.build(plan, mapping)
+
+    roles = {
+        "transcripts",
+        "transcript_family",
+        "rna_metadata",
+        "rna_coordinates",
+        "rna_catalog",
+    }
+    with zipfile.ZipFile(output) as archive:
+        manifest = json.loads(archive.read("web-reference.json"))
+        assert {row["role"] for row in manifest["files"]} == roles
+        assert manifest["pipeline_id"] == "general"
+        assert manifest["source_species"] == _compiler_slug(plan.species.canonical)
+        assert manifest["provider"] == "Ensembl"
+        assert manifest["assembly_accession"] == "GCA_016699485.1"
+        assert manifest["release"] == "116"
+        assert manifest["reference"] == "auto-build-ensembl"
+        assert manifest["reference_source"] == "auto-build"
+        assert manifest["reference_snapshot"] == "auto-build-ensembl-v1"
+        assert manifest["reference_revision"] == "ensembl-release-116"
+        unpacked = tmp_path / "unpacked"
+        unpacked.mkdir()
+        archive.extractall(unpacked)
+
+    selection = selection_from_root(unpacked, species=plan.species.canonical)
+    assert set(selection.source_files) == roles
+    assert selection.assembly == plan.assembly
+    assert selection.manifest["reference_revision"] == "ensembl-release-116"
+    with (unpacked / "reference/rna_catalog.tsv").open(
+        "r",
+        encoding="utf-8",
+        newline="",
+    ) as handle:
+        catalog = {
+            row["reference_id"]: row for row in csv.DictReader(handle, delimiter="\t")
+        }
+    assert catalog["TX1"]["valid_genomic_occurrences"] == "1"
+    assert catalog["TX1"]["reason"] == ""
+    assert catalog["TX2"]["valid_genomic_occurrences"] == "0"
+    assert catalog["TX2"]["reason"] == "No direct genomic annotation"
+
+
+@pytest.mark.parametrize(
+    ("status", "error_type"),
+    [
+        (400, SpeciesResolutionError),
+        (404, SpeciesResolutionError),
+        (429, ReferenceProviderUnavailableError),
+        (500, ReferenceProviderUnavailableError),
+    ],
+)
+def test_resolve_genome_classifies_provider_http_failures(
+    status: int,
+    error_type: type[Exception],
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(status, json={"error": "test"})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(error_type):
+            resolve_genome("Eptesicus fuscus", client)
+
+
+def test_resolve_genome_classifies_transport_failure() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("offline", request=request)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(ReferenceProviderUnavailableError, match="failed"):
+            resolve_genome("Eptesicus fuscus", client)
+
+
+@pytest.mark.parametrize(
+    ("head_status", "error_type"),
+    [
+        (404, MissingReferenceRolesError),
+        (503, ReferenceProviderUnavailableError),
+    ],
+)
+def test_ensembl_plan_classifies_missing_and_unavailable_source_roles(
+    tmp_path: Path,
+    head_status: int,
+    error_type: type[Exception],
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path.endswith("/info/software"):
+            return httpx.Response(200, json={"release": 116})
+        if request.method == "GET" and "/info/genomes/" in request.url.path:
+            return httpx.Response(200, json=_genome_payload())
+        if request.method == "HEAD":
+            return httpx.Response(head_status)
+        return httpx.Response(404)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        builder = EnsemblOnlyBuilder(
+            SimpleNamespace(glycoserver_root=tmp_path),
+            client=client,
+        )
+        with pytest.raises(error_type, match="genome"):
+            builder.plan(
+                GENERAL_PIPELINE,
+                "Canis lupus familiaris",
+                tmp_path / "reference",
+            )
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        SpeciesResolutionError("Ensembl does not list Eptesicus fuscus"),
+        MissingReferenceRolesError("Ensembl source genome was not found"),
+    ],
+)
+def test_non_core_ensembl_plan_falls_back_to_manual_general_template(
+    tmp_path: Path,
+    monkeypatch,
+    failure: Exception,
+) -> None:
+    def fail(self, workflow, species, output_dir, **kwargs):
+        raise failure
+
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild.EnsemblOnlyBuilder.plan",
+        fail,
+    )
+    manager = AutoBuildManager(SimpleNamespace())
+    plan = manager.plan(
+        GENERAL_PIPELINE,
+        "Eptesicus fuscus",
+        tmp_path / "reference",
+    )
+
+    roles = [
+        "transcripts",
+        "transcript_family",
+        "rna_metadata",
+        "rna_coordinates",
+        "rna_catalog",
+    ]
+    assert plan.workflow == GENERAL_PIPELINE
+    assert not plan.executable
+    assert [item.role.removeprefix("source__") for item in plan.sources] == roles
+    assert plan.manual_required == roles
+    assert plan.source_metadata["manual_reason"] == str(failure)
+
+
+def test_non_core_ensembl_provider_failure_is_not_converted_to_manual_plan(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    def fail(self, workflow, species, output_dir, **kwargs):
+        raise ReferenceProviderUnavailableError("Ensembl is unavailable (HTTP 503)")
+
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild.EnsemblOnlyBuilder.plan",
+        fail,
+    )
+    manager = AutoBuildManager(SimpleNamespace())
+    with pytest.raises(ReferenceProviderUnavailableError, match="HTTP 503"):
+        manager.plan(
+            GENERAL_PIPELINE,
+            "Eptesicus fuscus",
+            tmp_path / "reference",
+        )
 
 
 def test_non_core_ensembl_plan_delegates_to_generic_builder(

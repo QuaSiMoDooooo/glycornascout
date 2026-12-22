@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib
 import json
+import re
 import shutil
 import stat
 import sys
@@ -21,7 +22,11 @@ from types import ModuleType
 from typing import Literal
 
 from glycornascout.catalog import CORE_SPECIES, GENERAL_PIPELINE
-from glycornascout.errors import ReferenceError
+from glycornascout.errors import (
+    MissingReferenceRolesError,
+    ReferenceAssemblyConflictError,
+    ReferenceError,
+)
 
 GENERAL_SPECIES: tuple[str, ...] = CORE_SPECIES
 QUANTIFICATION_MODES: tuple[str, ...] = ("enrichment_comparison", "abundance_detection")
@@ -186,10 +191,22 @@ def resolve_preprocessing(
     raise ValueError("preprocessing_preset must be none, rpal-compatible or custom")
 
 
-def general_schema(species: str, mode: str, layout: str) -> dict[str, object]:
+def general_schema(
+    species: str,
+    mode: str,
+    layout: str,
+    *,
+    allow_non_core: bool = False,
+) -> dict[str, object]:
     """Return the package-visible General sample schema from the bundled contract."""
     pipeline = bundled_general_module("general_pipeline")
-    schema = pipeline.schema(species, "rna", mode, layout)
+    schema = pipeline.schema(
+        species,
+        "rna",
+        mode,
+        layout,
+        allow_non_core=allow_non_core,
+    )
     if not isinstance(schema, dict):
         raise ValueError("General sample schema must be an object")
     return dict(schema)
@@ -247,6 +264,87 @@ def _manifest_file_map(manifest: Mapping[str, object]) -> dict[str, dict[str, ob
     return mapped
 
 
+def _species_identity(value: object) -> str:
+    """Normalize provider and package species tokens without changing their display value."""
+    if not isinstance(value, str) or not value.strip():
+        return ""
+    return re.sub(r"[\s_-]+", "-", value.strip().casefold())
+
+
+def _reference_contract(
+    manifest: Mapping[str, object],
+    *,
+    pipeline: ModuleType,
+) -> dict[str, str]:
+    """Validate one supported General reference identity and return its public tokens."""
+    pipeline_id = manifest.get("pipeline_id")
+    snapshot = manifest.get("reference_snapshot")
+    revision = manifest.get("reference_revision")
+    reference = manifest.get("reference")
+    reference_source = manifest.get("reference_source")
+    rpal_snapshot = getattr(pipeline, "RPAL_SNAPSHOT", "unified-2026-11-07-v1")
+    rpal_revision = getattr(pipeline, "RPAL_REVISION", "source-supported-v2")
+    rpal_reference = getattr(pipeline, "REFERENCE", "unified-rpal-source-supported-v2")
+    if snapshot == rpal_snapshot:
+        if revision != rpal_revision:
+            raise ReferenceError("General reference revision differs from the package contract")
+        if reference not in (None, rpal_reference):
+            raise ReferenceError("General reference identity differs from the package contract")
+        if reference_source not in (None, "unified"):
+            raise ReferenceError("General reference source differs from the package contract")
+        return {
+            "kind": "rpal",
+            "reference": rpal_reference,
+            "reference_source": "unified",
+            "reference_snapshot": rpal_snapshot,
+            "reference_revision": rpal_revision,
+        }
+    if pipeline_id != "general" or snapshot != "auto-build-ensembl-v1":
+        if pipeline_id != "general" or snapshot != "auto-build-prepared-role-v1":
+            raise ReferenceError("General reference snapshot differs from the package contract")
+    if snapshot == "auto-build-ensembl-v1":
+        expected_reference = "auto-build-ensembl"
+        if (
+            not isinstance(revision, str)
+            or re.fullmatch(r"ensembl-release-[0-9]+", revision) is None
+        ):
+            raise ReferenceError(
+                "Ensembl General reference revision must be ensembl-release-<release>"
+            )
+        release = manifest.get("release")
+        if release is not None and str(release).strip() != revision.removeprefix(
+            "ensembl-release-"
+        ):
+            raise ReferenceError(
+                "Ensembl General reference revision differs from its release metadata"
+            )
+        if not str(manifest.get("assembly_accession") or "").strip():
+            raise ReferenceError("Ensembl General reference requires assembly_accession")
+        kind = "ensembl"
+    else:
+        expected_reference = "auto-build-prepared-role"
+        if revision != "prepared-role-v1":
+            raise ReferenceError(
+                "Prepared-role General reference revision must be prepared-role-v1"
+            )
+        kind = "prepared-role"
+    if reference != expected_reference:
+        raise ReferenceError(
+            f"General reference identity must be {expected_reference!r} for {snapshot!r}"
+        )
+    if reference_source != "auto-build":
+        raise ReferenceError(
+            "Auto-built General reference_source must be 'auto-build'"
+        )
+    return {
+        "kind": kind,
+        "reference": expected_reference,
+        "reference_source": "auto-build",
+        "reference_snapshot": str(snapshot),
+        "reference_revision": str(revision),
+    }
+
+
 def selection_from_root(
     root: str | Path,
     *,
@@ -271,20 +369,30 @@ def selection_from_root(
     if manifest.get("pipeline_id") not in {"rpal", "general"}:
         raise ReferenceError("General reference manifest has an unsupported pipeline identity")
     pipeline = bundled_general_module("general_pipeline")
-    if manifest.get("reference_snapshot") != getattr(pipeline, "RPAL_SNAPSHOT", None):
-        raise ReferenceError("General reference snapshot differs from the package contract")
-    if manifest.get("reference_revision") != getattr(pipeline, "RPAL_REVISION", None):
-        raise ReferenceError("General reference revision differs from the package contract")
+    reference_contract = _reference_contract(manifest, pipeline=pipeline)
     bundle_species = manifest.get("species")
-    if bundle_species not in {species, "custom"}:
+    if bundle_species not in {species, "custom"} and _species_identity(bundle_species) != (
+        _species_identity(species)
+    ):
         raise ReferenceError(
             f"General reference species {bundle_species!r} differs from requested {species!r}"
         )
+    if reference_contract["kind"] != "rpal":
+        source_species = manifest.get("source_species")
+        if _species_identity(source_species) != _species_identity(species):
+            raise ReferenceError(
+                f"General reference source_species {source_species!r} differs from "
+                f"requested {species!r}"
+            )
+        if manifest.get("pipeline_id") != "general":
+            raise ReferenceError(
+                "Auto-built General references require pipeline_id 'general'"
+            )
     resolved_assembly = manifest.get("assembly")
     if not isinstance(resolved_assembly, str) or not resolved_assembly:
         raise ReferenceError("General reference manifest assembly is missing")
     if assembly is not None and assembly != resolved_assembly:
-        raise ReferenceError(
+        raise ReferenceAssemblyConflictError(
             f"General reference assembly is {resolved_assembly!r}; expected {assembly!r}"
         )
     reference_root_value = manifest.get("reference_root", "reference")
@@ -294,7 +402,7 @@ def selection_from_root(
     rows = _manifest_file_map(manifest)
     missing = [role for role in SOURCE_ROLES if role not in rows]
     if missing:
-        raise ReferenceError(
+        raise MissingReferenceRolesError(
             "General reference source bundle is missing roles: " + ", ".join(missing)
         )
     source_files: dict[str, Path] = {}
@@ -306,7 +414,9 @@ def selection_from_root(
         safe_relative = _safe_member(relative)
         path = source / reference_root / safe_relative
         if path.is_symlink() or not path.is_file():
-            raise ReferenceError(f"General reference file is missing for role {role}: {relative}")
+            raise MissingReferenceRolesError(
+                f"General reference file is missing for role {role}: {relative}"
+            )
         resolved_path = path.resolve()
         if not resolved_path.is_relative_to(source.resolve()):
             raise ReferenceError(f"General reference path escapes its root: {relative}")

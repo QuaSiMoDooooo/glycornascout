@@ -113,6 +113,66 @@ class GeneralReferenceSelection:
     receipt: dict
 
 
+def _safe_species_name(species):
+    return (
+        isinstance(species, str)
+        and bool(species.strip())
+        and len(species) <= 120
+        and not any(ord(char) < 32 for char in species)
+        and '/' not in species
+        and '\\' not in species
+    )
+
+
+def _selected_value(selected, key):
+    for payload in (selected.receipt, selected.profile):
+        if isinstance(payload, dict):
+            value = payload.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                return str(value)
+    return ''
+
+
+def reference_identity(species, selection=None):
+    """Return the public reference identity from an explicit selection or the rPAL default."""
+    selected = _selection(species, selection) if selection is not None else None
+    reference = (_selected_value(selected, 'reference') if selected is not None else '') or REFERENCE
+    snapshot = (
+        _selected_value(selected, 'reference_snapshot') if selected is not None else ''
+    ) or REFERENCE_SNAPSHOT
+    revision = (
+        _selected_value(selected, 'reference_revision') if selected is not None else ''
+    ) or REFERENCE_REVISION
+    source = _selected_value(selected, 'reference_source') if selected is not None else ''
+    if not source:
+        source = ('unified' if reference == REFERENCE
+                  and snapshot == REFERENCE_SNAPSHOT
+                  and revision == REFERENCE_REVISION else 'auto-build')
+    label = (
+        (_selected_value(selected, 'species_label') if selected is not None else '')
+        or (_selected_value(selected, 'scientific_name') if selected is not None else '')
+        or SPECIES_LABELS.get(species)
+        or species.replace('-', ' ').replace('_', ' ').strip().title()
+    )
+    return dict(
+        reference=reference,
+        reference_source=source,
+        reference_snapshot=snapshot,
+        reference_revision=revision,
+        species_label=label,
+        scientific_name=(
+            _selected_value(selected, 'scientific_name') if selected is not None else ''
+        ),
+        provider=_selected_value(selected, 'provider') if selected is not None else '',
+        assembly_accession=(
+            _selected_value(selected, 'assembly_accession') if selected is not None else ''
+        ),
+        release=_selected_value(selected, 'release') if selected is not None else '',
+    )
+
+
 def _json(path):
     path = Path(path)
     if path.is_symlink() or not path.is_file():
@@ -561,9 +621,14 @@ def resolve(species, *, audit=True):
     )
 
 
-def saved_selection(species, files, *, assembly):
+def saved_selection(species, files, *, assembly, receipt=None):
     """Bind a historical task to its own saved reference paths, never the live registry."""
-    species = _species(species)
+    if not _safe_species_name(species):
+        raise GeneralReferenceError(
+            'reference_selection_invalid',
+            f'Invalid saved General reference species: {species!r}',
+            status=409,
+        )
     if not isinstance(files, dict):
         raise GeneralReferenceError(
             'reference_selection_invalid',
@@ -608,18 +673,23 @@ def saved_selection(species, files, *, assembly):
         completion_sha256=None,
         metadata_paths=tuple(sorted(pinned)),
         pinned_files=pinned,
-        receipt={},
+        receipt=dict(receipt) if isinstance(receipt, dict) else {},
     )
 
 
 def _selection(species, selection=None):
-    species = _species(species)
     if selection is None:
-        return resolve(species)
+        return resolve(_species(species))
     if not isinstance(selection, GeneralReferenceSelection):
         raise GeneralReferenceError(
             'reference_selection_invalid',
             'Resolved General reference selection is missing',
+            status=400,
+        )
+    if not _safe_species_name(species):
+        raise GeneralReferenceError(
+            'reference_selection_invalid',
+            f'Invalid General reference species: {species!r}',
             status=400,
         )
     if selection.species != species:
@@ -646,8 +716,8 @@ def assembly(species, selection=None):
 
 
 def reference_input_manifest(species, selection=None):
-    species = _species(species)
     selected = _selection(species, selection)
+    identity = reference_identity(species, selected)
     files = []
     for role, description in REFERENCE_ROLES:
         source_role, _path, file_format = GENERAL_TO_SOURCE[role]
@@ -668,9 +738,10 @@ def reference_input_manifest(species, selection=None):
         pipeline_id='general',
         species=species,
         assembly=selected.assembly,
-        reference=REFERENCE,
-        reference_snapshot=REFERENCE_SNAPSHOT,
-        reference_revision=REFERENCE_REVISION,
+        reference=identity['reference'],
+        reference_source=identity['reference_source'],
+        reference_snapshot=identity['reference_snapshot'],
+        reference_revision=identity['reference_revision'],
         reference_root='reference',
         files=files,
     )
@@ -700,8 +771,8 @@ def supported_rna_types(species, selection=None):
 
 
 def reference_payload(species, selection=None):
-    species = _species(species)
     selected = _selection(species, selection)
+    identity = reference_identity(species, selected)
     manifest = reference_input_manifest(species, selected)
     rows = []
     for index, item in enumerate(manifest['files']):
@@ -714,12 +785,12 @@ def reference_payload(species, selection=None):
     return dict(
         pipeline_id='general',
         species=species,
-        species_label=SPECIES_LABELS[species],
+        species_label=identity['species_label'],
         assembly=manifest['assembly'],
-        reference=REFERENCE,
-        reference_source='unified',
-        reference_snapshot=REFERENCE_SNAPSHOT,
-        reference_revision=REFERENCE_REVISION,
+        reference=identity['reference'],
+        reference_source=identity['reference_source'],
+        reference_snapshot=identity['reference_snapshot'],
+        reference_revision=identity['reference_revision'],
         supported_rna_types=supported_rna_types(species, selected),
         files=rows,
     )
@@ -727,13 +798,14 @@ def reference_payload(species, selection=None):
 
 def audit_destination(species):
     runtime = Path(os.environ.get('GLYCO_RUNTIME') or WEB_ROOT / 'runtime')
-    return runtime / 'reference-audits/general' / (_species(species) + '.json')
+    safe = re.sub(r'[^A-Za-z0-9._-]+', '_', str(species).strip()) or 'custom'
+    return runtime / 'reference-audits/general' / (safe + '.json')
 
 
 def audit(species, *, destination=None, selection=None):
     """Run the shared complete-library ID, length, sequence and coordinate audit."""
-    species = _species(species)
     selected = _selection(species, selection)
+    identity = reference_identity(species, selected)
     from . import reference_integrity
     target = Path(destination) if destination is not None else audit_destination(species)
     return reference_integrity.audit_reference(
@@ -741,8 +813,8 @@ def audit(species, *, destination=None, selection=None):
         species,
         selected.source_files,
         target,
-        reference_snapshot=REFERENCE_SNAPSHOT,
-        reference_revision=REFERENCE_REVISION,
+        reference_snapshot=identity['reference_snapshot'],
+        reference_revision=identity['reference_revision'],
     )
 
 
@@ -763,8 +835,12 @@ def audit_if_stale(species, *, destination=None, selection=None):
     if (report.get('pipeline_id') != 'general'
             or report.get('species') != species
             or report.get('status') != 'passed'
-            or signature.get('reference_snapshot') != REFERENCE_SNAPSHOT
-            or signature.get('reference_revision') != REFERENCE_REVISION):
+            or signature.get('reference_snapshot') != reference_identity(
+                species, selection
+            )['reference_snapshot']
+            or signature.get('reference_revision') != reference_identity(
+                species, selection
+            )['reference_revision']):
         raise GeneralReferenceError(
             'reference_audit_failed',
             f'General reference full-library audit did not pass: {species}',

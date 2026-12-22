@@ -342,3 +342,23 @@ remaining boundary.
   AMOUR/SCOOPS, and General runtime receipts overwrite custom reference
   identity with rPAL core constants. No production Web or original data was
   modified.
+
+## 2026-12-22T11:50:00+08:00 — Auto-build stage 2 contract acceptance
+
+- Implemented non-core General auto-build and custom reference handling while
+  keeping prepared mode restricted to the seven registered core species.
+- Ensembl AMOUR and SCOOPS-seq source-only bundles now retain
+  `rna_coordinates.tsv`; General Ensembl builds emit validated transcripts,
+  transcript-family, RNA metadata, RNA coordinates and RNA catalog roles.
+- Propagated selected reference identity and assembly into General templates,
+  configurations and receipts. Added distinct domain errors for species
+  resolution, missing roles, assembly conflict and provider unavailability;
+  HTTP 429/5xx source checks remain retryable provider failures.
+- Missing General roles now write an editable `auto-build.yml` template and
+  fail before indexing or FASTQ analysis with a `MissingReferenceRolesError`
+  naming the workflow, species, roles and `--spec` recovery action.
+- Stage-2 targeted tests passed: 196 passed in 6.45s. `git diff --check` and
+  `py_compile` passed; Ruff and mypy were unavailable in the task environment.
+  Official downloads, isolated wheel execution and complete FASTQ runs remain
+  stage-3 work. No production Web, original FASTQ or external reference was
+  modified.

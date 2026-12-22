@@ -4,17 +4,30 @@ import hashlib
 import json
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 import yaml
 from pydantic import ValidationError
 
 from glycornascout.catalog import GENERAL_PIPELINE
-from glycornascout.config import AnalysisConfig, ReferenceConfig, SampleConfig
+from glycornascout.config import (
+    AnalysisConfig,
+    AutoBuildOptions,
+    ReferenceConfig,
+    SampleConfig,
+)
 from glycornascout.engine import WebserverEngine, _write_general_binding
-from glycornascout.errors import ReferenceError, WorkflowError
+from glycornascout.errors import (
+    MissingReferenceRolesError,
+    ReferenceAssemblyConflictError,
+    ReferenceError,
+    SpeciesResolutionError,
+    WorkflowError,
+)
 from glycornascout.general_runtime import (
     CURRENT_EXECUTION_VERSION,
+    bundled_general_module,
     extract_general_bundle,
     selection_from_root,
 )
@@ -141,11 +154,34 @@ def test_general_rejects_native_template_fields_and_duplicate_target_types() -> 
         )
     with pytest.raises(ValidationError, match="distinct RNA types"):
         _config(samples, target_rna_types=["mRNA", "mRNA"])
-    with pytest.raises(ValidationError, match="seven core species"):
-        _config(samples, species="custom")
 
 
-def _write_reference(root: Path, *, include_catalog: bool = True) -> dict[str, str]:
+def test_general_non_core_is_available_only_outside_prepared_mode(tmp_path: Path) -> None:
+    samples = [_sample("input-1", "input")]
+    config = _config(
+        samples,
+        species="Gallus gallus",
+        quantification_mode="abundance_detection",
+        reference={
+            "mode": "auto-build",
+            "auto_build": {"output_dir": tmp_path / "reference"},
+        },
+    )
+    assert config.species == "gallus_gallus"
+    with pytest.raises(ValidationError, match="seven registered species"):
+        _config(
+            samples,
+            species="Gallus gallus",
+            quantification_mode="abundance_detection",
+        )
+
+
+def _write_reference(
+    root: Path,
+    *,
+    include_catalog: bool = True,
+    manifest_updates: dict[str, object] | None = None,
+) -> dict[str, str]:
     source = root / "reference" / "sources"
     source.mkdir(parents=True)
     content = {
@@ -178,8 +214,184 @@ def _write_reference(root: Path, *, include_catalog: bool = True) -> dict[str, s
         "reference_root": "reference",
         "files": files,
     }
+    if manifest_updates:
+        manifest.update(manifest_updates)
     (root / "web-reference.json").write_text(json.dumps(manifest), encoding="utf-8")
     return {str(role): str(source / f"{role}.txt") for role in content}
+
+
+def _auto_build_manifest(provider: str = "ensembl") -> dict[str, object]:
+    if provider == "ensembl":
+        return {
+            "pipeline_id": "general",
+            "species": "custom",
+            "source_species": "gallus_gallus",
+            "scientific_name": "Gallus gallus",
+            "species_label": "Chicken",
+            "provider": "Ensembl",
+            "assembly": "bGalGal1.mat.broiler.GRCg7b",
+            "assembly_accession": "GCA_016699485.1",
+            "release": "116",
+            "reference": "auto-build-ensembl",
+            "reference_source": "auto-build",
+            "reference_snapshot": "auto-build-ensembl-v1",
+            "reference_revision": "ensembl-release-116",
+        }
+    return {
+        "pipeline_id": "general",
+        "species": "custom",
+        "source_species": "gallus_gallus",
+        "scientific_name": "Gallus gallus",
+        "species_label": "Chicken",
+        "provider": "prepared-role",
+        "assembly": "bGalGal1.mat.broiler.GRCg7b",
+        "reference": "auto-build-prepared-role",
+        "reference_source": "auto-build",
+        "reference_snapshot": "auto-build-prepared-role-v1",
+        "reference_revision": "prepared-role-v1",
+    }
+
+
+def _runtime_selection(root: Path) -> object:
+    resolved = selection_from_root(root, species="gallus_gallus")
+    reference = bundled_general_module("general_reference")
+    return reference.GeneralReferenceSelection(
+        species="gallus_gallus",
+        files=dict(resolved.files),
+        source_files=dict(resolved.source_files),
+        assembly=resolved.assembly,
+        profile=dict(resolved.manifest),
+        state_path=None,
+        registry_directory=None,
+        registry_sha256=None,
+        completion_sha256=None,
+        metadata_paths=(str(root / "web-reference.json"),),
+        pinned_files={},
+        receipt=dict(resolved.manifest),
+    )
+
+
+@pytest.mark.parametrize("provider", ["ensembl", "prepared-role"])
+def test_general_auto_built_identity_reaches_template_and_configuration(
+    tmp_path: Path, provider: str
+) -> None:
+    root = tmp_path / "reference"
+    _write_reference(root, manifest_updates=_auto_build_manifest(provider))
+    selection = _runtime_selection(root)
+    reference = bundled_general_module("general_reference")
+    pipeline = bundled_general_module("general_pipeline")
+    identity = reference.reference_identity("gallus_gallus", selection)
+    assert identity["reference"] == _auto_build_manifest(provider)["reference"]
+    assert identity["reference_revision"] == _auto_build_manifest(provider)[
+        "reference_revision"
+    ]
+    assert identity["species_label"] == "Chicken"
+
+    design = pipeline.template(
+        "gallus_gallus",
+        quantification_mode="abundance_detection",
+        selection=selection,
+    )
+    assert design["reference"] == identity["reference"]
+    assert design["reference_source"] == "auto-build"
+    assert design["reference_snapshot"] == identity["reference_snapshot"]
+    assert design["reference_revision"] == identity["reference_revision"]
+    assert design["species_label"] == "Chicken"
+    design["samples"] = [
+        {
+            "sample_id": "input-1",
+            "group_id": "culture",
+            "condition": "input",
+            "replicate_id": "1",
+            "read1_keys": ["input-1-r1"],
+        }
+    ]
+    configured = pipeline.configuration(design, selection=selection)
+    assert configured["reference"] == identity["reference"]
+    assert configured["reference_source"] == "auto-build"
+    assert configured["reference_snapshot"] == identity["reference_snapshot"]
+    assert configured["reference_revision"] == identity["reference_revision"]
+
+
+def test_general_auto_build_rejects_identity_and_assembly_drift(tmp_path: Path) -> None:
+    root = tmp_path / "reference"
+    updates = _auto_build_manifest()
+    updates.pop("reference_revision")
+    _write_reference(root, manifest_updates=updates)
+    with pytest.raises(ReferenceError, match="revision"):
+        selection_from_root(root, species="gallus_gallus")
+
+    other = tmp_path / "assembly"
+    _write_reference(other, manifest_updates=_auto_build_manifest())
+    with pytest.raises(ReferenceAssemblyConflictError, match="assembly"):
+        selection_from_root(other, species="gallus_gallus", assembly="GRCg6a")
+
+
+def test_general_auto_build_reports_missing_role_with_domain_error(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "reference"
+    _write_reference(root, include_catalog=False, manifest_updates=_auto_build_manifest())
+    with pytest.raises(MissingReferenceRolesError, match="rna_catalog"):
+        selection_from_root(root, species="gallus_gallus")
+
+
+def test_engine_missing_general_roles_writes_template_before_execution(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fail(self, workflow, species, output_dir, **kwargs):
+        raise SpeciesResolutionError("Ensembl does not list Gallus gallus")
+
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild.EnsemblOnlyBuilder.plan",
+        fail,
+    )
+    config = _config(
+        [_sample("input-1", "input")],
+        species="Gallus gallus",
+        quantification_mode="abundance_detection",
+        reference=ReferenceConfig(
+            mode="auto-build",
+            auto_build=AutoBuildOptions(
+                output_dir=tmp_path / "reference",
+                execute=True,
+            ),
+        ),
+        output_dir=tmp_path / "job",
+        execute=True,
+    )
+    engine = WebserverEngine(SimpleNamespace())
+    reached: list[bool] = []
+    monkeypatch.setattr(
+        engine,
+        "_run_in_runtime",
+        lambda *args, **kwargs: reached.append(True),
+    )
+
+    with pytest.raises(MissingReferenceRolesError) as error:
+        engine.run(config)
+
+    roles = [
+        "transcripts",
+        "transcript_family",
+        "rna_metadata",
+        "rna_coordinates",
+        "rna_catalog",
+    ]
+    message = str(error.value)
+    assert "General Pipeline" in message
+    assert "Gallus gallus" in message
+    assert all(role in message for role in roles)
+    assert "--spec" in message
+    assert reached == []
+    template = tmp_path / "reference/auto-build.yml"
+    assert template.is_file()
+    payload = yaml.safe_load(template.read_text(encoding="utf-8"))
+    assert payload["workflow"] == GENERAL_PIPELINE
+    assert {
+        item["role"].removeprefix("source__") for item in payload["sources"]
+    } == set(roles)
 
 
 def test_general_source_bundle_maps_public_runtime_roles(tmp_path: Path) -> None:

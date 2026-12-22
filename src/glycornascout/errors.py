@@ -17,6 +17,22 @@ class ReferenceError(GlycoRNAScoutError):
     """Raised when a reference bundle cannot be resolved or verified."""
 
 
+class SpeciesResolutionError(ReferenceError):
+    """Raised when a reference provider cannot resolve the requested species."""
+
+
+class MissingReferenceRolesError(ReferenceError):
+    """Raised when a provider or prepared bundle lacks a required source role."""
+
+
+class ReferenceProviderUnavailableError(ReferenceError):
+    """Raised when an upstream reference provider cannot be reached or trusted."""
+
+
+class ReferenceAssemblyConflictError(ReferenceError):
+    """Raised when the requested and selected reference assemblies disagree."""
+
+
 class WorkflowError(GlycoRNAScoutError):
     """Raised when a native workflow cannot be configured or executed."""
 

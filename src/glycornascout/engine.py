@@ -39,6 +39,7 @@ from glycornascout.distribution import ensure_supported_platform
 from glycornascout.errors import (
     ConfigurationError,
     GlycoRNAScoutError,
+    MissingReferenceRolesError,
     ReferenceError,
     ResultError,
     WorkflowError,
@@ -161,6 +162,12 @@ def _general_reference_receipt(
     reference_snapshot: str,
     reference_revision: str,
     selection_kind: str,
+    reference: str | None = None,
+    reference_source: str | None = None,
+    source_species: str | None = None,
+    provider: str | None = None,
+    release: str | None = None,
+    assembly_accession: str | None = None,
 ) -> dict[str, object]:
     roles = [
         {
@@ -178,7 +185,7 @@ def _general_reference_receipt(
         }
         for role in SOURCE_ROLES
     ]
-    return {
+    receipt: dict[str, object] = {
         "schema_version": 1,
         "workflow": GENERAL_PIPELINE,
         "species": species,
@@ -189,6 +196,17 @@ def _general_reference_receipt(
         "files": roles,
         "source_files": source_roles,
     }
+    for key, value in {
+        "reference": reference,
+        "reference_source": reference_source,
+        "source_species": source_species,
+        "provider": provider,
+        "release": release,
+        "assembly_accession": assembly_accession,
+    }.items():
+        if value:
+            receipt[key] = value
+    return receipt
 
 
 def _general_input_records(input_files: Mapping[str, str]) -> dict[str, dict[str, object]]:
@@ -243,9 +261,17 @@ def _write_general_binding(
         "schema_version": 1,
         "status": "task_configuration_bound_not_scientific_execution_accepted",
         "workflow": GENERAL_PIPELINE,
-        "species": config.species,
+        "species": public_species(config.species),
+        "requested_species": (
+            config.species if public_species(config.species) != config.species else None
+        ),
+        "source_species": str(validated_design.get("species") or config.species),
         "assembly": assembly,
         "reference_mode": config.reference.mode,
+        "reference": validated_design.get("reference"),
+        "reference_source": validated_design.get("reference_source"),
+        "reference_snapshot": validated_design.get("reference_snapshot"),
+        "reference_revision": validated_design.get("reference_revision"),
         "config_sha256": hashlib.sha256(config_path.read_bytes()).hexdigest(),
         "design_sha256": hashlib.sha256(
             json.dumps(validated_design, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -1293,6 +1319,38 @@ class WebserverEngine:
                 spec_file=options.spec_file,
                 allow_network=options.allow_network,
             )
+            if not plan.executable:
+                template_path = (
+                    Path(options.spec_file)
+                    if options.spec_file is not None
+                    else Path(options.output_dir) / "auto-build.yml"
+                )
+                template_written = False
+                if options.spec_file is None and not template_path.exists():
+                    manager.write_spec(plan, template_path)
+                    template_written = True
+                missing_roles = [
+                    item.role.removeprefix("source__")
+                    for item in plan.sources
+                    if item.source_id in set(plan.manual_required) or not item.resolvable
+                ]
+                missing = ", ".join(dict.fromkeys(missing_roles)) or ", ".join(
+                    plan.manual_required
+                )
+                assembly = config.reference.assembly or plan.assembly or "not yet resolved"
+                action = (
+                    f"An editable source template was written to {template_path}"
+                    if template_written
+                    else f"Complete the explicit source specification at {template_path}"
+                )
+                reason = str(plan.source_metadata.get("manual_reason") or "").strip()
+                raise MissingReferenceRolesError(
+                    f"{workflow.display_name} auto-build for {config.species!r} "
+                    f"(assembly: {assembly}) needs official files for roles: {missing}. "
+                    + (f"Provider detail: {reason} " if reason else "")
+                    + f"{action}; supply standard role files or supported URLs, then rerun "
+                    "with reference.auto_build.spec_file (CLI: --spec)."
+                )
             if config.reference.assembly is not None and config.reference.assembly != plan.assembly:
                 raise ReferenceError(
                     f"Auto-build assembly is {plan.assembly!r}; "
@@ -1677,7 +1735,6 @@ class WebserverEngine:
         runtime: RuntimePaths,
     ) -> AnalysisResult:
         """Execute the General Pipeline through the package-owned public contract."""
-        del source_species
         try:
             from glycoserver import general_pipeline, general_reference, reference_integrity
             from glycoserver.fastq_validation import inspect_fastq
@@ -1687,7 +1744,7 @@ class WebserverEngine:
         except ImportError as error:
             raise WorkflowError(f"Could not import the General runtime: {error}") from None
 
-        species = config.species
+        species = source_species
         paired = config.read_layout == "paired_end"
         preprocessing_value = (
             config.preprocessing.payload() if config.preprocessing is not None else None
@@ -1783,6 +1840,7 @@ class WebserverEngine:
                 receipt=dict(validated_reference.manifest),
             )
 
+        reference_identity = general_reference.reference_identity(species, selection)
         design: dict[str, Any] = {
             "pipeline_id": "general",
             "workflow_name": "Unified General Pipeline",
@@ -1790,11 +1848,11 @@ class WebserverEngine:
             "project_name": "",
             "experiment_name": config.analysis_name.strip() or output.name,
             "species": species,
-            "species_label": general_pipeline.SPECIES_LABELS[species],
-            "reference": general_pipeline.REFERENCE,
-            "reference_source": general_pipeline.REFERENCE_SOURCE,
-            "reference_snapshot": general_pipeline.RPAL_SNAPSHOT,
-            "reference_revision": general_pipeline.RPAL_REVISION,
+            "species_label": reference_identity["species_label"],
+            "reference": reference_identity["reference"],
+            "reference_source": reference_identity["reference_source"],
+            "reference_snapshot": reference_identity["reference_snapshot"],
+            "reference_revision": reference_identity["reference_revision"],
             "assembly": assembly,
             "protocol": "rna_enrichment",
             "input_format": "fastq",
@@ -1827,17 +1885,23 @@ class WebserverEngine:
             species,
             source_files,
             audit_path,
-            reference_snapshot=general_pipeline.RPAL_SNAPSHOT,
-            reference_revision=general_pipeline.RPAL_REVISION,
+            reference_snapshot=reference_identity["reference_snapshot"],
+            reference_revision=reference_identity["reference_revision"],
         )
         reference_receipt = _general_reference_receipt(
             species=species,
             assembly=assembly,
             runtime_files=runtime_files,
             source_files=source_files,
-            reference_snapshot=general_pipeline.RPAL_SNAPSHOT,
-            reference_revision=general_pipeline.RPAL_REVISION,
+            reference_snapshot=reference_identity["reference_snapshot"],
+            reference_revision=reference_identity["reference_revision"],
             selection_kind=config.reference.mode,
+            reference=reference_identity["reference"],
+            reference_source=reference_identity["reference_source"],
+            source_species=source_species,
+            provider=reference_identity["provider"] or None,
+            release=reference_identity["release"] or None,
+            assembly_accession=reference_identity["assembly_accession"] or None,
         )
         reference_receipt["audit_status"] = reference_audit.get("status")
         reference_receipt["annotation_units"] = reference_audit.get("annotation_units")
@@ -1868,8 +1932,10 @@ class WebserverEngine:
             raise WorkflowError("General native configuration must be a YAML object")
         configuration["web_design"] = validated_design
         configuration["workflow_id"] = GENERAL_PIPELINE
-        configuration["reference_snapshot"] = general_pipeline.RPAL_SNAPSHOT
-        configuration["reference_revision"] = general_pipeline.RPAL_REVISION
+        configuration["reference"] = reference_identity["reference"]
+        configuration["reference_source"] = reference_identity["reference_source"]
+        configuration["reference_snapshot"] = reference_identity["reference_snapshot"]
+        configuration["reference_revision"] = reference_identity["reference_revision"]
         write_text_atomic(
             config_path,
             yaml.safe_dump(configuration, allow_unicode=True, sort_keys=False),

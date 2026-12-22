@@ -21,7 +21,12 @@ import yaml
 
 from glycornascout.catalog import GENERAL_PIPELINE, RT_STOP, get_workflow, workflow_by_id
 from glycornascout.distribution import ensure_supported_platform
-from glycornascout.errors import ConfigurationError, ReferenceError
+from glycornascout.errors import (
+    ConfigurationError,
+    MissingReferenceRolesError,
+    ReferenceError,
+    SpeciesResolutionError,
+)
 from glycornascout.execution import (
     OutputDirectoryTransaction,
     normalize_absolute_path,
@@ -740,12 +745,30 @@ class AutoBuildManager:
             )
 
             if workflow.id in ENSEMBL_ONLY_WORKFLOWS:
-                return EnsemblOnlyBuilder(self.runtime).plan(
-                    workflow.name,
-                    species_name,
-                    destination,
-                    allow_network=allow_network,
-                )
+                try:
+                    return EnsemblOnlyBuilder(self.runtime).plan(
+                        workflow.name,
+                        species_name,
+                        destination,
+                        allow_network=allow_network,
+                    )
+                except (SpeciesResolutionError, MissingReferenceRolesError) as error:
+                    template = self.manual_template(workflow.name, species, str(error))
+                    return AutoBuildPlan(
+                        workflow=workflow.id,
+                        species=species,
+                        assembly="",
+                        output_dir=destination,
+                        sources=template,
+                        manual_required=[item.source_id for item in template],
+                        source_metadata={
+                            "builder": "prepared-role",
+                            "provider": "prepared-role",
+                            "scientific_name": species.scientific_name,
+                            "species_label": species.scientific_name,
+                            "manual_reason": str(error),
+                        },
+                    )
             if not allow_network:
                 raise ReferenceError(
                     "Offline planning for this non-core workflow requires an explicit "

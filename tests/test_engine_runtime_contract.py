@@ -856,7 +856,11 @@ def test_auto_build_respects_assembly_and_network_permission(tmp_path, monkeypat
     bundle = tmp_path / "compiled.zip"
     with zipfile.ZipFile(bundle, "w") as archive:
         archive.writestr("source.fa", ">synthetic\nACGU\n")
-    plan = SimpleNamespace(assembly="GRCh38", species=SimpleNamespace(canonical="human"))
+    plan = SimpleNamespace(
+        assembly="GRCh38",
+        species=SimpleNamespace(canonical="human"),
+        executable=True,
+    )
     calls = []
 
     def build(selected, **options):

@@ -19,3 +19,8 @@ receipts are committed.
 
 See `docs/auto-build-e2e-evaluation-design.md` for the frozen scenarios,
 source probes, acceptance rules and resource budget.
+
+Stage 1 baseline records are under `main/01-baseline/`. Stage 2 auto-build
+contract implementation and acceptance are under `main/02-auto-build-contract/`;
+the accepted contract is summarized in
+`main/02-auto-build-contract/result/stage2-summary.md`.

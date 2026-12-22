@@ -555,11 +555,6 @@ class AnalysisConfig(BaseModel):
             )
 
         if workflow.public_id == GENERAL_PIPELINE:
-            if self.species not in GENERAL_SPECIES:
-                raise ValueError(
-                    "General Pipeline supports the seven core species: "
-                    + ", ".join(GENERAL_SPECIES)
-                )
             if self.quantification_mode is None:
                 self.quantification_mode = "enrichment_comparison"
             if self.execution_version is None:

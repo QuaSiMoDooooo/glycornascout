@@ -157,6 +157,29 @@ class PreparedRoleBuilder:
             "source_species": plan.species.canonical,
             "files": files,
         }
+        if plan.workflow == GENERAL_PIPELINE:
+            metadata = plan.source_metadata
+            manifest.update(
+                {
+                    "pipeline_id": "general",
+                    "reference": "auto-build-prepared-role",
+                    "reference_source": "auto-build",
+                    "reference_revision": "prepared-role-v1",
+                    "scientific_name": str(
+                        metadata.get("scientific_name") or plan.species.scientific_name
+                    ),
+                    "species_label": str(
+                        metadata.get("species_label")
+                        or metadata.get("scientific_name")
+                        or plan.species.scientific_name
+                    ),
+                    "provider": str(metadata.get("provider") or "prepared-role"),
+                }
+            )
+            for name in ("assembly_accession", "release"):
+                value = str(metadata.get(name) or "").strip()
+                if value:
+                    manifest[name] = value
         output = plan.output_dir / f"{plan.workflow}-custom-reference.zip"
         partial = output.with_suffix(".part")
         output.parent.mkdir(parents=True, exist_ok=True)

@@ -263,7 +263,7 @@ def validate_general_config(
         preset=preprocessing_preset,
         paired=layout == "paired_end",
     )
-    schema = general_schema(species, mode, layout)
+    schema = general_schema(species, mode, layout, allow_non_core=True)
     if not isinstance(schema.get("settings"), dict):
         raise ConfigurationError("General sample schema is unavailable")
     return resolved_parameters, groups, preprocessing

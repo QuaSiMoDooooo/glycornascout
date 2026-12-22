@@ -327,7 +327,14 @@ def _choice(name, value, allowed):
     return value
 
 
-def _species(species):
+def _species(species, allow_non_core=False):
+    if allow_non_core and isinstance(species, str):
+        value = species.strip()
+        if (
+            re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._ -]{0,99}', value)
+            and value not in {'.', '..'}
+        ):
+            return value
     return _choice('species', species, SPECIES)
 
 
@@ -507,8 +514,8 @@ def supported_rna_types(species, selection=None):
 
 
 def schema(species='mouse', analysis_level='rna', quantification_mode='enrichment_comparison',
-           read_layout='single_end'):
-    _species(species)
+           read_layout='single_end', *, allow_non_core=False):
+    _species(species, allow_non_core=allow_non_core)
     settings = _mode_settings(analysis_level, quantification_mode, read_layout)
     conditions = list(mode_conditions(settings['quantification_mode']))
     fields = [
@@ -692,6 +699,14 @@ def _retained_identity_issues(config, directory):
                 elif sha256(path) != expected:
                     issues.append(f'saved input content changed for file key {key}')
     return issues
+
+
+def _saved_reference_receipt(design):
+    keys = (
+        'reference', 'reference_source', 'reference_snapshot', 'reference_revision',
+        'species_label', 'scientific_name', 'provider', 'release', 'assembly_accession',
+    )
+    return {key: design[key] for key in keys if design.get(key) not in (None, '')}
 
 
 def _retained_executor_issues(config):
@@ -943,7 +958,7 @@ def effective(design):
 
 def template(species='mouse', analysis_level='rna', quantification_mode='enrichment_comparison',
              read_layout='single_end', example=False, selection=None):
-    species = _species(species)
+    species = _species(species, allow_non_core=selection is not None)
     if example:
         manifest = _example_manifest()
         requested = {
@@ -999,6 +1014,8 @@ def template(species='mouse', analysis_level='rna', quantification_mode='enrichm
         )
         return design
     settings = _mode_settings(analysis_level, quantification_mode, read_layout)
+    from . import general_reference
+    reference_identity = general_reference.reference_identity(species, selection)
     from .general_preprocessing import preprocessing_defaults
     design = dict(
         pipeline_id='general',
@@ -1007,11 +1024,11 @@ def template(species='mouse', analysis_level='rna', quantification_mode='enrichm
         project_name='Unified General Pipeline',
         experiment_name='',
         species=species,
-        species_label=SPECIES_LABELS[species],
-        reference=REFERENCE,
-        reference_source=REFERENCE_SOURCE,
-        reference_snapshot=RPAL_SNAPSHOT,
-        reference_revision=RPAL_REVISION,
+        species_label=reference_identity['species_label'],
+        reference=reference_identity['reference'],
+        reference_source=reference_identity['reference_source'],
+        reference_snapshot=reference_identity['reference_snapshot'],
+        reference_revision=reference_identity['reference_revision'],
         assembly=_assembly(species, selection),
         protocol='rna_enrichment',
         input_format='fastq',
@@ -1026,7 +1043,9 @@ def template(species='mouse', analysis_level='rna', quantification_mode='enrichm
         example_start='fastq',
     )
     design['analysis_parameters'] = defaults(design)
-    design['sample_schema'] = schema(species, **settings)
+    design['sample_schema'] = schema(
+        species, allow_non_core=selection is not None, **settings
+    )
     return design
 
 
@@ -1052,7 +1071,10 @@ def validate(design, *, compatibility=False, selection=None):
         raise ValueError('design must be an object')
     if design.get('pipeline_id') != 'general':
         raise ValueError('pipeline_id must be general')
-    _species(design.get('species'))
+    _species(
+        design.get('species'),
+        allow_non_core=selection is not None or compatibility,
+    )
     settings = _mode_settings(
         design.get('analysis_level'), design.get('quantification_mode'), design.get('read_layout')
     )
@@ -1062,10 +1084,13 @@ def validate(design, *, compatibility=False, selection=None):
     if design.get('input_format', 'fastq') != 'fastq':
         raise ValueError('input_format must be fastq')
     design['input_format'] = 'fastq'
-    design['reference'] = REFERENCE
-    design['reference_source'] = REFERENCE_SOURCE
-    design['reference_snapshot'] = RPAL_SNAPSHOT
-    design['reference_revision'] = RPAL_REVISION
+    from . import general_reference
+    reference_identity = general_reference.reference_identity(design['species'], selection)
+    design['species_label'] = reference_identity['species_label']
+    design['reference'] = reference_identity['reference']
+    design['reference_source'] = reference_identity['reference_source']
+    design['reference_snapshot'] = reference_identity['reference_snapshot']
+    design['reference_revision'] = reference_identity['reference_revision']
     design['assembly'] = _assembly(design['species'], selection)
     execution_version = infer_execution_version(design)
     if compatibility:
@@ -1224,7 +1249,11 @@ def validate(design, *, compatibility=False, selection=None):
                         f'{group}/{condition}: minimum_replicates exceeds the {count} supplied biological libraries'
                     )
     design['analysis_parameters'] = parameters
-    design['sample_schema'] = schema(design['species'], **settings)
+    design['sample_schema'] = schema(
+        design['species'],
+        allow_non_core=selection is not None or compatibility,
+        **settings,
+    )
     design['comparison_plan'] = ([dict(
         group=entry['group_id'], scope='within_group', name=f'enriched vs {entry["baseline_condition"]}',
         method=('Pooled exact right-tail Fisher and independent BH'
@@ -1289,8 +1318,9 @@ def configuration(design, input_files=None, selection=None):
         analysis=design.get('experiment_name') or design.get('project_name') or 'Unified General Pipeline',
         route=design['analysis_level'],
         reference=design['reference'],
-        reference_snapshot=RPAL_SNAPSHOT,
-        reference_revision=RPAL_REVISION,
+        reference_source=design['reference_source'],
+        reference_snapshot=design['reference_snapshot'],
+        reference_revision=design['reference_revision'],
         reference_manifest_sha256=reference_manifest_sha256,
         pipeline_version=pipeline_digest[:12],
         pipeline_sha256=pipeline_digest,
@@ -1332,8 +1362,10 @@ def make_config(job_dir, design, paths, selection=None):
         primary_alignments_only=(
             design['execution_version'] == LEGACY_PRIMARY_EXECUTION_VERSION
         ),
-        reference=REFERENCE,
-        reference_snapshot=RPAL_SNAPSHOT, reference_revision=RPAL_REVISION,
+        reference=design['reference'],
+        reference_source=design['reference_source'],
+        reference_snapshot=design['reference_snapshot'],
+        reference_revision=design['reference_revision'],
         reference_manifest_sha256=configuration(
             design, selection=selection
         )['reference_manifest_sha256'],
@@ -3089,6 +3121,7 @@ def execute_job(job, job_dir, store, *, compatibility=False, selection=None):
             saved_design.get('species'),
             config.get('reference_files'),
             assembly=saved_design.get('assembly'),
+            receipt=_saved_reference_receipt(saved_design),
         )
     design = validate(
         saved_design, compatibility=compatibility, selection=selection
@@ -3322,6 +3355,7 @@ def run_saved_configuration(job_dir, destination=None):
             design.get('species'),
             config.get('reference_files'),
             assembly=design.get('assembly'),
+            receipt=_saved_reference_receipt(design),
         )
         return _run_task(
             destination,
