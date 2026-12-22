@@ -1887,6 +1887,8 @@ WGA glycoRNA profiling 默认用 <code>--sequence-scope candidate</code> 选取�
 <code>--motif-methods</code> 未显式列出 <code>fimo</code>，package 也需要 MEME 的 <code>fimo</code>
 来生成 AME 位置证据。运行前的 <code>doctor</code> 会报告这些依赖。</p>
 <p>导出器读取任务原生的 <code>all-rtstop-sites.tsv</code>，在选定 cohort 内分开 <code>site_enriched=True</code> 与 <code>False</code>，再从任务参考中提取带方向信息的 51-nt 窗口。大组按固定随机种子采样并记录到 <code>site-motif-summary.json</code>。已知碱基少于 26 个的窗口会在原生解析前删除。
+原生位点的 <code>reference_position</code> 为 0-based。人类 GlycoRNA RT-stop mapping 的 Repeat 分支成员 RNA ID
+会经 <code>repeat_segments.tsv</code> 映射到 <code>Repeat_regions</code> 容器中的区间，并在提取带方向窗口前按记录的序列 SHA-256 校验；<code>sites.tsv</code> 的 <code>position</code> 表示窗口内 1-based 中心位置。
 从保存结果提取时，<code>--flank</code> 默认为中心两侧各 25 nt，<code>--max-per-label</code> 默认为过滤前每种标签最多 10,000 个位点。
 motif 打分固定使用 51 nt 窗口，默认方法为 <code>ame,fimo,streme</code>。</p>
 <p>直接提供位点级输入时，须同时给出 <code>--workflow "GlycoRNA RT-stop mapping"</code>、

@@ -1921,7 +1921,7 @@
 <p>四个 run 保留原生实验设计：一个来源组至少包含两条 Input 与两条 Enriched 独立记录。技术来源 run 作为技术记录保留，不会静默合并成一个样本。</p>
 <h2 id="1">1. 安装并准备原生工具<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
@@ -1947,7 +1947,9 @@ gzip<span class="w"> </span>-f<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build
 </code></pre></div>
 <p>构建完成后写入 <code>refs/human-rtstop/public-reference.zip</code> 与
-<code>refs/human-rtstop/source-download.json</code>。公开 ZIP 只包含 source-only 内容；任务本地索引在分析目录内生成，不混入公开参考身份。</p>
+<code>refs/human-rtstop/source-download.json</code>。公开 ZIP 只包含 source-only 内容；任务本地索引在分析目录内生成，不混入公开参考身份。
+人类 RT-stop mapping 构建会记录固定人类方法合同，并包含
+<code>repeat-segments.tsv</code> 与 <code>trna-sequences.tsv</code> 及其中 Repeat 与 post-CCA tRNA 规则。</p>
 <p>断网复用：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"GlycoRNA RT-stop mapping"</span><span class="w"> </span><span class="se">\</span>

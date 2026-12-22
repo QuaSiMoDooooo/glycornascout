@@ -1926,7 +1926,7 @@ remain visible as technical records and are not silently collapsed into one
 sample.</p>
 <h2 id="1-install-and-prepare-native-tools">1. Install and prepare native tools<a class="headerlink" href="#1-install-and-prepare-native-tools" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
@@ -1960,7 +1960,9 @@ annotation, and reference-locus roles:</p>
 <p>The build writes <code>refs/human-rtstop/public-reference.zip</code> and
 <code>refs/human-rtstop/source-download.json</code>. The public ZIP remains source-only.
 Task-local indexes are created under the analysis directory and are not mixed
-into the published reference identity.</p>
+into the published reference identity. For human RT-stop mapping the build
+records the fixed human method contract and includes <code>repeat-segments.tsv</code>
+and <code>trna-sequences.tsv</code> with the Repeat and post-CCA tRNA rules.</p>
 <p>For offline reuse:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"GlycoRNA RT-stop mapping"</span><span class="w"> </span><span class="se">\</span>
