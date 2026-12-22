@@ -62,18 +62,26 @@ def deterministic_offsets(sequence_length: int, read_length: int, read_count: in
     return offsets
 
 
-def write_fastq(path: Path, transcript_id: str, sequence: str, offsets: list[int], read_length: int) -> None:
+def write_fastq(
+    path: Path,
+    transcript_id: str,
+    sequence: str,
+    offsets: list[int],
+    read_length: int,
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("wb") as raw:
-        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as stream:
-            for index, offset in enumerate(offsets, start=1):
-                read = sequence[offset : offset + read_length]
-                header = (
-                    f"@chicken-amour-synthetic.{index:04d} "
-                    f"transcript={transcript_id} start={offset} strand=+"
-                )
-                record = f"{header}\n{read}\n+\n{'I' * read_length}\n"
-                stream.write(record.encode("ascii"))
+    with (
+        path.open("wb") as raw,
+        gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as stream,
+    ):
+        for index, offset in enumerate(offsets, start=1):
+            read = sequence[offset : offset + read_length]
+            header = (
+                f"@chicken-amour-synthetic.{index:04d} "
+                f"transcript={transcript_id} start={offset} strand=+"
+            )
+            record = f"{header}\n{read}\n+\n{'I' * read_length}\n"
+            stream.write(record.encode("ascii"))
 
 
 def main() -> None:

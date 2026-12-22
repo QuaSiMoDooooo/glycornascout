@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run the approved paired-end General abundance scenario through the Python API."""
+
 from __future__ import annotations
 
 import argparse
@@ -33,9 +34,7 @@ def main() -> int:
     client = GlycoRNAScout()
     output_dir = scratch / "scenarios/general-pe-abundance/full"
     if not output_dir.exists():
-        planned_config = load_analysis_config(args.config).model_copy(
-            update={"execute": False}
-        )
+        planned_config = load_analysis_config(args.config).model_copy(update={"execute": False})
         plan = client.identify(planned_config)
         print(json.dumps(plan.as_dict(), indent=2, sort_keys=True))
     if args.plan_only:

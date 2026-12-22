@@ -529,8 +529,10 @@ def test_ensembl_transcript_workflows_package_rna_coordinates(
     with zipfile.ZipFile(output) as archive:
         manifest = json.loads(archive.read("web-reference.json"))
         assert "rna_coordinates" in {row["role"] for row in manifest["files"]}
-        assert archive.read("reference/rna_coordinates.tsv").decode("utf-8").startswith(
-            "reference_id\tlocation_kind\n"
+        assert (
+            archive.read("reference/rna_coordinates.tsv")
+            .decode("utf-8")
+            .startswith("reference_id\tlocation_kind\n")
         )
 
 
@@ -639,9 +641,7 @@ def test_ensembl_general_build_emits_valid_source_roles(
                 {
                     "reference_id": key,
                     "reference_role": "transcripts",
-                    "reference_sha256": hashlib.sha256(
-                        sequence.encode("ascii")
-                    ).hexdigest(),
+                    "reference_sha256": hashlib.sha256(sequence.encode("ascii")).hexdigest(),
                     "gene_id": f"G-{key}",
                     "rna_name": key,
                     "rna_type": "mRNA",
@@ -711,9 +711,7 @@ def test_ensembl_general_build_emits_valid_source_roles(
         encoding="utf-8",
         newline="",
     ) as handle:
-        catalog = {
-            row["reference_id"]: row for row in csv.DictReader(handle, delimiter="\t")
-        }
+        catalog = {row["reference_id"]: row for row in csv.DictReader(handle, delimiter="\t")}
     assert catalog["TX1"]["valid_genomic_occurrences"] == "1"
     assert catalog["TX1"]["reason"] == ""
     assert catalog["TX2"]["valid_genomic_occurrences"] == "0"
@@ -736,18 +734,22 @@ def test_resolve_genome_classifies_provider_http_failures(
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(status, json={"error": "test"})
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(error_type):
-            resolve_genome("Eptesicus fuscus", client)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(error_type),
+    ):
+        resolve_genome("Eptesicus fuscus", client)
 
 
 def test_resolve_genome_classifies_transport_failure() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("offline", request=request)
 
-    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
-        with pytest.raises(ReferenceProviderUnavailableError, match="failed"):
-            resolve_genome("Eptesicus fuscus", client)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler)) as client,
+        pytest.raises(ReferenceProviderUnavailableError, match="failed"),
+    ):
+        resolve_genome("Eptesicus fuscus", client)
 
 
 @pytest.mark.parametrize(

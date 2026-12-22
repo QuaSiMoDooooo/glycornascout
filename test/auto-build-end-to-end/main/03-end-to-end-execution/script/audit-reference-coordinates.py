@@ -20,7 +20,11 @@ from pathlib import Path
 from typing import Any
 
 
-def _read_tsv(archive: zipfile.ZipFile, manifest: dict[str, Any], role: str) -> list[dict[str, str]]:
+def _read_tsv(
+    archive: zipfile.ZipFile,
+    manifest: dict[str, Any],
+    role: str,
+) -> list[dict[str, str]]:
     root = str(manifest.get("reference_root") or "reference").rstrip("/")
     for item in manifest.get("files") or []:
         if isinstance(item, dict) and item.get("role") == role:
@@ -79,7 +83,9 @@ def _audit_general(archive: zipfile.ZipFile, manifest: dict[str, Any]) -> dict[s
             no_valid_without_reason.append(reference_id)
     return {
         "assembly": assembly,
-        "catalog_no_valid_genomic_occurrence": len(no_valid_with_reason) + len(no_valid_without_reason),
+        "catalog_no_valid_genomic_occurrence": (
+            len(no_valid_with_reason) + len(no_valid_without_reason)
+        ),
         "catalog_no_valid_genomic_occurrence_with_reason": len(no_valid_with_reason),
         "catalog_no_valid_genomic_occurrence_without_reason": len(no_valid_without_reason),
         "catalog_rows": len(catalog),
@@ -141,7 +147,9 @@ def _audit_rt_stop(archive: zipfile.ZipFile, manifest: dict[str, Any]) -> dict[s
     ]
     without_annotation = catalog_primary_ids - metadata_ids - locus_ids
     without_annotation_with_reason = [
-        reference_id for reference_id in sorted(without_annotation) if reason_by_primary.get(reference_id)
+        reference_id
+        for reference_id in sorted(without_annotation)
+        if reason_by_primary.get(reference_id)
     ]
     without_annotation_without_reason = [
         reference_id
@@ -160,7 +168,9 @@ def _audit_rt_stop(archive: zipfile.ZipFile, manifest: dict[str, Any]) -> dict[s
     ]
     return {
         "assembly": str(manifest.get("assembly") or ""),
-        "catalog_no_valid_genomic_occurrence": len(no_valid_with_reason) + len(no_valid_without_reason),
+        "catalog_no_valid_genomic_occurrence": (
+            len(no_valid_with_reason) + len(no_valid_without_reason)
+        ),
         "catalog_no_valid_genomic_occurrence_with_reason": len(no_valid_with_reason),
         "catalog_no_valid_genomic_occurrence_without_reason": len(no_valid_without_reason),
         "catalog_rows": len(catalog),
@@ -262,10 +272,7 @@ def _audit_prepared_roles(archive: zipfile.ZipFile, manifest: dict[str, Any]) ->
             if existing is None:
                 gene_loci[gene_id] = record
                 continue
-            if (
-                existing["seqid"] != record["seqid"]
-                or existing["strand"] != record["strand"]
-            ):
+            if existing["seqid"] != record["seqid"] or existing["strand"] != record["strand"]:
                 conflicting.add(gene_id)
                 continue
             existing["start_1"] = min(existing["start_1"], record["start_1"])
@@ -288,9 +295,7 @@ def _audit_prepared_roles(archive: zipfile.ZipFile, manifest: dict[str, Any]) ->
         "gtf_exon_rows": gtf_exon_rows,
         "gtf_gene_rows": gtf_gene_rows,
         "gtf_genes": len(gene_loci),
-        "gtf_genes_with_gene_name": sum(
-            1 for record in gene_loci.values() if record["gene_name"]
-        ),
+        "gtf_genes_with_gene_name": sum(1 for record in gene_loci.values() if record["gene_name"]),
         "gtf_genes_without_exon": sorted(
             gene_id for gene_id, record in gene_loci.items() if record["exons"] == 0
         ),
@@ -306,9 +311,7 @@ def _audit(label: str, zip_path: Path) -> dict[str, Any]:
     with zipfile.ZipFile(zip_path) as archive:
         manifest = json.loads(archive.read("web-reference.json").decode("utf-8"))
         roles = {
-            str(item.get("role"))
-            for item in manifest.get("files") or []
-            if isinstance(item, dict)
+            str(item.get("role")) for item in manifest.get("files") or [] if isinstance(item, dict)
         }
         if "rna_catalog" in roles:
             payload = _audit_general(archive, manifest)

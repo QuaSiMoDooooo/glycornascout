@@ -47,7 +47,7 @@ def optional_number(value: Any) -> float | None:
 def safe_call(function: Any, default: Any) -> Any:
     try:
         return function()
-    except Exception as error:  # noqa: BLE001
+    except Exception as error:
         return {"status": "unavailable", "error": f"{type(error).__name__}: {error}"}
 
 
@@ -113,7 +113,7 @@ def summarize_result(label: str, root: Path, export_root: Path) -> dict[str, Any
             if sealed.is_file():
                 record["matches_sealed_bytes"] = sha256(written) == sha256(sealed)
             tables[table] = record
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             tables[table] = {
                 "status": "unavailable",
                 "error": f"{type(error).__name__}: {error}",
@@ -130,7 +130,7 @@ def summarize_result(label: str, root: Path, export_root: Path) -> dict[str, Any
                 "bytes": written.stat().st_size,
                 "sha256": sha256(written),
             }
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             artifacts[artifact] = {
                 "status": "unavailable",
                 "error": f"{type(error).__name__}: {error}",
@@ -172,9 +172,7 @@ def summarize_result(label: str, root: Path, export_root: Path) -> dict[str, Any
     )
     annotation_path = root / "analysis/public/candidate-annotations.json"
     annotations = (
-        json.loads(annotation_path.read_text(encoding="utf-8"))
-        if annotation_path.is_file()
-        else {}
+        json.loads(annotation_path.read_text(encoding="utf-8")) if annotation_path.is_file() else {}
     )
     return {
         "label": label,

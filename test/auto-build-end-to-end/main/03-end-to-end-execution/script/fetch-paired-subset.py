@@ -21,18 +21,21 @@ def _stream_prefix(url: str, destination: Path, records: int) -> dict[str, objec
     partial = destination.with_name(f".{destination.name}.part")
     digest = hashlib.sha256()
     lines = records * 4
-    with urlopen(Request(url, headers={"User-Agent": "GlycoRNAScout-e2e/1"}), timeout=120) as response:
-        with gzip.GzipFile(fileobj=response) as source:
-            with partial.open("wb") as raw:
-                with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as target:
-                    for index in range(lines):
-                        line = source.readline()
-                        if not line:
-                            raise RuntimeError(
-                                f"{url}: ended after {index} lines before {lines} requested"
-                            )
-                        target.write(line)
-                        digest.update(line)
+    with (
+        urlopen(
+            Request(url, headers={"User-Agent": "GlycoRNAScout-e2e/1"}),
+            timeout=120,
+        ) as response,
+        gzip.GzipFile(fileobj=response) as source,
+        partial.open("wb") as raw,
+        gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as target,
+    ):
+        for index in range(lines):
+            line = source.readline()
+            if not line:
+                raise RuntimeError(f"{url}: ended after {index} lines before {lines} requested")
+            target.write(line)
+            digest.update(line)
     partial.replace(destination)
     return {
         "url": url,
@@ -59,9 +62,7 @@ def main() -> None:
         "r2": _stream_prefix(args.r2_url, args.r2_out, args.records),
     }
     args.receipt.parent.mkdir(parents=True, exist_ok=True)
-    args.receipt.write_text(
-        json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    args.receipt.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(receipt, indent=2, sort_keys=True))
 
 

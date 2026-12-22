@@ -299,9 +299,11 @@ def _reference_contract(
             "reference_snapshot": rpal_snapshot,
             "reference_revision": rpal_revision,
         }
-    if pipeline_id != "general" or snapshot != "auto-build-ensembl-v1":
-        if pipeline_id != "general" or snapshot != "auto-build-prepared-role-v1":
-            raise ReferenceError("General reference snapshot differs from the package contract")
+    if pipeline_id != "general" or snapshot not in {
+        "auto-build-ensembl-v1",
+        "auto-build-prepared-role-v1",
+    }:
+        raise ReferenceError("General reference snapshot differs from the package contract")
     if snapshot == "auto-build-ensembl-v1":
         expected_reference = "auto-build-ensembl"
         if (
@@ -333,9 +335,7 @@ def _reference_contract(
             f"General reference identity must be {expected_reference!r} for {snapshot!r}"
         )
     if reference_source != "auto-build":
-        raise ReferenceError(
-            "Auto-built General reference_source must be 'auto-build'"
-        )
+        raise ReferenceError("Auto-built General reference_source must be 'auto-build'")
     return {
         "kind": kind,
         "reference": expected_reference,
@@ -385,9 +385,7 @@ def selection_from_root(
                 f"requested {species!r}"
             )
         if manifest.get("pipeline_id") != "general":
-            raise ReferenceError(
-                "Auto-built General references require pipeline_id 'general'"
-            )
+            raise ReferenceError("Auto-built General references require pipeline_id 'general'")
     resolved_assembly = manifest.get("assembly")
     if not isinstance(resolved_assembly, str) or not resolved_assembly:
         raise ReferenceError("General reference manifest assembly is missing")

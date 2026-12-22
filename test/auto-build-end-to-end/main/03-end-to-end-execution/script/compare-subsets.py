@@ -152,9 +152,7 @@ def compare(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
                 max_abs = max(max_abs, delta)
                 if delta <= 1e-8:
                     continue
-            shared_differences.append(
-                {"identity": identity, "field": field, "left": a, "right": b}
-            )
+            shared_differences.append({"identity": identity, "field": field, "left": a, "right": b})
     return {
         "left": left,
         "right": right,

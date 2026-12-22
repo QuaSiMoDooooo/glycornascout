@@ -282,9 +282,7 @@ def test_general_auto_built_identity_reaches_template_and_configuration(
     pipeline = bundled_general_module("general_pipeline")
     identity = reference.reference_identity("gallus_gallus", selection)
     assert identity["reference"] == _auto_build_manifest(provider)["reference"]
-    assert identity["reference_revision"] == _auto_build_manifest(provider)[
-        "reference_revision"
-    ]
+    assert identity["reference_revision"] == _auto_build_manifest(provider)["reference_revision"]
     assert identity["species_label"] == "Chicken"
 
     design = pipeline.template(
@@ -389,9 +387,7 @@ def test_engine_missing_general_roles_writes_template_before_execution(
     assert template.is_file()
     payload = yaml.safe_load(template.read_text(encoding="utf-8"))
     assert payload["workflow"] == GENERAL_PIPELINE
-    assert {
-        item["role"].removeprefix("source__") for item in payload["sources"]
-    } == set(roles)
+    assert {item["role"].removeprefix("source__") for item in payload["sources"]} == set(roles)
 
 
 def test_general_source_bundle_maps_public_runtime_roles(tmp_path: Path) -> None:

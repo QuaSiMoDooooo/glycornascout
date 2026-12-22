@@ -1334,9 +1334,7 @@ class WebserverEngine:
                     for item in plan.sources
                     if item.source_id in set(plan.manual_required) or not item.resolvable
                 ]
-                missing = ", ".join(dict.fromkeys(missing_roles)) or ", ".join(
-                    plan.manual_required
-                )
+                missing = ", ".join(dict.fromkeys(missing_roles)) or ", ".join(plan.manual_required)
                 assembly = config.reference.assembly or plan.assembly or "not yet resolved"
                 action = (
                     f"An editable source template was written to {template_path}"

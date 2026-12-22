@@ -9,6 +9,7 @@ import json
 import re
 import shutil
 import zipfile
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -626,9 +627,7 @@ def _general_reference_roles(common: Path, destination: Path) -> dict[str, Path]
         }
         missing = sorted(required - set(reader.fieldnames or ()))
         if missing:
-            raise ReferenceError(
-                "Ensembl coordinate export lacks columns: " + ", ".join(missing)
-            )
+            raise ReferenceError("Ensembl coordinate export lacks columns: " + ", ".join(missing))
         rows: dict[str, dict[str, str]] = {}
         for row in reader:
             transcript_id = (row.get("reference_id") or "").strip()
@@ -718,7 +717,11 @@ def _general_reference_roles(common: Path, destination: Path) -> dict[str, Path]
             }
         )
 
-    def write_table(name: str, columns: list[str], values: list[dict[str, object]]) -> Path:
+    def write_table(
+        name: str,
+        columns: list[str],
+        values: Sequence[Mapping[str, object]],
+    ) -> Path:
         path = destination / name
         with path.open("w", encoding="utf-8", newline="") as handle:
             writer = csv.DictWriter(

@@ -207,9 +207,7 @@ def main() -> int:
             "gtf_gene_rows": gtf_stats["gene_rows"],
             "gtf_gene_ids": len(genes),
             "gtf_gene_names": len(gtf_stats["gene_names"]),
-            "gtf_gene_id_gene_name_mismatches": gtf_stats[
-                "gene_id_gene_name_mismatches"
-            ],
+            "gtf_gene_id_gene_name_mismatches": gtf_stats["gene_id_gene_name_mismatches"],
             "gtf_genes_with_conflicting_or_invalid_locus": sorted(
                 gtf_stats["conflicting_or_invalid_locus"]
             ),
@@ -223,9 +221,7 @@ def main() -> int:
             "matched_to_gtf_gene_id": len(nonzero_rows),
             "unmatched_to_gtf_gene_id": sorted(set(unmatched)),
             "duplicate_normalized_nonzero_ids": duplicate_nonzero_ids,
-            "matched_with_coordinate": sum(
-                1 for row in nonzero_rows if row["seqid"] in genome_set
-            ),
+            "matched_with_coordinate": sum(1 for row in nonzero_rows if row["seqid"] in genome_set),
             "matched_missing_genome_sequence": sorted(
                 {row["seqid"] for row in nonzero_rows if row["seqid"] not in genome_set}
             ),

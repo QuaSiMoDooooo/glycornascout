@@ -10,11 +10,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
-
 
 SOURCES = {
     "dog_ensembl_genome": "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/dna/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz",
@@ -75,7 +74,7 @@ def main() -> None:
     parser.add_argument("--local-dir", type=Path)
     args = parser.parse_args()
     payload: dict[str, object] = {
-        "probed_at": datetime.now(timezone.utc).isoformat(),
+        "probed_at": datetime.now(UTC).isoformat(),
         "remote": {},
         "ensembl_metadata": {},
         "local_fastq": {},
