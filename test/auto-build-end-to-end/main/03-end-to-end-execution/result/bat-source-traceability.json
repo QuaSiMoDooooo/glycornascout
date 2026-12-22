@@ -1,0 +1,422 @@
+{
+  "public_candidate_annotations": {
+    "candidate_count": 0,
+    "path": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/scenarios/bat/technical-subset/analysis/public/candidate-annotations.json",
+    "scope": "empty because the two-library descriptive comparison has no P/FDR candidates"
+  },
+  "reference": {
+    "assembly": "GCF_027574615.1",
+    "genome_sequences": 48,
+    "gtf_exon_rows": 451054,
+    "gtf_gene_id_gene_name_mismatches": [
+      {
+        "gene_id": "TRNAR-GCG_1",
+        "gene_name": "TRNAR-GCG"
+      },
+      {
+        "gene_id": "TRNAR-GCG_1",
+        "gene_name": "TRNAR-GCG"
+      },
+      {
+        "gene_id": "TRNAR-GCG_1",
+        "gene_name": "TRNAR-GCG"
+      },
+      {
+        "gene_id": "TRNAG-CCC_1",
+        "gene_name": "TRNAG-CCC"
+      },
+      {
+        "gene_id": "TRNAG-CCC_1",
+        "gene_name": "TRNAG-CCC"
+      },
+      {
+        "gene_id": "TRNAG-CCC_1",
+        "gene_name": "TRNAG-CCC"
+      },
+      {
+        "gene_id": "TRNAK-CUU_1",
+        "gene_name": "TRNAK-CUU"
+      },
+      {
+        "gene_id": "TRNAK-CUU_1",
+        "gene_name": "TRNAK-CUU"
+      },
+      {
+        "gene_id": "TRNAK-CUU_1",
+        "gene_name": "TRNAK-CUU"
+      },
+      {
+        "gene_id": "TRNAH-GUG_1",
+        "gene_name": "TRNAH-GUG"
+      },
+      {
+        "gene_id": "TRNAH-GUG_1",
+        "gene_name": "TRNAH-GUG"
+      },
+      {
+        "gene_id": "TRNAH-GUG_1",
+        "gene_name": "TRNAH-GUG"
+      },
+      {
+        "gene_id": "TRNAH-GUG_2",
+        "gene_name": "TRNAH-GUG"
+      },
+      {
+        "gene_id": "TRNAH-GUG_2",
+        "gene_name": "TRNAH-GUG"
+      },
+      {
+        "gene_id": "TRNAH-GUG_2",
+        "gene_name": "TRNAH-GUG"
+      },
+      {
+        "gene_id": "TRNAH-GUG_3",
+        "gene_name": "TRNAH-GUG"
+      },
+      {
+        "gene_id": "TRNAH-GUG_3",
+        "gene_name": "TRNAH-GUG"
+      },
+      {
+        "gene_id": "TRNAH-GUG_3",
+        "gene_name": "TRNAH-GUG"
+      },
+      {
+        "gene_id": "TRNAL-AAG_1",
+        "gene_name": "TRNAL-AAG"
+      },
+      {
+        "gene_id": "TRNAL-AAG_1",
+        "gene_name": "TRNAL-AAG"
+      }
+    ],
+    "gtf_gene_ids": 30977,
+    "gtf_gene_names": 30780,
+    "gtf_gene_rows": 30977,
+    "gtf_genes_with_conflicting_or_invalid_locus": [],
+    "gtf_rows": 1012288,
+    "gtf_sequence_ids": 45,
+    "gtf_sequence_ids_missing_from_genome": [],
+    "pipeline_id": null,
+    "source_species": "eptesicus_fuscus",
+    "species": "custom"
+  },
+  "saved_counts": {
+    "duplicate_normalized_nonzero_ids": [],
+    "matched_missing_genome_sequence": [],
+    "matched_to_gtf_gene_id": 7314,
+    "matched_with_coordinate": 7314,
+    "nonzero_feature_ids": 7314,
+    "path": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/scenarios/bat/technical-subset/analysis/native/cohort/custom.counts.tsv",
+    "raw_feature_ids_with_quotes": 7314,
+    "rows": 25846,
+    "sample_columns": [
+      "SRR36489423_subset",
+      "SRR36489430_subset"
+    ],
+    "top_nonzero_features": [
+      {
+        "counts": {
+          "SRR36489423_subset": 175.0,
+          "SRR36489430_subset": 156.0
+        },
+        "end_exclusive": 59687945,
+        "exon_rows": 13,
+        "feature_id": "SPP1",
+        "gene_name": "SPP1",
+        "raw_feature_id": "\"SPP1\"",
+        "seqid": "NC_072474.1",
+        "start_0": 59680899,
+        "strand": "-",
+        "total_count": 331.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 141.0,
+          "SRR36489430_subset": 154.0
+        },
+        "end_exclusive": 106219651,
+        "exon_rows": 6,
+        "feature_id": "ACTB",
+        "gene_name": "ACTB",
+        "raw_feature_id": "\"ACTB\"",
+        "seqid": "NC_072478.1",
+        "start_0": 106216317,
+        "strand": "+",
+        "total_count": 295.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 79.0,
+          "SRR36489430_subset": 147.0
+        },
+        "end_exclusive": 67472426,
+        "exon_rows": 22,
+        "feature_id": "THBS1",
+        "gene_name": "THBS1",
+        "raw_feature_id": "\"THBS1\"",
+        "seqid": "NC_072477.1",
+        "start_0": 67456161,
+        "strand": "-",
+        "total_count": 226.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 94.0,
+          "SRR36489430_subset": 93.0
+        },
+        "end_exclusive": 51047886,
+        "exon_rows": 5,
+        "feature_id": "ACTG1",
+        "gene_name": "ACTG1",
+        "raw_feature_id": "\"ACTG1\"",
+        "seqid": "NC_072492.1",
+        "start_0": 51045163,
+        "strand": "-",
+        "total_count": 187.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 73.0,
+          "SRR36489430_subset": 92.0
+        },
+        "end_exclusive": 34650285,
+        "exon_rows": 8,
+        "feature_id": "EEF1A1",
+        "gene_name": "EEF1A1",
+        "raw_feature_id": "\"EEF1A1\"",
+        "seqid": "NC_072482.1",
+        "start_0": 34646821,
+        "strand": "-",
+        "total_count": 165.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 55.0,
+          "SRR36489430_subset": 75.0
+        },
+        "end_exclusive": 37800588,
+        "exon_rows": 12,
+        "feature_id": "TGM2",
+        "gene_name": "TGM2",
+        "raw_feature_id": "\"TGM2\"",
+        "seqid": "NC_072484.1",
+        "start_0": 37772154,
+        "strand": "-",
+        "total_count": 130.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 60.0,
+          "SRR36489430_subset": 60.0
+        },
+        "end_exclusive": 24608589,
+        "exon_rows": 9,
+        "feature_id": "VIM",
+        "gene_name": "VIM",
+        "raw_feature_id": "\"VIM\"",
+        "seqid": "NC_072474.1",
+        "start_0": 24600257,
+        "strand": "-",
+        "total_count": 120.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 58.0,
+          "SRR36489430_subset": 60.0
+        },
+        "end_exclusive": 100034457,
+        "exon_rows": 41,
+        "feature_id": "MYH9",
+        "gene_name": "MYH9",
+        "raw_feature_id": "\"MYH9\"",
+        "seqid": "NC_072479.1",
+        "start_0": 99945661,
+        "strand": "-",
+        "total_count": 118.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 47.0,
+          "SRR36489430_subset": 44.0
+        },
+        "end_exclusive": 12990211,
+        "exon_rows": 30,
+        "feature_id": "PABPC1",
+        "gene_name": "PABPC1",
+        "raw_feature_id": "\"PABPC1\"",
+        "seqid": "NC_072491.1",
+        "start_0": 12971048,
+        "strand": "-",
+        "total_count": 91.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 36.0,
+          "SRR36489430_subset": 51.0
+        },
+        "end_exclusive": 84349847,
+        "exon_rows": 5,
+        "feature_id": "LOC114229234",
+        "gene_name": "LOC114229234",
+        "raw_feature_id": "\"LOC114229234\"",
+        "seqid": "NC_072485.1",
+        "start_0": 84347390,
+        "strand": "+",
+        "total_count": 87.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 44.0,
+          "SRR36489430_subset": 34.0
+        },
+        "end_exclusive": 47176402,
+        "exon_rows": 197,
+        "feature_id": "TPM1",
+        "gene_name": "TPM1",
+        "raw_feature_id": "\"TPM1\"",
+        "seqid": "NC_072477.1",
+        "start_0": 47146804,
+        "strand": "-",
+        "total_count": 78.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 37.0,
+          "SRR36489430_subset": 35.0
+        },
+        "end_exclusive": 124690166,
+        "exon_rows": 93,
+        "feature_id": "FLNA",
+        "gene_name": "FLNA",
+        "raw_feature_id": "\"FLNA\"",
+        "seqid": "NC_072473.1",
+        "start_0": 124663983,
+        "strand": "+",
+        "total_count": 72.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 39.0,
+          "SRR36489430_subset": 29.0
+        },
+        "end_exclusive": 84506739,
+        "exon_rows": 9,
+        "feature_id": "CTSD",
+        "gene_name": "CTSD",
+        "raw_feature_id": "\"CTSD\"",
+        "seqid": "NC_072485.1",
+        "start_0": 84497758,
+        "strand": "+",
+        "total_count": 68.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 32.0,
+          "SRR36489430_subset": 35.0
+        },
+        "end_exclusive": 12776183,
+        "exon_rows": 98,
+        "feature_id": "HSPG2",
+        "gene_name": "HSPG2",
+        "raw_feature_id": "\"HSPG2\"",
+        "seqid": "NC_072481.1",
+        "start_0": 12678529,
+        "strand": "-",
+        "total_count": 67.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 38.0,
+          "SRR36489430_subset": 27.0
+        },
+        "end_exclusive": 49657994,
+        "exon_rows": 40,
+        "feature_id": "ANXA2",
+        "gene_name": "ANXA2",
+        "raw_feature_id": "\"ANXA2\"",
+        "seqid": "NC_072477.1",
+        "start_0": 49615267,
+        "strand": "+",
+        "total_count": 65.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 32.0,
+          "SRR36489430_subset": 31.0
+        },
+        "end_exclusive": 2458666,
+        "exon_rows": 9,
+        "feature_id": "HSPA8",
+        "gene_name": "HSPA8",
+        "raw_feature_id": "\"HSPA8\"",
+        "seqid": "NC_072495.1",
+        "start_0": 2453688,
+        "strand": "-",
+        "total_count": 63.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 28.0,
+          "SRR36489430_subset": 34.0
+        },
+        "end_exclusive": 81450231,
+        "exon_rows": 6,
+        "feature_id": "AHNAK",
+        "gene_name": "AHNAK",
+        "raw_feature_id": "\"AHNAK\"",
+        "seqid": "NC_072485.1",
+        "start_0": 81431219,
+        "strand": "+",
+        "total_count": 62.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 32.0,
+          "SRR36489430_subset": 29.0
+        },
+        "end_exclusive": 79522214,
+        "exon_rows": 7,
+        "feature_id": "LOC114233544",
+        "gene_name": "LOC114233544",
+        "raw_feature_id": "\"LOC114233544\"",
+        "seqid": "NC_072485.1",
+        "start_0": 79488645,
+        "strand": "-",
+        "total_count": 61.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 30.0,
+          "SRR36489430_subset": 30.0
+        },
+        "end_exclusive": 17919555,
+        "exon_rows": 52,
+        "feature_id": "CRIM1",
+        "gene_name": "CRIM1",
+        "raw_feature_id": "\"CRIM1\"",
+        "seqid": "NC_072488.1",
+        "start_0": 17742950,
+        "strand": "+",
+        "total_count": 60.0
+      },
+      {
+        "counts": {
+          "SRR36489423_subset": 33.0,
+          "SRR36489430_subset": 26.0
+        },
+        "end_exclusive": 26705250,
+        "exon_rows": 64,
+        "feature_id": "ACTN1",
+        "gene_name": "ACTN1",
+        "raw_feature_id": "\"ACTN1\"",
+        "seqid": "NC_072477.1",
+        "start_0": 26610584,
+        "strand": "+",
+        "total_count": 59.0
+      }
+    ],
+    "unmatched_to_gtf_gene_id": []
+  },
+  "schema_version": 1
+}

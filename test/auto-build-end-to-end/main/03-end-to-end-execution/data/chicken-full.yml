@@ -1,0 +1,59 @@
+schema_version: 1
+workflow: General Pipeline
+species: Gallus gallus
+reference:
+  mode: auto-build
+  auto_build:
+    output_dir: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/chicken-auto
+    allow_network: true
+    execute: true
+quantification_mode: abundance_detection
+read_layout: single_end
+preprocessing_preset: custom
+preprocessing:
+  version: 1
+  cutadapt:
+    umi:
+      source: none
+    passes:
+      - name: Trim Illumina small RNA 3 prime adapter
+        adapters:
+          - read: read1
+            end: three_prime
+            sequence: TGGAATTCTCGGGTGCCAAGG
+            anchored: false
+        error_rate: 0.1
+        minimum_overlap: 8
+        minimum_length:
+          read1: 15
+execution_version: cutadapt-em-v2
+samples:
+  - sample_id: SRR10868942
+    condition: input
+    group: chicken
+    replicate: "1"
+    fastq1: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/inputs/chicken/SRR10868942.fastq.gz
+parameters:
+  alignment_mode: end_to_end
+  alignment_sensitivity: custom
+  score_min: L,0,-0.6
+  align_d: 15
+  align_r: 2
+  seed_mismatches: 0
+  seed_length: 22
+  seed_interval: S,1,1.15
+  align_strand: forward
+  max_alignments: 10
+  alignment_seed: 0
+  mapq: 0
+  em_max_iterations: 30
+  em_tolerance: 0.001
+  em_weight_mode: AS
+  em_beta: 0.1
+  em_per_read_delta_as: 2
+  em_per_read_top_k: 0
+output_dir: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/scenarios/chicken/full
+threads: 8
+validate_fastq: true
+execute: true
+generate_report: true

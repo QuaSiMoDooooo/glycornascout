@@ -1,0 +1,22 @@
+{
+  "assembly": "ROS_Cfam_1.0",
+  "native_bundle": null,
+  "public_bundle": {
+    "path": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/dog-auto/General Pipeline-custom-reference.zip",
+    "sha256": "2a1a13679c77ce35d07e9a7c2b62563acc787a3a3657d94aa912d019918e08bc"
+  },
+  "schema_version": 1,
+  "source_download_sha256": "05f6bc4770bf716e752fe23dca2f93f354b63a1e8ddf5b94c9705d789e3aa1b4",
+  "species": {
+    "aliases": [
+      "canis_lupus_familiaris",
+      "Canis lupus familiaris",
+      "canis-lupus-familiaris"
+    ],
+    "canonical": "canis-lupus-familiaris",
+    "core": false,
+    "requested": "canis_lupus_familiaris",
+    "scientific_name": "Canis lupus familiaris"
+  },
+  "workflow": "General Pipeline"
+}

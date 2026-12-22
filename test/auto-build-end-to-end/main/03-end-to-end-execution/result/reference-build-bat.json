@@ -1,0 +1,20 @@
+{
+  "assembly": "GCF_027574615.1",
+  "native_bundle": null,
+  "public_bundle": {
+    "path": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/bat-auto/MERR-HRP-seq-custom-reference.zip",
+    "sha256": "dcc6b1badd5af048c31cc9f67bd4280a4cb846bcdb86f71b2813cb2605cd581c"
+  },
+  "schema_version": 1,
+  "source_download_sha256": "9da916c31e04e8126a9b12ef6a060ac3d034621b6f2943f79cdc3514540353d5",
+  "species": {
+    "aliases": [
+      "Eptesicus fuscus"
+    ],
+    "canonical": "eptesicus_fuscus",
+    "core": false,
+    "requested": "Eptesicus fuscus",
+    "scientific_name": "Eptesicus fuscus"
+  },
+  "workflow": "MERR-HRP-seq"
+}

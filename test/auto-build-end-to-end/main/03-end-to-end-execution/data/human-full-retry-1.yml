@@ -1,0 +1,43 @@
+schema_version: 1
+workflow: GlycoRNA RT-stop mapping
+species: human
+reference:
+  mode: auto-build
+  auto_build:
+    output_dir: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1
+    spec_file: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/auto-build.local.yml
+    allow_network: false
+    execute: true
+samples:
+  - sample_id: SRR10075168
+    condition: Input
+    group: H9
+    replicate: "1"
+    template_role: SRR10075168
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075168.fastq.gz
+  - sample_id: SRR10075169
+    condition: Input
+    group: H9
+    replicate: "2"
+    template_role: SRR10075169
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075169.fastq.gz
+  - sample_id: SRR10075170
+    condition: Enriched
+    group: H9
+    replicate: "1"
+    template_role: SRR10075170
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075170.fastq.gz
+  - sample_id: SRR10075171
+    condition: Enriched
+    group: H9
+    replicate: "2"
+    template_role: SRR10075171
+    fastq1: /mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967/SRR10075171.fastq.gz
+parameters:
+  log2fc_strict_threshold: 1
+  mapq: 30
+output_dir: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/scenarios/human/full-retry-1
+threads: 8
+validate_fastq: true
+execute: true
+generate_report: true

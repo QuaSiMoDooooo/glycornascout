@@ -1,0 +1,32 @@
+schema_version: 1
+workflow: MERR HRP-seq
+species: Eptesicus fuscus
+reference:
+  mode: auto-build
+  auto_build:
+    output_dir: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/bat-auto-missing
+    allow_network: true
+    execute: true
+samples:
+  - sample_id: SRR36489423_subset
+    condition: control_enriched
+    group: Efk3B_rep3_technical_subset
+    replicate: "3"
+    template_role: SRR23851077
+    fastq1: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/inputs/bat/SRR36489423.subset-20k_1.fastq.gz
+    fastq2: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/inputs/bat/SRR36489423.subset-20k_2.fastq.gz
+  - sample_id: SRR36489430_subset
+    condition: label_enriched
+    group: Efk3B_rep3_technical_subset
+    replicate: "3"
+    template_role: SRR23851074
+    fastq1: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/inputs/bat/SRR36489430.subset-20k_1.fastq.gz
+    fastq2: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/inputs/bat/SRR36489430.subset-20k_2.fastq.gz
+parameters:
+  adapter_error: 0.1
+  adapter_overlap: 3
+output_dir: /mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/scenarios/bat/missing
+threads: 8
+validate_fastq: true
+execute: true
+generate_report: true

@@ -1,0 +1,490 @@
+{
+  "cwd": "/tmp",
+  "package_file": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/venv-runtime/lib/python3.11/site-packages/glycornascout/__init__.py",
+  "python": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/venv-runtime/bin/python",
+  "python_version": "3.11.16",
+  "results": [
+    {
+      "annotation_quality": {
+        "multiple_primary_ids": 0,
+        "total": 11656,
+        "with_alternate_names": 0,
+        "with_genomic_location": 11656,
+        "with_rna_reference_only": 0,
+        "without_location": 0
+      },
+      "candidate_count": 11656,
+      "cwd": "/tmp",
+      "distribution": {
+        "aligned_read_categories": 14,
+        "aligned_read_status": "available",
+        "aligned_read_title": "Estimated molecules by RNA category",
+        "aligned_read_unit": "estimated_molecules",
+        "final_rna_categories": 14,
+        "sample_count": 1,
+        "selected_total": 1778527.521102,
+        "version": "native-candidate-counts-v6"
+      },
+      "effective": {
+        "execution_version": "cutadapt-em-v2",
+        "preprocessing_preset": "custom",
+        "quantification_mode": "abundance_detection",
+        "read_layout": "single_end",
+        "requested_species": "canis_lupus_familiaris",
+        "species": "custom",
+        "threads": 8,
+        "workflow": "General Pipeline"
+      },
+      "exports": {
+        "artifacts": {
+          "annotations": {
+            "bytes": 20432141,
+            "sha256": "5a6150a7cdac6bef8432ab2711db6bf0a08a85e8ee391b10b8fc2f56dfe0f0b4",
+            "status": "ok"
+          },
+          "distribution": {
+            "bytes": 3850,
+            "sha256": "fc25cba1c56aaa89787058a14332f6a3ee1fb0a7387e90af7d3fb2159e8774ca",
+            "status": "ok"
+          },
+          "reproduction": {
+            "bytes": 950,
+            "sha256": "7eeb1e7c51d64e780cce742f2d43dd2c9556c7a97acdaa251ff5d8fc9dc154f1",
+            "status": "ok"
+          }
+        },
+        "tables": {
+          "alignment": {
+            "bytes": 2689,
+            "matches_sealed_bytes": true,
+            "sha256": "97d03217a86ec5ca6c2319bf8897456411b0424a1b326f5a2f40e9325e0e053c",
+            "status": "ok"
+          },
+          "candidates": {
+            "bytes": 4307040,
+            "matches_sealed_bytes": true,
+            "sha256": "8f35f97d873a251c646cfe1b95e0e274cc1aabf214bf4a9ca334bf9e950a9a11",
+            "status": "ok"
+          },
+          "evidence": {
+            "bytes": 7211914,
+            "matches_sealed_bytes": true,
+            "sha256": "dd1958e1c6a1aca231de84b2891d65f73a06877f9a0ebdda38efdb41c594104e",
+            "status": "ok"
+          },
+          "samples": {
+            "bytes": 69,
+            "matches_sealed_bytes": true,
+            "sha256": "805783724a0db0b502e15e2644ff102d08518c090f76e8e003394a06ea4fea64",
+            "status": "ok"
+          }
+        }
+      },
+      "label": "dog",
+      "package_file": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/venv-runtime/lib/python3.11/site-packages/glycornascout/__init__.py",
+      "python": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/venv-runtime/bin/python",
+      "python_version": "3.11.16",
+      "receipt": {
+        "artifact_kinds": [
+          "alignment",
+          "annotations",
+          "candidates",
+          "distribution",
+          "evidence",
+          "samples",
+          "sections"
+        ],
+        "reference_build": {
+          "annotation_units": 55335,
+          "assembly": "ROS_Cfam_1.0",
+          "assembly_accession": "GCA_014441545.1",
+          "audit_status": "passed",
+          "provider": "Ensembl",
+          "release": "116",
+          "schema_version": 1,
+          "selection_kind": "auto-build",
+          "species": "canis-lupus-familiaris",
+          "workflow": "General Pipeline"
+        },
+        "requested_species": "canis_lupus_familiaris",
+        "route": "rna",
+        "schema_version": 3,
+        "species": "custom",
+        "status": "committed",
+        "workflow": "General Pipeline",
+        "workflow_name": null
+      },
+      "reproduction": {
+        "assembly": "ROS_Cfam_1.0",
+        "records": [
+          "config.json",
+          "effective.json",
+          "glycornascout-run.json",
+          "reference-build.json"
+        ],
+        "species": "canis-lupus-familiaris",
+        "workflow": "General Pipeline",
+        "workflow_name": "General Pipeline"
+      },
+      "result_root": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/scenarios/dog/full",
+      "rna_type_counts": {
+        "IG_C_gene": 1,
+        "Y_RNA": 7,
+        "lncRNA": 760,
+        "miRNA": 278,
+        "misc_RNA": 4,
+        "processed_pseudogene": 4,
+        "protein_coding": 10218,
+        "pseudogene": 48,
+        "rRNA": 22,
+        "ribozyme": 2,
+        "scaRNA": 14,
+        "snRNA": 72,
+        "snoRNA": 225,
+        "vault_RNA": 1
+      },
+      "sections": {
+        "alignment": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 1
+        },
+        "comparisons": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 1
+        },
+        "evidence": {
+          "keys": [
+            "across_groups",
+            "columns",
+            "groups",
+            "levels",
+            "preview",
+            "rna_candidates_by_group",
+            "total",
+            "unassigned"
+          ],
+          "total": 55335
+        },
+        "qc": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 1
+        },
+        "samples": {
+          "keys": [
+            "columns",
+            "rows",
+            "total"
+          ],
+          "total": 1
+        }
+      },
+      "top_candidates": [
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-010504",
+          "count": "239577.00000000096",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSCAFT00845049986.1",
+          "rna_name": "MIR192-201",
+          "rna_type": "miRNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-005691",
+          "count": "164055.99998633884",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSCAFT00845026286.1",
+          "rna_name": "MIR22-201",
+          "rna_type": "miRNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-004041",
+          "count": "98529.63198233629",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSCAFT00845019067.1",
+          "rna_name": "ENSCAFT00845019067.1",
+          "rna_type": "miRNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-007139",
+          "count": "86904.73166902529",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSCAFT00845033463.1",
+          "rna_name": "LSU_rRNA_eukarya-201",
+          "rna_type": "rRNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-003494",
+          "count": "76062.9862168178",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSCAFT00845016744.1",
+          "rna_name": "MIR143-201",
+          "rna_type": "miRNA"
+        }
+      ]
+    },
+    {
+      "annotation_quality": {
+        "multiple_primary_ids": 0,
+        "total": 2642,
+        "with_alternate_names": 0,
+        "with_genomic_location": 2642,
+        "with_rna_reference_only": 0,
+        "without_location": 0
+      },
+      "candidate_count": 2642,
+      "cwd": "/tmp",
+      "distribution": {
+        "aligned_read_categories": 14,
+        "aligned_read_status": "available",
+        "aligned_read_title": "Estimated molecules by RNA category",
+        "aligned_read_unit": "estimated_molecules",
+        "final_rna_categories": 14,
+        "sample_count": 1,
+        "selected_total": 999297.007085,
+        "version": "native-candidate-counts-v6"
+      },
+      "effective": {
+        "execution_version": "cutadapt-em-v2",
+        "preprocessing_preset": "custom",
+        "quantification_mode": "abundance_detection",
+        "read_layout": "single_end",
+        "requested_species": "gallus_gallus",
+        "species": "custom",
+        "threads": 8,
+        "workflow": "General Pipeline"
+      },
+      "exports": {
+        "artifacts": {
+          "annotations": {
+            "bytes": 4748860,
+            "sha256": "0d0bb3f1abf3e8b8c56b04bf53c193ac57b0aaf74d2eee45b6c527858ec6c405",
+            "status": "ok"
+          },
+          "distribution": {
+            "bytes": 3744,
+            "sha256": "8fb08b8613d24128de0936e43789b9d53195ae53516a476a226ac46458ed70dc",
+            "status": "ok"
+          },
+          "reproduction": {
+            "bytes": 956,
+            "sha256": "bc3ce5cfc29a1a9d7db33fc2dcad371bc919a2f75d95186cd58f3f2ef1ea5599",
+            "status": "ok"
+          }
+        },
+        "tables": {
+          "alignment": {
+            "bytes": 2819,
+            "matches_sealed_bytes": true,
+            "sha256": "778132484683169f2252600cb17e1403d9d6908e363ed972a25c2b5c59a3aa2d",
+            "status": "ok"
+          },
+          "candidates": {
+            "bytes": 1060959,
+            "matches_sealed_bytes": true,
+            "sha256": "20462b7473fe7de5f7aaec46268d10e2170d7812db9e36eae70c0e02c5d0bf30",
+            "status": "ok"
+          },
+          "evidence": {
+            "bytes": 1656477,
+            "matches_sealed_bytes": true,
+            "sha256": "df718285f57fb4de0b720244b9679486643eacdbe3d8ae1e1370b083e621a990",
+            "status": "ok"
+          },
+          "samples": {
+            "bytes": 74,
+            "matches_sealed_bytes": true,
+            "sha256": "3472f31004db2c068d83c4278e0cd37ae3a94797a1e0418a62695b3f3a71fe17",
+            "status": "ok"
+          }
+        }
+      },
+      "label": "chicken",
+      "package_file": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/venv-runtime/lib/python3.11/site-packages/glycornascout/__init__.py",
+      "python": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/venv-runtime/bin/python",
+      "python_version": "3.11.16",
+      "receipt": {
+        "artifact_kinds": [
+          "alignment",
+          "annotations",
+          "candidates",
+          "distribution",
+          "evidence",
+          "samples",
+          "sections"
+        ],
+        "reference_build": {
+          "annotation_units": 72689,
+          "assembly": "bGalGal1.mat.broiler.GRCg7b",
+          "assembly_accession": "GCA_016699485.1",
+          "audit_status": "passed",
+          "provider": "Ensembl",
+          "release": "116",
+          "schema_version": 1,
+          "selection_kind": "auto-build",
+          "species": "gallus-gallus",
+          "workflow": "General Pipeline"
+        },
+        "requested_species": "gallus_gallus",
+        "route": "rna",
+        "schema_version": 3,
+        "species": "custom",
+        "status": "committed",
+        "workflow": "General Pipeline",
+        "workflow_name": null
+      },
+      "reproduction": {
+        "assembly": "bGalGal1.mat.broiler.GRCg7b",
+        "records": [
+          "config.json",
+          "effective.json",
+          "glycornascout-run.json",
+          "reference-build.json"
+        ],
+        "species": "gallus-gallus",
+        "workflow": "General Pipeline",
+        "workflow_name": "General Pipeline"
+      },
+      "result_root": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/scenarios/chicken/full",
+      "rna_type_counts": {
+        "Mt_rRNA": 2,
+        "Mt_tRNA": 22,
+        "Y_RNA": 2,
+        "lncRNA": 399,
+        "miRNA": 184,
+        "misc_RNA": 2,
+        "protein_coding": 1790,
+        "pseudogene": 1,
+        "rRNA": 93,
+        "ribozyme": 1,
+        "scaRNA": 7,
+        "snRNA": 23,
+        "snoRNA": 115,
+        "vault_RNA": 1
+      },
+      "sections": {
+        "alignment": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 1
+        },
+        "comparisons": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 1
+        },
+        "evidence": {
+          "keys": [
+            "across_groups",
+            "columns",
+            "groups",
+            "levels",
+            "preview",
+            "rna_candidates_by_group",
+            "total",
+            "unassigned"
+          ],
+          "total": 72689
+        },
+        "qc": {
+          "keys": [
+            "rows",
+            "total"
+          ],
+          "total": 1
+        },
+        "samples": {
+          "keys": [
+            "columns",
+            "rows",
+            "total"
+          ],
+          "total": 1
+        }
+      },
+      "top_candidates": [
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-000221",
+          "count": "263004.99991236767",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSGALT00010006960.1",
+          "rna_name": "gga-mir-148a-201",
+          "rna_type": "miRNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-002251",
+          "count": "257272.17759442003",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSGALT00010064732.1",
+          "rna_name": "gga-mir-10b-201",
+          "rna_type": "miRNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-000994",
+          "count": "177889.99998482523",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSGALT00010031048.1",
+          "rna_name": "gga-mir-143-201",
+          "rna_type": "miRNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-002250",
+          "count": "120684.66009628169",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSGALT00010064707.1",
+          "rna_name": "gga-mir-10a-201",
+          "rna_type": "miRNA"
+        },
+        {
+          "baseline_count": "",
+          "candidate_id": "Candidate-000511",
+          "count": "18842.623089470628",
+          "fdr": "",
+          "fold_change": "",
+          "p_value": "",
+          "rna_id": "ENSGALT00010015065.1",
+          "rna_name": "gga-mir-92-1-201",
+          "rna_type": "miRNA"
+        }
+      ]
+    }
+  ]
+}

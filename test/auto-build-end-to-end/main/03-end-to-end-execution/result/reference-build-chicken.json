@@ -1,0 +1,22 @@
+{
+  "assembly": "bGalGal1.mat.broiler.GRCg7b",
+  "native_bundle": null,
+  "public_bundle": {
+    "path": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/chicken-auto/General Pipeline-custom-reference.zip",
+    "sha256": "26eaaae8d658ad0c515c90df8ddc9274334cbbe89554028f30dbe2e6bf1d667e"
+  },
+  "schema_version": 1,
+  "source_download_sha256": "c86e0438dc19776c4b3508b50386838f86f895b558f197ec61734717588ea14d",
+  "species": {
+    "aliases": [
+      "gallus_gallus",
+      "Gallus gallus",
+      "gallus-gallus"
+    ],
+    "canonical": "gallus-gallus",
+    "core": false,
+    "requested": "gallus_gallus",
+    "scientific_name": "Gallus gallus"
+  },
+  "workflow": "General Pipeline"
+}

@@ -24,3 +24,14 @@ Stage 1 baseline records are under `main/01-baseline/`. Stage 2 auto-build
 contract implementation and acceptance are under `main/02-auto-build-contract/`;
 the accepted contract is summarized in
 `main/02-auto-build-contract/result/stage2-summary.md`.
+
+Stage 3 installed-wheel execution records are under
+`main/03-end-to-end-execution/`. They cover complete dog and chicken General
+Pipeline abundance runs from Ensembl Auto-build, the human H9 four-run
+RT-stop run from the round's verified official source cache, and the bat
+MERR HRP-seq missing-role recovery using NCBI RefSeq and a real paired
+technical subset. The summary, result-consumption receipt, whole-reference
+coordinate audit and bat source traceability receipt are stored in that
+stage's `result/` directory. Large inputs, references, indexes, environments
+and execution outputs remain in the ignored `scratch` mapping and are removed
+after the concise receipts are committed.

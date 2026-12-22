@@ -362,3 +362,59 @@ remaining boundary.
   Official downloads, isolated wheel execution and complete FASTQ runs remain
   stage-3 work. No production Web, original FASTQ or external reference was
   modified.
+
+## 2026-12-22T18:53:42+08:00 — Auto-build stage 3 installed-wheel execution
+
+- Built the frozen stage-3 candidate wheel from commit `a5972ec`:
+  `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`, SHA-256
+  `90810dedc26f94815853aa676e159c4f516f4f08db7127233643d70d15d89dc6`.
+  Installed it in `scratch/venv-runtime` (Python 3.11.16), ran from `/tmp`
+  with `PYTHONPATH` unset, and confirmed imports came from site-packages.
+- Dog General Pipeline Auto-build from Ensembl release 116 (`ROS_Cfam_1.0`,
+  `GCA_014441545.1`) completed the full `SRR3659971` library: exit 0, wall
+  12:02.96, CPU 142%, max RSS 726,640 KiB; 11,656 candidates across 14 RNA
+  types, all with direct genomic locations, and 55,335/55,335 catalog IDs
+  matched to unique coordinates.
+- Chicken General Pipeline Auto-build from Ensembl release 116
+  (`bGalGal1.mat.broiler.GRCg7b`, `GCA_016699485.1`) completed the full
+  `SRR10868942` library: exit 0, wall 17:10.91, CPU 114%, max RSS 850,008 KiB;
+  2,642 candidates across 14 RNA types, all with direct genomic locations, and
+  72,689/72,689 catalog IDs matched to unique coordinates.
+- Human RT-stop first built-in HTTP cold-start attempt failed during the
+  RNAcentral sequences download after five attempts
+  (`peer closed connection without sending complete message body`) before
+  compilation, indexing or FASTQ analysis; partial download was rolled back.
+  The successful `human-full-retry-1` task used the same round's 13 verified
+  official files through an explicit local-source YAML with
+  `allow_network: false`. The normal `identify` entry validated, compiled,
+  bound and completed the H9 four-run RT-stop analysis: exit 0, wall 2:53:19,
+  CPU 324%, max RSS 6,538,900 KiB; 11,927 candidates across 10 RNA types,
+  2,068,734 selected RT-stop reads, and 564/564 candidate annotation records
+  with genomic locations. Whole-reference audit found 8,451 catalog IDs;
+  all 536 records without a direct genomic occurrence had explicit reasons
+  (0 without reason), and Repeat/tRNA identities retained the 393 nt spacer
+  and post-CCA tRNA contract. Built-in HTTP cold-start success remains
+  unclaimed.
+- Bat MERR HRP-seq first returned Ensembl HTTP 400 and an actionable
+  `MissingReferenceRolesError` with an editable `auto-build.yml` template.
+  Manual same-assembly NCBI RefSeq `GCF_027574615.1` genome and GTF inputs
+  completed the normal `identify` recovery path with two real 20,000-pair
+  technical subsets: exit 0, wall 10:50.78, CPU 463%, max RSS 4,906,240 KiB;
+  48 genome sequences, 30,977 GTF gene IDs, 0 GTF/genome sequence mismatches.
+  Both libraries mapped and assigned successfully (19,506/14,710 and
+  19,361/14,447 pairs); the saved count matrix has 7,314 non-zero genes. The
+  two-library one-replicate-per-condition design produces descriptive effects
+  without P/FDR, so public candidates are 0 by design. All 7,314 non-zero
+  feature IDs resolved to unique GTF gene IDs, names, strands and 0-based
+  half-open coordinates.
+- Reopened all four tasks in a fresh installed-wheel Python process from
+  `/tmp` with `PYTHONPATH` unset: all exported `candidates`, `evidence`,
+  `samples` and `alignment` tables matched sealed files byte-for-byte, and
+  annotations, distribution and reproduction exports succeeded. Whole-library
+  coordinate audit and Bat source traceability receipts are stored under
+  `test/auto-build-end-to-end/main/03-end-to-end-execution/result/`.
+- Stage-3 evidence explicitly separates complete real FASTQ executions (dog,
+  chicken, human H9), a real paired technical subset (bat), independent
+  reference builds, and result reopening. No production Web, MongoDB,
+  production reference, original FASTQ or external source was modified; no
+  push, release tag, PyPI upload or Pages deployment was performed.

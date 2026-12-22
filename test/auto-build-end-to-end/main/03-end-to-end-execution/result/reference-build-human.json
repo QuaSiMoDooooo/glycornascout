@@ -1,0 +1,28 @@
+{
+  "assembly": "GRCh38.p14",
+  "native_bundle": {
+    "path": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/native-build/original-file-conversion/native-reference.zip",
+    "sha256": "ba932c2cfd74816b6dff9b07025edec3ddb3016023f8c29889a6f2a65f771069"
+  },
+  "public_bundle": {
+    "path": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/public-reference.zip",
+    "sha256": "6f0ad5c229b5ad1fb32a52854cf0729d15a61c10c592e5c3a621a69db0adccb7"
+  },
+  "schema_version": 1,
+  "source_download_sha256": "278dffbce52634a299a54279ada20e9ba5d960040db66add53969c166205ba90",
+  "species": {
+    "aliases": [
+      "human",
+      "homo sapiens",
+      "homo_sapiens",
+      "hs",
+      "hg38",
+      "grch38"
+    ],
+    "canonical": "human",
+    "core": true,
+    "requested": "Homo sapiens",
+    "scientific_name": "Homo sapiens"
+  },
+  "workflow": "GlycoRNA-RT-stop-mapping"
+}

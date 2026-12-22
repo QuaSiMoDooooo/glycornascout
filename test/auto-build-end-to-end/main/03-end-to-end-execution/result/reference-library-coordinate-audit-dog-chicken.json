@@ -1,0 +1,155 @@
+{
+  "audits": [
+    {
+      "assembly": "ROS_Cfam_1.0",
+      "catalog_no_valid_genomic_occurrence": 0,
+      "catalog_no_valid_genomic_occurrence_with_reason": 0,
+      "catalog_no_valid_genomic_occurrence_without_reason": 0,
+      "catalog_rows": 55335,
+      "catalog_unique_ids": 55335,
+      "coordinate_assembly_mismatches": [],
+      "coordinate_rows": 55335,
+      "coordinate_rows_without_catalog": [],
+      "coordinate_unique_ids": 55335,
+      "ids_without_coordinate_row": [],
+      "label": "dog-auto",
+      "location_kinds": {
+        "genomic": 55335
+      },
+      "metadata_rows": 55335,
+      "web_reference": {
+        "assembly": "ROS_Cfam_1.0",
+        "assembly_accession": "GCA_014441545.1",
+        "contract_version": 3,
+        "files": [
+          {
+            "format": "FASTA",
+            "path": "transcripts.fa",
+            "required": true,
+            "role": "transcripts",
+            "sha256": "402c3fe96520dd83637d63f7e1f2d97b178a5fc6a2f13e146a02d5289b572ea2"
+          },
+          {
+            "format": "TSV",
+            "path": "transcript_family.tsv",
+            "required": true,
+            "role": "transcript_family",
+            "sha256": "72f67a15ee3cb07b4325350d3a2548dafb181cf7a4d3e13a815df94af364e423"
+          },
+          {
+            "format": "TSV",
+            "path": "rna_metadata.tsv",
+            "required": true,
+            "role": "rna_metadata",
+            "sha256": "80157c3c68d7ba1770739363f07de94c7051dc0abc295cd8b76d00be10c30bba"
+          },
+          {
+            "format": "TSV",
+            "path": "rna_coordinates.tsv",
+            "required": true,
+            "role": "rna_coordinates",
+            "sha256": "f186b6af7d75f09283d572bd1aa22f86fe95c31f6354b7828c2e7219cb772af8"
+          },
+          {
+            "format": "TSV",
+            "path": "rna_catalog.tsv",
+            "required": true,
+            "role": "rna_catalog",
+            "sha256": "6f17bf32f2b252af02f98e2c654b3b886f0b32190b01999f3dace80d247d278b"
+          }
+        ],
+        "pipeline_id": "general",
+        "provider": "Ensembl",
+        "reference": "auto-build-ensembl",
+        "reference_revision": "ensembl-release-116",
+        "reference_root": "reference",
+        "reference_snapshot": "auto-build-ensembl-v1",
+        "reference_source": "auto-build",
+        "release": "116",
+        "scientific_name": "Canis lupus familiaris",
+        "source_species": "canis-lupus-familiaris",
+        "species": "custom",
+        "species_label": "Canis lupus familiaris",
+        "workflow_id": "General Pipeline"
+      },
+      "zip": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/dog-auto/General Pipeline-custom-reference.zip",
+      "zip_bytes": 213274687
+    },
+    {
+      "assembly": "bGalGal1.mat.broiler.GRCg7b",
+      "catalog_no_valid_genomic_occurrence": 0,
+      "catalog_no_valid_genomic_occurrence_with_reason": 0,
+      "catalog_no_valid_genomic_occurrence_without_reason": 0,
+      "catalog_rows": 72689,
+      "catalog_unique_ids": 72689,
+      "coordinate_assembly_mismatches": [],
+      "coordinate_rows": 72689,
+      "coordinate_rows_without_catalog": [],
+      "coordinate_unique_ids": 72689,
+      "ids_without_coordinate_row": [],
+      "label": "chicken-auto",
+      "location_kinds": {
+        "genomic": 72689
+      },
+      "metadata_rows": 72689,
+      "web_reference": {
+        "assembly": "bGalGal1.mat.broiler.GRCg7b",
+        "assembly_accession": "GCA_016699485.1",
+        "contract_version": 3,
+        "files": [
+          {
+            "format": "FASTA",
+            "path": "transcripts.fa",
+            "required": true,
+            "role": "transcripts",
+            "sha256": "fcac47b0e7b8c7ed347bdb7c46cd783a9cb2ceeb2eec6d366fd151f57cfc846d"
+          },
+          {
+            "format": "TSV",
+            "path": "transcript_family.tsv",
+            "required": true,
+            "role": "transcript_family",
+            "sha256": "3c8314ca458fadb3c0f485a1c25b99af70154c4051430965067bdca17041fdf5"
+          },
+          {
+            "format": "TSV",
+            "path": "rna_metadata.tsv",
+            "required": true,
+            "role": "rna_metadata",
+            "sha256": "8b2165ab980653edcac5b92b2841227fa09d4684297aaf4c1c16663fade9c12f"
+          },
+          {
+            "format": "TSV",
+            "path": "rna_coordinates.tsv",
+            "required": true,
+            "role": "rna_coordinates",
+            "sha256": "da80b4ff4a23469d74b78528aed93128e10c454d65af5d0d8d15ec4f26fd8db3"
+          },
+          {
+            "format": "TSV",
+            "path": "rna_catalog.tsv",
+            "required": true,
+            "role": "rna_catalog",
+            "sha256": "bded6b6c7bb7206a5862dbe12006582c48ddd8b3a7180d0f796b5b526bea0ccf"
+          }
+        ],
+        "pipeline_id": "general",
+        "provider": "Ensembl",
+        "reference": "auto-build-ensembl",
+        "reference_revision": "ensembl-release-116",
+        "reference_root": "reference",
+        "reference_snapshot": "auto-build-ensembl-v1",
+        "reference_source": "auto-build",
+        "release": "116",
+        "scientific_name": "Gallus gallus",
+        "source_species": "gallus-gallus",
+        "species": "custom",
+        "species_label": "Gallus gallus",
+        "workflow_id": "General Pipeline"
+      },
+      "zip": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/chicken-auto/General Pipeline-custom-reference.zip",
+      "zip_bytes": 304768348
+    }
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,334 @@
+{
+  "assembly": "GRCh38.p14",
+  "inputs": [
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": "GRCh38.p14",
+      "bytes": 936478864,
+      "checksum_status": "pinned",
+      "database": "Ensembl",
+      "identity_sha256": "1b1735d42dcca30b8bd4ad6c0d651f4800e7290058c24daf337ffe680f56bd28",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+      "observed_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+      "provider": "local",
+      "release": "116",
+      "requested_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+      "role": "source__ensembl-human-genome",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "ensembl-human-genome",
+      "urls": [
+        "https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.toplevel.fa.gz"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": "GRCh38.p14",
+      "bytes": 145778890,
+      "checksum_status": "pinned",
+      "database": "Ensembl",
+      "identity_sha256": "84b612e208a704e99cd5caf73f50ae0ded2843930a535b91841a0075b31c12e0",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz",
+      "observed_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+      "provider": "local",
+      "release": "116",
+      "requested_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+      "role": "source__ensembl-human-gtf",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "ensembl-human-gtf",
+      "urls": [
+        "https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": "GRCh38",
+      "bytes": 703029348,
+      "checksum_status": "pinned",
+      "database": "RNAcentral",
+      "identity_sha256": "eee33dfeccf802251a5a4bcce354de4dd92e865f4ddb6d5fc68392c8aa295604",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/homo_sapiens.fasta.gz",
+      "observed_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+      "provider": "local",
+      "release": "28.0",
+      "requested_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+      "role": "source__rnacentral-human-sequences",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "rnacentral-human-sequences",
+      "urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/sequences/by-species/vertebrates/homo_sapiens.fasta.gz"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": "GRCh38",
+      "bytes": 59164937,
+      "checksum_status": "pinned",
+      "database": "RNAcentral",
+      "identity_sha256": "76f675a1d57d1f16a6731df79d3fc132020f05431318f1e2b461e2b4493ac318",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/homo_sapiens.GRCh38.bed.gz",
+      "observed_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+      "provider": "local",
+      "release": "28.0",
+      "requested_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+      "role": "source__rnacentral-human-bed",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "rnacentral-human-bed",
+      "urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/genome_coordinates/bed/homo_sapiens.GRCh38.bed.gz"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": "GRCh38.p14",
+      "bytes": 80454,
+      "checksum_status": "pinned",
+      "database": "NCBI Assembly",
+      "identity_sha256": "ada5c8f531ea90de32a640932e11e0edffdec03e61069af538159a5fbcdcc261",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/GCA_000001405.29_GRCh38.p14_assembly_report.txt",
+      "observed_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+      "provider": "local",
+      "release": "GCA_000001405.29",
+      "requested_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+      "role": "source__ncbi-human-assembly-report",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "ncbi-human-assembly-report",
+      "urls": [
+        "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.29_GRCh38.p14/GCA_000001405.29_GRCh38.p14_assembly_report.txt"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": null,
+      "bytes": 5372560,
+      "checksum_status": "pinned",
+      "database": "RNAcentral",
+      "identity_sha256": "4882bf0c7385e063ab7af65d2d0d82f4f22448c5f84aec345e421eeb306506a2",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/mirbase.tsv",
+      "observed_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+      "provider": "local",
+      "release": "28.0",
+      "requested_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+      "role": "source__rnacentral-mapping-mirbase",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "rnacentral-mapping-mirbase",
+      "urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/mirbase.tsv"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": null,
+      "bytes": 44085504,
+      "checksum_status": "pinned",
+      "database": "RNAcentral",
+      "identity_sha256": "31a332bbcad15063b9c95617f6129ca1fc1c13879127c6268b7637adf5a87cbd",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/gtrnadb.tsv",
+      "observed_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+      "provider": "local",
+      "release": "28.0",
+      "requested_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+      "role": "source__rnacentral-mapping-gtrnadb",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "rnacentral-mapping-gtrnadb",
+      "urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/gtrnadb.tsv"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": null,
+      "bytes": 6759313,
+      "checksum_status": "pinned",
+      "database": "RNAcentral",
+      "identity_sha256": "698276d4ead5690ebc8ae51c550833623157218ee073806694ca22fa12490ac9",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/refseq.tsv",
+      "observed_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+      "provider": "local",
+      "release": "28.0",
+      "requested_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+      "role": "source__rnacentral-mapping-refseq",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "rnacentral-mapping-refseq",
+      "urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/refseq.tsv"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": null,
+      "bytes": 324064825,
+      "checksum_status": "pinned",
+      "database": "RNAcentral",
+      "identity_sha256": "c4e963349f6c2ea5e3685796a3121b39d580853765d80b26fe107b2bc7968248",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/rfam.tsv",
+      "observed_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+      "provider": "local",
+      "release": "28.0",
+      "requested_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+      "role": "source__rnacentral-mapping-rfam",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "rnacentral-mapping-rfam",
+      "urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/rfam.tsv"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": null,
+      "bytes": 252931314,
+      "checksum_status": "pinned",
+      "database": "RNAcentral",
+      "identity_sha256": "edbc08d29e2b7105a76d729e95056ec2838ac233c010615b740a94560bd729e9",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/ensembl.tsv",
+      "observed_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+      "provider": "local",
+      "release": "28.0",
+      "requested_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+      "role": "source__rnacentral-mapping-ensembl",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "rnacentral-mapping-ensembl",
+      "urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/ensembl.tsv"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": null,
+      "bytes": 6127225,
+      "checksum_status": "pinned",
+      "database": "miRBase",
+      "identity_sha256": "58bcde10d77f0e7ad2c6a4b34a73c955f6216d01351832d9fec1e576f1eeaed8",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/mature.fa",
+      "observed_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+      "provider": "local",
+      "release": "23.1",
+      "requested_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+      "role": "source__mirbase-mature-fa",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "mirbase-mature-fa",
+      "urls": [
+        "https://www.mirbase.org/download_version_files/23.1/mature.fa"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": null,
+      "bytes": 7650549,
+      "checksum_status": "pinned",
+      "database": "miRBase",
+      "identity_sha256": "50b68c069b74327b2d9e11f6d91fd157486b5925feab1333f65a7a6514d091ec",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/hairpin.fa",
+      "observed_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+      "provider": "local",
+      "release": "23.1",
+      "requested_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+      "role": "source__mirbase-hairpin-fa",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "mirbase-hairpin-fa",
+      "urls": [
+        "https://www.mirbase.org/download_version_files/23.1/hairpin.fa"
+      ]
+    },
+    {
+      "accession": null,
+      "archive": null,
+      "assembly": "GRCh38",
+      "bytes": 545505,
+      "checksum_status": "pinned",
+      "database": "miRBase",
+      "identity_sha256": "95c114b527bc9c2bb8c8245db92e3f352691cfcd67fd10a8f5718d035c4c911b",
+      "local_source": "/mnt/raid/wutian/mytank/project/glycornascout-autobuild-e2e-20261222T1112+0800/sources/human-round1/hsa.gff3",
+      "observed_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+      "provider": "local",
+      "release": "23.1",
+      "requested_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+      "role": "source__mirbase-human-gff",
+      "schema_version": 1,
+      "snapshot": null,
+      "source_id": "mirbase-human-gff",
+      "urls": [
+        "https://www.mirbase.org/download/hsa.gff3"
+      ]
+    }
+  ],
+  "integrity": {
+    "dynamic_observed_count": 0,
+    "dynamic_observed_sources": [],
+    "dynamic_snapshot_count": 0,
+    "dynamic_snapshot_sources": [],
+    "source_count": 13,
+    "static_pinned_count": 13,
+    "static_pinned_sources": [
+      "ensembl-human-genome",
+      "ensembl-human-gtf",
+      "rnacentral-human-sequences",
+      "rnacentral-human-bed",
+      "ncbi-human-assembly-report",
+      "rnacentral-mapping-mirbase",
+      "rnacentral-mapping-gtrnadb",
+      "rnacentral-mapping-refseq",
+      "rnacentral-mapping-rfam",
+      "rnacentral-mapping-ensembl",
+      "mirbase-mature-fa",
+      "mirbase-hairpin-fa",
+      "mirbase-human-gff"
+    ],
+    "unpinned_count": 0,
+    "unpinned_sources": []
+  },
+  "schema_version": 2,
+  "sources": {
+    "source__ensembl-human-genome": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/ensembl_human_genome-1b1735d42dcca30b/Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+    "source__ensembl-human-gtf": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/ensembl_human_gtf-84b612e208a704e9/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz",
+    "source__mirbase-hairpin-fa": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/mirbase_hairpin_fa-50b68c069b74327b/hairpin.fa",
+    "source__mirbase-human-gff": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/mirbase_human_gff-95c114b527bc9c2b/hsa.gff3",
+    "source__mirbase-mature-fa": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/mirbase_mature_fa-58bcde10d77f0e7a/mature.fa",
+    "source__ncbi-human-assembly-report": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/ncbi_human_assembly_report-ada5c8f531ea90de/GCA_000001405.29_GRCh38.p14_assembly_report.txt",
+    "source__rnacentral-human-bed": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/rnacentral_human_bed-76f675a1d57d1f16/homo_sapiens.GRCh38.bed.gz",
+    "source__rnacentral-human-sequences": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/rnacentral_human_sequences-eee33dfeccf80225/homo_sapiens.fasta.gz",
+    "source__rnacentral-mapping-ensembl": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/rnacentral_mapping_ensembl-edbc08d29e2b7105/ensembl.tsv",
+    "source__rnacentral-mapping-gtrnadb": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/rnacentral_mapping_gtrnadb-31a332bbcad15063/gtrnadb.tsv",
+    "source__rnacentral-mapping-mirbase": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/rnacentral_mapping_mirbase-4882bf0c7385e063/mirbase.tsv",
+    "source__rnacentral-mapping-refseq": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/rnacentral_mapping_refseq-698276d4ead5690e/refseq.tsv",
+    "source__rnacentral-mapping-rfam": "/mnt/tank/wutian/project/glycornascout-autobuild-e2e-20261222T1112+0800/references/human-auto-retry-1/source/rnacentral_mapping_rfam-c4e963349f6c2ea5/rfam.tsv"
+  },
+  "species": {
+    "aliases": [
+      "human",
+      "homo sapiens",
+      "homo_sapiens",
+      "hs",
+      "hg38",
+      "grch38"
+    ],
+    "canonical": "human",
+    "core": true,
+    "requested": "Homo sapiens",
+    "scientific_name": "Homo sapiens"
+  },
+  "workflow": "GlycoRNA-RT-stop-mapping"
+}

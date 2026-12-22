@@ -1,0 +1,40 @@
+schema_version: 1
+workflow: MERR HRP-seq
+species: Eptesicus fuscus
+assembly: GCF_027574615.1
+assembly_accession: GCF_027574615.1
+release: GCF_027574615.1-RS_2023_03
+taxonomy_id: 29078
+builder: prepared-role
+provider: prepared-role
+scientific_name: Eptesicus fuscus
+species_label: Eptesicus fuscus
+sources:
+  - source_id: genome
+    role: source__genome
+    name: GCF_027574615.1_DD_ASM_mEF_20220401_genomic.fna.gz
+    format: FASTA.GZ
+    urls:
+      - https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/027/574/615/GCF_027574615.1_DD_ASM_mEF_20220401/GCF_027574615.1_DD_ASM_mEF_20220401_genomic.fna.gz
+    destination: source/GCF_027574615.1_DD_ASM_mEF_20220401_genomic.fna.gz
+    filenames:
+      - GCF_027574615.1_DD_ASM_mEF_20220401_genomic.fna.gz
+    provider: NCBI RefSeq
+    database: NCBI RefSeq
+    release: GCF_027574615.1-RS_2023_03
+    assembly: DD_ASM_mEF_20220401
+    accession: GCF_027574615.1
+  - source_id: gtf
+    role: source__gtf
+    name: GCF_027574615.1_DD_ASM_mEF_20220401_genomic.gtf.gz
+    format: GTF.GZ
+    urls:
+      - https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/027/574/615/GCF_027574615.1_DD_ASM_mEF_20220401/GCF_027574615.1_DD_ASM_mEF_20220401_genomic.gtf.gz
+    destination: source/GCF_027574615.1_DD_ASM_mEF_20220401_genomic.gtf.gz
+    filenames:
+      - GCF_027574615.1_DD_ASM_mEF_20220401_genomic.gtf.gz
+    provider: NCBI RefSeq
+    database: NCBI RefSeq
+    release: GCF_027574615.1-RS_2023_03
+    assembly: DD_ASM_mEF_20220401
+    accession: GCF_027574615.1
