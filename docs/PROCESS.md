@@ -636,3 +636,32 @@ remaining boundary.
 - No FASTQ analysis was rerun. No production Web, MongoDB, reference
   registration, source data, release tag, PyPI/TestPyPI publication or Pages
   deployment was modified.
+
+
+## 2026-12-22T23:33:38+08:00 — Clarify installed-wheel Human HTTP recovery evidence
+
+- Refined `docs/reference-auto-build.md` and `docs/reference-auto-build.zh.md`
+  so the Human Auto-build evidence distinguishes the earlier stage-3
+  RNAcentral cold-start failure, the successful prior H9 four-run FASTQ run
+  using a local-source YAML, the cross-process HTTP cold-start recovery, and
+  the final wheel's offline reuse/build verification.
+- Both pages now record the evaluated details: an empty source cache with no
+  prepared reference or local-source YAML; automatic human RNAcentral FASTA
+  resume with bounded ranges and pinned-digest verification; the first process
+  exiting 1 after `1:08:46` with 8 of 13 sources validated and Rfam retaining
+  `5,559,683 / 324,064,825` bytes plus a strong ETag; a second process reusing
+  7 of 8 prior sources without network transfer while re-fetching the
+  `80,454`-byte NCBI assembly report that had no ETag; all 13 sources completing
+  at `2,492,069,288` bytes with matching pinned SHA-256 values; and the final
+  wheel reusing all 13 sources with `--download --offline` before compiling
+  GRCh38.p14 with `--build --offline` in `19:02.03`, with all 16
+  reference-role digests matching the accepted Human baseline.
+- Validation: `mkdocs build --strict` passed; `scripts/verify-docs-i18n.py`
+  verified 36 bilingual pages and 5,541 internal links;
+  `scripts/verify-versioned-docs.py` verified dev, 0.1.0 and latest routes in
+  English and Chinese; the three documentation contract test files passed 374
+  tests with `--no-cov` (the targeted selection does not exercise enough code
+  to meet the repository's global 75% coverage threshold); `git diff --check`
+  passed. No scientific code changed, no source was downloaded again, no FASTQ
+  was rerun, and no production Web, MongoDB, reference asset or release tag was
+  modified.

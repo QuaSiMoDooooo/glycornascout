@@ -41,20 +41,20 @@ General Pipeline 另外支持非核心物种的 custom 与 auto-build 参考；�
 
 | 流程 | 物种 | 官方来源 | 编译后的参考与注释 | 验收范围 |
 | --- | --- | --- | --- | --- |
-| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl 基因组与 GTF；RNAcentral 序列、BED 与映射；NCBI assembly report；miRBase；GtRNAdb；RefSeq；Rfam | 基因组、注释、固定 Repeat 面板、393 nt spacer 排列、成熟 tRNA 面板与直接投射窗口 | 通过本地来源 YAML 使用 13 个已校验官方原始文件完成 H9 四 run 执行；后续安装态 HTTP 冷启动下载全部 13 个来源并自动续传，随后从同一缓存离线编译参考 |
+| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl 基因组与 GTF；RNAcentral 序列、BED 与映射；NCBI assembly report；miRBase；GtRNAdb；RefSeq；Rfam | 基因组、注释、固定 Repeat 面板、393 nt spacer 排列、成熟 tRNA 面板与直接投射窗口 | 通过本地来源 YAML 使用 13 个已校验官方原始文件完成 H9 四 run 执行；另行开展的安装态 HTTP 冷启动经两个进程完成全部 13 个来源下载，最终 wheel 复用同一缓存离线编译参考 |
 | General Pipeline | `Canis lupus familiaris`、`Gallus gallus` | Ensembl release 116 基因组、GTF、cDNA 与 ncRNA | transcripts、transcript_family、RNA metadata、整库 `rna_coordinates` 与 `rna_catalog` | 完整单端丰度分析及直接基因组注释 |
 | MERR HRP-seq | `Eptesicus fuscus` | NCBI RefSeq `GCF_027574615.1` 基因组 FASTA 与 GTF | 序列 ID 一致的基因组与注释 | 自动缺件响应、手工补齐 RefSeq 文件与真实双端技术执行 |
 
 Human 构建既支持在线下载这些 release 固定的官方文件，也支持使用显式本地来源
-YAML。早期安装态评估的内置 HTTP 冷启动在 RNAcentral 序列下载阶段连续五次断流后
-停止（`peer closed connection without sending complete message body`），当时尚未
-进入参考编译、索引或 FASTQ 分析；该失败保留在阶段三收据中。恢复路径使用同一
-release 的 13 个官方原始文件，通过显式本地来源 YAML 与 `allow_network: false`
-提交给正常 `identify` 入口；程序完成来源校验、参考构建与任务绑定，并完成 H9 四个
-run，已有验收收据包含 11,927 条公开 RT-stop 位点候选、覆盖 10 个 RNA 类型。后续
-安装态 HTTP 恢复评估从空来源缓存启动，通过内置解析器与下载器取得全部 13 个
-release 固定的官方来源；RNAcentral 传输自然中断后依据已确认偏移、强 ETag 与
-`If-Range` 自动续传，并从同一持久化缓存离线编译参考，未重新执行 FASTQ 分析。
+YAML。早期阶段三的安装态内置 HTTP 冷启动在 RNAcentral 人类序列下载阶段连续五次
+断流后停止（`peer closed connection without sending complete message body`），
+当时尚未进入参考编译、索引或 FASTQ 分析。随后 H9 四个 run 的 FASTQ 验收使用显式
+本地来源 YAML 提交 13 个已校验官方原始文件，并设置 `allow_network: false`；正常
+`identify` 入口完成来源校验、参考构建与任务绑定，产出 11,927 条公开 RT-stop 位点
+候选，覆盖 10 个 RNA 类型。另一次安装态 HTTP 恢复评估从空来源缓存启动，跨两个
+进程完成全部 13 个来源下载，对人类 RNAcentral FASTA 自动续传；最终 wheel 随后
+禁网复用全部 13 个已校验来源并编译 GRCh38.p14。精确计数与耗时见下方“安装态 HTTP
+恢复实测”；该 HTTP 恢复评估未重新执行 FASTQ 分析。
 
 ## Web 已准备的 Prepared 参考
 
@@ -188,6 +188,26 @@ typed analysis model 中的 `allow_network: false` 与
 除可重试状态外的 HTTP 4xx 会立即失败。传输失败会保留断点与重试诊断。完整字节数
 和锁定 SHA-256 均在原子发布已验证文件及其来源记录前核对；checksum 不一致会删除
 该断点，绝不交给编译器。
+
+### 安装态 HTTP 恢复实测
+
+候选安装 wheel 从空来源缓存启动 Human Auto-build，不使用预置参考或本地来源
+YAML，而是走内置解析器与下载器。人类 RNAcentral 序列 FASTA 传输中断后，下载器
+依据已确认的字节偏移，通过有限 `Range` 请求自动续传，并匹配锁定 SHA-256。
+
+首个进程在 Rfam 连续于 TLS 握手阶段超时后以退出码 1 结束，耗时 `1:08:46`。
+当时已通过校验的来源为 8/13，Rfam 保留 `5,559,683 / 324,064,825` B 及其强
+ETag。第二个进程沿用同一输出目录和持久缓存：已校验的 8 个旧来源中有 7 个零网络
+复用，`80,454` B 的 NCBI assembly report 因没有 ETag 而在该进程重新获取。第二个
+进程完成全部 13 个 release 固定的官方来源，总计 `2,492,069,288` B，逐源实测
+SHA-256 均与参考基线一致（退出码 0，`20:10.19`）。
+
+最终 wheel 对缓存复用逻辑做了窄修复，并在保存“已验证”缓存状态之前写入终态尝试
+字段。删除任务 `source/` 目录后，该 wheel 对同一来源计划执行
+`--download --offline`，13 个已验证来源全部禁网复用，且最终尝试均成功。
+`reference --build --offline` 在 `19:02.03` 内以退出码 0 编译 GRCh38.p14 参考，
+最大 RSS 为 `1,844,140 KiB`，16 个参考角色的摘要全部与已验收的 Human 基线一致。
+这是独立的离线复验，不是第二次全量下载，也不是重跑此前的 H9 FASTQ 分析。
 
 ### 跨目录复用来源缓存
 
@@ -563,13 +583,11 @@ Rfam 来源下载到 auto-build 目录，编译人类 RT-stop 方法合同，然
 公开参考包含固定 Repeat 面板、393 nt spacer 排列、`repeat_segments.tsv`、成熟
 tRNA 序列和 post-CCA 身份规则。
 
-安装态评估同时覆盖内置 HTTP 冷启动与显式本地来源恢复。早期内置 HTTP 冷启动在
-RNAcentral 序列下载阶段连续五次断流后停止（`peer closed connection without
-sending complete message body`），当时尚未进入参考编译、索引或 FASTQ 分析；该
-失败尝试保留为证据。后续 HTTP 恢复评估中，安装后的 wheel 从空来源缓存启动，通过
-内置解析器与下载器下载全部 13 个 release 固定的官方来源；自然中断的传输依据已
-确认偏移、强 ETag 与 `If-Range` 续传，最终逐源核对字节数与 SHA-256，并从同一
-持久化缓存离线编译参考。该评估未重新执行 FASTQ 分析。
+安装态评估区分两条证据路径。H9 四个 run 的 FASTQ 分析使用下方描述的显式本地
+来源 YAML，产出 11,927 条公开 RT-stop 位点候选。内置 HTTP 下载路径另行评估：
+首个进程在 Rfam TLS 重试期间退出，第二个进程沿同一持久缓存完成全部 13 个来源，
+最终 wheel 禁网复用这些已验证来源并编译 GRCh38.p14。“安装态 HTTP 恢复实测”给出
+精确计数与耗时；HTTP 恢复未重跑 FASTQ 分析。
 
 恢复时保留同一 release 的 13 个已校验官方原始文件，在显式来源 YAML 的 `sources`
 列表中为每个角色设置 `provider: local` 与
