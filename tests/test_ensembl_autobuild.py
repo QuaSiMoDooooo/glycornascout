@@ -534,6 +534,67 @@ def test_ensembl_transcript_workflows_package_rna_coordinates(
         )
 
 
+def test_ensembl_build_writes_source_receipts_for_local_official_files(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    plan, mapping = _ensembl_source_bundle(tmp_path, "AMOUR")
+    local_sources = [
+        replace(item, provider="local", local_source=str(mapping[item.role]))
+        for item in plan.sources
+    ]
+    plan = replace(plan, sources=local_sources)
+    captured: dict[str, object] = {}
+
+    def prepare(spec, stage, sources, annotation_only=False):
+        captured["sources"] = sources
+        captured["receipts"] = [
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in sorted((stage / "result/source-receipts").glob("*.json"))
+        ]
+        root = stage / "result/common/ensembl/complete-v2" / spec["species"]
+        root.mkdir(parents=True)
+        (root / "transcripts.fa").write_text(">TX1\nACGT\n", encoding="utf-8")
+        (root / "tx2gene.tsv").write_text("TX1\tG1\n", encoding="utf-8")
+        (root / "tx2type.tsv").write_text("TX1\tmRNA\n", encoding="utf-8")
+        (root / "rna_coordinates.tsv").write_text(
+            "reference_id\tlocation_kind\nTX1\tgenomic\n",
+            encoding="utf-8",
+        )
+
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild.activated_runtime",
+        lambda runtime: _NullContext(),
+    )
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild._module",
+        lambda name, path: SimpleNamespace(prepare=prepare),
+    )
+    monkeypatch.setattr(
+        "glycornascout.ensembl_autobuild.public_reference_bundle",
+        lambda output, selected: output,
+    )
+    output = EnsemblOnlyBuilder(SimpleNamespace(glycoserver_root=tmp_path)).build(plan, mapping)
+
+    expected_ids = {
+        "ensembl-gallus-gallus-genome",
+        "ensembl-gallus-gallus-gtf",
+        "ensembl-gallus-gallus-cdna",
+        "ensembl-gallus-gallus-ncrna",
+    }
+    assert set(captured["sources"]) == expected_ids
+    receipts = captured["receipts"]
+    assert {row["spec"]["role"] for row in receipts} == {
+        "genome",
+        "gtf",
+        "cdna",
+        "ncrna",
+    }
+    assert all(Path(row["path"]).is_file() for row in receipts)
+    assert all(len(row["sha256"]) == 64 for row in receipts)
+    assert output.is_file()
+
+
 def test_ensembl_general_build_emits_valid_source_roles(
     tmp_path: Path,
     monkeypatch,

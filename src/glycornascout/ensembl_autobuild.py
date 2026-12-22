@@ -362,7 +362,7 @@ class EnsemblOnlyBuilder:
                 context=f"Ensembl source {role}",
             )
             role_paths[role] = path
-            if item.provider == "local":
+            if item.provider == "local" and role == "adapter":
                 continue
             source_id = f"ensembl-{compiler_slug}-{role}"
             spec: dict[str, object] = {
