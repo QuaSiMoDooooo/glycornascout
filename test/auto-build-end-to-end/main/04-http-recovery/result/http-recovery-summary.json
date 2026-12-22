@@ -1,0 +1,1100 @@
+{
+  "build": {
+    "assembly": "GRCh38.p14",
+    "lock_entries": 13,
+    "lock_sha256": "73cc51767b51dc431f1f932bca01127a0e30d42319567f975a5fbb23fd1a44da",
+    "native_bundle": {
+      "exists": true,
+      "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/reference-build/native-build/original-file-conversion/native-reference.zip",
+      "receipt_sha256": "9bee610169f50375341da684662a4221eb4ef27c482f48b83675be1cc04f99a8"
+    },
+    "pid": 194331,
+    "plan_reuse_failure": {
+      "log_error_line": "Error: Existing plan file differs from the requested contract: /mnt/raid/wutian/mytank/project/glycornascout-http-coldstart-20261222T210234+0800/reference-human/plan/config.json; differences: config.action: 'download' -> 'build'; effective.action: 'download' -> 'build'",
+      "time": {
+        "available": true,
+        "elapsed_wall": "0:02.00",
+        "exit_status": 1,
+        "max_rss_kib": 45420,
+        "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/logs/human-reference-build-plan-conflict.time",
+        "system_seconds": "0.33",
+        "user_seconds": "1.66"
+      }
+    },
+    "public_bundle": {
+      "bytes": 3362238661,
+      "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/reference-build/public-reference.zip",
+      "receipt_sha256_matches": true,
+      "sha256": "e4e79c2ec8f821670f7a41fce6adaacb339752eb99183288566144bbe59aca26"
+    },
+    "source_download_sha256_matches": false,
+    "time": {
+      "available": true,
+      "elapsed_wall": "19:02.03",
+      "exit_status": 0,
+      "max_rss_kib": 1844140,
+      "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/logs/human-reference-build-final.time",
+      "system_seconds": "255.89",
+      "user_seconds": "873.72"
+    },
+    "workflow": "GlycoRNA-RT-stop-mapping"
+  },
+  "download": {
+    "all_checksums_match": true,
+    "all_last_attempts_success": true,
+    "all_partial_cache_verified": true,
+    "all_provider_url": true,
+    "build_receipt_normalized_sha256": "db402f6af2016b722f0a3347e4e7c7076839faa7ac2cef1dcdf7c645f0c856f2",
+    "build_source_download_sha256": "bbb036f236eb7d30214551a567228a45aa1823f7a86eef4a0350c466dc66d519",
+    "cache_states": [
+      {
+        "attempt_count": 1,
+        "filename": "hsa.gff3",
+        "last_attempt_completed_offset": 545505,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 545505,
+        "part_bytes": 545505,
+        "part_exists": true,
+        "source_id": "mirbase-human-gff",
+        "status": "verified",
+        "total_bytes": 545505,
+        "verified_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07"
+      },
+      {
+        "attempt_count": 1,
+        "filename": "refseq.tsv",
+        "last_attempt_completed_offset": 6759313,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 6759313,
+        "part_bytes": 6759313,
+        "part_exists": true,
+        "source_id": "rnacentral-mapping-refseq",
+        "status": "verified",
+        "total_bytes": 6759313,
+        "verified_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426"
+      },
+      {
+        "attempt_count": 1,
+        "filename": "hairpin.fa",
+        "last_attempt_completed_offset": 7650549,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 7650549,
+        "part_bytes": 7650549,
+        "part_exists": true,
+        "source_id": "mirbase-hairpin-fa",
+        "status": "verified",
+        "total_bytes": 7650549,
+        "verified_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b"
+      },
+      {
+        "attempt_count": 2,
+        "filename": "GCA_000001405.29_GRCh38.p14_assembly_report.txt",
+        "last_attempt_completed_offset": 80454,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 80454,
+        "part_bytes": 80454,
+        "part_exists": true,
+        "source_id": "ncbi-human-assembly-report",
+        "status": "verified",
+        "total_bytes": 80454,
+        "verified_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38"
+      },
+      {
+        "attempt_count": 1,
+        "filename": "Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+        "last_attempt_completed_offset": 936478864,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 936478864,
+        "part_bytes": 936478864,
+        "part_exists": true,
+        "source_id": "ensembl-human-genome",
+        "status": "verified",
+        "total_bytes": 936478864,
+        "verified_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1"
+      },
+      {
+        "attempt_count": 6,
+        "filename": "homo_sapiens.fasta.gz",
+        "last_attempt_completed_offset": 703029348,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 611616613,
+        "offset": 703029348,
+        "part_bytes": 703029348,
+        "part_exists": true,
+        "source_id": "rnacentral-human-sequences",
+        "status": "verified",
+        "total_bytes": 703029348,
+        "verified_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d"
+      },
+      {
+        "attempt_count": 1,
+        "filename": "Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz",
+        "last_attempt_completed_offset": 145778890,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 145778890,
+        "part_bytes": 145778890,
+        "part_exists": true,
+        "source_id": "ensembl-human-gtf",
+        "status": "verified",
+        "total_bytes": 145778890,
+        "verified_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8"
+      },
+      {
+        "attempt_count": 1,
+        "filename": "mature.fa",
+        "last_attempt_completed_offset": 6127225,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 6127225,
+        "part_bytes": 6127225,
+        "part_exists": true,
+        "source_id": "mirbase-mature-fa",
+        "status": "verified",
+        "total_bytes": 6127225,
+        "verified_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff"
+      },
+      {
+        "attempt_count": 2,
+        "filename": "gtrnadb.tsv",
+        "last_attempt_completed_offset": 44085504,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 44085504,
+        "part_bytes": 44085504,
+        "part_exists": true,
+        "source_id": "rnacentral-mapping-gtrnadb",
+        "status": "verified",
+        "total_bytes": 44085504,
+        "verified_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae"
+      },
+      {
+        "attempt_count": 5,
+        "filename": "ensembl.tsv",
+        "last_attempt_completed_offset": 252931314,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 148796166,
+        "offset": 252931314,
+        "part_bytes": 252931314,
+        "part_exists": true,
+        "source_id": "rnacentral-mapping-ensembl",
+        "status": "verified",
+        "total_bytes": 252931314,
+        "verified_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a"
+      },
+      {
+        "attempt_count": 1,
+        "filename": "homo_sapiens.GRCh38.bed.gz",
+        "last_attempt_completed_offset": 59164937,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 59164937,
+        "part_bytes": 59164937,
+        "part_exists": true,
+        "source_id": "rnacentral-human-bed",
+        "status": "verified",
+        "total_bytes": 59164937,
+        "verified_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93"
+      },
+      {
+        "attempt_count": 1,
+        "filename": "mirbase.tsv",
+        "last_attempt_completed_offset": 5372560,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 0,
+        "offset": 5372560,
+        "part_bytes": 5372560,
+        "part_exists": true,
+        "source_id": "rnacentral-mapping-mirbase",
+        "status": "verified",
+        "total_bytes": 5372560,
+        "verified_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e"
+      },
+      {
+        "attempt_count": 9,
+        "filename": "rfam.tsv",
+        "last_attempt_completed_offset": 324064825,
+        "last_attempt_outcome": "success",
+        "last_attempt_requested_offset": 126396166,
+        "offset": 324064825,
+        "part_bytes": 324064825,
+        "part_exists": true,
+        "source_id": "rnacentral-mapping-rfam",
+        "status": "verified",
+        "total_bytes": 324064825,
+        "verified_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a"
+      }
+    ],
+    "download_and_build_receipts_equal_except_output_dir": true,
+    "download_receipt_normalized_sha256": "db402f6af2016b722f0a3347e4e7c7076839faa7ac2cef1dcdf7c645f0c856f2",
+    "final_offline_reuse": {
+      "log_error_line": null,
+      "time": {
+        "available": true,
+        "elapsed_wall": "0:33.87",
+        "exit_status": 0,
+        "max_rss_kib": 73520,
+        "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/logs/human-reference-download-offline-final.time",
+        "system_seconds": "19.19",
+        "user_seconds": "13.76"
+      }
+    },
+    "historical_runs": {
+      "attempt1": {
+        "cache_states": [
+          {
+            "attempt_count": 1,
+            "filename": "refseq.tsv",
+            "offset": 6759313,
+            "source_id": "rnacentral-mapping-refseq",
+            "status": "verified",
+            "total_bytes": 6759313,
+            "verified_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426"
+          },
+          {
+            "attempt_count": 1,
+            "filename": "GCA_000001405.29_GRCh38.p14_assembly_report.txt",
+            "offset": 80454,
+            "source_id": "ncbi-human-assembly-report",
+            "status": "verified",
+            "total_bytes": 80454,
+            "verified_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38"
+          },
+          {
+            "attempt_count": 1,
+            "filename": "Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+            "offset": 936478864,
+            "source_id": "ensembl-human-genome",
+            "status": "verified",
+            "total_bytes": 936478864,
+            "verified_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1"
+          },
+          {
+            "attempt_count": 6,
+            "filename": "homo_sapiens.fasta.gz",
+            "offset": 703029348,
+            "source_id": "rnacentral-human-sequences",
+            "status": "verified",
+            "total_bytes": 703029348,
+            "verified_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d"
+          },
+          {
+            "attempt_count": 1,
+            "filename": "Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz",
+            "offset": 145778890,
+            "source_id": "ensembl-human-gtf",
+            "status": "verified",
+            "total_bytes": 145778890,
+            "verified_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8"
+          },
+          {
+            "attempt_count": 2,
+            "filename": "gtrnadb.tsv",
+            "offset": 44085504,
+            "source_id": "rnacentral-mapping-gtrnadb",
+            "status": "verified",
+            "total_bytes": 44085504,
+            "verified_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae"
+          },
+          {
+            "attempt_count": 1,
+            "filename": "homo_sapiens.GRCh38.bed.gz",
+            "offset": 59164937,
+            "source_id": "rnacentral-human-bed",
+            "status": "verified",
+            "total_bytes": 59164937,
+            "verified_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93"
+          },
+          {
+            "attempt_count": 1,
+            "filename": "mirbase.tsv",
+            "offset": 5372560,
+            "source_id": "rnacentral-mapping-mirbase",
+            "status": "verified",
+            "total_bytes": 5372560,
+            "verified_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e"
+          },
+          {
+            "attempt_count": 6,
+            "filename": "rfam.tsv",
+            "offset": 5559683,
+            "source_id": "rnacentral-mapping-rfam",
+            "status": "failed",
+            "total_bytes": 324064825,
+            "verified_sha256": null
+          }
+        ],
+        "log_error_line": "Error: Download failed for rnacentral-mapping-rfam after 6 attempt(s): _ssl.c:999: The handshake operation timed out; partial download state retained at /mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/download-cache/f79bbaa448fd49beb743aed7c2f9384d",
+        "pid": 4184378,
+        "time": {
+          "available": true,
+          "elapsed_wall": "1:08:46",
+          "exit_status": 1,
+          "max_rss_kib": 84064,
+          "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/logs/human-reference-download-attempt1.time",
+          "system_seconds": "12.28",
+          "user_seconds": "20.69"
+        }
+      },
+      "attempt2": {
+        "all_checksums_match": true,
+        "cache_states": [
+          {
+            "attempt_count": 1,
+            "last_outcome": "pending",
+            "offset": 545505,
+            "source_id": "mirbase-human-gff",
+            "status": "verified",
+            "total_bytes": 545505,
+            "verified_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07"
+          },
+          {
+            "attempt_count": 1,
+            "last_outcome": "pending",
+            "offset": 6759313,
+            "source_id": "rnacentral-mapping-refseq",
+            "status": "verified",
+            "total_bytes": 6759313,
+            "verified_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426"
+          },
+          {
+            "attempt_count": 1,
+            "last_outcome": "pending",
+            "offset": 7650549,
+            "source_id": "mirbase-hairpin-fa",
+            "status": "verified",
+            "total_bytes": 7650549,
+            "verified_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b"
+          },
+          {
+            "attempt_count": 2,
+            "last_outcome": "pending",
+            "offset": 80454,
+            "source_id": "ncbi-human-assembly-report",
+            "status": "verified",
+            "total_bytes": 80454,
+            "verified_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38"
+          },
+          {
+            "attempt_count": 1,
+            "last_outcome": "pending",
+            "offset": 936478864,
+            "source_id": "ensembl-human-genome",
+            "status": "verified",
+            "total_bytes": 936478864,
+            "verified_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1"
+          },
+          {
+            "attempt_count": 6,
+            "last_outcome": "pending",
+            "offset": 703029348,
+            "source_id": "rnacentral-human-sequences",
+            "status": "verified",
+            "total_bytes": 703029348,
+            "verified_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d"
+          },
+          {
+            "attempt_count": 1,
+            "last_outcome": "pending",
+            "offset": 145778890,
+            "source_id": "ensembl-human-gtf",
+            "status": "verified",
+            "total_bytes": 145778890,
+            "verified_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8"
+          },
+          {
+            "attempt_count": 1,
+            "last_outcome": "pending",
+            "offset": 6127225,
+            "source_id": "mirbase-mature-fa",
+            "status": "verified",
+            "total_bytes": 6127225,
+            "verified_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff"
+          },
+          {
+            "attempt_count": 2,
+            "last_outcome": "pending",
+            "offset": 44085504,
+            "source_id": "rnacentral-mapping-gtrnadb",
+            "status": "verified",
+            "total_bytes": 44085504,
+            "verified_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae"
+          },
+          {
+            "attempt_count": 5,
+            "last_outcome": "pending",
+            "offset": 252931314,
+            "source_id": "rnacentral-mapping-ensembl",
+            "status": "verified",
+            "total_bytes": 252931314,
+            "verified_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a"
+          },
+          {
+            "attempt_count": 1,
+            "last_outcome": "pending",
+            "offset": 59164937,
+            "source_id": "rnacentral-human-bed",
+            "status": "verified",
+            "total_bytes": 59164937,
+            "verified_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93"
+          },
+          {
+            "attempt_count": 1,
+            "last_outcome": "pending",
+            "offset": 5372560,
+            "source_id": "rnacentral-mapping-mirbase",
+            "status": "verified",
+            "total_bytes": 5372560,
+            "verified_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e"
+          },
+          {
+            "attempt_count": 9,
+            "last_outcome": "pending",
+            "offset": 324064825,
+            "source_id": "rnacentral-mapping-rfam",
+            "status": "verified",
+            "total_bytes": 324064825,
+            "verified_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a"
+          }
+        ],
+        "known_old_wheel_issue": "attempt2 used the previous candidate wheel; verified cache reuse was saved before the terminal attempt fields, so its historical cache summary records last_outcome=pending. The historical receipt is kept unchanged; final wheel verification records success.",
+        "log_error_line": null,
+        "pid": 128456,
+        "source_count": 13,
+        "source_receipt_sha256": "c6d14ceaa8569d736d766c67c3e15ae6eef1a4bfc60f4c9ec6e4e8a701ee09cf",
+        "time": {
+          "available": true,
+          "elapsed_wall": "20:10.19",
+          "exit_status": 0,
+          "max_rss_kib": 83644,
+          "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/logs/human-reference-download-attempt2.time",
+          "system_seconds": "30.95",
+          "user_seconds": "42.69"
+        },
+        "total_bytes": 2492069288
+      }
+    },
+    "last_attempt_outcome_counts": {
+      "success": 13
+    },
+    "retry_event_count": 19,
+    "retry_events": [
+      {
+        "attempt": 1,
+        "delay_seconds": 0.5167899951023713,
+        "message": "peer closed connection without sending complete message body (received 41591689 bytes, expected 703029348)",
+        "outcome": "transport_error",
+        "received_bytes": 41591689,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-human-sequences",
+        "status_code": 200
+      },
+      {
+        "attempt": 2,
+        "delay_seconds": 1.4245914056114075,
+        "message": "peer closed connection without sending complete message body (received 20871626 bytes, expected 67108864)",
+        "outcome": "transport_error",
+        "received_bytes": 20871626,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-human-sequences",
+        "status_code": 206
+      },
+      {
+        "attempt": 3,
+        "delay_seconds": 2.7485060571025697,
+        "message": "Server disconnected without sending a response.",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-human-sequences",
+        "status_code": 206
+      },
+      {
+        "attempt": 4,
+        "delay_seconds": 7.452456206199113,
+        "message": "peer closed connection without sending complete message body (received 35919625 bytes, expected 67108864)",
+        "outcome": "transport_error",
+        "received_bytes": 35919625,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-human-sequences",
+        "status_code": 206
+      },
+      {
+        "attempt": 5,
+        "delay_seconds": 15.962519821413263,
+        "message": "peer closed connection without sending complete message body (received 43471625 bytes, expected 67108864)",
+        "outcome": "transport_error",
+        "received_bytes": 43471625,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-human-sequences",
+        "status_code": 206
+      },
+      {
+        "attempt": 1,
+        "delay_seconds": null,
+        "message": null,
+        "outcome": "pending",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "ncbi-human-assembly-report",
+        "status_code": 200
+      },
+      {
+        "attempt": 1,
+        "delay_seconds": 0.961419725296158,
+        "message": "Server disconnected without sending a response.",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-gtrnadb",
+        "status_code": null
+      },
+      {
+        "attempt": 1,
+        "delay_seconds": 0.7947677237593378,
+        "message": "The read operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": 5559683,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-rfam",
+        "status_code": 200
+      },
+      {
+        "attempt": 2,
+        "delay_seconds": 1.2026862774808018,
+        "message": "_ssl.c:999: The handshake operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-rfam",
+        "status_code": null
+      },
+      {
+        "attempt": 3,
+        "delay_seconds": 3.5360781466696665,
+        "message": "_ssl.c:999: The handshake operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-rfam",
+        "status_code": null
+      },
+      {
+        "attempt": 4,
+        "delay_seconds": 6.925923294203505,
+        "message": "_ssl.c:999: The handshake operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-rfam",
+        "status_code": null
+      },
+      {
+        "attempt": 5,
+        "delay_seconds": 12.612175048945893,
+        "message": "_ssl.c:999: The handshake operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-rfam",
+        "status_code": null
+      },
+      {
+        "attempt": 6,
+        "delay_seconds": null,
+        "message": "_ssl.c:999: The handshake operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-rfam",
+        "status_code": null
+      },
+      {
+        "attempt": 7,
+        "delay_seconds": 0.9934160335439,
+        "message": "The read operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": 53727619,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-rfam",
+        "status_code": 206
+      },
+      {
+        "attempt": 8,
+        "delay_seconds": 1.5882814312317608,
+        "message": "_ssl.c:999: The handshake operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-rfam",
+        "status_code": null
+      },
+      {
+        "attempt": 1,
+        "delay_seconds": 0.6235754616223625,
+        "message": "_ssl.c:999: The handshake operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-ensembl",
+        "status_code": null
+      },
+      {
+        "attempt": 2,
+        "delay_seconds": 1.6263485389323096,
+        "message": "_ssl.c:999: The handshake operation timed out",
+        "outcome": "transport_error",
+        "received_bytes": null,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-ensembl",
+        "status_code": null
+      },
+      {
+        "attempt": 3,
+        "delay_seconds": 3.4858046353665424,
+        "message": "peer closed connection without sending complete message body (received 37695683 bytes, expected 252931314)",
+        "outcome": "transport_error",
+        "received_bytes": 37695683,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-ensembl",
+        "status_code": 200
+      },
+      {
+        "attempt": 4,
+        "delay_seconds": 5.961456972376622,
+        "message": "peer closed connection without sending complete message body (received 43991619 bytes, expected 67108864)",
+        "outcome": "transport_error",
+        "received_bytes": 43991619,
+        "retry_after_seconds": null,
+        "source_id": "rnacentral-mapping-ensembl",
+        "status_code": 206
+      }
+    ],
+    "source_count": 13,
+    "source_download_sha256": "8258d7e435d1ca1d713fc5c0986b4d9c2551055a15f13c486e7255b82f36bd97",
+    "sources": [
+      {
+        "assembly": "GRCh38.p14",
+        "attempt_count": 1,
+        "attempt_outcomes": [
+          "success"
+        ],
+        "bytes": 936478864,
+        "checksum_matches": true,
+        "database": "Ensembl",
+        "download_status": "reused-partial",
+        "etag": "\"37d18890-64db15b4e0e65\"",
+        "last_attempt_completed_offset": 936478864,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+        "release": "116",
+        "requested_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+        "resumed_from": 936478864,
+        "role": "source__ensembl-human-genome",
+        "source_id": "ensembl-human-genome",
+        "total_bytes": 936478864
+      },
+      {
+        "assembly": "GRCh38.p14",
+        "attempt_count": 1,
+        "attempt_outcomes": [
+          "success"
+        ],
+        "bytes": 145778890,
+        "checksum_matches": true,
+        "database": "Ensembl",
+        "download_status": "reused-partial",
+        "etag": "\"8b068ca-64defadecee37\"",
+        "last_attempt_completed_offset": 145778890,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+        "release": "116",
+        "requested_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+        "resumed_from": 145778890,
+        "role": "source__ensembl-human-gtf",
+        "source_id": "ensembl-human-gtf",
+        "total_bytes": 145778890
+      },
+      {
+        "assembly": "GRCh38",
+        "attempt_count": 6,
+        "attempt_outcomes": [
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "success"
+        ],
+        "bytes": 703029348,
+        "checksum_matches": true,
+        "database": "RNAcentral",
+        "download_status": "reused-partial",
+        "etag": "\"29e76064-65d40ecb97c3f\"",
+        "last_attempt_completed_offset": 703029348,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+        "release": "28.0",
+        "requested_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+        "resumed_from": 703029348,
+        "role": "source__rnacentral-human-sequences",
+        "source_id": "rnacentral-human-sequences",
+        "total_bytes": 703029348
+      },
+      {
+        "assembly": "GRCh38",
+        "attempt_count": 1,
+        "attempt_outcomes": [
+          "success"
+        ],
+        "bytes": 59164937,
+        "checksum_matches": true,
+        "database": "RNAcentral",
+        "download_status": "reused-partial",
+        "etag": "\"386c909-65e560462d177\"",
+        "last_attempt_completed_offset": 59164937,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+        "release": "28.0",
+        "requested_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+        "resumed_from": 59164937,
+        "role": "source__rnacentral-human-bed",
+        "source_id": "rnacentral-human-bed",
+        "total_bytes": 59164937
+      },
+      {
+        "assembly": "GRCh38.p14",
+        "attempt_count": 2,
+        "attempt_outcomes": [
+          "pending",
+          "success"
+        ],
+        "bytes": 80454,
+        "checksum_matches": true,
+        "database": "NCBI Assembly",
+        "download_status": "reused-partial",
+        "etag": null,
+        "last_attempt_completed_offset": 80454,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+        "release": "GCA_000001405.29",
+        "requested_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+        "resumed_from": 80454,
+        "role": "source__ncbi-human-assembly-report",
+        "source_id": "ncbi-human-assembly-report",
+        "total_bytes": 80454
+      },
+      {
+        "assembly": null,
+        "attempt_count": 1,
+        "attempt_outcomes": [
+          "success"
+        ],
+        "bytes": 5372560,
+        "checksum_matches": true,
+        "database": "RNAcentral",
+        "download_status": "reused-partial",
+        "etag": "\"51fa90-65d3f9d873f28\"",
+        "last_attempt_completed_offset": 5372560,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+        "release": "28.0",
+        "requested_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+        "resumed_from": 5372560,
+        "role": "source__rnacentral-mapping-mirbase",
+        "source_id": "rnacentral-mapping-mirbase",
+        "total_bytes": 5372560
+      },
+      {
+        "assembly": null,
+        "attempt_count": 2,
+        "attempt_outcomes": [
+          "transport_error",
+          "success"
+        ],
+        "bytes": 44085504,
+        "checksum_matches": true,
+        "database": "RNAcentral",
+        "download_status": "reused-partial",
+        "etag": "\"2a0b100-65d3f9d86b216\"",
+        "last_attempt_completed_offset": 44085504,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+        "release": "28.0",
+        "requested_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+        "resumed_from": 44085504,
+        "role": "source__rnacentral-mapping-gtrnadb",
+        "source_id": "rnacentral-mapping-gtrnadb",
+        "total_bytes": 44085504
+      },
+      {
+        "assembly": null,
+        "attempt_count": 1,
+        "attempt_outcomes": [
+          "success"
+        ],
+        "bytes": 6759313,
+        "checksum_matches": true,
+        "database": "RNAcentral",
+        "download_status": "reused-partial",
+        "etag": "\"672391-65d3f9d8a1780\"",
+        "last_attempt_completed_offset": 6759313,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+        "release": "28.0",
+        "requested_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+        "resumed_from": 6759313,
+        "role": "source__rnacentral-mapping-refseq",
+        "source_id": "rnacentral-mapping-refseq",
+        "total_bytes": 6759313
+      },
+      {
+        "assembly": null,
+        "attempt_count": 9,
+        "attempt_outcomes": [
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "success"
+        ],
+        "bytes": 324064825,
+        "checksum_matches": true,
+        "database": "RNAcentral",
+        "download_status": "reused-partial",
+        "etag": "\"1350d639-65d3f9d9a52f0\"",
+        "last_attempt_completed_offset": 324064825,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+        "release": "28.0",
+        "requested_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+        "resumed_from": 324064825,
+        "role": "source__rnacentral-mapping-rfam",
+        "source_id": "rnacentral-mapping-rfam",
+        "total_bytes": 324064825
+      },
+      {
+        "assembly": null,
+        "attempt_count": 5,
+        "attempt_outcomes": [
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "transport_error",
+          "success"
+        ],
+        "bytes": 252931314,
+        "checksum_matches": true,
+        "database": "RNAcentral",
+        "download_status": "reused-partial",
+        "etag": "\"f136cf2-65d3f9d955766\"",
+        "last_attempt_completed_offset": 252931314,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+        "release": "28.0",
+        "requested_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+        "resumed_from": 252931314,
+        "role": "source__rnacentral-mapping-ensembl",
+        "source_id": "rnacentral-mapping-ensembl",
+        "total_bytes": 252931314
+      },
+      {
+        "assembly": null,
+        "attempt_count": 1,
+        "attempt_outcomes": [
+          "success"
+        ],
+        "bytes": 6127225,
+        "checksum_matches": true,
+        "database": "miRBase",
+        "download_status": "reused-partial",
+        "etag": null,
+        "last_attempt_completed_offset": 6127225,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+        "release": "23.1",
+        "requested_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+        "resumed_from": 6127225,
+        "role": "source__mirbase-mature-fa",
+        "source_id": "mirbase-mature-fa",
+        "total_bytes": 6127225
+      },
+      {
+        "assembly": null,
+        "attempt_count": 1,
+        "attempt_outcomes": [
+          "success"
+        ],
+        "bytes": 7650549,
+        "checksum_matches": true,
+        "database": "miRBase",
+        "download_status": "reused-partial",
+        "etag": null,
+        "last_attempt_completed_offset": 7650549,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+        "release": "23.1",
+        "requested_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+        "resumed_from": 7650549,
+        "role": "source__mirbase-hairpin-fa",
+        "source_id": "mirbase-hairpin-fa",
+        "total_bytes": 7650549
+      },
+      {
+        "assembly": "GRCh38",
+        "attempt_count": 1,
+        "attempt_outcomes": [
+          "success"
+        ],
+        "bytes": 545505,
+        "checksum_matches": true,
+        "database": "miRBase",
+        "download_status": "reused-partial",
+        "etag": null,
+        "last_attempt_completed_offset": 545505,
+        "last_attempt_outcome": "success",
+        "observed_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+        "release": "23.1",
+        "requested_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+        "resumed_from": 545505,
+        "role": "source__mirbase-human-gff",
+        "source_id": "mirbase-human-gff",
+        "total_bytes": 545505
+      }
+    ],
+    "status_counts": {
+      "reused-partial": 13
+    },
+    "total_bytes": 2492069288
+  },
+  "ephemeral_paths_removed_after_summary": {
+    "note": "Large downloads, wheel, environments, native tools, compiler output and full logs lived only in the dedicated scratch and were removed after this summary was written. The scratch paths are retained only as audit provenance.",
+    "removal_apparent_bytes": 29138509283,
+    "removal_disk_usage": "15G",
+    "removal_exit_status": 0,
+    "removed": true,
+    "scratch_logical": "/mnt/raid/wutian/mytank/project/glycornascout-http-coldstart-20261222T210234+0800",
+    "scratch_real": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800"
+  },
+  "installed_import": {
+    "file": "/mnt/raid/wutian/mytank/project/glycornascout-http-coldstart-20261222T210234+0800/venv-runtime-final/lib/python3.11/site-packages/glycornascout/__init__.py",
+    "version": "0.1.0"
+  },
+  "package_commit": "c1756e5",
+  "qualification_logs": {
+    "mypy_src": {
+      "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/logs/mypy-src.log",
+      "text": "pyproject.toml: note: unused section(s): module = ['source_compiler.*', 'tests.*']\nSuccess: no issues found in 36 source files"
+    },
+    "ruff_check": {
+      "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/logs/ruff-check.log",
+      "text": "All checks passed!"
+    },
+    "ruff_format_check": {
+      "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/logs/ruff-format-check.log",
+      "text": "118 files already formatted"
+    },
+    "twine_check": {
+      "path": "/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800/logs/twine-check-final.log",
+      "text": "Checking \n/mnt/raid/wutian/mytank/project/glycornascout-http-coldstart-20261222T210234+080\n0/dist-final/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl: \u001b[32mPASSED\u001b[0m\nChecking \n/mnt/raid/wutian/mytank/project/glycornascout-http-coldstart-20261222T210234+080\n0/dist-final/glycornascout-0.1.0.tar.gz: \u001b[32mPASSED\u001b[0m"
+    }
+  },
+  "recorded_at": "2026-12-22T15:04:49.357999+00:00",
+  "reference_comparison": {
+    "assembly": "GRCh38.p14",
+    "baseline_audit": "test/auto-build-end-to-end/main/03-end-to-end-execution/result/reference-library-coordinate-audit-all.json",
+    "baseline_metrics": {
+      "assembly": "GRCh38.p14",
+      "catalog_no_valid_genomic_occurrence": 536,
+      "catalog_no_valid_genomic_occurrence_with_reason": 536,
+      "catalog_no_valid_genomic_occurrence_without_reason": 0,
+      "catalog_rows": 8451,
+      "catalog_unique_ids": 8451,
+      "catalog_without_metadata_or_locus_with_reason": 527,
+      "catalog_without_metadata_or_locus_without_reason": [],
+      "loci_without_valid_genomic_or_reason": [],
+      "locus_rows": 587,
+      "metadata_rows": 8826,
+      "valid_genomic_locus_rows": 574,
+      "valid_genomic_metadata_rows": 8826
+    },
+    "contract_version": 3,
+    "current_audit": "/mnt/raid/wutian/mytank/project/glycornascout-http-coldstart-20261222T210234+0800/logs/current-human-audit.json",
+    "current_metrics": {
+      "assembly": "GRCh38.p14",
+      "catalog_no_valid_genomic_occurrence": 536,
+      "catalog_no_valid_genomic_occurrence_with_reason": 536,
+      "catalog_no_valid_genomic_occurrence_without_reason": 0,
+      "catalog_rows": 8451,
+      "catalog_unique_ids": 8451,
+      "catalog_without_metadata_or_locus_with_reason": 527,
+      "catalog_without_metadata_or_locus_without_reason": [],
+      "loci_without_valid_genomic_or_reason": [],
+      "locus_rows": 587,
+      "metadata_rows": 8826,
+      "valid_genomic_locus_rows": 574,
+      "valid_genomic_metadata_rows": 8826
+    },
+    "differing_roles": [],
+    "reference_revision": "paperlike-unified-sources-v3",
+    "reference_schema": "cell21-paperlike-repeat-trna-v1",
+    "reference_snapshot": "unified-2026-11-07-v1",
+    "repeat_and_trna": {
+      "repeat_all_checks_passed": true,
+      "repeat_container_length": 16429,
+      "repeat_container_sha256": "02f4bbe1026d294cbed9f89f726653b41ea311c53d7452051d8d3dffe5f765a0",
+      "repeat_orders": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "repeat_rows": 19,
+      "repeat_spacer_lengths": {
+        "20": 6,
+        "21": 13
+      },
+      "repeat_total_source_length": 16036,
+      "repeat_total_spacer_length": 393,
+      "trna_all_checks_passed": true,
+      "trna_cca_added": 285,
+      "trna_fasta_records": 354,
+      "trna_rows": 354,
+      "trna_unique_sequences": 354,
+      "trna_without_cca_addition": 69
+    },
+    "role_count": 16,
+    "role_hashes_equal": true,
+    "whole_library_metrics_equal": true
+  },
+  "schema_version": 1,
+  "wheel": {
+    "name": "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+    "path": "/mnt/raid/wutian/mytank/project/glycornascout-http-coldstart-20261222T210234+0800/dist-final/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "26dfe1a9f461e7f0f1acfa85b2a500e3af741248ba3dd48b3b4e6230398d259f"
+  }
+}

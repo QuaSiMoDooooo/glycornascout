@@ -573,3 +573,66 @@ remaining boundary.
   candidate audit passed. No FASTQ analysis was rerun and no production Web,
   MongoDB, reference asset, release tag or PyPI/TestPyPI publication was
   modified.
+
+## 2026-12-22T23:06:05+08:00 — Complete resumable Human HTTP cold-start recovery
+
+- Added `src/glycornascout/http_download.py` and connected
+  `src/glycornascout/autobuild.py` to a persistent, process-locked source cache.
+  Incomplete transfers use single-connection finite ranges up to 64 MiB,
+  16 MiB checkpoints, strong-ETag `If-Range`, bounded backoff and
+  `Retry-After`, protocol validation, final byte-count and SHA-256 checks, and
+  atomic publication. Complete pinned files reuse offline without an ETag;
+  incomplete checkpoints still require a strong ETag. Terminal attempt fields
+  are written before the verified cache state is saved. Implementation commit:
+  `c1756e5` (`fix(autobuild): resume HTTP source downloads across transactions`).
+- The first installed-wheel cold start with an empty cache exited 1 after
+  `1:08:46` and maximum RSS `84,064 KiB`. Eight of 13 sources completed; Rfam
+  retained `5,559,683 / 324,064,825` bytes and its strong ETag before reconnect
+  TLS handshake timeouts. A second process in the same output directory
+  resumed Rfam from the confirmed offset and exited 0 after `20:10.19`;
+  all 13 sources totalled `2,492,069,288` bytes with pinned SHA-256 matches.
+  Seven of the eight previously verified sources reused their checkpoints
+  without network transfer; the 80,454-byte NCBI assembly report had no ETag.
+  The previous candidate wheel recorded `last_outcome=pending` in that
+  historical receipt because it saved state before terminal fields; the
+  historical receipt was retained unchanged and the final wheel records
+  `success` with `completed_offset`.
+- The final isolated wheel had SHA-256
+  `26dfe1a9f461e7f0f1acfa85b2a500e3af741248ba3dd48b3b4e6230398d259f` and
+  imported from `site-packages/glycornascout/__init__.py` with `PYTHONPATH`
+  unset. With the task `source/` tree removed, `--download --offline` reused all
+  13 verified sources in `0:33.87` with maximum RSS `73,520 KiB`; every source
+  reported `reused-partial`, every final attempt was `success`, and all cache
+  states were `verified`.
+- `reference --build --offline` compiled the Human reference from that cache
+  with exit 0 in `19:02.03` and maximum RSS `1,844,140 KiB`.
+  `public-reference.zip` is `3,362,238,661` bytes with SHA-256
+  `e4e79c2ec8f821670f7a41fce6adaacb339752eb99183288566144bbe59aca26`;
+  build, download and lock receipts agree. Whole-library Human metrics and all
+  16 reference role hashes match the accepted baseline: 8,451 catalog IDs,
+  587 loci, 8,826 metadata rows, 536 catalog records without a valid genomic
+  occurrence and all with reasons, 19 ordered Repeat representatives with
+  393 nt total spacer, and 354 unique tRNA records (285 CCA additions, 69
+  unchanged). The independent build directory was required because reusing
+  the download plan directory as a build was rejected in `2.00` seconds for
+  `action=download -> build`, as designed.
+- Validation: `tests/test_autobuild.py` plus
+  `tests/test_autobuild_download_recovery.py` passed `57` tests (`14` recovery
+  cases); bilingual documentation contract tests passed `374`; final MkDocs
+  strict output passed with 36 pages and 5,533 internal links; `mypy --strict src`
+  reported no issues in 36 files; Ruff check passed and format reported 118
+  files; `twine check` passed for the wheel and sdist. Concise receipt:
+  `test/auto-build-end-to-end/main/04-http-recovery/result/http-recovery-summary.json`
+  and `http-recovery-summary.md`.
+- The dedicated scratch
+  `/mnt/raid/wutian/mytank/project/glycornascout-http-coldstart-20261222T210234+0800`
+  resolved to
+  `/mnt/tank/wutian/project/glycornascout-http-coldstart-20261222T210234+0800`.
+  After verifying ownership, exact path, no open files or active working
+  directories, and only task-owned links, it was removed with
+  `rm -rf --one-file-system` (exit 0). Apparent size was `29,138,509,283` bytes
+  (`15G` on disk); both logical and real paths are absent. Original inputs,
+  external references and other directories were not modified.
+- No FASTQ analysis was rerun. No production Web, MongoDB, reference
+  registration, source data, release tag, PyPI/TestPyPI publication or Pages
+  deployment was modified.

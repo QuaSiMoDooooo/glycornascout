@@ -37,7 +37,7 @@ def _parse_time_file(path: Path) -> dict[str, Any]:
     text = path.read_text(encoding="utf-8", errors="replace")
     fields: dict[str, Any] = {"available": True, "path": str(path)}
     patterns = {
-        "elapsed_wall": r"Elapsed \(wall clock\) time.*?:\s*(.+)",
+        "elapsed_wall": r"Elapsed \(wall clock\) time \([^)]*\):\s*(.+)",
         "user_seconds": r"User time \(seconds\):\s*([0-9.]+)",
         "system_seconds": r"System time \(seconds\):\s*([0-9.]+)",
         "max_rss_kib": r"Maximum resident set size \(kbytes\):\s*([0-9]+)",
@@ -226,9 +226,12 @@ def main() -> int:
     parser.add_argument("--build-dir", type=Path, default=None)
     args = parser.parse_args()
 
+    scratch_argument = args.scratch
     scratch = args.scratch.resolve()
     download_dir = (
-        args.download_dir.resolve() if args.download_dir is not None else scratch / "reference-human"
+        args.download_dir.resolve()
+        if args.download_dir is not None
+        else scratch / "reference-human"
     )
     build_dir = (
         args.build_dir.resolve() if args.build_dir is not None else scratch / "reference-build"
@@ -247,9 +250,7 @@ def main() -> int:
     installed_import_path = scratch / "logs/installed-import-final.json"
     if not installed_import_path.is_file():
         installed_import_path = scratch / "logs/installed-import.json"
-    installed_import = json.loads(
-        installed_import_path.read_text(encoding="utf-8")
-    )
+    installed_import = json.loads(installed_import_path.read_text(encoding="utf-8"))
     source_rows = []
     retry_events = []
     total_bytes = 0
@@ -305,6 +306,22 @@ def main() -> int:
     build_source_download_sha = (
         _sha256(build_source_receipt_path) if build_source_receipt_path.is_file() else None
     )
+    build_source_receipt = (
+        json.loads(build_source_receipt_path.read_text(encoding="utf-8"))
+        if build_source_receipt_path.is_file()
+        else None
+    )
+
+    def normalized_receipt_sha(receipt: dict[str, Any] | None, output_root: Path) -> str | None:
+        if receipt is None:
+            return None
+        normalized = json.dumps(receipt, indent=2, sort_keys=True).replace(
+            str(output_root), "<OUTPUT_DIR>"
+        )
+        return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+    download_receipt_normalized_sha = normalized_receipt_sha(download_receipt, download_dir)
+    build_receipt_normalized_sha = normalized_receipt_sha(build_source_receipt, build_dir)
     public_sha = _sha256(public_zip)
     native_path = Path(str(build_receipt.get("native_bundle", {}).get("path", "")))
     cache_states = []
@@ -342,11 +359,11 @@ def main() -> int:
         else []
     )
 
-    def log_first_line(path: Path) -> str | None:
+    def log_error_line(path: Path) -> str | None:
         if not path.is_file():
             return None
         for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-            if line.strip():
+            if line.strip().startswith("Error:"):
                 return line.strip()
         return None
 
@@ -355,6 +372,16 @@ def main() -> int:
             return None
         text = path.read_text(encoding="utf-8", errors="replace").strip()
         return int(text) if text.isdigit() else None
+
+    attempt2_receipt_path = scratch / "logs/source-download-attempt2.json"
+    attempt2_receipt = (
+        json.loads(attempt2_receipt_path.read_text(encoding="utf-8"))
+        if attempt2_receipt_path.is_file()
+        else None
+    )
+    attempt2_sources = (
+        attempt2_receipt.get("inputs", []) if isinstance(attempt2_receipt, dict) else []
+    )
 
     summary = {
         "schema_version": 1,
@@ -371,7 +398,7 @@ def main() -> int:
                 "time": _parse_time_file(
                     scratch / "logs/human-reference-download-offline-final.time"
                 ),
-                "log_first_line": log_first_line(
+                "log_error_line": log_error_line(
                     scratch / "logs/human-reference-download-offline-final.log"
                 ),
             },
@@ -381,7 +408,7 @@ def main() -> int:
                     "time": _parse_time_file(
                         scratch / "logs/human-reference-download-attempt1.time"
                     ),
-                    "log_first_line": log_first_line(
+                    "log_error_line": log_error_line(
                         scratch / "logs/human-reference-download-attempt1.log"
                     ),
                     "cache_states": attempt1_cache,
@@ -391,8 +418,18 @@ def main() -> int:
                     "time": _parse_time_file(
                         scratch / "logs/human-reference-download-attempt2.time"
                     ),
-                    "log_first_line": log_first_line(
+                    "log_error_line": log_error_line(
                         scratch / "logs/human-reference-download-attempt2.log"
+                    ),
+                    "source_receipt_sha256": (
+                        _sha256(attempt2_receipt_path) if attempt2_receipt_path.is_file() else None
+                    ),
+                    "source_count": len(attempt2_sources),
+                    "total_bytes": sum(int(row.get("bytes", 0)) for row in attempt2_sources),
+                    "all_checksums_match": bool(attempt2_sources)
+                    and all(
+                        row.get("requested_sha256") == row.get("observed_sha256")
+                        for row in attempt2_sources
                     ),
                     "cache_states": attempt2_cache,
                     "known_old_wheel_issue": (
@@ -422,8 +459,10 @@ def main() -> int:
             "sources": source_rows,
             "source_download_sha256": source_download_sha,
             "build_source_download_sha256": build_source_download_sha,
-            "download_and_build_receipts_equal": (
-                source_download_sha == build_source_download_sha
+            "download_receipt_normalized_sha256": download_receipt_normalized_sha,
+            "build_receipt_normalized_sha256": build_receipt_normalized_sha,
+            "download_and_build_receipts_equal_except_output_dir": (
+                download_receipt_normalized_sha == build_receipt_normalized_sha
             ),
             "cache_states": cache_states,
         },
@@ -431,10 +470,8 @@ def main() -> int:
             "time": _parse_time_file(scratch / "logs/human-reference-build-final.time"),
             "pid": pid_value(scratch / "logs/human-reference-build-final.pid"),
             "plan_reuse_failure": {
-                "time": _parse_time_file(
-                    scratch / "logs/human-reference-build-plan-conflict.time"
-                ),
-                "log_first_line": log_first_line(
+                "time": _parse_time_file(scratch / "logs/human-reference-build-plan-conflict.time"),
+                "log_error_line": log_error_line(
                     scratch / "logs/human-reference-build-plan-conflict.log"
                 ),
             },
@@ -497,12 +534,12 @@ def main() -> int:
             public_zip,
         ),
         "ephemeral_paths_removed_after_summary": {
-            "scratch_logical": str(scratch),
+            "scratch_logical": str(scratch_argument),
             "scratch_real": str(scratch.resolve()),
             "note": (
                 "Large downloads, wheel, environments, native tools, compiler output and "
                 "full logs live only in the dedicated scratch and are removed after this "
-                "concise summary is committed."
+                "summary is written; the scratch paths are retained only as audit provenance."
             ),
         },
     }

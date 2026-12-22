@@ -39,3 +39,15 @@ technical positive that verifies the installed-wheel `rna_coordinates`
 annotation path. Large inputs, references, indexes, environments and
 execution outputs remain in the ignored `scratch` mapping and are removed
 after the concise receipts are committed.
+
+Stage 4 HTTP recovery records are under `main/04-http-recovery/`. The first
+installed-wheel cold start retained an Rfam partial file and strong ETag
+before failing on reconnect timeouts. A second process resumed that transfer
+from the confirmed offset and completed all 13 release-pinned sources with
+matching byte counts and SHA-256 values. The final candidate wheel then reused
+all 13 verified cache entries with `--download --offline` in 33.87 seconds and
+compiled the Human reference offline in 19:02.03 with maximum RSS 1,844,140 KiB.
+`result/http-recovery-summary.json` records the receipts, retry events, final
+terminal attempt states, build hashes and whole-library comparison against the
+accepted Human reference. `result/http-recovery-summary.md` summarizes the
+same evidence without the large scratch artifacts.
