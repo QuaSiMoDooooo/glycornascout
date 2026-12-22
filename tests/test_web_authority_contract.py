@@ -332,6 +332,46 @@ def test_web_authority_declares_every_exception_from_the_web_baseline(
     ]
 
 
+def test_package_only_native_adaptation_is_hash_locked(
+    authority: dict[str, Any],
+    snapshot: dict[str, Any],
+) -> None:
+    assert "autobuild-general-reference-support" not in {
+        record["id"] for record in authority["intentional_differences"]
+    }
+    assert compare_web_authority(authority, snapshot) == []
+
+    missing = copy.deepcopy(snapshot)
+    missing["intentional_differences"] = [
+        record
+        for record in missing["intentional_differences"]
+        if record["id"] != "autobuild-general-reference-support"
+    ]
+    missing_paths = [difference.path for difference in compare_web_authority(authority, missing)]
+    assert "native_sources.glycoserver/general_pipeline.py.package_sha256" in missing_paths
+
+    changed_web_hash = copy.deepcopy(snapshot)
+    adaptation = next(
+        record
+        for record in changed_web_hash["intentional_differences"]
+        if record["id"] == "autobuild-general-reference-support"
+    )
+    adaptation["web_sha256"]["glycoserver/general_pipeline.py"] = "0" * 64
+    changed_paths = [
+        difference.path for difference in compare_web_authority(authority, changed_web_hash)
+    ]
+    assert "native_sources.glycoserver/general_pipeline.py.web_sha256" in changed_paths
+
+    unreviewed = copy.deepcopy(snapshot)
+    unreviewed["intentional_differences"].append(
+        {"id": "unreviewed-package-change", "scope": "test", "reason": "test"}
+    )
+    unreviewed_paths = [
+        difference.path for difference in compare_web_authority(authority, unreviewed)
+    ]
+    assert "intentional_differences.unreviewed-package-change" in unreviewed_paths
+
+
 def test_web_authority_records_the_online_rpal_snapshot_contract(
     authority: dict[str, Any],
 ) -> None:

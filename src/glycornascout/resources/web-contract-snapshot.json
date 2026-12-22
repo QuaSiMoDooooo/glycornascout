@@ -1970,6 +1970,24 @@
       "id": "rfam-family-package-materialization",
       "reason": "The package preserves the validated Rfam 15.1 family set as one hash-locked multi-file source plan instead of repeated per-family source records.",
       "scope": "SPCgRNA-N-glycoRNA and TnORNA-Tn-type-O-glycoRNA"
+    },
+    {
+      "id": "autobuild-general-reference-support",
+      "package_only": true,
+      "package_sha256": {
+        "glycoserver/general_pipeline.py": "df518611de11d6d3e4a2cfcbf1ee6eb1f3c617e352127995a4373d7781c10980",
+        "glycoserver/general_reference.py": "17a17aba0fea89143fbff04eeb92b372f0664f14c994e6b908ad60e3991eca58"
+      },
+      "paths": [
+        "glycoserver/general_pipeline.py",
+        "glycoserver/general_reference.py"
+      ],
+      "reason": "The package extends General Pipeline to carry validated non-core species and selected reference identity for Auto-build while preserving the reviewed Web baseline.",
+      "scope": "general_pipeline.py and general_reference.py",
+      "web_sha256": {
+        "glycoserver/general_pipeline.py": "050a38bd47261c70420733635a36f07f1a8d9b910b85934a745e887c2115762a",
+        "glycoserver/general_reference.py": "a7ba693e39c585e11591b56cbcdc3b56dddbb2b1f93503d7f644db180b07fcad"
+      }
     }
   ],
   "native_registry": {
@@ -1981,16 +1999,16 @@
     "source_artifact_validation": "84-profile catalogue plus fresh per-use Prepared source verification",
     "status": "verified_unified_bindings_pending_complete_production_acceptance"
   },
-  "native_runtime_manifest_sha256": "10f445fffe0e7a04831e6e7b1c4d55615a58496cb65909183540cc87605420b0",
+  "native_runtime_manifest_sha256": "102bdfef7d26cfe0def9fdcdbcdf6cc7ddb317c0527457215a0429ef7b5b264b",
   "native_source_hashes": {
     "glycoserver/cell21-site-statistics.R": "f26a842746a0b0d70c44036b73c78eecb68e5e1f7e0f4f60dab70ac503dc000b",
     "glycoserver/cell21_statistics.py": "96b144542f452010f8b504fcc0cc6b482f32c48ab3bf2b6422f1bb2e9105f6b3",
     "glycoserver/comparison_status.py": "10ff8f745ab3ad94c9eb4b41f95fe5902d4d3295e34eb1190621477b60476afe",
     "glycoserver/general_alignment_records.py": "760a586a25c5447862d2ea83143e210add16eb2be70005a4816df15d03ad1799",
     "glycoserver/general_em.py": "5f7ff685bbaa2e2bd791262e747dd6ce13ae8917fc061b22dde5b8eb980397d4",
-    "glycoserver/general_pipeline.py": "050a38bd47261c70420733635a36f07f1a8d9b910b85934a745e887c2115762a",
+    "glycoserver/general_pipeline.py": "df518611de11d6d3e4a2cfcbf1ee6eb1f3c617e352127995a4373d7781c10980",
     "glycoserver/general_preprocessing.py": "2664cb03e7980e505717eaee14b81639a1c059806ca00256fb50ac720ec926c6",
-    "glycoserver/general_reference.py": "a7ba693e39c585e11591b56cbcdc3b56dddbb2b1f93503d7f644db180b07fcad",
+    "glycoserver/general_reference.py": "17a17aba0fea89143fbff04eeb92b372f0664f14c994e6b908ad60e3991eca58",
     "glycoserver/general_tools.py": "e27a7c47033e58bd17786f11ce96cf24a55efd35fdaddcc140817dc2ea488803",
     "glycoserver/literature.py": "8d9366c5de8559d1aa29bfa1effb6ac4e7641f1350600c450617bf63a7126183",
     "glycoserver/motif_analysis.py": "0d5d7bbf0dcff1255d5029451a5df92dc282a2891452a286a930c67ebe3f71ec",

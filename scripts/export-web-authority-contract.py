@@ -451,6 +451,8 @@ def _native_sources(payloads: dict[str, bytes]) -> dict[str, dict[str, str]]:
         "glycoserver/parameters.py": "package-general-runtime-boundary",
         "glycoserver/sample_schema.py": "package-general-runtime-boundary",
         "glycoserver/workflow.py": "package-general-runtime-boundary",
+        "glycoserver/general_pipeline.py": "autobuild-general-reference-support",
+        "glycoserver/general_reference.py": "autobuild-general-reference-support",
     }
     for relative in NATIVE_SOURCE_FILES:
         web_relative = f"main/webserver/{relative}"
@@ -777,6 +779,16 @@ def build_contract(
                     "hash-locked multi-file source plan instead of repeated per-family "
                     "source records."
                 ),
+            },
+            {
+                "id": "autobuild-general-reference-support",
+                "scope": "general_pipeline.py and general_reference.py",
+                "reason": (
+                    "The package extends General Pipeline to carry validated non-core species "
+                    "and selected reference identity for Auto-build while preserving the "
+                    "reviewed Web baseline."
+                ),
+                "package_only": True,
             },
         ],
     }

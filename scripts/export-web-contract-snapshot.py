@@ -55,6 +55,21 @@ NATIVE_SOURCE_PATHS = (
     "glycoserver/workflow.py",
     "glycoserver/source_compiler/source_contract.py",
 )
+PACKAGE_ONLY_NATIVE_ADAPTATIONS = (
+    {
+        "id": "autobuild-general-reference-support",
+        "scope": "general_pipeline.py and general_reference.py",
+        "reason": (
+            "The package extends General Pipeline to carry validated non-core species "
+            "and selected reference identity for Auto-build while preserving the "
+            "reviewed Web baseline."
+        ),
+        "paths": [
+            "glycoserver/general_pipeline.py",
+            "glycoserver/general_reference.py",
+        ],
+    },
+)
 
 
 def _canonical_bytes(payload: object) -> bytes:
@@ -270,6 +285,37 @@ def _native_source_hashes(runtime: Any) -> dict[str, str]:
     return result
 
 
+def _package_only_adaptation_records(
+    authority: dict[str, Any],
+    native_source_hashes: dict[str, str],
+) -> list[dict[str, object]]:
+    authority_sources = authority.get("native_sources")
+    if not isinstance(authority_sources, dict):
+        raise ValueError("Web authority contract has no native source inventory")
+    records: list[dict[str, object]] = []
+    for definition in PACKAGE_ONLY_NATIVE_ADAPTATIONS:
+        raw_paths = definition["paths"]
+        if not isinstance(raw_paths, list) or not all(isinstance(item, str) for item in raw_paths):
+            raise ValueError("Package-only native adaptation paths must be strings")
+        paths = [str(item) for item in raw_paths]
+        web_hashes: dict[str, str] = {}
+        package_hashes: dict[str, str] = {}
+        for relative in paths:
+            source = authority_sources.get(relative)
+            if not isinstance(source, dict) or not isinstance(source.get("web_sha256"), str):
+                raise ValueError(f"Web authority contract has no native source hash: {relative}")
+            if relative not in native_source_hashes:
+                raise ValueError(f"Packaged native source inventory has no file: {relative}")
+            web_hashes[relative] = source["web_sha256"]
+            package_hashes[relative] = native_source_hashes[relative]
+        record = dict(definition)
+        record["package_only"] = True
+        record["web_sha256"] = web_hashes
+        record["package_sha256"] = package_hashes
+        records.append(record)
+    return records
+
+
 def build_snapshot(
     authority_contract: Path = DEFAULT_AUTHORITY_CONTRACT,
 ) -> dict[str, object]:
@@ -290,6 +336,11 @@ def build_snapshot(
     registry_bytes = _resource_bytes("native-runtime/registry/registry.json")
     registry = _resource_json("native-runtime/registry/registry.json")
     species_records = _species_records()
+    native_source_hashes = _native_source_hashes(runtime)
+    package_only_adaptations = _package_only_adaptation_records(
+        authority,
+        native_source_hashes,
+    )
     adapter = adapter_registry()
     native_by_pipeline = {
         str(item["pipeline_id"]): item
@@ -390,7 +441,7 @@ def build_snapshot(
         "result_contract": _resource_json("result-contract.json"),
         "downstream_tools": _downstream_tool_contracts(runtime),
         "general_pipeline": _general_contract(),
-        "native_source_hashes": _native_source_hashes(runtime),
+        "native_source_hashes": native_source_hashes,
         "native_runtime_manifest_sha256": _sha256_bytes(
             _resource_bytes("native-runtime/manifest.json")
         ),
@@ -483,6 +534,7 @@ def build_snapshot(
                     "source records."
                 ),
             },
+            *package_only_adaptations,
         ],
         "workflows": workflows,
     }

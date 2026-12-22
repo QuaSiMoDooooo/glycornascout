@@ -122,6 +122,7 @@ def test_snapshot_declares_every_reviewed_web_adaptation(
         "package-configuration-validation-boundary",
         "rpal-immutable-page-snapshot",
         "rfam-family-package-materialization",
+        "autobuild-general-reference-support",
     ]
     offline = next(
         item for item in differences if item["id"] == "offline-source-compiler-adaptations"
@@ -131,3 +132,18 @@ def test_snapshot_declares_every_reviewed_web_adaptation(
         "01-build-reference/script/fetch-rpal-metadata.py",
         "01-build-reference/script/prepare-rfam-library.py",
     ]
+    authority = json.loads(AUTHORITY.read_text(encoding="utf-8"))
+    adaptation = next(
+        item for item in differences if item["id"] == "autobuild-general-reference-support"
+    )
+    assert adaptation["package_only"] is True
+    assert adaptation["paths"] == [
+        "glycoserver/general_pipeline.py",
+        "glycoserver/general_reference.py",
+    ]
+    assert adaptation["package_sha256"] == {
+        path: generated_snapshot["native_source_hashes"][path] for path in adaptation["paths"]
+    }
+    assert adaptation["web_sha256"] == {
+        path: authority["native_sources"][path]["web_sha256"] for path in adaptation["paths"]
+    }

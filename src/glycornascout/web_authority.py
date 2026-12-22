@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from typing import Any
+
+_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 @dataclass(frozen=True)
@@ -22,6 +25,15 @@ class WebAuthorityDifference:
             f"{self.path}: Web authority={self.web_value!r}; "
             f"package snapshot={self.package_value!r}"
         )
+
+
+@dataclass(frozen=True)
+class PackageOnlyAdaptation:
+    """A reviewed package-only change to one bundled native source file."""
+
+    difference_id: str
+    web_sha256: str
+    package_sha256: str
 
 
 def scientific_equivalence_digest(receipt: dict[str, Any]) -> str:
@@ -314,6 +326,8 @@ def _compare_references(
 def _compare_native_sources(
     authority: dict[str, Any],
     snapshot: dict[str, Any],
+    *,
+    package_only_adaptations: dict[str, PackageOnlyAdaptation],
     differences: list[WebAuthorityDifference],
 ) -> None:
     web_sources = _mapping(
@@ -340,6 +354,29 @@ def _compare_native_sources(
             differences=differences,
         )
         package_sha = package_sources[relative]
+        adaptation = package_only_adaptations.get(relative)
+        if adaptation is not None:
+            _compare_value(
+                record.get("web_sha256"),
+                adaptation.web_sha256,
+                path=f"{path}.web_sha256",
+                differences=differences,
+            )
+            _compare_value(
+                package_sha,
+                adaptation.package_sha256,
+                path=f"{path}.package_sha256",
+                differences=differences,
+            )
+            declared_id = record.get("intentional_difference_id")
+            if declared_id is not None:
+                _compare_value(
+                    declared_id,
+                    adaptation.difference_id,
+                    path=f"{path}.intentional_difference_id",
+                    differences=differences,
+                )
+            continue
         _compare_value(
             record.get("package_sha256"),
             package_sha,
@@ -353,6 +390,13 @@ def _compare_native_sources(
                 path=f"{path}.web_sha256",
                 differences=differences,
             )
+    for relative in sorted(set(package_only_adaptations) - set(web_sources) - set(package_sources)):
+        _record(
+            differences,
+            f"native_sources.{relative}",
+            "<missing>",
+            package_only_adaptations[relative].difference_id,
+        )
 
 
 def _difference_records(
@@ -377,6 +421,96 @@ def _difference_records(
     return result
 
 
+def _package_only_native_adaptations(
+    snapshot: dict[str, Any],
+    differences: list[WebAuthorityDifference],
+) -> dict[str, PackageOnlyAdaptation]:
+    records = _difference_records(
+        snapshot.get("intentional_differences"),
+        path="intentional_differences",
+        differences=differences,
+    )
+    result: dict[str, PackageOnlyAdaptation] = {}
+    for difference_id, record in records.items():
+        if record.get("package_only") is not True:
+            continue
+        prefix = f"intentional_differences.{difference_id}"
+        raw_paths = _items(
+            record.get("paths"),
+            path=f"{prefix}.paths",
+            differences=differences,
+        )
+        paths = [item for item in raw_paths if isinstance(item, str) and item]
+        if len(paths) != len(raw_paths) or not paths:
+            _record(
+                differences,
+                f"{prefix}.paths",
+                raw_paths,
+                "<non-empty string array>",
+            )
+            continue
+        if len(set(paths)) != len(paths):
+            _record(differences, f"{prefix}.paths", paths, "unique paths")
+            continue
+        web_hashes = _mapping(
+            record.get("web_sha256"),
+            path=f"{prefix}.web_sha256",
+            differences=differences,
+        )
+        package_hashes = _mapping(
+            record.get("package_sha256"),
+            path=f"{prefix}.package_sha256",
+            differences=differences,
+        )
+        if set(web_hashes) != set(paths):
+            _record(
+                differences,
+                f"{prefix}.web_sha256",
+                sorted(web_hashes),
+                sorted(paths),
+            )
+        if set(package_hashes) != set(paths):
+            _record(
+                differences,
+                f"{prefix}.package_sha256",
+                sorted(package_hashes),
+                sorted(paths),
+            )
+        for relative in paths:
+            web_sha = web_hashes.get(relative)
+            package_sha = package_hashes.get(relative)
+            if not isinstance(web_sha, str) or _SHA256.fullmatch(web_sha) is None:
+                _record(
+                    differences,
+                    f"{prefix}.web_sha256.{relative}",
+                    web_sha,
+                    "<64-character lowercase SHA-256>",
+                )
+                continue
+            if not isinstance(package_sha, str) or _SHA256.fullmatch(package_sha) is None:
+                _record(
+                    differences,
+                    f"{prefix}.package_sha256.{relative}",
+                    package_sha,
+                    "<64-character lowercase SHA-256>",
+                )
+                continue
+            if relative in result:
+                _record(
+                    differences,
+                    f"{prefix}.paths.{relative}",
+                    result[relative].difference_id,
+                    difference_id,
+                )
+                continue
+            result[relative] = PackageOnlyAdaptation(
+                difference_id=difference_id,
+                web_sha256=web_sha,
+                package_sha256=package_sha,
+            )
+    return result
+
+
 def _compare_intentional_differences(
     authority: dict[str, Any],
     snapshot: dict[str, Any],
@@ -392,12 +526,21 @@ def _compare_intentional_differences(
         path="intentional_differences",
         differences=differences,
     )
-    _compare_value(
-        sorted(web),
-        sorted(package),
-        path="intentional_differences.ids",
-        differences=differences,
-    )
+    for difference_id in sorted(set(web) - set(package)):
+        _record(
+            differences,
+            f"intentional_differences.{difference_id}",
+            web[difference_id],
+            "<missing>",
+        )
+    for difference_id in sorted(set(package) - set(web)):
+        if package[difference_id].get("package_only") is not True:
+            _record(
+                differences,
+                f"intentional_differences.{difference_id}",
+                "<missing>",
+                package[difference_id],
+            )
     for difference_id in sorted(set(web) & set(package)):
         for field in ("scope", "reason"):
             _compare_value(
@@ -420,6 +563,7 @@ def compare_web_authority(
         path="schema_version",
         differences=differences,
     )
+    package_only_adaptations = _package_only_native_adaptations(snapshot, differences)
     web_workflows = _mapping(
         authority.get("workflows"),
         path="workflows",
@@ -538,7 +682,12 @@ def compare_web_authority(
             path="general_pipeline",
             differences=differences,
         )
-    _compare_native_sources(authority, snapshot, differences)
+    _compare_native_sources(
+        authority,
+        snapshot,
+        package_only_adaptations=package_only_adaptations,
+        differences=differences,
+    )
     _compare_intentional_differences(authority, snapshot, differences)
     metadata = _mapping(
         authority.get("authority"),
