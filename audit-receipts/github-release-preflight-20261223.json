@@ -1,0 +1,77 @@
+{
+  "baseline_commit": "7a27d86cd255926bd6ce8ae6ccd9da8493261214",
+  "candidate_artifacts": [
+    {
+      "bytes": 12375399,
+      "filename": "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+      "kind": "wheel",
+      "sha256": "7c67a5bb7fdad2965fe9a5cb4584d34760b6e77ae36f9752d2ca3e6310b12087"
+    },
+    {
+      "bytes": 23421010,
+      "filename": "glycornascout-0.1.0.tar.gz",
+      "kind": "sdist",
+      "sha256": "301d0e2bf4c07be8a9921335fe8a0e44034fdd56ff923aa4a54ca484a2d3457e"
+    }
+  ],
+  "candidate_build_directory": "tmp/github-release-preflight-734aca9-20261223T1140+0800",
+  "candidate_build_source_commit": "734aca9a823771a0114c026bd9584c9d47c261c6",
+  "candidate_version": "0.1.0",
+  "distribution_gate": {
+    "blocked_component": "cisbp-rna-2.00-motif-resources",
+    "publish_exit": 1,
+    "staging_exit": 0
+  },
+  "local_tag_v0_1_0": {
+    "peeled_commit": "1447525eb9f41a528f4aa2060ecca3be20557af8",
+    "status": "conflict-preserved-not-published",
+    "tag_object": "fa5cadfd167745e3a4db9d6a49597c61694f4af7"
+  },
+  "preflight_commits": [
+    "e03b01407ade02ad27b073c42fb2021ebbf3320f",
+    "734aca9a823771a0114c026bd9584c9d47c261c6"
+  ],
+  "recorded_at": "2026-12-23T11:37:30+08:00",
+  "remote_actions_performed": [],
+  "remote_main": "7a27d86cd255926bd6ce8ae6ccd9da8493261214",
+  "remote_tag_v0_1_0": null,
+  "schema_version": 1,
+  "status": {
+    "blocked": [
+      "CISBP-RNA 2.00 redistribution authorization",
+      "local v0.1.0 tag conflict"
+    ],
+    "passed": [
+      "PyPI upload path removed",
+      "draft-safe GitHub Release publication helper with direct distribution gate",
+      "Pages mixed-state migration and bilingual docs",
+      "candidate build, verification, and isolated wheel smoke"
+    ],
+    "pending_after_publication": [
+      "real GitHub Release asset verification",
+      "stable/latest Pages routing update",
+      "download-from-GitHub-Release install verification"
+    ]
+  },
+  "validation": {
+    "doctor_check_count": 40,
+    "doctor_exit": 1,
+    "doctor_expected_missing_tools": [
+      "bootstrap_receipt",
+      "native_tool:rt_stop_bowtie2",
+      "native_tool:rt_stop_bowtie2_build",
+      "native_tool:salmon",
+      "native_tool:quantifier.pl"
+    ],
+    "installed_catalog_public_workflows": 13,
+    "installed_general_pipeline_present": true,
+    "isolated_import_from_site_packages": true,
+    "mkdocs_strict": "passed: 36 bilingual pages, 5567 internal links",
+    "mypy": "passed: 36 source files",
+    "ruff": "passed",
+    "tests_release_workflows": "34 passed",
+    "twine": "passed for wheel and sdist",
+    "versioned_docs": "passed: dev, 0.1.0, latest in English and Chinese"
+  },
+  "worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217"
+}

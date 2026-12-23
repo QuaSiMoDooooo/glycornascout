@@ -665,3 +665,53 @@ remaining boundary.
   passed. No scientific code changed, no source was downloaded again, no FASTQ
   was rerun, and no production Web, MongoDB, reference asset or release tag was
   modified.
+
+
+## 2026-12-23T11:37:30+08:00 — Prepare GitHub Release distribution and audit first-release blockers
+
+- Replaced the tag-triggered PyPI publication path with a four-job GitHub
+  Release workflow (`build` -> `release-gate` -> `publish-release` ->
+  `docs-release`). `publish-release` is the only job with `contents: write`;
+  it stages missing draft assets, verifies every uploaded asset by download and
+  SHA-256 before publishing, reuses an already public release only on exact
+  hash match, and never uses `--clobber`. The helper itself executes the
+  distribution contract in publish mode before any `git` or `gh` call.
+- Removed the former PyPI upload job, OIDC permission, and release-branch
+  Pages distribution scripts. Pages now validates the rebuilt channel
+  selectively so `dev` preserves inherited `0.1.0` and `latest`, while stable
+  preserves inherited `dev`; all channels keep English and Chinese install
+  pages.
+- Recorded third-party evidence in `THIRD_PARTY_NOTICES.md` and
+  `contracts/release-distribution.json`. `wga-collapse-fastq` is approved;
+  the CISBP-RNA 2.00 motif archive is blocked pending a redistribution
+  decision. `check-release-distribution.py --mode staging` exited 0 with the
+  blocker recorded; `--mode publish` exited 1 as designed.
+- Local commits: `e03b01407ade02ad27b073c42fb2021ebbf3320f` (release workflow,
+  scripts, contracts, tests, and bilingual public docs) and
+  `734aca9a823771a0114c026bd9584c9d47c261c6` (accept build-normalized
+  `Requires-Python` metadata and add the regression).
+- Built the candidate once from exact clean commit `734aca9a823771a0114c026bd9584c9d47c261c6`.
+  The wheel is 12,375,399 bytes, SHA-256
+  `7c67a5bb7fdad2965fe9a5cb4584d34760b6e77ae36f9752d2ca3e6310b12087`;
+  the sdist is 23,421,010 bytes, SHA-256
+  `301d0e2bf4c07be8a9921335fe8a0e44034fdd56ff923aa4a54ca484a2d3457e`.
+  Both passed `twine check`; the receipt is in ignored
+  `tmp/github-release-preflight-734aca9-20261223T1140+0800/`.
+- Fresh-venv wheel smoke imported from `site-packages` without `PYTHONPATH`,
+  exposed `THIRD_PARTY_NOTICES.md`, returned 13 public catalog workflows with
+  `General Pipeline`, and produced the expected `doctor` exit 1 with five
+  missing external-tool rows and remediation text in an empty tool prefix.
+- Validation: Ruff and format passed; `mypy --strict src` passed for 36 files;
+  `tests/test_release_workflows.py` passed 34 tests; strict MkDocs built 36
+  bilingual pages and 5,567 internal links; versioned `dev`/`0.1.0`/`latest`
+  routes passed.
+- Read-only remote check: `main` remains
+  `7a27d86cd255926bd6ce8ae6ccd9da8493261214`, and remote `v0.1.0` is absent.
+  The historical local annotated tag `v0.1.0` resolves to old commit
+  `1447525eb9f41a528f4aa2060ecca3be20557af8`; it was preserved and not pushed.
+  Release publication remains blocked by the CISBP-RNA decision and by the
+  required explicit choice for the version/tag conflict.
+- Concise first-release assessment:
+  `audit-receipts/github-release-preflight-20261223.md` and `.json`.
+  No push, tag creation, GitHub Release, Pages deployment, PyPI/TestPyPI
+  upload, production Web update, FASTQ rerun, or reference change occurred.
