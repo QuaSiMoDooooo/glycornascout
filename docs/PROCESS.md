@@ -718,3 +718,65 @@ remaining boundary.
   `audit-receipts/github-release-preflight-20261223.md` and `.json`.
   No push, tag creation, GitHub Release, Pages deployment, PyPI/TestPyPI
   upload, production Web update, FASTQ rerun, or reference change occurred.
+
+
+## 2026-12-23T12:41:30+08:00 — Prepare CISBP-RNA Motif libraries on demand for 0.1.1
+
+- Removed the bundled CISBP-RNA 2.00 archive from the package runtime and
+  added explicit local preparation through `glycornascout motif-library
+  prepare`, the Python API `prepare_motif_library`, and the content-addressed
+  cache under `motif-libraries/CISBP-RNA/2.00/<species>/<content-sha256>`.
+  Preparation accepts the official merged Bulk-download ZIP or an extracted
+  `RBP_Information.txt` plus `pwms/` directory, validates species, release,
+  direct/inferred evidence, nonempty matrix rows, and motif IDs, and
+  atomically publishes a validated library without overwriting a separate
+  valid cache.
+- AME/FIMO require a prepared or explicit library and fail before analysis
+  output with actionable guidance; STREME-only works with an empty cache and
+  no library. Explicit `--motif-resource-dir` / `resource_directory` takes
+  precedence over the prepared cache. `doctor` reports the library as
+  optional (`required: false`) while preserving core runtime exit semantics.
+- The recorded official ZIP has SHA-256
+  `e1e764401a5154a2353095af6869c7d5ff4a2e8cbf2dbf3b90d9009d2b41f25c`
+  and table digest
+  `7d351a25b67b85556e6a522b286cfca6d35ea5b9ea191fb13b2176933198475e`.
+  Human preparation reports 639 metadata IDs, 40 empty PWM files, and 599
+  valid motifs; all 599 source IDs, D/I labels, RBP names, source types, and
+  matrices match the historical bundled Human library (intersection 599,
+  additions 0, removals 0, direct 554, inferred 45).
+- Installed isolated-wheel validation ran AME/FIMO on the small site fixture
+  (exit 0, 599 FIMO records), RNA-level FIMO (exit 0, 599 records), and
+  STREME-only from an empty cache (exit 0, 5 records). Explicit legacy
+  resource precedence, missing-library guidance, wrong-species rejection,
+  corrupted-cache rejection, and repair without changing a separate valid
+  cache were verified. The first absence assertion treated the normal
+  `.plan` as analysis output; rerunning with a separate `--plan-dir`
+  confirmed only plan files are written before the missing-library failure.
+- The 0.1.1 distribution contract marks `wga-collapse-fastq` approved and
+  `cisbp-rna-2.00-motif-resources` external with redistribution forbidden,
+  preserving the historical blocked review. Staging and publish-mode gates
+  passed on the frozen source, wheel, sdist, and strict-built site
+  (`checked 2 distribution components; blocked=none; external=cisbp-rna-2.00-motif-resources`).
+- Frozen source commit `92d13cc1cf0f43633ca2c545020f2635ced64f00` produced
+  one build chain from `git archive` -> sdist -> unpacked sdist -> wheel:
+  wheel `glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl`
+  (5,866,475 bytes; SHA-256
+  `9933f5ddf28422d9a15522b4c9b9c86e5461e69cb3fd99727e87c395af9dde26`) and
+  sdist `glycornascout-0.1.1.tar.gz` (16,926,705 bytes; SHA-256
+  `4817fbe2f882e61548da6680b60d938466d8cf481692763b80ec260739c5395a`);
+  `twine check` and the artifact receipt passed. The isolated wheel imported
+  from `site-packages`, exposed 13 public workflows including General
+  Pipeline, 12 native template workflows, and 7 core species (84 pairs).
+- Validation: targeted affected suite 533 tests passed; Ruff check and format
+  passed; `mypy --strict src` passed (37 files); strict MkDocs passed; 36
+  bilingual pages and 5,597 links verified; versioned docs verified `dev`,
+  `0.1.1`, and `latest`; `git diff --check` passed.
+- Local annotated tag `v0.1.0` remains unchanged
+  (`fa5cadfd167745e3a4db9d6a49597c61694f4af7`, peeled commit
+  `1447525eb9f41a528f4aa2060ecca3be20557af8`); no `v0.1.1` tag exists.
+  No push, tag creation, GitHub Release/draft, Pages deployment,
+  PyPI/TestPyPI upload, formal Web change, CISBP-RNA download, FASTQ rerun,
+  or reference change occurred.
+- Receipts: `audit-receipts/cisbp-rna-2.00-motif-library-20261223.md` and
+  `.json`; `audit-receipts/github-release-preflight-0.1.1-20261223.md` and
+  `.json`.

@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T12:41:30+08:00",
+  "source_commit": "92d13cc1cf0f43633ca2c545020f2635ced64f00",
+  "source_archive": {
+    "filename": "CISBP-RNA_entire_RBPinfo_PWMs.zip",
+    "path": "/mnt/raid/wutian/project/GlycoRNA_webserver/test/tool-motif-analysis/reference/rbp-motifs/CISBP-RNA_entire_RBPinfo_PWMs.zip",
+    "bytes": 14268269,
+    "sha256": "e1e764401a5154a2353095af6869c7d5ff4a2e8cbf2dbf3b90d9009d2b41f25c",
+    "table_sha256": "7d351a25b67b85556e6a522b286cfca6d35ea5b9ea191fb13b2176933198475e",
+    "network_download_performed": false
+  },
+  "prepared_library": {
+    "library": "CISBP-RNA",
+    "release": "2.00",
+    "species": "Homo_sapiens",
+    "species_public": "human",
+    "metadata_motif_count": 639,
+    "empty_pwm_motif_count": 40,
+    "motif_count": 599,
+    "direct_motif_count": 554,
+    "inferred_motif_count": 45,
+    "content_sha256": "5671bb87db2e44e96074b3c1f5f633bd77735946351ee21a184b5a07b9af701f",
+    "manifest_sha256": "77ff8ec8bfa2f477fa3efb94f6ad25e8479af732e40abe504eeb7dfecf6285e3",
+    "cache_location": "tmp/cisbp-rna-011-preflight-20261223-1/cache/motif-libraries/CISBP-RNA/2.00/Homo_sapiens/5671bb87db2e44e96074b3c1f5f633bd77735946351ee21a184b5a07b9af701f"
+  },
+  "parity_with_historical_bundled_library": {
+    "historical_archive_sha256": "3daba3c872f6e5889663fa6c096983893b436c7f0430adf1913b7b56aaafc3c6",
+    "old_source_id_count": 599,
+    "new_source_id_count": 599,
+    "intersection_count": 599,
+    "new_only_count": 0,
+    "old_only_count": 0,
+    "direct_motif_count": 554,
+    "inferred_motif_count": 45,
+    "fields_checked": [
+      "source_id",
+      "rbp",
+      "evidence",
+      "source_types",
+      "matrix"
+    ],
+    "field_difference_count": 0
+  },
+  "installed_wheel_runs": {
+    "import_source": "tmp/cisbp-rna-011-preflight-20261223-1/venv/lib/python3.11/site-packages/glycornascout/__init__.py",
+    "tool_prefix": "/mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist/tmp/final-third-party-acceptance-20261211/native-tools-multienv-active",
+    "tools": {
+      "meme": "5.5.8",
+      "ame": "5.5.8",
+      "fimo": "5.5.8",
+      "streme": "5.5.8"
+    },
+    "site_explicit_prepared_ame_fimo": {
+      "exit_code": 0,
+      "wall_seconds": 4.04,
+      "max_rss_kib": 127064,
+      "methods": [
+        "ame",
+        "fimo"
+      ],
+      "fimo_records": 599,
+      "ame_records": 0,
+      "top_fimo_motif": "M00574_2_00"
+    },
+    "rna_level_fimo": {
+      "exit_code": 0,
+      "wall_seconds": 2.86,
+      "max_rss_kib": 122652,
+      "methods": [
+        "fimo"
+      ],
+      "motif_mode": "rna",
+      "fimo_records": 599
+    },
+    "streme_only_empty_library_cache": {
+      "exit_code": 0,
+      "wall_seconds": 3.97,
+      "max_rss_kib": 117216,
+      "methods": [
+        "streme"
+      ],
+      "library": null,
+      "streme_records": 5,
+      "top_consensus": "CGAUCG"
+    },
+    "explicit_resource_precedence": {
+      "exit_code": 0,
+      "library_source_sha256": "7d351a25b67b85556e6a522b286cfca6d35ea5b9ea191fb13b2176933198475e",
+      "prepared_cache_source_sha256": "e1e764401a5154a2353095af6869c7d5ff4a2e8cbf2dbf3b90d9009d2b41f25c",
+      "explicit_directory_won": true
+    }
+  },
+  "failure_boundaries": {
+    "missing_prepared_library": {
+      "exit_code": 1,
+      "analysis_output_absent": true,
+      "plan_files": [
+        ".plan/config.json",
+        ".plan/effective.json"
+      ],
+      "message": "Motif library is unavailable for Homo_sapiens. Prepare CISBP-RNA 2.00 locally with `glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip`, or pass --motif-resource-dir."
+    },
+    "wrong_species_explicit_library": {
+      "exit_code": 1,
+      "analysis_output_absent": true,
+      "message": "Motif resource directory is invalid: Motif library contains Homo_sapiens, not requested species Mus_musculus"
+    },
+    "corrupt_prepared_library": {
+      "exit_code": 1,
+      "analysis_output_absent": true,
+      "message": "Prepared Motif library is invalid: Motif library file digest changed: libraries/Homo_sapiens.json. Re-run `glycornascout motif-library prepare`."
+    },
+    "recovery": {
+      "repair_exit_code": 0,
+      "reused": false,
+      "motif_count": 599,
+      "separate_valid_cache_unchanged": true
+    }
+  },
+  "doctor": {
+    "checks": 40,
+    "empty_cache": {
+      "exit_code": 1,
+      "motif_resources": {
+        "status": "missing",
+        "required": false
+      },
+      "required_failure": "bootstrap_receipt"
+    },
+    "prepared_cache": {
+      "exit_code": 1,
+      "motif_resources": {
+        "status": "ok",
+        "required": false,
+        "available": [
+          "human"
+        ]
+      },
+      "required_failure": "bootstrap_receipt"
+    }
+  },
+  "verification_notes": {
+    "initial_smoke_assertion": "The first absence assertion treated the whole --out tree as analysis output and failed because the public CLI first writes --out/.plan/config.json and effective.json.",
+    "resolution": "Reran with an independent --plan-dir; the plan files were written there and the analysis output directory remained absent.",
+    "scientific_scope": "Installed wheel, existing small motif fixture, existing local MEME/AME/FIMO/STREME tools, and the verified local official CISBP-RNA ZIP. No FASTQ run, network download, reference build, or production service change."
+  },
+  "receipts": {
+    "human_readable": "audit-receipts/cisbp-rna-2.00-motif-library-20261223.md"
+  }
+}

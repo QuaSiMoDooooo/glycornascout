@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T12:41:30+08:00",
+  "candidate_version": "0.1.1",
+  "candidate_source_commit": "92d13cc1cf0f43633ca2c545020f2635ced64f00",
+  "candidate_build_directory": "tmp/cisbp-rna-011-preflight-20261223-1",
+  "candidate_artifacts": [
+    {
+      "filename": "glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+      "kind": "wheel",
+      "bytes": 5866475,
+      "sha256": "9933f5ddf28422d9a15522b4c9b9c86e5461e69cb3fd99727e87c395af9dde26"
+    },
+    {
+      "filename": "glycornascout-0.1.1.tar.gz",
+      "kind": "sdist",
+      "bytes": 16926705,
+      "sha256": "4817fbe2f882e61548da6680b60d938466d8cf481692763b80ec260739c5395a"
+    }
+  ],
+  "release_receipt_sha256": "65e68674f1aaf78bbcc9ac05b7c1ac2aa75237a748c6b1c11f84d932244c534a",
+  "build_chain": [
+    "git archive 92d13cc1cf0f43633ca2c545020f2635ced64f00",
+    "python -m build --sdist --no-isolation",
+    "unpack glycornascout-0.1.1.tar.gz",
+    "python -m build --wheel --no-isolation from unpacked sdist",
+    "twine check dist/*",
+    "verify-release-artifacts.py --source-commit 92d13cc..."
+  ],
+  "installed_smoke": {
+    "isolated_python": "3.11",
+    "import_path": "tmp/cisbp-rna-011-preflight-20261223-1/venv/lib/python3.11/site-packages/glycornascout/__init__.py",
+    "distribution_version": "0.1.1",
+    "cli_version": "0.1.1",
+    "public_workflows": 13,
+    "general_pipeline_present": true,
+    "native_template_workflows": 12,
+    "core_species": 7,
+    "native_workflow_species_pairs": 84,
+    "third_party_notice_in_wheel": true,
+    "third_party_notice_in_sdist": true
+  },
+  "distribution_gate": {
+    "contract_version": "0.1.1",
+    "components": 2,
+    "blocked": [],
+    "external": [
+      "cisbp-rna-2.00-motif-resources"
+    ],
+    "external_redistribution": "forbidden",
+    "staging_exit": 0,
+    "publish_exit": 0,
+    "scanned": [
+      "frozen source tree",
+      "wheel",
+      "sdist",
+      "strict-built site"
+    ],
+    "cisbp_rna_payload_present": false
+  },
+  "motif_library_evidence": {
+    "receipt_json": "audit-receipts/cisbp-rna-2.00-motif-library-20261223.json",
+    "receipt_markdown": "audit-receipts/cisbp-rna-2.00-motif-library-20261223.md",
+    "official_zip_sha256": "e1e764401a5154a2353095af6869c7d5ff4a2e8cbf2dbf3b90d9009d2b41f25c",
+    "metadata_ids": 639,
+    "empty_pwm_files": 40,
+    "valid_motifs": 599,
+    "historical_intersection": 599,
+    "historical_field_differences": 0,
+    "direct_motifs": 554,
+    "inferred_motifs": 45,
+    "site_ame_fimo_exit": 0,
+    "rna_fimo_exit": 0,
+    "streme_only_empty_cache_exit": 0,
+    "missing_library_exit": 1,
+    "corrupt_library_exit": 1,
+    "wrong_species_exit": 1
+  },
+  "validation": {
+    "targeted_pytest": {
+      "collected": 533,
+      "exit_code": 0
+    },
+    "ruff_check_exit_code": 0,
+    "ruff_format_check": "122 files already formatted",
+    "mypy_strict": {
+      "source_files": 37,
+      "exit_code": 0
+    },
+    "mkdocs_strict_exit_code": 0,
+    "bilingual_pages": 36,
+    "internal_links": 5597,
+    "verify_docs_i18n_exit_code": 0,
+    "verify_versioned_docs": "verified dev, 0.1.1, latest in English and Chinese",
+    "twine_check": "passed for wheel and sdist",
+    "git_diff_check": "passed"
+  },
+  "local_tags": {
+    "v0.1.0": {
+      "tag_object": "fa5cadfd167745e3a4db9d6a49597c61694f4af7",
+      "peeled_commit": "1447525eb9f41a528f4aa2060ecca3be20557af8",
+      "status": "historical-local-object-preserved"
+    },
+    "v0.1.1": null
+  },
+  "release_readiness": {
+    "passed": [
+      "source commit frozen before artifact build",
+      "single sdist -> wheel build chain",
+      "receipt bound to source commit and exact artifact bytes",
+      "isolated installed-wheel import and public catalog smoke",
+      "PyPI/TestPyPI upload path remains disabled by existing release workflow tests",
+      "CISBP-RNA data removed from source, wheel, sdist and rendered site",
+      "optional Motif library path verified on installed wheel",
+      "documentation, release artifacts and source distribution gates pass"
+    ],
+    "unverified_until_explicit_remote_release": [
+      "push of candidate and receipt commits",
+      "creation and remote publication of the v0.1.1 tag at the verified source commit",
+      "real GitHub Release asset upload and download verification",
+      "stable/latest Pages route deployment",
+      "fresh install from the public GitHub Release URL"
+    ],
+    "remote_actions_performed": []
+  },
+  "next_release_steps": [
+    "Obtain explicit authorization for the remote push and tag/release actions.",
+    "Verify remote main has not diverged, push the reviewed commits without force, and confirm no PyPI/TestPyPI job exists.",
+    "Create v0.1.1 exactly at 92d13cc1cf0f43633ca2c545020f2635ced64f00; do not push existing historical tag objects or use --tags.",
+    "Run the trusted tag workflow, retain its draft asset verification, and publish the GitHub Release with the exact wheel, sdist, SHA256SUMS and receipt.",
+    "Confirm the stable Pages transaction exposes 0.1.1 and latest while preserving inherited dev and historical 0.1.0 pages.",
+    "Download the public Release wheel into a fresh environment, verify its SHA-256, install it and repeat the installed catalog/import smoke."
+  ],
+  "worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "receipts": {
+    "human_readable": "audit-receipts/github-release-preflight-0.1.1-20261223.md"
+  }
+}
