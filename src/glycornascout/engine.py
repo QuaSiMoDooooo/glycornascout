@@ -64,6 +64,7 @@ from glycornascout.general_runtime import (
 from glycornascout.logging import get_logger
 from glycornascout.paths import assert_physical_paths_disjoint
 from glycornascout.report import generate_result_report
+from glycornascout.result_annotation_compat import refresh_cell24_annotations
 from glycornascout.result_contract import (
     PUBLIC_RESULT_DIRECTORY,
     build_artifact_inventory,
@@ -1628,6 +1629,7 @@ class WebserverEngine:
                     config.threads,
                     runner=self._runner,
                 )
+            refresh_cell24_annotations(output, public_design, bound)
             _publish_result_sections(output, public_design, cfg)
             repository = ResultRepository(
                 output,
