@@ -1093,3 +1093,34 @@ remaining boundary.
   and `independent-autobuild-installed-contract-20261223` (`.json` and `.md`).
 - No push, tag, GitHub Release, PyPI/TestPyPI/Bioconda publication, Pages deployment,
   or formal Web, MongoDB, production reference, or original FASTQ modification occurred.
+
+## 2026-12-23T22:53:54+08:00 - Human Auto-build proxy continuation stopped at ensembl.tsv
+
+- Continued the installed-wheel Human Auto-build cold start on `biotree_tang_12`
+  using the preserved source-download cache (17,879,689 B `.part`, 16,783,689 B checkpoint,
+  strong ETag `"37d18890-64db15b4e0e65"`) and a per-command
+  `http_proxy=https_proxy=http://127.0.0.1:17890`; no global proxy setting was changed.
+  The proxy probe returned HTTP 206 for a 1 MiB Range at 312,779 bytes/s.
+- A new output directory
+  `runs/e-autobuild-human-proxy-download-20261223T185527+0800` was used. At intentional
+  stop, 9 of 13 sources were verified (genome 936,478,864 B; GTF 145,778,890 B; RNAcentral
+  sequences 703,029,348 B; RNAcentral BED 59,164,937 B; NCBI assembly report 80,454 B;
+  miRBase mapping 5,372,560 B; GtRNAdb mapping 44,085,504 B; RefSeq mapping 6,759,313 B;
+  Rfam mapping 324,064,825 B), totaling 2,224,814,695 B.
+- `ensembl.tsv` reached attempt 8 with
+  `_ssl.c:984: The handshake operation timed out` from offset 180,154,262 B. Attempt 9
+  resumed with `If-Range` and HTTP 206, advancing the checkpoint to 196,937,881 B
+  (207,817,881 B on disk of 252,931,314 B target) before the coordinator requested a stop.
+  Metadata remained `status=downloading`; no `.part`, status, or checksum was manually edited.
+  The three miRBase sources (`mature.fa`, `hairpin.fa`, `hsa.gff3`) were not started.
+- The download ran 3:55:54 (18:55:27 to 22:51:23 +08:00), peak RSS 75,840 KiB, CPU 0%.
+  It was terminated with SIGTERM (signal 15; exit equivalent 143). Five-minute progress
+  records are in `logs/e-autobuild-human-proxy-monitor.tsv`. Because the download did not
+  finish, no `--build --offline`, ZIP/manifest/integrity check, or Human identify smoke was
+  run; no Dog/Chicken download was started after the stop instruction; no FASTQ was rerun.
+- Resource final state: test root about 14 GiB; quota 445,116,342,272 /
+  1,073,741,824,000 B used, 58.55% free; no task process remained.
+- Receipts: `audit-receipts/independent-autobuild-human-proxy-20261223.json` and `.md`
+  (also `/home/data/t120455/tmp/glycornascout-test/receipts/`). No package source code
+  changed; no push, tag, Release, PyPI/TestPyPI/Bioconda, Pages, formal Web, database,
+  production reference, or original FASTQ modification occurred.

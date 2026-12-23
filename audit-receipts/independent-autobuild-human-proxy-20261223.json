@@ -1,0 +1,940 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T22:53:19+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "package_head_before_receipt_commit": "ea990c4e9191251ed9f1d0ded74d0b19932935fd",
+  "wheel_sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d",
+  "package_version": "0.1.1",
+  "scenario": "Human official-source Auto-build through the local HTTP proxy",
+  "status": "blocked_incomplete",
+  "result": "The installed wheel resumed from the preserved cache and verified 9 of 13 official sources. ensembl.tsv reached attempt 8 with an SSL handshake timeout, then attempt 9 resumed with HTTP 206; per coordinator instruction the process was stopped before completion. Reference build, integrity and identify smoke were therefore not run.",
+  "proxy": {
+    "scope": "per-command environment only",
+    "http_proxy": "http://127.0.0.1:17890",
+    "https_proxy": "http://127.0.0.1:17890",
+    "probe": {
+      "url": "https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+      "range_bytes_requested": 1048576,
+      "http_status": 206,
+      "bytes_downloaded": 1048576,
+      "seconds": 30,
+      "speed_bytes_per_second": 312779
+    }
+  },
+  "command": {
+    "text": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/bin/glycornascout reference --workflow \"GlycoRNA RT-stop mapping\" --species human --out /home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800 --download",
+    "timeout_seconds": 21600,
+    "started_at": "2026-12-23T18:55:27+08:00",
+    "stopped_at": "2026-12-23T22:51:23+08:00",
+    "elapsed": "3:55:54",
+    "exit_code": 143,
+    "exit_code_basis": "intentional SIGTERM; /usr/bin/time reports signal 15",
+    "max_rss_kb": 75840,
+    "cpu_percent": 0,
+    "stderr_bytes": 0
+  },
+  "resume": {
+    "preserved_initial_partial_bytes": 17879689,
+    "first_source_resumed_from_checkpoint": 16783689,
+    "first_source_etag_before_proxy_run": "\"37d18890-64db15b4e0e65\"",
+    "first_source_verified": true,
+    "first_source_attempt": {
+      "attempt": 2,
+      "completed_offset": 936478864,
+      "if_range": "\"37d18890-64db15b4e0e65\"",
+      "outcome": "success",
+      "pid": 2587789,
+      "received_bytes": 46183943,
+      "requested_offset": 17879689,
+      "started_at": "2026-12-23T10:55:29.631589+00:00",
+      "status_code": 206
+    },
+    "note": "The prior .part and metadata were reused; the source cache was not deleted or rebuilt from zero."
+  },
+  "source_summary": {
+    "planned": 13,
+    "verified": 9,
+    "partial": 1,
+    "not_started": 3,
+    "verified_bytes": 2224814695,
+    "target_total_bytes": 2492069288,
+    "cache_bytes": 2432657993
+  },
+  "sources": [
+    {
+      "source_id": "ensembl-human-genome",
+      "role": "source__ensembl-human-genome",
+      "filename": "Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+      "format": "fasta.gz",
+      "expected_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+      "official_urls": [
+        "https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.toplevel.fa.gz"
+      ],
+      "status": "verified",
+      "offset_bytes": 936478864,
+      "total_bytes": 936478864,
+      "etag": "\"37d18890-64db15b4e0e65\"",
+      "attempt_count": 2,
+      "last_attempt": {
+        "attempt": 2,
+        "completed_offset": 936478864,
+        "if_range": "\"37d18890-64db15b4e0e65\"",
+        "outcome": "success",
+        "pid": 2587789,
+        "received_bytes": 46183943,
+        "requested_offset": 17879689,
+        "started_at": "2026-12-23T10:55:29.631589+00:00",
+        "status_code": 206
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "pending",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": null,
+          "message": null,
+          "started_at": "2026-12-23T10:32:02.898859+00:00"
+        },
+        {
+          "attempt": 2,
+          "outcome": "success",
+          "status_code": 206,
+          "requested_offset": 17879689,
+          "received_bytes": 46183943,
+          "message": null,
+          "started_at": "2026-12-23T10:55:29.631589+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/3fdb6c8d50ca5a4b28099d7aad71537f/Homo_sapiens.GRCh38.dna.toplevel.fa.gz.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/3fdb6c8d50ca5a4b28099d7aad71537f/Homo_sapiens.GRCh38.dna.toplevel.fa.gz.part",
+      "partial_file_bytes": 936478864,
+      "staged_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/source/ensembl_human_genome-47321265eb303dc7/Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+      "staged_bytes": 936478864
+    },
+    {
+      "source_id": "ensembl-human-gtf",
+      "role": "source__ensembl-human-gtf",
+      "filename": "Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz",
+      "format": "gtf.gz",
+      "expected_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+      "official_urls": [
+        "https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz"
+      ],
+      "status": "verified",
+      "offset_bytes": 145778890,
+      "total_bytes": 145778890,
+      "etag": "\"8b068ca-64defadecee37\"",
+      "attempt_count": 2,
+      "last_attempt": {
+        "attempt": 2,
+        "completed_offset": 145778890,
+        "if_range": "\"8b068ca-64defadecee37\"",
+        "outcome": "success",
+        "pid": 2587789,
+        "received_bytes": 27182336,
+        "requested_offset": 51487690,
+        "started_at": "2026-12-23T11:55:33.922173+00:00",
+        "status_code": 206
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "transport_error",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": 51487690,
+          "message": "peer closed connection without sending complete message body (received 51487690 bytes, expected 145778890)",
+          "started_at": "2026-12-23T11:51:39.757096+00:00"
+        },
+        {
+          "attempt": 2,
+          "outcome": "success",
+          "status_code": 206,
+          "requested_offset": 51487690,
+          "received_bytes": 27182336,
+          "message": null,
+          "started_at": "2026-12-23T11:55:33.922173+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/5223f1171f9172d56b58b46871064e10/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/5223f1171f9172d56b58b46871064e10/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz.part",
+      "partial_file_bytes": 145778890,
+      "staged_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/source/ensembl_human_gtf-73f8ef0bfb2c1823/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz",
+      "staged_bytes": 145778890
+    },
+    {
+      "source_id": "rnacentral-human-sequences",
+      "role": "source__rnacentral-human-sequences",
+      "filename": "homo_sapiens.fasta.gz",
+      "format": "fasta.gz",
+      "expected_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+      "official_urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/sequences/by-species/vertebrates/homo_sapiens.fasta.gz"
+      ],
+      "status": "verified",
+      "offset_bytes": 703029348,
+      "total_bytes": 703029348,
+      "etag": "\"29e76064-65d40ecb97c3f\"",
+      "attempt_count": 10,
+      "last_attempt": {
+        "attempt": 10,
+        "completed_offset": 703029348,
+        "if_range": "\"29e76064-65d40ecb97c3f\"",
+        "outcome": "success",
+        "pid": 2587789,
+        "received_bytes": 27675435,
+        "requested_offset": 675353913,
+        "started_at": "2026-12-23T13:05:06.648770+00:00",
+        "status_code": 206
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "transport_error",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": 25415689,
+          "message": "peer closed connection without sending complete message body (received 25415689 bytes, expected 703029348)",
+          "started_at": "2026-12-23T12:03:47.022845+00:00"
+        },
+        {
+          "attempt": 2,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 25415689,
+          "received_bytes": 6727626,
+          "message": "peer closed connection without sending complete message body (received 6727626 bytes, expected 67108864)",
+          "started_at": "2026-12-23T12:06:42.251612+00:00"
+        },
+        {
+          "attempt": 3,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 99252179,
+          "received_bytes": 4055626,
+          "message": "peer closed connection without sending complete message body (received 4055626 bytes, expected 67108864)",
+          "started_at": "2026-12-23T12:10:22.993452+00:00"
+        },
+        {
+          "attempt": 4,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 103307805,
+          "received_bytes": 41255625,
+          "message": "peer closed connection without sending complete message body (received 41255625 bytes, expected 67108864)",
+          "started_at": "2026-12-23T12:11:11.768374+00:00"
+        },
+        {
+          "attempt": 5,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 144563430,
+          "received_bytes": 51487625,
+          "message": "peer closed connection without sending complete message body (received 51487625 bytes, expected 67108864)",
+          "started_at": "2026-12-23T12:16:47.003747+00:00"
+        },
+        {
+          "attempt": 6,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 330268783,
+          "received_bytes": 41487625,
+          "message": "peer closed connection without sending complete message body (received 41487625 bytes, expected 67108864)",
+          "started_at": "2026-12-23T12:24:24.814871+00:00"
+        },
+        {
+          "attempt": 7,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 438865272,
+          "received_bytes": 59263625,
+          "message": "peer closed connection without sending complete message body (received 59263625 bytes, expected 67108864)",
+          "started_at": "2026-12-23T12:36:52.539093+00:00"
+        },
+        {
+          "attempt": 8,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 498128897,
+          "received_bytes": 28415663,
+          "message": "peer closed connection without sending complete message body (received 28415663 bytes, expected 67108864)",
+          "started_at": "2026-12-23T12:47:31.130264+00:00"
+        },
+        {
+          "attempt": 9,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 593653424,
+          "received_bytes": 14591625,
+          "message": "peer closed connection without sending complete message body (received 14591625 bytes, expected 42267060)",
+          "started_at": "2026-12-23T13:00:32.708349+00:00"
+        },
+        {
+          "attempt": 10,
+          "outcome": "success",
+          "status_code": 206,
+          "requested_offset": 675353913,
+          "received_bytes": 27675435,
+          "message": null,
+          "started_at": "2026-12-23T13:05:06.648770+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/5060780eceb270c3c14577354773ceb6/homo_sapiens.fasta.gz.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/5060780eceb270c3c14577354773ceb6/homo_sapiens.fasta.gz.part",
+      "partial_file_bytes": 703029348,
+      "staged_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/source/rnacentral_human_sequences-92ff9baa1ad76040/homo_sapiens.fasta.gz",
+      "staged_bytes": 703029348
+    },
+    {
+      "source_id": "rnacentral-human-bed",
+      "role": "source__rnacentral-human-bed",
+      "filename": "homo_sapiens.GRCh38.bed.gz",
+      "format": "bed.gz",
+      "expected_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+      "official_urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/genome_coordinates/bed/homo_sapiens.GRCh38.bed.gz"
+      ],
+      "status": "verified",
+      "offset_bytes": 59164937,
+      "total_bytes": 59164937,
+      "etag": "\"386c909-65e560462d177\"",
+      "attempt_count": 3,
+      "last_attempt": {
+        "attempt": 3,
+        "completed_offset": 59164937,
+        "if_range": "\"386c909-65e560462d177\"",
+        "outcome": "success",
+        "pid": 2587789,
+        "received_bytes": 12077617,
+        "requested_offset": 47087320,
+        "started_at": "2026-12-23T13:14:00.419329+00:00",
+        "status_code": 206
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "transport_error",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": 32239691,
+          "message": "peer closed connection without sending complete message body (received 32239691 bytes, expected 59164937)",
+          "started_at": "2026-12-23T13:08:34.752928+00:00"
+        },
+        {
+          "attempt": 2,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 32239691,
+          "received_bytes": 14847629,
+          "message": "peer closed connection without sending complete message body (received 14847629 bytes, expected 26925246)",
+          "started_at": "2026-12-23T13:13:27.913042+00:00"
+        },
+        {
+          "attempt": 3,
+          "outcome": "success",
+          "status_code": 206,
+          "requested_offset": 47087320,
+          "received_bytes": 12077617,
+          "message": null,
+          "started_at": "2026-12-23T13:14:00.419329+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/da00f348c899cdabd8fa09f1383ca720/homo_sapiens.GRCh38.bed.gz.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/da00f348c899cdabd8fa09f1383ca720/homo_sapiens.GRCh38.bed.gz.part",
+      "partial_file_bytes": 59164937,
+      "staged_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/source/rnacentral_human_bed-74e7d1febf929c1b/homo_sapiens.GRCh38.bed.gz",
+      "staged_bytes": 59164937
+    },
+    {
+      "source_id": "ncbi-human-assembly-report",
+      "role": "source__ncbi-human-assembly-report",
+      "filename": "GCA_000001405.29_GRCh38.p14_assembly_report.txt",
+      "format": "text",
+      "expected_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+      "official_urls": [
+        "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.29_GRCh38.p14/GCA_000001405.29_GRCh38.p14_assembly_report.txt"
+      ],
+      "status": "verified",
+      "offset_bytes": 80454,
+      "total_bytes": 80454,
+      "etag": null,
+      "attempt_count": 1,
+      "last_attempt": {
+        "attempt": 1,
+        "completed_offset": 80454,
+        "if_range": null,
+        "outcome": "success",
+        "pid": 2587789,
+        "received_bytes": 80454,
+        "requested_offset": 0,
+        "started_at": "2026-12-23T13:15:53.585386+00:00",
+        "status_code": 200
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "success",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": 80454,
+          "message": null,
+          "started_at": "2026-12-23T13:15:53.585386+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/3776352219ee7d32d93525c60c6c4d07/GCA_000001405.29_GRCh38.p14_assembly_report.txt.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/3776352219ee7d32d93525c60c6c4d07/GCA_000001405.29_GRCh38.p14_assembly_report.txt.part",
+      "partial_file_bytes": 80454,
+      "staged_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/source/ncbi_human_assembly_report-d19c744fef06d36b/GCA_000001405.29_GRCh38.p14_assembly_report.txt",
+      "staged_bytes": 80454
+    },
+    {
+      "source_id": "rnacentral-mapping-mirbase",
+      "role": "source__rnacentral-mapping-mirbase",
+      "filename": "mirbase.tsv",
+      "format": "tsv",
+      "expected_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+      "official_urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/mirbase.tsv"
+      ],
+      "status": "verified",
+      "offset_bytes": 5372560,
+      "total_bytes": 5372560,
+      "etag": "\"51fa90-65d3f9d873f28\"",
+      "attempt_count": 1,
+      "last_attempt": {
+        "attempt": 1,
+        "completed_offset": 5372560,
+        "if_range": null,
+        "outcome": "success",
+        "pid": 2587789,
+        "received_bytes": 5372560,
+        "requested_offset": 0,
+        "started_at": "2026-12-23T13:15:57.330184+00:00",
+        "status_code": 200
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "success",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": 5372560,
+          "message": null,
+          "started_at": "2026-12-23T13:15:57.330184+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/f49b5614b48778ca0d4a58e49fc3195a/mirbase.tsv.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/f49b5614b48778ca0d4a58e49fc3195a/mirbase.tsv.part",
+      "partial_file_bytes": 5372560,
+      "staged_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/source/rnacentral_mapping_mirbase-2aeb08919d080396/mirbase.tsv",
+      "staged_bytes": 5372560
+    },
+    {
+      "source_id": "rnacentral-mapping-gtrnadb",
+      "role": "source__rnacentral-mapping-gtrnadb",
+      "filename": "gtrnadb.tsv",
+      "format": "tsv",
+      "expected_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+      "official_urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/gtrnadb.tsv"
+      ],
+      "status": "verified",
+      "offset_bytes": 44085504,
+      "total_bytes": 44085504,
+      "etag": "\"2a0b100-65d3f9d86b216\"",
+      "attempt_count": 1,
+      "last_attempt": {
+        "attempt": 1,
+        "completed_offset": 44085504,
+        "if_range": null,
+        "outcome": "success",
+        "pid": 2587789,
+        "received_bytes": 44085504,
+        "requested_offset": 0,
+        "started_at": "2026-12-23T13:17:28.417766+00:00",
+        "status_code": 200
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "success",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": 44085504,
+          "message": null,
+          "started_at": "2026-12-23T13:17:28.417766+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/79f13d9d3b586cc27fd2f247eaf32c85/gtrnadb.tsv.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/79f13d9d3b586cc27fd2f247eaf32c85/gtrnadb.tsv.part",
+      "partial_file_bytes": 44085504,
+      "staged_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/source/rnacentral_mapping_gtrnadb-8929ce2a350693c4/gtrnadb.tsv",
+      "staged_bytes": 44085504
+    },
+    {
+      "source_id": "rnacentral-mapping-refseq",
+      "role": "source__rnacentral-mapping-refseq",
+      "filename": "refseq.tsv",
+      "format": "tsv",
+      "expected_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+      "official_urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/refseq.tsv"
+      ],
+      "status": "verified",
+      "offset_bytes": 6759313,
+      "total_bytes": 6759313,
+      "etag": "\"672391-65d3f9d8a1780\"",
+      "attempt_count": 1,
+      "last_attempt": {
+        "attempt": 1,
+        "completed_offset": 6759313,
+        "if_range": null,
+        "outcome": "success",
+        "pid": 2587789,
+        "received_bytes": 6759313,
+        "requested_offset": 0,
+        "started_at": "2026-12-23T13:20:13.184002+00:00",
+        "status_code": 200
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "success",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": 6759313,
+          "message": null,
+          "started_at": "2026-12-23T13:20:13.184002+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/185fd6883b857755d2509d4b005c5cf0/refseq.tsv.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/185fd6883b857755d2509d4b005c5cf0/refseq.tsv.part",
+      "partial_file_bytes": 6759313,
+      "staged_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/source/rnacentral_mapping_refseq-c53f3802c5890e32/refseq.tsv",
+      "staged_bytes": 6759313
+    },
+    {
+      "source_id": "rnacentral-mapping-rfam",
+      "role": "source__rnacentral-mapping-rfam",
+      "filename": "rfam.tsv",
+      "format": "tsv",
+      "expected_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+      "official_urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/rfam.tsv"
+      ],
+      "status": "verified",
+      "offset_bytes": 324064825,
+      "total_bytes": 324064825,
+      "etag": "\"1350d639-65d3f9d9a52f0\"",
+      "attempt_count": 15,
+      "last_attempt": {
+        "attempt": 15,
+        "completed_offset": 324064825,
+        "if_range": "\"1350d639-65d3f9d9a52f0\"",
+        "outcome": "success",
+        "pid": 2587789,
+        "received_bytes": 22308963,
+        "requested_offset": 301755862,
+        "started_at": "2026-12-23T14:10:05.797796+00:00",
+        "status_code": 206
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "transport_error",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": 112847682,
+          "message": "peer closed connection without sending complete message body (received 112847682 bytes, expected 324064825)",
+          "started_at": "2026-12-23T13:22:00.105009+00:00"
+        },
+        {
+          "attempt": 2,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 112847682,
+          "received_bytes": 6615618,
+          "message": "peer closed connection without sending complete message body (received 6615618 bytes, expected 67108864)",
+          "started_at": "2026-12-23T13:30:45.076882+00:00"
+        },
+        {
+          "attempt": 3,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 119463300,
+          "received_bytes": 26663618,
+          "message": "peer closed connection without sending complete message body (received 26663618 bytes, expected 67108864)",
+          "started_at": "2026-12-23T13:31:25.207087+00:00"
+        },
+        {
+          "attempt": 4,
+          "outcome": "transport_error",
+          "status_code": null,
+          "requested_offset": 146126918,
+          "received_bytes": null,
+          "message": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1001)",
+          "started_at": "2026-12-23T13:35:49.487201+00:00"
+        },
+        {
+          "attempt": 5,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 146126918,
+          "received_bytes": 43463618,
+          "message": "peer closed connection without sending complete message body (received 43463618 bytes, expected 67108864)",
+          "started_at": "2026-12-23T13:36:16.344897+00:00"
+        },
+        {
+          "attempt": 6,
+          "outcome": "transport_error",
+          "status_code": null,
+          "requested_offset": 189590536,
+          "received_bytes": null,
+          "message": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1001)",
+          "started_at": "2026-12-23T13:39:26.412052+00:00"
+        },
+        {
+          "attempt": 7,
+          "outcome": "transport_error",
+          "status_code": null,
+          "requested_offset": 189590536,
+          "received_bytes": null,
+          "message": "[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1001)",
+          "started_at": "2026-12-23T13:39:55.396540+00:00"
+        },
+        {
+          "attempt": 8,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 189590536,
+          "received_bytes": 48063618,
+          "message": "peer closed connection without sending complete message body (received 48063618 bytes, expected 67108864)",
+          "started_at": "2026-12-23T13:40:44.051932+00:00"
+        },
+        {
+          "attempt": 9,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 237654154,
+          "received_bytes": 2399618,
+          "message": "peer closed connection without sending complete message body (received 2399618 bytes, expected 67108864)",
+          "started_at": "2026-12-23T13:49:09.907275+00:00"
+        },
+        {
+          "attempt": 10,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 240053772,
+          "received_bytes": 7223618,
+          "message": "peer closed connection without sending complete message body (received 7223618 bytes, expected 67108864)",
+          "started_at": "2026-12-23T13:50:07.945066+00:00"
+        },
+        {
+          "attempt": 11,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 247277390,
+          "received_bytes": 71618,
+          "message": "peer closed connection without sending complete message body (received 71618 bytes, expected 67108864)",
+          "started_at": "2026-12-23T13:54:07.275237+00:00"
+        },
+        {
+          "attempt": 12,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 247349008,
+          "received_bytes": 20167618,
+          "message": "peer closed connection without sending complete message body (received 20167618 bytes, expected 67108864)",
+          "started_at": "2026-12-23T13:56:52.586432+00:00"
+        },
+        {
+          "attempt": 13,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 267516626,
+          "received_bytes": 12335618,
+          "message": "peer closed connection without sending complete message body (received 12335618 bytes, expected 56548199)",
+          "started_at": "2026-12-23T14:01:50.544162+00:00"
+        },
+        {
+          "attempt": 14,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 279852244,
+          "received_bytes": 21903618,
+          "message": "peer closed connection without sending complete message body (received 21903618 bytes, expected 44212581)",
+          "started_at": "2026-12-23T14:03:26.157210+00:00"
+        },
+        {
+          "attempt": 15,
+          "outcome": "success",
+          "status_code": 206,
+          "requested_offset": 301755862,
+          "received_bytes": 22308963,
+          "message": null,
+          "started_at": "2026-12-23T14:10:05.797796+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/f79bbaa448fd49beb743aed7c2f9384d/rfam.tsv.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/f79bbaa448fd49beb743aed7c2f9384d/rfam.tsv.part",
+      "partial_file_bytes": 324064825,
+      "staged_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/source/rnacentral_mapping_rfam-65337bdea316d8a3/rfam.tsv",
+      "staged_bytes": 324064825
+    },
+    {
+      "source_id": "rnacentral-mapping-ensembl",
+      "role": "source__rnacentral-mapping-ensembl",
+      "filename": "ensembl.tsv",
+      "format": "tsv",
+      "expected_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+      "official_urls": [
+        "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/ensembl.tsv"
+      ],
+      "status": "downloading",
+      "offset_bytes": 196937881,
+      "total_bytes": 252931314,
+      "etag": "\"f136cf2-65d3f9d955766\"",
+      "attempt_count": 9,
+      "last_attempt": {
+        "attempt": 9,
+        "if_range": "\"f136cf2-65d3f9d955766\"",
+        "outcome": "pending",
+        "pid": 2587789,
+        "requested_offset": 180154262,
+        "started_at": "2026-12-23T14:47:49.631261+00:00",
+        "status_code": 206
+      },
+      "attempt_messages": [
+        {
+          "attempt": 1,
+          "outcome": "transport_error",
+          "status_code": 200,
+          "requested_offset": 0,
+          "received_bytes": 34615683,
+          "message": "peer closed connection without sending complete message body (received 34615683 bytes, expected 252931314)",
+          "started_at": "2026-12-23T14:10:42.245849+00:00"
+        },
+        {
+          "attempt": 2,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 34615683,
+          "received_bytes": 27799620,
+          "message": "peer closed connection without sending complete message body (received 27799620 bytes, expected 67108864)",
+          "started_at": "2026-12-23T14:16:22.813957+00:00"
+        },
+        {
+          "attempt": 3,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 62415303,
+          "received_bytes": 13983619,
+          "message": "peer closed connection without sending complete message body (received 13983619 bytes, expected 67108864)",
+          "started_at": "2026-12-23T14:24:47.788397+00:00"
+        },
+        {
+          "attempt": 4,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 143507786,
+          "received_bytes": 7407619,
+          "message": "peer closed connection without sending complete message body (received 7407619 bytes, expected 67108864)",
+          "started_at": "2026-12-23T14:35:38.415487+00:00"
+        },
+        {
+          "attempt": 5,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 150915405,
+          "received_bytes": 14767619,
+          "message": "peer closed connection without sending complete message body (received 14767619 bytes, expected 67108864)",
+          "started_at": "2026-12-23T14:36:03.363618+00:00"
+        },
+        {
+          "attempt": 6,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 165683024,
+          "received_bytes": 95619,
+          "message": "peer closed connection without sending complete message body (received 95619 bytes, expected 67108864)",
+          "started_at": "2026-12-23T14:38:58.623834+00:00"
+        },
+        {
+          "attempt": 7,
+          "outcome": "transport_error",
+          "status_code": 206,
+          "requested_offset": 165778643,
+          "received_bytes": 14375619,
+          "message": "peer closed connection without sending complete message body (received 14375619 bytes, expected 67108864)",
+          "started_at": "2026-12-23T14:42:03.819791+00:00"
+        },
+        {
+          "attempt": 8,
+          "outcome": "transport_error",
+          "status_code": null,
+          "requested_offset": 180154262,
+          "received_bytes": null,
+          "message": "_ssl.c:984: The handshake operation timed out",
+          "started_at": "2026-12-23T14:46:35.753650+00:00"
+        },
+        {
+          "attempt": 9,
+          "outcome": "pending",
+          "status_code": 206,
+          "requested_offset": 180154262,
+          "received_bytes": null,
+          "message": null,
+          "started_at": "2026-12-23T14:47:49.631261+00:00"
+        }
+      ],
+      "cache_metadata": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/a71d9dab2f1378e87864ceb7be01da7e/ensembl.tsv.part.json",
+      "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/a71d9dab2f1378e87864ceb7be01da7e/ensembl.tsv.part",
+      "partial_file_bytes": 207817881
+    },
+    {
+      "source_id": "mirbase-mature-fa",
+      "role": "source__mirbase-mature-fa",
+      "filename": "mature.fa",
+      "format": "fasta",
+      "expected_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+      "official_urls": [
+        "https://www.mirbase.org/download_version_files/23.1/mature.fa"
+      ],
+      "status": "not_started",
+      "attempts": 0
+    },
+    {
+      "source_id": "mirbase-hairpin-fa",
+      "role": "source__mirbase-hairpin-fa",
+      "filename": "hairpin.fa",
+      "format": "fasta",
+      "expected_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+      "official_urls": [
+        "https://www.mirbase.org/download_version_files/23.1/hairpin.fa"
+      ],
+      "status": "not_started",
+      "attempts": 0
+    },
+    {
+      "source_id": "mirbase-human-gff",
+      "role": "source__mirbase-human-gff",
+      "filename": "hsa.gff3",
+      "format": "gff3",
+      "expected_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+      "official_urls": [
+        "https://www.mirbase.org/download/hsa.gff3"
+      ],
+      "status": "not_started",
+      "attempts": 0
+    }
+  ],
+  "ensembl_failure_and_retry": {
+    "attempt_8": {
+      "attempt": 8,
+      "outcome": "transport_error",
+      "status_code": null,
+      "requested_offset": 180154262,
+      "received_bytes": null,
+      "message": "_ssl.c:984: The handshake operation timed out",
+      "started_at": "2026-12-23T14:46:35.753650+00:00"
+    },
+    "attempt_9": {
+      "attempt": 9,
+      "if_range": "\"f136cf2-65d3f9d955766\"",
+      "outcome": "pending",
+      "pid": 2587789,
+      "requested_offset": 180154262,
+      "started_at": "2026-12-23T14:47:49.631261+00:00",
+      "status_code": 206
+    },
+    "stopped_offset_bytes": 196937881,
+    "partial_file_bytes": 207817881,
+    "total_bytes": 252931314,
+    "interpretation": "Attempt 8 was a transport/TLS handshake timeout. Attempt 9 used If-Range and HTTP 206, advancing the checkpoint to 196,937,881 bytes before the intentional stop; the metadata remained status=downloading and was not edited."
+  },
+  "monitor": {
+    "log": "/home/data/t120455/tmp/glycornascout-test/logs/e-autobuild-human-proxy-monitor.tsv",
+    "rows_including_header": 49,
+    "interval_seconds": 300
+  },
+  "resources": {
+    "start": {
+      "timestamp": "2026-12-23T18:55:27+08:00",
+      "phase": "human-proxy-start",
+      "load1": "36.80",
+      "load5": "35.59",
+      "load15": "37.99",
+      "mem_total_bytes": "1893714931712",
+      "mem_available_bytes": "1532633980928",
+      "swap_used_bytes": "2147287040",
+      "disk_avail_bytes": "15915881324544",
+      "disk_size_bytes": "80007860846592",
+      "disk_used_pct": "80.11",
+      "inode_avail": "1481782898",
+      "inode_used_pct": "5.18",
+      "task_proc_count": "0",
+      "task_cpu_pct": "0.00",
+      "task_rss_kb": "0",
+      "network_rx_bytes": "7039551683503",
+      "network_tx_bytes": "2467206355794",
+      "test_root_bytes": "12166918144",
+      "quota_used_bytes": "442701422592",
+      "quota_limit_bytes": "1073741824000",
+      "quota_avail_bytes": "631040401408",
+      "quota_avail_pct": "58.77",
+      "guard_breach": "-18724691968"
+    },
+    "end": {
+      "timestamp": "2026-12-23T22:51:23+08:00",
+      "phase": "human-proxy-end",
+      "load1": "59.90",
+      "load5": "59.43",
+      "load15": "61.46",
+      "mem_total_bytes": "1893714931712",
+      "mem_available_bytes": "1433649618944",
+      "swap_used_bytes": "2146627584",
+      "disk_avail_bytes": "16127432257536",
+      "disk_size_bytes": "80007860846592",
+      "disk_used_pct": "79.84",
+      "inode_avail": "1481754780",
+      "inode_used_pct": "5.18",
+      "task_proc_count": "2",
+      "task_cpu_pct": "0.00",
+      "task_rss_kb": "8152",
+      "network_rx_bytes": "7042921832214",
+      "network_tx_bytes": "2474064900693",
+      "test_root_bytes": "14581837824",
+      "quota_used_bytes": "445116342272",
+      "quota_limit_bytes": "1073741824000",
+      "quota_avail_bytes": "628625481728",
+      "quota_avail_pct": "58.55",
+      "guard_breach": "-16309772288"
+    }
+  },
+  "not_run": [
+    "reference --build --offline",
+    "reference ZIP/manifest/integrity validation",
+    "Human minimal identify/annotation smoke",
+    "Dog/Chicken downloads or builds",
+    "any FASTQ analysis"
+  ],
+  "reuse": "Previous Cell21, WGA, General, BLAST, structure and STREME receipts were reused and not rerun.",
+  "files": {
+    "auto_build_yml": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/auto-build.yml",
+      "bytes": 10281,
+      "sha256": "30648dadb8ffe2cbcfe9599219d5f3b3264c59bbd5b4db8965dbcb2a6b0cf0b7"
+    },
+    "plan_config": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/plan/config.json",
+    "plan_effective": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-download-20261223T185527+0800/plan/effective.json",
+    "source_download_receipt_present": false
+  },
+  "limitations": [
+    "Human official-source download is incomplete: 9 verified, 1 partial, 3 not started.",
+    "No reference build or identify smoke is claimed.",
+    "Dog and Chicken were not started after the coordinator requested stopping other downloads."
+  ]
+}
