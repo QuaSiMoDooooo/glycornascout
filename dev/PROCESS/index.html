@@ -1817,6 +1817,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1344010800-verify-receipt-push-ci-33-and-pages-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T13:44:01+08:00 - Verify receipt push, CI #33, and Pages deployment
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2184,6 +2195,17 @@
     <span class="md-ellipsis">
       
         2026-12-23T13:34:28+08:00 - Push GitHub-only commits and verify CI and Pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1344010800-verify-receipt-push-ci-33-and-pages-deployment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T13:44:01+08:00 - Verify receipt push, CI #33, and Pages deployment
       
     </span>
   </a>
@@ -3071,6 +3093,34 @@ remaining boundary.</p>
   change, reference change, FASTQ run, or download occurred.</li>
 <li>Receipts: <code>audit-receipts/github-only-main-push-ci-pages-20261223T1334+0800.md</code> and
   <code>audit-receipts/github-only-main-push-ci-pages-20261223T1334+0800.json</code>.</li>
+</ul>
+<h2 id="2026-12-23t1344010800-verify-receipt-push-ci-33-and-pages-deployment">2026-12-23T13:44:01+08:00 - Verify receipt push, CI #33, and Pages deployment<a class="headerlink" href="#2026-12-23t1344010800-verify-receipt-push-ci-33-and-pages-deployment" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Pushed the documentation receipt commit
+  <code>72247af8e418fe64b2f677089d57f9a01d84924b</code> with the ordinary non-force
+  command <code>git push origin HEAD:main</code>; the remote advanced fast-forward from
+  <code>46e87d21e69654dd75e7004e048ec1938c1c4edd</code> without divergence.</li>
+<li>CI #33 (run <code>51258008409</code>) completed successfully for all jobs: lint, typing,
+  documentation checks, Python 3.11-3.13 tests, distribution build, and all
+  three wheel release-candidate gates. Documentation #33 (run <code>51258008313</code>)
+  also completed successfully.</li>
+<li>Documentation #33 deployed <code>gh-pages</code>
+  <code>71292ab6e9d4bcd06e2b653dbb8263697907133f</code>. Its <code>versions.json</code> still
+  contains <code>dev</code> plus the historical <code>0.1.0</code> channel with alias <code>latest</code>.</li>
+<li>Live HTTP checks returned 200 for both <code>dev</code> installation pages; these pages
+  contain GitHub Releases and 0.1.1 guidance and no retired archive links. The
+  inherited <code>0.1.0</code> and <code>latest</code> pages remain the historical release content.</li>
+<li>Read-only checks found no GitHub Release or draft and no remote <code>v0.1*</code> tag.
+  The PyPI, TestPyPI, and Bioconda package endpoints returned HTTP 404. The
+  local annotated <code>v0.1.0</code> tag remains unchanged and was not pushed.</li>
+<li>Local validation: strict MkDocs build, bilingual/versioned documentation
+  checks, staging distribution gate, <code>git diff --check</code>, and git-hygiene
+  candidate audit passed. The raw MkDocs <code>site/</code> is not a versioned Pages
+  artifact and has no <code>versions.json</code>; the complete Pages transaction gate
+  passed inside Documentation #33.</li>
+<li>Receipt pair:
+  <code>audit-receipts/github-only-main-push-ci-pages-final-20261223T1344+0800.md</code>
+  and <code>audit-receipts/github-only-main-push-ci-pages-final-20261223T1344+0800.json</code>.</li>
 </ul>
 
 
