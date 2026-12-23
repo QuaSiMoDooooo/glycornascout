@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T18:50:46+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "package_head": "ea990c4e9191251ed9f1d0ded74d0b19932935fd",
+  "wheel": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-311dd8e/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d",
+    "version": "0.1.1"
+  },
+  "scenario": "Auto-build missing-source boundary and manual synthetic reference recovery",
+  "status": "passed_boundary_and_manual_synthetic_smoke",
+  "boundary": {
+    "commands": [
+      {
+        "command": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/bin/glycornascout reference --workflow \"MERR HRP-seq\" --species \"Eptesicus fuscus\" --out /home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-missing-20261223 --build",
+        "exit_code": 1,
+        "stderr": "Error: Auto-build still needs explicit URLs for: genome, gtf. Generate and edit the YAML template.",
+        "template": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-missing-20261223/auto-build.yml",
+          "bytes": 1805,
+          "sha256": "407009cd71d5ec57279c08d091e67e18f17c186f0c3f551d6e8e067b977f98a1"
+        }
+      },
+      {
+        "command": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/bin/glycornascout reference --workflow \"General Pipeline\" --species \"Eptesicus fuscus\" --out /home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-general-bat-missing-20261223 --build",
+        "exit_code": 1,
+        "stderr": "Error: Auto-build still needs explicit URLs for: transcripts, transcript_family, rna_metadata, rna_coordinates, rna_catalog. Generate and edit the YAML template.",
+        "template": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-general-bat-missing-20261223/auto-build.yml",
+          "bytes": 3783,
+          "sha256": "1b5d6862e3349df8fa5c8d264da8efbdf9ee06825d1ff5fc10b4726305f837d7"
+        }
+      }
+    ],
+    "result": "Expected actionable missing-source errors; templates list required roles. No official bat source was downloaded or fabricated."
+  },
+  "manual_fixture": {
+    "kind": "synthetic/manual test fixture, not an official Eptesicus fuscus reference",
+    "path": "/home/data/t120455/tmp/glycornascout-test/fixtures/independent-autobuild-bat-manual-20261223",
+    "files": {
+      "README.md": {
+        "bytes": 449,
+        "sha256": "e725f88bd5efc17c552b738ea018d76a8f0f17cd75c2791c5c2f2b3aeda1341b"
+      },
+      "bat_input.fastq": {
+        "bytes": 1213,
+        "sha256": "9cb291af8365dcc7fbaf44c0fa24f64e66a59ae0ed3b0fc9171aaa1b6b2e72ea"
+      },
+      "manual-bat-sources.yml": {
+        "bytes": 2155,
+        "sha256": "46132e2d0acf89e8ff0ed1a8d27a4c9538bee7363cb02eb71d9c29a403f4177e"
+      },
+      "rna_catalog.tsv": {
+        "bytes": 354,
+        "sha256": "7c0053864655ebb2b47c80c5ac754c890270703e208e7b59963cb926c585edc3"
+      },
+      "rna_coordinates.tsv": {
+        "bytes": 430,
+        "sha256": "b7115b7039d771452fa32c5125cf166f487843fde9deb1144cccc0fbfbfd2149"
+      },
+      "rna_metadata.tsv": {
+        "bytes": 271,
+        "sha256": "613acf4f89ca29b93bc593772fc15877456f2df7296daaaa6c2adb5e7ca78dbe"
+      },
+      "transcript_family.tsv": {
+        "bytes": 71,
+        "sha256": "ae049d0b9f5fd754bb64bbe5115569aff18211f65ea93e22771f94b88a5e951a"
+      },
+      "transcripts.fa": {
+        "bytes": 250,
+        "sha256": "cae2f73dc8ad4483bc16dfa66886bac803927b0c8d5ee2b98db1deb57538c4f3"
+      }
+    },
+    "fastq": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/fixtures/independent-autobuild-bat-manual-20261223/bat_input.fastq",
+      "bytes": 1213,
+      "sha256": "9cb291af8365dcc7fbaf44c0fa24f64e66a59ae0ed3b0fc9171aaa1b6b2e72ea"
+    },
+    "source_plan": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/fixtures/independent-autobuild-bat-manual-20261223/manual-bat-sources.yml",
+      "bytes": 2155,
+      "sha256": "46132e2d0acf89e8ff0ed1a8d27a4c9538bee7363cb02eb71d9c29a403f4177e"
+    }
+  },
+  "cached_build": {
+    "command": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/bin/glycornascout reference --workflow \"General Pipeline\" --species \"Eptesicus fuscus\" --out /home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-build-20261223 --spec /home/data/t120455/tmp/glycornascout-test/fixtures/independent-autobuild-bat-manual-20261223/manual-bat-sources.yml --build --offline",
+    "exit_code": 0,
+    "resources": {
+      "wall_seconds": 0.46,
+      "max_rss_kb": 49192,
+      "cpu_percent": 99,
+      "time_log": "/home/data/t120455/tmp/glycornascout-test/logs/independent-autobuild-bat-build-time.log"
+    },
+    "bundle": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-build-20261223/General Pipeline-custom-reference.zip",
+      "bytes": 3812,
+      "sha256": "a30cca9814ad91b8ca2804b86f9413bf6aa888b92114e3b562368d2cb690d079"
+    },
+    "manifest_fields": {
+      "workflow": "General Pipeline",
+      "species": "custom",
+      "source_species": "eptesicus_fuscus",
+      "assembly": "SYNTHETIC-MANUAL-BAT-1",
+      "reference_snapshot": "auto-build-prepared-role-v1",
+      "reference_revision": "prepared-role-v1"
+    }
+  },
+  "identify": {
+    "command": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/bin/glycornascout identify --config /home/data/t120455/tmp/glycornascout-test/fixtures/independent-autobuild-bat-manual-20261223/identify-abundance.yml",
+    "exit_code": 0,
+    "resources": {
+      "wall_seconds": 2.59,
+      "max_rss_kb": 155996,
+      "cpu_percent": 627,
+      "time_log": "/home/data/t120455/tmp/glycornascout-test/logs/independent-autobuild-bat-identify-time.log"
+    },
+    "run_receipt": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-identify-20261223/glycornascout-run.json",
+      "bytes": 6252,
+      "sha256": "685c2a73fcac822d5bdbffb5d0ffeacb37b7f06939092c800061bb4ba6ae8989"
+    },
+    "run_status": "committed",
+    "run_state_status": "committed",
+    "workflow": "General Pipeline",
+    "species": "custom",
+    "requested_species": "eptesicus_fuscus",
+    "candidate_count": 2,
+    "artifacts": {
+      "candidates": {
+        "path": "analysis/public/candidates.tsv",
+        "sha256": "abbe01689c1144e17ce017b8c0fd27f9dd4a529db581783714bf163856abb929",
+        "bytes": 1158,
+        "rows": 2
+      },
+      "evidence": {
+        "path": "analysis/public/evidence.tsv",
+        "sha256": "229beba0f8426fbb67987206b5fb78906b304ea001bdd0158f80aa9cd8c04f97",
+        "bytes": 1532,
+        "rows": 2
+      },
+      "annotations": {
+        "path": "analysis/public/candidate-annotations.json",
+        "sha256": "7f1549367bb1fe01505cc0d93ae7d83e31f154d039b80265aa6c750e3f29290c",
+        "bytes": 3648,
+        "records": 2
+      },
+      "sections": {
+        "path": "analysis/public/result-sections.json",
+        "sha256": "2150ec83e80071fff8b1cd8cfbf5e9ffdfa54d44f7eebfb1fe329c3770fd7f38",
+        "bytes": 7577
+      },
+      "distribution": {
+        "path": "analysis/public/rna-distribution.json",
+        "sha256": "30f11bde275d32410a8474d3a9cbcf1f9c5eaef7cc3adc2d71210a554d7faa2f",
+        "bytes": 1150
+      },
+      "samples": {
+        "path": "analysis/public/samples.tsv",
+        "sha256": "5b061ac5d1cd181d6a5dea837b165840575be983a85a5f43cf2533b11db8abb3",
+        "bytes": 91,
+        "rows": 1
+      },
+      "alignment": {
+        "path": "analysis/public/alignment.tsv",
+        "sha256": "76abd3bcab4cb3a1c48c9074aff4349c18ef3c3039e2913c37ef810b4661280c",
+        "bytes": 2871,
+        "rows": 25
+      }
+    },
+    "reference_audit": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-identify-20261223/analysis/native/general-reference-audit.json",
+      "status": "passed",
+      "sequence_records": 2,
+      "with_genomic_annotation": 2,
+      "without_genomic_annotation": 0,
+      "unresolved_reasons": {}
+    },
+    "annotations": {
+      "quality": {
+        "total": 2,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 2,
+        "with_rna_reference_only": 0,
+        "without_location": 0,
+        "with_alternate_names": 0
+      },
+      "assembly": "SYNTHETIC-MANUAL-BAT-1",
+      "coordinate_system": "0-based, half-open; strand explicit",
+      "candidate_locations": {
+        "Candidate-000001": {
+          "reference_ids": [
+            "BATSYN_TX1"
+          ],
+          "genomic_intervals": [
+            "chrBatSynthetic1:1200-1280(+)"
+          ],
+          "annotation_status": "available",
+          "location_status": "available"
+        },
+        "Candidate-000002": {
+          "reference_ids": [
+            "BATSYN_TX2"
+          ],
+          "genomic_intervals": [
+            "chrBatSynthetic1:1500-1580(+)"
+          ],
+          "annotation_status": "available",
+          "location_status": "available"
+        }
+      }
+    },
+    "distribution": {
+      "version": "native-candidate-counts-v6",
+      "final_rna_categories": [
+        {
+          "name": "lncRNA",
+          "value": 2
+        }
+      ],
+      "aligned_read_categories": [
+        {
+          "name": "lncRNA",
+          "value": 12
+        }
+      ],
+      "aligned_read_unit": "estimated_molecules",
+      "selected_total": 12,
+      "em_groups": 12,
+      "em_grouping_basis": "read"
+    }
+  },
+  "export": {
+    "first_wrong_result_argument": "exports/ was retained after passing analysis/public instead of the task root; the package correctly rejected it with no committed run receipt.",
+    "corrected_commands": [
+      "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/bin/glycornascout export --result /home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-identify-20261223 --kind candidates --out /home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-identify-20261223/exports-v2",
+      "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/bin/glycornascout export --result /home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-identify-20261223 --kind annotations --out /home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-identify-20261223/exports-v2"
+    ],
+    "files": [
+      {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-identify-20261223/exports-v2/exported-candidates.tsv",
+        "bytes": 1158,
+        "sha256": "abbe01689c1144e17ce017b8c0fd27f9dd4a529db581783714bf163856abb929"
+      },
+      {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-bat-identify-20261223/exports-v2/exported-annotations.json",
+        "bytes": 3648,
+        "sha256": "7f1549367bb1fe01505cc0d93ae7d83e31f154d039b80265aa6c750e3f29290c"
+      }
+    ],
+    "identical_to_saved_outputs": {
+      "candidates": true,
+      "annotations": true
+    }
+  },
+  "limitations": [
+    "The recovered reference is synthetic/manual and proves the software contract only.",
+    "It is not a biological Eptesicus fuscus annotation."
+  ]
+}

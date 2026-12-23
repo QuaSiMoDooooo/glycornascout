@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T18:50:46+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "package_head": "ea990c4e9191251ed9f1d0ded74d0b19932935fd",
+  "wheel": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-311dd8e/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d",
+    "version": "0.1.1"
+  },
+  "scenario": "Auto-build Human official-source cold start",
+  "status": "blocked",
+  "status_detail": "Downloader started from an empty cache and wrote a valid resumable partial file, but the test endpoint received Ensembl data at roughly 21-32 KB/s; the first 936,478,864-byte source implied about 8 hours. The task was manually terminated without protocol or checksum error.",
+  "commands": [
+    {
+      "name": "cold-start download",
+      "command": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/bin/glycornascout reference --workflow \"GlycoRNA RT-stop mapping\" --species human --out /home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-download-20261223T183201+0800 --download",
+      "exit_code": 143,
+      "resources": {
+        "wall_seconds": 547.1,
+        "max_rss_kb": 58852,
+        "cpu_percent": 0,
+        "time_log": "/home/data/t120455/tmp/glycornascout-test/logs/e-autobuild-human-cold-download-time.log"
+      }
+    },
+    {
+      "name": "plan-only contract",
+      "command": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/bin/glycornascout reference --workflow \"GlycoRNA RT-stop mapping\" --species human --out /home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-coldstart-20261223T183008+0800/reference --dry-run",
+      "status": "passed",
+      "outputs": [
+        {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-coldstart-20261223T183008+0800/reference/plan/config.json",
+          "bytes": 483,
+          "sha256": "614fd06c2696e2fae349084b821b83756906c0f59aaaec4641da7c3f30a56eef"
+        },
+        {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-coldstart-20261223T183008+0800/reference/plan/effective.json",
+          "bytes": 331,
+          "sha256": "097108e47d77ff78d77fa6223f8d64ab34b18a23a58b7a3fabc1ccb0315bb6ed"
+        }
+      ]
+    }
+  ],
+  "download_progress": {
+    "source_id": "ensembl-human-genome",
+    "url": "https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+    "expected_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+    "total_bytes": 936478864,
+    "etag": "\"37d18890-64db15b4e0e65\"",
+    "partial_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/source-download-cache/3fdb6c8d50ca5a4b28099d7aad71537f/Homo_sapiens.GRCh38.dna.toplevel.fa.gz.part",
+    "partial_bytes_on_disk": 17879689,
+    "checkpoint_offset_bytes": 16783689,
+    "attempts": [
+      {
+        "attempt": 1,
+        "if_range": null,
+        "outcome": "pending",
+        "pid": 2271530,
+        "requested_offset": 0,
+        "started_at": "2026-12-23T10:32:02.898859+00:00",
+        "status_code": 200
+      }
+    ],
+    "metadata_sha256": "d4bd0153751eaf96dc7bb04f7b038d5e439c7630a95d3534fce86cbd8471c606"
+  },
+  "generated_files": [
+    {
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-download-20261223T183201+0800/auto-build.yml",
+      "bytes": 10281,
+      "sha256": "30648dadb8ffe2cbcfe9599219d5f3b3264c59bbd5b4db8965dbcb2a6b0cf0b7"
+    },
+    {
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-download-20261223T183201+0800/plan/config.json",
+      "bytes": 464,
+      "sha256": "067941042b04dcfbee92ae8f55fcba8601c971a00a60b941d4f43be170ec77f6"
+    },
+    {
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-download-20261223T183201+0800/plan/effective.json",
+      "bytes": 323,
+      "sha256": "cd01081484b5414c717646a0a61484c77098bfc1cb0862f032dd5aaf8c1440a5"
+    }
+  ],
+  "throughput_observation": {
+    "single_range_probe_bytes": 647693,
+    "probe_seconds": 30,
+    "approx_bytes_per_second": 21590,
+    "form_note": "Observed on biotree_tang_12; not an attribution of the upstream cause."
+  },
+  "resources": {
+    "before": {
+      "timestamp": "2026-12-23T18:32:01+08:00",
+      "phase": "e-autobuild-human-cold-download-before",
+      "load1": "33.75",
+      "load5": "39.34",
+      "load15": "46.38",
+      "mem_total_bytes": "1893714931712",
+      "mem_available_bytes": "1480035205120",
+      "swap_used_bytes": "2147287040",
+      "disk_avail_bytes": "15916892819456",
+      "disk_size_bytes": "80007860846592",
+      "disk_used_pct": "80.11",
+      "inode_avail": "1481783496",
+      "inode_used_pct": "5.18",
+      "task_proc_count": "4",
+      "task_cpu_pct": "0.00",
+      "task_rss_kb": "12516",
+      "network_rx_bytes": "7039490990132",
+      "network_tx_bytes": "2466871359331",
+      "test_root_bytes": "12139724800",
+      "quota_used_bytes": "442674229248",
+      "quota_limit_bytes": "1073741824000",
+      "quota_avail_bytes": "631067594752",
+      "quota_avail_pct": "58.77",
+      "guard_breach": "-18751885312"
+    },
+    "after": {
+      "timestamp": "2026-12-23T18:41:13+08:00",
+      "phase": "e-autobuild-human-cold-download-after",
+      "load1": "35.83",
+      "load5": "36.34",
+      "load15": "41.60",
+      "mem_total_bytes": "1893714931712",
+      "mem_available_bytes": "1479289040896",
+      "swap_used_bytes": "2147287040",
+      "disk_avail_bytes": "15916480405504",
+      "disk_size_bytes": "80007860846592",
+      "disk_used_pct": "80.11",
+      "inode_avail": "1481783299",
+      "inode_used_pct": "5.18",
+      "task_proc_count": "3",
+      "task_cpu_pct": "0.40",
+      "task_rss_kb": "9380",
+      "network_rx_bytes": "7039523793866",
+      "network_tx_bytes": "2466916093694",
+      "test_root_bytes": "12157644800",
+      "quota_used_bytes": "442692149248",
+      "quota_limit_bytes": "1073741824000",
+      "quota_avail_bytes": "631049674752",
+      "quota_avail_pct": "58.77",
+      "guard_breach": "-18733965312"
+    }
+  },
+  "not_run": [
+    "reference build",
+    "identify",
+    "annotation",
+    "export",
+    "any FASTQ analysis"
+  ],
+  "limitations": [
+    "Human independent-machine cold start is NOT complete.",
+    "No other 12 sources were downloaded.",
+    "No official reference was fabricated or substituted."
+  ]
+}

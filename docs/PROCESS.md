@@ -1044,3 +1044,52 @@ remaining boundary.
 - No package code changed; no push, tag, GitHub Release, PyPI/TestPyPI/Bioconda
   publication, Pages deployment, or formal Web, MongoDB, reference, or original FASTQ
   modification occurred.
+
+## 2026-12-23T18:51:25+08:00 - Independent Auto-build source/throughput boundaries and manual recovery
+
+- Continued the installed-wheel `0.1.1` evaluation on `biotree_tang_12` under
+  `/home/data/t120455/tmp/glycornascout-test` with wheel SHA-256
+  `42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d` and import from
+  `install/runtime-venv-311dd8e/lib/python3.12/site-packages/glycornascout/__init__.py`.
+  No package source code changed in this checkpoint.
+- Human cold start: the installed wheel started from an empty source cache and
+  reached only the first official Ensembl genome source. It retained a valid resumable
+  `.part` file of 17,879,689 B with a 16,783,689 B checkpoint, strong ETag
+  `"37d18890-64db15b4e0e65"`, expected length 936,478,864 B, and expected SHA-256
+  `a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1`. Endpoint throughput
+  was about 21-32 KB/s; the first source alone implied roughly 8 hours, so the attempt
+  was manually terminated after 9:07.10 with exit 143 (58,852 KiB peak RSS). This was
+  a throughput boundary, not a protocol or checksum failure, and is not a completed cold
+  start. The plan-only dry-run succeeded; no reference build, identify, annotation, export,
+  or FASTQ analysis ran.
+- Dog and Chicken: installed-wheel `reference --write-template` resolution passed for
+  Ensembl release 116. Dog resolved `ROS_Cfam_1.0` (`GCA_014441545.1`) and Chicken resolved
+  `bGalGal1.mat.broiler.GRCg7b` (`GCA_016699485.1`), each with 4 official source URLs.
+  No matching installed-wheel usable source cache was present; download, build,
+  integrity, identify, annotation and export were not run because of the measured
+  Ensembl throughput, and are recorded as blocked rather than passed.
+- Bat: the real missing-source boundary returned exit 1 with actionable errors
+  `Auto-build still needs explicit URLs for: genome, gtf.` (MERR HRP-seq) and
+  `Auto-build still needs explicit URLs for: transcripts, transcript_family, rna_metadata,
+  rna_coordinates, rna_catalog.` (General Pipeline), and generated editable templates.
+  A clearly labelled synthetic/manual five-role fixture (not an official bat reference)
+  then completed `--build --offline`, identify (`status=committed`), reference audit
+  (`passed`, 2/2 direct genomic annotations), and export. The two candidates
+  (`Candidate-000001`, `Candidate-000002`) had counts 10.0 and 2.0 from 12 single-end
+  reads, annotations `chrBatSynthetic1:1200-1280(+)` and
+  `chrBatSynthetic1:1500-1580(+)`, selected total 12, and 12 no-UMI read groups.
+  The first export invocation incorrectly passed `analysis/public` instead of the task
+  root and was correctly rejected; corrected exports matched saved outputs by SHA-256.
+- Installed contract: `catalog --json` returned 13 public workflows including
+  `General Pipeline`; help commands exited 0. `doctor --json` returned 41 checks
+  (39 `ok`, optional `motif_resources=missing`, pre-existing `bootstrap_receipt=invalid`;
+  exit 1). The derived `contract-summary.json` was corrected from raw `doctor.stdout`
+  while retaining `contract-summary.initial.json`. No bootstrap or FASTQ was rerun.
+- Resource checks recorded no task processes; the test root was 12 GiB and quota
+  remained about 58.77% free. The wrong path `/home/data/t120455/tmp/glycorna-test`
+  remained absent.
+- Receipts (server and `audit-receipts/`): `independent-autobuild-human-20261223`,
+  `independent-autobuild-dog-chicken-20261223`, `independent-autobuild-bat-20261223`,
+  and `independent-autobuild-installed-contract-20261223` (`.json` and `.md`).
+- No push, tag, GitHub Release, PyPI/TestPyPI/Bioconda publication, Pages deployment,
+  or formal Web, MongoDB, production reference, or original FASTQ modification occurred.

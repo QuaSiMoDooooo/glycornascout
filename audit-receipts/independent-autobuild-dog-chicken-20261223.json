@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T18:50:46+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "package_head": "ea990c4e9191251ed9f1d0ded74d0b19932935fd",
+  "wheel": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-311dd8e/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d",
+    "version": "0.1.1"
+  },
+  "scenario": "Auto-build Dog and Chicken official Ensembl source resolution",
+  "status": "blocked",
+  "status_detail": "No official Dog/Chicken source cache existed on the independent machine. Installed-wheel resolution of Ensembl release 116 official URLs succeeded for both species, but no reference was downloaded or built because ftp.ensembl.org measured about 21-32 KB/s from this machine.",
+  "scenarios": {
+    "dog": {
+      "species_query": "Canis lupus familiaris",
+      "workflow": "General Pipeline",
+      "species": "Canis lupus familiaris",
+      "assembly": "ROS_Cfam_1.0",
+      "assembly_accession": "GCA_014441545.1",
+      "release": "116",
+      "taxonomy_id": "9615",
+      "ensembl_slug": "canis_lupus_familiaris",
+      "source_count": 4,
+      "official_source_urls": [
+        "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/dna/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz",
+        "https://ftp.ensembl.org/pub/release-116/gtf/canis_lupus_familiaris/Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz",
+        "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/cdna/Canis_lupus_familiaris.ROS_Cfam_1.0.cdna.all.fa.gz",
+        "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/ncrna/Canis_lupus_familiaris.ROS_Cfam_1.0.ncrna.fa.gz"
+      ],
+      "command_exit_code": 0,
+      "resources": {
+        "wall_seconds": 5.61,
+        "max_rss_kb": 49216,
+        "cpu_percent": 8,
+        "time_log": "/home/data/t120455/tmp/glycornascout-test/logs/independent-autobuild-dog-ensembl-plan-time.log"
+      },
+      "output_files": [
+        {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-dog-ensembl-plan-20261223/auto-build.yml",
+          "bytes": 4114,
+          "sha256": "da07e1daa08229ab4c5683006341ea143d66c4a17b751b2b1ef045e4096dd4ca"
+        },
+        {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-dog-ensembl-plan-20261223/plan/config.json",
+          "bytes": 576,
+          "sha256": "6190ea16a9d2530fbe11b44d02c462e74484acd68542f862675f1c2dc731eb31"
+        },
+        {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-dog-ensembl-plan-20261223/plan/effective.json",
+          "bytes": 328,
+          "sha256": "738b954eced3f3edd3ecb891a2786e76da0957ecdc26e1af9165470c860b446b"
+        }
+      ],
+      "source_directory_present": false,
+      "status": "plan_passed_build_blocked"
+    },
+    "chicken": {
+      "species_query": "Gallus gallus",
+      "workflow": "General Pipeline",
+      "species": "Gallus gallus",
+      "assembly": "bGalGal1.mat.broiler.GRCg7b",
+      "assembly_accession": "GCA_016699485.1",
+      "release": "116",
+      "taxonomy_id": "9031",
+      "ensembl_slug": "gallus_gallus",
+      "source_count": 4,
+      "official_source_urls": [
+        "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/dna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa.gz",
+        "https://ftp.ensembl.org/pub/release-116/gtf/gallus_gallus/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.116.gtf.gz",
+        "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/cdna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.cdna.all.fa.gz",
+        "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/ncrna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.ncrna.fa.gz"
+      ],
+      "command_exit_code": 0,
+      "resources": {
+        "wall_seconds": 8.79,
+        "max_rss_kb": 49172,
+        "cpu_percent": 5,
+        "time_log": "/home/data/t120455/tmp/glycornascout-test/logs/independent-autobuild-chicken-ensembl-plan-time.log"
+      },
+      "output_files": [
+        {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-chicken-ensembl-plan-20261223/auto-build.yml",
+          "bytes": 4114,
+          "sha256": "31f2d60d8881230a907ea395bd6ecbccbb6bdca899e1702c9cf36c1bd10039a1"
+        },
+        {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-chicken-ensembl-plan-20261223/plan/config.json",
+          "bytes": 579,
+          "sha256": "9fe4ba52431da279c8871ca416b3d23054d666714af6e602ce63d5a1346e3972"
+        },
+        {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-chicken-ensembl-plan-20261223/plan/effective.json",
+          "bytes": 323,
+          "sha256": "0a3514eef4fc36970389fc8e1e4851fc2f6f1149e83fe1d2806e6d13ca702aa9"
+        }
+      ],
+      "source_directory_present": false,
+      "status": "plan_passed_build_blocked"
+    }
+  },
+  "not_run": [
+    "official source download",
+    "reference build",
+    "reference integrity",
+    "identify",
+    "annotation",
+    "export"
+  ],
+  "reuse_check": "No matching installed-wheel Dog/Chicken official reference receipt or cache was present; unrelated core-species results were not reused.",
+  "limitations": [
+    "Official URL resolution is not build or identify acceptance.",
+    "No synthetic sequence was presented as an official Dog or Chicken reference."
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T18:50:46+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "package_head": "ea990c4e9191251ed9f1d0ded74d0b19932935fd",
+  "wheel": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-311dd8e/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d",
+    "bytes": 5923464,
+    "version": "0.1.1"
+  },
+  "environment": {
+    "python": "Python 3.12.3",
+    "glibc": "ldd (Ubuntu GLIBC 2.39-0ubuntu8.13) 2.39",
+    "os": [
+      "NAME=\"Ubuntu\"",
+      "VERSION_ID=\"24.04\""
+    ],
+    "venv": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e",
+    "import_path": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/lib/python3.12/site-packages/glycornascout/__init__.py",
+    "import_from_site_packages": true,
+    "pythonpath_cleared": true
+  },
+  "status": "passed_contract_smoke_with_nonblocking_doctor_findings",
+  "catalog": {
+    "count": 13,
+    "workflow_names": [
+      "GlycoRNA RT-stop mapping",
+      "Surface-FISHseq",
+      "MERR HRP-seq",
+      "SPCgRNA (N-glycoRNA)",
+      "WGA glycoRNA profiling",
+      "GalNAz-ONT glycoRNA profiling",
+      "rPAL-seq",
+      "TnORNA (Tn-type O-glycoRNA)",
+      "SCOOPS-seq",
+      "AMOUR",
+      "Large-EV glycoRNA profiling",
+      "VEGF-A165 RNA capture",
+      "General Pipeline"
+    ],
+    "general_pipeline_present": true
+  },
+  "help": {
+    "catalog": 0,
+    "doctor": 1,
+    "help-identify": 0,
+    "help-motif-library": 0,
+    "help-reference": 0,
+    "help-tool": 0,
+    "import": 0
+  },
+  "doctor": {
+    "exit_code": 1,
+    "checks": 41,
+    "status_counts": {
+      "ok": 39,
+      "missing": 1,
+      "invalid": 1
+    },
+    "non_ok": [
+      {
+        "name": "motif_resources",
+        "status": "missing",
+        "detail": "optional CISBP-RNA libraries are not prepared under /home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/motif-libraries/CISBP-RNA/2.00",
+        "required": false
+      },
+      {
+        "name": "bootstrap_receipt",
+        "status": "invalid",
+        "detail": "Bootstrap receipt was created for a different native-tool manifest",
+        "required": null
+      }
+    ],
+    "interpretation": "39 ok; motif_resources is optional and STREME-only does not require it; bootstrap_receipt predates the current native-tool manifest and was not rebuilt."
+  },
+  "derived_summary_correction": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-installed-contract-20261223/contract-summary.json",
+    "initial_backup": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-installed-contract-20261223/contract-summary.initial.json",
+    "raw_doctor_preserved": "/home/data/t120455/tmp/glycornascout-test/runs/independent-autobuild-installed-contract-20261223/doctor.stdout"
+  },
+  "limitations": [
+    "doctor exits 1 because of the optional motif library and pre-existing bootstrap receipt state.",
+    "No bootstrap was re-run and no package code was changed."
+  ]
+}
