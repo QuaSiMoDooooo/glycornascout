@@ -749,7 +749,10 @@ def _execute_native(
     log_path = output / "workflow.log"
     process = run(command, cwd=output, log_path=log_path, environment=environment)
     if process.returncode:
-        raise WorkflowError(f"Native workflow exited with {process.returncode}; inspect {log_path}")
+        raise WorkflowError(
+            f"Native workflow exited with {process.returncode}; "
+            "inspect workflow.log in the task output directory"
+        )
     return cast(Path, bound.convert(design) if bound is not None else convert(output, design))
 
 

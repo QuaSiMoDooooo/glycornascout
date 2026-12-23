@@ -24,7 +24,7 @@ from glycornascout.engine import (
     _sample_design,
     build_design,
 )
-from glycornascout.errors import ConfigurationError
+from glycornascout.errors import ConfigurationError, WorkflowError
 from glycornascout.template_adapter import _restore_public_design
 
 
@@ -242,6 +242,40 @@ def _config() -> AnalysisConfig:
         ],
         output_dir=Path("/tmp/result"),
     )
+
+
+def test_execute_native_failure_message_keeps_log_location_actionable(
+    tmp_path: Path, monkeypatch
+) -> None:
+    parent = ModuleType("glycoserver")
+    parent.__path__ = []
+    group_runtime = ModuleType("glycoserver.group_runtime")
+    group_runtime.requires_fanout = lambda design: False
+    native_results = ModuleType("glycoserver.literature_results")
+    native_results.convert = lambda *args, **kwargs: tmp_path / "unused"
+    native_results.finish = lambda *args, **kwargs: None
+    monkeypatch.setitem(sys.modules, "glycoserver", parent)
+    monkeypatch.setitem(sys.modules, "glycoserver.group_runtime", group_runtime)
+    monkeypatch.setitem(sys.modules, "glycoserver.literature_results", native_results)
+    monkeypatch.setattr(
+        "glycornascout.engine.subprocess.run",
+        lambda command, **kwargs: subprocess.CompletedProcess(command, 1),
+    )
+    output = tmp_path / "c1-cell21/full"
+    output.mkdir(parents=True)
+    with pytest.raises(WorkflowError) as caught:
+        _execute_native(
+            output,
+            {"pipeline_id": "cell21", "samples": [{"sample_id": "one"}]},
+            output / "config.yaml",
+            {"environment_prefix": Path(sys.prefix)},
+            None,
+            1,
+        )
+    message = str(caught.value)
+    assert "Native workflow exited with 1" in message
+    assert "inspect workflow.log in the task output directory" in message
+    assert "c1-cell21" not in message
 
 
 def test_execute_native_fans_out_groups_and_merges_results(tmp_path: Path, monkeypatch) -> None:
