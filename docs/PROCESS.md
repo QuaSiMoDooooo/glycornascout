@@ -671,8 +671,11 @@ remaining boundary.
 
 - Replaced the tag-triggered PyPI publication path with a four-job GitHub
   Release workflow (`build` -> `release-gate` -> `publish-release` ->
-  `docs-release`). `publish-release` is the only job with `contents: write`;
-  it stages missing draft assets, verifies every uploaded asset by download and
+  `docs-release`). `publish-release` owns GitHub Release writes and has
+  `contents: write`, while `docs-release` also has `contents: write` for
+  pushing the Mike data branch plus `pages: write` and `id-token: write`;
+  `publish-release` stages missing draft assets, verifies every uploaded asset
+  by download and
   SHA-256 before publishing, reuses an already public release only on exact
   hash match, and never uses `--clobber`. The helper itself executes the
   distribution contract in publish mode before any `git` or `gh` call.

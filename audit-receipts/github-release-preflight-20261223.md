@@ -31,8 +31,8 @@
 
 1. `build` validates the tag, metadata, code, tests, strict documentation, and builds the distributions with read-only repository permission.
 2. `release-gate` calls the shared wheel gate on Python 3.11, 3.12, and 3.13 and seals `verified-dist` plus the release receipt.
-3. `publish-release` is the only job with `contents: write`. It verifies the exact tag/source commit/artifact set, enforces the distribution contract in publish mode, prepares `RELEASE_NOTES.md`, `SHA256SUMS`, and the versioned receipt, then calls `scripts/publish-github-release.py`.
-4. `docs-release` runs only after `publish-release` succeeds. It re-verifies the same sealed artifacts and publishes the stable Mike version and `latest` alias through the single non-force Pages transaction. Pages retains its own `pages: write` and `id-token: write` permissions.
+3. `publish-release` owns GitHub Release writes and has `contents: write`. It verifies the exact tag/source commit/artifact set, enforces the distribution contract in publish mode, prepares `RELEASE_NOTES.md`, `SHA256SUMS`, and the versioned receipt, then calls `scripts/publish-github-release.py`.
+4. `docs-release` runs only after `publish-release` succeeds and also receives `contents: write` because it pushes the Mike data branch, in addition to `pages: write` and `id-token: write`. It re-verifies the same sealed artifacts and publishes the stable Mike version and `latest` alias through the single non-force Pages transaction.
 
 The former PyPI upload job, `pypa/gh-action-pypi-publish`, and its `id-token: write` permission were removed. `.github/workflows/stable-docs.yml`, `scripts/publish-release-pages-assets.py`, and `scripts/rewrite-pages-candidate-links.py` were removed because they belonged to the former release-branch/Pages-distribution path and are not called by the new workflow.
 
@@ -101,7 +101,7 @@ catalog --json: 13 public workflows; General Pipeline present
 | `python scripts/verify-release-artifacts.py --dist ... --write-receipt ... --source-commit 734aca9...` and read-back verification | Passed for both artifacts. |
 | `git diff --check` and `tmp/audit_git_candidates.py` | No whitespace errors; no large-file or sibling-count finding. |
 
-The Pages tests exercised a real prior mixed directory shape rather than a synthetic empty layout: updating `dev` preserves inherited `0.1.0` and `latest`; updating stable preserves inherited `dev`; stale retired wheels or PyPI links in the rebuilt channel fail. If Release publication succeeds but `docs-release` fails, rerunning the failed job reuses the already public digest-matching Release assets and retries the single non-force Pages transaction.
+The Pages tests exercised a real prior mixed directory shape rather than a synthetic empty layout: updating `dev` preserves inherited `0.1.0` and `latest`; updating stable preserves inherited `dev`; stale retired wheels or PyPI links in the rebuilt channel fail. If Release publication succeeds but `docs-release` fails, rerunning only the failed `docs-release` job reuses the successful `build`, `release-gate`, and `publish-release` dependencies and checks the sealed artifacts before retrying the single non-force Pages transaction. Only rerunning `publish-release` downloads and verifies every existing public Release asset again.
 
 ## Ref and tag audit
 
