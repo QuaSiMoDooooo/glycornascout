@@ -780,3 +780,53 @@ remaining boundary.
 - Receipts: `audit-receipts/cisbp-rna-2.00-motif-library-20261223.md` and
   `.json`; `audit-receipts/github-release-preflight-0.1.1-20261223.md` and
   `.json`.
+
+
+## 2026-12-23T13:10:43+08:00 — Restrict package distribution to GitHub Releases
+
+- Set GitHub Releases as the only package distribution channel and removed
+  the legacy Bioconda recipe `recipes/meta.yaml`, its
+  `scripts/update-conda-recipe.py` helper, and the helper test. Public
+  installation pages no longer present Bioconda as a package option. English
+  and Chinese release documentation now state that PyPI, TestPyPI, and
+  Bioconda are excluded.
+- Audited all four workflows and the reusable `wheel-gate.yml` call chain. No
+  workflow has a PyPI/TestPyPI upload action or Bioconda build path.
+  `publish-release` has job-scoped `contents: write` for GitHub Release assets;
+  `docs-release` keeps separate Pages permissions and `id-token: write` only
+  for the Pages deployment transaction. Tests also require the removed recipe
+  and helper to remain absent.
+- Validation: affected release, Pages, documentation, metadata, and
+  distribution tests passed (108 tests, exit 0); Ruff check and format passed;
+  `check-release-metadata.py` passed; `mkdocs build --strict` passed with 36
+  bilingual pages and 5,597 internal links; versioned documentation passed for
+  `dev`, `0.1.1`, and `latest`; distribution checks passed in staging and
+  publish modes; `git diff --check` passed.
+- Release source commit
+  `8030210c49c3f453c7c7b8074c7d023e5e9d61f6` was frozen before building.
+  One clean `git archive` -> sdist -> unpacked-sdist -> wheel chain produced
+  `glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl` (5,866,475 bytes;
+  SHA-256 `9933f5ddf28422d9a15522b4c9b9c86e5461e69cb3fd99727e87c395af9dde26`)
+  and `glycornascout-0.1.1.tar.gz` (16,927,155 bytes; SHA-256
+  `42e5ff51d3269a4098680ca9f8af746d743860843f804d2c78c947d29552abcc`).
+  `twine check` passed; the wheel digest is unchanged because the changed
+  release files do not enter the wheel. The sdist contains neither the
+  removed recipe nor helper.
+- A fresh virtual environment inheriting the existing Conda packages installed
+  the rebuilt wheel with `--no-index --no-deps` and imported it from
+  `site-packages` outside the source tree. It reported version `0.1.1`,
+  bundled runtime, 13 public workflows including General Pipeline, 12 native
+  template workflows across 7 core species (84 pairs), and no CISBP-RNA
+  payload. The installed CLI help exited 0.
+- Historical local annotated tag `v0.1.0` remains unchanged
+  (`fa5cadfd167745e3a4db9d6a49597c61694f4af7`, peeled commit
+  `1447525eb9f41a528f4aa2060ecca3be20557af8`); no `v0.1.1` tag exists.
+  Read-only GitHub checks found remote `main` at
+  `7a27d86cd255926bd6ce8ae6ccd9da8493261214`, `gh-pages` at
+  `b0e1e0fd7306842599bde4c020f0149f9a3610de`, no remote `v0.1*` tag, and no
+  published release. No push, tag, release/draft, Pages deployment, PyPI,
+  TestPyPI, Bioconda build, formal Web change, reference change, or FASTQ run
+  occurred.
+- Preflight receipt:
+  `audit-receipts/github-release-preflight-0.1.1-github-only-20261223.md`
+  and `.json`.

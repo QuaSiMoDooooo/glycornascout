@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T13:10:43+08:00",
+  "candidate_version": "0.1.1",
+  "release_source_commit": "8030210c49c3f453c7c7b8074c7d023e5e9d61f6",
+  "release_source_subject": "chore(release): exclude Bioconda from distribution",
+  "build_directory": "tmp/github-only-011-preflight-20261223T1310+0800",
+  "build_chain": [
+    "git archive 8030210c49c3f453c7c7b8074c7d023e5e9d61f6",
+    "python -m build --sdist --no-isolation",
+    "unpack glycornascout-0.1.1.tar.gz",
+    "python -m build --wheel --no-isolation from unpacked sdist",
+    "twine check dist/*",
+    "verify-release-artifacts.py --write-receipt --source-commit 8030210c49c3f453c7c7b8074c7d023e5e9d61f6"
+  ],
+  "artifacts": [
+    {
+      "filename": "glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+      "kind": "wheel",
+      "bytes": 5866475,
+      "sha256": "9933f5ddf28422d9a15522b4c9b9c86e5461e69cb3fd99727e87c395af9dde26"
+    },
+    {
+      "filename": "glycornascout-0.1.1.tar.gz",
+      "kind": "sdist",
+      "bytes": 16927155,
+      "sha256": "42e5ff51d3269a4098680ca9f8af746d743860843f804d2c78c947d29552abcc"
+    }
+  ],
+  "release_receipt": {
+    "path": "tmp/github-only-011-preflight-20261223T1310+0800/release-receipt.json",
+    "bytes": 610,
+    "sha256": "b5bb670505f3fab8bf6912bb057b3088465e206e14064dfa51d3daf8448c5f92",
+    "source_commit": "8030210c49c3f453c7c7b8074c7d023e5e9d61f6",
+    "package": "glycornascout",
+    "version": "0.1.1",
+    "python_requires": ">=3.11,<3.14"
+  },
+  "distribution_scope": {
+    "official_channels": [
+      "GitHub Releases"
+    ],
+    "excluded_package_channels": [
+      "PyPI",
+      "TestPyPI",
+      "Bioconda"
+    ],
+    "removed_from_release_tree": [
+      "recipes/meta.yaml",
+      "scripts/update-conda-recipe.py",
+      "tests/test_update_conda_recipe.py"
+    ],
+    "public_installation_docs_without_bioconda_or_pypi_paths": [
+      "README.md",
+      "docs/installation.md",
+      "docs/installation.zh.md"
+    ],
+    "release_docs_explicitly_exclude_non_github_channels": [
+      "docs/release.md",
+      "docs/release.zh.md"
+    ],
+    "workflow_inventory": [
+      ".github/workflows/ci.yml",
+      ".github/workflows/docs.yml",
+      ".github/workflows/publish.yml",
+      ".github/workflows/wheel-gate.yml"
+    ],
+    "reachable_reusable_workflow": ".github/workflows/wheel-gate.yml",
+    "pypi_or_testpypi_upload_actions": false,
+    "bioconda_build_or_upload_paths": false,
+    "publish_job_permissions": {
+      "publish-release": {
+        "contents": "write"
+      },
+      "docs-release": {
+        "actions": "write",
+        "contents": "write",
+        "pages": "write",
+        "id-token": "write"
+      }
+    },
+    "release_helper_checks": {
+      "distribution_gate_before_git_or_gh": true,
+      "exact_tag_and_source_commit_required": true,
+      "draft_assets_verified_before_publication": true,
+      "existing_release_reused_only_with_matching_sha256": true,
+      "clobber_used": false
+    },
+    "pages_migration": {
+      "version_source": "pyproject.toml",
+      "dev_update_requires_future_stable_channel": false,
+      "stable_update_requires_current_version_and_latest": true,
+      "stable_update_preserves_dev_and_historical_0_1_0": true,
+      "tests_exit_code": 0
+    }
+  },
+  "validation": {
+    "targeted_pytest": {
+      "tests": [
+        "tests/test_release_workflows.py",
+        "tests/test_docs_public_contract.py",
+        "tests/test_release_metadata.py",
+        "tests/test_distribution.py",
+        "tests/test_docs_i18n.py"
+      ],
+      "passed": 108,
+      "failed": 0,
+      "exit_code": 0
+    },
+    "ruff_check": "passed for modified Python test files",
+    "ruff_format_check": "2 modified test files already formatted",
+    "release_metadata": "passed",
+    "mkdocs_strict": {
+      "exit_code": 0,
+      "bilingual_pages": 36,
+      "internal_links": 5597
+    },
+    "verify_versioned_docs": "verified dev, 0.1.1, latest in English and Chinese",
+    "distribution_gate": {
+      "staging_source_exit_code": 0,
+      "publish_dist_exit_code": 0,
+      "components": 2,
+      "blocked": [],
+      "external": [
+        "cisbp-rna-2.00-motif-resources"
+      ],
+      "wheel_members": 1038,
+      "sdist_members": 1234,
+      "forbidden_binary_payloads": [],
+      "legacy_recipe_in_sdist": false,
+      "legacy_recipe_helper_in_sdist": false
+    },
+    "twine_check": "passed for wheel and sdist",
+    "isolated_install": {
+      "environment": "tmp/github-only-011-preflight-20261223T1310+0800/venv",
+      "environment_mode": "--system-site-packages; wheel installed with --no-index --no-deps",
+      "import_path": "tmp/github-only-011-preflight-20261223T1310+0800/venv/lib/python3.11/site-packages/glycornascout/__init__.py",
+      "distribution_version": "0.1.1",
+      "runtime": "bundled",
+      "public_workflows": 13,
+      "general_pipeline_present": true,
+      "native_template_workflows": 12,
+      "core_species": 7,
+      "native_workflow_species_pairs": 84,
+      "cisbp_payload": [],
+      "cli_help_exit_code": 0
+    },
+    "git_diff_check": "passed"
+  },
+  "local_tags": {
+    "v0.1.0": {
+      "tag_object": "fa5cadfd167745e3a4db9d6a49597c61694f4af7",
+      "peeled_commit": "1447525eb9f41a528f4aa2060ecca3be20557af8",
+      "status": "historical-local-tag-preserved"
+    },
+    "v0.1.1": null
+  },
+  "remote_state": {
+    "repository": "QuaSiMoDooooo/glycornascout",
+    "main": "7a27d86cd255926bd6ce8ae6ccd9da8493261214",
+    "gh_pages": "b0e1e0fd7306842599bde4c020f0149f9a3610de",
+    "matching_remote_v0_1_tags": [],
+    "published_releases": [],
+    "remote_actions_performed": []
+  },
+  "pending_until_release_authorization": [
+    "push the reviewed release-source and receipt commits",
+    "confirm remote workflows contain no automatic PyPI, TestPyPI, or Bioconda path",
+    "create and push v0.1.1 at the exact release source commit",
+    "let the tag workflow verify draft assets and publish the GitHub Release",
+    "confirm stable 0.1.1 and latest Pages routes while preserving dev and historical 0.1.0",
+    "download the public Release wheel and repeat checksum verification and isolated installation"
+  ]
+}
