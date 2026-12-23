@@ -457,8 +457,8 @@ def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> No
     parent.__path__ = []
     raw = ModuleType("glycoserver.raw_references")
 
-    def normalize_direct(directory, design, sources):
-        captured.update(directory=directory, design=design, sources=sources)
+    def normalize_direct(directory, design, sources, **kwargs):
+        captured.update(directory=directory, design=design, sources=sources, **kwargs)
         path = tmp_path / "native-reference.zip"
         with zipfile.ZipFile(path, "w") as archive:
             archive.writestr("web-reference.json", json.dumps({"pipeline_id": "merr"}))
@@ -510,6 +510,7 @@ def test_build_delegates_to_native_normalizer(tmp_path: Path, monkeypatch) -> No
 def test_core_source_build_applies_human_cell21_paperlike_method_contract(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("GLYCORNASCOUT_METHOD_SOURCE_CACHE", str(tmp_path / "method-cache"))
     parent = ModuleType("glycoserver")
     parent.__path__ = []
     raw = ModuleType("glycoserver.raw_references")
@@ -523,8 +524,8 @@ def test_core_source_build_applies_human_cell21_paperlike_method_contract(
     contracts.PAPERLIKE_SCHEMA = "cell21-paperlike-repeat-trna-v1"
     captured: dict[str, object] = {}
 
-    def normalize_direct(directory: Path, design: dict[str, object], sources: object):
-        captured.update(directory=directory, design=design, sources=sources)
+    def normalize_direct(directory: Path, design: dict[str, object], sources: object, **kwargs):
+        captured.update(directory=directory, design=design, sources=sources, **kwargs)
         path = tmp_path / "native-reference.zip"
         with zipfile.ZipFile(path, "w") as archive:
             archive.writestr(
@@ -561,6 +562,8 @@ def test_core_source_build_applies_human_cell21_paperlike_method_contract(
         "reference_revision": "paperlike-unified-sources-v3",
         "reference_schema": "cell21-paperlike-repeat-trna-v1",
     }
+    assert captured["allow_network"] is False
+    assert captured["method_cache_root"] == tmp_path / "method-cache"
     with zipfile.ZipFile(result) as archive:
         manifest = json.loads(archive.read("web-reference.json"))
     assert manifest == {
@@ -605,7 +608,7 @@ def test_combined_sources_are_expanded_for_one_compile(tmp_path: Path, monkeypat
         target.write_bytes(b"expanded")
         return [target]
 
-    def normalize(directory, design, sources):
+    def normalize(directory, design, sources, **kwargs):
         assert design["assembly"] == "GRCh38"
         assert set(sources) == {role_families, role_metadata}
         assert all(value[0].read_bytes() == b"expanded" for value in sources.values())

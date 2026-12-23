@@ -38,7 +38,12 @@ def sha(path):
     return digest.hexdigest()
 
 
-def _method_cache_root():
+def _method_cache_root(configured=None):
+    if configured:
+        return Path(configured).expanduser().resolve()
+    configured = os.environ.get('GLYCORNASCOUT_METHOD_SOURCE_CACHE')
+    if configured:
+        return Path(configured).expanduser().resolve()
     configured = os.environ.get('GLYCORNASCOUT_HOME')
     if configured:
         return Path(configured).expanduser() / 'runtime/method-reference-sources'
@@ -48,15 +53,24 @@ def _method_cache_root():
     return Path.home() / '.cache/glycornascout/runtime/method-reference-sources'
 
 
-def _method_source_file(entry, installed):
+def _method_source_file(entry, installed, *, allow_network=True, method_cache_root=None):
     declared = entry['sha256']
-    candidates = (installed / entry['path'], _method_cache_root() / entry['path'])
+    cache_root = _method_cache_root(method_cache_root)
+    candidates = (installed / entry['path'], cache_root / entry['path'])
     for path in candidates:
         if path.is_file():
             if sha(path) != declared:
                 raise ValueError('Fixed method source differs from its pinned checksum: ' + entry['id'])
             return path.resolve(strict=True)
     path = candidates[1]
+    if not allow_network:
+        raise ValueError(
+            'Fixed method source is unavailable for offline compilation: '
+            + entry['id']
+            + '; run an online `glycornascout reference --workflow "GlycoRNA RT-stop mapping" '
+            + '--species human --out <dir> --download` step to populate the persistent '
+            + 'fixed method source cache'
+        )
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + '.part')
     try:
@@ -114,14 +128,19 @@ def unpack(path, destination, expected=None):
 
 
 
-def stage_method_sources(manifest, stage):
+def stage_method_sources(manifest, stage, *, allow_network=True, method_cache_root=None):
     """Install explicit fixed method filters, independent of uploaded RNA sources."""
     if (manifest.get('source_schema') != MINIMAL_SCHEMA
             or manifest['pipeline_id'] != 'cell21' or manifest['species'] != 'human'):
         return
     installed = ROOT.parents[1]/'runtime/method-reference-sources'
     for entry in config('method-reference-sources.json')['sources']:
-        source = _method_source_file(entry, installed)
+        source = _method_source_file(
+            entry,
+            installed,
+            allow_network=allow_network,
+            method_cache_root=method_cache_root,
+        )
         target = stage/'data/sources'/source_path(entry['id'])
         target.parent.mkdir(parents=True, exist_ok=True)
         if not target.exists():
@@ -130,13 +149,18 @@ def stage_method_sources(manifest, stage):
             raise ValueError('Fixed method source staging changed: '+entry['id'])
 
 
-def stage_inputs(manifest, paths, stage):
+def stage_inputs(manifest, paths, stage, *, allow_network=True, method_cache_root=None):
     spec = species_spec(manifest['species'])
     sources = specifications()
     receipts = stage/'result/source-receipts'
     data = stage/'data/sources'
     data.mkdir(parents=True, exist_ok=True)
-    stage_method_sources(manifest, stage)
+    stage_method_sources(
+        manifest,
+        stage,
+        allow_network=allow_network,
+        method_cache_root=method_cache_root,
+    )
     selected = input_groups(manifest['pipeline_id'], spec['species'], manifest.get('source_schema', ORIGINAL_SCHEMA))
     if not manifest.get('direct_sources'):
         selected = groups(manifest['pipeline_id'], spec['species'])
@@ -212,7 +236,7 @@ def prepare_genome(spec, sources, stage):
     return root
 
 
-def compile_sources(manifest, paths, work):
+def compile_sources(manifest, paths, work, *, allow_network=True, method_cache_root=None):
     pid, name = manifest['pipeline_id'], manifest['species']
     revision = manifest.get('reference_revision')
     schema = manifest.get('reference_schema')
@@ -227,7 +251,13 @@ def compile_sources(manifest, paths, work):
     stage = work/'01-build-reference'
     if not (work/'config').exists():
         (work/'config').symlink_to(ROOT/'config', target_is_directory=True)
-    spec, sources = stage_inputs(manifest, paths, stage)
+    spec, sources = stage_inputs(
+        manifest,
+        paths,
+        stage,
+        allow_network=allow_network,
+        method_cache_root=method_cache_root,
+    )
     minimal = manifest.get('source_schema') == MINIMAL_SCHEMA
     if minimal:
         declared = {i for ids in input_groups(pid, name).values() for i in ids}
@@ -331,7 +361,19 @@ def compile_sources(manifest, paths, work):
 def main():
     request = json.loads(Path(sys.argv[1]).read_text())
     paths = {role:([Path(p) for p in path] if isinstance(path,list) else Path(path)) for role,path in request['paths'].items()}
-    result = compile_sources(request['manifest'],paths,Path(request['work']))
+    allow_network = request.get('allow_network', True)
+    if not isinstance(allow_network, bool):
+        raise ValueError('Reference compilation request has an invalid allow_network value')
+    method_cache_root = request.get('method_cache_root')
+    if method_cache_root is not None and not isinstance(method_cache_root, str):
+        raise ValueError('Reference compilation request has an invalid method_cache_root value')
+    result = compile_sources(
+        request['manifest'],
+        paths,
+        Path(request['work']),
+        allow_network=allow_network,
+        method_cache_root=method_cache_root,
+    )
     save(request['output'], {role:str(path) for role,path in result.items()})
 
 

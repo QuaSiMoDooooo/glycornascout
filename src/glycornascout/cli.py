@@ -451,10 +451,25 @@ def reference_command(
     project_root: Annotated[Path | None, typer.Option(help="GlycoRNA_webserver root.")] = None,
     spec_file: Annotated[Path | None, typer.Option("--spec", exists=True)] = None,
     write_template: Annotated[Path | None, typer.Option("--write-template")] = None,
-    download: Annotated[bool, typer.Option("--download")] = False,
+    download: Annotated[
+        bool,
+        typer.Option(
+            "--download",
+            help=(
+                "Fetch, verify and cache workflow sources, including fixed method "
+                "sources; do not compile."
+            ),
+        ),
+    ] = False,
     build: Annotated[
         bool,
-        typer.Option("--build", help="Compile a task-ready reference ZIP."),
+        typer.Option(
+            "--build",
+            help=(
+                "Fetch or reuse required workflow and fixed method sources, then "
+                "compile a task-ready reference ZIP."
+            ),
+        ),
     ] = False,
     dry_run: Annotated[
         bool,
@@ -468,8 +483,9 @@ def reference_command(
         typer.Option(
             "--offline",
             help=(
-                "Resolve, download and compile only from an explicit or previously written "
-                "auto-build.yml and verified local cache; never access the network."
+                "Resolve, reuse and compile only from an explicit or previously written "
+                "auto-build.yml and verified local caches; missing fixed method sources "
+                "fail before compilation and never fall back to the network."
             ),
         ),
     ] = False,

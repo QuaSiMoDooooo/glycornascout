@@ -318,6 +318,87 @@ def _download_cache_directory(
     return _download_cache_root() / file_key
 
 
+def _method_source_cache_root() -> Path:
+    """Locate the persistent cache shared with the native reference compiler."""
+    configured = os.environ.get("GLYCORNASCOUT_METHOD_SOURCE_CACHE")
+    if configured:
+        return Path(configured).expanduser().resolve()
+    home = os.environ.get("GLYCORNASCOUT_HOME")
+    if home:
+        return Path(home).expanduser() / "runtime/method-reference-sources"
+    xdg = os.environ.get("XDG_CACHE_HOME")
+    if xdg:
+        return Path(xdg).expanduser() / "glycornascout" / "runtime" / "method-reference-sources"
+    return Path.home() / ".cache" / "glycornascout" / "runtime" / "method-reference-sources"
+
+
+def _required_method_sources(
+    runtime: RuntimePaths | None, plan: AutoBuildPlan
+) -> list[dict[str, str]]:
+    """Return fixed method sources required by the selected reference build."""
+    if plan.species.canonical != "human":
+        return []
+    if workflow_by_id(plan.workflow).public_id != RT_STOP:
+        return []
+    if runtime is None or not hasattr(runtime, "webserver_root"):
+        raise ReferenceError("The fixed method source contract is unavailable for this runtime")
+    contract_path = (
+        Path(runtime.webserver_root)
+        / "glycoserver"
+        / "source_compiler"
+        / "config"
+        / "method-reference-sources.json"
+    )
+    try:
+        payload = json.loads(contract_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        message = public_native_label(_redact_url_text(str(error)))
+        raise ReferenceError(
+            f"Could not read the fixed method source contract: {message}"
+        ) from None
+    rows = payload.get("sources") if isinstance(payload, dict) else None
+    if not isinstance(rows, list) or not rows:
+        raise ReferenceError("The fixed method source contract is empty or invalid")
+    result: list[dict[str, str]] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ReferenceError("The fixed method source contract contains an invalid entry")
+        identifier = row.get("id")
+        relative = row.get("path")
+        digest = row.get("sha256")
+        source_url = row.get("source_url")
+        if (
+            not isinstance(identifier, str)
+            or not identifier
+            or not isinstance(relative, str)
+            or not relative
+            or not isinstance(digest, str)
+            or len(digest) != 64
+            or any(character not in "0123456789abcdefABCDEF" for character in digest)
+            or not isinstance(source_url, str)
+            or not source_url
+        ):
+            raise ReferenceError(
+                f"The fixed method source contract has invalid fields: {identifier!r}"
+            )
+        candidate = Path(relative)
+        if (
+            candidate.is_absolute()
+            or "\\" in relative
+            or any(part in {"", ".", ".."} for part in relative.split("/"))
+        ):
+            raise ReferenceError(f"Unsafe fixed method source path: {relative!r}")
+        result.append(
+            {
+                "id": identifier,
+                "path": relative,
+                "sha256": digest.casefold(),
+                "source_url": source_url,
+            }
+        )
+    return result
+
+
 def _source_provenance_path(target: Path) -> Path:
     return target.with_name(f"{target.name}.source.json")
 
@@ -1556,6 +1637,7 @@ class AutoBuildManager:
                     context=f"local source {item.source_id}",
                 )
         try:
+            method_entries = _required_method_sources(getattr(self, "runtime", None), plan)
             with (
                 OutputDirectoryTransaction(plan.output_dir, error_type=ReferenceError),
                 _download_lock(plan.output_dir),
@@ -1575,6 +1657,12 @@ class AutoBuildManager:
                         "Accept-Encoding": "identity",
                     },
                 ) as client:
+                    method_sources = self._download_method_sources(
+                        client,
+                        method_entries,
+                        overwrite=overwrite,
+                        allow_network=allow_network,
+                    )
                     for item in plan.sources:
                         if item.provider == "local":
                             source = Path(cast(str, item.local_source)).expanduser()
@@ -1636,29 +1724,27 @@ class AutoBuildManager:
                         for path in files:
                             records.append(_source_provenance_record(item, path, _sha256(path)))
                     receipt = plan.output_dir / "source-download.json"
+                    payload: dict[str, object] = {
+                        "schema_version": 2,
+                        "workflow": plan.workflow,
+                        "species": plan.species.as_dict(),
+                        "assembly": plan.assembly,
+                        "integrity": plan.integrity,
+                        "sources": {
+                            role: (
+                                [str(path) for path in value]
+                                if isinstance(value, list)
+                                else str(value)
+                            )
+                            for role, value in mapping.items()
+                        },
+                        "inputs": records,
+                    }
+                    if method_sources:
+                        payload["method_sources"] = method_sources
                     write_text_atomic(
                         receipt,
-                        json.dumps(
-                            {
-                                "schema_version": 2,
-                                "workflow": plan.workflow,
-                                "species": plan.species.as_dict(),
-                                "assembly": plan.assembly,
-                                "integrity": plan.integrity,
-                                "sources": {
-                                    role: (
-                                        [str(path) for path in value]
-                                        if isinstance(value, list)
-                                        else str(value)
-                                    )
-                                    for role, value in mapping.items()
-                                },
-                                "inputs": records,
-                            },
-                            indent=2,
-                            sort_keys=True,
-                        )
-                        + "\n",
+                        json.dumps(payload, indent=2, sort_keys=True) + "\n",
                         error_type=ReferenceError,
                         context="source download receipt",
                     )
@@ -1750,6 +1836,183 @@ class AutoBuildManager:
             )
             result.append(target)
         return result
+
+    def _download_method_sources(
+        self,
+        client: httpx.Client,
+        entries: list[dict[str, str]],
+        *,
+        overwrite: bool,
+        allow_network: bool,
+    ) -> dict[str, dict[str, object]]:
+        """Acquire or reuse fixed method sources without writing them into auto-build.yml."""
+        if not entries:
+            return {}
+        if self.runtime is None or not hasattr(self.runtime, "webserver_root"):
+            raise ReferenceError("The fixed method source contract is unavailable for this runtime")
+        installed_root = Path(self.runtime.webserver_root) / "runtime" / "method-reference-sources"
+        cache_root = _method_source_cache_root()
+        records: dict[str, dict[str, object]] = {}
+        for entry in entries:
+            identifier = entry["id"]
+            relative = entry["path"]
+            expected = entry["sha256"]
+            source_url = entry["source_url"]
+            installed = installed_root / relative
+            cached = cache_root / relative
+            selected: Path | None = None
+            observed = ""
+            status = ""
+            report: dict[str, object] | None = None
+            if installed.is_file():
+                try:
+                    observed = _sha256(installed)
+                except OSError as error:
+                    raise ReferenceError(
+                        "Local I/O error while reading bundled fixed method source "
+                        f"{identifier}: {error}"
+                    ) from None
+                if observed != expected:
+                    raise ReferenceError(
+                        "Bundled fixed method source differs from its pinned checksum: "
+                        f"{identifier}"
+                    )
+                selected = installed
+                status = "bundled"
+            else:
+                if cached.is_symlink() or (cached.exists() and not cached.is_file()):
+                    raise ReferenceError(
+                        f"Fixed method source cache must be a regular file: {identifier}"
+                    )
+                if cached.is_file():
+                    try:
+                        observed = _sha256(cached)
+                    except OSError as error:
+                        raise ReferenceError(
+                            "Local I/O error while reading fixed method source cache "
+                            f"{identifier}: {error}"
+                        ) from None
+                    if observed == expected:
+                        selected = cached
+                        status = "reused"
+                    elif not overwrite:
+                        raise ReferenceError(
+                            "Fixed method source cache differs from its pinned checksum: "
+                            f"{identifier}; "
+                            "rerun with overwrite to replace it"
+                        )
+                if selected is None:
+                    part = cached.with_name(f"{cached.name}.part")
+                    state = cached.with_name(f"{cached.name}.part.json")
+                    if not allow_network and not (part.is_file() and state.is_file()):
+                        raise ReferenceError(
+                            f"Required fixed method source is not cached for offline use: "
+                            f"{identifier} ({relative}). Run an online `reference --download` "
+                            "step for this workflow and species first."
+                        )
+                    try:
+                        cached.parent.mkdir(parents=True, exist_ok=True)
+                    except OSError as error:
+                        raise ReferenceError(
+                            "Local I/O error while preparing fixed method source cache "
+                            f"{identifier}: {error}"
+                        ) from None
+
+                    def publish(
+                        staged: Path,
+                        observed_sha256: str,
+                        _download: dict[str, object],
+                        *,
+                        target: Path = cached,
+                        selected_identifier: str = identifier,
+                        selected_overwrite: bool = overwrite,
+                    ) -> None:
+                        if target.is_symlink():
+                            raise ReferenceError(
+                                "Fixed method source cache must not be a symlink: "
+                                f"{selected_identifier}"
+                            )
+                        if target.exists() and not selected_overwrite:
+                            try:
+                                existing = _sha256(target)
+                            except OSError as error:
+                                raise ReferenceError(
+                                    f"Local I/O error while verifying fixed method source cache "
+                                    f"{selected_identifier}: {error}"
+                                ) from None
+                            if existing == observed_sha256:
+                                return
+                            raise ReferenceError(
+                                "Fixed method source cache destination differs from its "
+                                "pinned checksum: "
+                                f"{selected_identifier}"
+                            )
+                        temporary = target.with_name(
+                            f".{target.name}.install-{os.getpid()}-{time.time_ns()}"
+                        )
+                        try:
+                            _install_staged_source(staged, temporary, observed_sha256)
+                            if target.is_symlink():
+                                raise ReferenceError(
+                                    f"Fixed method source cache must not be a symlink: "
+                                    f"{selected_identifier}"
+                                )
+                            temporary.replace(target)
+                            with suppress(OSError):
+                                staged.unlink(missing_ok=True)
+                                staged.with_name(f"{staged.name}.json").unlink(missing_ok=True)
+                        except ReferenceError:
+                            raise
+                        except OSError as error:
+                            raise ReferenceError(
+                                f"Local I/O error while publishing fixed method source "
+                                f"{selected_identifier}: {error}"
+                            ) from None
+                        finally:
+                            with suppress(OSError):
+                                temporary.unlink(missing_ok=True)
+
+                    identity = hashlib.sha256(
+                        "\0".join((identifier, relative, source_url, expected)).encode("utf-8")
+                    ).hexdigest()
+                    report = download_resumable(
+                        client,
+                        url=source_url,
+                        cache_directory=cached.parent,
+                        source_id=identifier,
+                        filename=cached.name,
+                        identity_sha256=identity,
+                        expected_sha256=expected,
+                        redacted_url=_redact_url(source_url),
+                        sanitize=_redact_url_text,
+                        publish=publish,
+                        policy=DOWNLOAD_POLICY,
+                        sleep=_download_sleep,
+                        restart=overwrite,
+                        allow_network=allow_network,
+                    )
+                    observed = str(report["observed_sha256"])
+                    selected = cached
+                    status = str(report["status"])
+            try:
+                size = selected.stat().st_size
+            except OSError as error:
+                raise ReferenceError(
+                    f"Local I/O error while reading fixed method source {identifier}: {error}"
+                ) from None
+            record: dict[str, object] = {
+                "id": identifier,
+                "path": str(selected),
+                "cache_path": str(cached),
+                "sha256": observed,
+                "bytes": size,
+                "status": status,
+                "url": _redact_url(source_url),
+            }
+            if report is not None:
+                record["download"] = report
+            records[identifier] = record
+        return records
 
     def _download_rnacentral_pages(
         self,
@@ -2099,7 +2362,7 @@ class AutoBuildManager:
             overwrite=overwrite,
             allow_network=allow_network,
         )
-        return self._compile_core_sources(plan, sources)
+        return self._compile_core_sources(plan, sources, allow_network=allow_network)
 
     def _record_build_identity(
         self,
@@ -2134,7 +2397,11 @@ class AutoBuildManager:
         )
 
     def _compile_core_sources(
-        self, plan: AutoBuildPlan, sources: dict[str, Path | list[Path]]
+        self,
+        plan: AutoBuildPlan,
+        sources: dict[str, Path | list[Path]],
+        *,
+        allow_network: bool = False,
     ) -> Path:
         try:
             with activated_runtime(self.runtime):
@@ -2154,7 +2421,13 @@ class AutoBuildManager:
             combined = _combined_inputs(sources)
             try:
                 if not combined:
-                    resolved = normalize_direct(plan.output_dir / "native-build", design, sources)
+                    resolved = normalize_direct(
+                        plan.output_dir / "native-build",
+                        design,
+                        sources,
+                        allow_network=allow_network,
+                        method_cache_root=_method_source_cache_root(),
+                    )
                     native = Path(resolved["reference_bundle"])
                     public = plan.output_dir / "public-reference.zip"
                     with OutputDirectoryTransaction(
@@ -2196,7 +2469,13 @@ class AutoBuildManager:
                                 folder / "rnacentral",
                             )
                     try:
-                        compiled = normalize_direct(folder, design, expanded)
+                        compiled = normalize_direct(
+                            folder,
+                            design,
+                            expanded,
+                            allow_network=allow_network,
+                            method_cache_root=_method_source_cache_root(),
+                        )
                         native = Path(compiled["reference_bundle"]).replace(
                             destination / "native-reference.zip"
                         )

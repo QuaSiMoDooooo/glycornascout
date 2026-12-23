@@ -74,7 +74,7 @@ def reference_method(design):
     return {}
 
 
-def normalize_direct(directory, design, paths):
+def normalize_direct(directory, design, paths, *, allow_network=True, method_cache_root=None):
     """Compile sealed originals into an internal immutable native source bundle."""
     sources = validate_direct_paths(design, paths)
     work = Path(directory)/'original-file-conversion'
@@ -96,7 +96,13 @@ def normalize_direct(directory, design, paths):
                             assembly=design['assembly'], direct_sources=True,
                             source_schema=design['reference_input_schema'], files=[])
             manifest.update(expected_method)
-            native, files = expand(manifest, sources, work/'compiled')
+            native, files = expand(
+                manifest,
+                sources,
+                work/'compiled',
+                allow_network=allow_network,
+                method_cache_root=method_cache_root,
+            )
             temporary = output.with_suffix('.part')
             with zipfile.ZipFile(temporary, 'w', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
                 archive.writestr('web-reference.json', encoded(native))
@@ -278,7 +284,7 @@ def export(manifest, paths, cache, source_stage):
     return public,result
 
 
-def expand(manifest, paths, destination):
+def expand(manifest, paths, destination, *, allow_network=True, method_cache_root=None):
     """Invoke the fixed offline source compiler, with no prepared-source fallback."""
     expected = ({r['role'] for r in requirements(manifest['pipeline_id'],manifest['species'], manifest.get('source_schema', ORIGINAL_SCHEMA))}
                 if manifest.get('direct_sources') else source_roles(manifest['pipeline_id'],manifest['species']))
@@ -290,8 +296,23 @@ def expand(manifest, paths, destination):
     for row in manifest['files']:
         if not manifest.get('direct_sources') and row.get('sha256') and sha(paths[row['role']]) != row['sha256']:
             raise ValueError('Raw database source archive checksum mismatch: '+row['role'])
-    request.write_bytes(encoded(dict(manifest=manifest,paths={r:([str(Path(x).resolve()) for x in p] if isinstance(p,list) else str(Path(p).resolve())) for r,p in paths.items()},
-                                    work=str((destination/'build').resolve()),output=str(output.resolve()))))
+    request_payload = dict(
+        manifest=manifest,
+        paths={
+            r: (
+                [str(Path(x).resolve()) for x in p]
+                if isinstance(p, list)
+                else str(Path(p).resolve())
+            )
+            for r, p in paths.items()
+        },
+        work=str((destination/'build').resolve()),
+        output=str(output.resolve()),
+        allow_network=bool(allow_network),
+    )
+    if method_cache_root is not None:
+        request_payload['method_cache_root'] = str(Path(method_cache_root).expanduser().resolve())
+    request.write_bytes(encoded(request_payload))
     with (destination/'compile.log').open('w') as log:
         process = subprocess.run([sys.executable,str(COMPILER/'compile_sources.py'),str(request.resolve())],
                                  stdout=log,stderr=subprocess.STDOUT)
