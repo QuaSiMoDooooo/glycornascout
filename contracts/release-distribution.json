@@ -36,7 +36,84 @@
       },
       "evidence": [
         "THIRD_PARTY_NOTICES.md"
-      ]
+      ],
+      "historical_pages_assets": {
+        "basis": "Previously published immutable Pages archives under assets/dist/0.1.0 remain in the existing public gh-pages history for audience compatibility. Current installation documentation does not link them. Only these exact paths and digests may be carried forward; any changed or newly added archive is rejected.",
+        "files": [
+          {
+            "path": "assets/dist/0.1.0/0d43333bc923abaef9829cfca35f087c014933fb/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "b2082da64f4ab08a82a7bb68e228bedfa62e473cfe0d4294e0f70c656a28ed30"
+          },
+          {
+            "path": "assets/dist/0.1.0/0d43333bc923abaef9829cfca35f087c014933fb/glycornascout-0.1.0.tar.gz",
+            "sha256": "93416893bd9807e74f3aad14e23dd2ad53dac8ea69d12e1366d8d8e3814895f5"
+          },
+          {
+            "path": "assets/dist/0.1.0/93d8e1bc95f8dfd054b6f99fee0e1dd5963a9e64/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "c7bb3f4913776827a7b2f5bf47db62510b4691492d36d5935d4d94bae1a433e4"
+          },
+          {
+            "path": "assets/dist/0.1.0/93d8e1bc95f8dfd054b6f99fee0e1dd5963a9e64/glycornascout-0.1.0.tar.gz",
+            "sha256": "ede616b71339bc493cc657fb004c00de89a64087a66cc516a192d5ac54da5eec"
+          },
+          {
+            "path": "assets/dist/0.1.0/cceb5cb42dfb6d8ac69fc3bf8d5fa4487bf37cd7/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "b2082da64f4ab08a82a7bb68e228bedfa62e473cfe0d4294e0f70c656a28ed30"
+          },
+          {
+            "path": "assets/dist/0.1.0/cceb5cb42dfb6d8ac69fc3bf8d5fa4487bf37cd7/glycornascout-0.1.0.tar.gz",
+            "sha256": "62df510af0e4d6fa4bbf757b96da4311b81840a72c5eff551b873671e4d49146"
+          },
+          {
+            "path": "assets/dist/0.1.0/d816ec89d812586170a5bd2c08e3789fc911eced/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "b9e4e72bffd6caa5c6d4e0cb6da68162d86c587e56be3e2e7fe04d8d27fcbb78"
+          },
+          {
+            "path": "assets/dist/0.1.0/d816ec89d812586170a5bd2c08e3789fc911eced/glycornascout-0.1.0.tar.gz",
+            "sha256": "22cb2c86f559d59ad00a791f8b05492ecfe010b01ee44820f2c4e028bf3c8566"
+          },
+          {
+            "path": "assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "ff1d2d22439037148dbeeb42bc202a38bd902954bb5dcfe4e64833d90dc0c15d"
+          },
+          {
+            "path": "assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0.tar.gz",
+            "sha256": "b8cdcf9cbf4beeb20e481549e26741929405054cb3da9c21a0816ac1d109431d"
+          },
+          {
+            "path": "assets/dist/0.1.0/e5e8e7f6a05863a32cf6b114f4a6458fa0733bcd/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "b9e4e72bffd6caa5c6d4e0cb6da68162d86c587e56be3e2e7fe04d8d27fcbb78"
+          },
+          {
+            "path": "assets/dist/0.1.0/e5e8e7f6a05863a32cf6b114f4a6458fa0733bcd/glycornascout-0.1.0.tar.gz",
+            "sha256": "21fc95a4a87e73e01f4c37f7f53846952dc9782a7ff59769d500c1c7b225ea2b"
+          },
+          {
+            "path": "assets/dist/0.1.0/eb90465b7031681f5405d5e1b48c40f93376edd4/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "c7bb3f4913776827a7b2f5bf47db62510b4691492d36d5935d4d94bae1a433e4"
+          },
+          {
+            "path": "assets/dist/0.1.0/eb90465b7031681f5405d5e1b48c40f93376edd4/glycornascout-0.1.0.tar.gz",
+            "sha256": "a99bb9f1253d07f15dc16beab4ad2f2a138bc74400429913a643d34a7619f73d"
+          },
+          {
+            "path": "assets/dist/0.1.0/f03ebc960c84619932054b71459c646fc9dd08eb/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "e1a01ff923336de790b3cfd268a6719cbb2d303cc509649778df133565ec0c5e"
+          },
+          {
+            "path": "assets/dist/0.1.0/f03ebc960c84619932054b71459c646fc9dd08eb/glycornascout-0.1.0.tar.gz",
+            "sha256": "adc09026aa14ed7c448655ab68b1e11ee0a9a944c85d32cc7d58d87a6252fae7"
+          },
+          {
+            "path": "assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "ff1d2d22439037148dbeeb42bc202a38bd902954bb5dcfe4e64833d90dc0c15d"
+          },
+          {
+            "path": "assets/dist/0.1.0/glycornascout-0.1.0.tar.gz",
+            "sha256": "b8cdcf9cbf4beeb20e481549e26741929405054cb3da9c21a0816ac1d109431d"
+          }
+        ]
+      }
     }
   ]
 }

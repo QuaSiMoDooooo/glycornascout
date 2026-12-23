@@ -1499,3 +1499,75 @@ def test_candidate_source_snapshot_scan_skips_generated_and_history_directories(
     result = module.enforce("staging", root=root)
 
     assert result["external"] == ["cisbp-rna-2.00-motif-resources"]
+
+
+def _bind_historical_pages_asset(root: Path, relative: str, digest: str) -> None:
+    contract_path = root / "contracts/release-distribution.json"
+    payload = json.loads(contract_path.read_text(encoding="utf-8"))
+    components = payload["components"]
+    component = next(item for item in components if item["id"] == "cisbp-rna-2.00-motif-resources")
+    component["historical_pages_assets"] = {
+        "basis": "historical public fixture retained only at its exact published bytes",
+        "files": [{"path": relative, "sha256": digest}],
+    }
+    contract_path.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def _write_forbidden_pages_archive(site: Path, relative: str) -> Path:
+    target = site / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(target, "w") as archive:
+        archive.writestr(
+            "glycornascout/resources/native-runtime/web/runtime/motif-resources.tar.gz",
+            b"synthetic historical payload\n",
+        )
+    return target
+
+
+def test_distribution_gate_carries_forward_only_pinned_historical_pages_asset(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "candidate"
+    _write_distribution_gate_fixture(root)
+    site = tmp_path / "site"
+    relative = "assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+    archive = _write_forbidden_pages_archive(site, relative)
+    module = _script("check-release-distribution.py")
+    _bind_historical_pages_asset(root, relative, module._sha256(archive))
+
+    result = module.enforce("publish", root=root, site=site)
+
+    assert result["external"] == ["cisbp-rna-2.00-motif-resources"]
+    archive.write_bytes(archive.read_bytes() + b"\n")
+    with pytest.raises(
+        module.DistributionAuthorizationError,
+        match="historical Pages asset changed",
+    ):
+        module.enforce("staging", root=root, site=site)
+
+
+@pytest.mark.parametrize(
+    "relative",
+    (
+        "assets/dist/0.1.0/glycornascout-0.1.0-new.whl",
+        "dev/legacy-motif.whl",
+    ),
+)
+def test_distribution_gate_rejects_unpinned_or_relocated_pages_archive(
+    tmp_path: Path,
+    relative: str,
+) -> None:
+    root = tmp_path / "candidate"
+    _write_distribution_gate_fixture(root)
+    site = tmp_path / "site"
+    pinned_relative = "assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+    pinned = _write_forbidden_pages_archive(site, pinned_relative)
+    module = _script("check-release-distribution.py")
+    _bind_historical_pages_asset(root, pinned_relative, module._sha256(pinned))
+    _write_forbidden_pages_archive(site, relative)
+
+    with pytest.raises(
+        module.DistributionAuthorizationError,
+        match="documentation site contains forbidden external CISBP-RNA payload",
+    ):
+        module.enforce("staging", root=root, site=site)

@@ -20,6 +20,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = Path("contracts/release-distribution.json")
+_HISTORICAL_PAGES_RELEASE_PREFIX = "assets/dist/0.1.0/"
 _OFFICIAL_CISBP_PWM = re.compile(r"^m[0-9]+_2[.]00[.]txt$", re.IGNORECASE)
 
 
@@ -180,6 +181,68 @@ def _archive_members(path: Path) -> Iterator[str]:
     raise DistributionAuthorizationError(f"unsupported distribution artifact: {path}")
 
 
+def _historical_pages_assets(payload: dict[str, object]) -> dict[str, str]:
+    """Return immutable public Pages files carried forward from an earlier release."""
+    components = payload.get("components")
+    if not isinstance(components, list):
+        raise DistributionAuthorizationError("distribution contract has invalid components")
+    historical: dict[str, str] = {}
+    for component in components:
+        if not isinstance(component, dict):
+            continue
+        record = component.get("historical_pages_assets")
+        if record is None:
+            continue
+        identifier = component.get("id")
+        if component.get("status") != "external":
+            raise DistributionAuthorizationError(
+                f"component {identifier!r} cannot declare historical Pages assets unless external"
+            )
+        if not isinstance(record, dict):
+            raise DistributionAuthorizationError(
+                f"component {identifier!r} has invalid historical_pages_assets"
+            )
+        basis = record.get("basis")
+        if not isinstance(basis, str) or not basis.strip():
+            raise DistributionAuthorizationError(
+                f"component {identifier!r} historical_pages_assets lacks a basis"
+            )
+        files = record.get("files")
+        if not isinstance(files, list) or not files:
+            raise DistributionAuthorizationError(
+                f"component {identifier!r} historical_pages_assets lacks a file list"
+            )
+        for item in files:
+            if not isinstance(item, dict):
+                raise DistributionAuthorizationError("historical Pages asset record is invalid")
+            relative = item.get("path")
+            digest = item.get("sha256")
+            if not isinstance(relative, str) or not isinstance(digest, str):
+                raise DistributionAuthorizationError(
+                    "historical Pages asset record lacks path or sha256"
+                )
+            pure = PurePosixPath(relative)
+            if (
+                pure.is_absolute()
+                or ".." in pure.parts
+                or relative != pure.as_posix()
+                or not relative.startswith(_HISTORICAL_PAGES_RELEASE_PREFIX)
+            ):
+                raise DistributionAuthorizationError(
+                    f"invalid historical Pages asset path: {relative!r}"
+                )
+            if re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+                raise DistributionAuthorizationError(
+                    f"invalid historical Pages asset digest: {relative!r}"
+                )
+            if relative in historical:
+                raise DistributionAuthorizationError(
+                    f"duplicate historical Pages asset path: {relative!r}"
+                )
+            historical[relative] = digest
+    return historical
+
+
 _GENERATED_DIRECTORIES = frozenset(
     {
         ".git",
@@ -199,7 +262,12 @@ _GENERATED_DIRECTORIES = frozenset(
 )
 
 
-def _scan_target(target: Path, *, ignore_generated: bool = False) -> list[str]:
+def _scan_target(
+    target: Path,
+    *,
+    ignore_generated: bool = False,
+    historical_pages_assets: dict[str, str] | None = None,
+) -> list[str]:
     if not target.exists():
         return []
     if target.is_file():
@@ -221,6 +289,12 @@ def _scan_target(target: Path, *, ignore_generated: bool = False) -> list[str]:
                 if path.is_symlink() or not path.is_file():
                     continue
                 relative = path.relative_to(target).as_posix()
+                if historical_pages_assets is not None and relative in historical_pages_assets:
+                    if _sha256(path) != historical_pages_assets[relative]:
+                        raise DistributionAuthorizationError(
+                            f"historical Pages asset changed: {relative}"
+                        )
+                    continue
                 if _forbidden_cisbp_member(relative):
                     findings.append(relative)
                     continue
@@ -241,6 +315,7 @@ def _external_payload_violations(
     root: Path,
     dist: Path | None,
     site: Path | None,
+    historical_pages_assets: dict[str, str],
 ) -> list[str]:
     targets: list[tuple[str, Path]] = []
     if root.is_dir():
@@ -254,7 +329,13 @@ def _external_payload_violations(
         targets.append(("documentation site", site))
     violations: list[str] = []
     for label, target in targets:
-        findings = _scan_target(target, ignore_generated=label == "candidate source tree")
+        findings = _scan_target(
+            target,
+            ignore_generated=label == "candidate source tree",
+            historical_pages_assets=historical_pages_assets
+            if label == "documentation site"
+            else None,
+        )
         for finding in findings:
             violations.append(f"{label} contains forbidden external CISBP-RNA payload: {finding}")
     return violations
@@ -285,7 +366,13 @@ def enforce(
             f"{item['id']}: {item['decision']}" for item in blocked if isinstance(item, dict)
         )
         raise DistributionAuthorizationError(f"public release is blocked: {details}")
-    violations = _external_payload_violations(root=root, dist=dist, site=site)
+    historical_pages_assets = _historical_pages_assets(payload)
+    violations = _external_payload_violations(
+        root=root,
+        dist=dist,
+        site=site,
+        historical_pages_assets=historical_pages_assets,
+    )
     if violations:
         raise DistributionAuthorizationError("; ".join(violations))
     return {
