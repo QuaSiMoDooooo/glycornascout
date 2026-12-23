@@ -1,0 +1,257 @@
+{
+  "receipt_id": "independent-autobuild-chicken-ensembl116-20261224",
+  "status": "passed",
+  "code_commit": "0e1757c",
+  "wheel_sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+  "python_import": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-0e1757c/lib/python3.12/site-packages/glycornascout/__init__.py",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "source_download": {
+    "output_dir": "/home/data/t120455/tmp/glycornascout-test/references/chicken-ensembl116-0e1757c-20261224T0305+0800",
+    "exit_code": 0,
+    "wall": "10:07.58",
+    "cpu_percent_of_one_core": 1,
+    "max_rss_kb": 70080,
+    "provider": "Ensembl",
+    "release": "116",
+    "assembly": "bGalGal1.mat.broiler.GRCg7b",
+    "assembly_accession": "GCA_016699485.1",
+    "taxonomy_id": "9031",
+    "total_bytes": 386264923,
+    "sources": [
+      {
+        "source_id": "ensembl-gallus-gallus-genome",
+        "role": "source__ensembl-gallus-gallus-genome",
+        "bytes": 318286756,
+        "observed_sha256": "b7ce3c7dd3cb01205daaf51c135bbaab56089b5456c248570cda64e06d385165",
+        "urls": [
+          "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/dna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.dna.toplevel.fa.gz"
+        ]
+      },
+      {
+        "source_id": "ensembl-gallus-gallus-gtf",
+        "role": "source__ensembl-gallus-gallus-gtf",
+        "bytes": 18494869,
+        "observed_sha256": "407e3e270da9668eecc205b685493d157abbd8fa80bc698a65bfd3ed3a5f8009",
+        "urls": [
+          "https://ftp.ensembl.org/pub/release-116/gtf/gallus_gallus/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.116.gtf.gz"
+        ]
+      },
+      {
+        "source_id": "ensembl-gallus-gallus-cdna",
+        "role": "source__ensembl-gallus-gallus-cdna",
+        "bytes": 32069590,
+        "observed_sha256": "1ff0531c8d024677a931bf522a9421e9e823d6914641ee441c41f73fbaae2b92",
+        "urls": [
+          "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/cdna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.cdna.all.fa.gz"
+        ]
+      },
+      {
+        "source_id": "ensembl-gallus-gallus-ncrna",
+        "role": "source__ensembl-gallus-gallus-ncrna",
+        "bytes": 17413708,
+        "observed_sha256": "3b791ac01ec17d30a3c0fe06682a68f38cb7453bc044e4827d89f2c6fa3cd6cf",
+        "urls": [
+          "https://ftp.ensembl.org/pub/release-116/fasta/gallus_gallus/ncrna/Gallus_gallus.bGalGal1.mat.broiler.GRCg7b.ncrna.fa.gz"
+        ]
+      }
+    ]
+  },
+  "reference_build": {
+    "exit_code": 0,
+    "wall": "0:48.94",
+    "cpu_percent_of_one_core": 99,
+    "max_rss_kb": 278628,
+    "monitor_peak_rss_kb": 250420,
+    "monitor_peak_output_bytes": 2958659584,
+    "monitor_peak_cpu_cores": 1.0,
+    "public_bundle": "/home/data/t120455/tmp/glycornascout-test/references/chicken-ensembl116-0e1757c-20261224T0305+0800/General Pipeline-custom-reference.zip",
+    "public_bundle_bytes": 304768348,
+    "public_bundle_sha256": "4ae8ee8c38437b361c5d1fee8bf80a6073b901952b36594cef6a102cc1ea2a52",
+    "transcript_records": 72689,
+    "rna_coordinate_rows": 72689,
+    "audit_status": null,
+    "web_reference": {
+      "assembly": "bGalGal1.mat.broiler.GRCg7b",
+      "assembly_accession": "GCA_016699485.1",
+      "species": "custom",
+      "species_label": "Gallus gallus",
+      "release": "116",
+      "reference_revision": "ensembl-release-116",
+      "workflow_id": "General Pipeline",
+      "files": [
+        "transcripts",
+        "transcript_family",
+        "rna_metadata",
+        "rna_coordinates",
+        "rna_catalog"
+      ]
+    },
+    "receipt": "/home/data/t120455/tmp/glycornascout-test/references/chicken-ensembl116-0e1757c-20261224T0305+0800/reference-build.json"
+  },
+  "input": {
+    "accession": "SRR10868942",
+    "study": "PRJNA600484",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR108/042/SRR10868942/SRR10868942.fastq.gz",
+    "full_fastq_bytes": 26465866,
+    "full_fastq_md5": "4d9fc2b647669ecc0b58e63f21cc9484",
+    "full_fastq_sha256": "1c466c04fe1c912bb05d74b300647083455eb146ede43910c9ab9ac2456387d6",
+    "subset_path": "/home/data/t120455/tmp/glycornascout-test/fixtures/chicken/SRR10868942.subset-20k.fastq.gz",
+    "subset_bytes": 388984,
+    "subset_reads": 20000,
+    "subset_fastq_lines": 80000,
+    "subset_sha256": "ac4c2d13838a6c1b230f8e6d2d19294218d6730918f447b0cbed3a505ceffc80",
+    "library_scope": "20,000-read subset of public chicken small RNA library SRR10868942; General Pipeline input-only abundance engineering path"
+  },
+  "identify": {
+    "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-chicken-identify-0e1757c-20261224T0319+0800",
+    "config": "/home/data/t120455/tmp/glycornascout-test/configs/chicken-subset-end-to-end-0e1757c.yml",
+    "exit_code": 0,
+    "run_state": "committed",
+    "wall": "16:59.79",
+    "cpu_percent_of_one_core": 100,
+    "max_rss_kb": 792688,
+    "monitor_peak_rss_kb": 596320,
+    "monitor_peak_cpu_cores": 1.02,
+    "monitor_peak_output_bytes": 1288720384,
+    "workflow": "General Pipeline",
+    "species": "custom",
+    "requested_species": "gallus_gallus",
+    "effective": {
+      "workflow": "General Pipeline",
+      "quantification_mode": "abundance_detection",
+      "read_layout": "single_end",
+      "preprocessing_preset": "custom",
+      "execution_version": "cutadapt-em-v2",
+      "threads": 4
+    }
+  },
+  "results": {
+    "candidate_count": 234,
+    "rna_type_counts": {
+      "miRNA": 90,
+      "protein_coding": 48,
+      "lncRNA": 41,
+      "rRNA": 26,
+      "snoRNA": 20,
+      "Mt_tRNA": 5,
+      "Mt_rRNA": 2,
+      "Y_RNA": 1,
+      "snRNA": 1
+    },
+    "annotation_quality": {
+      "total": 234,
+      "multiple_primary_ids": 0,
+      "with_genomic_location": 234,
+      "with_rna_reference_only": 0,
+      "without_location": 0,
+      "with_alternate_names": 0
+    },
+    "distribution_selected_total": 14052.729488,
+    "distribution_aligned_read_unit": "estimated_molecules",
+    "distribution_aligned_read_status": "available",
+    "distribution_aligned_read_categories": [
+      {
+        "name": "miRNA",
+        "value": 13414.40127
+      },
+      {
+        "name": "lncRNA",
+        "value": 298.200972
+      },
+      {
+        "name": "protein_coding",
+        "value": 135.406476
+      },
+      {
+        "name": "rRNA",
+        "value": 97.72077
+      },
+      {
+        "name": "snoRNA",
+        "value": 48
+      },
+      {
+        "name": "Mt_rRNA",
+        "value": 41
+      },
+      {
+        "name": "Mt_tRNA",
+        "value": 16
+      },
+      {
+        "name": "Y_RNA",
+        "value": 1
+      },
+      {
+        "name": "snRNA",
+        "value": 1
+      }
+    ],
+    "qc": {
+      "sample_id": "SRR10868942-subset-20k",
+      "raw_input_reads": 20000,
+      "raw_input_fragments": 20000,
+      "preprocessing_filtered_fragments": 2792,
+      "retained_fragments": 17208,
+      "alignment_units_after_mapq": 14155,
+      "candidate_alignment_units": 14155,
+      "unique_candidate_units": 8123,
+      "multi_candidate_units": 6032,
+      "em_groups": 14155,
+      "em_grouping_basis": "read",
+      "em_iterations": 12,
+      "em_convergence_tolerance": 0.001,
+      "em_last_l1_change": 12.9509039351,
+      "em_conservation_error": 0.0,
+      "usable_umi_groups": null,
+      "ambiguous_groups": 1158,
+      "estimated_molecules": 14155.0,
+      "retained_without_candidate_alignment": 3053,
+      "em_converged": "true",
+      "qc_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-chicken-identify-0e1757c-20261224T0319+0800/analysis/result/qc.tsv"
+    }
+  },
+  "exports": [
+    {
+      "kind": "candidates",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/chicken-smoke-0e1757c/candidates",
+      "exit_code": 0,
+      "bytes": 88060,
+      "sha256": "3d2cfb2e6907e06ec34ad60624df37228417f3bf97e1f25c9eb4276d533d4812"
+    },
+    {
+      "kind": "evidence",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/chicken-smoke-0e1757c/evidence",
+      "exit_code": 0,
+      "bytes": 141864,
+      "sha256": "1cb9f63707ca8c1b822a18e3784835ff3fc9679b0242adaefb4cf06d43b35651"
+    },
+    {
+      "kind": "annotations",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/chicken-smoke-0e1757c/annotations",
+      "exit_code": 0,
+      "bytes": 420933,
+      "sha256": "251274a6e23a25b51e3995a8ece77ade73d9321fdd053488d8b4d83cdd6c15fc"
+    },
+    {
+      "kind": "distribution",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/chicken-smoke-0e1757c/distribution",
+      "exit_code": 0,
+      "bytes": 2688,
+      "sha256": "2da9dcc93d35b9f687536df075ff1e304001a63c483f49ec3201a0f3f03fb8f5"
+    },
+    {
+      "kind": "reproduction",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/chicken-smoke-0e1757c/reproduction",
+      "exit_code": 0,
+      "bytes": 956,
+      "sha256": "93a05e1a7d804fb2e4d6fe9f6c97a01ec47c1445aafff347f621566eed9e2828"
+    }
+  ],
+  "scientific_scope": "Installed-wheel chicken Auto-build -> General Pipeline input-only abundance smoke on a 20,000-read subset of real SRR10868942 small-RNA library; not the full library and not a glycoRNA enrichment claim.",
+  "unverified": [
+    "Full SRR10868942 library was not run; only a 20,000-read subset.",
+    "No glycoRNA-specific biological interpretation is claimed for this library.",
+    "No additional FASTQ flow was rerun for this receipt."
+  ]
+}

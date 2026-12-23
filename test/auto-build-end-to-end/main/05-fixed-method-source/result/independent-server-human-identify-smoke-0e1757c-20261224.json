@@ -1,0 +1,72 @@
+{
+  "receipt_id": "independent-human-identify-smoke-0e1757c-20261224",
+  "status": "passed",
+  "code_commit": "0e1757c",
+  "wheel_sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+  "python_import": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-0e1757c/lib/python3.12/site-packages/glycornascout/__init__.py",
+  "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-identify-smoke-attempt2-unique-trna-0e1757c-20261224T0135+0800",
+  "config": "/home/data/t120455/tmp/glycornascout-test/configs/human-smoke-attempt2-0e1757c.yml",
+  "reference_zip": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-dfam-offline-build-1e025b8-20261224T000730+0800/public-reference.zip",
+  "reference_zip_sha256": "930dc99753da85cb166b06c72a20831fbed0526055c9e9fc149c9e24d1b43eef",
+  "exit_code": 0,
+  "wall": "41:25.69",
+  "cpu_percent_of_one_core": 390,
+  "max_rss_kb": 6942600,
+  "monitor_peak_rss_kb": 6772648,
+  "monitor_peak_cpu_cores": 5.05,
+  "monitor_peak_output_allocated_bytes": 12330999808,
+  "candidate_count": 10,
+  "rna_type_counts": {
+    "snRNA": 9,
+    "tRNA": 1
+  },
+  "annotation_identities": 2,
+  "annotation_with_genomic_location": 2,
+  "annotation_without_location": 0,
+  "distribution_selected_total": 24,
+  "distribution_aligned_read_categories": [
+    {
+      "name": "snRNA",
+      "value": 12
+    },
+    {
+      "name": "tRNA",
+      "value": 12
+    }
+  ],
+  "qc_available": true,
+  "exports": [
+    {
+      "kind": "candidates",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/human-smoke-attempt2-0e1757c/candidates",
+      "bytes": 3738,
+      "sha256": "d8ea8df23bd67db6b72ef6d1c5aa55eca8656df9ac17b6b60f7f01d5326cf336"
+    },
+    {
+      "kind": "evidence",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/human-smoke-attempt2-0e1757c/evidence",
+      "bytes": 3049,
+      "sha256": "d811059c53daf9f6b8980ad413e81b8c445aac80a8b8a8430bb96b2239f7a471"
+    },
+    {
+      "kind": "annotations",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/human-smoke-attempt2-0e1757c/annotations",
+      "bytes": 2950,
+      "sha256": "37aeb23ec205067c4ff45670201fe881afe6dbc284c443affd69fce70d053faa"
+    },
+    {
+      "kind": "distribution",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/human-smoke-attempt2-0e1757c/distribution",
+      "bytes": 2111,
+      "sha256": "23b8a42e47868c2745d3e7c1694e09c86a69e3aca1abd8bafd2bc443e45f9ee0"
+    },
+    {
+      "kind": "reproduction",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/human-smoke-attempt2-0e1757c/reproduction",
+      "bytes": 1092,
+      "sha256": "9e41ed6647c01131c91015b96128178e9e0b518cdace687451b3aeed314fcf64"
+    }
+  ],
+  "run_state": "committed",
+  "scientific_scope": "synthetic installed-wheel reference-binding and annotation smoke; not H9 biological data"
+}

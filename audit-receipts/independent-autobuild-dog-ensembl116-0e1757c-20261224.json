@@ -1,0 +1,282 @@
+{
+  "receipt_id": "independent-autobuild-dog-ensembl116-20261224",
+  "status": "passed",
+  "code_commit": "0e1757c",
+  "wheel_sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+  "python_import": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-0e1757c/lib/python3.12/site-packages/glycornascout/__init__.py",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "source_download": {
+    "output_dir": "/home/data/t120455/tmp/glycornascout-test/references/dog-ensembl116-0e1757c-20261224T0219+0800",
+    "exit_code": 0,
+    "wall": "23:22.15",
+    "max_rss_kb": 64948,
+    "provider": "Ensembl",
+    "release": "116",
+    "assembly": "ROS_Cfam_1.0",
+    "assembly_accession": "GCA_014441545.1",
+    "total_bytes": 777146252,
+    "sources": [
+      {
+        "source_id": "ensembl-canis-lupus-familiaris-genome",
+        "role": "source__ensembl-canis-lupus-familiaris-genome",
+        "bytes": 726351326,
+        "observed_sha256": "e1b4e9390e83598f1e8a1b08d7c6a3e661785a05f0a077ff255e83bee048faed",
+        "urls": [
+          "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/dna/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz"
+        ]
+      },
+      {
+        "source_id": "ensembl-canis-lupus-familiaris-gtf",
+        "role": "source__ensembl-canis-lupus-familiaris-gtf",
+        "bytes": 16823418,
+        "observed_sha256": "6a9ac4becf4202c8d74abf99a10d39e3714a61da4a9e256131fe026239bb8ac5",
+        "urls": [
+          "https://ftp.ensembl.org/pub/release-116/gtf/canis_lupus_familiaris/Canis_lupus_familiaris.ROS_Cfam_1.0.116.gtf.gz"
+        ]
+      },
+      {
+        "source_id": "ensembl-canis-lupus-familiaris-cdna",
+        "role": "source__ensembl-canis-lupus-familiaris-cdna",
+        "bytes": 27695406,
+        "observed_sha256": "dba19ca4acc4d815d998e55a98d8ca1a95464360d87ddb541f8ff54314e88017",
+        "urls": [
+          "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/cdna/Canis_lupus_familiaris.ROS_Cfam_1.0.cdna.all.fa.gz"
+        ]
+      },
+      {
+        "source_id": "ensembl-canis-lupus-familiaris-ncrna",
+        "role": "source__ensembl-canis-lupus-familiaris-ncrna",
+        "bytes": 6276102,
+        "observed_sha256": "ee12d9c27d30055c08ed8c4a7b4f74fae93383f20562c38a2dda547d7283f078",
+        "urls": [
+          "https://ftp.ensembl.org/pub/release-116/fasta/canis_lupus_familiaris/ncrna/Canis_lupus_familiaris.ROS_Cfam_1.0.ncrna.fa.gz"
+        ]
+      }
+    ]
+  },
+  "reference_build": {
+    "exit_code": 0,
+    "wall": "1:06.18",
+    "cpu_percent_of_one_core": 99,
+    "max_rss_kb": 241208,
+    "monitor_peak_rss_kb": 248524,
+    "monitor_peak_output_bytes": 4345102336,
+    "public_bundle": "/home/data/t120455/tmp/glycornascout-test/references/dog-ensembl116-0e1757c-20261224T0219+0800/General Pipeline-custom-reference.zip",
+    "public_bundle_bytes": 213274687,
+    "public_bundle_sha256": "11fe4966f21d46ead879479d9d6e52934ace1b6976385e8acbb4198678c7d03c",
+    "transcript_records": 55335,
+    "rna_coordinate_rows": 55335,
+    "web_reference": {
+      "assembly": "ROS_Cfam_1.0",
+      "assembly_accession": "GCA_014441545.1",
+      "species": "custom",
+      "species_label": "Canis lupus familiaris",
+      "release": "116",
+      "reference_revision": "ensembl-release-116",
+      "workflow_id": "General Pipeline",
+      "files": [
+        "transcripts",
+        "transcript_family",
+        "rna_metadata",
+        "rna_coordinates",
+        "rna_catalog"
+      ]
+    },
+    "receipt": "/home/data/t120455/tmp/glycornascout-test/references/dog-ensembl116-0e1757c-20261224T0219+0800/reference-build.json"
+  },
+  "input": {
+    "accession": "SRR3659971",
+    "url": "https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR365/001/SRR3659971/SRR3659971.fastq.gz",
+    "full_fastq_bytes": 80129272,
+    "full_fastq_md5": "6ba0ad07d55fa63c36afcb36288bcbaf",
+    "full_fastq_sha256": "076137ed6e1eb5cc326f26a407b4160e4c6c9d105a34cdd6b3445f7ec847c269",
+    "subset_path": "/home/data/t120455/tmp/glycornascout-test/fixtures/dog/SRR3659971.subset-20k.fastq.gz",
+    "subset_bytes": 601334,
+    "subset_reads": 20000,
+    "subset_sha256": "c89efc28449cfd26df4f6499f2d85fbf2a4352564b29b67b03fd813da679caa6",
+    "library_scope": "20,000-read subset of a public dog small RNA library (SRR3659971); General Pipeline input-only abundance engineering path"
+  },
+  "identify": {
+    "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-dog-identify-0e1757c-20261224T0255+0800",
+    "config": "/home/data/t120455/tmp/glycornascout-test/configs/dog-subset-end-to-end-0e1757c.yml",
+    "exit_code": 0,
+    "run_state": "committed",
+    "wall": "10:58.23",
+    "cpu_percent_of_one_core": 100,
+    "max_rss_kb": 607040,
+    "monitor_peak_rss_kb": 475968,
+    "monitor_peak_cpu_cores": 1.03,
+    "monitor_peak_output_bytes": 986148864,
+    "workflow": "General Pipeline",
+    "species": "custom",
+    "requested_species": "canis_lupus_familiaris",
+    "effective": {
+      "quantification_mode": "abundance_detection",
+      "read_layout": "single_end",
+      "preprocessing_preset": "custom",
+      "execution_version": "cutadapt-em-v2",
+      "threads": 4
+    }
+  },
+  "results": {
+    "candidate_count": 444,
+    "rna_type_counts": {
+      "protein_coding": 185,
+      "miRNA": 131,
+      "snoRNA": 77,
+      "lncRNA": 18,
+      "rRNA": 16,
+      "Y_RNA": 6,
+      "misc_RNA": 3,
+      "pseudogene": 2,
+      "scaRNA": 2,
+      "snRNA": 2,
+      "ribozyme": 1,
+      "vault_RNA": 1
+    },
+    "annotation_quality": {
+      "total": 444,
+      "multiple_primary_ids": 0,
+      "with_genomic_location": 444,
+      "with_rna_reference_only": 0,
+      "without_location": 0,
+      "with_alternate_names": 0
+    },
+    "distribution_selected_total": 12314.750221,
+    "distribution_aligned_read_unit": "estimated_molecules",
+    "distribution_aligned_read_status": "available",
+    "distribution_aligned_read_categories": [
+      {
+        "name": "miRNA",
+        "value": 10605.499212
+      },
+      {
+        "name": "rRNA",
+        "value": 756.851783
+      },
+      {
+        "name": "protein_coding",
+        "value": 522.40092
+      },
+      {
+        "name": "snoRNA",
+        "value": 224.848721
+      },
+      {
+        "name": "lncRNA",
+        "value": 115.817895
+      },
+      {
+        "name": "Y_RNA",
+        "value": 63
+      },
+      {
+        "name": "misc_RNA",
+        "value": 8.999598
+      },
+      {
+        "name": "snRNA",
+        "value": 6.97319
+      },
+      {
+        "name": "scaRNA",
+        "value": 6
+      },
+      {
+        "name": "pseudogene",
+        "value": 2.358902
+      },
+      {
+        "name": "ribozyme",
+        "value": 1
+      },
+      {
+        "name": "vault_RNA",
+        "value": 1
+      }
+    ],
+    "qc": [
+      {
+        "sample_id": "SRR3659971-subset-20k",
+        "raw_input_reads": 20000,
+        "retained_fragments": 17648,
+        "alignment_units_after_mapq": 12596,
+        "candidate_alignment_units": 12596,
+        "em_groups": 12596,
+        "em_grouping_basis": "read",
+        "em_iterations": 15,
+        "em_convergence_tolerance": 0.001,
+        "em_last_l1_change": 12.2986065027,
+        "em_conservation_error": 0.0,
+        "em_converged": "true",
+        "estimated_molecules": 12596.0,
+        "retained_without_candidate_alignment": 5052,
+        "qc_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-dog-identify-0e1757c-20261224T0255+0800/analysis/result/qc.tsv"
+      }
+    ]
+  },
+  "exports": [
+    {
+      "kind": "candidates",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/dog-smoke-0e1757c/candidates",
+      "exit_code": 0,
+      "bytes": 152037,
+      "sha256": "562cf86550e3e6d5ae16ed5716f61c6fd2283eef6554390743b4e356d7606a2d"
+    },
+    {
+      "kind": "evidence",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/dog-smoke-0e1757c/evidence",
+      "exit_code": 0,
+      "bytes": 263806,
+      "sha256": "260339eac6bcc79bfda01a60b0b762c936160b9d52ccacd50bd9da361e4ecbe3"
+    },
+    {
+      "kind": "annotations",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/dog-smoke-0e1757c/annotations",
+      "exit_code": 0,
+      "bytes": 778107,
+      "sha256": "30a11e23a289331a179ae624dbe577a327f7d5bbe5f7830187b73a796d8ab0be"
+    },
+    {
+      "kind": "distribution",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/dog-smoke-0e1757c/distribution",
+      "exit_code": 0,
+      "bytes": 3311,
+      "sha256": "5a66e8f4ea40469f8131a8cf67bec769d684f4215f977878d4403ff6c286491a"
+    },
+    {
+      "kind": "reproduction",
+      "path": "/home/data/t120455/tmp/glycornascout-test/exports/dog-smoke-0e1757c/reproduction",
+      "exit_code": 0,
+      "bytes": 950,
+      "sha256": "e7491136e4903659cfd1f5bed9c9241457d3ca1eeaabb176929496c8f0487aee"
+    }
+  ],
+  "reference_audit_status": "passed",
+  "scientific_scope": "Installed-wheel dog Auto-build -> General Pipeline input-only abundance smoke on a 20,000-read subset of real SRR3659971 small-RNA library; not the full library and not a glycoRNA enrichment claim.",
+  "unverified": [
+    "Full SRR3659971 library was not run; only a 20,000-read subset.",
+    "No glycoRNA-specific biological interpretation is claimed for this library."
+  ],
+  "failed_attempts": [
+    {
+      "action": "build in a fresh output directory",
+      "exit_code": 1,
+      "reason": "offline source cache is scoped to the selected output directory; the fresh output directory had no verified source cache",
+      "error": "Network download is disabled and source is not cached: ensembl-canis-lupus-familiaris-genome/Canis_lupus_familiaris.ROS_Cfam_1.0.dna.toplevel.fa.gz",
+      "log": "/home/data/t120455/tmp/glycornascout-test/logs/dog-offline-build-0e1757c.stderr"
+    },
+    {
+      "action": "build in the download output directory without a separate plan directory",
+      "exit_code": 1,
+      "reason": "existing plan/config.json recorded action=download; OperationPlan refuses a changed action in the same plan directory",
+      "error": "Existing plan file differs from the requested contract: config.action: 'download' -> 'build'",
+      "log": "/home/data/t120455/tmp/glycornascout-test/logs/dog-offline-build-inplace-0e1757c.stderr"
+    },
+    {
+      "action": "build in the download output directory with a fresh --plan-dir",
+      "exit_code": 0,
+      "note": "verified sources reused in place with no re-download or large-file copy"
+    }
+  ]
+}

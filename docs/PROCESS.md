@@ -1183,3 +1183,66 @@ remaining boundary.
   publication, Pages deployment, formal Web/MongoDB change, production reference
   change or original FASTQ modification occurred.
 - Delivery checks after adding these records passed: `mkdocs build --strict`, and `verify-docs-i18n.py` verified 36 English/Chinese pages and 5,624 internal links after `dbac8d9` scoped historical `PROCESS` search titles out of the public workflow-name check. `pytest tests/test_docs_i18n.py -q --no-cov` passed 10 tests; Ruff check and format check passed for the two changed gate files. No scientific code changed after `1e025b8`.
+
+## 2026-12-24T03:40:47+08:00 - Independent-server installed-wheel Auto-build reruns
+
+- The installed candidate wheel at `/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-0e1757c/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl`
+  (SHA-256 `303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498`, source
+  commit `0e1757c`) was run from `install/runtime-venv-0e1757c` with imports from
+  `site-packages` and no `PYTHONPATH`. Tasks ran serially with four configured threads
+  in the fixed test root `/home/data/t120455/tmp/glycornascout-test`; that root and its
+  failed evidence were retained.
+- Human: reused the completed GRCh38.p14 Auto-build reference ZIP
+  `runs/e-autobuild-human-dfam-offline-build-1e025b8-20261224T000730+0800/public-reference.zip`
+  (SHA-256 `930dc99753da85cb166b06c72a20831fbed0526055c9e9fc149c9e24d1b43eef`) and ran
+  one synthetic unique-tRNA identify smoke. Exit 0, state `committed`, wall `41:25.69`,
+  CPU 390%, max RSS `6,942,600 KiB`; 10 candidates (9 snRNA, 1 tRNA), 2 annotation
+  identities, 2/2 with direct genomic locations, distribution selected total 24, all
+  five public exports exit 0. This is synthetic reference-binding/annotation evidence,
+  not H9 biological execution. It supersedes only the earlier blocked synthetic-smoke
+  status; the H9 four-run result remains the separately retained official-source run.
+- Dog: Ensembl release 116 `ROS_Cfam_1.0` (`GCA_014441545.1`) downloaded 4 verified
+  sources totaling `777,146,252 B`; offline build exited 0 in `1:06.18`, max RSS
+  `241,208 KiB`, producing a `213,274,687 B` ZIP (SHA-256
+  `11fe4966f21d46ead879479d9d6e52934ace1b6976385e8acbb4198678c7d03c`, 55,335
+  transcripts and 55,335 coordinate rows, audit `passed`). Identify on the 20,000-read
+  subset of `SRR3659971` exited 0 / `committed` in `10:58.23`, max RSS `607,040 KiB`;
+  444 candidates across 12 RNA types, 444/444 direct genomic locations, distribution
+  selected total `12,314.750221`; 12,596 read-basis EM groups converged in 15 iterations
+  with conservation error 0; all five public exports exited 0. Two retained failed
+  attempts document the fresh-directory missing-cache failure and the in-place
+  `download` to `build` action mismatch; a fresh `--plan-dir` with the verified output
+  directory succeeded.
+- Chicken: Ensembl release 116 `bGalGal1.mat.broiler.GRCg7b` (`GCA_016699485.1`)
+  downloaded 4 verified sources totaling `386,264,923 B`; offline build exited 0 in
+  `0:48.94`, max RSS `278,628 KiB`, producing a `304,768,348 B` ZIP (SHA-256
+  `4ae8ee8c38437b361c5d1fee8bf80a6073b901952b36594cef6a102cc1ea2a52`, 72,689
+  transcripts and 72,689 coordinate rows, audit `passed`). Identify on the 20,000-read
+  subset of `SRR10868942` exited 0 / `committed` in `16:59.79`, max RSS `792,688 KiB`;
+  234 candidates across 9 RNA types, 234/234 direct genomic locations, distribution
+  selected total `14,052.729488`; 14,155 read-basis EM groups converged in 12 iterations
+  with conservation error 0; all five public exports exited 0.
+- Bat: the earlier independent-server boundary and manual synthetic smoke receipt
+  `independent-autobuild-bat-20261223` remains the Bat evidence in this test root. It
+  records the real missing-source errors (MERR HRP-seq: `genome`, `gtf`; General
+  Pipeline: `transcripts`, `transcript_family`, `rna_metadata`, `rna_coordinates`,
+  `rna_catalog`), an explicitly synthetic/manual five-role fixture with assembly
+  `SYNTHETIC-MANUAL-BAT-1`, offline build exit 0, committed identify exit 0 with 2
+  candidates and 2/2 direct genomic locations, and corrected exports. That evidence was
+  produced with the earlier installed wheel SHA-256
+  `42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d`; it was not rerun
+  against `0e1757c` in this follow-up and is not represented as a current-wheel run.
+- Final resource log `2026-12-24T03:39:57+08:00` (`independent-autobuild-reruns-finished`):
+  test root `66,763,005,952 B` (du `66,123,159,551 B`), quota used
+  `497,328,128,000 / 1,073,741,824,000 B` (53.68% available), growth
+  `35,902,013,440 B`, `task_proc_count=0`, `guard_breach` empty. The correct test root
+  and failed evidence were not deleted; `/home/data/t120455/tmp/glycorna-test` remains
+  absent.
+- Receipts: `audit-receipts/independent-autobuild-human-identify-smoke-0e1757c-20261224.{json,md}`,
+  `audit-receipts/independent-autobuild-dog-ensembl116-0e1757c-20261224.{json,md}`, and
+  `audit-receipts/independent-autobuild-chicken-ensembl116-0e1757c-20261224.{json,md}`;
+  mirrored under `test/auto-build-end-to-end/main/05-fixed-method-source/result/`
+  (Human) and `main/03-end-to-end-execution/result/` (Dog and Chicken).
+- No package source changed in this follow-up; no push, tag, GitHub Release,
+  PyPI/TestPyPI/Bioconda publication, Pages deployment, formal Web/MongoDB change,
+  production reference change, original FASTQ modification, or repeat FASTQ run occurred.
