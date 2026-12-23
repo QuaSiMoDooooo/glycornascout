@@ -899,3 +899,29 @@ remaining boundary.
 - Receipt pair:
   `audit-receipts/github-only-main-push-ci-pages-final-20261223T1344+0800.md`
   and `audit-receipts/github-only-main-push-ci-pages-final-20261223T1344+0800.json`.
+
+## 2026-12-23T15:43:19+08:00 - Fix custom reference root boundary after independent-server stage B
+
+- The independent end-to-end evaluation on `biotree_tang_12` exposed a
+  reference-input contract defect: the documentation already prohibited
+  `built/` indexes, `validated-reference.json`, download intermediates, and
+  extra files in a `custom.root`, but the implementation accepted polluted
+  directories and did not apply the same manifest-inventory boundary to ZIP
+  bundles.
+- Commit `fef34dfbbfb414532a8f68f4d5e4f4ec6866c2a1` adds shared directory and
+  archive pollution checks, exact manifest-inventory checks for explicit file
+  lists, root revalidation before archiving, and physical path-disjoint checks
+  before the execution lock. The documented source-only contract was preserved.
+- Focused package validation passed: 47 tests in
+  `tests/test_config_engine_parity_and_dryrun.py`, Ruff lint and format, strict
+  mypy for the changed modules, `git diff --check`, and the Git candidate audit.
+- The wheel rebuilt from that commit
+  (`115b06a461164d10aef7090924207c920e0a16dab2a65b7d1c4af94d0593164a`) was
+  installed into a fresh isolated environment and imported from `site-packages`.
+  Only stage B reference-contract checks were rerun: 13/13 passed, including the
+  valid source-only root and equivalent ZIP safety cases. No bootstrap, download,
+  FASTQ run, formal Web change, database change, or reference change occurred.
+- Receipt:
+  `audit-receipts/independent-server-e2e-custom-root-20261223.md`; independent
+  server receipt:
+  `/home/data/t120455/tmp/glycornascout-test/receipts/scenario-b-reference-contract.json`.
