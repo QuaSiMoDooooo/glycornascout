@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from glycornascout import native_tools as native_tools_module
+from glycornascout.bootstrap import bootstrap_receipt_path
 from glycornascout.errors import DependencyError
 from glycornascout.native_tools import resolve_native_tool
 from glycornascout.runtime import RuntimePaths
@@ -80,6 +81,39 @@ def test_cdhit_est_is_registered_with_an_exact_version_probe(tmp_path: Path) -> 
 def test_unknown_native_tool_is_rejected(tmp_path: Path) -> None:
     with pytest.raises(DependencyError, match="not registered"):
         resolve_native_tool(_runtime(tmp_path / "prefix"), "unknown-tool")
+
+
+def test_package_tool_materializes_beside_conda_prefix(tmp_path: Path) -> None:
+    prefix = tmp_path / "prefix"
+
+    tool = resolve_native_tool(_runtime(prefix), "wga_collapse")
+
+    assert not prefix.exists()
+    assert tool.path.parents[2] == bootstrap_receipt_path(prefix).parent
+    assert tool.path.is_file()
+    assert len(tool.sha256) == 64
+
+
+def test_legacy_package_tool_cache_migrates_beside_conda_prefix(tmp_path: Path) -> None:
+    seeded_prefix = tmp_path / "seeded"
+    seeded = resolve_native_tool(_runtime(seeded_prefix), "wga_collapse")
+    relative = seeded.path.relative_to(
+        bootstrap_receipt_path(seeded_prefix).parent / "native-package"
+    )
+    legacy_prefix = tmp_path / "legacy"
+    legacy = legacy_prefix / "native-package" / relative
+    legacy.parent.mkdir(parents=True)
+    legacy.write_bytes(seeded.path.read_bytes())
+    legacy.chmod(0o755)
+
+    migrated = resolve_native_tool(_runtime(legacy_prefix), "wga_collapse")
+
+    assert not legacy_prefix.exists()
+    assert migrated.path == (
+        bootstrap_receipt_path(legacy_prefix).parent / "native-package" / relative
+    )
+    assert migrated.path.is_file()
+    assert migrated.sha256 == seeded.sha256
 
 
 def test_salmon_resolves_only_from_isolated_environment(tmp_path: Path) -> None:

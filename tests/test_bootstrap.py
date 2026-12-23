@@ -14,6 +14,8 @@ from glycornascout.bootstrap import (
     write_bootstrap_script,
 )
 from glycornascout.errors import DependencyError
+from glycornascout.native_tools import doctor_native_tool_checks, resolve_native_tool
+from glycornascout.runtime import RuntimePaths
 
 
 def test_plan_bootstrap_uses_packaged_explicit_lock_without_creating_prefix(
@@ -244,6 +246,57 @@ def test_execute_bootstrap_retry_replaces_failed_receipt(tmp_path: Path, monkeyp
     assert receipt["status"] == "succeeded"
     assert receipt["stdout"].splitlines() == ["retry succeeded"] * len(plan.operations)
     assert "error" not in receipt
+
+
+def test_doctor_before_bootstrap_keeps_prefix_clean_and_reuses_offline(
+    tmp_path: Path, monkeypatch
+) -> None:
+    prefix = tmp_path / "tools"
+    runtime = RuntimePaths(
+        project_root=prefix,
+        pipeline_root=prefix,
+        webserver_root=prefix,
+        unified_root=prefix,
+        registry_directory=None,
+        python_executable=Path("/usr/bin/python"),
+        environment_prefix=prefix,
+        tool_prefix=prefix,
+    )
+    checks = doctor_native_tool_checks(runtime)
+    assert any(
+        check["name"] == "native_tool:wga_collapse" and check["status"] == "ok" for check in checks
+    )
+    assert not prefix.exists()
+
+    environment = tmp_path / "env.yml"
+    environment.write_text("name: test\n", encoding="utf-8")
+    monkeypatch.setattr("glycornascout.bootstrap.shutil.which", lambda name: f"/bin/{name}")
+    plan = plan_bootstrap(prefix, solver="conda", environment_file=environment)
+    observations: list[bool] = []
+
+    def run(command, **kwargs):
+        del kwargs
+        observations.append(prefix.exists())
+        selected = Path(command[command.index("--prefix") + 1])
+        (selected / "conda-meta").mkdir(parents=True, exist_ok=True)
+        return subprocess.CompletedProcess(command, 0, stdout="created\n", stderr="")
+
+    monkeypatch.setattr(bootstrap_module.subprocess, "run", run)
+    monkeypatch.setattr(
+        bootstrap_module,
+        "_verify_bootstrap_tools",
+        lambda selected: ({"synthetic": {"path": str(selected)}}, "d" * 64),
+    )
+    execute_bootstrap(plan)
+
+    assert observations[0] is False
+    assert read_bootstrap_receipt(prefix)["status"] == "succeeded"
+    assert bootstrap_receipt_path(prefix).is_file()
+    assert resolve_native_tool(runtime, "wga_collapse").path.is_file()
+    monkeypatch.setattr("glycornascout.bootstrap.shutil.which", lambda name: None)
+    offline = plan_bootstrap(prefix, offline=True)
+    assert offline.action == "reuse"
+    assert offline.command == ()
 
 
 def test_write_bootstrap_script_is_atomic_and_records_prefix(tmp_path: Path, monkeypatch) -> None:

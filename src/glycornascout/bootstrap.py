@@ -23,7 +23,7 @@ from glycornascout.execution import (
     normalize_absolute_path,
     write_text_atomic,
 )
-from glycornascout.runtime import public_native_label
+from glycornascout.runtime import public_native_label, tool_lifecycle_directory
 
 Solver = Literal["micromamba", "mamba", "conda"]
 _BOOTSTRAP_RECEIPT = "bootstrap-receipt.json"
@@ -395,6 +395,9 @@ def execute_bootstrap(plan: BootstrapPlan) -> subprocess.CompletedProcess[str]:
         stdout: list[str] = []
         stderr: list[str] = []
         try:
+            from glycornascout.native_tools import migrate_legacy_package_tool_cache
+
+            migrate_legacy_package_tool_cache(plan.prefix)
             if not commands:
                 stdout.append(f"Reused verified bootstrap prefix: {plan.prefix}")
             for command in commands:
@@ -452,7 +455,7 @@ def bootstrap_receipt_path(prefix: str | Path) -> Path:
     )
     # Conda owns the prefix root. Keeping lifecycle metadata beside it avoids
     # making a clean create look like a non-Conda directory to libmamba.
-    state_directory = selected_prefix.parent / f".{selected_prefix.name}.glycornascout-bootstrap"
+    state_directory = tool_lifecycle_directory(selected_prefix)
     return state_directory / _BOOTSTRAP_RECEIPT
 
 

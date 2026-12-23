@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -16,7 +17,7 @@ from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any, Literal
 
 from glycornascout.errors import DependencyError
-from glycornascout.runtime import public_native_label
+from glycornascout.runtime import public_native_label, tool_lifecycle_directory
 
 if TYPE_CHECKING:
     from glycornascout.runtime import RuntimePaths
@@ -212,6 +213,57 @@ def _tool_record(name: str) -> tuple[dict[str, Any], str]:
     raise DependencyError(f"Native tool is not registered: {name}")
 
 
+def migrate_legacy_package_tool_cache(prefix: str | Path) -> Path | None:
+    """Move a legacy in-prefix package-tool cache beside the Conda prefix."""
+    selected = Path(prefix).expanduser()
+    legacy_root = selected / "native-package"
+    destination_root = tool_lifecycle_directory(selected) / "native-package"
+    if not legacy_root.exists() and not legacy_root.is_symlink():
+        return destination_root if destination_root.exists() else None
+    try:
+        if legacy_root.is_symlink() or not legacy_root.is_dir():
+            raise DependencyError(
+                f"Legacy packaged native tool cache must be a regular directory: {legacy_root}"
+            )
+        entries = sorted(
+            legacy_root.rglob("*"),
+            key=lambda path: path.relative_to(legacy_root).parts,
+        )
+        for entry in entries:
+            if entry.is_symlink() or not (entry.is_dir() or entry.is_file()):
+                raise DependencyError(
+                    f"Legacy packaged native tool cache contains an invalid entry: {entry}"
+                )
+        destination_root.mkdir(parents=True, exist_ok=True)
+        for entry in entries:
+            relative = entry.relative_to(legacy_root)
+            target = destination_root / relative
+            if entry.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists():
+                if not target.is_file() or _sha256_file(target) != _sha256_file(entry):
+                    raise DependencyError(
+                        f"Legacy packaged native tool cache conflicts with {target}"
+                    )
+                entry.unlink()
+            else:
+                entry.replace(target)
+        directories = [legacy_root, *(entry for entry in entries if entry.is_dir())]
+        for directory in sorted(directories, key=lambda path: len(path.parts), reverse=True):
+            directory.rmdir()
+        with contextlib.suppress(OSError):
+            selected.rmdir()
+    except DependencyError:
+        raise
+    except OSError as error:
+        raise DependencyError(
+            f"Cannot migrate legacy packaged native tool cache: {public_native_label(str(error))}"
+        ) from None
+    return destination_root
+
+
 def _package_tool_path(runtime: RuntimePaths, record: Mapping[str, Any]) -> Path:
     relative = _safe_resource_relative(record["resource"], "Packaged tool resource")
     source = files("glycornascout.resources").joinpath(relative)
@@ -225,9 +277,9 @@ def _package_tool_path(runtime: RuntimePaths, record: Mapping[str, Any]) -> Path
     if _sha256_bytes(data) != expected:
         raise DependencyError(f"Packaged native tool checksum failed: {relative}")
     filename = PurePosixPath(relative).name
-    destination = (
-        (runtime.tool_prefix or runtime.environment_prefix) / "native-package" / expected / filename
-    )
+    prefix = runtime.tool_prefix or runtime.environment_prefix
+    migrate_legacy_package_tool_cache(prefix)
+    destination = tool_lifecycle_directory(prefix) / "native-package" / expected / filename
     try:
         if destination.is_file() and _sha256_file(destination) == expected:
             if not os.access(destination, os.X_OK):

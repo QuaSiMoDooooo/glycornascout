@@ -469,6 +469,12 @@ def default_tool_prefix() -> Path:
     return Path(configured or _DEFAULT_TOOL_PREFIX).expanduser().resolve()
 
 
+def tool_lifecycle_directory(prefix: str | Path) -> Path:
+    """Return the hidden state directory beside one Conda tool prefix."""
+    selected = Path(prefix).expanduser()
+    return selected.parent / f".{selected.name}.glycornascout-bootstrap"
+
+
 @dataclass(frozen=True)
 class RuntimePaths:
     """Resolved locations for bundled or explicitly supplied native execution."""
