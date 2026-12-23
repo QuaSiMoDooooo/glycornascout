@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T18:17:53+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "wheel_sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d",
+  "wheel": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-311dd8e/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+  "venv": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e",
+  "import_path": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/lib/python3.12/site-packages/glycornascout/__init__.py",
+  "import_from_site_packages": true,
+  "version": "0.1.1",
+  "catalog_count": 13,
+  "catalog_ids": [
+    "GlycoRNA-RT-stop-mapping",
+    "Surface-FISHseq",
+    "MERR-HRP-seq",
+    "SPCgRNA-N-glycoRNA",
+    "WGA-glycoRNA-profiling",
+    "GalNAz-ONT-glycoRNA-profiling",
+    "rPAL-seq",
+    "TnORNA-Tn-type-O-glycoRNA",
+    "SCOOPS-seq",
+    "AMOUR",
+    "Large-EV-glycoRNA-profiling",
+    "VEGF-A165-RNA-capture",
+    "General Pipeline"
+  ],
+  "general_pipeline_present": true,
+  "help": {
+    "identify": {
+      "exit_code": 0,
+      "bytes": 7589
+    },
+    "tool": {
+      "exit_code": 0,
+      "bytes": 10985
+    },
+    "reference": {
+      "exit_code": 0,
+      "bytes": 2485
+    },
+    "motif-library": {
+      "exit_code": 0,
+      "bytes": 1587
+    }
+  },
+  "doctor": {
+    "exit_code": 1,
+    "checks": 41,
+    "status_counts": {
+      "ok": 39,
+      "missing": 1,
+      "invalid": 1
+    },
+    "non_ok": [
+      {
+        "name": "motif_resources",
+        "status": "missing",
+        "detail": "optional CISBP-RNA libraries are not prepared under /home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/motif-libraries/CISBP-RNA/2.00",
+        "required": false
+      },
+      {
+        "name": "bootstrap_receipt",
+        "status": "invalid",
+        "detail": "Bootstrap receipt was created for a different native-tool manifest",
+        "required": null
+      }
+    ]
+  }
+}

@@ -1000,3 +1000,47 @@ remaining boundary.
   `/home/data/t120455/tmp/glycornascout-test/receipts/scenario-c3-rpal-cpup.json`.
   No official reference, original FASTQ, formal Web, database, Git remote, tag,
   Release, package registry, or Pages deployment was modified.
+
+## 2026-12-23T18:22:21+0800 - Close independent-server end-to-end evaluation
+
+- Continued the independent-server (`biotree_tang_12`) package evaluation under
+  `/home/data/t120455/tmp/glycornascout-test` with the installed `0.1.1` wheel (SHA-256
+  `42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d`). No package
+  source changed in this checkpoint; only receipts and this record were added.
+- Reused confirmed installed-wheel results without re-running FASTQ: Cell21 site-level
+  (`runs/c1-cell21/full-v4`, 1 candidate), WGA RNA-level
+  (`runs/c2-cell24/full-5ff96de-r2`, 1 candidate), General SE enrichment (1 candidate),
+  General PE abundance (2 candidates), General rpal-compatible preset (0 candidates,
+  real outcome), General rpal-compatible unique branch (1 candidate), BLAST/blastn-short
+  (2/8 HSP), secondary structure, and STREME-only motif without CISBP-RNA.
+- rPAL-seq: retained `nonrrna-v2` (`transcript_family.csv` missing required
+  `biotype`) and `nonrrna-v3` (`rna_coordinates.tsv` missing complete typed sidecar
+  columns) as fixture contract failures. A new contract-complete v4 fixture (2 rRNA + 12
+  lncRNA, typed sidecars, six UMI samples) ran once through the public `identify` entry
+  with the `311dd8e` wheel: exit 0, 0:26.34, 339% CPU, 726,004 KiB maximum RSS,
+  `threads: 4`, `committed`, 9 lncRNA candidates, 9/9 genomic annotations,
+  distribution lncRNA=9, selected total 2,345.
+- Auto-build minimum checks: Human RT-stop reference plan dry-run (exit 0, plan files
+  only), General `prepared-role` offline build from five local synthetic role sources
+  (`allow_network: false`, reference ZIP 3,510 B SHA-256
+  `876d950b3406da0c8fc4f46368a9fcb32f0d4aaae0b9c69d78fb2eccce152d15`), and a General
+  identify smoke consuming that ZIP (exit 0, 3.16 s, 532% CPU, 155,944 KiB, 1 candidate
+  `TX1` annotated `chr1:1200-1280(+)`, GRCm39). Bat missing-source boundary dry-run
+  retained; full cold-start evidence remains in
+  `test/auto-build-end-to-end/main/03-end-to-end-execution/result/stage3-summary.md`.
+- Installed contract smoke: import from `runtime-venv-311dd8e` site-packages, version
+  `0.1.1`, 13 public workflows including General Pipeline, help commands exit 0;
+  `doctor --json` 41 checks (39 ok; optional CISBP-RNA `missing`; pre-existing
+  `bootstrap_receipt` invalid for the current native-tool manifest). No new bootstrap.
+- Resources: test root 11,591,509,557 B; quota 442,673,893,376/1,073,741,824,000 B with
+  631,067,930,624 B free (58.77%); no task process remained; wrong path
+  `/home/data/t120455/tmp/glycorna-test` absent. Resource log:
+  `/home/data/t120455/tmp/glycornascout-test/logs/resource-usage.tsv`.
+- Receipts: `audit-receipts/independent-server-e2e-matrix-20261223.md` and `.json`,
+  `independent-server-e2e-rpal-v4-20261223.md` and `.json`,
+  `independent-server-e2e-autobuild-min-20261223.md` and `.json`,
+  `independent-server-e2e-installed-contract-20261223.md` and `.json`, plus matching
+  server copies under `/home/data/t120455/tmp/glycornascout-test/receipts/`.
+- No package code changed; no push, tag, GitHub Release, PyPI/TestPyPI/Bioconda
+  publication, Pages deployment, or formal Web, MongoDB, reference, or original FASTQ
+  modification occurred.

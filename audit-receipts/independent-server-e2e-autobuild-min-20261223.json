@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T18:17:53+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "reuse_note": "No official human/mouse source cache exists in the independent test root; no new download was performed. Package-repo Human cold-start / dog / chicken / bat receipts were reused as separate evidence (test/auto-build-end-to-end/main/03-end-to-end-execution/result/stage3-summary.md at package HEAD b6bacf7).",
+  "human_plan_contract": {
+    "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/human-plan-contract-20261223",
+    "exit_code": 0,
+    "time": {
+      "cpu_percent": "100",
+      "elapsed": "0:00.33",
+      "max_rss_kb": "45152",
+      "exit_status": "0"
+    },
+    "files_written": [
+      "plan/config.json",
+      "plan/effective.json"
+    ],
+    "network": false,
+    "spec": "/home/data/t120455/tmp/glycornascout-test/references/templates/rtstop-human.yml"
+  },
+  "general_offline_build": {
+    "spec": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/general-offline-prepared-role.yml",
+    "spec_sha256": "4e80f173163b65e81ca1ec27ceaeb674ddc687186e8f890da27baba2d7a612a4",
+    "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/general-offline-build",
+    "exit_code": 0,
+    "time": {
+      "cpu_percent": "99",
+      "elapsed": "0:00.48",
+      "max_rss_kb": "49212",
+      "exit_status": "0"
+    },
+    "reference_zip": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/general-offline-build/General Pipeline-custom-reference.zip",
+    "reference_zip_sha256": "876d950b3406da0c8fc4f46368a9fcb32f0d4aaae0b9c69d78fb2eccce152d15",
+    "reference_zip_bytes": 3510,
+    "members": [
+      "web-reference.json",
+      "reference/transcripts.fa",
+      "reference/transcript_family.tsv",
+      "reference/rna_metadata.tsv",
+      "reference/rna_coordinates.tsv",
+      "reference/rna_catalog.tsv"
+    ],
+    "manifest": {
+      "assembly": "GRCm39",
+      "contract_version": 3,
+      "files": [
+        {
+          "format": "FASTA",
+          "path": "transcripts.fa",
+          "required": true,
+          "role": "transcripts",
+          "sha256": "8fe320591244fbb0d78804bad3b4171e603250890007bed85d43534c3934d84b"
+        },
+        {
+          "format": "CSV",
+          "path": "transcript_family.tsv",
+          "required": true,
+          "role": "transcript_family",
+          "sha256": "9994b745f54f998ad95555f3a5dc4ef82e81daa25d64d46417db55d51fd4580f"
+        },
+        {
+          "format": "TSV",
+          "path": "rna_metadata.tsv",
+          "required": true,
+          "role": "rna_metadata",
+          "sha256": "bc7b706c32502160787bdb4d517947859a86ad9a82ca359ad4205ee2ca25d297"
+        },
+        {
+          "format": "TSV",
+          "path": "rna_coordinates.tsv",
+          "required": true,
+          "role": "rna_coordinates",
+          "sha256": "4a05369b74e7647a818255aaa60222e5eb0b2fff47f336b1394d4d6633a47d1a"
+        },
+        {
+          "format": "TSV",
+          "path": "rna_catalog.tsv",
+          "required": true,
+          "role": "rna_catalog",
+          "sha256": "62725f2c21dc7c4273071235dc0716ecb5f6be6474cc6701d93e192ed75a15cd"
+        }
+      ],
+      "pipeline_id": "general",
+      "provider": "prepared-role",
+      "reference": "auto-build-prepared-role",
+      "reference_revision": "prepared-role-v1",
+      "reference_root": "reference",
+      "reference_snapshot": "auto-build-prepared-role-v1",
+      "reference_source": "auto-build",
+      "scientific_name": "Mus musculus",
+      "source_species": "mouse",
+      "species": "custom",
+      "species_label": "Mus musculus",
+      "workflow_id": "General Pipeline"
+    },
+    "reference_build": {
+      "assembly": "GRCm39",
+      "native_bundle": null,
+      "public_bundle": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/general-offline-build/General Pipeline-custom-reference.zip",
+        "sha256": "876d950b3406da0c8fc4f46368a9fcb32f0d4aaae0b9c69d78fb2eccce152d15"
+      },
+      "schema_version": 1,
+      "source_download_sha256": "87106bad3e3bfad12bee378944ad9fd44139f1478c88867f4bba63d5a6b805ca",
+      "species": {
+        "aliases": [
+          "mouse",
+          "mus musculus",
+          "mus_musculus",
+          "mm",
+          "mm10",
+          "mm39",
+          "grcm39"
+        ],
+        "canonical": "mouse",
+        "core": true,
+        "requested": "mouse",
+        "scientific_name": "Mus musculus"
+      },
+      "workflow": "General Pipeline"
+    },
+    "source_download_sources": null,
+    "allow_network": false
+  },
+  "general_identify_smoke": {
+    "config": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/general-offline-build/identify.yml",
+    "config_sha256": "aec58f2da51609d1d9512ec95f333d4885e3d5668d9fe7f15f33d991d837ed89",
+    "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/general-offline-build/identify-smoke",
+    "exit_code": 0,
+    "time": {
+      "cpu_percent": "532",
+      "elapsed": "0:03.16",
+      "max_rss_kb": "155944",
+      "exit_status": "0"
+    },
+    "status": "committed",
+    "workflow": "General Pipeline",
+    "species": "mouse",
+    "candidates": 1,
+    "candidate_rows": [
+      {
+        "candidate_id": "Candidate-000001",
+        "feature_key": "TX1",
+        "rna_id": "TX1",
+        "rna_name": "Synthetic_TX1",
+        "rna_type": "lncRNA",
+        "group_id": "synthetic",
+        "comparison_id": "synthetic:enriched_vs_input",
+        "condition": "",
+        "passing_conditions": "",
+        "chrom": "chr1",
+        "start": "1200",
+        "end": "1280",
+        "strand": "+",
+        "rt_stop": "",
+        "annotation_locus": "chr1:1200-1280(+)",
+        "count": "120.0",
+        "baseline_count": "1.0",
+        "library_total": "160.0",
+        "rpm": "750000",
+        "tpm": "",
+        "fold_change": "30.75",
+        "fold_change_status": "finite",
+        "log2fc": "4.942514505",
+        "p_value": "1.304701171e-18",
+        "fdr": "2.609402342e-18",
+        "assembly": "GRCm39",
+        "analysis_level": "rna",
+        "genomic_intervals": "chr1:1200-1280(+)",
+        "location_assemblies": "GRCm39",
+        "reference_intervals": "TX1:0-80(+)",
+        "reference_location_kind": "rna_reference",
+        "sequence_length": "80",
+        "sequence_lengths": "80",
+        "length_basis": "RNA sequence length",
+        "location_status": "available",
+        "location_reason": ""
+      }
+    ],
+    "annotation_quality": {
+      "total": 1,
+      "multiple_primary_ids": 0,
+      "with_genomic_location": 1,
+      "with_rna_reference_only": 0,
+      "without_location": 0,
+      "with_alternate_names": 0
+    }
+  },
+  "bat_missing_boundary": {
+    "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/bat-reference-dry-run",
+    "status": "planned_only_execute_false",
+    "note": "Existing dry-run plan retained; no source resolution was attempted on this server; package-repo bat missing-source and RefSeq recovery receipts are reused as separate evidence."
+  }
+}

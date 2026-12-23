@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T18:17:53+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "package_head": "b6bacf7c231cb6a0b156f637013f631b531f0bf4",
+  "relevant_fix_commit": "311dd8e",
+  "wheel": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-311dd8e/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d",
+    "version": "0.1.1",
+    "venv": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e",
+    "import_path": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/lib/python3.12/site-packages/glycornascout/__init__.py"
+  },
+  "fixture": {
+    "directory": "/home/data/t120455/tmp/glycornascout-test/fixtures/c-stage/rpal-nonrrna-v4",
+    "assembly": "synthetic-rpal-nonrrna-v4",
+    "purpose": "Minimal estimable rPAL synthetic fixture v4: two rRNA normalization targets and twelve non-rRNA enrichment targets, with contract-complete rPAL transcript_family and typed coordinate sidecars",
+    "source_zip": "/home/data/t120455/tmp/glycornascout-test/fixtures/c-stage/rpal-nonrrna-v4/rpal-nonrrna-v4-source.zip",
+    "source_zip_sha256": "ac733e2207c2b5f36408d936403e27d6199337e55dba8365388571549c255656",
+    "config": "/home/data/t120455/tmp/glycornascout-test/fixtures/c-stage/rpal-nonrrna-v4/rpal-nonrrna-v4.yml",
+    "config_sha256": "98d16f06e361f792caf984cd3a655852c20e88155e4e08f6e477973742da968d",
+    "features": [
+      {
+        "id": "TX1",
+        "name": "Synthetic_28S",
+        "rna_type": "rRNA",
+        "length": 80
+      },
+      {
+        "id": "TX2",
+        "name": "Synthetic_18S",
+        "rna_type": "rRNA",
+        "length": 80
+      },
+      {
+        "id": "TX3",
+        "name": "Synthetic_lncRNA_01",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX4",
+        "name": "Synthetic_lncRNA_02",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX5",
+        "name": "Synthetic_lncRNA_03",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX6",
+        "name": "Synthetic_lncRNA_04",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX7",
+        "name": "Synthetic_lncRNA_05",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX8",
+        "name": "Synthetic_lncRNA_06",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX9",
+        "name": "Synthetic_lncRNA_07",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX10",
+        "name": "Synthetic_lncRNA_08",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX11",
+        "name": "Synthetic_lncRNA_09",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX12",
+        "name": "Synthetic_lncRNA_10",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX13",
+        "name": "Synthetic_lncRNA_11",
+        "rna_type": "lncRNA",
+        "length": 80
+      },
+      {
+        "id": "TX14",
+        "name": "Synthetic_lncRNA_12",
+        "rna_type": "lncRNA",
+        "length": 80
+      }
+    ],
+    "expected_unique_umi_counts": {
+      "input1": [
+        20,
+        30,
+        15,
+        25,
+        18,
+        40,
+        10,
+        30,
+        50,
+        22,
+        12,
+        35
+      ],
+      "input2": [
+        25,
+        20,
+        30,
+        18,
+        22,
+        25,
+        15,
+        35,
+        40,
+        28,
+        18,
+        30
+      ],
+      "ip1": [
+        60,
+        70,
+        50,
+        120,
+        40,
+        100,
+        35,
+        70,
+        160,
+        90,
+        48,
+        80
+      ],
+      "ip2": [
+        65,
+        90,
+        40,
+        80,
+        44,
+        150,
+        25,
+        80,
+        120,
+        50,
+        55,
+        75
+      ],
+      "control1": [
+        10,
+        8,
+        20,
+        30,
+        12,
+        5,
+        15,
+        8,
+        30,
+        10,
+        8,
+        12
+      ],
+      "control2": [
+        12,
+        15,
+        5,
+        10,
+        8,
+        20,
+        10,
+        7,
+        50,
+        20,
+        6,
+        18
+      ]
+    },
+    "threads": 4
+  },
+  "attempts": [
+    {
+      "name": "nonrrna-v2",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c3-rpal/full-nonrrna-v2-20261223",
+      "status": "failed",
+      "classification": "fixture_contract",
+      "error_message": "Error: rPAL-seq: RNA category source has an invalid header: /home/data/t120455/tmp/glycornascout-test/runs/c3-rPAL-seq/full-nonrrna-v2-20261223/custom-reference/reference/sources/transcript_family.csv",
+      "time": {
+        "cpu_percent": "313",
+        "elapsed": "0:25.63",
+        "max_rss_kb": "725916",
+        "exit_status": "1"
+      },
+      "cause": "Fixture transcript_family.csv had columns transcript_id,family; the rPAL contract requires transcript_id,biotype,family.",
+      "retained": true
+    },
+    {
+      "name": "nonrrna-v3",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c3-rpal/full-nonrrna-v3-20261223",
+      "status": "failed",
+      "classification": "fixture_contract",
+      "error_message": "Error: rPAL-seq: Coordinate source labels require the complete typed sidecar schema",
+      "time": {
+        "cpu_percent": "324",
+        "elapsed": "0:26.61",
+        "max_rss_kb": "726192",
+        "exit_status": "1"
+      },
+      "cause": "Fixture rna_coordinates.tsv lacked the complete typed sidecar columns (rna_name, sequence_length, gene field).",
+      "retained": true
+    },
+    {
+      "name": "nonrrna-v4",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c3-rpal/full-nonrrna-v4-20261223",
+      "status": "committed",
+      "exit_code": 0,
+      "time": {
+        "cpu_percent": "339",
+        "elapsed": "0:26.34",
+        "max_rss_kb": "726004",
+        "exit_status": "0"
+      },
+      "classification": "passed",
+      "retained": true
+    }
+  ],
+  "result": {
+    "status": "committed",
+    "workflow": "rPAL-seq",
+    "species": "human",
+    "route": "rna",
+    "candidates": 9,
+    "candidate_rna_ids": [
+      "TX10",
+      "TX11",
+      "TX12",
+      "TX13",
+      "TX14",
+      "TX3",
+      "TX4",
+      "TX6",
+      "TX8"
+    ],
+    "candidate_categories": [
+      "lncRNA"
+    ],
+    "evidence_sha256": "97e11b81b39d56add9e25d09604496db6db286d68840f633d40cb483f633906b",
+    "candidates_sha256": "fd2c9e41780536bf015c5e7ffd73112545202a961d46b8e89c74f50f0ff1e949",
+    "annotations_sha256": "9318cc90c7273265eece565520acc2ec5d3a5bac4f07704edc968212b4c61928",
+    "annotation_quality": {
+      "total": 9,
+      "multiple_primary_ids": 0,
+      "with_genomic_location": 9,
+      "with_rna_reference_only": 0,
+      "without_location": 0,
+      "with_alternate_names": 0
+    },
+    "distribution_final_categories": [
+      {
+        "name": "lncRNA",
+        "value": 9
+      }
+    ],
+    "distribution_sample_totals": [
+      {
+        "sample_id": "syn_input_1",
+        "native_total": 308,
+        "selected_total": 264
+      },
+      {
+        "sample_id": "syn_input_2",
+        "native_total": 307,
+        "selected_total": 239
+      },
+      {
+        "sample_id": "syn_ip_1",
+        "native_total": 924,
+        "selected_total": 798
+      },
+      {
+        "sample_id": "syn_ip_2",
+        "native_total": 875,
+        "selected_total": 765
+      },
+      {
+        "sample_id": "syn_control_1",
+        "native_total": 169,
+        "selected_total": 121
+      },
+      {
+        "sample_id": "syn_control_2",
+        "native_total": 182,
+        "selected_total": 158
+      }
+    ],
+    "selected_total": 2345,
+    "report_bytes": 6752,
+    "public_artifacts": [
+      "alignment.tsv",
+      "candidate-annotations.json",
+      "candidates.tsv",
+      "evidence.tsv",
+      "result-sections.json",
+      "rna-distribution.json",
+      "samples.tsv"
+    ],
+    "run_json_sha256": "9ee5434650637ca308e4270444553056b3875bef425aa6606dd293eeb498e172",
+    "config_json_sha256": "f35cfeb68999754ddb98d39e10845ec224dabaafcc2b66ac878abdf915e36f7b",
+    "effective_json_sha256": "abc4e3e197b1aae737b938f8e08a43f370718778459bf839d8f5507be4530326"
+  },
+  "conclusion": "Installed-wheel rPAL-seq standalone path completed end to end from a custom source-only ZIP: FASTQ preprocessing, Bowtie2, UMI/EM quantification, DESeq2 enrichment statistics, 9 lncRNA candidates, 9/9 genomic annotations, category distribution, exports and report. Earlier failures were fixture contract deviations only; no package code change was required for the v2/v3 failures."
+}

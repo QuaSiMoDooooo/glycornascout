@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T18:21:12+0800",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "package_head": "b6bacf7c231cb6a0b156f637013f631b531f0bf4",
+  "package_commits": [
+    {"commit": "ca724c9", "subject": "docs(e2e): record custom reference root contract fix"},
+    {"commit": "733c58f", "subject": "fix(engine): keep native failure log location actionable"},
+    {"commit": "5ff96de", "subject": "fix(cell24): restore cohort source annotations"},
+    {"commit": "5e35ef4", "subject": "docs(e2e): record Cell24 annotation compatibility verification"},
+    {"commit": "311dd8e", "subject": "fix(rpal): bundle cpup native tool for standalone workflows"},
+    {"commit": "b6bacf7", "subject": "docs(e2e): record standalone cpup verification"}
+  ],
+  "candidate_wheel": {
+    "version": "0.1.1",
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-311dd8e/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d",
+    "venv": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e",
+    "import_path": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-311dd8e/lib/python3.12/site-packages/glycornascout/__init__.py"
+  },
+  "scenario_matrix": [
+    {
+      "id": "A1",
+      "scenario": "Cell21 site-level GlycoRNA RT-stop mapping",
+      "execution": "reused",
+      "status": "pass",
+      "workflow": "GlycoRNA-RT-stop-mapping",
+      "species": "mouse",
+      "mode": "site",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c1-cell21/full-v4",
+      "runner_venv": "runtime-venv-5ff96de",
+      "result": {"status": "committed", "candidates": 1, "evidence_rows": 1, "samples": 4, "elapsed": "0:13.21", "cpu_percent": 692, "max_rss_kb": 170024, "threads": 4, "exit_code": 0}
+    },
+    {
+      "id": "A2",
+      "scenario": "WGA RNA-level glycoRNA profiling (Cell24/Cell2 narrative)",
+      "execution": "reused",
+      "status": "pass",
+      "workflow": "WGA-glycoRNA-profiling",
+      "species": "mouse",
+      "mode": "rna",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c2-cell24/full-5ff96de-r2",
+      "runner_venv": "runtime-venv-5ff96de",
+      "result": {"status": "committed", "candidates": 1, "elapsed": "0:15.59", "cpu_percent": 362, "max_rss_kb": 163860, "threads": 4, "exit_code": 0},
+      "notes": "Reused from the 5ff96de Cell24 annotation compatibility retry; evidence.tsv byte-identical to the pre-fix run; annotations restored."
+    },
+    {
+      "id": "A3",
+      "scenario": "rPAL-seq standalone installed-wheel run",
+      "execution": "new-run",
+      "status": "pass",
+      "workflow": "rPAL-seq",
+      "species": "human",
+      "mode": "rna",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c3-rpal/full-nonrrna-v4-20261223",
+      "runner_venv": "runtime-venv-311dd8e",
+      "fixture_dir": "/home/data/t120455/tmp/glycornascout-test/fixtures/c-stage/rpal-nonrrna-v4",
+      "fixture_source_zip_sha256": "ac733e2207c2b5f36408d936403e27d6199337e55dba8365388571549c255656",
+      "fixture_config_sha256": "98d16f06e361f792caf984cd3a655852c20e88155e4e08f6e477973742da968d",
+      "result": {
+        "status": "committed",
+        "candidates": 9,
+        "candidate_rna_ids": ["TX10", "TX11", "TX12", "TX13", "TX14", "TX3", "TX4", "TX6", "TX8"],
+        "candidate_categories": ["lncRNA"],
+        "annotation_quality": {"total": 9, "multiple_primary_ids": 0, "with_genomic_location": 9, "with_rna_reference_only": 0, "without_location": 0, "with_alternate_names": 0},
+        "elapsed": "0:26.34",
+        "cpu_percent": 339,
+        "max_rss_kb": 726004,
+        "threads": 4,
+        "exit_code": 0
+      },
+      "retained_fixture_contract_failures": [
+        {"attempt": "nonrrna-v2", "classification": "fixture_contract", "reason": "transcript_family.csv missing required biotype column"},
+        {"attempt": "nonrrna-v3", "classification": "fixture_contract", "reason": "rna_coordinates.tsv missing complete typed sidecar columns"}
+      ],
+      "notes": "Only successful standalone rPAL full-entry run. Earlier v2/v3 attempts were fixture schema deviations, not package defects."
+    },
+    {
+      "id": "A4",
+      "scenario": "General Pipeline SE enrichment baseline",
+      "execution": "reused",
+      "status": "pass",
+      "workflow": "General Pipeline",
+      "species": "mouse",
+      "mode": "rna",
+      "quantification_mode": "enrichment_comparison",
+      "read_layout": "single_end",
+      "preprocessing_preset": "none",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c4-general/full",
+      "runner_venv": "runtime-venv-bf64fb7",
+      "result": {"status": "committed", "candidates": 1, "threads": 2, "exit_code": 0}
+    },
+    {
+      "id": "A5",
+      "scenario": "General Pipeline PE abundance detection",
+      "execution": "reused",
+      "status": "pass",
+      "workflow": "General Pipeline",
+      "species": "mouse",
+      "mode": "rna",
+      "quantification_mode": "abundance_detection",
+      "read_layout": "paired_end",
+      "preprocessing_preset": "none",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c4-general-pe-abundance/full",
+      "runner_venv": "runtime-venv-bf64fb7",
+      "result": {"status": "committed", "candidates": 2, "threads": 2, "exit_code": 0}
+    },
+    {
+      "id": "A6",
+      "scenario": "General Pipeline explicit rpal-compatible preset",
+      "execution": "reused",
+      "status": "pass",
+      "workflow": "General Pipeline",
+      "species": "mouse",
+      "mode": "rna",
+      "quantification_mode": "enrichment_comparison",
+      "read_layout": "single_end",
+      "preprocessing_preset": "rpal-compatible",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c4-general-rpal-preset/full",
+      "runner_venv": "runtime-venv-bf64fb7",
+      "result": {"status": "committed", "candidates": 0, "threads": 2, "exit_code": 0},
+      "notes": "Zero candidates is the real outcome for this fixture, not a failure."
+    },
+    {
+      "id": "A7",
+      "scenario": "General Pipeline rpal-compatible unique-identity branch",
+      "execution": "reused",
+      "status": "pass",
+      "workflow": "General Pipeline",
+      "species": "mouse",
+      "mode": "rna",
+      "quantification_mode": "enrichment_comparison",
+      "read_layout": "single_end",
+      "preprocessing_preset": "rpal-compatible",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c4-general-rpal-unique/full",
+      "runner_venv": "runtime-venv-bf64fb7",
+      "result": {"status": "committed", "candidates": 1, "threads": 2, "exit_code": 0}
+    },
+    {
+      "id": "D1",
+      "scenario": "BLAST tool (blastn and blastn-short)",
+      "execution": "reused",
+      "status": "pass",
+      "run_dirs": [
+        "/home/data/t120455/tmp/glycornascout-test/runs/d-tools/d1-blastn",
+        "/home/data/t120455/tmp/glycornascout-test/runs/d-tools/d1-blast-short"
+      ],
+      "runner_venv": "runtime-venv-bf64fb7",
+      "result": {
+        "blastn": {"tool": "blastn: 2.17.0+", "targets": 2, "matched_targets": 2, "hsps": 2, "best_identity": 100.0, "exit_code": 0},
+        "blastn_short": {"tool": "blastn: 2.17.0+", "task": "blastn-short", "targets": 2, "matched_targets": 1, "hsps": 8, "best_identity": 100.0, "exit_code": 0}
+      }
+    },
+    {
+      "id": "D2",
+      "scenario": "Secondary structure tool (RNAdistance and RNAforester)",
+      "execution": "reused",
+      "status": "pass",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/d-tools/d2-structure",
+      "runner_venv": "runtime-venv-bf64fb7",
+      "result": {"exit_code": 0, "artifacts": ["result.json", "distances.tsv", "alignment.fasta", "query.dbn", "rnadistance.stdout.txt", "rnadistance.stderr.txt"]}
+    },
+    {
+      "id": "D3",
+      "scenario": "Motif STREME-only without CISBP-RNA library",
+      "execution": "reused",
+      "status": "pass",
+      "workflow": "motif",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/d-tools/d3-motif-streme",
+      "runner_venv": "runtime-venv-bf64fb7",
+      "result": {"methods": ["streme"], "input_sites": 30, "positive": 15, "control": 15, "exit_code": 0, "artifacts": ["result.json", "streme-summary.tsv", "streme/", "windows.tsv", "sites.tsv"]}
+    }
+  ],
+  "autobuild_matrix": [
+    {
+      "id": "B0",
+      "scenario": "Custom root/ZIP reference contract and installation checks",
+      "execution": "reused",
+      "status": "pass",
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/receipts/scenario-b-reference-contract.json",
+      "notes": "13/13 in an earlier checkpoint and the fix commits fef34df/733c58f; not repeated here."
+    },
+    {
+      "id": "E1",
+      "scenario": "Human RT-stop reference plan contract dry-run",
+      "execution": "new-run",
+      "status": "pass",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/human-plan-contract-20261223",
+      "result": {"exit_code": 0, "elapsed": "0:00.33", "max_rss_kb": 45152, "files_written": ["plan/config.json", "plan/effective.json"], "network": false},
+      "notes": "Planning-only contract check; no official source download or reference build on this server."
+    },
+    {
+      "id": "E2",
+      "scenario": "General Pipeline offline prepared-role reference build",
+      "execution": "new-run",
+      "status": "pass",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/general-offline-build",
+      "result": {
+        "exit_code": 0,
+        "elapsed": "0:00.48",
+        "max_rss_kb": 49212,
+        "allow_network": false,
+        "reference_zip": "General Pipeline-custom-reference.zip",
+        "reference_zip_bytes": 3510,
+        "reference_zip_sha256": "876d950b3406da0c8fc4f46368a9fcb32f0d4aaae0b9c69d78fb2eccce152d15",
+        "members": ["web-reference.json", "reference/transcripts.fa", "reference/transcript_family.tsv", "reference/rna_metadata.tsv", "reference/rna_coordinates.tsv", "reference/rna_catalog.tsv"],
+        "assembly": "GRCm39",
+        "species": "custom",
+        "source_species": "mouse"
+      }
+    },
+    {
+      "id": "E3",
+      "scenario": "General Pipeline identify smoke consuming the offline-built reference ZIP",
+      "execution": "new-run",
+      "status": "pass",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/general-offline-build/identify-smoke",
+      "result": {"exit_code": 0, "elapsed": "0:03.16", "cpu_percent": 532, "max_rss_kb": 155944, "threads": 4, "status": "committed", "workflow": "General Pipeline", "species": "mouse", "candidates": 1, "candidate_rna_id": "TX1", "candidate_annotation": "chr1:1200-1280(+) GRCm39", "with_genomic_location": 1}
+    },
+    {
+      "id": "E4",
+      "scenario": "Big brown bat missing-source boundary",
+      "execution": "reused",
+      "status": "planned-only (boundary)",
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-boundary/bat-reference-dry-run",
+      "notes": "Dry-run plan retained; execute=false; no source resolution attempted on this server. Package-repo bat missing-source and RefSeq recovery receipts reused as separate evidence."
+    },
+    {
+      "id": "E5",
+      "scenario": "Human cold start / dog / chicken / bat full Auto-build evidence",
+      "execution": "reused",
+      "status": "pass (package repo receipts)",
+      "receipt": "test/auto-build-end-to-end/main/03-end-to-end-execution/result/stage3-summary.md at package HEAD b6bacf7",
+      "notes": "No official human/mouse source cache exists in the independent test root; no new download was performed on this server."
+    }
+  ],
+  "installed_contract": {
+    "receipt": "/home/data/t120455/tmp/glycornascout-test/receipts/scenario-installed-contract.json",
+    "import_from_site_packages": true,
+    "version": "0.1.1",
+    "catalog_count": 13,
+    "general_pipeline_present": true,
+    "doctor": {"exit_code": 1, "checks": 41, "ok": 39, "missing": 1, "invalid": 1, "missing_detail": "optional CISBP-RNA motif library not prepared", "invalid_detail": "bootstrap receipt was created for a different native-tool manifest"}
+  },
+  "resource_summary": {
+    "test_root_bytes": 11591509557,
+    "quota_used_bytes": 442673893376,
+    "quota_total_bytes": 1073741824000,
+    "quota_free_bytes": 631067930624,
+    "quota_free_percent": 58.77,
+    "task_processes_remaining": 0,
+    "wrong_directory_absent": "/home/data/t120455/tmp/glycorna-test"
+  },
+  "unverified": [
+    "No new official Human cold-start download on this server (no source cache here; repository receipts reused).",
+    "No full FASTQ rerun for previously passing scenarios (A1, A2, A4-A7, D1-D3 reused).",
+    "Motif AME/FIMO with CISBP-RNA library not run (library optional and not downloaded on this server); STREME-only passed.",
+    "No new bootstrap run; doctor reports the pre-existing bootstrap receipt as invalid for the current native-tool manifest."
+  ],
+  "conclusion": "Independent-server end-to-end evaluation closed: all mapped scenarios are pass, reused from prior verified runs, or explicit boundary results. The single new full-entry run was rPAL-seq v4 (9 lncRNA candidates, 9/9 genomic annotations). Auto-build contracts passed in plan/offline-build/identify-smoke form; full cold-start evidence remains in the package repository receipts."
+}
