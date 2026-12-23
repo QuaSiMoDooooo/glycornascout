@@ -174,3 +174,15 @@ def test_bound_tool_receipt_rejects_changed_selected_definition(tmp_path: Path) 
 
     with pytest.raises(DependencyError, match="definition changed"):
         native_tools_module.verify_bound_native_tools(config, changed)
+
+
+def test_cpup_package_tool_has_standalone_install_identity(tmp_path: Path) -> None:
+    prefix = tmp_path / "prefix"
+
+    tool = resolve_native_tool(_runtime(prefix), "cpup")
+
+    assert tool.mode == "package"
+    assert tool.executable == "cpup"
+    assert tool.sha256 == "6011886caf36559b5f131cc27d01c41d02cdea0df338c2f135b73cbd7513aff7"
+    assert tool.path.is_file()
+    assert not prefix.exists()

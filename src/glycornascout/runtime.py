@@ -18,7 +18,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from importlib.resources import files
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any, Literal
 
 from glycornascout.catalog import GENERAL_PIPELINE, WGA, Workflow, workflow_by_id
@@ -720,6 +720,8 @@ def discover_runtime(
 
 def _bundled_runtime(*, python_executable: str | Path | None) -> RuntimePaths:
     """Materialize the package-owned runtime and return its isolated paths."""
+    from glycornascout.native_tools import packaged_runtime_tool_records
+
     try:
         package_resources = files("glycornascout.resources")
         resource = package_resources.joinpath("native-runtime")
@@ -738,6 +740,7 @@ def _bundled_runtime(*, python_executable: str | Path | None) -> RuntimePaths:
         raise DependencyError("Bundled native runtime has no file inventory")
     manifest_sha = hashlib.sha256(manifest_bytes).hexdigest()
     source_lock_sha = hashlib.sha256(source_lock_bytes).hexdigest()
+    runtime_tools = packaged_runtime_tool_records()
     root = _runtime_cache_root() / "native" / manifest_sha
     _materialize_runtime(
         resource,
@@ -746,6 +749,7 @@ def _bundled_runtime(*, python_executable: str | Path | None) -> RuntimePaths:
         manifest_sha=manifest_sha,
         source_lock_bytes=source_lock_bytes,
         source_lock_sha256=source_lock_sha,
+        runtime_tools=runtime_tools,
     )
 
     tool_prefix_value = os.environ.get("GLYCORNASCOUT_TOOL_PREFIX")
@@ -797,6 +801,7 @@ def _materialize_runtime(
     manifest_sha: str,
     source_lock_bytes: bytes | None = None,
     source_lock_sha256: str | None = None,
+    runtime_tools: tuple[Mapping[str, str], ...] = (),
 ) -> None:
     """Copy and verify a packaged runtime once, serialized across processes."""
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -808,6 +813,7 @@ def _materialize_runtime(
             manifest_sha=manifest_sha,
             source_lock_bytes=source_lock_bytes,
             source_lock_sha256=source_lock_sha256,
+            runtime_tools=runtime_tools,
         )
 
 
@@ -836,6 +842,7 @@ def _materialize_runtime_locked(
     manifest_sha: str,
     source_lock_bytes: bytes | None,
     source_lock_sha256: str | None,
+    runtime_tools: tuple[Mapping[str, str], ...] = (),
 ) -> None:
     """Perform the verified runtime copy while holding the cross-process lock."""
     marker = destination / _RUNTIME_MARKER
@@ -854,6 +861,11 @@ def _materialize_runtime_locked(
         )
         if existing.get("registry_sha256") != _verify_registry_contract(destination / "registry"):
             raise ValueError("runtime registry differs")
+        _materialize_runtime_tool_overlays(
+            destination,
+            runtime_tools,
+            manifest_files=manifest.get("files"),
+        )
         return
     except FileNotFoundError:
         pass
@@ -871,6 +883,11 @@ def _materialize_runtime_locked(
             source_roots=manifest.get("source_roots"),
         )
         _restore_runtime_executable_modes(temporary)
+        _materialize_runtime_tool_overlays(
+            temporary,
+            runtime_tools,
+            manifest_files=manifest.get("files"),
+        )
         _verify_runtime_inventory(temporary, manifest)
         if source_lock_bytes is not None:
             (temporary / _SOURCE_LOCK_FILENAME).write_bytes(source_lock_bytes)
@@ -978,6 +995,89 @@ def _restore_runtime_executable_modes(root: Path) -> None:
             mode = stat.S_IMODE(target.stat().st_mode)
             executable = stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH
             target.chmod(mode | executable if row["executable"] else mode & ~executable)
+
+
+def _materialize_runtime_tool_overlays(
+    root: Path,
+    records: tuple[Mapping[str, str], ...],
+    *,
+    manifest_files: object,
+) -> None:
+    """Stage package-native tools that the frozen runtime resolves under its root."""
+    if not records:
+        return
+    if not isinstance(manifest_files, Mapping):
+        raise DependencyError("Bundled native runtime has no file inventory")
+    for record in records:
+        name = record["name"]
+        runtime_value = record["runtime_path"]
+        relative = PurePosixPath(runtime_value)
+        if (
+            not runtime_value
+            or "\\" in runtime_value
+            or relative.is_absolute()
+            or any(part in {"", ".", ".."} for part in relative.parts)
+        ):
+            raise DependencyError(f"Packaged runtime tool path is unsafe: {name}")
+        if relative.as_posix() in manifest_files:
+            raise DependencyError(
+                f"Packaged runtime tool conflicts with bundled runtime inventory: {name}"
+            )
+        resource_value = record["resource"]
+        resource = PurePosixPath(resource_value)
+        if (
+            not resource_value
+            or "\\" in resource_value
+            or resource.is_absolute()
+            or any(part in {"", ".", ".."} for part in resource.parts)
+        ):
+            raise DependencyError(f"Packaged runtime tool resource is unsafe: {name}")
+        package_path = files("glycornascout.resources").joinpath(*resource.parts)
+        try:
+            payload = package_path.read_bytes()
+        except (OSError, UnicodeError, AttributeError) as error:
+            raise DependencyError(
+                f"Packaged runtime tool is missing: {resource.as_posix()}"
+            ) from error
+        expected = record["sha256"]
+        if hashlib.sha256(payload).hexdigest() != expected:
+            raise DependencyError(f"Packaged runtime tool checksum failed: {resource.as_posix()}")
+        target = root.joinpath(*relative.parts)
+        current = root
+        for part in relative.parts[:-1]:
+            current = current / part
+            if current.is_symlink() or (current.exists() and not current.is_dir()):
+                raise ValueError(f"runtime tool parent is invalid: {name}")
+        if target.is_symlink():
+            raise ValueError(f"runtime tool is a symlink: {name}")
+        if target.exists():
+            if not target.is_file() or _sha256_path(target) != expected:
+                raise ValueError(f"runtime tool changed: {name}")
+            if not os.access(target, os.X_OK):
+                try:
+                    target.chmod(stat.S_IMODE(target.stat().st_mode) | 0o755)
+                except OSError as error:
+                    raise DependencyError(
+                        f"Cannot restore packaged runtime tool mode: {name}"
+                    ) from error
+            continue
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            descriptor, temporary_name = tempfile.mkstemp(
+                prefix=f".{target.name}.", suffix=".part", dir=target.parent
+            )
+            temporary = Path(temporary_name)
+            try:
+                with os.fdopen(descriptor, "wb") as stream:
+                    stream.write(payload)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                temporary.chmod(0o755)
+                temporary.replace(target)
+            finally:
+                temporary.unlink(missing_ok=True)
+        except OSError as error:
+            raise DependencyError(f"Cannot materialize packaged runtime tool: {name}") from error
 
 
 def _verify_runtime_inventory(root: Path, manifest: Mapping[str, Any]) -> None:

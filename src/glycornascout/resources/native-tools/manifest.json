@@ -20,6 +20,13 @@
       "resource": "native-tools/wga-collapse-fastq/collapse-fastq",
       "sha256": "488cd619d34ebab510019826f1a09721ff0eda2f63cd5a336bf7c0260ff0edf9",
       "executable": "collapse-fastq"
+    },
+    "cpup": {
+      "mode": "package",
+      "resource": "native-tools/cpup/cpup",
+      "sha256": "6011886caf36559b5f131cc27d01c41d02cdea0df338c2f135b73cbd7513aff7",
+      "executable": "cpup",
+      "runtime_path": "bin/rpal-cpup-source/cpup"
     }
   },
   "external_tools": {

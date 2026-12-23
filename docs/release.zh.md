@@ -46,6 +46,8 @@ python scripts/verify-release-artifacts.py --dist dist --tag v0.1.1
 
 `wga-collapse-fastq` 已按项目自编 MIT 源码批准，并记录源码到可执行文件的来源；它动态使用宿主机 `libz.so.1`，wheel 不捆绑 zlib。
 
+`cpup` 按其上游 MIT 许可随包提供，包含 `cpup.cpp`、`Makefile`、`README`、许可正文与 Linux x86-64 可执行文件。该可执行文件动态使用宿主机 C/C++ 运行库，wheel 不捆绑这些系统库。
+
 CISBP-RNA 2.00 motif 数据记录为 `external`，且 `redistribution: forbidden`。wheel、sdist、源码快照与 Pages 制品不再包含这些数据。用户直接从
 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 获取官方
 Build 2.00 的 RBP info 与 PFMs，并用 `glycornascout motif-library prepare`

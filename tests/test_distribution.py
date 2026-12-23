@@ -27,6 +27,9 @@ def _write_wheel(
     omit_bootstrap_lock: bool = False,
     omit_web_snapshot: bool = False,
     omit_result_contract: bool = False,
+    omit_package_tool: bool = False,
+    tamper_package_tool: bool = False,
+    unsafe_package_tool_runtime_path: bool = False,
     bytecode_in_manifest: bool = False,
     unmanifested_bytecode: bool = False,
     unsupported_elf_glibc: bool = False,
@@ -46,6 +49,8 @@ def _write_wheel(
     }
     if bytecode_in_manifest:
         runtime_files["web/__pycache__/runtime.cpython-310.pyc"] = b"cached\n"
+    package_tool = b"#!/bin/sh\necho fixture-tool\n"
+    package_tool_sha = hashlib.sha256(package_tool).hexdigest()
     manifest = {
         "schema_version": 1,
         "files": {
@@ -60,6 +65,17 @@ def _write_wheel(
                 "relative_prefix": "native/salmon-1.10.0",
                 "recipe": "salmon-1.10.0.yml",
             },
+        },
+        "package_tools": {
+            "fixture_tool": {
+                "mode": "package",
+                "resource": "native-tools/fixture-tool",
+                "sha256": package_tool_sha,
+                "executable": "fixture-tool",
+                "runtime_path": (
+                    "../fixture-tool" if unsafe_package_tool_runtime_path else "bin/fixture-tool"
+                ),
+            }
         },
         "external_tools": {
             "salmon": {"mode": "bootstrap", "environment": "salmon"},
@@ -98,6 +114,11 @@ def _write_wheel(
             "glycornascout/resources/native-tools/manifest.json",
             json.dumps(native_tools),
         )
+        if not omit_package_tool:
+            archive.writestr(
+                "glycornascout/resources/native-tools/fixture-tool",
+                b"tampered\n" if tamper_package_tool else package_tool,
+            )
         archive.writestr("glycornascout/resources/workflow-contract.json", b"{}\n")
         if not omit_web_snapshot:
             archive.writestr("glycornascout/resources/web-contract-snapshot.json", b"{}\n")
@@ -176,6 +197,26 @@ def test_distribution_requires_the_public_result_contract(tmp_path: Path) -> Non
     _write_wheel(wheel, omit_result_contract=True)
 
     with pytest.raises(DistributionError, match=r"result-contract\.json"):
+        verify_wheel_runtime(wheel)
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        ({"omit_package_tool": True}, r"missing a required file.*fixture-tool"),
+        ({"tamper_package_tool": True}, "checksum differs"),
+        ({"unsafe_package_tool_runtime_path": True}, "Unsafe bundled runtime path"),
+    ],
+)
+def test_distribution_verifies_packaged_native_tool_inventory(
+    tmp_path: Path,
+    options: dict[str, bool],
+    message: str,
+) -> None:
+    wheel = tmp_path / "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+    _write_wheel(wheel, **options)
+
+    with pytest.raises(DistributionError, match=message):
         verify_wheel_runtime(wheel)
 
 

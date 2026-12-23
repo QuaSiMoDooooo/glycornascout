@@ -23,6 +23,38 @@
       ]
     },
     {
+      "id": "cpup",
+      "status": "approved",
+      "license": "MIT",
+      "basis": "Upstream cpup commit 2b4e552d4a3d51c75d17c86ec4c1454ef93b1ebf declares MIT in cpup.cpp; the package bundles the upstream source, Makefile, README, and built Linux x86-64 executable. Host standard C/C++ runtime libraries are not bundled.",
+      "evidence": [
+        "THIRD_PARTY_NOTICES.md",
+        "src/glycornascout/resources/native-tools/cpup/LICENSE"
+      ],
+      "files": [
+        {
+          "path": "src/glycornascout/resources/native-tools/cpup/cpup",
+          "sha256": "6011886caf36559b5f131cc27d01c41d02cdea0df338c2f135b73cbd7513aff7"
+        },
+        {
+          "path": "src/glycornascout/resources/native-tools/cpup/cpup.cpp",
+          "sha256": "775975305457963470d6eb30a4b82e9b66136bf423b79a7ac4e7f50f5e08615b"
+        },
+        {
+          "path": "src/glycornascout/resources/native-tools/cpup/Makefile",
+          "sha256": "2b46849ad1a9025e02b0665e97ca6d39d892ce241261088d14eb7b17ea1bbe36"
+        },
+        {
+          "path": "src/glycornascout/resources/native-tools/cpup/README.md",
+          "sha256": "bb041fa78f3a45411403c2b8c54fd9335d811179b293666085daed82476b63c4"
+        },
+        {
+          "path": "src/glycornascout/resources/native-tools/cpup/LICENSE",
+          "sha256": "a5a08f513a69959f228f7129b73652a6492e67fb871121b925ce35fd9d1795df"
+        }
+      ]
+    },
+    {
       "id": "cisbp-rna-2.00-motif-resources",
       "status": "external",
       "redistribution": "forbidden",

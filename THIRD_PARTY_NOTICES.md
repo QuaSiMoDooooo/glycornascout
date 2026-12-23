@@ -27,6 +27,30 @@ below.
   recorded compiler package revision is `13.3.0-6ubuntu2~24.04.1` while the
   current build host reports `13.3.0-6ubuntu2~24.04.2`.
 
+## cpup
+
+- Upstream project: `https://github.com/y9c/cpup.git`, checked out at commit
+  `2b4e552d4a3d51c75d17c86ec4c1454ef93b1ebf` in the project development tree.
+- Copyright (C) 2021 Ye Chang <yech1990@gmail.com>. The `cpup.cpp` source header
+  states that it is distributed under the MIT License; the packaged
+  `src/glycornascout/resources/native-tools/cpup/LICENSE` records the full MIT
+  terms.
+- Packaged source and build files:
+  - `src/glycornascout/resources/native-tools/cpup/cpup.cpp`
+    (SHA-256 `775975305457963470d6eb30a4b82e9b66136bf423b79a7ac4e7f50f5e08615b`)
+  - `src/glycornascout/resources/native-tools/cpup/Makefile`
+    (SHA-256 `2b46849ad1a9025e02b0665e97ca6d39d892ce241261088d14eb7b17ea1bbe36`)
+  - `src/glycornascout/resources/native-tools/cpup/README.md`
+    (SHA-256 `bb041fa78f3a45411403c2b8c54fd9335d811179b293666085daed82476b63c4`)
+- Packaged executable:
+  `src/glycornascout/resources/native-tools/cpup/cpup`
+  (SHA-256 `6011886caf36559b5f131cc27d01c41d02cdea0df338c2f135b73cbd7513aff7`).
+  The upstream Makefile compiles `cpup.cpp` with `g++ -O3`; the packaged
+  executable is a Linux x86-64 ELF file.
+- The executable dynamically links the host `libstdc++`, `libgcc_s`, `libc`
+  and `libm` libraries; those system libraries are not bundled in the wheel and
+  remain subject to their host distribution licenses and notices.
+
 ## CISBP-RNA 2.00 motif resources
 
 CISBP-RNA 2.00 motif data are not bundled in GlycoRNAScout 0.1.1 wheels, source

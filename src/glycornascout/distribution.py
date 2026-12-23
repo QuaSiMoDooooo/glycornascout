@@ -155,9 +155,12 @@ def _verify_native_tool_manifest(
     if not isinstance(payload, dict) or payload.get("schema_version") != 2:
         raise DistributionError("Native-tool manifest schema_version must be 2")
     environments = payload.get("environments")
+    package_tools = payload.get("package_tools")
     external_tools = payload.get("external_tools")
     if not isinstance(environments, dict) or not environments:
         raise DistributionError("Native-tool manifest has no environment inventory")
+    if not isinstance(package_tools, dict) or not package_tools:
+        raise DistributionError("Native-tool manifest has no packaged-tool inventory")
     if not isinstance(external_tools, dict) or not external_tools:
         raise DistributionError("Native-tool manifest has no external-tool inventory")
     for name, raw_record in environments.items():
@@ -188,6 +191,30 @@ def _verify_native_tool_manifest(
         environment = raw_record.get("environment")
         if not isinstance(environment, str) or environment not in environments:
             raise DistributionError(f"Native-tool executable has an unknown environment: {name}")
+    for name, raw_record in package_tools.items():
+        if not isinstance(name, str) or not isinstance(raw_record, dict):
+            raise DistributionError("Native-tool packaged inventory is malformed")
+        if raw_record.get("mode") != "package":
+            raise DistributionError(f"Packaged native tool mode is invalid: {name}")
+        executable = raw_record.get("executable")
+        if not isinstance(executable, str) or not executable:
+            raise DistributionError(f"Packaged native tool executable is invalid: {name}")
+        resource = raw_record.get("resource")
+        checksum = raw_record.get("sha256")
+        if not isinstance(resource, str):
+            raise DistributionError(f"Packaged native tool resource is invalid: {name}")
+        if not isinstance(checksum, str) or re.fullmatch(r"[0-9a-f]{64}", checksum) is None:
+            raise DistributionError(f"Packaged native tool checksum is invalid: {name}")
+        resource_path = _safe_runtime_relative(resource)
+        member = f"{_PACKAGE_ROOT}/resources/{resource_path.as_posix()}"
+        payload_bytes = _member_bytes(archive, members, member)
+        if hashlib.sha256(payload_bytes).hexdigest() != checksum:
+            raise DistributionError(f"Packaged native tool checksum differs: {resource}")
+        runtime_path = raw_record.get("runtime_path")
+        if runtime_path is not None:
+            if not isinstance(runtime_path, str):
+                raise DistributionError(f"Packaged native tool runtime path is invalid: {name}")
+            _safe_runtime_relative(runtime_path)
     return len(environments)
 
 

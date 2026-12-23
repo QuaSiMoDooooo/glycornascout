@@ -144,6 +144,9 @@ def native_tool_manifest() -> tuple[dict[str, Any], str]:
         digest = record.get("sha256")
         if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
             raise DependencyError(f"Packaged tool checksum is invalid: {name}")
+        runtime_path = record.get("runtime_path")
+        if runtime_path is not None:
+            _safe_resource_relative(runtime_path, f"Packaged tool runtime path {name}")
     for name, value in external_tools.items():
         record = _mapping(value, f"Bootstrap tool {name}")
         if record.get("mode") != "bootstrap":
@@ -164,6 +167,29 @@ def native_tool_manifest() -> tuple[dict[str, Any], str]:
         if value not in package_tools and value not in external_tools:
             raise DependencyError(f"Native tool config binding is unknown: {key} -> {value}")
     return manifest, hashlib.sha256(data).hexdigest()
+
+
+def packaged_runtime_tool_records() -> tuple[dict[str, str], ...]:
+    """Return packaged tools that must also be staged inside a bundled runtime."""
+    manifest, _manifest_sha = native_tool_manifest()
+    package_tools = _mapping(manifest["package_tools"], "Native package tools")
+    records: list[dict[str, str]] = []
+    for name, value in package_tools.items():
+        record = _mapping(value, f"Packaged tool {name}")
+        runtime_path = record.get("runtime_path")
+        if runtime_path is None:
+            continue
+        records.append(
+            {
+                "name": str(name),
+                "resource": str(record["resource"]),
+                "sha256": str(record["sha256"]),
+                "runtime_path": _safe_resource_relative(
+                    runtime_path, f"Packaged tool runtime path {name}"
+                ),
+            }
+        )
+    return tuple(records)
 
 
 def native_tool_environments() -> dict[str, dict[str, Any]]:

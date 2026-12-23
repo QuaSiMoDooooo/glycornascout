@@ -266,6 +266,7 @@ def test_doctor_before_bootstrap_keeps_prefix_clean_and_reuses_offline(
     assert any(
         check["name"] == "native_tool:wga_collapse" and check["status"] == "ok" for check in checks
     )
+    assert any(check["name"] == "native_tool:cpup" and check["status"] == "ok" for check in checks)
     assert not prefix.exists()
 
     environment = tmp_path / "env.yml"
@@ -293,6 +294,7 @@ def test_doctor_before_bootstrap_keeps_prefix_clean_and_reuses_offline(
     assert read_bootstrap_receipt(prefix)["status"] == "succeeded"
     assert bootstrap_receipt_path(prefix).is_file()
     assert resolve_native_tool(runtime, "wga_collapse").path.is_file()
+    assert resolve_native_tool(runtime, "cpup").path.is_file()
     monkeypatch.setattr("glycornascout.bootstrap.shutil.which", lambda name: None)
     offline = plan_bootstrap(prefix, offline=True)
     assert offline.action == "reuse"

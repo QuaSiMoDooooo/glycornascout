@@ -67,6 +67,11 @@ artifacts and rendered documentation site:
 source-to-executable provenance record. It dynamically uses the host
 `libz.so.1`, which is not bundled in the wheel.
 
+`cpup` is packaged under its upstream MIT license together with `cpup.cpp`,
+its `Makefile`, `README`, license text, and Linux x86-64 executable. The
+executable dynamically uses the host C/C++ runtime libraries, which are not
+bundled in the wheel.
+
 CISBP-RNA 2.00 motif data are recorded as `external` with
 `redistribution: forbidden`. They are no longer bundled in wheels, sdists,
 source snapshots or Pages artifacts. Users obtain the official Build 2.00 RBP

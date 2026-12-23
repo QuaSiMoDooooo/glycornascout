@@ -727,3 +727,45 @@ def test_doctor_reports_binary_status(tmp_path: Path, monkeypatch) -> None:
     assert all(
         check["status"] == "ok" for check in invalid_checks if check.get("required") is not False
     )
+
+
+def test_bundled_runtime_materializes_and_repairs_cpup_for_rpal(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    for name in (
+        "GLYCORNASCOUT_RUNTIME",
+        "GLYCOSERVER_ROOT",
+        "GLYCO_PIPELINE_ROOT",
+        "GLYCO_UNIFIED_ROOT",
+        "GLYCO_UNIFIED_REGISTRY",
+        "GLYCORNASCOUT_PYTHON",
+        "GLYCORNASCOUT_TOOL_PREFIX",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("GLYCORNASCOUT_HOME", str(tmp_path / "home"))
+    expected = "6011886caf36559b5f131cc27d01c41d02cdea0df338c2f135b73cbd7513aff7"
+
+    runtime = discover_runtime()
+    cpup = runtime.project_root / "bin/rpal-cpup-source/cpup"
+    assert cpup.is_file()
+    assert os.access(cpup, os.X_OK)
+    assert hashlib.sha256(cpup.read_bytes()).hexdigest() == expected
+
+    cpup.write_bytes(b"tampered executable")
+    repaired = discover_runtime()
+    assert repaired.project_root == runtime.project_root
+    assert cpup.is_file()
+    assert os.access(cpup, os.X_OK)
+    assert hashlib.sha256(cpup.read_bytes()).hexdigest() == expected
+
+    task = tmp_path / "task"
+    task.mkdir()
+    with activated_runtime(repaired):
+        from glycoserver.literature_worker import prepare_rpal_cpup
+
+        source, executable = prepare_rpal_cpup(task, {"project_root": str(task)})
+    assert source == cpup
+    assert executable == task / "bin/rpal-cpup-source/cpup"
+    assert executable.is_file()
+    assert hashlib.sha256(executable.read_bytes()).hexdigest() == expected
