@@ -1888,7 +1888,7 @@
 </code></pre></div>
 <p>覆盖：</p>
 <ul>
-<li>12 套流程 catalog 和 84 个核心组合；</li>
+<li>13 个公开流程、12 个原生适配器与 84 个核心组合；</li>
 <li>YAML 结构与设计规则；</li>
 <li>物种别名和显式 auto-build 计划；</li>
 <li>运行时目录校验；</li>
@@ -1908,16 +1908,17 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 <p>在临时仓库中构建并检查版本化站点，不向远端推送：</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-versioned-docs.py
 </code></pre></div>
-<p>该检查使用临时 Git 仓库构建 <code>0.1.0</code> 和指向它的 <code>latest</code> copy alias，将
+<p>该检查使用临时 Git 仓库构建 <code>0.1.1</code> 和指向它的 <code>latest</code> copy alias，将
 <code>latest</code> 设为默认版本，并确认两个版本路径都包含英文和中文页面。本地检查不会
 推送分支。</p>
-<p>Mike 在 <code>gh-pages</code> 中维护 <code>dev</code>、<code>0.1.0</code> 与历史版本的数据。工作流把这份数据
+<p>Mike 在 <code>gh-pages</code> 中维护 <code>dev</code>、<code>0.1.1</code> 与历史 <code>0.1.0</code> 版本的数据。工作流把这份数据
 安全导出为 <code>.pages-artifact</code>，再通过 <code>actions/upload-pages-artifact</code> 和
 <code>actions/deploy-pages</code> 正式部署。开发更新只重建 <code>dev</code>；别名修复会把 <code>latest</code>
 指向最新正式语义版本。</p>
-<p><code>release/0.1.0</code> 分支也必须先通过同一共享 wheel 门禁，之后才能重建正式文档或移动
-<code>latest</code>。测试会拒绝路径与 package 元数据不一致的分支，并确认工件暂存发生在全部
-严格文档检查之后。</p>
+<p>tag 工作流必须先通过同一共享 wheel 门禁，之后才能发布 GitHub Release。只有精确
+tag 提交的 Release job 成功后，稳定文档与 <code>latest</code> 才会更新。发布动作单独拥有
+<code>contents: write</code> 权限；build 与 wheel-gate 保持只读，并且没有任何 job 调用
+PyPI 或 TestPyPI。</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/export-pages-site.py<span class="w"> </span>--branch<span class="w"> </span>gh-pages<span class="w"> </span>--output<span class="w"> </span>.pages-artifact
 </code></pre></div>
 <p>验收确认 <code>versions.json</code> 列出各正式版本，<code>latest</code> 只有一个正式版本所有者，英文
@@ -1936,7 +1937,7 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 <li>每个导航页都有对应 <code>.zh.md</code>；</li>
 <li>两种语言的导航和搜索索引可用；</li>
 <li>语言按钮从当前页面切换到对应语言；</li>
-<li>Mike 的 <code>dev</code>、<code>0.1.0</code> 和 <code>latest</code> 下均保留语言路径；</li>
+<li>Mike 的 <code>dev</code>、<code>0.1.1</code> 和 <code>latest</code> 下均保留语言路径；</li>
 <li>桌面与移动端都能打开语言切换菜单。</li>
 </ul>
 <h2 id="_6">原生合同测试<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
@@ -1971,26 +1972,39 @@ Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录
 门禁会报告准确的 Web commit 和每个漂移字段，但不宣称生产已切换。另行冻结的跨
 运行时回执验证三个代表科学案例，不覆盖全部 84 个流程／物种规划组合或生产 Web 激活。</p>
 <h2 id="_7">发布工件回执<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
-<p>复用 wheel 门禁会在 Python 3.11、3.12 和 3.13 下验证 wheel 与 sdist，再把完全
-相同的字节作为 <code>verified-dist</code> 上传，并生成绑定 <code>0.1.0</code>、源码提交和两个 SHA-256
-的回执：</p>
+<p>共享 wheel gate 在 Python 3.11、3.12、3.13 上验证 wheel 与 sdist，然后上传同名
+字节为 <code>verified-dist</code>，并附上绑定 <code>0.1.1</code> 版本、Python <code>&gt;=3.11,&lt;3.14</code>、源码提交、
+文件大小与 SHA-256 的回执：</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--dist<span class="w"> </span>dist<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--write-receipt<span class="w"> </span>release-receipt/release-receipt.json<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span>
 </code></pre></div>
-<p>发布任务只下载已封存的工件与回执，拒绝 <code>v0.1.0</code> 之外的 tag，并在 PyPI action
-执行前再次核对哈希。本仓库的文档部署不执行 PyPI 上传。Pages 发布任务会再次核对
-回执，并把完全相同的字节写入 <code>assets/dist/0.1.0/</code>：</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span><span class="se">\</span>
+<p><code>publish-release</code> job 只下载封存工件与回执，拒绝 <code>v0.1.1</code> 之外的 tag，并在准备
+GitHub Release 资产前再次校验字节。<code>scripts/prepare-github-release.py</code> 会生成
+checksum 清单、版本化回执与发布说明：</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/check-release-distribution.py<span class="w"> </span>--mode<span class="w"> </span>staging
+python<span class="w"> </span>scripts/prepare-github-release.py<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--dist<span class="w"> </span>verified-dist<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--receipt<span class="w"> </span>release-receipt/release-receipt.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tag<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--stage-pages-dir<span class="w"> </span>.pages-artifact
+<span class="w">  </span>--output<span class="w"> </span>release-assets
 </code></pre></div>
-<p>生产工作流使用 <code>prepare-pages-transaction.py</code>，在同一个 candidate commit 中组装固定
-版本、提交级不可变 URL、全部 alias 和完整 Mike 站点。只有完整验证后才执行唯一的
-普通 <code>git push</code>。同提交同字节重跑幂等；同提交不同字节会在部署前失败。</p>
+<p>分发门禁把 CISBP-RNA 2.00 记录为禁止再分发的外部组件，并拒绝候选源码树、分发
+制品和渲染后的文档站点中出现官方表、PWMs、ZIP/归档或旧 motif 载荷。只要仍有
+<code>blocked</code> 组件，publish 模式也会 fail-closed。<code>publish-github-release.py</code> 自身也会在
+任何 <code>git</code> 或 <code>gh</code> 调用前执行该门禁，因此不能通过直接运行 helper 绕过 workflow
+准入。helper 为精确 tag 创建 draft，逐个回读并用 SHA-256 校验远程资产；只有完整
+资产集合一致后才公开。后续运行只复用摘要完全一致的已公开 Release；资产变化会失败
+且不会覆盖。</p>
+<p>稳定文档只在该 GitHub Release job 成功后运行。Pages 事务不再接收或嵌入分发文件；
+开发事务严格校验重建的 <code>dev</code> 页面，同时保留继承的稳定渠道；稳定事务
+严格校验 <code>0.1.1</code> 与 <code>latest</code>，同时保留继承的 <code>dev</code> 及历史 <code>0.1.0</code> 页面；所有必需渠道入口都必须存在。
+被更新渠道必须使用 GitHub Releases 说明，且不包含旧 Pages wheel 或 PyPI 路径；全部
+通过后才执行唯一一次非强推 <code>git push</code>。相同内容重跑幂等。若 Release 已成功而 Pages
+失败，可重跑同一 tag workflow 或失败的文档 job：Release job 会复用已核验资产，Pages
+事务随后重试。</p>
 <h2 id="fastq">完整 FASTQ 验收<a class="headerlink" href="#fastq" title="Permanent link">&para;</a></h2>
 <p>需要两次完整代表性运行：</p>
 <ul>

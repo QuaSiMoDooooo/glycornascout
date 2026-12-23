@@ -1773,6 +1773,39 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1137300800-prepare-github-release-distribution-and-audit-first-release-blockers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T11:37:30+08:00 — Prepare GitHub Release distribution and audit first-release blockers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1241300800-prepare-cisbp-rna-motif-libraries-on-demand-for-011" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T12:41:30+08:00 — Prepare CISBP-RNA Motif libraries on demand for 0.1.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1310430800-restrict-package-distribution-to-github-releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T13:10:43+08:00 — Restrict package distribution to GitHub Releases
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2096,6 +2129,39 @@
     <span class="md-ellipsis">
       
         2026-12-22T23:33:38+08:00 — Clarify installed-wheel Human HTTP recovery evidence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1137300800-prepare-github-release-distribution-and-audit-first-release-blockers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T11:37:30+08:00 — Prepare GitHub Release distribution and audit first-release blockers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1241300800-prepare-cisbp-rna-motif-libraries-on-demand-for-011" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T12:41:30+08:00 — Prepare CISBP-RNA Motif libraries on demand for 0.1.1
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1310430800-restrict-package-distribution-to-github-releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T13:10:43+08:00 — Restrict package distribution to GitHub Releases
       
     </span>
   </a>
@@ -2781,6 +2847,168 @@ remaining boundary.</p>
   passed. No scientific code changed, no source was downloaded again, no FASTQ
   was rerun, and no production Web, MongoDB, reference asset or release tag was
   modified.</li>
+</ul>
+<h2 id="2026-12-23t1137300800-prepare-github-release-distribution-and-audit-first-release-blockers">2026-12-23T11:37:30+08:00 — Prepare GitHub Release distribution and audit first-release blockers<a class="headerlink" href="#2026-12-23t1137300800-prepare-github-release-distribution-and-audit-first-release-blockers" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Replaced the tag-triggered PyPI publication path with a four-job GitHub
+  Release workflow (<code>build</code> -&gt; <code>release-gate</code> -&gt; <code>publish-release</code> -&gt;
+  <code>docs-release</code>). <code>publish-release</code> owns GitHub Release writes and has
+  <code>contents: write</code>, while <code>docs-release</code> also has <code>contents: write</code> for
+  pushing the Mike data branch plus <code>pages: write</code> and <code>id-token: write</code>;
+  <code>publish-release</code> stages missing draft assets, verifies every uploaded asset
+  by download and
+  SHA-256 before publishing, reuses an already public release only on exact
+  hash match, and never uses <code>--clobber</code>. The helper itself executes the
+  distribution contract in publish mode before any <code>git</code> or <code>gh</code> call.</li>
+<li>Removed the former PyPI upload job, OIDC permission, and release-branch
+  Pages distribution scripts. Pages now validates the rebuilt channel
+  selectively so <code>dev</code> preserves inherited <code>0.1.0</code> and <code>latest</code>, while stable
+  preserves inherited <code>dev</code>; all channels keep English and Chinese install
+  pages.</li>
+<li>Recorded third-party evidence in <code>THIRD_PARTY_NOTICES.md</code> and
+  <code>contracts/release-distribution.json</code>. <code>wga-collapse-fastq</code> is approved;
+  the CISBP-RNA 2.00 motif archive is blocked pending a redistribution
+  decision. <code>check-release-distribution.py --mode staging</code> exited 0 with the
+  blocker recorded; <code>--mode publish</code> exited 1 as designed.</li>
+<li>Local commits: <code>e03b01407ade02ad27b073c42fb2021ebbf3320f</code> (release workflow,
+  scripts, contracts, tests, and bilingual public docs) and
+  <code>734aca9a823771a0114c026bd9584c9d47c261c6</code> (accept build-normalized
+  <code>Requires-Python</code> metadata and add the regression).</li>
+<li>Built the candidate once from exact clean commit <code>734aca9a823771a0114c026bd9584c9d47c261c6</code>.
+  The wheel is 12,375,399 bytes, SHA-256
+  <code>7c67a5bb7fdad2965fe9a5cb4584d34760b6e77ae36f9752d2ca3e6310b12087</code>;
+  the sdist is 23,421,010 bytes, SHA-256
+  <code>301d0e2bf4c07be8a9921335fe8a0e44034fdd56ff923aa4a54ca484a2d3457e</code>.
+  Both passed <code>twine check</code>; the receipt is in ignored
+  <code>tmp/github-release-preflight-734aca9-20261223T1140+0800/</code>.</li>
+<li>Fresh-venv wheel smoke imported from <code>site-packages</code> without <code>PYTHONPATH</code>,
+  exposed <code>THIRD_PARTY_NOTICES.md</code>, returned 13 public catalog workflows with
+  <code>General Pipeline</code>, and produced the expected <code>doctor</code> exit 1 with five
+  missing external-tool rows and remediation text in an empty tool prefix.</li>
+<li>Validation: Ruff and format passed; <code>mypy --strict src</code> passed for 36 files;
+  <code>tests/test_release_workflows.py</code> passed 34 tests; strict MkDocs built 36
+  bilingual pages and 5,567 internal links; versioned <code>dev</code>/<code>0.1.0</code>/<code>latest</code>
+  routes passed.</li>
+<li>Read-only remote check: <code>main</code> remains
+  <code>7a27d86cd255926bd6ce8ae6ccd9da8493261214</code>, and remote <code>v0.1.0</code> is absent.
+  The historical local annotated tag <code>v0.1.0</code> resolves to old commit
+  <code>1447525eb9f41a528f4aa2060ecca3be20557af8</code>; it was preserved and not pushed.
+  Release publication remains blocked by the CISBP-RNA decision and by the
+  required explicit choice for the version/tag conflict.</li>
+<li>Concise first-release assessment:
+  <code>audit-receipts/github-release-preflight-20261223.md</code> and <code>.json</code>.
+  No push, tag creation, GitHub Release, Pages deployment, PyPI/TestPyPI
+  upload, production Web update, FASTQ rerun, or reference change occurred.</li>
+</ul>
+<h2 id="2026-12-23t1241300800-prepare-cisbp-rna-motif-libraries-on-demand-for-011">2026-12-23T12:41:30+08:00 — Prepare CISBP-RNA Motif libraries on demand for 0.1.1<a class="headerlink" href="#2026-12-23t1241300800-prepare-cisbp-rna-motif-libraries-on-demand-for-011" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Removed the bundled CISBP-RNA 2.00 archive from the package runtime and
+  added explicit local preparation through <code>glycornascout motif-library
+  prepare</code>, the Python API <code>prepare_motif_library</code>, and the content-addressed
+  cache under <code>motif-libraries/CISBP-RNA/2.00/&lt;species&gt;/&lt;content-sha256&gt;</code>.
+  Preparation accepts the official merged Bulk-download ZIP or an extracted
+  <code>RBP_Information.txt</code> plus <code>pwms/</code> directory, validates species, release,
+  direct/inferred evidence, nonempty matrix rows, and motif IDs, and
+  atomically publishes a validated library without overwriting a separate
+  valid cache.</li>
+<li>AME/FIMO require a prepared or explicit library and fail before analysis
+  output with actionable guidance; STREME-only works with an empty cache and
+  no library. Explicit <code>--motif-resource-dir</code> / <code>resource_directory</code> takes
+  precedence over the prepared cache. <code>doctor</code> reports the library as
+  optional (<code>required: false</code>) while preserving core runtime exit semantics.</li>
+<li>The recorded official ZIP has SHA-256
+  <code>e1e764401a5154a2353095af6869c7d5ff4a2e8cbf2dbf3b90d9009d2b41f25c</code>
+  and table digest
+  <code>7d351a25b67b85556e6a522b286cfca6d35ea5b9ea191fb13b2176933198475e</code>.
+  Human preparation reports 639 metadata IDs, 40 empty PWM files, and 599
+  valid motifs; all 599 source IDs, D/I labels, RBP names, source types, and
+  matrices match the historical bundled Human library (intersection 599,
+  additions 0, removals 0, direct 554, inferred 45).</li>
+<li>Installed isolated-wheel validation ran AME/FIMO on the small site fixture
+  (exit 0, 599 FIMO records), RNA-level FIMO (exit 0, 599 records), and
+  STREME-only from an empty cache (exit 0, 5 records). Explicit legacy
+  resource precedence, missing-library guidance, wrong-species rejection,
+  corrupted-cache rejection, and repair without changing a separate valid
+  cache were verified. The first absence assertion treated the normal
+  <code>.plan</code> as analysis output; rerunning with a separate <code>--plan-dir</code>
+  confirmed only plan files are written before the missing-library failure.</li>
+<li>The 0.1.1 distribution contract marks <code>wga-collapse-fastq</code> approved and
+  <code>cisbp-rna-2.00-motif-resources</code> external with redistribution forbidden,
+  preserving the historical blocked review. Staging and publish-mode gates
+  passed on the frozen source, wheel, sdist, and strict-built site
+  (<code>checked 2 distribution components; blocked=none; external=cisbp-rna-2.00-motif-resources</code>).</li>
+<li>Frozen source commit <code>92d13cc1cf0f43633ca2c545020f2635ced64f00</code> produced
+  one build chain from <code>git archive</code> -&gt; sdist -&gt; unpacked sdist -&gt; wheel:
+  wheel <code>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl</code>
+  (5,866,475 bytes; SHA-256
+  <code>9933f5ddf28422d9a15522b4c9b9c86e5461e69cb3fd99727e87c395af9dde26</code>) and
+  sdist <code>glycornascout-0.1.1.tar.gz</code> (16,926,705 bytes; SHA-256
+  <code>4817fbe2f882e61548da6680b60d938466d8cf481692763b80ec260739c5395a</code>);
+  <code>twine check</code> and the artifact receipt passed. The isolated wheel imported
+  from <code>site-packages</code>, exposed 13 public workflows including General
+  Pipeline, 12 native template workflows, and 7 core species (84 pairs).</li>
+<li>Validation: targeted affected suite 533 tests passed; Ruff check and format
+  passed; <code>mypy --strict src</code> passed (37 files); strict MkDocs passed; 36
+  bilingual pages and 5,597 links verified; versioned docs verified <code>dev</code>,
+  <code>0.1.1</code>, and <code>latest</code>; <code>git diff --check</code> passed.</li>
+<li>Local annotated tag <code>v0.1.0</code> remains unchanged
+  (<code>fa5cadfd167745e3a4db9d6a49597c61694f4af7</code>, peeled commit
+  <code>1447525eb9f41a528f4aa2060ecca3be20557af8</code>); no <code>v0.1.1</code> tag exists.
+  No push, tag creation, GitHub Release/draft, Pages deployment,
+  PyPI/TestPyPI upload, formal Web change, CISBP-RNA download, FASTQ rerun,
+  or reference change occurred.</li>
+<li>Receipts: <code>audit-receipts/cisbp-rna-2.00-motif-library-20261223.md</code> and
+  <code>.json</code>; <code>audit-receipts/github-release-preflight-0.1.1-20261223.md</code> and
+  <code>.json</code>.</li>
+</ul>
+<h2 id="2026-12-23t1310430800-restrict-package-distribution-to-github-releases">2026-12-23T13:10:43+08:00 — Restrict package distribution to GitHub Releases<a class="headerlink" href="#2026-12-23t1310430800-restrict-package-distribution-to-github-releases" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Set GitHub Releases as the only package distribution channel and removed
+  the legacy Bioconda recipe <code>recipes/meta.yaml</code>, its
+  <code>scripts/update-conda-recipe.py</code> helper, and the helper test. Public
+  installation pages no longer present Bioconda as a package option. English
+  and Chinese release documentation now state that PyPI, TestPyPI, and
+  Bioconda are excluded.</li>
+<li>Audited all four workflows and the reusable <code>wheel-gate.yml</code> call chain. No
+  workflow has a PyPI/TestPyPI upload action or Bioconda build path.
+  <code>publish-release</code> has job-scoped <code>contents: write</code> for GitHub Release assets;
+  <code>docs-release</code> keeps separate Pages permissions and <code>id-token: write</code> only
+  for the Pages deployment transaction. Tests also require the removed recipe
+  and helper to remain absent.</li>
+<li>Validation: affected release, Pages, documentation, metadata, and
+  distribution tests passed (108 tests, exit 0); Ruff check and format passed;
+  <code>check-release-metadata.py</code> passed; <code>mkdocs build --strict</code> passed with 36
+  bilingual pages and 5,597 internal links; versioned documentation passed for
+  <code>dev</code>, <code>0.1.1</code>, and <code>latest</code>; distribution checks passed in staging and
+  publish modes; <code>git diff --check</code> passed.</li>
+<li>Release source commit
+  <code>8030210c49c3f453c7c7b8074c7d023e5e9d61f6</code> was frozen before building.
+  One clean <code>git archive</code> -&gt; sdist -&gt; unpacked-sdist -&gt; wheel chain produced
+  <code>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl</code> (5,866,475 bytes;
+  SHA-256 <code>9933f5ddf28422d9a15522b4c9b9c86e5461e69cb3fd99727e87c395af9dde26</code>)
+  and <code>glycornascout-0.1.1.tar.gz</code> (16,927,155 bytes; SHA-256
+  <code>42e5ff51d3269a4098680ca9f8af746d743860843f804d2c78c947d29552abcc</code>).
+  <code>twine check</code> passed; the wheel digest is unchanged because the changed
+  release files do not enter the wheel. The sdist contains neither the
+  removed recipe nor helper.</li>
+<li>A fresh virtual environment inheriting the existing Conda packages installed
+  the rebuilt wheel with <code>--no-index --no-deps</code> and imported it from
+  <code>site-packages</code> outside the source tree. It reported version <code>0.1.1</code>,
+  bundled runtime, 13 public workflows including General Pipeline, 12 native
+  template workflows across 7 core species (84 pairs), and no CISBP-RNA
+  payload. The installed CLI help exited 0.</li>
+<li>Historical local annotated tag <code>v0.1.0</code> remains unchanged
+  (<code>fa5cadfd167745e3a4db9d6a49597c61694f4af7</code>, peeled commit
+  <code>1447525eb9f41a528f4aa2060ecca3be20557af8</code>); no <code>v0.1.1</code> tag exists.
+  Read-only GitHub checks found remote <code>main</code> at
+  <code>7a27d86cd255926bd6ce8ae6ccd9da8493261214</code>, <code>gh-pages</code> at
+  <code>b0e1e0fd7306842599bde4c020f0149f9a3610de</code>, no remote <code>v0.1*</code> tag, and no
+  published release. No push, tag, release/draft, Pages deployment, PyPI,
+  TestPyPI, Bioconda build, formal Web change, reference change, or FASTQ run
+  occurred.</li>
+<li>Preflight receipt:
+  <code>audit-receipts/github-release-preflight-0.1.1-github-only-20261223.md</code>
+  and <code>.json</code>.</li>
 </ul>
 
 

@@ -1871,6 +1871,7 @@ glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<sp
 glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human
 glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human<span class="w"> </span>--build<span class="w"> </span>--offline
+glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
 glycornascout<span class="w"> </span>tool<span class="w"> </span>--result<span class="w"> </span>results/wga-glycorna<span class="w"> </span>--rna-id<span class="w"> </span>URS000062D1CA_10090<span class="w"> </span>--blast<span class="w"> </span>--query<span class="w"> </span>query.fa<span class="w"> </span>--out<span class="w"> </span>blast-result
 glycornascout<span class="w"> </span>tool<span class="w"> </span>--site-result<span class="w"> </span>results/rt-stop-mapping<span class="w"> </span>--group<span class="w"> </span>H9<span class="w"> </span>--motif<span class="w"> </span>--out<span class="w"> </span>motif-result
 glycornascout<span class="w"> </span>tool<span class="w"> </span>--motif<span class="w"> </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--positive-fasta<span class="w"> </span>positive.fa<span class="w"> </span>--control-fasta<span class="w"> </span>control.fa<span class="w"> </span>--motif-annotations<span class="w"> </span>annotations.tsv<span class="w"> </span>--out<span class="w"> </span>rna-motif-result
@@ -1911,7 +1912,10 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
   and expected version.</li>
 </ul>
 <p>Each JSON row contains <code>name</code>, <code>status</code>, <code>detail</code> and <code>remediation</code>. The process
-exits with status 1 if any row is not <code>ok</code>.</p>
+exits with status 1 if any required row is not <code>ok</code>. The optional
+<code>motif_resources</code> row reports whether CISBP-RNA libraries are prepared and sets
+<code>required: false</code>; a missing or invalid optional library does not fail the
+core environment check.</p>
 <h2 id="catalog">Catalog<a class="headerlink" href="#catalog" title="Permanent link">&para;</a></h2>
 <p><code>catalog</code> requires no native runtime. JSON includes the stable <code>public_id</code>,
 human-readable <code>display_name</code>, route, target and publication metadata. Use
@@ -1934,6 +1938,19 @@ starting the workflow.</p>
 methods with <code>--motif-methods</code>; extraction and filtering with
 <code>--motif-cohort</code>, <code>--motif-flank</code>, <code>--motif-max-per-label</code>,
 <code>--motif-reference-cache</code> and <code>--motif-resource-dir</code>.</p>
+<p>AME and FIMO require an optional CISBP-RNA library. <code>--motif-resource-dir</code>
+overrides a locally prepared library; without an explicit directory the
+prepared cache is used. Preparation is local-only:</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+</code></pre></div>
+<p><code>--source-dir</code> accepts the official Build 2.00 merged ZIP or its extracted
+directory. Supported species aliases are <code>human</code>, <code>mouse</code>, <code>rat</code>, <code>zebrafish</code>,
+<code>fruit-fly</code>, <code>yeast</code> and <code>arabidopsis</code>. <code>--cache-root</code> overrides the cache
+base; otherwise the prepared library lives below <code>GLYCORNASCOUT_HOME</code>,
+<code>$XDG_CACHE_HOME/glycornascout</code> or <code>~/.cache/glycornascout</code>. A missing or
+invalid library needed by AME/FIMO fails before the Motif output directory is
+created. STREME-only analysis (<code>--motif-methods streme</code>) does not require a
+library.</p>
 <p>The same output directory can move from a dry-run plan to execution only when
 all non-execution fields are identical. Any changed input or parameter is
 reported as a contract difference and is not overwritten.</p>
@@ -1985,7 +2002,9 @@ a subprocess.</p>
 <p>For <code>--motif</code>, <code>--motif-mode site</code> is the default. RNA-level analysis requires
 <code>--motif-mode rna</code>, <code>--species</code>, <code>--positive-fasta</code> and <code>--control-fasta</code>.
 <code>--motif-annotations</code> is optional. Site and RNA input forms are mutually
-exclusive.</p>
+exclusive. <code>--motif-methods</code> defaults to <code>ame,fimo,streme</code>; pass <code>streme</code>
+alone for library-free STREME discovery. AME/FIMO require a prepared library or
+<code>--motif-resource-dir</code>.</p>
 <p>For <code>--secondary-structure</code>, <code>--sequence-scope candidate</code> is the default and
 uses the exact candidate sequence. Pass <code>--sequence-scope reference</code> to analyze
 the complete representative RNA from the bound reference.</p>

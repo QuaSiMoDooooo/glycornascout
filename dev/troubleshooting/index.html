@@ -1218,6 +1218,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#motif-library-is-missing-or-invalid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motif library is missing or invalid
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#source-cache-has-a-different-origin-or-checksum" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1859,6 +1870,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#motif-library-is-missing-or-invalid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motif library is missing or invalid
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#source-cache-has-a-different-origin-or-checksum" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1970,8 +1992,10 @@
 <p>Start with a machine-readable environment report:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>The command exits with status 1 if a check fails. Fix the reported row rather
-than deleting arbitrary files from the runtime cache or tool prefix.</p>
+<p>The command exits with status 1 if a required check fails. Fix the reported
+required row rather than deleting arbitrary files from the runtime cache or
+tool prefix. The optional <code>motif_resources</code> row reports CISBP-RNA library
+state without failing the core check when absent or invalid.</p>
 <h2 id="bootstrap-solver-is-missing">Bootstrap solver is missing<a class="headerlink" href="#bootstrap-solver-is-missing" title="Permanent link">&para;</a></h2>
 <p>Symptom:</p>
 <div class="highlight"><pre><span></span><code>No conda-compatible bootstrap solver was found
@@ -2040,6 +2064,31 @@ prepare a template once while online:</p>
 <span class="w">  </span>--write-template<span class="w"> </span>auto-build.yml
 </code></pre></div>
 <p>Use <code>--spec /path/to/source.yml</code> for an explicit source contract.</p>
+<h2 id="motif-library-is-missing-or-invalid">Motif library is missing or invalid<a class="headerlink" href="#motif-library-is-missing-or-invalid" title="Permanent link">&para;</a></h2>
+<p>Errors such as:</p>
+<div class="highlight"><pre><span></span><code>Motif library is unavailable for Homo_sapiens
+Prepared Motif library is invalid
+Motif resource directory is invalid
+</code></pre></div>
+<p>mean that AME or FIMO was requested without a usable CISBP-RNA motif library.
+CISBP-RNA data are not bundled with the package and are never downloaded
+automatically. Download Build 2.00 RBP info and PFMs from the official
+<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> page,
+then prepare the selected species from the merged ZIP or its extracted
+directory:</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+</code></pre></div>
+<p><code>--source-dir</code> must point to the official table and PWMs. Preparation is
+content-addressed and atomic, so a failed or invalid source does not replace a
+valid prepared library. Use <code>--cache-root</code> if the cache must live somewhere
+other than the default under <code>GLYCORNASCOUT_HOME</code>,
+<code>$XDG_CACHE_HOME/glycornascout</code> or <code>~/.cache/glycornascout</code>.</p>
+<p>An explicit <code>--motif-resource-dir</code> (or API <code>resource_directory</code>) overrides the
+prepared cache; an invalid explicit directory fails instead of falling back.
+Run <code>glycornascout doctor --json</code> to inspect the optional <code>motif_resources</code>
+row. For library-free STREME-only analysis, pass <code>--motif-methods streme</code>;
+that path works with an empty cache and no explicit resource directory. A
+required library error occurs before the Motif output directory is created.</p>
 <h2 id="source-cache-has-a-different-origin-or-checksum">Source cache has a different origin or checksum<a class="headerlink" href="#source-cache-has-a-different-origin-or-checksum" title="Permanent link">&para;</a></h2>
 <p>Source caches are keyed by source ID, role, provider, URL, filename and file
 format. A same-named file from another provider is not reused. A checksum
@@ -2090,9 +2139,14 @@ unknown public candidate ID.</p>
 <p>Inspect the <code>github-pages</code> artifact and the GitHub Pages deployment job for the
 same run. Re-run that same job after fixing the external failure; the workflow
 removes an earlier artifact with the same name before uploading a replacement.
-The stable transaction verifies the receipt-bound wheel, sdist, immutable
-candidate URL and complete site before its single non-force Pages push. Do not
-force-push <code>gh-pages</code> or replace bytes under an existing commit-scoped URL.</p>
+The development transaction strictly checks the rebuilt <code>dev</code> channel while
+preserving the inherited stable channels. The stable transaction strictly
+checks <code>0.1.1</code> and <code>latest</code> while preserving inherited <code>dev</code> and historical
+<code>0.1.0</code> pages. If
+the GitHub Release is already public, its job verifies and reuses the identical
+release assets, then the documentation job can retry the single non-force Pages
+push. Do not force-push <code>gh-pages</code>, replace existing release assets, or publish
+a new release for a Pages-only retry.</p>
 <h2 id="documentation-opens-the-wrong-language">Documentation opens the wrong language<a class="headerlink" href="#documentation-opens-the-wrong-language" title="Permanent link">&para;</a></h2>
 <p>Use the in-page language switch or:</p>
 <ul>

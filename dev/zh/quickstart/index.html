@@ -1884,12 +1884,20 @@
 <p>本教程使用 WGA glycoRNA profiling 和 pMN 两库示例。命令假设 FASTQ 文件已经
 位于本机文件系统。</p>
 <h2 id="1">1. 安装依赖与原生工具<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
+<p>GitHub Releases 是正式安装渠道；<code>v0.1.1</code> 尚未发布。当前可先从源码构建候选 wheel：</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/QuaSiMoDooooo/glycornascout.git
+<span class="nb">cd</span><span class="w"> </span>glycornascout
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip<span class="w"> </span>build
+python<span class="w"> </span>-m<span class="w"> </span>build<span class="w"> </span>--wheel
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
+<p>此前 Pages 上的 <code>0.1.0</code> 预览 wheel 来自 12 流程修订。</p>
+<p>正式 Release 发布后的下载方式见<a href="../installation/">安装</a>。</p>
 <p>任一必需组件缺失时，<code>doctor</code> 返回状态 1。开始完整 FASTQ 分析前，请解决全部
-<code>missing</code> 或 <code>invalid</code> 项。</p>
+必需项中的 <code>missing</code> 或 <code>invalid</code> 项。可选 <code>motif_resources</code> 行会报告
+CISBP-RNA 库可用性，但不使核心环境检查失败。</p>
 <h2 id="2-wheel">2. 使用随包公开结果验证 wheel<a class="headerlink" href="#2-wheel" title="Permanent link">&para;</a></h2>
 <p>wheel 自带 <a href="../examples/wga-pmn-real-subset/">公开示例</a>中的真实 25 万条 WGA
 结果。以下快速验证不需要 Web checkout、MongoDB、原生流程、参考下载或外部工具：</p>
@@ -2029,7 +2037,13 @@ JSON 导出。</p>
 <span class="w">  </span>--out<span class="w"> </span>/path/to/results/structure
 </code></pre></div>
 <p>省略 <code>--sequence-scope reference</code> 时分析精确候选序列，默认值为 <code>candidate</code>。</p>
-<p>RNA 级 motif：</p>
+<p>AME 和 FIMO 需要本地准备的 CISBP-RNA 2.00 库。请从
+<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> 页面
+下载官方 Build 2.00 的 RBP info 与 PWMs，并准备 Human 库：</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+</code></pre></div>
+<p>命令接受官方合并 ZIP 或其解压目录。仅运行 STREME 时传入
+<code>--motif-methods streme</code>，不需要 motif 库。RNA 级 motif 分析：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span><span class="se">\</span>

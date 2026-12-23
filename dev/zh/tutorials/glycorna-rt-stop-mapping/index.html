@@ -1920,9 +1920,8 @@
 </table>
 <p>四个 run 保留原生实验设计：一个来源组至少包含两条 Input 与两条 Enriched 独立记录。技术来源 run 作为技术记录保留，不会静默合并成一个样本。</p>
 <h2 id="1">1. 安装并准备原生工具<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
-glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
+<p>请按<a href="../../installation/">安装</a>中的 GitHub Releases 或源码预览流程安装候选 wheel，然后准备原生工具：</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
 <p>位点 workflow 使用固定版本的 Bowtie2 2.4.4 环境和随包 RT-stop runtime。<code>doctor</code> 会同时检查 Python 导入、原生 tool prefix 和三套 bootstrap 环境。继续执行前必须解决全部失败项。</p>

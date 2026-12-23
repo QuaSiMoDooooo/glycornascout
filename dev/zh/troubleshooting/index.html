@@ -1220,6 +1220,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#motif" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motif 库缺失或无效
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#origin-checksum" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1861,6 +1872,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#motif" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motif 库缺失或无效
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#origin-checksum" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1972,8 +1994,9 @@
 <p>先取得机器可读环境报告：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>任一项失败时，命令返回状态 1。请按报告修复，不要随意删除运行时缓存或工具
-prefix 中的文件。</p>
+<p>任一必需项失败时，命令返回状态 1。请按报告中的必需项修复，不要随意删除运行时
+缓存或工具 prefix 中的文件。可选 <code>motif_resources</code> 行报告 CISBP-RNA 库状态；
+缺失或无效不会使核心检查失败。</p>
 <h2 id="bootstrap">bootstrap 求解器缺失<a class="headerlink" href="#bootstrap" title="Permanent link">&para;</a></h2>
 <p>错误：</p>
 <div class="highlight"><pre><span></span><code>No conda-compatible bootstrap solver was found
@@ -2035,6 +2058,26 @@ glycornascout<span class="w"> </span>doctor
 <span class="w">  </span>--write-template<span class="w"> </span>auto-build.yml
 </code></pre></div>
 <p>也可用 <code>--spec /path/to/source.yml</code> 提供显式来源合同。</p>
+<h2 id="motif">Motif 库缺失或无效<a class="headerlink" href="#motif" title="Permanent link">&para;</a></h2>
+<p>出现以下错误：</p>
+<div class="highlight"><pre><span></span><code>Motif library is unavailable for Homo_sapiens
+Prepared Motif library is invalid
+Motif resource directory is invalid
+</code></pre></div>
+<p>表示请求了 AME 或 FIMO，但没有可用的 CISBP-RNA motif 库。CISBP-RNA 数据不随包
+分发，也不会自动下载。请从官方
+<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> 页面
+下载 Build 2.00 的 RBP info 与 PFMs，并从合并 ZIP 或其解压目录准备所选物种：</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+</code></pre></div>
+<p><code>--source-dir</code> 必须指向官方表和 PWMs。准备过程按内容寻址并原子写入，因此失败或
+非法来源不会替换已有有效库。如果缓存需要放在默认位置之外，可用 <code>--cache-root</code>；
+默认位置遵循 <code>GLYCORNASCOUT_HOME</code>、<code>$XDG_CACHE_HOME/glycornascout</code> 或
+<code>~/.cache/glycornascout</code>。</p>
+<p>显式 <code>--motif-resource-dir</code>（或 API <code>resource_directory</code>）优先于已准备缓存；
+显式目录无效时会直接失败，不会回退。可运行 <code>glycornascout doctor --json</code>
+查看可选 <code>motif_resources</code> 行。仅运行 STREME 时传入 <code>--motif-methods streme</code>，
+即使缓存为空且没有显式资源目录也可执行。必需库错误发生在创建 Motif 输出目录之前。</p>
 <h2 id="origin-checksum">来源缓存的 origin 或 checksum 不一致<a class="headerlink" href="#origin-checksum" title="Permanent link">&para;</a></h2>
 <p>来源缓存按 source ID、role、provider、URL、文件名和格式绑定。其他 provider 的同名文件
 不会被复用，checksum 变化也会失败。</p>
@@ -2071,9 +2114,11 @@ annotation、sections 或 distribution 产物缺失、字节变化、重复、�
 引用未知公开 candidate ID 时，公开读取都会 fail-closed。</p>
 <h2 id="pages">Pages 部署失败<a class="headerlink" href="#pages" title="Permanent link">&para;</a></h2>
 <p>先检查同一 run 的 <code>github-pages</code> artifact 与 GitHub Pages deployment job。排除外部
-故障后重跑同一 job；工作流会在上传替换内容前删除同名旧 artifact。正式事务会在唯一
-普通 Pages push 之前验证 receipt-bound wheel、sdist、不可变 candidate URL 和完整站点。
-不得强推 <code>gh-pages</code>，也不得替换已有提交级 URL 下的字节。</p>
+故障后重跑同一 job；工作流会在上传替换内容前删除同名旧 artifact。开发事务只严格
+校验本次重建的 <code>dev</code> 渠道并保留继承的稳定渠道；稳定事务只严格校验 <code>0.1.1</code> 与
+<code>latest</code>，并保留继承的 <code>dev</code> 及历史 <code>0.1.0</code> 页面。若 GitHub Release 已公开，其 job 会回读并复用
+摘要一致的发布资产，随后文档 job 可重试唯一一次非强推 Pages 推送。不得强推
+<code>gh-pages</code>，不得替换已有 Release 资产，也不得为仅重试 Pages 而新发 Release。</p>
 <h2 id="_9">文档语言切换错误<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <p>使用页面内语言切换，或访问：</p>
 <ul>

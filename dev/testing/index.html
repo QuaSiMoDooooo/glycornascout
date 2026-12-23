@@ -1886,7 +1886,7 @@
 </code></pre></div>
 <p>Coverage includes:</p>
 <ul>
-<li>12-workflow catalog and 84 core combinations;</li>
+<li>13 public workflows, 12 native adapters, and 84 core combinations;</li>
 <li>YAML schema and design rules;</li>
 <li>species aliases and explicit auto-build plans;</li>
 <li>runtime layout validation;</li>
@@ -1906,18 +1906,19 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 <p>Build and inspect a temporary versioned site without pushing:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-versioned-docs.py
 </code></pre></div>
-<p>The check uses a temporary Git repository, builds <code>0.1.0</code> with a <code>latest</code> copy
+<p>The check uses a temporary Git repository, builds <code>0.1.1</code> with a <code>latest</code> copy
 alias, sets <code>latest</code> as the default, and verifies the English and Chinese pages
 exist under both paths. The local check never pushes a branch.</p>
-<p>Mike maintains the <code>dev</code>, <code>0.1.0</code> and historical version data on <code>gh-pages</code>.
+<p>Mike maintains the <code>dev</code>, <code>0.1.1</code> and historical <code>0.1.0</code> version data on <code>gh-pages</code>.
 The workflows export those exact files into <code>.pages-artifact</code> and deploy them
 with <code>actions/upload-pages-artifact</code> and <code>actions/deploy-pages</code>. Development
 updates only rebuild <code>dev</code>; the alias repair selects the newest stable semantic
 release for <code>latest</code>.</p>
-<p>The <code>release/0.1.0</code> branch runs the same shared wheel gate before it can rebuild
-the stable documentation or move <code>latest</code>. Its tests reject a branch whose path
-does not match package metadata and place artifact staging after all strict
-documentation checks.</p>
+<p>The tag workflow runs the same shared wheel gate before publishing a GitHub
+Release. Stable documentation and <code>latest</code> update only after that Release job
+succeeds for the exact tag commit. Release publication has its own
+<code>contents: write</code> permission; build and wheel-gate jobs remain read-only, and no
+job calls PyPI or TestPyPI.</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/export-pages-site.py<span class="w"> </span>--branch<span class="w"> </span>gh-pages<span class="w"> </span>--output<span class="w"> </span>.pages-artifact
 </code></pre></div>
 <p>Acceptance verifies <code>versions.json</code> lists each release, <code>latest</code> has exactly one
@@ -1934,7 +1935,7 @@ under <code>/zh/</code> with separate search indexes:</p>
 <span class="nb">test</span><span class="w"> </span>-f<span class="w"> </span>site/zh/search/search_index.json
 </code></pre></div>
 <p>Acceptance covers navigation labels, the language switch on every page, both
-search indexes, and the <code>dev</code>, <code>0.1.0</code> and <code>latest</code> Mike paths.</p>
+search indexes, and the <code>dev</code>, <code>0.1.1</code> and <code>latest</code> Mike paths.</p>
 <h2 id="native-contract-tests">Native contract tests<a class="headerlink" href="#native-contract-tests" title="Permanent link">&para;</a></h2>
 <p>The package must cover:</p>
 <ul>
@@ -1974,30 +1975,48 @@ it does not claim production cutover. The separately frozen cross-runtime
 receipt verifies the three representative scientific cases; it does not cover
 all 84 workflow/species planning combinations or production Web activation.</p>
 <h2 id="release-artifact-receipt">Release artifact receipt<a class="headerlink" href="#release-artifact-receipt" title="Permanent link">&para;</a></h2>
-<p>The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12 and
+<p>The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12, and
 3.13, then uploads the same bytes as <code>verified-dist</code> together with a receipt
-bound to <code>0.1.0</code>, the source commit and both SHA-256 values:</p>
+bound to version <code>0.1.1</code>, Python <code>&gt;=3.11,&lt;3.14</code>, the source commit, sizes, and
+SHA-256 values:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--dist<span class="w"> </span>dist<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--write-receipt<span class="w"> </span>release-receipt/release-receipt.json<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span>
 </code></pre></div>
-<p>The publication job downloads only the sealed artifact and receipt, rejects any
-tag other than <code>v0.1.0</code>, and verifies the hashes immediately before the PyPI
-action. This repository does not upload to PyPI as part of documentation
-deployment. The Pages release job repeats the receipt verification and stages
-the same bytes under <code>assets/dist/0.1.0/</code>:</p>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span><span class="se">\</span>
+<p>The <code>publish-release</code> job downloads only the sealed artifacts and receipt,
+rejects tags other than <code>v0.1.1</code>, and verifies the bytes before preparing the
+GitHub Release asset directory. <code>scripts/prepare-github-release.py</code> adds the
+checksum manifest, versioned receipt, and rendered release notes:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/check-release-distribution.py<span class="w"> </span>--mode<span class="w"> </span>staging
+python<span class="w"> </span>scripts/prepare-github-release.py<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--dist<span class="w"> </span>verified-dist<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--receipt<span class="w"> </span>release-receipt/release-receipt.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--tag<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--source-commit<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>git<span class="w"> </span>rev-parse<span class="w"> </span>HEAD<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--stage-pages-dir<span class="w"> </span>.pages-artifact
+<span class="w">  </span>--output<span class="w"> </span>release-assets
 </code></pre></div>
-<p>The production workflow uses <code>prepare-pages-transaction.py</code> to assemble the
-fixed version, immutable commit URL, all aliases and the complete Mike site in
-one candidate commit. It verifies the candidate tree before the only
-non-force <code>git push</code>. Re-running the same commit and bytes is idempotent;
-different bytes under the same immutable commit fail before deployment.</p>
+<p>The distribution gate records CISBP-RNA 2.00 as an external component whose
+redistribution is forbidden and rejects official tables, PWMs, archives or
+legacy motif payloads in the candidate source tree, distribution artifacts
+and rendered documentation site. Publish mode also fails while any component
+remains <code>blocked</code>. <code>publish-github-release.py</code> also runs this gate itself
+before any <code>git</code> or <code>gh</code> call, so invoking the helper directly cannot bypass
+workflow admission. The helper creates a draft for the exact tag, verifies
+every remote asset by SHA-256, and sets the draft public only after the full
+asset set matches. A later run reuses an identical published release; a
+changed asset fails without overwrite.</p>
+<p>Stable documentation runs only after the GitHub Release job succeeds. The Pages
+transaction no longer receives or embeds distribution files. A development
+transaction strictly checks rebuilt <code>dev</code> pages while preserving inherited
+stable channels. A stable transaction strictly checks <code>0.1.1</code> and <code>latest</code>
+while preserving inherited <code>dev</code> and historical <code>0.1.0</code> pages; every required
+channel entry must remain present. Updated channels must use GitHub Releases
+guidance and contain no retired Pages wheel or PyPI route before the single
+non-force <code>git push</code>.
+Re-running identical content is idempotent. If publication succeeds and Pages
+fails, rerun the same tag workflow or failed documentation job: the release job
+reuses the verified public assets and the Pages transaction retries.</p>
 <h2 id="full-fastq-acceptance">Full FASTQ acceptance<a class="headerlink" href="#full-fastq-acceptance" title="Permanent link">&para;</a></h2>
 <p>Two complete representative runs are required:</p>
 <ul>

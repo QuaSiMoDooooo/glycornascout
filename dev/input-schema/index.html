@@ -2105,10 +2105,15 @@ experimental values through <code>sample_id</code>, <code>group</code>, <code>co
 <td><code>resource_directory</code></td>
 <td>path</td>
 <td>No</td>
-<td>Override the native motif resource directory</td>
+<td>Explicit motif library directory; overrides the prepared CISBP-RNA cache for AME/FIMO</td>
 </tr>
 </tbody>
 </table>
+<p><code>resource_directory</code> is optional. AME and FIMO require a valid motif library
+from either this explicit directory or a locally prepared CISBP-RNA 2.00
+cache (see <a href="../tools/">Tools</a>). STREME-only analysis does not require a
+library. CISBP-RNA data are not bundled with the package and are never
+downloaded automatically during analysis.</p>
 <h2 id="file-naming">File naming<a class="headerlink" href="#file-naming" title="Permanent link">&para;</a></h2>
 <p>Preserve original FASTQ filenames and canonical sample/run accessions. The
 package stores task-local aliases and associations in its normalized config.

@@ -1571,6 +1571,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#distribution-channels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Distribution channels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#version-policy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1582,10 +1593,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pre-release" class="md-nav__link">
+  <a href="#pre-release-verification" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-release
+        Pre-release verification
       
     </span>
   </a>
@@ -1593,10 +1604,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tag" class="md-nav__link">
+  <a href="#third-party-distribution-decision" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tag
+        Third-party distribution decision
       
     </span>
   </a>
@@ -1604,10 +1615,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pypi-trusted-publishing" class="md-nav__link">
+  <a href="#tag-publication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PyPI Trusted Publishing
+        Tag publication
       
     </span>
   </a>
@@ -1615,10 +1626,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#documentation-versions" class="md-nav__link">
+  <a href="#github-release-assets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Documentation versions
+        GitHub Release assets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation-channels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation channels
       
     </span>
   </a>
@@ -1637,10 +1659,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#bioconda" class="md-nav__link">
+  <a href="#excluded-package-channels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bioconda
+        Excluded package channels
       
     </span>
   </a>
@@ -1729,6 +1751,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#distribution-channels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Distribution channels
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#version-policy" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1740,10 +1773,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pre-release" class="md-nav__link">
+  <a href="#pre-release-verification" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pre-release
+        Pre-release verification
       
     </span>
   </a>
@@ -1751,10 +1784,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#tag" class="md-nav__link">
+  <a href="#third-party-distribution-decision" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Tag
+        Third-party distribution decision
       
     </span>
   </a>
@@ -1762,10 +1795,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#pypi-trusted-publishing" class="md-nav__link">
+  <a href="#tag-publication" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PyPI Trusted Publishing
+        Tag publication
       
     </span>
   </a>
@@ -1773,10 +1806,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#documentation-versions" class="md-nav__link">
+  <a href="#github-release-assets" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Documentation versions
+        GitHub Release assets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#documentation-channels" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Documentation channels
       
     </span>
   </a>
@@ -1795,10 +1839,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#bioconda" class="md-nav__link">
+  <a href="#excluded-package-channels" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bioconda
+        Excluded package channels
       
     </span>
   </a>
@@ -1837,124 +1881,177 @@
 
 
 <h1 id="release-process">Release process<a class="headerlink" href="#release-process" title="Permanent link">&para;</a></h1>
+<h2 id="distribution-channels">Distribution channels<a class="headerlink" href="#distribution-channels" title="Permanent link">&para;</a></h2>
+<p>GitHub Releases is the only official package distribution channel. A release
+provides the versioned wheel, source distribution, <code>SHA256SUMS</code>, release notes,
+and a JSON receipt bound to the source commit. GitHub Pages hosts the English
+and Chinese documentation only.</p>
+<p>PyPI, TestPyPI, and Bioconda are not package distribution or publication
+targets. The repository contains no Bioconda recipe, and no workflow, tag,
+branch, manual dispatch, or reusable workflow calls a PyPI upload action or
+builds a Bioconda package. Historical process logs retain their original
+wording.</p>
 <h2 id="version-policy">Version policy<a class="headerlink" href="#version-policy" title="Permanent link">&para;</a></h2>
 <p>The package uses PEP 440 and Semantic Versioning:</p>
 <ul>
-<li>major: incompatible Python API or YAML contract change;</li>
-<li>minor: new workflow, tool or backward-compatible option;</li>
+<li>major: incompatible Python API or YAML contract changes;</li>
+<li>minor: new workflow, tool, or backward-compatible option;</li>
 <li>patch: bug fix without a public contract change.</li>
 </ul>
-<h2 id="pre-release">Pre-release<a class="headerlink" href="#pre-release" title="Permanent link">&para;</a></h2>
+<p>The current release candidate is <code>v0.1.1</code>; no prerelease or patch suffix is used.
+The release tag is exactly <code>v0.1.1</code>, matching <code>pyproject.toml</code> and
+<code>CITATION.cff</code>.</p>
+<h2 id="pre-release-verification">Pre-release verification<a class="headerlink" href="#pre-release-verification" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/check-release-metadata.py
+python<span class="w"> </span>scripts/check-release-distribution.py<span class="w"> </span>--mode<span class="w"> </span>staging
 ruff<span class="w"> </span>check<span class="w"> </span>.
 ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>.
-mypy<span class="w"> </span>src/
+mypy<span class="w"> </span>--strict<span class="w"> </span>src
 pytest
 mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
+python<span class="w"> </span>scripts/verify-docs-i18n.py
+python<span class="w"> </span>scripts/verify-versioned-docs.py
 python<span class="w"> </span>-m<span class="w"> </span>build
 twine<span class="w"> </span>check<span class="w"> </span>dist/*
-python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span>--dist<span class="w"> </span>dist
+python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span>--dist<span class="w"> </span>dist<span class="w"> </span>--tag<span class="w"> </span>v0.1.1
 </code></pre></div>
-<p>Update the version in <code>pyproject.toml</code>, then update <code>CHANGELOG.md</code>,
-<code>CITATION.cff</code> and <code>recipes/meta.yaml</code>.</p>
-<p>The release workflow runs <code>check-release-metadata.py</code> before installing build
-requirements. A tag fails before publication while example repository values,
-placeholder author addresses, Conda source checksums or missing metadata files
-remain.</p>
-<h2 id="tag">Tag<a class="headerlink" href="#tag" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v0.1.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Release v0.1.0"</span>
-git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v0.1.0
-</code></pre></div>
-<p>The candidate remains <code>0.1.0</code>; no pre-release or patch suffix is introduced.
-The publication workflow accepts only <code>v0.1.0</code>. It verifies the exact wheel
-name <code>glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl</code>, the sdist
-<code>glycornascout-0.1.0.tar.gz</code>, both metadata records and the source commit.</p>
-<p>The reusable wheel gate runs on Python 3.11, 3.12 and 3.13. Its final seal job
-uploads <code>verified-dist</code> plus a JSON receipt containing both SHA-256 values. The
-PyPI job downloads those artifacts, recomputes the hashes and only then invokes
-Trusted Publishing. It never rebuilds a distribution.</p>
-<h2 id="pypi-trusted-publishing">PyPI Trusted Publishing<a class="headerlink" href="#pypi-trusted-publishing" title="Permanent link">&para;</a></h2>
-<p>Configure:</p>
+<p>Installation and runtime support are fixed to Linux x86-64, glibc 2.39 or
+newer, and Python <code>&gt;=3.11,&lt;3.14</code>. The wheel tag remains
+<code>py3-none-manylinux_2_39_x86_64</code>.</p>
+<p>The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12, and
+3.13. Its seal job writes a receipt containing the source commit, Python
+requirement, artifact names, sizes, and SHA-256 values. The same bytes are
+passed to the GitHub Release job without rebuilding.</p>
+<h2 id="third-party-distribution-decision">Third-party distribution decision<a class="headerlink" href="#third-party-distribution-decision" title="Permanent link">&para;</a></h2>
+<p><code>contracts/release-distribution.json</code> binds third-party components to their
+evidence and file digests. <code>scripts/check-release-distribution.py</code> checks the
+record and scans the candidate source tree, package resources, distribution
+artifacts and rendered documentation site:</p>
 <ul>
-<li>PyPI project: <code>glycornascout</code>;</li>
-<li>workflow: <code>publish.yml</code>;</li>
-<li>GitHub environment: <code>release</code>;</li>
-<li>permissions: OIDC <code>id-token: write</code>.</li>
+<li>staging mode permits candidate builds but still rejects forbidden external
+  CISBP-RNA payloads;</li>
+<li>publish mode fails closed while any component is <code>blocked</code> and rejects the
+  same forbidden payloads before GitHub Release publication.</li>
 </ul>
-<p>No PyPI API token is stored in the repository.</p>
-<h2 id="documentation-versions">Documentation versions<a class="headerlink" href="#documentation-versions" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>mike<span class="w"> </span>deploy<span class="w"> </span>--push<span class="w"> </span>--alias-type<span class="w"> </span>copy<span class="w"> </span><span class="m">0</span>.1.0
-python<span class="w"> </span>scripts/sync-latest-doc-alias.py<span class="w"> </span>--repair
-mike<span class="w"> </span>set-default<span class="w"> </span>--push<span class="w"> </span>latest
+<p><code>wga-collapse-fastq</code> is approved as project-authored MIT source with a
+source-to-executable provenance record. It dynamically uses the host
+<code>libz.so.1</code>, which is not bundled in the wheel.</p>
+<p>CISBP-RNA 2.00 motif data are recorded as <code>external</code> with
+<code>redistribution: forbidden</code>. They are no longer bundled in wheels, sdists,
+source snapshots or Pages artifacts. Users obtain the official Build 2.00 RBP
+info and PFMs directly from
+<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> and
+prepare a local species library with <code>glycornascout motif-library prepare</code>.
+The contract retains the historical bundled-archive review as blocked and
+requires the release gate to reject official CISBP-RNA tables, PWM files,
+archives and legacy motif archives in distributed content. The citation and
+redistribution record remains in <code>THIRD_PARTY_NOTICES.md</code>.</p>
+<h2 id="tag-publication">Tag publication<a class="headerlink" href="#tag-publication" title="Permanent link">&para;</a></h2>
+<p>Before publication, an authorized maintainer checks whether the version tag
+already exists and whether it resolves to the audited release commit:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>rev-parse<span class="w"> </span>--verify<span class="w"> </span>v0.1.1^<span class="o">{</span>commit<span class="o">}</span>
 </code></pre></div>
-<p>The documentation workflow deploys <code>dev</code> from the main branch. A tag such as
-<code>v0.1.0</code> deploys <code>0.1.0</code> only after the shared wheel gate passes. Alias repair
-then points <code>latest</code> at the newest stable semantic release instead of allowing
-an older tag to roll the alias backward. Material reads the active version
-through the configured <code>mike</code> provider.</p>
-<p>The same gated release documentation can be rebuilt without creating or moving
-a tag by pushing the exact <code>release/0.1.0</code> branch. That workflow rejects a
-branch whose final path segment differs from <code>pyproject.toml</code>, runs the shared
-wheel gate, and only then updates <code>0.1.0</code>, repairs <code>latest</code>, and deploys the
-official Pages artifact. This path exists so documentation fixes do not force
-an early PyPI tag.</p>
-<p>Mike's <code>gh-pages</code> branch is the durable version store. The workflow exports
-that branch with <code>scripts/export-pages-site.py</code> and deploys the result through
-<code>actions/upload-pages-artifact</code> and <code>actions/deploy-pages</code>. Documentation
-deployment does not depend on PyPI publication. A failed build, contract check
-or artifact validation stops before the Pages deployment step, leaving the
-current public site in place.</p>
-<p>Before uploading the official Pages artifact, the deployment job removes any
-<code>github-pages</code> artifact left by an earlier attempt of the same workflow run.
-This keeps retries idempotent: <code>actions/deploy-pages</code> always sees exactly one
-artifact and cannot fail because a successful upload appears twice.</p>
-<p>The exact wheel and sdist sealed by the shared gate are persisted in both the
-version-level compatibility path <code>assets/dist/0.1.0/</code> and the immutable
-<code>assets/dist/0.1.0/&lt;source-commit&gt;/</code> path on <code>gh-pages</code>. Publication happens only
-after the receipt, source commit, size and SHA-256 values are verified again.
-The same bytes and receipt are then exported into the official Pages artifact.
-After export, every <code>dev</code>, <code>0.1.0</code> and <code>latest</code> installation command is rewritten
-to the commit-scoped path. Later deployments re-export the durable branch and
-repeat that rewrite. Public installation therefore identifies the exact source
-revision and artifact bytes until a later PyPI publication succeeds.</p>
-<p>Each Mike version contains the English documentation at its root and Chinese
-documentation under <code>/zh/</code>. Release acceptance checks the language switch,
-bilingual search and localized navigation in <code>dev</code>, <code>0.1.0</code> and <code>latest</code>.</p>
+<p>If a historical tag uses the same version and points to another commit, treat it
+as a release decision: keep the version as a candidate and choose a new version,
+or obtain explicit authorization for the tag workflow. Do not delete or re-point
+an existing tag during preparation, and never use <code>git push --tags</code>. For a new,
+approved version, push the exact tag normally:</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v0.1.1<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Release v0.1.1"</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v0.1.1
+</code></pre></div>
+<p>This checkout also contains a historical local annotated tag <code>v0.1.0</code> that
+points to an older commit. It is retained unchanged for audit and must not be
+pushed or reused for the current candidate.</p>
+<p>The tag workflow performs these ordered jobs:</p>
+<ol>
+<li><code>build</code> validates the exact tag, release metadata, code, tests, bilingual
+   documentation, and builds the distributions with read-only repository
+   permissions.</li>
+<li><code>release-gate</code> reuses <code>wheel-gate.yml</code> to install and verify the candidate on
+   Python 3.11-3.13 and seals <code>verified-dist</code> plus <code>release-receipt</code>.</li>
+<li><code>publish-release</code> is the only job that writes GitHub Release assets. It
+   re-verifies the tag, source commit, artifact bytes, Python requirement, and
+   receipt, runs the distribution authorization check in publish mode, prepares
+   <code>RELEASE_NOTES.md</code>, <code>SHA256SUMS</code>, and receipt assets, then asks
+   <code>scripts/publish-github-release.py</code> to create or resume a draft for the exact
+   tag. The helper also runs the distribution gate itself before any <code>git</code> or
+   <code>gh</code> call. It uploads only missing draft assets, downloads every asset back
+   to verify its SHA-256, and makes the release public only after the complete
+   asset set matches. An existing public release is reused only when its tag
+   and complete asset hashes match; any difference fails without overwrite or
+   <code>--clobber</code>. The job has no PyPI, TestPyPI, or OIDC permission.</li>
+<li><code>docs-release</code> waits for the GitHub Release job. It re-verifies the same
+   sealed artifacts against the same source commit, deploys the stable Mike
+   version and <code>latest</code> copy alias, and publishes the official GitHub Pages
+   artifact. Pages keeps its own <code>pages: write</code> and <code>id-token: write</code>
+   permissions and gates.</li>
+</ol>
+<p>No local tag, remote Release, or deployment is performed during release
+preparation.</p>
+<h2 id="github-release-assets">GitHub Release assets<a class="headerlink" href="#github-release-assets" title="Permanent link">&para;</a></h2>
+<p><code>scripts/prepare-github-release.py</code> copies the exact verified bytes into a new
+output directory and adds:</p>
+<ul>
+<li><code>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl</code>;</li>
+<li><code>glycornascout-0.1.1.tar.gz</code>;</li>
+<li><code>glycornascout-0.1.1-SHA256SUMS</code>;</li>
+<li><code>glycornascout-0.1.1-release-receipt.json</code>;</li>
+<li><code>RELEASE_NOTES.md</code>.</li>
+</ul>
+<p>The release notes are rendered from the frozen <code>[0.1.1]</code> section of
+<code>CHANGELOG.md</code> and include the exact tag, source commit, asset names, and
+installation command. A changed receipt, source commit, tag, filename, metadata
+field, or source Python requirement fails before an output directory is
+published.</p>
+<h2 id="documentation-channels">Documentation channels<a class="headerlink" href="#documentation-channels" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>dev</code> follows <code>main</code> and contains preview documentation.</li>
+<li>A stable version and <code>latest</code> are updated only after the matching GitHub
+  Release job succeeds for the exact tag commit.</li>
+<li>Both channels contain English pages at their root and Chinese pages under
+  <code>/zh/</code>.</li>
+<li><code>scripts/verify-pages-install-links.py</code> rejects retired Pages wheel locations,
+  PyPI locations, and bare PyPI install commands from every channel rebuilt by
+  the current transaction. A <code>dev</code> transaction strictly checks <code>dev</code> while
+  preserving inherited stable channels; a stable transaction strictly checks
+  <code>0.1.1</code> and <code>latest</code> while preserving inherited <code>dev</code> and historical <code>0.1.0</code>
+  pages. Every available channel must still expose its English and Chinese
+  entry and installation pages.</li>
+</ul>
+<p>This selective check allows the current mixed Pages history to migrate without
+one deployment rejecting the other channels it did not rebuild. Updating <code>dev</code>
+keeps the existing stable entry points until the release transaction updates
+them; updating the stable channels keeps the inherited <code>dev</code> entry points.</p>
+<p>If GitHub Release publication succeeds but <code>docs-release</code> fails, rerun the
+failed documentation job or rerun the tag workflow for the same commit. The
+release job verifies and reuses the already public, digest-matching assets
+without uploading replacements; the stable Pages transaction then retries the
+single non-force Pages push. Do not delete or recreate the Release, create a
+second version, or force-push <code>gh-pages</code> for a Pages-only retry.</p>
+<p>Older <code>0.1.0</code> preview wheels stored in the durable Pages history came from an
+earlier 12-workflow revision and carried old bundled motif resources. The new
+documentation no longer links to them. Users who installed such a wheel should
+reinstall the <code>v0.1.1</code> GitHub Release asset, or the source preview before
+publication, and verify that
+<code>glycornascout catalog --json</code> reports 13 public workflows including
+<code>General Pipeline</code>.</p>
 <h2 id="versioned-documentation-gate">Versioned documentation gate<a class="headerlink" href="#versioned-documentation-gate" title="Permanent link">&para;</a></h2>
-<p>Run the self-contained versioned-site check before a release:</p>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-versioned-docs.py
 </code></pre></div>
-<p>The check copies the documentation inputs into a temporary Git repository,
-builds <code>0.1.0</code> with a <code>latest</code> copy alias, sets <code>latest</code> as the default, and
-asserts that both English and Chinese pages exist in both version paths. It
-does not push to a remote. The same check runs in CI before wheel validation and
-in the documentation deployment workflow before a tag can publish.</p>
-<p><code>dev</code>, <code>0.1.0</code> and <code>latest</code> remain independent Mike versions under the same
-GitHub Pages artifact. The language switch and canonical links must stay within
-the selected version; the public check covers both languages for all three
-channels.</p>
-<h2 id="bioconda">Bioconda<a class="headerlink" href="#bioconda" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Publish the reviewed source distribution to PyPI.</li>
-<li>Confirm that the PyPI sdist downloads from the canonical URL and matches the
-   SHA-256 recorded in <code>recipes/meta.yaml</code>:</li>
-</ol>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-L<span class="w"> </span>--fail<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>https://files.pythonhosted.org/packages/source/g/glycornascout/glycornascout-0.1.0.tar.gz<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-o<span class="w"> </span>/tmp/glycornascout-0.1.0.tar.gz
-sha256sum<span class="w"> </span>/tmp/glycornascout-0.1.0.tar.gz
-</code></pre></div>
-<p>Use <code>scripts/update-conda-recipe.py</code> when preparing a later version. It computes
-   the checksum from the built sdist and updates only the recipe source block.
-   The Python sdist excludes <code>recipes/</code>, so binding its checksum does not modify the
-   archive being described.
-3. Test the recipe in a clean Bioconda environment.
-4. Submit the recipe to <code>bioconda-recipes</code>.</p>
+<p>The check builds <code>dev</code>, <code>0.1.1</code>, and <code>latest</code> in a temporary repository and
+verifies bilingual routes, canonical links, and language switching. The
+production transaction uses one non-force Pages push after all checks and
+content-addresses the immutable root assets.</p>
+<h2 id="excluded-package-channels">Excluded package channels<a class="headerlink" href="#excluded-package-channels" title="Permanent link">&para;</a></h2>
+<p>This project does not provide a Bioconda package. The legacy recipe and its
+candidate-build helper were removed rather than redirected to GitHub Releases.
+PyPI and TestPyPI are likewise excluded. Users install versioned artifacts
+only from GitHub Releases; GitHub Pages serves documentation and is not a
+package download channel.</p>
 <h2 id="container">Container<a class="headerlink" href="#container" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>ghcr.io/example/glycornascout:0.1.0<span class="w"> </span>.
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>glycornascout:0.1.1<span class="w"> </span>.
 </code></pre></div>
-<p>Publishing a container image requires the target registry and repository
-permissions.</p>
+<p>Publishing a container image requires a separate registry and authorization.</p>
 
 
 
