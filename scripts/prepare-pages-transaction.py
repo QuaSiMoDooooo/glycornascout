@@ -2,15 +2,13 @@
 # Purpose: Assemble, verify and publish one internally consistent GitHub Pages commit
 # Created: 2026-12-14
 # Creator: Quasimodo
-# Last modified: 2026-12-15
+# Last modified: 2026-12-23
 """Build one complete Pages candidate and publish it with one non-force push."""
 
 from __future__ import annotations
 
 import argparse
 import importlib.util
-import json
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -35,6 +33,15 @@ REQUIRED_SITE_FILES = (
 
 class PagesTransactionError(RuntimeError):
     """Report a Pages candidate that cannot be published atomically."""
+
+
+def _updated_channels(mode: str) -> tuple[str, ...]:
+    """Return only the documentation channels rebuilt by this transaction."""
+    if mode == "dev":
+        return ("dev",)
+    if mode == "stable":
+        return (VERSION, "latest")
+    raise PagesTransactionError(f"unsupported Pages transaction mode: {mode}")
 
 
 def _run(arguments: list[str], *, cwd: Path) -> str:
@@ -71,62 +78,12 @@ def _module(name: str, relative: str) -> ModuleType:
     return module
 
 
-def _release_contracts() -> ModuleType:
-    return _module("release_contracts", "scripts/verify-release-artifacts.py")
-
-
 def _root_assets() -> ModuleType:
     return _module("root_assets", "scripts/publish-pages-root-assets.py")
 
 
-def _release_assets() -> ModuleType:
-    return _module("release_assets", "scripts/publish-release-pages-assets.py")
-
-
-def _link_rewrite() -> ModuleType:
-    return _module("link_rewrite", "scripts/rewrite-pages-candidate-links.py")
-
-
-def _verify_fixed_release(checkout: Path) -> str:
-    """Verify the receipt-bound fixed release and its immutable copy."""
-    contracts = cast(Any, _release_contracts())
-    fixed = checkout / "assets" / "dist" / VERSION
-    receipt = fixed / "release-receipt.json"
-    payload = json.loads(receipt.read_text(encoding="utf-8"))
-    if not isinstance(payload, dict):
-        raise PagesTransactionError("fixed release receipt must be a JSON object")
-    source_commit = payload.get("source_commit")
-    if not isinstance(source_commit, str):
-        raise PagesTransactionError("fixed release receipt has no source commit")
-    with tempfile.TemporaryDirectory(prefix="glycornascout-fixed-release-") as temporary:
-        dist = Path(temporary)
-        for path in fixed.iterdir():
-            if path.is_file() and path.name != "release-receipt.json":
-                shutil.copy2(path, dist / path.name)
-        artifacts = contracts.verify_artifact_set(dist)
-        contracts.verify_receipt(
-            receipt,
-            artifacts,
-            source_commit=source_commit,
-        )
-    immutable = checkout / contracts.pages_candidate_directory(source_commit)
-    expected_names = {artifact.filename for artifact in artifacts} | {"release-receipt.json"}
-    actual_names = {
-        path.name for path in immutable.iterdir() if path.is_file() and not path.is_symlink()
-    }
-    if actual_names != expected_names:
-        raise PagesTransactionError(
-            "immutable release directory does not match the fixed receipt: "
-            f"expected={sorted(expected_names)}, actual={sorted(actual_names)}"
-        )
-    for name, source in (
-        *(("release-receipt.json", receipt),),
-        *((artifact.filename, fixed / artifact.filename) for artifact in artifacts),
-    ):
-        target = immutable / name
-        if target.read_bytes() != source.read_bytes():
-            raise PagesTransactionError(f"immutable release bytes differ: {name}")
-    return source_commit
+def _install_links() -> ModuleType:
+    return _module("install_links", "scripts/verify-pages-install-links.py")
 
 
 def _mike_executable() -> str:
@@ -140,10 +97,10 @@ def _prepare_candidate(
     *,
     mode: str,
     candidate: str,
-    dist: Path | None,
-    receipt: Path | None,
     source_commit: str | None,
 ) -> str:
+    if mode == "stable" and source_commit is None:
+        raise PagesTransactionError("stable Pages transaction requires a source commit")
     _run(["git", "fetch", "origin", BRANCH], cwd=ROOT)
     base_commit = _run(["git", "rev-parse", "FETCH_HEAD"], cwd=ROOT)
     completed = subprocess.run(
@@ -183,23 +140,12 @@ def _prepare_candidate(
         try:
             root_assets = cast(Any, _root_assets())
             root_assets.materialize_immutable_assets(root_assets._source_files(), checkout)
-            if mode == "stable":
-                if dist is None or receipt is None or source_commit is None:
-                    raise PagesTransactionError(
-                        "stable Pages transaction requires dist, receipt and source commit"
-                    )
-                release_assets = cast(Any, _release_assets())
-                release_assets.materialize_release_assets(
-                    dist=dist,
-                    receipt=receipt,
-                    checkout=checkout,
-                    source_commit=source_commit,
-                )
-            fixed_commit = _verify_fixed_release(checkout)
-            rewrite = cast(Any, _link_rewrite())
-            rewrite.rewrite_pages_candidate_links(
+            links = cast(Any, _install_links())
+            channels = _updated_channels(mode)
+            links.verify_pages_install_links(
                 checkout,
-                source_commit=source_commit or fixed_commit,
+                version=VERSION,
+                channels=channels,
             )
             status = _run(
                 ["git", "status", "--porcelain=v1", "--untracked-files=all"],
@@ -207,10 +153,7 @@ def _prepare_candidate(
             )
             if status:
                 _run(["git", "add", "-A"], cwd=checkout)
-            base_tree = _run(
-                ["git", "rev-parse", f"{base_commit}^{{tree}}"],
-                cwd=checkout,
-            )
+            base_tree = _run(["git", "rev-parse", f"{base_commit}^{{tree}}"], cwd=checkout)
             final_tree = _run(["git", "write-tree"], cwd=checkout)
             if final_tree == base_tree:
                 commit = base_commit
@@ -229,10 +172,7 @@ def _prepare_candidate(
                             "commit",
                             "--no-verify",
                             "-m",
-                            (
-                                "Publish verified Pages transaction for "
-                                f"{source_commit or fixed_commit}"
-                            ),
+                            (f"Publish verified Pages transaction for {source_commit or 'dev'}"),
                         ],
                         cwd=checkout,
                     )
@@ -244,7 +184,11 @@ def _prepare_candidate(
             for relative in REQUIRED_SITE_FILES:
                 if not (exported / relative).is_file():
                     raise PagesTransactionError(f"verified Pages transaction is missing {relative}")
-            _verify_fixed_release(exported)
+            links.verify_pages_install_links(
+                exported,
+                version=VERSION,
+                channels=channels,
+            )
             if should_push:
                 _run(["git", "push", "origin", f"{commit}:{BRANCH}"], cwd=checkout)
             return commit
@@ -262,8 +206,6 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("dev", "stable"), required=True)
     parser.add_argument("--candidate", required=True)
-    parser.add_argument("--dist", type=Path)
-    parser.add_argument("--receipt", type=Path)
     parser.add_argument("--source-commit")
     parser.add_argument("--commit-file", type=Path)
     args = parser.parse_args(argv)
@@ -271,8 +213,6 @@ def main(argv: list[str] | None = None) -> int:
         commit = _prepare_candidate(
             mode=args.mode,
             candidate=args.candidate,
-            dist=args.dist.resolve() if args.dist is not None else None,
-            receipt=args.receipt.resolve() if args.receipt is not None else None,
             source_commit=args.source_commit,
         )
         if args.commit_file is not None:

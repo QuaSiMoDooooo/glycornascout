@@ -7,7 +7,7 @@ name = "glycornascout"
 version = "0.1.0"
 description = "Reproducible Python API and CLI for GlycoRNAScout identification and downstream analysis"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.14"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [
@@ -89,6 +89,7 @@ Documentation = "https://quasimodooooo.github.io/glycornascout/"
 Repository = "https://github.com/QuaSiMoDooooo/glycornascout"
 Issues = "https://github.com/QuaSiMoDooooo/glycornascout/issues"
 Changelog = "https://github.com/QuaSiMoDooooo/glycornascout/blob/main/CHANGELOG.md"
+Releases = "https://github.com/QuaSiMoDooooo/glycornascout/releases"
 
 [tool.hatch.build]
 artifacts = [
@@ -117,6 +118,7 @@ path = "hatch_build.py"
 
 [tool.hatch.build.targets.wheel.force-include]
 "src/glycornascout/resources/surface-seq-adapter.fa" = "glycornascout/resources/surface-seq-adapter.fa"
+"THIRD_PARTY_NOTICES.md" = "glycornascout/resources/THIRD_PARTY_NOTICES.md"
 
 [tool.hatch.build.targets.sdist]
 include = [
@@ -128,6 +130,7 @@ include = [
   "/contracts",
   "/README.md",
   "/LICENSE",
+  "/THIRD_PARTY_NOTICES.md",
   "/CHANGELOG.md",
   "/CONTRIBUTING.md",
   "/SECURITY.md",

@@ -1,154 +1,196 @@
 # Release process
 
+## Distribution channels
+
+GitHub Releases is the official package distribution channel. A release
+provides the versioned wheel, source distribution, `SHA256SUMS`, release notes,
+and a JSON receipt bound to the source commit. GitHub Pages hosts the English
+and Chinese documentation only.
+
+PyPI and TestPyPI are not publication targets. No workflow, tag, branch, manual
+dispatch, or reusable workflow calls a PyPI upload action. Historical process
+logs retain their original wording.
+
 ## Version policy
 
 The package uses PEP 440 and Semantic Versioning:
 
-- major: incompatible Python API or YAML contract change;
-- minor: new workflow, tool or backward-compatible option;
+- major: incompatible Python API or YAML contract changes;
+- minor: new workflow, tool, or backward-compatible option;
 - patch: bug fix without a public contract change.
 
-## Pre-release
+The first release candidate is `v0.1.0`; no prerelease or patch suffix is used.
+The release tag is exactly `v0.1.0`, matching `pyproject.toml` and
+`CITATION.cff`.
+
+## Pre-release verification
 
 ```bash
 python scripts/check-release-metadata.py
+python scripts/check-release-distribution.py --mode staging
 ruff check .
 ruff format --check .
-mypy src/
+mypy --strict src
 pytest
 mkdocs build --strict
+python scripts/verify-docs-i18n.py
+python scripts/verify-versioned-docs.py
 python -m build
 twine check dist/*
-python scripts/verify-release-artifacts.py --dist dist
+python scripts/verify-release-artifacts.py --dist dist --tag v0.1.0
 ```
 
-Update the version in `pyproject.toml`, then update `CHANGELOG.md`,
-`CITATION.cff` and `recipes/meta.yaml`.
+Installation and runtime support are fixed to Linux x86-64, glibc 2.39 or
+newer, and Python `>=3.11,<3.14`. The wheel tag remains
+`py3-none-manylinux_2_39_x86_64`.
 
-The release workflow runs `check-release-metadata.py` before installing build
-requirements. A tag fails before publication while example repository values,
-placeholder author addresses, Conda source checksums or missing metadata files
-remain.
+The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12, and
+3.13. Its seal job writes a receipt containing the source commit, Python
+requirement, artifact names, sizes, and SHA-256 values. The same bytes are
+passed to the GitHub Release job without rebuilding.
 
-## Tag
+## Third-party distribution decision
+
+`contracts/release-distribution.json` binds bundled third-party components to
+their evidence and file digests. `scripts/check-release-distribution.py`
+checks that record before publication:
+
+- staging mode reports blockers but permits a local or CI candidate build;
+- publish mode fails closed while any component is `blocked`.
+
+`wga-collapse-fastq` is approved as project-authored MIT source with a
+source-to-executable provenance record. It dynamically uses the host
+`libz.so.1`, which is not bundled in the wheel.
+
+The bundled CISBP-RNA 2.00 motif archive is currently blocked. The official
+bulk, help, and citation pages describe download and citation, but the archive
+contains no redistribution license and the repository has no written
+permission covering the complete derived archive. The decision required before
+publication is recorded in `THIRD_PARTY_NOTICES.md` and the contract JSON.
+Publication remains blocked until the rights decision is recorded or the
+archive is replaced or removed.
+
+## Tag publication
+
+Before publication, an authorized maintainer checks whether the version tag
+already exists and whether it resolves to the audited release commit:
+
+```bash
+git rev-parse --verify v0.1.0^{commit}
+```
+
+If a historical tag uses the same version and points to another commit, treat it
+as a release decision: keep the version as a candidate and choose a new version,
+or obtain explicit authorization for the tag workflow. Do not delete or re-point
+an existing tag during preparation, and never use `git push --tags`. For a new,
+approved version, push the exact tag normally:
 
 ```bash
 git tag -a v0.1.0 -m "Release v0.1.0"
 git push origin v0.1.0
 ```
 
-The candidate remains `0.1.0`; no pre-release or patch suffix is introduced.
-The publication workflow accepts only `v0.1.0`. It verifies the exact wheel
-name `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`, the sdist
-`glycornascout-0.1.0.tar.gz`, both metadata records and the source commit.
+The tag workflow performs these ordered jobs:
 
-The reusable wheel gate runs on Python 3.11, 3.12 and 3.13. Its final seal job
-uploads `verified-dist` plus a JSON receipt containing both SHA-256 values. The
-PyPI job downloads those artifacts, recomputes the hashes and only then invokes
-Trusted Publishing. It never rebuilds a distribution.
+1. `build` validates the exact tag, release metadata, code, tests, bilingual
+   documentation, and builds the distributions with read-only repository
+   permissions.
+2. `release-gate` reuses `wheel-gate.yml` to install and verify the candidate on
+   Python 3.11-3.13 and seals `verified-dist` plus `release-receipt`.
+3. `publish-release` is the only job that writes GitHub Release assets. It
+   re-verifies the tag, source commit, artifact bytes, Python requirement, and
+   receipt, runs the distribution authorization check in publish mode, prepares
+   `RELEASE_NOTES.md`, `SHA256SUMS`, and receipt assets, then asks
+   `scripts/publish-github-release.py` to create or resume a draft for the exact
+   tag. The helper also runs the distribution gate itself before any `git` or
+   `gh` call. It uploads only missing draft assets, downloads every asset back
+   to verify its SHA-256, and makes the release public only after the complete
+   asset set matches. An existing public release is reused only when its tag
+   and complete asset hashes match; any difference fails without overwrite or
+   `--clobber`. The job has no PyPI, TestPyPI, or OIDC permission.
+4. `docs-release` waits for the GitHub Release job. It re-verifies the same
+   sealed artifacts against the same source commit, deploys the stable Mike
+   version and `latest` copy alias, and publishes the official GitHub Pages
+   artifact. Pages keeps its own `pages: write` and `id-token: write`
+   permissions and gates.
 
-## PyPI Trusted Publishing
+No local tag, remote Release, or deployment is performed during release
+preparation.
 
-Configure:
+## GitHub Release assets
 
-- PyPI project: `glycornascout`;
-- workflow: `publish.yml`;
-- GitHub environment: `release`;
-- permissions: OIDC `id-token: write`.
+`scripts/prepare-github-release.py` copies the exact verified bytes into a new
+output directory and adds:
 
-No PyPI API token is stored in the repository.
+- `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`;
+- `glycornascout-0.1.0.tar.gz`;
+- `glycornascout-0.1.0-SHA256SUMS`;
+- `glycornascout-0.1.0-release-receipt.json`;
+- `RELEASE_NOTES.md`.
 
-## Documentation versions
+The release notes are rendered from the frozen `[0.1.0]` section of
+`CHANGELOG.md` and include the exact tag, source commit, asset names, and
+installation command. A changed receipt, source commit, tag, filename, metadata
+field, or source Python requirement fails before an output directory is
+published.
 
-```bash
-mike deploy --push --alias-type copy 0.1.0
-python scripts/sync-latest-doc-alias.py --repair
-mike set-default --push latest
-```
+## Documentation channels
 
-The documentation workflow deploys `dev` from the main branch. A tag such as
-`v0.1.0` deploys `0.1.0` only after the shared wheel gate passes. Alias repair
-then points `latest` at the newest stable semantic release instead of allowing
-an older tag to roll the alias backward. Material reads the active version
-through the configured `mike` provider.
+- `dev` follows `main` and contains preview documentation.
+- A stable version and `latest` are updated only after the matching GitHub
+  Release job succeeds for the exact tag commit.
+- Both channels contain English pages at their root and Chinese pages under
+  `/zh/`.
+- `scripts/verify-pages-install-links.py` rejects retired Pages wheel locations,
+  PyPI locations, and bare PyPI install commands from every channel rebuilt by
+  the current transaction. A `dev` transaction strictly checks `dev` while
+  preserving inherited `0.1.0` and `latest`; a stable transaction strictly
+  checks `0.1.0` and `latest` while preserving inherited `dev`. All three
+  channels must still expose their English and Chinese installation pages.
 
-The same gated release documentation can be rebuilt without creating or moving
-a tag by pushing the exact `release/0.1.0` branch. That workflow rejects a
-branch whose final path segment differs from `pyproject.toml`, runs the shared
-wheel gate, and only then updates `0.1.0`, repairs `latest`, and deploys the
-official Pages artifact. This path exists so documentation fixes do not force
-an early PyPI tag.
+This selective check allows the current mixed Pages history to migrate without
+one deployment rejecting the other channels it did not rebuild. Updating `dev`
+keeps the existing stable entry points until the release transaction updates
+them; updating the stable channels keeps the inherited `dev` entry points.
 
-Mike's `gh-pages` branch is the durable version store. The workflow exports
-that branch with `scripts/export-pages-site.py` and deploys the result through
-`actions/upload-pages-artifact` and `actions/deploy-pages`. Documentation
-deployment does not depend on PyPI publication. A failed build, contract check
-or artifact validation stops before the Pages deployment step, leaving the
-current public site in place.
+If GitHub Release publication succeeds but `docs-release` fails, rerun the
+failed documentation job or rerun the tag workflow for the same commit. The
+release job verifies and reuses the already public, digest-matching assets
+without uploading replacements; the stable Pages transaction then retries the
+single non-force Pages push. Do not delete or recreate the Release, create a
+second version, or force-push `gh-pages` for a Pages-only retry.
 
-Before uploading the official Pages artifact, the deployment job removes any
-`github-pages` artifact left by an earlier attempt of the same workflow run.
-This keeps retries idempotent: `actions/deploy-pages` always sees exactly one
-artifact and cannot fail because a successful upload appears twice.
-
-The exact wheel and sdist sealed by the shared gate are persisted in both the
-version-level compatibility path `assets/dist/0.1.0/` and the immutable
-`assets/dist/0.1.0/<source-commit>/` path on `gh-pages`. Publication happens only
-after the receipt, source commit, size and SHA-256 values are verified again.
-The same bytes and receipt are then exported into the official Pages artifact.
-After export, every `dev`, `0.1.0` and `latest` installation command is rewritten
-to the commit-scoped path. Later deployments re-export the durable branch and
-repeat that rewrite. Public installation therefore identifies the exact source
-revision and artifact bytes until a later PyPI publication succeeds.
-
-Each Mike version contains the English documentation at its root and Chinese
-documentation under `/zh/`. Release acceptance checks the language switch,
-bilingual search and localized navigation in `dev`, `0.1.0` and `latest`.
+Older `0.1.0` preview wheels stored in the durable Pages history came from an
+earlier 12-workflow revision. The new documentation no longer links to them.
+Users who installed such a wheel should reinstall the `v0.1.0` GitHub Release
+asset, or the source preview before publication, and verify that
+`glycornascout catalog --json` reports 13 public workflows including
+`General Pipeline`.
 
 ## Versioned documentation gate
-
-Run the self-contained versioned-site check before a release:
 
 ```bash
 python scripts/verify-versioned-docs.py
 ```
 
-The check copies the documentation inputs into a temporary Git repository,
-builds `0.1.0` with a `latest` copy alias, sets `latest` as the default, and
-asserts that both English and Chinese pages exist in both version paths. It
-does not push to a remote. The same check runs in CI before wheel validation and
-in the documentation deployment workflow before a tag can publish.
-
-`dev`, `0.1.0` and `latest` remain independent Mike versions under the same
-GitHub Pages artifact. The language switch and canonical links must stay within
-the selected version; the public check covers both languages for all three
-channels.
+The check builds `dev`, `0.1.0`, and `latest` in a temporary repository and
+verifies bilingual routes, canonical links, and language switching. The
+production transaction uses one non-force Pages push after all checks and
+content-addresses the immutable root assets.
 
 ## Bioconda
 
-1. Publish the reviewed source distribution to PyPI.
-2. Confirm that the PyPI sdist downloads from the canonical URL and matches the
-   SHA-256 recorded in `recipes/meta.yaml`:
-
-   ```bash
-   curl -L --fail \
-     https://files.pythonhosted.org/packages/source/g/glycornascout/glycornascout-0.1.0.tar.gz \
-     -o /tmp/glycornascout-0.1.0.tar.gz
-   sha256sum /tmp/glycornascout-0.1.0.tar.gz
-   ```
-
-   Use `scripts/update-conda-recipe.py` when preparing a later version. It computes
-   the checksum from the built sdist and updates only the recipe source block.
-   The Python sdist excludes `recipes/`, so binding its checksum does not modify the
-   archive being described.
-3. Test the recipe in a clean Bioconda environment.
-4. Submit the recipe to `bioconda-recipes`.
+Bioconda remains an independent pending item. The checked-in `recipes/meta.yaml`
+still records the former PyPI sdist URL and checksum, and is not part of the
+GitHub Release publication path. Before submitting a Bioconda recipe, update
+the source block to the verified GitHub Release sdist URL and checksum, review
+the noarch/platform constraints for the bundled native wheel runtime, and test
+the recipe in a clean Bioconda environment.
 
 ## Container
 
 ```bash
-docker build -t ghcr.io/example/glycornascout:0.1.0 .
+docker build -t glycornascout:0.1.0 .
 ```
 
-Publishing a container image requires the target registry and repository
-permissions.
+Publishing a container image requires a separate registry and authorization.

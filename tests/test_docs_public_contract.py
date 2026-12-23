@@ -153,7 +153,7 @@ def test_changelog_has_one_unreleased_section_after_format_guidance() -> None:
 def test_python_minimum_matches_runtime_ci_packaging_and_docs() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     metadata = project["project"]
-    assert metadata["requires-python"] == ">=3.11"
+    assert metadata["requires-python"] == ">=3.11,<3.14"
     python_classifiers = {
         item
         for item in metadata["classifiers"]
@@ -173,7 +173,7 @@ def test_python_minimum_matches_runtime_ci_packaging_and_docs() -> None:
 
     for relative in ("environment.yml", "recipes/meta.yaml"):
         normalized = re.sub(r"\s+", "", (ROOT / relative).read_text(encoding="utf-8").casefold())
-        assert "python>=3.11" in normalized
+        assert "python>=3.11,<3.14" in normalized
     for relative in ("docs/installation.md", "docs/installation.zh.md"):
         assert "Python 3.11" in (ROOT / relative).read_text(encoding="utf-8")
 
@@ -187,16 +187,13 @@ def test_release_workflows_trigger_glob_tags_and_validate_semver() -> None:
     assert '"v[0-9]+.[0-9]+.[0-9]+*"' not in publish
     assert "verify-release-artifacts.py --tag" in publish
     assert "Assemble and publish one verified release Pages transaction" in publish
-    stable = (ROOT / ".github/workflows/stable-docs.yml").read_text(encoding="utf-8")
-    assert 'branches: ["release/*"]' in stable
-    assert 'test "${GITHUB_REF_NAME}" = "release/${version}"' in stable
+    assert not (ROOT / ".github/workflows/stable-docs.yml").exists()
+    assert "publish-release" in publish
+    assert "scripts/publish-github-release.py" in publish
 
 
-def test_public_install_commands_use_the_published_candidate_wheel() -> None:
-    wheel = (
-        "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/"
-        "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
-    )
+def test_public_install_commands_use_the_github_release_candidate() -> None:
+    wheel = "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
     for relative in (
         "README.md",
         "docs/index.md",
@@ -205,14 +202,34 @@ def test_public_install_commands_use_the_published_candidate_wheel() -> None:
         "docs/installation.zh.md",
         "docs/quickstart.md",
         "docs/quickstart.zh.md",
+    ):
+        text = (ROOT / relative).read_text(encoding="utf-8")
+        assert "GitHub Releases" in text, relative
+        assert wheel in text, relative
+        assert "assets/dist/" not in text, relative
+        assert "python -m pip install glycornascout" not in text, relative
+    for relative in (
         "docs/tutorials/wga-glycorna-profiling.md",
         "docs/tutorials/wga-glycorna-profiling.zh.md",
         "docs/tutorials/glycorna-rt-stop-mapping.md",
         "docs/tutorials/glycorna-rt-stop-mapping.zh.md",
     ):
         text = (ROOT / relative).read_text(encoding="utf-8")
-        assert wheel in text, relative
+        assert "GitHub Releases" in text, relative
+        assert "assets/dist/" not in text, relative
         assert "python -m pip install glycornascout" not in text, relative
+    for relative in (
+        "README.md",
+        "docs/installation.md",
+        "docs/installation.zh.md",
+    ):
+        text = (ROOT / relative).read_text(encoding="utf-8")
+        normalized = " ".join(text.split())
+        assert (
+            "has not been published yet" in normalized
+            or "尚未发布" in normalized
+            or "尚未正式发布" in normalized
+        )
 
 
 @pytest.mark.parametrize(

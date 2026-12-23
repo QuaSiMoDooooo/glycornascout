@@ -1,7 +1,8 @@
 # GlycoRNAScout
 
-GlycoRNAScout is a standalone Python distribution for twelve validated
-glycoRNA, cell-surface RNA and ER-RNA workflows. It runs from a wheel without a
+GlycoRNAScout is a standalone Python distribution for twelve literature
+workflows and General Pipeline (13 public workflows) for glycoRNA,
+cell-surface RNA and ER-RNA analysis. It runs from a wheel without a
 Web application checkout, MongoDB or an adjacent pipeline tree.
 
 The package combines:
@@ -15,11 +16,23 @@ The package combines:
 
 ## Install and verify
 
+GitHub Releases is the official wheel distribution channel. The first release
+candidate is `v0.1.0`; until it is published, build the preview wheel from a
+source checkout:
+
 ```bash
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+git clone https://github.com/QuaSiMoDooooo/glycornascout.git
+cd glycornascout
+python -m pip install --upgrade pip build
+python -m build --wheel
+python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
+
+After publication, download the wheel from
+[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
+install it directly. See [Installation](installation.md) for both routes.
 
 The first bootstrap prepares native programs and R libraries in an isolated
 prefix. Later runs can reuse a complete prefix with
@@ -81,11 +94,11 @@ Use [Troubleshooting](troubleshooting.md) for:
 
 The public documentation keeps three distinct channels:
 
-- [latest](https://quasimodooooo.github.io/glycornascout/latest/) is the
-  current tagged release;
+- [latest](https://quasimodooooo.github.io/glycornascout/latest/) follows the
+  latest published GitHub Release;
 - [dev](https://quasimodooooo.github.io/glycornascout/dev/) is the preview
   built from the `main` branch;
-- `/<version>/` is the immutable page set for a tagged release.
+- `/<version>/` is the immutable page set for its matching published release.
 
 The root site redirects to `latest`. Chinese pages use the same channel under
 `/zh/`, so the release and preview URLs have matching bilingual routes.

@@ -1,9 +1,12 @@
-name: Publish to PyPI
+name: Publish GitHub Release and stable documentation
 
 on:
   push:
     tags:
       - "v[0-9]*.[0-9]*.[0-9]*"
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -29,6 +32,7 @@ jobs:
           mypy src/
           pytest
           mkdocs build --strict
+          python scripts/check-release-distribution.py --mode staging
       - name: Verify bilingual documentation
         run: python scripts/verify-docs-i18n.py
       - name: Verify checked-in science contracts
@@ -58,9 +62,56 @@ jobs:
     with:
       artifact-name: dist
 
-  docs-release:
-    name: Deploy gated release documentation
+  publish-release:
+    name: Publish gated artifacts to GitHub Release
     needs: [build, release-gate]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-dist
+          path: verified-dist/
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-receipt
+          path: release-receipt/
+      - name: Verify the exact artifact set authorized by the release gate
+        run: |
+          python scripts/verify-release-artifacts.py \
+            --dist verified-dist \
+            --receipt release-receipt/release-receipt.json \
+            --tag "${GITHUB_REF_NAME}" \
+            --source-commit "${GITHUB_SHA}"
+      - name: Enforce third-party distribution decisions
+        run: python scripts/check-release-distribution.py --mode publish
+      - name: Prepare GitHub Release assets and notes
+        run: |
+          python scripts/prepare-github-release.py \
+            --dist verified-dist \
+            --receipt release-receipt/release-receipt.json \
+            --tag "${GITHUB_REF_NAME}" \
+            --source-commit "${GITHUB_SHA}" \
+            --output release-assets
+      - name: Publish verified GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/publish-github-release.py \
+            --assets release-assets \
+            --tag "${GITHUB_REF_NAME}" \
+            --source-commit "${GITHUB_SHA}" \
+            --repository "${GITHUB_REPOSITORY}"
+
+  docs-release:
+    name: Deploy gated stable documentation
+    needs: [build, release-gate, publish-release]
     runs-on: ubuntu-latest
     concurrency:
       group: docs-gh-pages
@@ -109,13 +160,18 @@ jobs:
         with:
           name: release-receipt
           path: release-receipt/
+      - name: Verify documentation is tied to the sealed release commit
+        run: |
+          python scripts/verify-release-artifacts.py \
+            --dist verified-dist \
+            --receipt release-receipt/release-receipt.json \
+            --tag "${GITHUB_REF_NAME}" \
+            --source-commit "${GITHUB_SHA}"
       - name: Assemble and publish one verified release Pages transaction
         run: |
           python scripts/prepare-pages-transaction.py \
             --mode stable \
             --candidate "pages-release-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --dist verified-dist \
-            --receipt release-receipt/release-receipt.json \
             --source-commit "${GITHUB_SHA}" \
             --commit-file "${RUNNER_TEMP}/pages-commit"
       - name: Export Mike data branch as a Pages artifact
@@ -140,36 +196,3 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-  publish:
-    name: Publish gated artifact to PyPI
-    needs: [build, release-gate]
-    runs-on: ubuntu-latest
-    environment: release
-    permissions:
-      id-token: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-dist
-          path: verified-dist/
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-receipt
-          path: release-receipt/
-      - name: Verify the exact artifact set authorized by the release gate
-        run: |
-          python scripts/verify-release-artifacts.py \
-            --dist verified-dist \
-            --receipt release-receipt/release-receipt.json \
-            --tag "${GITHUB_REF_NAME}" \
-            --source-commit "${GITHUB_SHA}"
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          packages-dir: verified-dist/

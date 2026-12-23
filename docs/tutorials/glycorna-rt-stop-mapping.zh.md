@@ -18,9 +18,9 @@
 
 ## 1. 安装并准备原生工具
 
+请按[安装](../installation.md)中的 GitHub Releases 或源码预览流程安装候选 wheel，然后准备原生工具：
+
 ```bash
-python -m pip install --upgrade pip
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```

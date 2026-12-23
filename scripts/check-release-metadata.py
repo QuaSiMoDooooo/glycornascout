@@ -3,7 +3,7 @@
 # Created: 2026-12-02
 # Creator: Quasimodo
 # Last modified: 2026-12-02
-"""Validate release metadata before build, tag or PyPI publication."""
+"""Validate release metadata before build or GitHub Release publication."""
 
 from __future__ import annotations
 
@@ -18,7 +18,6 @@ PLACEHOLDERS = (
 DEFAULT_FILES = (
     "pyproject.toml",
     "CITATION.cff",
-    "recipes/meta.yaml",
 )
 
 

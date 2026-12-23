@@ -1,130 +1,126 @@
 # 发布流程
 
+## 分发渠道
+
+GitHub Releases 是正式 package 分发渠道。每个 Release 提供版本化 wheel、source distribution、`SHA256SUMS`、release notes 以及绑定源码提交的 JSON 回执。GitHub Pages 只托管中英文帮助文档。
+
+PyPI 与 TestPyPI 不再是发布目标。任何 workflow、tag、branch、手动触发或可复用 workflow 都不会调用 PyPI 上传 action。追加式过程日志保留历史原貌。
+
 ## 版本策略
 
-package 使用 PEP 440 和 Semantic Versioning：
+package 使用 PEP 440 与 Semantic Versioning：
 
-- major：Python API 或 YAML 合同不兼容；
+- major：不兼容的 Python API 或 YAML 合同变化；
 - minor：新增流程、工具或向后兼容选项；
 - patch：不改变公开合同的修复。
 
-## 发布前检查
+首个候选版本为 `v0.1.0`，不使用 pre-release 或 patch 后缀。发布 tag 必须精确为 `v0.1.0`，并与 `pyproject.toml`、`CITATION.cff` 一致。
+
+## 发布前验证
 
 ```bash
 python scripts/check-release-metadata.py
+python scripts/check-release-distribution.py --mode staging
 ruff check .
 ruff format --check .
-mypy src/
+mypy --strict src
 pytest
 mkdocs build --strict
+python scripts/verify-docs-i18n.py
+python scripts/verify-versioned-docs.py
 python -m build
 twine check dist/*
-python scripts/verify-release-artifacts.py --dist dist
+python scripts/verify-release-artifacts.py --dist dist --tag v0.1.0
 ```
 
-更新 `pyproject.toml` 版本，然后更新 `CHANGELOG.md`、`CITATION.cff` 和 `recipes/meta.yaml`。
+安装与运行支持范围固定为 Linux x86-64、glibc 2.39 或更新版本，以及 Python `>=3.11,<3.14`。wheel 标签保持为 `py3-none-manylinux_2_39_x86_64`。
 
-发布 workflow 在安装构建依赖前运行 `check-release-metadata.py`。示例仓库值、占位作者地址、Conda 来源 checksum 或缺失元数据仍存在时，tag 会在发布前失败。
+共享 wheel gate 在 Python 3.11、3.12、3.13 上验证 wheel 与 sdist。封存 job 写出的回执包含源码提交、Python 要求、制品名称、大小与 SHA-256。GitHub Release job 消费同一批字节，不重新构建。
 
-## Tag
+## 第三方分发决策
+
+`contracts/release-distribution.json` 把随包第三方组件与证据文件、文件摘要绑定。`scripts/check-release-distribution.py` 在发布前检查该记录：
+
+- staging 模式会显示阻塞项，但允许本地或 CI 候选构建；
+- 只要存在 `blocked` 组件，publish 模式就会 fail-closed。
+
+`wga-collapse-fastq` 已按项目自编 MIT 源码批准，并记录源码到可执行文件的来源；它动态使用宿主机 `libz.so.1`，wheel 不捆绑 zlib。
+
+随包 CISBP-RNA 2.00 motif archive 当前为阻塞状态。官方 bulk、help 和 citation 页面说明了下载与引用，但 archive 中没有再分发许可，仓库也没有覆盖完整衍生 archive 的书面授权。公开发布前需要完成的选择记录在 `THIRD_PARTY_NOTICES.md` 与合同 JSON 中；在权利决定被记录，或 archive 被替换、移除前，发布保持阻塞。
+
+## Tag 发布
+
+发布前，获授权的维护者必须核对版本 tag 是否已经存在，以及它是否指向通过审计的
+发布提交：
+
+```bash
+git rev-parse --verify v0.1.0^{commit}
+```
+
+如果历史 tag 使用同一版本但指向另一提交，应把它视为发布决策：保持候选版本不变并
+选择新的版本号，或取得对 tag 流程的明确授权。准备阶段不得删除或重指既有 tag，也
+不得使用 `git push --tags`。对于新的、已获批准的版本，才按正常方式推送精确 tag：
 
 ```bash
 git tag -a v0.1.0 -m "Release v0.1.0"
 git push origin v0.1.0
 ```
 
-候选版本保持 `0.1.0`，不增加预发行或补丁后缀。发布工作流只接受 `v0.1.0`，同时
-核对 wheel 文件名 `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`、
-sdist `glycornascout-0.1.0.tar.gz`、两份元数据和源码提交。
+tag workflow 按以下顺序执行：
 
-复用 wheel 门禁在 Python 3.11、3.12、3.13 下执行；最后的封存任务上传
-`verified-dist` 和包含两个 SHA-256 的 JSON 回执。PyPI 任务只下载这些工件、重算
-哈希，然后调用 Trusted Publishing，不会再次构建发行物。
+1. `build` 验证精确 tag、发布元数据、代码、测试和双语文档，并在只读仓库权限下构建发行物。
+2. `release-gate` 复用 `wheel-gate.yml`，在 Python 3.11-3.13 中安装验证，并封存 `verified-dist` 与 `release-receipt`。
+3. `publish-release` 是唯一写入 GitHub Release 资产的 job。它再次核对 tag、源码提交、制品字节、Python 要求和回执，以 publish 模式执行第三方分发决策检查，准备 `RELEASE_NOTES.md`、`SHA256SUMS` 和回执资产，再调用 `scripts/publish-github-release.py` 为精确 tag 创建或恢复 draft。helper 自身也会在任何 `git` 或 `gh` 调用前执行分发门禁；它只上传 draft 缺失的资产，逐个下载回读并校验 SHA-256，只有完整资产集合一致后才公开 Release。已有公开 Release 仅在 tag 与全部资产摘要一致时复用，任何差异都会失败，不会覆盖或使用 `--clobber`。该 job 没有 PyPI、TestPyPI 或 OIDC 权限。
+4. `docs-release` 等待 GitHub Release job。它再次核对绑定同一源码提交的封存制品，部署稳定 Mike 版本与 `latest` copy alias，再发布官方 GitHub Pages artifact。Pages 保留自己的 `pages: write`、`id-token: write` 权限和发布门禁。
 
-## PyPI Trusted Publishing
+发布准备阶段不会本地创建 tag、远端 Release 或部署。
 
-配置：
+## GitHub Release 资产
 
-- PyPI project：`glycornascout`；
-- workflow：`publish.yml`；
-- GitHub environment：`release`；
-- permissions：OIDC `id-token: write`。
+`scripts/prepare-github-release.py` 把已校验的精确字节复制到新输出目录，并生成：
 
-仓库不保存 PyPI API token。
+- `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`；
+- `glycornascout-0.1.0.tar.gz`；
+- `glycornascout-0.1.0-SHA256SUMS`；
+- `glycornascout-0.1.0-release-receipt.json`；
+- `RELEASE_NOTES.md`。
 
-## 文档版本
+release notes 从 `CHANGELOG.md` 中冻结的 `[0.1.0]` 段落生成，包含精确 tag、源码提交、资产名称和安装命令。回执、源码提交、tag、文件名、元数据字段或源码 Python 要求中的任何变化，都会在输出目录发布前失败。
 
-```bash
-mike deploy --push --alias-type copy 0.1.0
-python scripts/sync-latest-doc-alias.py --repair
-mike set-default --push latest
-```
+## 文档通道
 
-文档 workflow 从主分支部署 `dev`。`v0.1.0` 等 tag 只有在共享 wheel 门禁通过后
-才部署 `0.1.0`。随后别名修复把 `latest` 指向最新正式语义版本，防止旧 tag 把
-别名回滚。Material 通过配置的 `mike` provider 读取当前版本。
+- `dev` 跟随 `main`，保存预览文档；
+- 只有精确 tag 提交对应的 GitHub Release job 成功后，稳定版本与 `latest` 才更新；
+- 每个通道都在根路径提供英文页面，在 `/zh/` 提供中文页面；
+- `scripts/verify-pages-install-links.py` 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。`dev` 事务严格检查 `dev` 并保留继承的 `0.1.0` 与 `latest`；稳定事务严格检查 `0.1.0` 与 `latest` 并保留继承的 `dev`。三个渠道都必须保留英文和中文安装入口页面。
 
-同一套受门禁保护的正式文档也可以在不创建或移动 tag 的情况下重建：推送路径与
-package 版本完全一致的 `release/0.1.0` 分支即可。workflow 会拒绝版本与分支路径
-不一致的请求，先执行共享 wheel 门禁，之后才更新 `0.1.0`、修复 `latest` 并部署
-正式 Pages artifact。这样文档修复不必提前触发 PyPI tag。
+这种分渠道校验允许当前混合 Pages 历史平滑迁移，而不因未重建的其他渠道阻断本次部署。
+更新 `dev` 时保留现有稳定入口，直到发布事务更新稳定渠道；更新稳定渠道时保留继承的
+`dev` 入口。
 
-Mike 的 `gh-pages` 分支是持久版本存储。工作流使用
-`scripts/export-pages-site.py` 导出该分支，再通过
-`actions/upload-pages-artifact` 与 `actions/deploy-pages` 正式部署。文档部署不
-依赖 PyPI 上传。构建、合同检查或工件校验失败时会在 Pages 部署前停止，当前线上
-站点保持不变。
+若 GitHub Release 已成功公开但 `docs-release` 失败，可重跑失败的文档 job，或对同一
+提交重跑 tag workflow。Release job 会核对并复用已公开且摘要一致的资产，不会重新上传
+替换；随后稳定 Pages 事务重试唯一一次非强推 Pages 推送。不得为仅重试 Pages 而删除、
+重建 Release、创建第二版本或强推 `gh-pages`。
 
-上传正式 Pages artifact 前，部署任务会删除同一 workflow run 早先尝试遗留的
-`github-pages` artifact。由此重跑保持幂等，`actions/deploy-pages` 每次只会看到
-一个同名 artifact，不会因重复上传而失败。
-
-共享门禁封存的 wheel 与 sdist 只有在再次核对回执、源码提交、大小和 SHA-256 后，
-才会同时写入 `gh-pages` 的版本级兼容路径 `assets/dist/0.1.0/` 和不可变路径
-`assets/dist/0.1.0/<source-commit>/`。同一批字节与回执随后进入正式 Pages
-artifact。导出完成后，`dev`、`0.1.0` 与 `latest` 中的安装命令统一改写为源码提交级
-路径；后续部署重新导出持久分支时也会重复该改写。因此公开安装命令能够明确指向
-同一源码修订与同一组工件字节，直到后续 PyPI 发布成功。
-
-每个 Mike 版本同时包含根路径英文文档和 `/zh/` 中文文档。发布验收检查 `dev`、`0.1.0` 和 `latest` 中的语言切换、双语搜索和中文页面路由。
+Pages 历史中曾保存过 `0.1.0` 旧预览 wheel，它来自更早的 12 流程修订。新文档不再链接该包。已安装旧 wheel 的用户应改用 `v0.1.0` GitHub Release 资产，或在正式发布前使用源码预览构建，并用 `glycornascout catalog --json` 确认公开 catalog 包含 13 个流程及 `General Pipeline`。
 
 ## 版本化文档门禁
-
-发布前运行自包含的版本化站点检查：
 
 ```bash
 python scripts/verify-versioned-docs.py
 ```
 
-该检查把文档输入复制到临时 Git 仓库，构建 `0.1.0` 和指向它的 `latest` copy
-alias，将 `latest` 设为默认版本，并断言两个版本路径都包含英文和中文页面。检查不会
-向远端推送。同一检查在 CI 的 wheel 验证之前和文档部署 workflow 的 tag 发布之前
-运行。
-
-`dev`、`0.1.0` 和 `latest` 作为同一 GitHub Pages artifact 下的独立 Mike 版本
-保留。语言切换和 canonical 链接必须留在所选版本内；公开验收同时覆盖三个通道的
-中英文页面。
+该检查在临时仓库构建 `dev`、`0.1.0` 和 `latest`，核对中英文路由、canonical 与语言切换。正式事务在全部检查通过后用一次非强推更新 Pages，并以内容地址保存不可变根资产。
 
 ## Bioconda
 
-1. 将已审核的 source distribution 发布到 PyPI。
-2. 确认 PyPI sdist 可从规范 URL 下载，并与 `recipes/meta.yaml` 记录的 SHA-256 一致：
-
-   ```bash
-   curl -L --fail \
-     https://files.pythonhosted.org/packages/source/g/glycornascout/glycornascout-0.1.0.tar.gz \
-     -o /tmp/glycornascout-0.1.0.tar.gz
-   sha256sum /tmp/glycornascout-0.1.0.tar.gz
-   ```
-
-   准备后续版本时使用 `scripts/update-conda-recipe.py`。它从已构建 sdist 计算 checksum，并只更新 recipe 来源块。Python sdist 排除 `recipes/`，因此绑定 checksum 不会修改被描述的归档。
-3. 在干净 Bioconda 环境中测试 recipe。
-4. 向 `bioconda-recipes` 提交 recipe。
+Bioconda 属于独立待处理项。仓库中的 `recipes/meta.yaml` 仍记录原 PyPI sdist 地址与 checksum，且不在 GitHub Release 发布路径内。提交 Bioconda recipe 前，需把 source 块替换为已核验的 GitHub Release sdist URL 与 checksum，重新评估随包原生运行时对 noarch／平台约束的要求，并在干净 Bioconda 环境中测试 recipe。
 
 ## 容器
 
 ```bash
-docker build -t ghcr.io/example/glycornascout:0.1.0 .
+docker build -t glycornascout:0.1.0 .
 ```
 
-发布容器镜像需要目标 registry 和仓库权限。
+发布容器镜像需要另行确认目标 registry 与授权。

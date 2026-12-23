@@ -104,7 +104,7 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
     assert "latest" not in development
     publish = yaml.safe_load((ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8"))
     release_job = publish["jobs"]["docs-release"]
-    assert "release-gate" in release_job["needs"]
+    assert {"build", "release-gate", "publish-release"} <= set(release_job["needs"])
     release_commands = {
         step["name"]: step.get("run", "")
         for step in release_job["steps"]
@@ -114,6 +114,7 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
     assert "scripts/prepare-pages-transaction.py" in release
     assert "--mode stable" in release
     assert '--source-commit "${GITHUB_SHA}"' in release
+    assert "--dist" not in release
     assert workflow["concurrency"] == {
         "group": "docs-gh-pages",
         "cancel-in-progress": False,

@@ -326,7 +326,7 @@ def _retry_delay(
         policy.backoff_base_seconds * (2 ** max(0, attempt_number - 1)),
     )
     jittered = exponential * random.uniform(0.5, 1.0)
-    return max(jittered, retry_after or 0.0)
+    return float(max(jittered, retry_after or 0.0))
 
 
 def download_resumable(

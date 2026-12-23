@@ -8,7 +8,7 @@ pytest
 
 覆盖：
 
-- 12 套流程 catalog 和 84 个核心组合；
+- 13 个公开流程、12 个原生适配器与 84 个核心组合；
 - YAML 结构与设计规则；
 - 物种别名和显式 auto-build 计划；
 - 运行时目录校验；
@@ -44,9 +44,10 @@ Mike 在 `gh-pages` 中维护 `dev`、`0.1.0` 与历史版本的数据。工作�
 `actions/deploy-pages` 正式部署。开发更新只重建 `dev`；别名修复会把 `latest`
 指向最新正式语义版本。
 
-`release/0.1.0` 分支也必须先通过同一共享 wheel 门禁，之后才能重建正式文档或移动
-`latest`。测试会拒绝路径与 package 元数据不一致的分支，并确认工件暂存发生在全部
-严格文档检查之后。
+tag 工作流必须先通过同一共享 wheel 门禁，之后才能发布 GitHub Release。只有精确
+tag 提交的 Release job 成功后，稳定文档与 `latest` 才会更新。发布动作单独拥有
+`contents: write` 权限；build 与 wheel-gate 保持只读，并且没有任何 job 调用
+PyPI 或 TestPyPI。
 
 ```bash
 python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
@@ -119,9 +120,9 @@ Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录
 
 ## 发布工件回执
 
-复用 wheel 门禁会在 Python 3.11、3.12 和 3.13 下验证 wheel 与 sdist，再把完全
-相同的字节作为 `verified-dist` 上传，并生成绑定 `0.1.0`、源码提交和两个 SHA-256
-的回执：
+共享 wheel gate 在 Python 3.11、3.12、3.13 上验证 wheel 与 sdist，然后上传同名
+字节为 `verified-dist`，并附上绑定 `0.1.0` 版本、Python `>=3.11,<3.14`、源码提交、
+文件大小与 SHA-256 的回执：
 
 ```bash
 python scripts/verify-release-artifacts.py \
@@ -130,21 +131,34 @@ python scripts/verify-release-artifacts.py \
   --source-commit "$(git rev-parse HEAD)"
 ```
 
-发布任务只下载已封存的工件与回执，拒绝 `v0.1.0` 之外的 tag，并在 PyPI action
-执行前再次核对哈希。本仓库的文档部署不执行 PyPI 上传。Pages 发布任务会再次核对
-回执，并把完全相同的字节写入 `assets/dist/0.1.0/`：
+`publish-release` job 只下载封存工件与回执，拒绝 `v0.1.0` 之外的 tag，并在准备
+GitHub Release 资产前再次校验字节。`scripts/prepare-github-release.py` 会生成
+checksum 清单、版本化回执与发布说明：
 
 ```bash
-python scripts/verify-release-artifacts.py \
+python scripts/check-release-distribution.py --mode staging
+python scripts/prepare-github-release.py \
   --dist verified-dist \
   --receipt release-receipt/release-receipt.json \
+  --tag v0.1.0 \
   --source-commit "$(git rev-parse HEAD)" \
-  --stage-pages-dir .pages-artifact
+  --output release-assets
 ```
 
-生产工作流使用 `prepare-pages-transaction.py`，在同一个 candidate commit 中组装固定
-版本、提交级不可变 URL、全部 alias 和完整 Mike 站点。只有完整验证后才执行唯一的
-普通 `git push`。同提交同字节重跑幂等；同提交不同字节会在部署前失败。
+只要 `contracts/release-distribution.json` 中仍有 `blocked` 组件，分发门禁就会在
+publish 模式 fail-closed；staging 模式会报告同一记录，但允许候选构建继续验证。
+`publish-github-release.py` 自身也会在任何 `git` 或 `gh` 调用前执行该门禁，因此不能
+通过直接运行 helper 绕过 workflow 准入。helper 为精确 tag 创建 draft，逐个回读并用
+SHA-256 校验远程资产；只有完整资产集合一致后才公开。后续运行只复用摘要完全一致的
+已公开 Release；资产变化会失败且不会覆盖。
+
+稳定文档只在该 GitHub Release job 成功后运行。Pages 事务不再接收或嵌入分发文件；
+开发事务严格校验重建的 `dev` 页面，同时保留继承的 `0.1.0`/`latest` 渠道；稳定事务
+严格校验 `0.1.0` 与 `latest`，同时保留继承的 `dev` 渠道；所有必需渠道入口都必须存在。
+被更新渠道必须使用 GitHub Releases 说明，且不包含旧 Pages wheel 或 PyPI 路径；全部
+通过后才执行唯一一次非强推 `git push`。相同内容重跑幂等。若 Release 已成功而 Pages
+失败，可重跑同一 tag workflow 或失败的文档 job：Release job 会复用已核验资产，Pages
+事务随后重试。
 
 ## 完整 FASTQ 验收
 

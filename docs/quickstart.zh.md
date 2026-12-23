@@ -5,11 +5,19 @@
 
 ## 1. 安装依赖与原生工具
 
+GitHub Releases 是正式安装渠道；`v0.1.0` 尚未发布。当前可先从源码构建候选 wheel：
+
 ```bash
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+git clone https://github.com/QuaSiMoDooooo/glycornascout.git
+cd glycornascout
+python -m pip install --upgrade pip build
+python -m build --wheel
+python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
+
+正式 Release 发布后的下载方式见[安装](installation.md)。
 
 任一必需组件缺失时，`doctor` 返回状态 1。开始完整 FASTQ 分析前，请解决全部
 `missing` 或 `invalid` 项。

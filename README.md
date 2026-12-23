@@ -13,19 +13,37 @@ dependencies are prepared in an isolated prefix by the `bootstrap` command.
 
 ## Install
 
-The release artifact is tagged `py3-none-manylinux_2_39_x86_64` and requires
-Linux x86-64, glibc 2.39 or newer and Python 3.11 through 3.13. `pip` rejects
-unsupported platforms and Python 3.10 before native execution.
+GitHub Releases is the official distribution channel for versioned wheels,
+source distributions, checksum manifests, and source-bound release receipts.
+PyPI and TestPyPI are not publication targets for this package.
+
+The first release candidate is `v0.1.0`, and its GitHub Release has not been
+published yet. Until that Release is available, build a preview wheel from the
+current source checkout:
 
 ```bash
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+git clone https://github.com/QuaSiMoDooooo/glycornascout.git
+cd glycornascout
+python -m pip install --upgrade pip build
+python -m build --wheel
+python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor
 ```
 
-PyPI publication is a later release action. The reviewed `0.1.0` candidate is
-available from the fixed Pages asset path above so the install command in this
-documentation is usable before that publication step.
+After the `v0.1.0` GitHub Release is published, download the wheel from
+[Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and install
+the downloaded file directly:
+
+```bash
+gh release download v0.1.0   --repo QuaSiMoDooooo/glycornascout   --pattern glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+```
+
+The release artifact is tagged `py3-none-manylinux_2_39_x86_64` and requires
+Linux x86-64, glibc 2.39 or newer, and Python 3.11 through 3.13. `pip` rejects
+unsupported platforms and Python versions outside `>=3.11,<3.14` before native
+execution.
 
 The first bootstrap requires network access to configured Conda channels. Its
 default prefix is `~/.local/share/glycornascout`. Set
@@ -208,10 +226,10 @@ The public site provides:
 - immutable release pages at `/<version>/`;
 - Chinese pages under `/zh/`, with language switching on every page.
 
-Main-branch builds update the development version only. A
-`release/<version>` branch rebuilds that stable documentation and promotes
-`latest` only after the shared wheel gate passes. Version tags use the same
-checks before PyPI publication.
+Main-branch builds update the development version only. A version tag runs
+the release gate, publishes the source-bound GitHub Release, and only then
+updates the matching stable documentation and `latest`. Existing tags are
+checked before any release action; never push tags with `git push --tags`.
 
 ## Development
 

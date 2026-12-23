@@ -13,7 +13,7 @@ def _metadata_gate() -> ModuleType:
 
 
 def test_release_metadata_gate_accepts_complete_metadata(tmp_path: Path) -> None:
-    for relative in ("pyproject.toml", "CITATION.cff", "recipes/meta.yaml"):
+    for relative in ("pyproject.toml", "CITATION.cff"):
         path = tmp_path / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("https://github.com/owner/project\n", encoding="utf-8")
@@ -30,15 +30,7 @@ def test_release_metadata_gate_reports_every_placeholder(tmp_path: Path) -> None
         'repository-code: "https://github.com/example/glycornascout"\n',
         encoding="utf-8",
     )
-    recipe = tmp_path / "recipes/meta.yaml"
-    recipe.parent.mkdir()
-    recipe.write_text("sha256: TO_BE_FILLED_AT_RELEASE\n", encoding="utf-8")
-
     issues = _metadata_gate().findings(tmp_path)
 
-    assert len(issues) == 4
-    assert {issue["path"] for issue in issues} == {
-        "pyproject.toml",
-        "CITATION.cff",
-        "recipes/meta.yaml",
-    }
+    assert len(issues) == 3
+    assert {issue["path"] for issue in issues} == {"pyproject.toml", "CITATION.cff"}

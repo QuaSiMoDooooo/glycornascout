@@ -16,34 +16,61 @@ rejects unsupported platforms before native tool execution.
 
 The package does not require GlycoRNA_webserver, GlycoRNA_pipeline, MongoDB or
 the Web application runtime. The wheel contains the pinned native workflow
-runtime, its Python sources, the twelve-workflow registry and packaged helper
-binaries.
+runtime, its Python sources, the public catalog of twelve literature workflows
+plus General Pipeline, and packaged helper binaries.
 
-## Install the reviewed candidate
+## Install the release candidate
+
+GitHub Releases is the official installation channel. It provides the versioned
+wheel, source distribution, `SHA256SUMS`, and source-bound release receipt.
+PyPI and TestPyPI are not publication targets.
+
+The first release candidate is `v0.1.0`, and its GitHub Release has not been
+published yet. Use the current source checkout to build a preview wheel:
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+git clone https://github.com/QuaSiMoDooooo/glycornascout.git
+cd glycornascout
+python -m pip install --upgrade pip build
+python -m build --wheel
+python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 glycornascout --help
 ```
 
-The Python dependencies declared by the package are installed by `pip`. Keep
-the package inside a virtual environment or another isolated Python
-environment.
+The wheel tag is `py3-none-manylinux_2_39_x86_64`, and package metadata requires
+Python `>=3.11,<3.14`. Keep the package inside a virtual environment or another
+isolated Python environment.
 
-PyPI publication is a later release action. Until that action completes, the
-deployed `0.1.0` and `latest` pages are the reviewed installation channel. The
-Pages exporter rewrites the version-level URL shown above to the immutable
-commit-scoped candidate directory for the exact artifact set, so the copied
-command identifies one source revision even when `0.1.0` is rebuilt. The same
-candidate directory also publishes the matching source distribution:
+After the `v0.1.0` Release is published, download its assets from
+[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
+install the downloaded wheel:
 
-```text
-https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
+```bash
+gh release download v0.1.0 \
+  --repo QuaSiMoDooooo/glycornascout \
+  --pattern glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 ```
 
-The version-level path remains available as a compatibility receipt. Public
-release pages use `assets/dist/0.1.0/<source-commit>/` for installation.
+The release receipt binds the wheel, sdist, version, Python requirement, and
+source commit. `glycornascout-0.1.0-SHA256SUMS` lets users verify the downloaded
+files before installation:
+
+```bash
+sha256sum -c glycornascout-0.1.0-SHA256SUMS
+```
+
+Earlier `0.1.0` preview wheels hosted under Pages were built from an older
+12-workflow source revision. They are not the current 13-workflow candidate.
+If such a wheel is installed, replace it with the wheel from the `v0.1.0`
+GitHub Release, or with the source preview above before publication. Check the
+public catalog after upgrading:
+
+```bash
+glycornascout catalog --json
+```
+
+The current catalog contains 13 public workflows, including `General Pipeline`.
 
 ## Prepare native tools
 
@@ -160,14 +187,12 @@ or cached sources.
 
 ## Conda package
 
-A Bioconda recipe is intended for a later release. Until that package is
-accepted, install the wheel inside the Python environment and let `bootstrap`
-prepare native tools:
+A Bioconda recipe is an independent pending item and is not a GitHub Release installation channel. Until a recipe is accepted, create the Python environment and install the downloaded release wheel:
 
 ```bash
 conda create -n glycornascout python=3.11
 conda activate glycornascout
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 ```
 

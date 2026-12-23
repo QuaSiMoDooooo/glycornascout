@@ -1,7 +1,7 @@
 # GlycoRNAScout
 
-GlycoRNAScout 是可独立安装的 Python 发行包，提供 12 套经过验证的
-glycoRNA、细胞表面 RNA 和 ER-RNA 流程。它可直接从 wheel 运行，不依赖 Web
+GlycoRNAScout 是可独立安装的 Python 发行包，提供 12 套文献流程与
+General Pipeline（共 13 个公开流程），覆盖 glycoRNA、细胞表面 RNA 和 ER-RNA 分析。它可直接从 wheel 运行，不依赖 Web
 应用源码、MongoDB 或相邻 pipeline 工作树。
 
 package 集成了：
@@ -15,11 +15,19 @@ package 集成了：
 
 ## 安装与检查
 
+GitHub Releases 是正式 wheel 分发渠道。首个候选版本为 `v0.1.0`，尚未正式发布。在 Release 创建前，可从源码构建候选 wheel：
+
 ```bash
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+git clone https://github.com/QuaSiMoDooooo/glycornascout.git
+cd glycornascout
+python -m pip install --upgrade pip build
+python -m build --wheel
+python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
+
+正式发布后，可直接从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载 wheel 安装。两条路径见[安装](installation.md)。
 
 首次 bootstrap 会在隔离 prefix 中准备原生程序和 R 库。后续可在 prefix
 完整时执行 `glycornascout bootstrap --offline --execute` 离线复用。
@@ -76,10 +84,10 @@ Arabidopsis 上的全部 12 套流程。非核心物种可通过 5 套 Ensembl-o
 
 公开文档保留三个明确通道：
 
-- [latest](https://quasimodooooo.github.io/glycornascout/latest/) 指向当前已发布
-  tag；
+- [latest](https://quasimodooooo.github.io/glycornascout/latest/) 跟随最新已公开的
+  GitHub Release；
 - [dev](https://quasimodooooo.github.io/glycornascout/dev/) 是 `main` 分支的预览；
-- `/<version>/` 是每个 tag 对应且不可变的页面集合。
+- `/<version>/` 是与其对应已公开 Release 绑定且不可变的页面集合。
 
 站点根路径会重定向到 `latest`。中文页面使用同样的 `/zh/` 子路径，因此正式版本
 和开发预览都提供对应的中英文路由。

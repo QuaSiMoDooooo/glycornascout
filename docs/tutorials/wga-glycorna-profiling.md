@@ -21,9 +21,9 @@ the dynamic `N=2` prefilter. Do not add unrelated cohorts to this example.
 
 ## 1. Install and prepare native tools
 
+Install the reviewed wheel using the GitHub Releases or source-preview procedure in [Installation](../installation.md), then prepare native tools:
+
 ```bash
-python -m pip install --upgrade pip
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```

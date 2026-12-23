@@ -186,9 +186,13 @@ unknown public candidate ID.
 Inspect the `github-pages` artifact and the GitHub Pages deployment job for the
 same run. Re-run that same job after fixing the external failure; the workflow
 removes an earlier artifact with the same name before uploading a replacement.
-The stable transaction verifies the receipt-bound wheel, sdist, immutable
-candidate URL and complete site before its single non-force Pages push. Do not
-force-push `gh-pages` or replace bytes under an existing commit-scoped URL.
+The development transaction strictly checks the rebuilt `dev` channel while
+preserving the inherited stable channels. The stable transaction strictly
+checks `0.1.0` and `latest` while preserving the inherited `dev` channel. If
+the GitHub Release is already public, its job verifies and reuses the identical
+release assets, then the documentation job can retry the single non-force Pages
+push. Do not force-push `gh-pages`, replace existing release assets, or publish
+a new release for a Pages-only retry.
 
 ## Documentation opens the wrong language
 

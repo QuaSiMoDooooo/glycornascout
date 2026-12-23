@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "version": "0.1.0",
+  "components": [
+    {
+      "id": "wga-collapse-fastq",
+      "status": "approved",
+      "license": "MIT",
+      "basis": "Project-authored source and executable under the repository MIT License; zlib is dynamically linked from the host and is not bundled.",
+      "evidence": [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "files": [
+        {
+          "path": "src/glycornascout/resources/native-runtime/unified/03-workflow-templates/main/01-build-templates/result/templates/isolated-v8/24-Cell-rerun-GSE224128/source/script/collapse-fastq.cpp",
+          "sha256": "191775f7d76c892d94aaa38f0e69679cccb807f8a217f8098eec457b8026c192"
+        },
+        {
+          "path": "src/glycornascout/resources/native-tools/wga-collapse-fastq/collapse-fastq",
+          "sha256": "488cd619d34ebab510019826f1a09721ff0eda2f63cd5a336bf7c0260ff0edf9"
+        }
+      ]
+    },
+    {
+      "id": "cisbp-rna-2.00-motif-resources",
+      "status": "blocked",
+      "license": "Unresolved redistribution terms",
+      "basis": "The upstream bulk archive contains no license or redistribution statement, and no written permission is recorded in the repository.",
+      "decision": "Obtain written redistribution permission from the rights holder or replace/remove the bundled CISBP-RNA archive before public release.",
+      "evidence": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "files": [
+        {
+          "path": "src/glycornascout/resources/native-runtime/web/runtime/motif-resources.tar.gz",
+          "sha256": "3daba3c872f6e5889663fa6c096983893b436c7f0430adf1913b7b56aaafc3c6"
+        }
+      ]
+    }
+  ]
+}

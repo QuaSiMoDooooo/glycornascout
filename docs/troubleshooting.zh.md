@@ -165,9 +165,11 @@ annotation、sections 或 distribution 产物缺失、字节变化、重复、�
 ## Pages 部署失败
 
 先检查同一 run 的 `github-pages` artifact 与 GitHub Pages deployment job。排除外部
-故障后重跑同一 job；工作流会在上传替换内容前删除同名旧 artifact。正式事务会在唯一
-普通 Pages push 之前验证 receipt-bound wheel、sdist、不可变 candidate URL 和完整站点。
-不得强推 `gh-pages`，也不得替换已有提交级 URL 下的字节。
+故障后重跑同一 job；工作流会在上传替换内容前删除同名旧 artifact。开发事务只严格
+校验收本次重建的 `dev` 渠道并保留继承的稳定渠道；稳定事务只严格校验 `0.1.0` 与
+`latest`，并保留继承的 `dev` 渠道。若 GitHub Release 已公开，其 job 会回读并复用
+摘要一致的发布资产，随后文档 job 可重试唯一一次非强推 Pages 推送。不得强推
+`gh-pages`，不得替换已有 Release 资产，也不得为仅重试 Pages 而新发 Release。
 
 ## 文档语言切换错误
 

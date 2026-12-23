@@ -14,31 +14,48 @@
 执行原生工具前拒绝不受支持的主机。
 
 package 不依赖 GlycoRNA_webserver、GlycoRNA_pipeline、MongoDB 或 Web
-应用运行时。wheel 内含固定版本的原生流程运行时、Python 源码、12 套流程注册表和
-随包辅助二进制。
+应用运行时。wheel 内含固定版本的原生流程运行时、Python 源码、12 套文献流程与
+General Pipeline 的公开目录，以及随包辅助二进制。
 
-## 安装已审核候选包
+## 安装候选版本
+
+GitHub Releases 是正式安装渠道，提供版本化 wheel、source distribution、`SHA256SUMS` 以及绑定源码提交的发布回执。PyPI 与 TestPyPI 不是本项目的发布目标。
+
+首个候选版本为 `v0.1.0`，其 GitHub Release 尚未发布。在此之前，可从当前源码构建候选 wheel：
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+git clone https://github.com/QuaSiMoDooooo/glycornascout.git
+cd glycornascout
+python -m pip install --upgrade pip build
+python -m build --wheel
+python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 glycornascout --help
 ```
 
-`pip` 会按 package 元数据安装 Python 依赖。请将 package 安装在 virtual
-environment 或其他隔离 Python 环境中。
+wheel 标签为 `py3-none-manylinux_2_39_x86_64`，包元数据要求 Python `>=3.11,<3.14`。请将 package 安装在 virtual environment 或其他隔离 Python 环境中。
 
-PyPI 上传属于后续正式发布动作。在该动作完成前，部署后的 `0.1.0` 与 `latest`
-页面是已审核 `0.1.0` 的安装通道。Pages 导出步骤会把上面的版本级 URL 改写为绑定本次
-源码提交的不可变候选目录，因此复制得到的命令始终指向一组明确的 wheel 与 sdist，
-不会因同版本重建而改变。同一候选目录也发布与 wheel 配套的 source distribution：
+`v0.1.0` Release 正式发布后，从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载资产并安装下载得到的 wheel：
 
-```text
-https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0.tar.gz
+```bash
+gh release download v0.1.0 \
+  --repo QuaSiMoDooooo/glycornascout \
+  --pattern glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 ```
 
-版本级路径继续作为兼容回执保留；公开 release 页面统一使用
-`assets/dist/0.1.0/<source-commit>/` 作为安装地址。
+发布回执把 wheel、sdist、版本、Python 要求与源码提交绑定在一起。安装前可用 `glycornascout-0.1.0-SHA256SUMS` 校验下载文件：
+
+```bash
+sha256sum -c glycornascout-0.1.0-SHA256SUMS
+```
+
+此前托管在 Pages 上的 `0.1.0` 预览 wheel 来自旧的 12 流程源码修订，不是当前包含 13 个公开流程的候选版本。若已安装该旧包，请改用 `v0.1.0` GitHub Release 中的 wheel；正式发布前则使用上文的源码预览构建。升级后检查公开 catalog：
+
+```bash
+glycornascout catalog --json
+```
+
+当前 catalog 包含 13 个公开流程，其中包括 `General Pipeline`。
 
 ## 准备原生工具
 
@@ -140,15 +157,14 @@ Python 解释器绑定到同一 prefix；只有显式设置 `GLYCORNASCOUT_PYTHO
 变量只用于与 Web 实现做开发对照。显式运行时无效时，package 会直接报错，不会静默
 回退到 bundled 或缓存来源。
 
-## Conda package
+## Conda 包
 
-Bioconda recipe 计划在后续版本提交。正式 recipe 通过审核前，请在 Python
-环境中安装 wheel，再由 `bootstrap` 准备原生工具：
+Bioconda recipe 是独立待处理项，不属于 GitHub Release 的正式安装渠道。在 recipe 通过审核前，请创建 Python 环境并安装已下载的发布 wheel：
 
 ```bash
 conda create -n glycornascout python=3.11
 conda activate glycornascout
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 ```
 

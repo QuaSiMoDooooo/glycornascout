@@ -7,8 +7,22 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+No unreleased changes after the `v0.1.0` release candidate.
+
+## [0.1.0] - 2026-12-23
+
 ### Changed
 
+- Replace PyPI publication with source-bound GitHub Release assets, a checksum
+  manifest, deterministic release notes, and a fail-closed third-party
+  distribution decision gate.
+- Keep package artifacts out of GitHub Pages and tie stable documentation and
+  the `latest` alias to successful publication of the matching GitHub Release.
+- Narrow declared Python support to the verified `>=3.11,<3.14` range and
+  publish third-party notices with the wheel and sdist.
+- Keep GitHub Release drafts private until every expected asset has been
+  uploaded, downloaded back and verified by SHA-256; reuse an identical public
+  release on retry and fail without overwrite when any asset differs.
 - Make Auto Build HTTP source downloads resumable across processes and rolled
   back output transactions through a persistent source cache with bounded
   64 MiB ranges, strong ETag and `If-Range` validation, finite backoff with
@@ -43,16 +57,12 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Wait until the exact artifact reported by the Pages upload action is visible
   and unique in the current workflow run before invoking deployment, avoiding
   immediate post-upload API races.
-- Publish stable documentation from a version-matched `release/<version>`
-  branch without creating a tag, and require the shared wheel gate before
-  `latest` can change.
-- Persist the receipt-bound wheel and sdist under both a version-level
-  compatibility path and an immutable source-commit path on `gh-pages`, and
-  rewrite rendered `dev`, `0.1.0` and `latest` installation commands to the exact
-  candidate revision.
-- Deploy Pages from the exact commit returned by the gated release publisher,
-  preventing a stale remote-branch alias from replacing the active site with an
-  older fixed-version receipt.
+- Publish stable documentation from the exact matched GitHub Release workflow
+  only after that Release has been verified and published, including retry
+  reuse of the same release assets.
+- Publish one non-force Pages transaction from a verified Mike site while
+  explicitly preserving inherited stable channels during `dev` updates and the
+  inherited `dev` channel during stable updates.
 - Keep the `latest` documentation alias on the newest stable semantic release,
   use copied aliases in production, and reject canonical or language links
   that escape the selected release channel.
@@ -118,6 +128,7 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Initial package scaffold.
 - Group-aware analysis inputs with uneven library counts, technical-run lists,
   and compatibility for the legacy `cohort` and `template_role` fields.
 - RNA type selection for registered workflows and species, with the complete
@@ -177,13 +188,7 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   production equivalence.
 - Real, de-identified WGA candidate, evidence and annotation example outputs in
   the wheel and on the documentation site.
-- A reusable release-candidate wheel gate shared by CI and PyPI tag publication,
+- A reusable release-candidate wheel gate shared by CI and GitHub tag release publication,
   including isolated installation, API/CLI smoke tests and contract tests.
 - `dev`, released-version and `latest` documentation channels with bilingual
   canonical-route verification.
-
-## [0.1.0] - 2026-12-01
-
-### Added
-
-- Initial package scaffold.

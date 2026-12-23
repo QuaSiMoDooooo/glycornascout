@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import importlib.util
 import io
 import json
@@ -17,6 +18,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
+WHEEL_NAME = "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
 
 
 def _script(name: str) -> ModuleType:
@@ -87,26 +89,96 @@ def _write_release_fixture(
     metadata_version: str = "0.1.0",
 ) -> Path:
     (root / "pyproject.toml").write_text(
-        f'[project]\nname = "glycornascout"\nversion = "{project_version}"\n',
+        f'[project]\nname = "glycornascout"\nversion = "{project_version}"\n'
+        'requires-python = ">=3.11,<3.14"\n',
+        encoding="utf-8",
+    )
+    (root / "CHANGELOG.md").write_text(
+        "## [0.1.0] - 2026-12-23\n\n### Added\n\n- Verified release assets.\n",
         encoding="utf-8",
     )
     dist = root / "dist"
-    dist.mkdir()
-    wheel = dist / "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
-    with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr(
-            "glycornascout-0.1.0.dist-info/METADATA",
-            f"Metadata-Version: 2.1\nName: glycornascout\nVersion: {metadata_version}\n",
-        )
-    sdist = dist / "glycornascout-0.1.0.tar.gz"
+    dist.mkdir(exist_ok=True)
+    wheel = dist / WHEEL_NAME
     metadata = (
-        f"Metadata-Version: 2.1\nName: glycornascout\nVersion: {metadata_version}\n"
+        "Metadata-Version: 2.1\n"
+        "Name: glycornascout\n"
+        f"Version: {metadata_version}\n"
+        "Requires-Python: >=3.11,<3.14\n"
     ).encode()
+    with zipfile.ZipFile(wheel, "w") as archive:
+        archive.writestr("glycornascout-0.1.0.dist-info/METADATA", metadata)
+    sdist = dist / "glycornascout-0.1.0.tar.gz"
     with tarfile.open(sdist, "w:gz") as archive:
         member = tarfile.TarInfo("glycornascout-0.1.0/PKG-INFO")
         member.size = len(metadata)
         archive.addfile(member, io.BytesIO(metadata))
     return dist
+
+
+def _git(repository: Path, *arguments: str) -> str:
+    completed = subprocess.run(
+        ("git", *arguments),
+        cwd=repository,
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    return completed.stdout.strip()
+
+
+def _init_git_repository(repository: Path) -> str:
+    repository.mkdir(parents=True, exist_ok=True)
+    _git(repository, "init", "-q")
+    _git(repository, "config", "user.name", "release test")
+    _git(repository, "config", "user.email", "release-test@localhost")
+    (repository / "README.md").write_text("release fixture\n", encoding="utf-8")
+    _git(repository, "add", "README.md")
+    _git(repository, "commit", "-qm", "release fixture")
+    return _git(repository, "rev-parse", "HEAD")
+
+
+def _release_assets(tmp_path: Path, *, source_commit: str = "a" * 40) -> Path:
+    workspace = tmp_path / "workspace"
+    workspace.mkdir(exist_ok=True)
+    dist = _write_release_fixture(workspace)
+    contracts = _script("verify-release-artifacts.py")
+    artifacts = cast(list[Any], contracts.verify_artifact_set(dist))
+    receipt = tmp_path / "release-receipt.json"
+    contracts.write_receipt(receipt, artifacts, source_commit=source_commit)
+    preparation = _script("prepare-github-release.py")
+    output = tmp_path / "release-assets"
+    preparation.prepare_release(
+        root=workspace,
+        dist=dist,
+        receipt=receipt,
+        tag="v0.1.0",
+        source_commit=source_commit,
+        output=output,
+    )
+    return output
+
+
+def _tagged_release_assets(tmp_path: Path) -> tuple[Path, Path, str]:
+    repository = tmp_path / "repository"
+    source_commit = _init_git_repository(repository)
+    _git(repository, "tag", "v0.1.0")
+    dist = _write_release_fixture(repository)
+    contracts = _script("verify-release-artifacts.py")
+    artifacts = cast(list[Any], contracts.verify_artifact_set(dist))
+    receipt = tmp_path / "release-receipt.json"
+    contracts.write_receipt(receipt, artifacts, source_commit=source_commit)
+    preparation = _script("prepare-github-release.py")
+    assets = tmp_path / "release-assets"
+    preparation.prepare_release(
+        root=repository,
+        dist=dist,
+        receipt=receipt,
+        tag="v0.1.0",
+        source_commit=source_commit,
+        output=assets,
+    )
+    return repository, assets, source_commit
 
 
 def test_release_artifact_contract_binds_exact_bytes_to_fixed_version(tmp_path: Path) -> None:
@@ -123,179 +195,15 @@ def test_release_artifact_contract_binds_exact_bytes_to_fixed_version(tmp_path: 
     module.validate_tag("v0.1.0", "0.1.0")
     assert payload["package"] == "glycornascout"
     assert payload["version"] == "0.1.0"
+    assert payload["python_requires"] == ">=3.11,<3.14"
     assert [item["kind"] for item in payload["artifacts"]] == ["wheel", "sdist"]
 
-    wheel = dist / "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+    wheel = dist / WHEEL_NAME
     with wheel.open("ab") as stream:
         stream.write(b"changed")
     changed_artifacts = module.verify_artifact_set(dist)
     with pytest.raises(module.ReleaseContractError, match="does not match"):
         module.verify_receipt(receipt, changed_artifacts)
-
-
-def test_release_artifacts_are_staged_to_pages_only_after_receipt_verification(
-    tmp_path: Path,
-) -> None:
-    module = _script("verify-release-artifacts.py")
-    dist = _write_release_fixture(tmp_path)
-    receipt = tmp_path / "release-receipt.json"
-    commit = "b" * 40
-    artifacts = module.verify_artifact_set(dist)
-    module.write_receipt(receipt, artifacts, source_commit=commit)
-    site = tmp_path / "site"
-    site.mkdir()
-
-    module.verify(
-        root=tmp_path,
-        dist=dist,
-        receipt=receipt,
-        source_commit=commit,
-        stage_pages_dir=site,
-    )
-
-    staged = site / "assets/dist/0.1.0"
-    expected_names = {record.filename for record in artifacts} | {"release-receipt.json"}
-    assert {path.name for path in staged.iterdir() if path.is_file()} == expected_names
-    immutable = staged / commit
-    assert {path.name for path in immutable.iterdir()} == expected_names
-    for directory in (staged, immutable):
-        for artifact in artifacts:
-            assert (directory / artifact.filename).read_bytes() == (
-                dist / artifact.filename
-            ).read_bytes()
-
-    wheel = dist / "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
-    with wheel.open("ab") as stream:
-        stream.write(b"changed")
-    with pytest.raises(module.ReleaseContractError, match="does not match"):
-        module.verify(
-            root=tmp_path,
-            dist=dist,
-            receipt=receipt,
-            source_commit=commit,
-            stage_pages_dir=site,
-        )
-
-
-def test_pages_artifact_replay_is_idempotent_but_cannot_replace_committed_bytes(
-    tmp_path: Path,
-) -> None:
-    module = _script("verify-release-artifacts.py")
-    dist = _write_release_fixture(tmp_path)
-    commit = "1" * 40
-    receipt = tmp_path / "release-receipt.json"
-    site = tmp_path / "site"
-    site.mkdir()
-    artifacts = module.verify_artifact_set(dist)
-    module.write_receipt(receipt, artifacts, source_commit=commit)
-
-    fixed, immutable = module.stage_pages_artifacts(
-        dist,
-        site,
-        artifacts,
-        receipt=receipt,
-        source_commit=commit,
-    )
-    original = {
-        "fixed": {path.name: path.read_bytes() for path in fixed.iterdir() if path.is_file()},
-        "immutable": {
-            path.name: path.read_bytes() for path in immutable.iterdir() if path.is_file()
-        },
-    }
-
-    replayed_fixed, replayed_immutable = module.stage_pages_artifacts(
-        dist,
-        site,
-        artifacts,
-        receipt=receipt,
-        source_commit=commit,
-    )
-    assert replayed_fixed == fixed
-    assert replayed_immutable == immutable
-    assert {
-        path.name: path.read_bytes() for path in replayed_fixed.iterdir() if path.is_file()
-    } == original["fixed"]
-    assert {
-        path.name: path.read_bytes() for path in replayed_immutable.iterdir() if path.is_file()
-    } == original["immutable"]
-
-    wheel = dist / artifacts[0].filename
-    with wheel.open("ab") as stream:
-        stream.write(b"replacement")
-    changed_artifacts = module.verify_artifact_set(dist)
-    changed_receipt = tmp_path / "changed-release-receipt.json"
-    module.write_receipt(changed_receipt, changed_artifacts, source_commit=commit)
-    with pytest.raises(module.ReleaseContractError, match="replace immutable"):
-        module.stage_pages_artifacts(
-            dist,
-            site,
-            changed_artifacts,
-            receipt=changed_receipt,
-            source_commit=commit,
-        )
-    assert {
-        path.name: path.read_bytes() for path in immutable.iterdir() if path.is_file()
-    } == original["immutable"]
-
-
-def test_rendered_install_pages_use_the_receipt_bound_immutable_candidate(
-    tmp_path: Path,
-) -> None:
-    release_module = _script("verify-release-artifacts.py")
-    rewrite_module = _script("rewrite-pages-candidate-links.py")
-    dist = _write_release_fixture(tmp_path)
-    receipt = tmp_path / "release-receipt.json"
-    commit = "f" * 40
-    artifacts = release_module.verify_artifact_set(dist)
-    release_module.write_receipt(receipt, artifacts, source_commit=commit)
-    site = tmp_path / "site"
-    site.mkdir()
-    release_module.verify(
-        root=tmp_path,
-        dist=dist,
-        receipt=receipt,
-        source_commit=commit,
-        stage_pages_dir=site,
-    )
-
-    fixed_base = "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0"
-    for relative in (
-        "dev/index.html",
-        "0.1.0/installation/index.html",
-        "0.1.0/zh/installation/index.html",
-        "latest/installation/index.html",
-        "latest/zh/installation/index.html",
-    ):
-        page = site / relative
-        page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text(
-            (
-                '<a href="'
-                f"{fixed_base}/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
-                '">wheel</a>'
-            ),
-            encoding="utf-8",
-        )
-
-    rewritten = rewrite_module.rewrite_pages_candidate_links(site)
-    assert {path.as_posix() for path in rewritten} == {
-        "dev/index.html",
-        "0.1.0/installation/index.html",
-        "0.1.0/zh/installation/index.html",
-        "latest/installation/index.html",
-        "latest/zh/installation/index.html",
-    }
-    immutable_base = f"{fixed_base}/{commit}"
-    for relative in (
-        "0.1.0/installation/index.html",
-        "0.1.0/zh/installation/index.html",
-        "latest/installation/index.html",
-        "latest/zh/installation/index.html",
-    ):
-        payload = (site / relative).read_text(encoding="utf-8")
-        assert immutable_base in payload
-        assert f"{fixed_base}/glycornascout" not in payload
-    assert rewrite_module.rewrite_pages_candidate_links(site) == ()
 
 
 @pytest.mark.parametrize(
@@ -312,10 +220,10 @@ def test_release_contract_rejects_non_exact_tags(tag: str, message: str) -> None
         module.validate_tag(tag, "0.1.0")
 
 
-def test_release_contract_rejects_version_drift(tmp_path: Path) -> None:
+def test_release_contract_rejects_version_and_python_drift(tmp_path: Path) -> None:
     module = _script("verify-release-artifacts.py")
     (tmp_path / "pyproject.toml").write_text(
-        '[project]\nname = "glycornascout"\nversion = "0.2.0"\n',
+        '[project]\nname = "glycornascout"\nversion = "0.2.0"\nrequires-python = ">=3.11,<3.14"\n',
         encoding="utf-8",
     )
     with pytest.raises(module.ReleaseContractError, match=r"must be '0\.1\.0'"):
@@ -324,6 +232,321 @@ def test_release_contract_rejects_version_drift(tmp_path: Path) -> None:
     _write_release_fixture(tmp_path, metadata_version="0.2.0")
     with pytest.raises(module.ReleaseContractError, match="metadata must be"):
         module.verify_artifact_set(tmp_path / "dist")
+
+
+def test_prepare_github_release_materializes_exact_assets_and_notes(tmp_path: Path) -> None:
+    assets = _release_assets(tmp_path)
+    expected = {
+        WHEEL_NAME,
+        "glycornascout-0.1.0.tar.gz",
+        "glycornascout-0.1.0-SHA256SUMS",
+        "glycornascout-0.1.0-release-receipt.json",
+        "RELEASE_NOTES.md",
+    }
+    assert {path.name for path in assets.iterdir() if path.is_file()} == expected
+    sums = (assets / "glycornascout-0.1.0-SHA256SUMS").read_text(encoding="ascii")
+    for filename in (WHEEL_NAME, "glycornascout-0.1.0.tar.gz"):
+        assert f"  {filename}\n" in sums
+    notes = (assets / "RELEASE_NOTES.md").read_text(encoding="utf-8")
+    assert "GitHub Releases is the official package distribution channel" in notes
+    assert "python -m pip install glycornascout" not in notes
+    assert "python -m pip install ./" + WHEEL_NAME in notes
+
+    preparation = _script("prepare-github-release.py")
+    with pytest.raises(FileExistsError, match="already exists"):
+        preparation.prepare_release(
+            root=tmp_path / "workspace",
+            dist=tmp_path / "workspace" / "dist",
+            receipt=tmp_path / "release-receipt.json",
+            tag="v0.1.0",
+            source_commit="a" * 40,
+            output=assets,
+        )
+
+
+def test_release_asset_validation_rejects_duplicate_checksum_entries(tmp_path: Path) -> None:
+    assets = _release_assets(tmp_path)
+    publication = _script("publish-github-release.py")
+    sums_path = assets / "glycornascout-0.1.0-SHA256SUMS"
+    lines = sums_path.read_text(encoding="ascii").splitlines()
+    sums_path.write_text("\n".join([*lines, lines[0]]) + "\n", encoding="ascii")
+    with pytest.raises(publication.GitHubReleasePublicationError, match="duplicate SHA256SUMS"):
+        publication.validate_release_assets(
+            assets,
+            tag="v0.1.0",
+            source_commit="a" * 40,
+        )
+
+
+class _FakeGitHubReleaseService:
+    def __init__(
+        self,
+        assets: Path,
+        *,
+        tag: str,
+        draft: bool | None,
+        present: set[str] | None = None,
+        corrupt: set[str] | None = None,
+        extra: dict[str, bytes] | None = None,
+    ) -> None:
+        self.assets = assets
+        self.tag = tag
+        self.expected_names = {path.name for path in assets.iterdir() if path.is_file()}
+        selected = (
+            self.expected_names if present is None and draft is not None else present or set()
+        )
+        self.remote = {
+            name: (assets / name).read_bytes() for name in selected if name in self.expected_names
+        }
+        for name in corrupt or set():
+            self.remote[name] = b"corrupted remote bytes"
+        self.remote.update(extra or {})
+        self.state: dict[str, Any] | None = None
+        if draft is not None:
+            self.state = {"tag_name": tag, "draft": draft, "assets": []}
+            self._sync_assets()
+        self.events: list[str] = []
+
+    def _sync_assets(self) -> None:
+        assert self.state is not None
+        self.state["assets"] = [
+            {"name": name, "url": f"fake://{name}"} for name in sorted(self.remote)
+        ]
+
+    def run_gh(self, arguments: list[str], *, cwd: Path | None = None) -> str:
+        del cwd
+        assert "--clobber" not in arguments
+        if arguments[:2] == ["release", "create"]:
+            assert "--draft" in arguments
+            self.events.append("create-draft")
+            self.state = {"tag_name": self.tag, "draft": True, "assets": []}
+            self.remote = {}
+            self._sync_assets()
+            return ""
+        if arguments[:2] == ["release", "upload"]:
+            assert self.state is not None and self.state["draft"] is True
+            assert arguments[2] == self.tag
+            repository_flag = arguments.index("--repo")
+            uploaded = arguments[3:repository_flag]
+            for filename in uploaded:
+                name = Path(filename).name
+                assert name in self.expected_names
+                assert name not in self.remote
+                self.remote[name] = Path(filename).read_bytes()
+                self.events.append(f"upload:{name}")
+            self._sync_assets()
+            return ""
+        if arguments[:2] == ["release", "edit"]:
+            assert "--draft=false" in arguments
+            assert self.state is not None and self.state["draft"] is True
+            self.events.append("publish")
+            self.state["draft"] = False
+            return ""
+        raise AssertionError(f"unexpected gh call: {arguments}")
+
+    def release_state(self, repository: str, tag: str) -> dict[str, Any] | None:
+        del repository
+        assert tag == self.tag
+        return None if self.state is None else cast(dict[str, Any], copy.deepcopy(self.state))
+
+    def download(self, api_url: str, destination: Path) -> None:
+        assert api_url.startswith("fake://")
+        name = api_url.removeprefix("fake://")
+        assert name in self.remote
+        destination.write_bytes(self.remote[name])
+        self.events.append(f"verify:{name}")
+
+    def install(self, monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> None:
+        monkeypatch.setattr(module, "_enforce_distribution_contract", lambda root: None)
+        monkeypatch.setattr(module, "_run_gh", self.run_gh)
+        monkeypatch.setattr(module, "_release_state", self.release_state)
+        monkeypatch.setattr(module, "_download_asset", self.download)
+
+
+def test_release_publication_verifies_complete_draft_before_publication(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository, assets, source_commit = _tagged_release_assets(tmp_path)
+    expected_names = {path.name for path in assets.iterdir() if path.is_file()}
+    module = _script("publish-github-release.py")
+    fake = _FakeGitHubReleaseService(assets, tag="v0.1.0", draft=None)
+    fake.install(monkeypatch, module)
+
+    result = module.publish_release(
+        assets=assets,
+        tag="v0.1.0",
+        source_commit=source_commit,
+        repository="QuaSiMoDooooo/glycornascout",
+        root=repository,
+    )
+
+    assert result["reused_published"] is False
+    assert fake.state is not None and fake.state["draft"] is False
+    assert {event.split(":", 1)[1] for event in fake.events if event.startswith("upload:")} == (
+        expected_names
+    )
+    publish_index = fake.events.index("publish")
+    verified_before_publish = {
+        event.split(":", 1)[1]
+        for event in fake.events[:publish_index]
+        if event.startswith("verify:")
+    }
+    assert verified_before_publish == expected_names
+    assert "create-draft" in fake.events[:publish_index]
+    assert all("clobber" not in event for event in fake.events)
+
+
+def test_release_publication_reuses_only_identical_published_assets(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository, assets, source_commit = _tagged_release_assets(tmp_path)
+    expected_names = {path.name for path in assets.iterdir() if path.is_file()}
+    module = _script("publish-github-release.py")
+    fake = _FakeGitHubReleaseService(
+        assets,
+        tag="v0.1.0",
+        draft=False,
+        present=expected_names,
+    )
+    fake.install(monkeypatch, module)
+
+    result = module.publish_release(
+        assets=assets,
+        tag="v0.1.0",
+        source_commit=source_commit,
+        repository="QuaSiMoDooooo/glycornascout",
+        root=repository,
+    )
+
+    assert result["reused_published"] is True
+    assert not any(event in {"create-draft", "publish"} for event in fake.events)
+    assert not any(event.startswith("upload:") for event in fake.events)
+    assert {event.split(":", 1)[1] for event in fake.events if event.startswith("verify:")} == (
+        expected_names
+    )
+
+
+def test_release_publication_rejects_a_changed_published_asset_without_overwriting(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository, assets, source_commit = _tagged_release_assets(tmp_path)
+    expected_names = {path.name for path in assets.iterdir() if path.is_file()}
+    module = _script("publish-github-release.py")
+    fake = _FakeGitHubReleaseService(
+        assets,
+        tag="v0.1.0",
+        draft=False,
+        present=expected_names,
+        corrupt={WHEEL_NAME},
+    )
+    fake.install(monkeypatch, module)
+
+    with pytest.raises(module.GitHubReleasePublicationError, match="remote asset digest differs"):
+        module.publish_release(
+            assets=assets,
+            tag="v0.1.0",
+            source_commit=source_commit,
+            repository="QuaSiMoDooooo/glycornascout",
+            root=repository,
+        )
+
+    assert "publish" not in fake.events
+    assert not any(event.startswith("upload:") for event in fake.events)
+    assert fake.remote[WHEEL_NAME] == b"corrupted remote bytes"
+
+
+def test_release_publication_resumes_a_partial_draft_without_reuploading_verified_assets(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository, assets, source_commit = _tagged_release_assets(tmp_path)
+    expected_names = {path.name for path in assets.iterdir() if path.is_file()}
+    present = set(sorted(expected_names)[:3])
+    module = _script("publish-github-release.py")
+    fake = _FakeGitHubReleaseService(assets, tag="v0.1.0", draft=True, present=present)
+    fake.install(monkeypatch, module)
+
+    result = module.publish_release(
+        assets=assets,
+        tag="v0.1.0",
+        source_commit=source_commit,
+        repository="QuaSiMoDooooo/glycornascout",
+        root=repository,
+    )
+
+    assert result["reused_published"] is False
+    uploaded = {event.split(":", 1)[1] for event in fake.events if event.startswith("upload:")}
+    assert uploaded == expected_names - present
+    assert "create-draft" not in fake.events
+    assert fake.state is not None and fake.state["draft"] is False
+
+
+def test_release_publication_blocks_a_draft_with_unexpected_assets(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository, assets, source_commit = _tagged_release_assets(tmp_path)
+    module = _script("publish-github-release.py")
+    fake = _FakeGitHubReleaseService(
+        assets,
+        tag="v0.1.0",
+        draft=True,
+        present={WHEEL_NAME},
+        extra={"unexpected.bin": b"extra"},
+    )
+    fake.install(monkeypatch, module)
+
+    with pytest.raises(module.GitHubReleasePublicationError, match="unexpected assets"):
+        module.publish_release(
+            assets=assets,
+            tag="v0.1.0",
+            source_commit=source_commit,
+            repository="QuaSiMoDooooo/glycornascout",
+            root=repository,
+        )
+    assert "publish" not in fake.events
+    assert not any(event.startswith("upload:") for event in fake.events)
+
+
+def test_release_publication_requires_git_tag_to_point_to_the_receipt_commit(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository = tmp_path / "repository"
+    actual_commit = _init_git_repository(repository)
+    _git(repository, "tag", "v0.1.0")
+    assert actual_commit != "b" * 40
+    dist = _write_release_fixture(repository)
+    contracts = _script("verify-release-artifacts.py")
+    artifacts = cast(list[Any], contracts.verify_artifact_set(dist))
+    receipt = tmp_path / "release-receipt.json"
+    contracts.write_receipt(receipt, artifacts, source_commit="b" * 40)
+    preparation = _script("prepare-github-release.py")
+    assets = tmp_path / "release-assets"
+    preparation.prepare_release(
+        root=repository,
+        dist=dist,
+        receipt=receipt,
+        tag="v0.1.0",
+        source_commit="b" * 40,
+        output=assets,
+    )
+    module = _script("publish-github-release.py")
+    fake = _FakeGitHubReleaseService(assets, tag="v0.1.0", draft=None)
+    fake.install(monkeypatch, module)
+
+    with pytest.raises(module.GitHubReleasePublicationError, match="does not resolve"):
+        module.publish_release(
+            assets=assets,
+            tag="v0.1.0",
+            source_commit="b" * 40,
+            repository="QuaSiMoDooooo/glycornascout",
+            root=repository,
+        )
+    assert fake.events == []
 
 
 def test_pages_export_rejects_traversal_and_materializes_a_clean_tree(tmp_path: Path) -> None:
@@ -352,11 +575,7 @@ def test_pages_export_rejects_traversal_and_materializes_a_clean_tree(tmp_path: 
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(relative, encoding="utf-8")
     subprocess.run(("git", "init", "-q"), cwd=repository, check=True)
-    subprocess.run(
-        ("git", "config", "user.name", "release test"),
-        cwd=repository,
-        check=True,
-    )
+    subprocess.run(("git", "config", "user.name", "release test"), cwd=repository, check=True)
     subprocess.run(
         ("git", "config", "user.email", "release-test@localhost"),
         cwd=repository,
@@ -407,19 +626,59 @@ def test_pages_export_uses_the_exact_published_revision(
     (repository / "dev/index.html").write_text("exact published revision", encoding="utf-8")
     subprocess.run(("git", "add", "dev/index.html"), cwd=repository, check=True)
     subprocess.run(("git", "commit", "-qm", "new published revision"), cwd=repository, check=True)
-    revision = subprocess.run(
-        ("git", "rev-parse", "HEAD"),
-        cwd=repository,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout.strip()
+    revision = _git(repository, "rev-parse", "HEAD")
 
     output = repository / ".pages-artifact"
     monkeypatch.setattr(module, "ROOT", repository)
 
     assert module.main(["--revision", revision, "--output", str(output)]) == 0
     assert (output / "dev/index.html").read_text(encoding="utf-8") == "exact published revision"
+
+
+def test_publish_workflow_removes_pypi_paths_and_isolates_release_writes() -> None:
+    publish = _workflow("publish.yml")
+    assert publish["permissions"] == {"contents": "read"}
+    jobs = publish["jobs"]
+    assert set(jobs) == {"build", "release-gate", "publish-release", "docs-release"}
+    assert jobs["build"].get("permissions") is None
+    assert jobs["release-gate"].get("permissions") is None
+    release_job = jobs["publish-release"]
+    assert release_job["permissions"] == {"contents": "write"}
+    assert release_job["environment"] == "release"
+    assert release_job["needs"] == ["build", "release-gate"]
+    release_commands = _commands(release_job)
+    assert (
+        "scripts/publish-github-release.py" in release_commands["Publish verified GitHub Release"]
+    )
+    assert "--clobber" not in "\n".join(release_commands.values())
+    assert "gh release" not in "\n".join(release_commands.values())
+    assert (
+        "check-release-distribution.py --mode publish"
+        in (release_commands["Enforce third-party distribution decisions"])
+    )
+
+    docs_job = jobs["docs-release"]
+    assert docs_job["needs"] == ["build", "release-gate", "publish-release"]
+    assert docs_job["permissions"] == {
+        "actions": "write",
+        "contents": "write",
+        "pages": "write",
+        "id-token": "write",
+    }
+    docs_commands = _commands(docs_job)
+    assert not any("publish-github-release.py" in value for value in docs_commands.values())
+    assert not any("gh release" in value for value in docs_commands.values())
+
+    for path in WORKFLOWS.glob("*.yml"):
+        text = path.read_text(encoding="utf-8").casefold()
+        for forbidden in (
+            "gh-action-pypi-publish",
+            "twine upload",
+            "files.pythonhosted.org",
+            "test.pypi.org",
+        ):
+            assert forbidden not in text, (path.name, forbidden)
+    assert not (WORKFLOWS / "stable-docs.yml").exists()
 
 
 def test_ci_and_publish_run_the_root_format_gate() -> None:
@@ -454,25 +713,20 @@ def test_shared_wheel_gate_seals_the_only_artifact_set_used_by_publish() -> None
     ci = _workflow("ci.yml")
     assert ci["jobs"]["release-gate"]["uses"] == "./.github/workflows/wheel-gate.yml"
     publish = _workflow("publish.yml")
-    assert set(publish["jobs"]["publish"]["needs"]) == {"build", "release-gate"}
-    publish_steps = publish["jobs"]["publish"]["steps"]
+    release_job = publish["jobs"]["publish-release"]
+    assert set(release_job["needs"]) == {"build", "release-gate"}
+    release_steps = release_job["steps"]
     downloads = {
         step["with"]["name"]
-        for step in publish_steps
+        for step in release_steps
         if isinstance(step, dict)
         and str(step.get("uses", "")).startswith("actions/download-artifact")
     }
     assert downloads == {"verified-dist", "release-receipt"}
     assert not any(
         isinstance(step, dict) and "python -m build" in str(step.get("run", ""))
-        for step in publish_steps
+        for step in release_steps
     )
-    upload = next(
-        step
-        for step in publish_steps
-        if isinstance(step, dict) and step.get("uses") == "pypa/gh-action-pypi-publish@release/v1"
-    )
-    assert upload["with"]["packages-dir"] == "verified-dist/"
 
 
 def test_shared_wheel_gate_builds_docs_before_i18n_verification() -> None:
@@ -549,10 +803,7 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
         "pages": "write",
         "id-token": "write",
     }
-    assert docs["concurrency"] == {
-        "group": "docs-gh-pages",
-        "cancel-in-progress": False,
-    }
+    assert docs["concurrency"] == {"group": "docs-gh-pages", "cancel-in-progress": False}
     docs_job = docs["jobs"]["docs"]
     docs_steps = [step for step in docs_job["steps"] if isinstance(step, dict) and step.get("name")]
     positions = {step["name"]: index for index, step in enumerate(docs_steps)}
@@ -579,14 +830,10 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     )
     _assert_pages_artifact_visibility_gate(docs_job)
     docs_commands = _commands(docs_job)
-    assert (
-        "scripts/prepare-pages-transaction.py"
-        in docs_commands["Assemble and publish one verified development Pages transaction"]
-    )
-    assert (
-        "--mode dev"
-        in docs_commands["Assemble and publish one verified development Pages transaction"]
-    )
+    transaction = docs_commands["Assemble and publish one verified development Pages transaction"]
+    assert "scripts/prepare-pages-transaction.py" in transaction
+    assert "--mode dev" in transaction
+    assert "--dist" not in transaction
     uses = {step.get("uses") for step in docs_steps}
     assert {
         "actions/configure-pages@v5",
@@ -603,87 +850,17 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
 
     publish = _workflow("publish.yml")
     release_job = publish["jobs"]["docs-release"]
-    assert "release-gate" in release_job["needs"]
-    commands = _commands(release_job)
-    transaction = commands["Assemble and publish one verified release Pages transaction"]
+    assert {"build", "release-gate", "publish-release"} <= set(release_job["needs"])
+    release_commands = _commands(release_job)
+    transaction = release_commands["Assemble and publish one verified release Pages transaction"]
     assert "scripts/prepare-pages-transaction.py" in transaction
     assert "--mode stable" in transaction
+    assert "--dist" not in transaction
     assert '--source-commit "${GITHUB_SHA}"' in transaction
     assert '--commit-file "${RUNNER_TEMP}/pages-commit"' in transaction
-    assert all("mike deploy" not in command for command in commands.values())
-    assert "publish" not in release_job["needs"]
-
-
-def test_stable_docs_branch_deploys_only_receipt_bound_candidate_artifacts() -> None:
-    stable = _workflow("stable-docs.yml")
-    assert set(stable["jobs"]) == {"build", "release-gate", "docs-release"}
-    assert stable["concurrency"] == {
-        "group": "docs-gh-pages",
-        "cancel-in-progress": False,
-    }
-    assert stable["jobs"]["release-gate"]["uses"] == "./.github/workflows/wheel-gate.yml"
-    assert set(stable["jobs"]["docs-release"]["needs"]) == {"build", "release-gate"}
-
-    all_steps = [step for step in stable["jobs"]["docs-release"]["steps"] if isinstance(step, dict)]
-    steps = [step for step in all_steps if step.get("name")]
-    positions = {step["name"]: index for index, step in enumerate(steps)}
-    assert (
-        positions["Verify stable documentation"]
-        < positions["Assemble and publish one verified stable Pages transaction"]
-    )
-    assert (
-        positions["Assemble and publish one verified stable Pages transaction"]
-        < positions["Export Mike data branch as a Pages artifact"]
-    )
-    assert (
-        positions["Export Mike data branch as a Pages artifact"]
-        < positions["Prune stale Pages artifacts from earlier attempts"]
-    )
-    assert (
-        positions["Prune stale Pages artifacts from earlier attempts"]
-        < positions["Upload Pages artifact"]
-    )
-    assert (
-        positions["Upload Pages artifact"]
-        < positions["Wait for uploaded Pages artifact visibility"]
-        < positions["Deploy GitHub Pages"]
-    )
-    _assert_pages_artifact_visibility_gate(stable["jobs"]["docs-release"])
-
-    downloads = {
-        step["with"]["name"]
-        for step in all_steps
-        if str(step.get("uses", "")).startswith("actions/download-artifact")
-    }
-    assert downloads == {"verified-dist", "release-receipt"}
-    commands = _commands(stable["jobs"]["docs-release"])
-    transaction = commands["Assemble and publish one verified stable Pages transaction"]
-    assert "scripts/prepare-pages-transaction.py" in transaction
-    assert "--mode stable" in transaction
-    assert "--dist verified-dist" in transaction
-    assert "--receipt release-receipt/release-receipt.json" in transaction
-    assert '--source-commit "${GITHUB_SHA}"' in transaction
-    assert '--commit-file "${RUNNER_TEMP}/pages-commit"' in transaction
-    assert (
-        '--revision "$(cat "${RUNNER_TEMP}/pages-commit")"'
-        in commands["Export Mike data branch as a Pages artifact"]
-    )
-    assert stable["permissions"]["actions"] == "write"
-
-    publish = _workflow("publish.yml")
-    publish_commands = _commands(publish["jobs"]["docs-release"])
-    publish_transaction = publish_commands[
-        "Assemble and publish one verified release Pages transaction"
-    ]
-    assert "scripts/prepare-pages-transaction.py" in publish_transaction
-    assert "--mode stable" in publish_transaction
-    assert '--commit-file "${RUNNER_TEMP}/pages-commit"' in publish_transaction
-    assert (
-        '--revision "$(cat "${RUNNER_TEMP}/pages-commit")"'
-        in publish_commands["Export Mike data branch as a Pages artifact"]
-    )
+    assert all("mike deploy" not in command for command in release_commands.values())
+    _assert_pages_artifact_visibility_gate(release_job)
     assert publish["jobs"]["docs-release"]["permissions"]["actions"] == "write"
-    _assert_pages_artifact_visibility_gate(publish["jobs"]["docs-release"])
 
 
 def test_pages_artifact_prune_removes_rerun_duplicates(
@@ -872,151 +1049,25 @@ def test_pages_artifact_visibility_rejects_wrong_artifact_identity(
         )
 
 
-def test_candidate_assets_survive_a_later_development_docs_deployment(
-    tmp_path: Path,
-) -> None:
-    release_module = _script("verify-release-artifacts.py")
-    publish_module = _script("publish-release-pages-assets.py")
-    export_module = _script("export-pages-site.py")
-    dist = _write_release_fixture(tmp_path)
-    commit = "c" * 40
-    receipt = tmp_path / "release-receipt.json"
-    artifacts = release_module.verify_artifact_set(dist)
-    release_module.write_receipt(receipt, artifacts, source_commit=commit)
-
-    pages = tmp_path / "pages"
-    pages.mkdir()
-    for relative in (
-        "index.html",
-        "versions.json",
-        "dev/index.html",
-        "0.1.0/index.html",
-        "0.1.0/zh/index.html",
-        "latest/index.html",
-        "latest/zh/index.html",
-    ):
-        path = pages / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(relative, encoding="utf-8")
-    subprocess.run(("git", "init", "-q"), cwd=pages, check=True)
-    subprocess.run(("git", "config", "user.name", "release test"), cwd=pages, check=True)
-    subprocess.run(
-        ("git", "config", "user.email", "release-test@localhost"),
-        cwd=pages,
-        check=True,
-    )
-    subprocess.run(("git", "add", "."), cwd=pages, check=True)
-    subprocess.run(("git", "commit", "-qm", "initial pages"), cwd=pages, check=True)
-
-    assert publish_module.materialize_release_assets(
-        dist=dist,
-        receipt=receipt,
-        checkout=pages,
-        source_commit=commit,
-    )
-    subprocess.run(
-        ("git", "add", "--", "assets/dist/0.1.0"),
-        cwd=pages,
-        check=True,
-    )
-    subprocess.run(("git", "commit", "-qm", "publish candidate"), cwd=pages, check=True)
-
-    (pages / "dev/index.html").write_text("new development docs", encoding="utf-8")
-    subprocess.run(("git", "add", "--", "dev/index.html"), cwd=pages, check=True)
-    subprocess.run(("git", "commit", "-qm", "deploy development docs"), cwd=pages, check=True)
-
-    output = pages / ".pages-artifact"
-    export_module.export_ref("HEAD", output, root=pages)
-    published = output / "assets/dist/0.1.0"
-    expected_names = {
-        "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
-        "glycornascout-0.1.0.tar.gz",
-        "release-receipt.json",
-    }
-    assert {path.name for path in published.iterdir() if path.is_file()} == expected_names
-    immutable = published / commit
-    assert {path.name for path in immutable.iterdir()} == expected_names
-    for name in expected_names:
-        assert (published / name).read_bytes() == (immutable / name).read_bytes()
-    assert not publish_module.materialize_release_assets(
-        dist=dist,
-        receipt=receipt,
-        checkout=pages,
-        source_commit=commit,
-    )
-
-
-def test_publish_returns_the_git_revision_when_pages_assets_are_unchanged(
+@pytest.mark.parametrize(
+    ("mode", "source_commit", "expected_channels"),
+    [
+        ("dev", None, ("dev",)),
+        ("stable", "a" * 40, ("0.1.0", "latest")),
+    ],
+)
+def test_pages_transaction_verifies_only_channels_rebuilt_by_transaction(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    module = _script("publish-release-pages-assets.py")
-    commit = "d" * 40
-    calls: list[list[str]] = []
-
-    def fake_run(arguments: list[str], *, cwd: Path) -> str:
-        del cwd
-        calls.append(arguments)
-        return f"{commit}\n" if arguments == ["git", "rev-parse", "HEAD"] else ""
-
-    def fake_remove(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
-        del args, kwargs
-        return subprocess.CompletedProcess([], 0, "", "")
-
-    monkeypatch.setattr(module, "_run", fake_run)
-    monkeypatch.setattr(module, "materialize_release_assets", lambda **kwargs: False)
-    monkeypatch.setattr(module.subprocess, "run", fake_remove)
-
-    published = module._publish(
-        dist=tmp_path / "dist",
-        receipt=tmp_path / "release-receipt.json",
-        source_commit=commit,
-        branch="gh-pages",
-        remote="origin",
-    )
-
-    assert published == commit
-    assert ["git", "rev-parse", "HEAD"] in calls
-
-
-def test_publish_writes_the_exact_revision_for_the_pages_exporter(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    module = _script("publish-release-pages-assets.py")
-    commit = "e" * 40
-    commit_file = tmp_path / "pages-commit"
-
-    monkeypatch.setattr(module, "_publish", lambda **kwargs: commit)
-
-    assert (
-        module.main(
-            [
-                "--dist",
-                str(tmp_path / "dist"),
-                "--receipt",
-                str(tmp_path / "release-receipt.json"),
-                "--source-commit",
-                commit,
-                "--commit-file",
-                str(commit_file),
-            ]
-        )
-        == 0
-    )
-    assert commit_file.read_text(encoding="utf-8") == f"{commit}\n"
-
-
-def test_pages_transaction_pushes_once_only_after_every_gate(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    mode: str,
+    source_commit: str | None,
+    expected_channels: tuple[str, ...],
 ) -> None:
     module = _script("prepare-pages-transaction.py")
     commit = "2" * 40
-    fixed_commit = "3" * 40
     base_commit = "1" * 40
-    events: list[str] = []
     calls: list[list[str]] = []
+    verified: list[tuple[str, ...]] = []
 
     monkeypatch.setattr(module, "ROOT", tmp_path)
     monkeypatch.setattr(module, "_mike_executable", lambda: "mike")
@@ -1036,279 +1087,15 @@ def test_pages_transaction_pushes_once_only_after_every_gate(
             return "final-tree"
         elif arguments == ["git", "rev-parse", "HEAD"]:
             return commit
-        elif arguments[:2] == ["git", "push"]:
-            events.append("push")
         return ""
 
-    def fake_subprocess_run(arguments, **kwargs):
+    def fake_subprocess_run(
+        arguments: list[str], **kwargs: Any
+    ) -> subprocess.CompletedProcess[str]:
         del kwargs
         if arguments[:2] == ["git", "show-ref"]:
             return subprocess.CompletedProcess(arguments, 1, "", "")
         if arguments[:3] == ["git", "worktree", "remove"]:
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        raise AssertionError(f"unexpected subprocess call: {arguments}")
-
-    root_assets = type(
-        "RootAssets",
-        (),
-        {
-            "_source_files": staticmethod(lambda: []),
-            "materialize_immutable_assets": staticmethod(
-                lambda source, checkout: events.append("root-assets") or []
-            ),
-        },
-    )
-    release_assets = type(
-        "ReleaseAssets",
-        (),
-        {
-            "materialize_release_assets": staticmethod(
-                lambda **kwargs: events.append("release-assets")
-            )
-        },
-    )
-    rewrite = type(
-        "Rewrite",
-        (),
-        {
-            "rewrite_pages_candidate_links": staticmethod(
-                lambda checkout, source_commit: events.append("link-rewrite")
-            )
-        },
-    )
-
-    def export_ref(revision: str, output: Path, *, root: Path) -> None:
-        del revision
-        output.relative_to(root)
-        events.append("site-export")
-        for relative in module.REQUIRED_SITE_FILES:
-            path = output / relative
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(relative, encoding="utf-8")
-
-    export_site = type("ExportSite", (), {"export_ref": staticmethod(export_ref)})
-
-    def fake_module(name: str, relative: str):
-        del relative
-        return {
-            "root_assets": root_assets,
-            "release_assets": release_assets,
-            "link_rewrite": rewrite,
-            "export_site": export_site,
-        }[name]
-
-    monkeypatch.setattr(module, "_module", fake_module)
-    monkeypatch.setattr(
-        module,
-        "_verify_fixed_release",
-        lambda checkout: events.append("fixed-release") or fixed_commit,
-    )
-    monkeypatch.setattr(module.subprocess, "run", fake_subprocess_run)
-    monkeypatch.setattr(module, "_run", fake_run)
-
-    published = module._prepare_candidate(
-        mode="stable",
-        candidate="pages-test",
-        dist=tmp_path / "dist",
-        receipt=tmp_path / "release-receipt.json",
-        source_commit=commit,
-    )
-
-    assert published == commit
-    assert events == [
-        "root-assets",
-        "release-assets",
-        "fixed-release",
-        "link-rewrite",
-        "site-export",
-        "fixed-release",
-        "push",
-    ]
-    assert sum(arguments[:2] == ["git", "push"] for arguments in calls) == 1
-    assert [
-        "git",
-        "-c",
-        "user.name=github-actions[bot]",
-        "-c",
-        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
-        "-c",
-        "commit.gpgSign=false",
-        "commit",
-        "--no-verify",
-        "-m",
-        f"Publish verified Pages transaction for {commit}",
-    ] in calls
-    push = next(arguments for arguments in calls if arguments[:2] == ["git", "push"])
-    assert push == ["git", "push", "origin", f"{commit}:gh-pages"]
-
-
-def test_pages_transaction_rerun_with_identical_tree_is_idempotent(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    module = _script("prepare-pages-transaction.py")
-    base_commit = "5" * 40
-    calls: list[list[str]] = []
-    events: list[str] = []
-
-    monkeypatch.setattr(module, "ROOT", tmp_path)
-    monkeypatch.setattr(module, "_mike_executable", lambda: "mike")
-
-    def fake_run(arguments: list[str], *, cwd: Path) -> str:
-        del cwd
-        calls.append(arguments)
-        if arguments[:4] == ["git", "worktree", "add", "--detach"]:
-            Path(arguments[4]).mkdir(parents=True)
-        elif arguments == ["git", "rev-parse", "FETCH_HEAD"]:
-            return base_commit
-        elif arguments == ["git", "status", "--porcelain=v1", "--untracked-files=all"]:
-            return " M index.html"
-        elif arguments == ["git", "rev-parse", f"{base_commit}^{{tree}}"] or arguments == [
-            "git",
-            "write-tree",
-        ]:
-            return "same-tree"
-        elif arguments[:2] == ["git", "push"]:
-            events.append("push")
-        return ""
-
-    def fake_subprocess_run(arguments, **kwargs):
-        del kwargs
-        if arguments[:2] == ["git", "show-ref"]:
-            return subprocess.CompletedProcess(arguments, 1, "", "")
-        if arguments[:3] == ["git", "worktree", "remove"]:
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        raise AssertionError(f"unexpected subprocess call: {arguments}")
-
-    root_assets = type(
-        "RootAssets",
-        (),
-        {
-            "_source_files": staticmethod(lambda: []),
-            "materialize_immutable_assets": staticmethod(
-                lambda source, checkout: events.append("root-assets") or []
-            ),
-        },
-    )
-    release_assets = type(
-        "ReleaseAssets",
-        (),
-        {
-            "materialize_release_assets": staticmethod(
-                lambda **kwargs: events.append("release-assets")
-            )
-        },
-    )
-    rewrite = type(
-        "Rewrite",
-        (),
-        {
-            "rewrite_pages_candidate_links": staticmethod(
-                lambda checkout, source_commit: events.append("link-rewrite")
-            )
-        },
-    )
-
-    def export_ref(revision: str, output: Path, *, root: Path) -> None:
-        assert revision == base_commit
-        output.relative_to(root)
-        events.append("site-export")
-        for relative in module.REQUIRED_SITE_FILES:
-            path = output / relative
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(relative, encoding="utf-8")
-
-    export_site = type("ExportSite", (), {"export_ref": staticmethod(export_ref)})
-
-    def fake_module(name: str, relative: str):
-        del relative
-        return {
-            "root_assets": root_assets,
-            "release_assets": release_assets,
-            "link_rewrite": rewrite,
-            "export_site": export_site,
-        }[name]
-
-    monkeypatch.setattr(module, "_module", fake_module)
-    monkeypatch.setattr(
-        module,
-        "_verify_fixed_release",
-        lambda checkout: events.append("fixed-release") or base_commit,
-    )
-    monkeypatch.setattr(module.subprocess, "run", fake_subprocess_run)
-    monkeypatch.setattr(module, "_run", fake_run)
-
-    published = module._prepare_candidate(
-        mode="stable",
-        candidate="pages-test-rerun",
-        dist=tmp_path / "dist",
-        receipt=tmp_path / "release-receipt.json",
-        source_commit=base_commit,
-    )
-
-    assert published == base_commit
-    assert events == [
-        "root-assets",
-        "release-assets",
-        "fixed-release",
-        "link-rewrite",
-        "site-export",
-        "fixed-release",
-    ]
-    assert not any(arguments[:2] == ["git", "push"] for arguments in calls)
-    assert not any(arguments[:2] == ["git", "commit"] for arguments in calls)
-
-
-def test_pages_transaction_reports_captured_command_stderr(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    module = _script("prepare-pages-transaction.py")
-
-    def fail_run(arguments: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
-        del kwargs
-        raise subprocess.CalledProcessError(
-            1,
-            arguments,
-            output="",
-            stderr="fatal: author identity unknown\n",
-        )
-
-    monkeypatch.setattr(module.subprocess, "run", fail_run)
-
-    with pytest.raises(
-        module.PagesTransactionError,
-        match=r"git commit --amend.*fatal: author identity unknown",
-    ):
-        module._run(["git", "commit", "--amend"], cwd=tmp_path)
-
-
-def test_pages_transaction_gate_failure_never_pushes(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    module = _script("prepare-pages-transaction.py")
-    calls: list[list[str]] = []
-
-    monkeypatch.setattr(module, "ROOT", tmp_path)
-    monkeypatch.setattr(module, "_mike_executable", lambda: "mike")
-
-    def fake_run(arguments: list[str], *, cwd: Path) -> str:
-        del cwd
-        calls.append(arguments)
-        if arguments[:4] == ["git", "worktree", "add", "--detach"]:
-            Path(arguments[4]).mkdir(parents=True)
-        if arguments == ["git", "rev-parse", "FETCH_HEAD"]:
-            return "6" * 40
-        return ""
-
-    def fake_subprocess_run(arguments, **kwargs):
-        del kwargs
-        if arguments[:2] == ["git", "show-ref"]:
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        if arguments[:3] == ["git", "worktree", "remove"]:
-            return subprocess.CompletedProcess(arguments, 0, "", "")
-        if arguments[:3] == ["git", "branch", "-D"]:
             return subprocess.CompletedProcess(arguments, 0, "", "")
         raise AssertionError(f"unexpected subprocess call: {arguments}")
 
@@ -1321,34 +1108,161 @@ def test_pages_transaction_gate_failure_never_pushes(
         },
     )
 
-    def reject_release(**kwargs) -> None:
-        del kwargs
-        raise module.PagesTransactionError("release receipt gate failed")
+    class InstallLinks:
+        @staticmethod
+        def verify_pages_install_links(
+            site: Path,
+            *,
+            version: str,
+            channels: tuple[str, ...],
+        ) -> int:
+            del site
+            assert version == "0.1.0"
+            verified.append(tuple(channels))
+            return 1
 
-    release_assets = type(
-        "ReleaseAssets",
-        (),
-        {"materialize_release_assets": staticmethod(reject_release)},
-    )
+    def export_ref(revision: str, output: Path, *, root: Path) -> None:
+        assert revision == commit
+        output.relative_to(root)
+        for relative in module.REQUIRED_SITE_FILES:
+            target = output / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(relative, encoding="utf-8")
 
-    def fake_module(name: str, relative: str):
-        del relative
-        return {
-            "root_assets": root_assets,
-            "release_assets": release_assets,
-        }[name]
-
-    monkeypatch.setattr(module, "_module", fake_module)
+    export_site = type("ExportSite", (), {"export_ref": staticmethod(export_ref)})
+    modules = {
+        "root_assets": root_assets,
+        "install_links": InstallLinks,
+        "export_site": export_site,
+    }
+    monkeypatch.setattr(module, "_module", lambda name, relative: modules[name])
     monkeypatch.setattr(module.subprocess, "run", fake_subprocess_run)
     monkeypatch.setattr(module, "_run", fake_run)
 
-    with pytest.raises(module.PagesTransactionError, match="receipt gate failed"):
-        module._prepare_candidate(
-            mode="stable",
-            candidate="pages-test",
-            dist=tmp_path / "dist",
-            receipt=tmp_path / "release-receipt.json",
-            source_commit="4" * 40,
-        )
+    published = module._prepare_candidate(
+        mode=mode,
+        candidate=f"pages-test-{mode}",
+        source_commit=source_commit,
+    )
 
-    assert not any(arguments[:2] == ["git", "push"] for arguments in calls)
+    assert published == commit
+    assert verified == [expected_channels, expected_channels]
+    pushes = [arguments for arguments in calls if arguments[:2] == ["git", "push"]]
+    assert pushes == [["git", "push", "origin", f"{commit}:gh-pages"]]
+
+
+OLD_PAGES_LINK = "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/" + WHEEL_NAME
+
+
+def _old_pages_page() -> str:
+    return f'<html><body><a href="{OLD_PAGES_LINK}">{OLD_PAGES_LINK}</a></body></html>'
+
+
+def _new_pages_page() -> str:
+    return f"<html><body>Download from GitHub Releases <code>{WHEEL_NAME}</code></body></html>"
+
+
+def _write_channel(repository: Path, channel: str, payload: str) -> None:
+    for relative in (
+        f"{channel}/index.html",
+        f"{channel}/zh/index.html",
+        f"{channel}/installation/index.html",
+        f"{channel}/zh/installation/index.html",
+    ):
+        path = repository / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(payload, encoding="utf-8")
+
+
+def _create_mixed_pages_repository(repository: Path) -> None:
+    repository.mkdir(parents=True, exist_ok=True)
+    (repository / "index.html").write_text("documentation index", encoding="utf-8")
+    (repository / "versions.json").write_text(
+        json.dumps(
+            [
+                {"version": "dev", "title": "dev", "aliases": []},
+                {"version": "0.1.0", "title": "0.1.0", "aliases": ["latest"]},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    for channel in ("dev", "0.1.0", "latest"):
+        _write_channel(repository, channel, _old_pages_page())
+    _init_git_repository(repository)
+    _git(repository, "add", ".")
+    _git(repository, "commit", "-qm", "legacy mixed documentation channels")
+
+
+def _replace_pages_channel(repository: Path, channels: tuple[str, ...], payload: str) -> None:
+    for channel in channels:
+        _write_channel(repository, channel, payload)
+        _git(repository, "add", channel)
+    _git(repository, "commit", "-qm", f"render {','.join(channels)} documentation")
+
+
+def test_pages_mixed_channel_migration_preserves_inherited_channels(tmp_path: Path) -> None:
+    exporter = _script("export-pages-site.py")
+    links = _script("verify-pages-install-links.py")
+
+    dev_repository = tmp_path / "dev-update"
+    _create_mixed_pages_repository(dev_repository)
+    dev_export = dev_repository / ".pages-artifact"
+    exporter.export_ref("HEAD", dev_export, root=dev_repository)
+    with pytest.raises(links.PagesInstallLinkError, match="retired installation reference"):
+        links.verify_pages_install_links(dev_export, channels=("dev",))
+    preserved_stable = {
+        relative: (dev_export / relative).read_text(encoding="utf-8")
+        for relative in (
+            "0.1.0/installation/index.html",
+            "latest/zh/installation/index.html",
+        )
+    }
+
+    _replace_pages_channel(dev_repository, ("dev",), _new_pages_page())
+    exporter.export_ref("HEAD", dev_export, root=dev_repository)
+    assert links.verify_pages_install_links(dev_export, channels=("dev",)) == 4
+    with pytest.raises(links.PagesInstallLinkError, match="retired installation reference"):
+        links.verify_pages_install_links(dev_export, channels=("0.1.0", "latest"))
+    for relative, payload in preserved_stable.items():
+        assert (dev_export / relative).read_text(encoding="utf-8") == payload
+
+    stable_repository = tmp_path / "stable-update"
+    _create_mixed_pages_repository(stable_repository)
+    stable_export = stable_repository / ".pages-artifact"
+    _replace_pages_channel(stable_repository, ("0.1.0", "latest"), _new_pages_page())
+    exporter.export_ref("HEAD", stable_export, root=stable_repository)
+    assert (
+        links.verify_pages_install_links(
+            stable_export,
+            channels=("0.1.0", "latest"),
+        )
+        == 8
+    )
+    with pytest.raises(links.PagesInstallLinkError, match="retired installation reference"):
+        links.verify_pages_install_links(stable_export, channels=("dev",))
+    assert (stable_export / "dev/installation/index.html").read_text(encoding="utf-8") == (
+        _old_pages_page()
+    )
+    assert (stable_export / "dev/zh/installation/index.html").is_file()
+
+
+def test_publish_helper_enforces_distribution_gate_before_any_gh_call(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assets = _release_assets(tmp_path)
+    module = _script("publish-github-release.py")
+
+    def forbidden_gh(arguments: list[str], *, cwd: Path | None = None) -> str:
+        del cwd
+        raise AssertionError(f"gh was called before distribution admission: {arguments}")
+
+    monkeypatch.setattr(module, "_run_gh", forbidden_gh)
+    with pytest.raises(RuntimeError, match="public release is blocked"):
+        module.publish_release(
+            assets=assets,
+            tag="v0.1.0",
+            source_commit="a" * 40,
+            repository="QuaSiMoDooooo/glycornascout",
+            root=ROOT,
+        )

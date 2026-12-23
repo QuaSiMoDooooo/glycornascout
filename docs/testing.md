@@ -8,7 +8,7 @@ pytest
 
 Coverage includes:
 
-- 12-workflow catalog and 84 core combinations;
+- 13 public workflows, 12 native adapters, and 84 core combinations;
 - YAML schema and design rules;
 - species aliases and explicit auto-build plans;
 - runtime layout validation;
@@ -45,10 +45,11 @@ with `actions/upload-pages-artifact` and `actions/deploy-pages`. Development
 updates only rebuild `dev`; the alias repair selects the newest stable semantic
 release for `latest`.
 
-The `release/0.1.0` branch runs the same shared wheel gate before it can rebuild
-the stable documentation or move `latest`. Its tests reject a branch whose path
-does not match package metadata and place artifact staging after all strict
-documentation checks.
+The tag workflow runs the same shared wheel gate before publishing a GitHub
+Release. Stable documentation and `latest` update only after that Release job
+succeeds for the exact tag commit. Release publication has its own
+`contents: write` permission; build and wheel-gate jobs remain read-only, and no
+job calls PyPI or TestPyPI.
 
 ```bash
 python scripts/export-pages-site.py --branch gh-pages --output .pages-artifact
@@ -125,9 +126,10 @@ all 84 workflow/species planning combinations or production Web activation.
 
 ## Release artifact receipt
 
-The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12 and
+The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12, and
 3.13, then uploads the same bytes as `verified-dist` together with a receipt
-bound to `0.1.0`, the source commit and both SHA-256 values:
+bound to version `0.1.0`, Python `>=3.11,<3.14`, the source commit, sizes, and
+SHA-256 values:
 
 ```bash
 python scripts/verify-release-artifacts.py \
@@ -136,25 +138,40 @@ python scripts/verify-release-artifacts.py \
   --source-commit "$(git rev-parse HEAD)"
 ```
 
-The publication job downloads only the sealed artifact and receipt, rejects any
-tag other than `v0.1.0`, and verifies the hashes immediately before the PyPI
-action. This repository does not upload to PyPI as part of documentation
-deployment. The Pages release job repeats the receipt verification and stages
-the same bytes under `assets/dist/0.1.0/`:
+The `publish-release` job downloads only the sealed artifacts and receipt,
+rejects tags other than `v0.1.0`, and verifies the bytes before preparing the
+GitHub Release asset directory. `scripts/prepare-github-release.py` adds the
+checksum manifest, versioned receipt, and rendered release notes:
 
 ```bash
-python scripts/verify-release-artifacts.py \
+python scripts/check-release-distribution.py --mode staging
+python scripts/prepare-github-release.py \
   --dist verified-dist \
   --receipt release-receipt/release-receipt.json \
+  --tag v0.1.0 \
   --source-commit "$(git rev-parse HEAD)" \
-  --stage-pages-dir .pages-artifact
+  --output release-assets
 ```
 
-The production workflow uses `prepare-pages-transaction.py` to assemble the
-fixed version, immutable commit URL, all aliases and the complete Mike site in
-one candidate commit. It verifies the candidate tree before the only
-non-force `git push`. Re-running the same commit and bytes is idempotent;
-different bytes under the same immutable commit fail before deployment.
+The distribution gate fails in publish mode while any component in
+`contracts/release-distribution.json` is blocked. Staging mode reports the same
+record without stopping candidate verification. `publish-github-release.py`
+also runs this gate itself before any `git` or `gh` call, so invoking the helper
+directly cannot bypass workflow admission. The helper creates a draft for the
+exact tag, verifies every remote asset by SHA-256, and sets the draft public
+only after the full asset set matches. A later run reuses an identical published
+release; a changed asset fails without overwrite.
+
+Stable documentation runs only after the GitHub Release job succeeds. The Pages
+transaction no longer receives or embeds distribution files. A development
+transaction strictly checks rebuilt `dev` pages while preserving inherited
+`0.1.0`/`latest` channels. A stable transaction strictly checks `0.1.0` and
+`latest` while preserving inherited `dev`; every required channel entry must
+remain present. Updated channels must use GitHub Releases guidance and contain
+no retired Pages wheel or PyPI route before the single non-force `git push`.
+Re-running identical content is idempotent. If publication succeeds and Pages
+fails, rerun the same tag workflow or failed documentation job: the release job
+reuses the verified public assets and the Pages transaction retries.
 
 ## Full FASTQ acceptance
 

@@ -6,11 +6,21 @@ local filesystem.
 
 ## 1. Install dependencies and native tools
 
+GitHub Releases is the official installation channel, and `v0.1.0` has not
+been published yet. Build the current preview wheel from source:
+
 ```bash
-python -m pip install "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+git clone https://github.com/QuaSiMoDooooo/glycornascout.git
+cd glycornascout
+python -m pip install --upgrade pip build
+python -m build --wheel
+python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
+
+See [Installation](installation.md) for the download commands after the Release
+is published.
 
 `doctor` returns status 1 when any required component is missing. Resolve every
 `missing` or `invalid` row before starting a full FASTQ analysis.
