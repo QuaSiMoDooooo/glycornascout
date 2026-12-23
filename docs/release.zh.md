@@ -2,9 +2,9 @@
 
 ## 分发渠道
 
-GitHub Releases 是正式 package 分发渠道。每个 Release 提供版本化 wheel、source distribution、`SHA256SUMS`、release notes 以及绑定源码提交的 JSON 回执。GitHub Pages 只托管中英文帮助文档。
+GitHub Releases 是唯一正式的 package 分发渠道。每个 Release 提供版本化 wheel、source distribution、`SHA256SUMS`、release notes 以及绑定源码提交的 JSON 回执。GitHub Pages 只托管中英文帮助文档。
 
-PyPI 与 TestPyPI 不再是发布目标。任何 workflow、tag、branch、手动触发或可复用 workflow 都不会调用 PyPI 上传 action。追加式过程日志保留历史原貌。
+PyPI、TestPyPI 与 Bioconda 都不是 package 分发或发布目标。仓库不包含 Bioconda recipe，任何 workflow、tag、branch、手动触发或可复用 workflow 都不会调用 PyPI 上传 action，也不会构建 Bioconda package。追加式过程日志保留历史原貌。
 
 ## 版本策略
 
@@ -121,9 +121,9 @@ python scripts/verify-versioned-docs.py
 
 该检查在临时仓库构建 `dev`、`0.1.1` 和 `latest`，核对中英文路由、canonical 与语言切换。正式事务在全部检查通过后用一次非强推更新 Pages，并以内容地址保存不可变根资产。
 
-## Bioconda
+## 排除的分发渠道
 
-Bioconda 属于独立待处理项。仓库中的 `recipes/meta.yaml` 仍记录原 PyPI sdist 地址与 checksum，且不在 GitHub Release 发布路径内。提交 Bioconda recipe 前，需把 source 块替换为已核验的 GitHub Release sdist URL 与 checksum，重新评估随包原生运行时对 noarch／平台约束的要求，并在干净 Bioconda 环境中测试 recipe。
+本项目不提供 Bioconda package。历史 recipe 及其候选构建 helper 已直接移除，不会改写为 GitHub Release recipe；PyPI 与 TestPyPI 也一并排除。用户只从 GitHub Releases 安装版本化制品，GitHub Pages 仅提供文档，不是 package 下载渠道。
 
 ## 容器
 

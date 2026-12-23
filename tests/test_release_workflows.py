@@ -715,9 +715,25 @@ def test_publish_workflow_removes_pypi_paths_and_isolates_release_writes() -> No
             "twine upload",
             "files.pythonhosted.org",
             "test.pypi.org",
+            "bioconda",
+            "update-conda-recipe",
         ):
             assert forbidden not in text, (path.name, forbidden)
     assert not (WORKFLOWS / "stable-docs.yml").exists()
+
+
+def test_public_distribution_excludes_bioconda_and_other_package_channels() -> None:
+    assert not (ROOT / "recipes/meta.yaml").exists()
+    assert not (ROOT / "scripts/update-conda-recipe.py").exists()
+    for relative in ("README.md", "docs/installation.md", "docs/installation.zh.md"):
+        text = (ROOT / relative).read_text(encoding="utf-8").casefold()
+        assert "bioconda" not in text, relative
+        assert "pip install glycornascout" not in text, relative
+    for relative in ("docs/release.md", "docs/release.zh.md"):
+        text = (ROOT / relative).read_text(encoding="utf-8")
+        assert "Bioconda" in text, relative
+        assert "pending" not in text.casefold(), relative
+        assert "待处理" not in text, relative
 
 
 def test_ci_and_publish_run_the_root_format_gate() -> None:

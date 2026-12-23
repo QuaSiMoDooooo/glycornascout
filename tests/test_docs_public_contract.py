@@ -171,7 +171,8 @@ def test_python_minimum_matches_runtime_ci_packaging_and_docs() -> None:
         assert expected_matrix in text
         assert '"3.10"' not in text
 
-    for relative in ("environment.yml", "recipes/meta.yaml"):
+    assert not (ROOT / "recipes/meta.yaml").exists()
+    for relative in ("environment.yml",):
         normalized = re.sub(r"\s+", "", (ROOT / relative).read_text(encoding="utf-8").casefold())
         assert "python>=3.11,<3.14" in normalized
     for relative in ("docs/installation.md", "docs/installation.zh.md"):
@@ -378,7 +379,6 @@ def test_public_repository_identity_is_consistent() -> None:
         "CITATION.cff",
         "mkdocs.yml",
         "pyproject.toml",
-        "recipes/meta.yaml",
         "docs/troubleshooting.md",
         "docs/troubleshooting.zh.md",
     )

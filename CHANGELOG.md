@@ -23,6 +23,10 @@ No unreleased changes after the `v0.1.1` release candidate.
 
 ### Changed
 
+- Remove the legacy Bioconda recipe and recipe-update helper so GitHub
+  Releases is the only package distribution channel. Installation and release
+  documentation no longer present Bioconda, PyPI, or TestPyPI as pending
+  publication or installation routes.
 - Remove the bundled CISBP-RNA 2.00 archive from wheel, sdist, source snapshots
   and rendered documentation. The distribution contract now classifies
   CISBP-RNA as a forbidden-to-redistribute external resource while retaining

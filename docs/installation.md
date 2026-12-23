@@ -203,17 +203,6 @@ against the Web implementation. If an explicit runtime is requested but is
 invalid, the package reports an error; it never falls back silently to bundled
 or cached sources.
 
-## Conda package
-
-A Bioconda recipe is an independent pending item and is not a GitHub Release installation channel. Until a recipe is accepted, create the Python environment and install the downloaded release wheel:
-
-```bash
-conda create -n glycornascout python=3.11
-conda activate glycornascout
-python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout bootstrap --execute
-```
-
 ## Container
 
 The source distribution includes a Dockerfile for development checks:

@@ -2,14 +2,16 @@
 
 ## Distribution channels
 
-GitHub Releases is the official package distribution channel. A release
+GitHub Releases is the only official package distribution channel. A release
 provides the versioned wheel, source distribution, `SHA256SUMS`, release notes,
 and a JSON receipt bound to the source commit. GitHub Pages hosts the English
 and Chinese documentation only.
 
-PyPI and TestPyPI are not publication targets. No workflow, tag, branch, manual
-dispatch, or reusable workflow calls a PyPI upload action. Historical process
-logs retain their original wording.
+PyPI, TestPyPI, and Bioconda are not package distribution or publication
+targets. The repository contains no Bioconda recipe, and no workflow, tag,
+branch, manual dispatch, or reusable workflow calls a PyPI upload action or
+builds a Bioconda package. Historical process logs retain their original
+wording.
 
 ## Version policy
 
@@ -190,14 +192,13 @@ verifies bilingual routes, canonical links, and language switching. The
 production transaction uses one non-force Pages push after all checks and
 content-addresses the immutable root assets.
 
-## Bioconda
+## Excluded package channels
 
-Bioconda remains an independent pending item. The checked-in `recipes/meta.yaml`
-still records the former PyPI sdist URL and checksum, and is not part of the
-GitHub Release publication path. Before submitting a Bioconda recipe, update
-the source block to the verified GitHub Release sdist URL and checksum, review
-the noarch/platform constraints for the bundled native wheel runtime, and test
-the recipe in a clean Bioconda environment.
+This project does not provide a Bioconda package. The legacy recipe and its
+candidate-build helper were removed rather than redirected to GitHub Releases.
+PyPI and TestPyPI are likewise excluded. Users install versioned artifacts
+only from GitHub Releases; GitHub Pages serves documentation and is not a
+package download channel.
 
 ## Container
 

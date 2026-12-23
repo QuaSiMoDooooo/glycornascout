@@ -171,17 +171,6 @@ Python 解释器绑定到同一 prefix；只有显式设置 `GLYCORNASCOUT_PYTHO
 变量只用于与 Web 实现做开发对照。显式运行时无效时，package 会直接报错，不会静默
 回退到 bundled 或缓存来源。
 
-## Conda 包
-
-Bioconda recipe 是独立待处理项，不属于 GitHub Release 的正式安装渠道。在 recipe 通过审核前，请创建 Python 环境并安装已下载的发布 wheel：
-
-```bash
-conda create -n glycornascout python=3.11
-conda activate glycornascout
-python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout bootstrap --execute
-```
-
 ## 容器
 
 源码分发包包含用于开发检查的 Dockerfile：
