@@ -5,22 +5,25 @@
 
 ## 1. 安装依赖与原生工具
 
-GitHub Releases 是正式安装渠道；`v0.1.0` 尚未发布。当前可先从源码构建候选 wheel：
+GitHub Releases 是正式安装渠道；`v0.1.1` 尚未发布。当前可先从源码构建候选 wheel：
 
 ```bash
 git clone https://github.com/QuaSiMoDooooo/glycornascout.git
 cd glycornascout
 python -m pip install --upgrade pip build
 python -m build --wheel
-python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
+此前 Pages 上的 `0.1.0` 预览 wheel 来自 12 流程修订。
+
 正式 Release 发布后的下载方式见[安装](installation.md)。
 
 任一必需组件缺失时，`doctor` 返回状态 1。开始完整 FASTQ 分析前，请解决全部
-`missing` 或 `invalid` 项。
+必需项中的 `missing` 或 `invalid` 项。可选 `motif_resources` 行会报告
+CISBP-RNA 库可用性，但不使核心环境检查失败。
 
 ## 2. 使用随包公开结果验证 wheel
 
@@ -210,7 +213,16 @@ glycornascout tool \
 
 省略 `--sequence-scope reference` 时分析精确候选序列，默认值为 `candidate`。
 
-RNA 级 motif：
+AME 和 FIMO 需要本地准备的 CISBP-RNA 2.00 库。请从
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
+下载官方 Build 2.00 的 RBP info 与 PWMs，并准备 Human 库：
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+命令接受官方合并 ZIP 或其解压目录。仅运行 STREME 时传入
+`--motif-methods streme`，不需要 motif 库。RNA 级 motif 分析：
 
 ```bash
 glycornascout tool \

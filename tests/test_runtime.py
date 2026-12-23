@@ -19,6 +19,7 @@ import glycornascout.bootstrap as bootstrap_module
 import glycornascout.native_tools as native_tools_module
 import glycornascout.runtime as runtime_module
 from glycornascout.errors import DependencyError
+from glycornascout.motif_library import prepare_motif_library
 from glycornascout.runtime import RuntimePaths, activated_runtime, discover_runtime, doctor
 
 
@@ -61,6 +62,20 @@ def _regular_member(name: str) -> tarfile.TarInfo:
     info.mode = 0o644
     info.mtime = 0
     return info
+
+
+def _official_motif_source(path: Path) -> Path:
+    (path / "pwms").mkdir(parents=True, exist_ok=True)
+    (path / "RBP_Information.txt").write_text(
+        "Motif_ID\tRBP_Status\tRBP_Species\tRBP_Name\tMSource_Type\n"
+        "M001_2.00\tD\tHomo_sapiens\tExample RBP\tPBM\n",
+        encoding="utf-8",
+    )
+    (path / "pwms/M001_2.00.txt").write_text(
+        "Pos\tA\tC\tG\tU\n1\t0.25\t0.25\t0.25\t0.25\n",
+        encoding="utf-8",
+    )
+    return path
 
 
 def test_materialize_runtime_is_atomic_across_processes(tmp_path: Path) -> None:
@@ -588,79 +603,14 @@ def test_activated_runtime_serializes_concurrent_process_state(tmp_path: Path) -
     assert maximum == 1
 
 
-def test_materialize_motif_resources_is_idempotent_and_recovers_tampering(
+def test_runtime_motif_resources_does_not_materialize_a_bundled_archive(
     tmp_path: Path,
 ) -> None:
-    archive = tmp_path / "motif-resources.tar.gz"
-    _write_tar_gz(
-        archive,
-        [
-            (_regular_member("catalog.json"), b'{"schema_version": 1}\n'),
-            (_regular_member("libraries/example.meme"), b"MEME version 5\n"),
-        ],
-    )
-    destination = tmp_path / "motif-resources"
-
-    runtime_module._materialize_motif_resources(archive, destination)
-    marker = destination / runtime_module._MOTIF_RESOURCES_MARKER
-    first_marker = marker.read_bytes()
-    first_mtime = marker.stat().st_mtime_ns
-
-    runtime_module._materialize_motif_resources(archive, destination)
-    assert marker.read_bytes() == first_marker
-    assert marker.stat().st_mtime_ns == first_mtime
-
-    (destination / "catalog.json").write_text("tampered", encoding="utf-8")
-    runtime_module._materialize_motif_resources(archive, destination)
-    assert json.loads((destination / "catalog.json").read_text(encoding="utf-8")) == {
-        "schema_version": 1
-    }
-
-
-def test_materialize_motif_resources_rejects_path_escape(tmp_path: Path) -> None:
-    archive = tmp_path / "motif-resources.tar.gz"
-    _write_tar_gz(
-        archive,
-        [
-            (_regular_member("../escaped.txt"), b"escape"),
-        ],
-    )
-    destination = tmp_path / "motif-resources"
-
-    with pytest.raises(DependencyError, match="unsafe path"):
-        runtime_module._materialize_motif_resources(archive, destination)
-
-    assert not destination.exists()
-    assert not (tmp_path / "escaped.txt").exists()
-
-
-def test_materialize_motif_resources_rejects_non_regular_member(tmp_path: Path) -> None:
-    archive = tmp_path / "motif-resources.tar.gz"
-    link = tarfile.TarInfo("libraries/example.meme")
-    link.type = tarfile.SYMTYPE
-    link.linkname = "../../outside"
-    _write_tar_gz(archive, [(link, None)])
-
-    with pytest.raises(DependencyError, match="non-regular member"):
-        runtime_module._materialize_motif_resources(
-            archive,
-            tmp_path / "motif-resources",
-        )
-
-    assert not (tmp_path / "motif-resources").exists()
-
-
-def test_runtime_motif_resources_materializes_bundled_archive(tmp_path: Path) -> None:
     webserver = tmp_path / "webserver"
     runtime_directory = webserver / "runtime"
     runtime_directory.mkdir(parents=True)
-    _write_tar_gz(
-        runtime_directory / runtime_module._MOTIF_RESOURCES_ARCHIVE,
-        [
-            (_regular_member("catalog.json"), b'{"schema_version": 1}\n'),
-            (_regular_member("libraries/example.meme"), b"MEME version 5\n"),
-        ],
-    )
+    archive = runtime_directory / "motif-resources.tar.gz"
+    archive.write_bytes(b"legacy bytes are not materialized")
     runtime = RuntimePaths(
         project_root=tmp_path,
         pipeline_root=tmp_path,
@@ -673,9 +623,9 @@ def test_runtime_motif_resources_materializes_bundled_archive(tmp_path: Path) ->
 
     resource = runtime.motif_resources
 
-    assert resource == tmp_path / "motif-resources"
-    assert (resource / "catalog.json").is_file()
-    assert (resource / "libraries/example.meme").is_file()
+    assert resource == webserver / "runtime/motif-resources"
+    assert not (tmp_path / "motif-resources").exists()
+    assert archive.read_bytes() == b"legacy bytes are not materialized"
 
 
 def test_doctor_reports_binary_status(tmp_path: Path, monkeypatch) -> None:
@@ -705,13 +655,7 @@ def test_doctor_reports_binary_status(tmp_path: Path, monkeypatch) -> None:
     (registry / "registry.json").write_text("{}", encoding="utf-8")
     tool_prefix = tmp_path / "tools"
     tool_prefix.mkdir()
-    motif_resources = webserver / "runtime/motif-resources"
-    (motif_resources / "libraries").mkdir(parents=True)
-    (motif_resources / "catalog.json").write_text('{"schema_version": 1}', encoding="utf-8")
-    (motif_resources / "libraries/example.meme").write_text(
-        "MEME version 5\n",
-        encoding="utf-8",
-    )
+    monkeypatch.setenv("GLYCORNASCOUT_HOME", str(tmp_path / "cache"))
     runtime = RuntimePaths(
         project_root=tmp_path,
         pipeline_root=tmp_path,
@@ -755,8 +699,31 @@ def test_doctor_reports_binary_status(tmp_path: Path, monkeypatch) -> None:
             stderr="",
         ),
     )
+    missing_checks = doctor(runtime)
+    motif_missing = next(check for check in missing_checks if check["name"] == "motif_resources")
+    assert motif_missing["status"] == "missing"
+    assert motif_missing["required"] is False
+    assert all(
+        check["status"] == "ok" for check in missing_checks if check["name"] != "motif_resources"
+    )
+
+    prepared = prepare_motif_library(
+        "human",
+        _official_motif_source(tmp_path / "motif-source"),
+    )
     checks = doctor(runtime)
     assert all(check["status"] == "ok" for check in checks)
     assert all("remediation" in check for check in checks)
-    assert any(check["name"] == "motif_resources" for check in checks)
+    motif_check = next(check for check in checks if check["name"] == "motif_resources")
+    assert motif_check["required"] is False
     assert any(check["name"] == "native_python_imports" for check in checks)
+
+    manifest_path = Path(str(prepared["path"])) / "manifest.json"
+    manifest_path.write_text("{}", encoding="utf-8")
+    invalid_checks = doctor(runtime)
+    motif_invalid = next(check for check in invalid_checks if check["name"] == "motif_resources")
+    assert motif_invalid["status"] == "invalid"
+    assert motif_invalid["required"] is False
+    assert all(
+        check["status"] == "ok" for check in invalid_checks if check.get("required") is not False
+    )

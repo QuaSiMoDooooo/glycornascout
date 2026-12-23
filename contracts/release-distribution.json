@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "components": [
     {
       "id": "wga-collapse-fastq",
@@ -24,18 +24,18 @@
     },
     {
       "id": "cisbp-rna-2.00-motif-resources",
-      "status": "blocked",
-      "license": "Unresolved redistribution terms",
-      "basis": "The upstream bulk archive contains no license or redistribution statement, and no written permission is recorded in the repository.",
-      "decision": "Obtain written redistribution permission from the rights holder or replace/remove the bundled CISBP-RNA archive before public release.",
+      "status": "external",
+      "redistribution": "forbidden",
+      "license": "Not redistributed by GlycoRNAScout; users prepare libraries from official CISBP-RNA 2.00 downloads",
+      "basis": "The complete bulk archive has no documented redistribution permission. GlycoRNAScout ships no CISBP-RNA catalog, PFM archive, MEME library or derived library data; local preparation reads a user-supplied official ZIP or extracted directory into an external cache.",
+      "decision": "Keep CISBP-RNA data outside all package and documentation artifacts. Reject any wheel, sdist, source resource tree or rendered site containing motif-resources.tar.gz, packaged motif libraries or MEME libraries.",
+      "previous_bundled_review": {
+        "status": "blocked",
+        "archive_sha256": "3daba3c872f6e5889663fa6c096983893b436c7f0430adf1913b7b56aaafc3c6",
+        "resolve_by": "Remove the bundled archive and prevent its reintroduction."
+      },
       "evidence": [
         "THIRD_PARTY_NOTICES.md"
-      ],
-      "files": [
-        {
-          "path": "src/glycornascout/resources/native-runtime/web/runtime/motif-resources.tar.gz",
-          "sha256": "3daba3c872f6e5889663fa6c096983893b436c7f0430adf1913b7b56aaafc3c6"
-        }
       ]
     }
   ]

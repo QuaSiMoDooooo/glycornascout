@@ -9,11 +9,9 @@
 from __future__ import annotations
 
 import argparse
-import gzip
 import hashlib
 import json
 import shutil
-import tarfile
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -87,42 +85,6 @@ def _copy_web_support(source: Path, target: Path) -> int:
         _copy_file(path, target / path.relative_to(source))
         copied += 1
     return copied
-
-
-def _write_motif_resources_archive(source: Path, target: Path) -> int:
-    """Package the read-only motif catalogue and libraries reproducibly."""
-    if not source.is_dir():
-        raise FileNotFoundError(source)
-    files = sorted(
-        path
-        for path in source.rglob("*")
-        if path.is_file()
-        and (
-            path.relative_to(source).as_posix() == "catalog.json"
-            or path.relative_to(source).parts[0] == "libraries"
-        )
-    )
-    if not files or not (source / "catalog.json").is_file():
-        raise ValueError("Motif resources require catalog.json and library files")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with (
-        target.open("wb") as raw,
-        gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed,
-        tarfile.open(fileobj=compressed, mode="w", format=tarfile.PAX_FORMAT) as archive,
-    ):
-        for path in files:
-            relative = path.relative_to(source).as_posix()
-            info = tarfile.TarInfo(relative)
-            info.size = path.stat().st_size
-            info.mode = 0o644
-            info.mtime = 0
-            info.uid = 0
-            info.gid = 0
-            info.uname = ""
-            info.gname = ""
-            with path.open("rb") as stream:
-                archive.addfile(info, stream)
-    return len(files)
 
 
 def _write_scientific_package_init(destination: Path) -> None:
@@ -321,10 +283,6 @@ def sync(
             else:
                 raise FileNotFoundError(source)
             support_counts[name] = copied
-        support_counts["motif_resources_archive_files"] = _write_motif_resources_archive(
-            web_root / "runtime/motif-resources",
-            temporary / "web/runtime/motif-resources.tar.gz",
-        )
         unified_count = _copy_unified_sources(
             unified_root / "03-workflow-templates/main/src",
             temporary / "unified/03-workflow-templates/main/src",

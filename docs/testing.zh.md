@@ -35,11 +35,11 @@ python scripts/verify-release-artifacts.py --dist dist
 python scripts/verify-versioned-docs.py
 ```
 
-该检查使用临时 Git 仓库构建 `0.1.0` 和指向它的 `latest` copy alias，将
+该检查使用临时 Git 仓库构建 `0.1.1` 和指向它的 `latest` copy alias，将
 `latest` 设为默认版本，并确认两个版本路径都包含英文和中文页面。本地检查不会
 推送分支。
 
-Mike 在 `gh-pages` 中维护 `dev`、`0.1.0` 与历史版本的数据。工作流把这份数据
+Mike 在 `gh-pages` 中维护 `dev`、`0.1.1` 与历史 `0.1.0` 版本的数据。工作流把这份数据
 安全导出为 `.pages-artifact`，再通过 `actions/upload-pages-artifact` 和
 `actions/deploy-pages` 正式部署。开发更新只重建 `dev`；别名修复会把 `latest`
 指向最新正式语义版本。
@@ -74,7 +74,7 @@ test -f site/zh/search/search_index.json
 - 每个导航页都有对应 `.zh.md`；
 - 两种语言的导航和搜索索引可用；
 - 语言按钮从当前页面切换到对应语言；
-- Mike 的 `dev`、`0.1.0` 和 `latest` 下均保留语言路径；
+- Mike 的 `dev`、`0.1.1` 和 `latest` 下均保留语言路径；
 - 桌面与移动端都能打开语言切换菜单。
 
 ## 原生合同测试
@@ -121,7 +121,7 @@ Motif 下游合同。package 快照自检与跨仓库一致性检查分别记录
 ## 发布工件回执
 
 共享 wheel gate 在 Python 3.11、3.12、3.13 上验证 wheel 与 sdist，然后上传同名
-字节为 `verified-dist`，并附上绑定 `0.1.0` 版本、Python `>=3.11,<3.14`、源码提交、
+字节为 `verified-dist`，并附上绑定 `0.1.1` 版本、Python `>=3.11,<3.14`、源码提交、
 文件大小与 SHA-256 的回执：
 
 ```bash
@@ -131,7 +131,7 @@ python scripts/verify-release-artifacts.py \
   --source-commit "$(git rev-parse HEAD)"
 ```
 
-`publish-release` job 只下载封存工件与回执，拒绝 `v0.1.0` 之外的 tag，并在准备
+`publish-release` job 只下载封存工件与回执，拒绝 `v0.1.1` 之外的 tag，并在准备
 GitHub Release 资产前再次校验字节。`scripts/prepare-github-release.py` 会生成
 checksum 清单、版本化回执与发布说明：
 
@@ -140,21 +140,22 @@ python scripts/check-release-distribution.py --mode staging
 python scripts/prepare-github-release.py \
   --dist verified-dist \
   --receipt release-receipt/release-receipt.json \
-  --tag v0.1.0 \
+  --tag v0.1.1 \
   --source-commit "$(git rev-parse HEAD)" \
   --output release-assets
 ```
 
-只要 `contracts/release-distribution.json` 中仍有 `blocked` 组件，分发门禁就会在
-publish 模式 fail-closed；staging 模式会报告同一记录，但允许候选构建继续验证。
-`publish-github-release.py` 自身也会在任何 `git` 或 `gh` 调用前执行该门禁，因此不能
-通过直接运行 helper 绕过 workflow 准入。helper 为精确 tag 创建 draft，逐个回读并用
-SHA-256 校验远程资产；只有完整资产集合一致后才公开。后续运行只复用摘要完全一致的
-已公开 Release；资产变化会失败且不会覆盖。
+分发门禁把 CISBP-RNA 2.00 记录为禁止再分发的外部组件，并拒绝候选源码树、分发
+制品和渲染后的文档站点中出现官方表、PWMs、ZIP/归档或旧 motif 载荷。只要仍有
+`blocked` 组件，publish 模式也会 fail-closed。`publish-github-release.py` 自身也会在
+任何 `git` 或 `gh` 调用前执行该门禁，因此不能通过直接运行 helper 绕过 workflow
+准入。helper 为精确 tag 创建 draft，逐个回读并用 SHA-256 校验远程资产；只有完整
+资产集合一致后才公开。后续运行只复用摘要完全一致的已公开 Release；资产变化会失败
+且不会覆盖。
 
 稳定文档只在该 GitHub Release job 成功后运行。Pages 事务不再接收或嵌入分发文件；
-开发事务严格校验重建的 `dev` 页面，同时保留继承的 `0.1.0`/`latest` 渠道；稳定事务
-严格校验 `0.1.0` 与 `latest`，同时保留继承的 `dev` 渠道；所有必需渠道入口都必须存在。
+开发事务严格校验重建的 `dev` 页面，同时保留继承的稳定渠道；稳定事务
+严格校验 `0.1.1` 与 `latest`，同时保留继承的 `dev` 及历史 `0.1.0` 页面；所有必需渠道入口都必须存在。
 被更新渠道必须使用 GitHub Releases 说明，且不包含旧 Pages wheel 或 PyPI 路径；全部
 通过后才执行唯一一次非强推 `git push`。相同内容重跑幂等。若 Release 已成功而 Pages
 失败，可重跑同一 tag workflow 或失败的文档 job：Release job 会复用已核验资产，Pages

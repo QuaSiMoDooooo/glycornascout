@@ -9,39 +9,82 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 from types import ModuleType
 from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.0"
 BRANCH = "gh-pages"
-REQUIRED_SITE_FILES = (
-    "index.html",
-    "versions.json",
-    "dev/index.html",
-    "dev/zh/index.html",
-    f"{VERSION}/index.html",
-    f"{VERSION}/zh/index.html",
-    "latest/index.html",
-    "latest/zh/index.html",
-)
 
 
 class PagesTransactionError(RuntimeError):
     """Report a Pages candidate that cannot be published atomically."""
 
 
-def _updated_channels(mode: str) -> tuple[str, ...]:
+def _project_version(root: Path = ROOT) -> str:
+    payload = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    project = payload.get("project")
+    version = project.get("version") if isinstance(project, dict) else None
+    if not isinstance(version, str) or not version:
+        raise PagesTransactionError(f"{root / 'pyproject.toml'} does not declare a version")
+    return version
+
+
+def _updated_channels(mode: str, version: str) -> tuple[str, ...]:
     """Return only the documentation channels rebuilt by this transaction."""
     if mode == "dev":
         return ("dev",)
     if mode == "stable":
-        return (VERSION, "latest")
+        return (version, "latest")
     raise PagesTransactionError(f"unsupported Pages transaction mode: {mode}")
+
+
+def _channels_from_versions(site: Path) -> tuple[str, ...]:
+    versions_path = site / "versions.json"
+    if not versions_path.is_file():
+        raise PagesTransactionError("verified Pages transaction is missing versions.json")
+    try:
+        payload = json.loads(versions_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise PagesTransactionError(f"versions.json is unreadable: {error}") from None
+    if not isinstance(payload, list):
+        raise PagesTransactionError("versions.json must contain a version list")
+    channels: list[str] = []
+    for item in payload:
+        if not isinstance(item, dict) or not isinstance(item.get("version"), str):
+            raise PagesTransactionError("versions.json contains an invalid version entry")
+        aliases = item.get("aliases", [])
+        if not isinstance(aliases, list) or any(
+            not isinstance(alias, str) or not alias for alias in aliases
+        ):
+            raise PagesTransactionError("versions.json contains invalid aliases")
+        for channel in (item["version"], *aliases):
+            if not channel or "/" in channel or "\\" in channel or channel in {".", ".."}:
+                raise PagesTransactionError(f"invalid Pages channel: {channel!r}")
+            if channel not in channels:
+                channels.append(channel)
+    if "dev" not in channels:
+        raise PagesTransactionError("verified Pages transaction does not contain dev")
+    return tuple(channels)
+
+
+def required_site_files(mode: str, version: str) -> tuple[str, ...]:
+    """Return root and bilingual entry files expected after one transaction."""
+    updated = _updated_channels(mode, version)
+    required = [
+        "index.html",
+        "versions.json",
+        "dev/index.html",
+        "dev/zh/index.html",
+    ]
+    for channel in updated:
+        required.extend((f"{channel}/index.html", f"{channel}/zh/index.html"))
+    return tuple(dict.fromkeys(required))
 
 
 def _run(arguments: list[str], *, cwd: Path) -> str:
@@ -99,6 +142,7 @@ def _prepare_candidate(
     candidate: str,
     source_commit: str | None,
 ) -> str:
+    version = _project_version()
     if mode == "stable" and source_commit is None:
         raise PagesTransactionError("stable Pages transaction requires a source commit")
     _run(["git", "fetch", "origin", BRANCH], cwd=ROOT)
@@ -122,7 +166,7 @@ def _prepare_candidate(
                 "--update-aliases",
                 "--alias-type",
                 "copy",
-                VERSION,
+                version,
                 "latest",
             ],
             cwd=ROOT,
@@ -141,10 +185,10 @@ def _prepare_candidate(
             root_assets = cast(Any, _root_assets())
             root_assets.materialize_immutable_assets(root_assets._source_files(), checkout)
             links = cast(Any, _install_links())
-            channels = _updated_channels(mode)
+            channels = _updated_channels(mode, version)
             links.verify_pages_install_links(
                 checkout,
-                version=VERSION,
+                version=version,
                 channels=channels,
             )
             status = _run(
@@ -181,12 +225,18 @@ def _prepare_candidate(
             export = _module("export_site", "scripts/export-pages-site.py")
             exported = Path(temporary) / "verified-site"
             cast(Any, export).export_ref(commit, exported, root=ROOT)
-            for relative in REQUIRED_SITE_FILES:
+            for relative in required_site_files(mode, version):
                 if not (exported / relative).is_file():
                     raise PagesTransactionError(f"verified Pages transaction is missing {relative}")
+            for channel in _channels_from_versions(exported):
+                for relative in (f"{channel}/index.html", f"{channel}/zh/index.html"):
+                    if not (exported / relative).is_file():
+                        raise PagesTransactionError(
+                            f"verified Pages transaction is missing {relative}"
+                        )
             links.verify_pages_install_links(
                 exported,
-                version=VERSION,
+                version=version,
                 channels=channels,
             )
             if should_push:

@@ -6,7 +6,6 @@
     "web_support_files": {
       "config": 3,
       "method_reference_sources": 3,
-      "motif_resources_archive_files": 1351,
       "rna_modifications": 4,
       "scripts": 29,
       "workflow_identities": 1
@@ -894,7 +893,6 @@
     "web/runtime/method-reference-sources/cell21-human-filter-DV/U87411.1.fa": "34de03a0655ea359ba15f6b22d6c7b4fc815f5d1c30aa91e48ba6d23933029b2",
     "web/runtime/method-reference-sources/cell21-human-filter-HCV_JFH1/AB047639.1.fa": "bc5c34269d9ae1b0b8bcf44a1ec08a1c9df74b56c4839ff8a2b117075dff62df",
     "web/runtime/method-reference-sources/cell21-human-filter-ZV/KU501215.1.fa": "b046895358204aead463fac61aeb5a66f563db265915bd0c79e56d771402a69c",
-    "web/runtime/motif-resources.tar.gz": "3daba3c872f6e5889663fa6c096983893b436c7f0430adf1913b7b56aaafc3c6",
     "web/runtime/rna-modifications/rna-modification-sequences.json": "06b92122b322f332042ded64d9ad9a0b0f5f98872dc48c3988597535a587fa91",
     "web/runtime/rna-modifications/rna-modifications-expanded-index.json": "60959abfe1451ca2ae51791c18df471fb1e17cc491e28ea2391be3faf94b833b",
     "web/runtime/rna-modifications/rna-modifications-manifest.json": "54babb06f4f8bf52792f6d5c4ef1d437f76911db35bee211eb9d0877e0bbf390",

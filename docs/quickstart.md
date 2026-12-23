@@ -6,7 +6,7 @@ local filesystem.
 
 ## 1. Install dependencies and native tools
 
-GitHub Releases is the official installation channel, and `v0.1.0` has not
+GitHub Releases is the official installation channel, and `v0.1.1` has not
 been published yet. Build the current preview wheel from source:
 
 ```bash
@@ -14,16 +14,20 @@ git clone https://github.com/QuaSiMoDooooo/glycornascout.git
 cd glycornascout
 python -m pip install --upgrade pip build
 python -m build --wheel
-python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
+
+Earlier `0.1.0` preview wheels under Pages came from a 12-workflow revision.
 
 See [Installation](installation.md) for the download commands after the Release
 is published.
 
 `doctor` returns status 1 when any required component is missing. Resolve every
-`missing` or `invalid` row before starting a full FASTQ analysis.
+required `missing` or `invalid` row before starting a full FASTQ analysis.
+The optional `motif_resources` row reports CISBP-RNA library availability
+without failing the core environment check.
 
 ## 2. Verify the wheel with the packaged public result
 
@@ -225,7 +229,18 @@ glycornascout tool \
 OMIT `--sequence-scope reference` to analyze the exact candidate sequence. The
 default is `candidate`.
 
-RNA-level motif:
+AME and FIMO require a locally prepared CISBP-RNA 2.00 library. Download the
+official Build 2.00 RBP info and PWMs from the
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page
+and prepare the Human library:
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+The command accepts the official merged ZIP or its extracted directory. For
+STREME-only analysis, pass `--motif-methods streme`; no motif library is
+needed. RNA-level motif analysis:
 
 ```bash
 glycornascout tool \

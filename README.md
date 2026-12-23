@@ -17,7 +17,7 @@ GitHub Releases is the official distribution channel for versioned wheels,
 source distributions, checksum manifests, and source-bound release receipts.
 PyPI and TestPyPI are not publication targets for this package.
 
-The first release candidate is `v0.1.0`, and its GitHub Release has not been
+The current release candidate is `v0.1.1`, and its GitHub Release has not been
 published yet. Until that Release is available, build a preview wheel from the
 current source checkout:
 
@@ -26,24 +26,27 @@ git clone https://github.com/QuaSiMoDooooo/glycornascout.git
 cd glycornascout
 python -m pip install --upgrade pip build
 python -m build --wheel
-python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor
 ```
 
-After the `v0.1.0` GitHub Release is published, download the wheel from
+After the `v0.1.1` GitHub Release is published, download the wheel from
 [Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and install
 the downloaded file directly:
 
 ```bash
-gh release download v0.1.0   --repo QuaSiMoDooooo/glycornascout   --pattern glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
-python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+gh release download v0.1.1   --repo QuaSiMoDooooo/glycornascout   --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 ```
 
 The release artifact is tagged `py3-none-manylinux_2_39_x86_64` and requires
 Linux x86-64, glibc 2.39 or newer, and Python 3.11 through 3.13. `pip` rejects
 unsupported platforms and Python versions outside `>=3.11,<3.14` before native
 execution.
+
+Earlier `0.1.0` preview wheels hosted under Pages came from a 12-workflow
+revision. Use the current `0.1.1` candidate instead.
 
 The first bootstrap requires network access to configured Conda channels. Its
 default prefix is `~/.local/share/glycornascout`. Set
@@ -211,6 +214,39 @@ glycornascout tool \
 The default secondary-structure scope is `candidate`, which uses the exact
 candidate sequence. Use `--sequence-scope reference` when the intended target
 is the complete representative RNA from the bound task reference.
+
+### Motif libraries
+
+CISBP-RNA 2.00 motif data are external resources and are not bundled in the
+wheel or sdist. Download RBP info and PFMs for Build 2.00 from the official
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page,
+then prepare a species library locally from the merged ZIP or its extracted
+directory:
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+The default cache follows `GLYCORNASCOUT_HOME`, `$XDG_CACHE_HOME/glycornascout`,
+or `~/.cache/glycornascout`; `--cache-root` overrides the base. AME and FIMO
+require a prepared library or an explicit `--motif-resource-dir`, which takes
+priority over the cache. STREME-only analysis needs no library:
+
+```bash
+glycornascout tool \
+  --motif \
+  --motif-mode rna \
+  --species human \
+  --positive-fasta positive.fa \
+  --control-fasta control.fa \
+  --motif-methods streme \
+  --out rna-motif-streme
+```
+
+Missing or invalid libraries fail before the Motif output directory is
+created. `glycornascout doctor` reports the optional library cache separately;
+an absent or invalid optional library does not fail the core environment
+checks. Analysis and bootstrap never download CISBP-RNA automatically.
 
 ## Documentation
 

@@ -25,7 +25,7 @@ GitHub Releases is the official installation channel. It provides the versioned
 wheel, source distribution, `SHA256SUMS`, and source-bound release receipt.
 PyPI and TestPyPI are not publication targets.
 
-The first release candidate is `v0.1.0`, and its GitHub Release has not been
+The current release candidate is `v0.1.1`, and its GitHub Release has not been
 published yet. Use the current source checkout to build a preview wheel:
 
 ```bash
@@ -33,7 +33,7 @@ git clone https://github.com/QuaSiMoDooooo/glycornascout.git
 cd glycornascout
 python -m pip install --upgrade pip build
 python -m build --wheel
-python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout --help
 ```
 
@@ -41,36 +41,52 @@ The wheel tag is `py3-none-manylinux_2_39_x86_64`, and package metadata requires
 Python `>=3.11,<3.14`. Keep the package inside a virtual environment or another
 isolated Python environment.
 
-After the `v0.1.0` Release is published, download its assets from
+After the `v0.1.1` Release is published, download its assets from
 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
 install the downloaded wheel:
 
 ```bash
-gh release download v0.1.0 \
+gh release download v0.1.1 \
   --repo QuaSiMoDooooo/glycornascout \
-  --pattern glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
-python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 ```
 
 The release receipt binds the wheel, sdist, version, Python requirement, and
-source commit. `glycornascout-0.1.0-SHA256SUMS` lets users verify the downloaded
+source commit. `glycornascout-0.1.1-SHA256SUMS` lets users verify the downloaded
 files before installation:
 
 ```bash
-sha256sum -c glycornascout-0.1.0-SHA256SUMS
+sha256sum -c glycornascout-0.1.1-SHA256SUMS
 ```
 
 Earlier `0.1.0` preview wheels hosted under Pages were built from an older
-12-workflow source revision. They are not the current 13-workflow candidate.
-If such a wheel is installed, replace it with the wheel from the `v0.1.0`
-GitHub Release, or with the source preview above before publication. Check the
-public catalog after upgrading:
+12-workflow source revision and included old bundled motif resources. They are
+not the current 13-workflow candidate. If such a wheel is installed, replace
+it with the wheel from the `v0.1.1` GitHub Release, or with the source preview
+above before publication. Check the public catalog after upgrading:
 
 ```bash
 glycornascout catalog --json
 ```
 
 The current catalog contains 13 public workflows, including `General Pipeline`.
+
+CISBP-RNA 2.00 motif libraries are optional external resources and are not
+shipped in the wheel or sdist. To use AME or FIMO, download Build 2.00 RBP info
+and PWMs from the official
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page
+and prepare the library locally:
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+The source can be the official merged ZIP or its extracted directory. The
+prepared cache is content-addressed and failures do not replace a valid
+existing library. STREME-only motif analysis runs without a library by passing
+`--motif-methods streme`. See [Tools](tools.md) for precedence, API use, and
+offline handling.
 
 ## Prepare native tools
 
@@ -148,8 +164,10 @@ package is missing, it fails closed rather than silently mixing an incomplete
 prefix with the active Python environment.
 
 Use `doctor` to distinguish missing Python imports, bundled-runtime problems,
-missing native tools and incomplete bootstrap receipts. Each failed row includes
-a remediation string.
+missing native tools and incomplete bootstrap receipts. Each failed required
+row includes a remediation string. The optional `motif_resources` row reports
+whether CISBP-RNA libraries are prepared and does not make the core doctor
+check fail when absent.
 
 When `GLYCORNASCOUT_TOOL_PREFIX` contains `bin/python`, runtime discovery binds
 the native Python executable to that same prefix unless
@@ -192,7 +210,7 @@ A Bioconda recipe is an independent pending item and is not a GitHub Release ins
 ```bash
 conda create -n glycornascout python=3.11
 conda activate glycornascout
-python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 ```
 

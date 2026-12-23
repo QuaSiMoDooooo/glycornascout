@@ -159,7 +159,13 @@ Use `motif` only with a site-level workflow such as GlycoRNA RT-stop mapping.
 | `flank` | integer | No | Extract 13–100 bases per side, default 25. Scoring uses a centered 51-nt window |
 | `max_per_label` | integer | No | Sample 5–10,000 sites per label before filtering, default 10,000 |
 | `reference_cache` | path | No | Reuse a task genome FAI cache |
-| `resource_directory` | path | No | Override the native motif resource directory |
+| `resource_directory` | path | No | Explicit motif library directory; overrides the prepared CISBP-RNA cache for AME/FIMO |
+
+`resource_directory` is optional. AME and FIMO require a valid motif library
+from either this explicit directory or a locally prepared CISBP-RNA 2.00
+cache (see [Tools](tools.md)). STREME-only analysis does not require a
+library. CISBP-RNA data are not bundled with the package and are never
+downloaded automatically during analysis.
 
 ## File naming
 

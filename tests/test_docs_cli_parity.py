@@ -118,6 +118,7 @@ def test_documented_command_parses(page, args, tmp_path):
         "--positive-fasta",
         "--control-fasta",
         "--motif-annotations",
+        "--source-dir",
     }
     argv = args[1:]
     pending = None

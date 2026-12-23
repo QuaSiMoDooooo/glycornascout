@@ -193,7 +193,9 @@ def test_release_workflows_trigger_glob_tags_and_validate_semver() -> None:
 
 
 def test_public_install_commands_use_the_github_release_candidate() -> None:
-    wheel = "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    version = project["project"]["version"]
+    wheel = f"glycornascout-{version}-py3-none-manylinux_2_39_x86_64.whl"
     for relative in (
         "README.md",
         "docs/index.md",

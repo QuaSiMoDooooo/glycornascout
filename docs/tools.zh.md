@@ -67,6 +67,51 @@ glycornascout tool \
 
 工具预测两条序列的结构，使用 RNAforester 对齐，并写入 RNAdistance 的树距离和字符串距离指标。
 
+## Motif 库准备
+
+CISBP-RNA 2.00 motif 数据是外部资源，不随 wheel 或 sdist 分发。请在官方
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
+选择 Build `2.00`，获取 RBP info 与 PFMs，并保留合并 ZIP 或其解压目录。随后在
+本地准备一个物种的库：
+
+```bash
+glycornascout motif-library prepare \
+  --species human \
+  --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+`--species` 接受 `human`、`mouse`、`rat`、`zebrafish`、`fruit-fly`、`yeast`
+或 `arabidopsis`。来源必须包含官方 `RBP_Information.txt` 表和 `pwms/` 目录
+（或合并 ZIP 中的等价成员）。空 PWM 文件会记录为跳过条目，不会被当作解析失败；
+返回 JSON 会报告 metadata motif 数、可用 motif 数、跳过的空 PWM 数、来源身份和
+内容身份。
+
+准备过程完全在本地执行并按内容寻址。默认缓存遵循
+`GLYCORNASCOUT_HOME`、`$XDG_CACHE_HOME/glycornascout` 或
+`~/.cache/glycornascout`；`--cache-root` 可覆盖缓存根目录。准备过程在按物种
+加锁后原子写入，因此非法表、损坏或不安全文件以及失败的写入不会替换已有有效库。
+准备完成后，AME/FIMO 分析可离线复用该库；bootstrap 和分析都不会自动下载
+CISBP-RNA。
+
+AME 和 FIMO 按以下顺序选择库：
+
+1. 显式 `--motif-resource-dir`（或 API `resource_directory`）；
+2. 所选物种已准备的 CISBP-RNA 缓存；
+3. 可选的开发运行时资源目录。
+
+显式目录无效时会直接失败，不会回退。仅 STREME 分析不需要任何库：
+
+```bash
+glycornascout tool \
+  --motif \
+  --motif-mode rna \
+  --species human \
+  --positive-fasta positive.fa \
+  --control-fasta control.fa \
+  --motif-methods streme \
+  --out rna-motif-streme
+```
+
 ## Motif 分析
 
 Motif 分析同时支持位点级窗口和 RNA 级完整序列。`--motif-mode site` 是默认模式，
@@ -87,7 +132,12 @@ glycornascout tool \
 支持新版分组归档，`--cohort` 仍可作为 `--group` 的别名。
 位点级分析需要 bootstrap 提供的 `cd-hit-est`。选择 `ame` 时，即使
 `--motif-methods` 未显式列出 `fimo`，package 也需要 MEME 的 `fimo`
-来生成 AME 位置证据。运行前的 `doctor` 会报告这些依赖。
+来生成 AME 位置证据。运行前的 `doctor` 会报告这些依赖，并把已准备的 motif 库
+作为可选 `motif_resources` 行报告；可选库缺失或无效不会使核心 doctor 检查失败。
+
+AME 和 FIMO 需要按上述优先级取得有效的 CISBP-RNA 库。库缺失或无效时，工具会在
+创建 Motif 输出目录前以可操作的 `ToolError` 失败。仅 STREME 分析即使缓存为空且
+未提供 `--motif-resource-dir` 也可以运行。
 
 导出器读取任务原生的 `all-rtstop-sites.tsv`，在选定 cohort 内分开 `site_enriched=True` 与 `False`，再从任务参考中提取带方向信息的 51-nt 窗口。大组按固定随机种子采样并记录到 `site-motif-summary.json`。已知碱基少于 26 个的窗口会在原生解析前删除。
 原生位点的 `reference_position` 为 0-based。人类 GlycoRNA RT-stop mapping 的 Repeat 分支成员 RNA ID

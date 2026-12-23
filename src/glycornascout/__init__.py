@@ -34,6 +34,7 @@ from glycornascout.errors import (
     ToolError,
     WorkflowError,
 )
+from glycornascout.motif_library import prepare_motif_library
 from glycornascout.prepared_roles import PreparedRoleBuilder
 from glycornascout.task_plan import OperationPlan, TaskPlan
 from glycornascout.tools import BlastOptions, BlastTool, MotifTool, SecondaryStructureTool
@@ -41,7 +42,7 @@ from glycornascout.tools import BlastOptions, BlastTool, MotifTool, SecondaryStr
 try:
     __version__ = version("glycornascout")
 except PackageNotFoundError:
-    __version__ = "0.1.0"
+    __version__ = "0.1.1"
 
 __all__ = [
     "WORKFLOWS",
@@ -84,4 +85,5 @@ __all__ = [
     "dump_analysis_config",
     "get_workflow",
     "load_analysis_config",
+    "prepare_motif_library",
 ]

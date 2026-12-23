@@ -15,6 +15,7 @@ glycornascout identify --config rt-stop-mapping.yml --mode site --motif --motif-
 glycornascout reference --workflow MERR-HRP-seq --species human --out references/human
 glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --dry-run
 glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --build --offline
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
 glycornascout tool --result results/wga-glycorna --rna-id URS000062D1CA_10090 --blast --query query.fa --out blast-result
 glycornascout tool --site-result results/rt-stop-mapping --group H9 --motif --out motif-result
 glycornascout tool --motif --motif-mode rna --species human --positive-fasta positive.fa --control-fasta control.fa --motif-annotations annotations.tsv --out rna-motif-result
@@ -64,8 +65,9 @@ glycornascout doctor --json
 - 参考选择清单；
 - 每个注册 package/bootstrap 工具的可执行权限和预期版本。
 
-每个 JSON 行包含 `name`、`status`、`detail` 和 `remediation`。任一行不是
-`ok` 时，进程返回状态 1。
+每个 JSON 行包含 `name`、`status`、`detail` 和 `remediation`。任一必需行不是
+`ok` 时，进程返回状态 1。可选 `motif_resources` 行报告 CISBP-RNA 库是否已准备，
+并设置 `required: false`；可选库缺失或无效不会使核心环境检查失败。
 
 ## catalog
 
@@ -93,6 +95,20 @@ glycornascout example --out quickstart-result
 `--motif-methods` 控制方法；使用 `--motif-cohort`、`--motif-flank`、
 `--motif-max-per-label`、`--motif-reference-cache` 和
 `--motif-resource-dir` 控制提取与过滤。
+
+AME 和 FIMO 需要可选的 CISBP-RNA 库。`--motif-resource-dir` 优先于本地准备的
+库；未显式提供目录时使用已准备的缓存。准备命令只在本地执行：
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+`--source-dir` 接受官方 Build 2.00 合并 ZIP 或其解压目录。支持的物种别名是
+`human`、`mouse`、`rat`、`zebrafish`、`fruit-fly`、`yeast` 和 `arabidopsis`。
+`--cache-root` 覆盖缓存根目录；否则准备好的库位于 `GLYCORNASCOUT_HOME`、
+`$XDG_CACHE_HOME/glycornascout` 或 `~/.cache/glycornascout` 下。AME/FIMO 所需
+库缺失或无效时，会在创建 Motif 输出目录前失败。仅 STREME 分析
+（`--motif-methods streme`）不需要库。
 
 只有当除执行状态外的全部字段相同时，同一输出目录才可从 dry-run 计划升级为执行。
 输入或参数变化会作为合同差异报告，不会被覆盖。
@@ -153,7 +169,9 @@ candidate ID 未知、candidate 重复或路径越出任务目录时，命令会
 
 使用 `--motif` 时，默认 `--motif-mode site`。RNA 级分析要求
 `--motif-mode rna`、`--species`、`--positive-fasta` 和 `--control-fasta`。
-`--motif-annotations` 可选。位点级与 RNA 级输入形式互斥。
+`--motif-annotations` 可选。位点级与 RNA 级输入形式互斥。`--motif-methods`
+默认为 `ame,fimo,streme`；只传 `streme` 可运行无需库的 STREME 发现。
+AME/FIMO 需要已准备的库或 `--motif-resource-dir`。
 
 使用 `--secondary-structure` 时，默认 `--sequence-scope candidate`，分析精确候选
 序列。传入 `--sequence-scope reference` 可分析绑定参考中的完整代表 RNA。

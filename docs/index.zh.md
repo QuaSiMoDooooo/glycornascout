@@ -15,17 +15,19 @@ package 集成了：
 
 ## 安装与检查
 
-GitHub Releases 是正式 wheel 分发渠道。首个候选版本为 `v0.1.0`，尚未正式发布。在 Release 创建前，可从源码构建候选 wheel：
+GitHub Releases 是正式 wheel 分发渠道。当前候选版本为 `v0.1.1`，尚未正式发布。在 Release 创建前，可从源码构建候选 wheel：
 
 ```bash
 git clone https://github.com/QuaSiMoDooooo/glycornascout.git
 cd glycornascout
 python -m pip install --upgrade pip build
 python -m build --wheel
-python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
+
+此前 Pages 上的 `0.1.0` 预览 wheel 来自 12 流程修订，不是当前候选版本。
 
 正式发布后，可直接从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载 wheel 安装。两条路径见[安装](installation.md)。
 
@@ -53,6 +55,7 @@ glycornascout --help
 | BLAST | `glycornascout tool --blast` / `blast()` |
 | RNA 二级结构 | `glycornascout tool --secondary-structure` / `secondary_structure()` |
 | 位点级与 RNA 级 motif | `glycornascout tool --motif` / `motif()` |
+| 可选 CISBP-RNA motif 库准备 | `glycornascout motif-library prepare` / `prepare_motif_library()` |
 | 运行环境诊断 | `glycornascout doctor` / `doctor()` |
 
 原生流程注册表固定在 wheel 中。规划与执行严格分离：dry-run 只写入

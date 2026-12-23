@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import io
+import json
 import shutil
 import subprocess
 import tarfile
@@ -80,17 +81,37 @@ def export_ref(ref: str, output: Path, *, root: Path = ROOT) -> None:
     )
     try:
         extract_archive(_archive(ref, root=root), staging)
-        for relative in (
-            "index.html",
-            "versions.json",
-            "dev/index.html",
-            "0.1.0/index.html",
-            "latest/index.html",
-            "0.1.0/zh/index.html",
-            "latest/zh/index.html",
-        ):
+        for relative in ("index.html", "versions.json"):
             if not (staging / relative).is_file():
                 raise PagesExportError(f"Pages artifact is missing {relative}")
+        try:
+            versions = json.loads((staging / "versions.json").read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as error:
+            raise PagesExportError(
+                f"Pages artifact has unreadable versions.json: {error}"
+            ) from None
+        if not isinstance(versions, list) or not versions:
+            raise PagesExportError("Pages artifact versions.json must be a non-empty list")
+        channels: list[str] = []
+        for item in versions:
+            if not isinstance(item, dict) or not isinstance(item.get("version"), str):
+                raise PagesExportError("Pages artifact contains an invalid version entry")
+            aliases = item.get("aliases", [])
+            if not isinstance(aliases, list) or any(
+                not isinstance(alias, str) or not alias for alias in aliases
+            ):
+                raise PagesExportError("Pages artifact contains invalid version aliases")
+            for channel in (item["version"], *aliases):
+                if not channel or "/" in channel or "\\" in channel or channel in {".", ".."}:
+                    raise PagesExportError(f"Pages artifact has invalid channel {channel!r}")
+                if channel not in channels:
+                    channels.append(channel)
+        if "dev" not in channels:
+            raise PagesExportError("Pages artifact does not contain dev")
+        for channel in channels:
+            for relative in (f"{channel}/index.html", f"{channel}/zh/index.html"):
+                if not (staging / relative).is_file():
+                    raise PagesExportError(f"Pages artifact is missing {relative}")
         (staging / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

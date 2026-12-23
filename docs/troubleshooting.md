@@ -6,8 +6,10 @@ Start with a machine-readable environment report:
 glycornascout doctor --json
 ```
 
-The command exits with status 1 if a check fails. Fix the reported row rather
-than deleting arbitrary files from the runtime cache or tool prefix.
+The command exits with status 1 if a required check fails. Fix the reported
+required row rather than deleting arbitrary files from the runtime cache or
+tool prefix. The optional `motif_resources` row reports CISBP-RNA library
+state without failing the core check when absent or invalid.
 
 ## Bootstrap solver is missing
 
@@ -118,6 +120,40 @@ glycornascout reference \
 
 Use `--spec /path/to/source.yml` for an explicit source contract.
 
+## Motif library is missing or invalid
+
+Errors such as:
+
+```text
+Motif library is unavailable for Homo_sapiens
+Prepared Motif library is invalid
+Motif resource directory is invalid
+```
+
+mean that AME or FIMO was requested without a usable CISBP-RNA motif library.
+CISBP-RNA data are not bundled with the package and are never downloaded
+automatically. Download Build 2.00 RBP info and PFMs from the official
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page,
+then prepare the selected species from the merged ZIP or its extracted
+directory:
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+`--source-dir` must point to the official table and PWMs. Preparation is
+content-addressed and atomic, so a failed or invalid source does not replace a
+valid prepared library. Use `--cache-root` if the cache must live somewhere
+other than the default under `GLYCORNASCOUT_HOME`,
+`$XDG_CACHE_HOME/glycornascout` or `~/.cache/glycornascout`.
+
+An explicit `--motif-resource-dir` (or API `resource_directory`) overrides the
+prepared cache; an invalid explicit directory fails instead of falling back.
+Run `glycornascout doctor --json` to inspect the optional `motif_resources`
+row. For library-free STREME-only analysis, pass `--motif-methods streme`;
+that path works with an empty cache and no explicit resource directory. A
+required library error occurs before the Motif output directory is created.
+
 ## Source cache has a different origin or checksum
 
 Source caches are keyed by source ID, role, provider, URL, filename and file
@@ -188,7 +224,8 @@ same run. Re-run that same job after fixing the external failure; the workflow
 removes an earlier artifact with the same name before uploading a replacement.
 The development transaction strictly checks the rebuilt `dev` channel while
 preserving the inherited stable channels. The stable transaction strictly
-checks `0.1.0` and `latest` while preserving the inherited `dev` channel. If
+checks `0.1.1` and `latest` while preserving inherited `dev` and historical
+`0.1.0` pages. If
 the GitHub Release is already public, its job verifies and reuses the identical
 release assets, then the documentation job can retry the single non-force Pages
 push. Do not force-push `gh-pages`, replace existing release assets, or publish

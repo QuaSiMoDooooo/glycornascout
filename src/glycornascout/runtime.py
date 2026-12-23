@@ -11,7 +11,6 @@ import shutil
 import stat
 import subprocess
 import sys
-import tarfile
 import tempfile
 import threading
 import zipfile
@@ -19,7 +18,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from importlib.resources import files
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any, Literal
 
 from glycornascout.catalog import GENERAL_PIPELINE, WGA, Workflow, workflow_by_id
@@ -455,10 +454,6 @@ _PROCESS_RUNTIME_LOCK = threading.RLock()
 _RUNTIME_MARKER = ".glycornascout-runtime.json"
 _RUNTIME_MATERIALIZATION_VERSION = 4
 _SOURCE_LOCK_FILENAME = "source-lock.json"
-_MOTIF_RESOURCES_ARCHIVE = "motif-resources.tar.gz"
-_MOTIF_RESOURCES_MARKER = ".glycornascout-motif-resources.json"
-_MOTIF_RESOURCES_MATERIALIZATION_VERSION = 1
-_MOTIF_RESOURCES_MAX_BYTES = 128 * 1024 * 1024
 _GLYCOSERVER_MODULE = "glycoserver"
 _DEFAULT_TOOL_PREFIX = Path("~/.local/share/glycornascout")
 
@@ -506,13 +501,12 @@ class RuntimePaths:
 
     @property
     def motif_resources(self) -> Path:
-        """Return verified motif resources, materializing the bundled archive once."""
-        archive = self.runtime_directory / _MOTIF_RESOURCES_ARCHIVE
-        if not archive.is_file():
-            return self.runtime_directory / "motif-resources"
-        destination = self.project_root / "motif-resources"
-        _materialize_motif_resources(archive, destination)
-        return destination
+        """Return the optional development resource directory.
+
+        Installed wheels obtain CISBP-RNA libraries from the content-addressed
+        local preparation cache instead of a bundled archive.
+        """
+        return self.runtime_directory / "motif-resources"
 
     def binary(self, name: str) -> Path | None:
         """Resolve an executable from the runtime's explicit tool prefix first."""
@@ -926,150 +920,6 @@ def _sha256_path(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _motif_resources_tree_sha256(root: Path) -> str:
-    """Hash the extracted motif resource names and bytes deterministically."""
-    digest = hashlib.sha256()
-    for path in sorted(root.rglob("*")):
-        relative = path.relative_to(root).as_posix()
-        if relative == _MOTIF_RESOURCES_MARKER:
-            continue
-        if path.is_symlink():
-            raise ValueError(f"motif resource is a symbolic link: {relative}")
-        if path.is_dir():
-            digest.update(b"directory\0")
-            digest.update(relative.encode("utf-8"))
-            digest.update(b"\0")
-            continue
-        if not path.is_file():
-            raise ValueError(f"motif resource is not a regular file: {relative}")
-        digest.update(b"file\0")
-        digest.update(relative.encode("utf-8"))
-        digest.update(b"\0")
-        with path.open("rb") as stream:
-            while chunk := stream.read(1024 * 1024):
-                digest.update(chunk)
-        digest.update(b"\0")
-    return digest.hexdigest()
-
-
-def _motif_resources_ready(destination: Path, archive_sha256: str) -> bool:
-    """Check that an existing extraction matches its archive and content receipt."""
-    marker_path = destination / _MOTIF_RESOURCES_MARKER
-    try:
-        marker = json.loads(marker_path.read_text(encoding="utf-8"))
-        if (
-            not isinstance(marker, dict)
-            or marker.get("schema_version") != _MOTIF_RESOURCES_MATERIALIZATION_VERSION
-            or marker.get("archive_sha256") != archive_sha256
-            or not (destination / "catalog.json").is_file()
-            or not (destination / "libraries").is_dir()
-        ):
-            return False
-        expected = marker.get("content_sha256")
-        return isinstance(expected, str) and expected == _motif_resources_tree_sha256(destination)
-    except (OSError, UnicodeError, json.JSONDecodeError, ValueError):
-        return False
-
-
-def _motif_archive_member(member: tarfile.TarInfo) -> PurePosixPath:
-    """Validate one archive member before creating any extracted path."""
-    if not member.isfile():
-        raise ValueError(f"motif archive contains a non-regular member: {member.name}")
-    if "\\" in member.name or "\x00" in member.name:
-        raise ValueError(f"motif archive contains an unsafe path: {member.name}")
-    relative = PurePosixPath(member.name)
-    if (
-        relative.is_absolute()
-        or not relative.parts
-        or any(part in {"", ".", ".."} for part in relative.parts)
-    ):
-        raise ValueError(f"motif archive contains an unsafe path: {member.name}")
-    if relative.as_posix() != "catalog.json" and (
-        len(relative.parts) < 2 or relative.parts[0] != "libraries"
-    ):
-        raise ValueError(f"motif archive contains an unexpected member: {member.name}")
-    return relative
-
-
-def _materialize_motif_resources(archive: Path, destination: Path) -> None:
-    """Safely extract the deterministic motif archive with corruption recovery."""
-    try:
-        with _PROCESS_RUNTIME_LOCK:
-            archive_sha256 = _sha256_path(archive)
-            if _motif_resources_ready(destination, archive_sha256):
-                return
-
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            temporary = Path(
-                tempfile.mkdtemp(
-                    prefix=f".{destination.name}.",
-                    dir=destination.parent,
-                )
-            )
-            try:
-                seen: set[PurePosixPath] = set()
-                library_files = 0
-                expanded_bytes = 0
-                with tarfile.open(archive, mode="r:gz") as bundle:
-                    for member in bundle:
-                        relative = _motif_archive_member(member)
-                        if relative in seen:
-                            raise ValueError(
-                                f"motif archive contains a duplicate member: {relative}"
-                            )
-                        seen.add(relative)
-                        expanded_bytes += member.size
-                        if expanded_bytes > _MOTIF_RESOURCES_MAX_BYTES:
-                            raise ValueError("motif archive exceeds the extraction size limit")
-                        source = bundle.extractfile(member)
-                        if source is None:
-                            raise ValueError(f"motif archive member cannot be read: {relative}")
-                        target = temporary.joinpath(*relative.parts)
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        with source, target.open("xb") as output:
-                            shutil.copyfileobj(source, output, 1024 * 1024)
-                        if relative.parts[0] == "libraries":
-                            library_files += 1
-                if not (temporary / "catalog.json").is_file() or library_files == 0:
-                    raise ValueError(
-                        "motif archive requires catalog.json and at least one library file"
-                    )
-                content_sha256 = _motif_resources_tree_sha256(temporary)
-                (temporary / _MOTIF_RESOURCES_MARKER).write_text(
-                    json.dumps(
-                        {
-                            "schema_version": _MOTIF_RESOURCES_MATERIALIZATION_VERSION,
-                            "archive_sha256": archive_sha256,
-                            "content_sha256": content_sha256,
-                        },
-                        indent=2,
-                        sort_keys=True,
-                    )
-                    + "\n",
-                    encoding="utf-8",
-                )
-                if destination.is_symlink() or destination.is_file():
-                    destination.unlink()
-                elif destination.exists():
-                    shutil.rmtree(destination)
-                temporary.replace(destination)
-            except Exception:
-                shutil.rmtree(temporary, ignore_errors=True)
-                raise
-    except DependencyError:
-        raise
-    except (
-        OSError,
-        tarfile.TarError,
-        UnicodeError,
-        json.JSONDecodeError,
-        ValueError,
-    ) as error:
-        raise DependencyError(
-            "Bundled motif resources could not be materialized: " + public_native_label(str(error))
-        ) from None
-
-
 def _copy_resource_tree(source: Any, destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     for child in source.iterdir():
@@ -1329,15 +1179,18 @@ def doctor(runtime: RuntimePaths) -> list[dict[str, object]]:
         status: Literal["ok", "missing", "invalid"],
         detail: str,
         remediation: str,
+        *,
+        required: bool = True,
     ) -> None:
-        checks.append(
-            {
-                "name": name,
-                "status": status,
-                "detail": detail,
-                "remediation": remediation,
-            }
-        )
+        payload: dict[str, object] = {
+            "name": name,
+            "status": status,
+            "detail": detail,
+            "remediation": remediation,
+        }
+        if not required:
+            payload["required"] = False
+        checks.append(payload)
 
     add(
         "python_runtime",
@@ -1432,31 +1285,55 @@ def doctor(runtime: RuntimePaths) -> list[dict[str, object]]:
             f"{runtime.source}: {runtime.manifest_sha256 or runtime.project_root}",
             "",
         )
-    try:
-        motif_resources = runtime.motif_resources
-        motif_ready = (motif_resources / "catalog.json").is_file() and (
-            motif_resources / "libraries"
-        ).is_dir()
-    except (DependencyError, OSError, RuntimeError, ValueError) as error:
+    from glycornascout.motif_library import diagnose_motif_libraries
+
+    diagnosis = diagnose_motif_libraries()
+    available = diagnosis["available_species"]
+    unprepared = diagnosis["unprepared_species"]
+    invalid_species = diagnosis["invalid_species"]
+    assert isinstance(available, list)
+    assert isinstance(unprepared, list)
+    assert isinstance(invalid_species, dict)
+    if invalid_species:
         add(
             "motif_resources",
             "invalid",
-            public_native_label(str(error)),
-            "Reinstall the wheel to restore its bundled Motif resources.",
+            (
+                f"optional CISBP-RNA library cache: invalid={invalid_species}; "
+                f"available={available or 'none'}"
+            ),
+            (
+                "Remove or replace the invalid prepared library and rerun "
+                "`glycornascout motif-library prepare --species <species> --source-dir <path>`."
+            ),
+            required=False,
+        )
+    elif available:
+        add(
+            "motif_resources",
+            "ok",
+            (
+                f"optional CISBP-RNA libraries: available={available}; "
+                f"unprepared={unprepared or 'none'}"
+            ),
+            (
+                "Prepare any missing species with `glycornascout motif-library prepare`."
+                if unprepared
+                else ""
+            ),
+            required=False,
         )
     else:
         add(
             "motif_resources",
-            "ok" if motif_ready else "missing",
-            str(motif_resources),
+            "missing",
+            f"optional CISBP-RNA libraries are not prepared under {diagnosis['root']}",
             (
-                ""
-                if motif_ready
-                else (
-                    "Reinstall the wheel, or provide a complete motif-resources directory "
-                    "in the explicit development runtime."
-                )
+                "Run `glycornascout motif-library prepare --species human "
+                "--source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip`; "
+                "STREME-only motif analysis does not require this library."
             ),
+            required=False,
         )
     tool_prefix = runtime.tool_prefix or runtime.environment_prefix
     tool_prefix_ok = tool_prefix.is_dir()

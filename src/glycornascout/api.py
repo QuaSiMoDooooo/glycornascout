@@ -22,6 +22,7 @@ from glycornascout.config import (
 )
 from glycornascout.engine import AnalysisResult, WebserverEngine
 from glycornascout.examples import materialize_example
+from glycornascout.motif_library import prepare_motif_library as prepare_local_motif_library
 from glycornascout.result_contract import migrate_result_receipt
 from glycornascout.results import ResultRepository, export_public_result
 from glycornascout.runtime import RuntimePaths, discover_runtime, doctor
@@ -369,6 +370,20 @@ class GlycoRNAScout:
     def doctor(self) -> list[dict[str, object]]:
         """Check the orchestrator and native tool environment."""
         return doctor(self.runtime)
+
+    def prepare_motif_library(
+        self,
+        species: str,
+        source_dir: str | Path,
+        *,
+        cache_root: str | Path | None = None,
+    ) -> dict[str, object]:
+        """Prepare one local CISBP-RNA 2.00 species library from an official download."""
+        return prepare_local_motif_library(
+            species,
+            source_dir,
+            cache_root=Path(cache_root) if cache_root is not None else None,
+        )
 
     def bootstrap_plan(
         self,

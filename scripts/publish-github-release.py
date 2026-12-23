@@ -237,7 +237,7 @@ def _verify_remote_assets(
     return set(by_name)
 
 
-def _enforce_distribution_contract(root: Path) -> None:
+def _enforce_distribution_contract(root: Path, assets: Path) -> None:
     """Run the package's own publication gate before any GitHub API mutation."""
     path = root / "scripts" / "check-release-distribution.py"
     if not path.is_file():
@@ -252,7 +252,7 @@ def _enforce_distribution_contract(root: Path) -> None:
         raise GitHubReleasePublicationError(f"could not load {path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    cast(Any, module).enforce("publish", root=root)
+    cast(Any, module).enforce("publish", root=root, dist=assets)
 
 
 def _require_exact_release_tag(*, root: Path, tag: str, source_commit: str) -> None:
@@ -278,7 +278,7 @@ def publish_release(
     root: Path = ROOT,
 ) -> dict[str, object]:
     """Create or reuse a draft, verify it fully, then publish without overwriting."""
-    _enforce_distribution_contract(root)
+    _enforce_distribution_contract(root, assets)
     verified = validate_release_assets(assets, tag=tag, source_commit=source_commit)
     _require_exact_release_tag(root=root, tag=tag, source_commit=source_commit)
     expected_hashes = {str(name): str(digest) for name, digest in dict(verified["hashes"]).items()}

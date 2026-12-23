@@ -32,7 +32,7 @@ jobs:
           mypy src/
           pytest
           mkdocs build --strict
-          python scripts/check-release-distribution.py --mode staging
+          python scripts/check-release-distribution.py --mode staging --site site
       - name: Verify bilingual documentation
         run: python scripts/verify-docs-i18n.py
       - name: Verify checked-in science contracts
@@ -47,6 +47,7 @@ jobs:
         run: |
           python -m build
           twine check dist/*
+          python scripts/check-release-distribution.py --mode staging --dist dist
           python scripts/verify-release-artifacts.py --dist dist --tag "${GITHUB_REF_NAME}"
       - uses: actions/upload-artifact@v4
         with:
@@ -90,7 +91,7 @@ jobs:
             --tag "${GITHUB_REF_NAME}" \
             --source-commit "${GITHUB_SHA}"
       - name: Enforce third-party distribution decisions
-        run: python scripts/check-release-distribution.py --mode publish
+        run: python scripts/check-release-distribution.py --mode publish --dist verified-dist
       - name: Prepare GitHub Release assets and notes
         run: |
           python scripts/prepare-github-release.py \
@@ -179,6 +180,8 @@ jobs:
           python scripts/export-pages-site.py \
             --revision "$(cat "${RUNNER_TEMP}/pages-commit")" \
             --output .pages-artifact
+      - name: Enforce third-party distribution decisions on Pages output
+        run: python scripts/check-release-distribution.py --mode publish --site .pages-artifact
       - name: Prune stale Pages artifacts from earlier attempts
         env:
           GITHUB_TOKEN: ${{ github.token }}

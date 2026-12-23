@@ -16,8 +16,8 @@ The package combines:
 
 ## Install and verify
 
-GitHub Releases is the official wheel distribution channel. The first release
-candidate is `v0.1.0`; until it is published, build the preview wheel from a
+GitHub Releases is the official wheel distribution channel. The current
+release candidate is `v0.1.1`; until it is published, build the preview wheel from a
 source checkout:
 
 ```bash
@@ -25,10 +25,13 @@ git clone https://github.com/QuaSiMoDooooo/glycornascout.git
 cd glycornascout
 python -m pip install --upgrade pip build
 python -m build --wheel
-python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
+
+Earlier `0.1.0` preview wheels under Pages used a 12-workflow revision and are
+not the current candidate.
 
 After publication, download the wheel from
 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
@@ -60,6 +63,7 @@ the capture chemistry and native evidence unit.
 | BLAST | `glycornascout tool --blast` / `blast()` |
 | RNA secondary structure | `glycornascout tool --secondary-structure` / `secondary_structure()` |
 | Site-level and RNA-level motif analysis | `glycornascout tool --motif` / `motif()` |
+| Optional CISBP-RNA motif library preparation | `glycornascout motif-library prepare` / `prepare_motif_library()` |
 | Runtime diagnosis | `glycornascout doctor` / `doctor()` |
 
 The native workflow registry is pinned in the wheel. Planning is separated from

@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 import tarfile
+import tomllib
 import zipfile
 from pathlib import Path
 from types import ModuleType
@@ -19,6 +20,12 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = ROOT / ".github/workflows"
 WHEEL_NAME = "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+
+
+def _package_version() -> str:
+    payload = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    project = payload["project"]
+    return str(project["version"])
 
 
 def _script(name: str) -> ModuleType:
@@ -100,7 +107,7 @@ def _write_release_fixture(
     )
     dist = root / "dist"
     dist.mkdir(exist_ok=True)
-    wheel = dist / WHEEL_NAME
+    wheel = dist / f"glycornascout-{project_version}-py3-none-manylinux_2_39_x86_64.whl"
     metadata = (
         "Metadata-Version: 2.1\n"
         "Name: glycornascout\n"
@@ -108,10 +115,10 @@ def _write_release_fixture(
         f"Requires-Python: {metadata_requires_python}\n"
     ).encode()
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr("glycornascout-0.1.0.dist-info/METADATA", metadata)
-    sdist = dist / "glycornascout-0.1.0.tar.gz"
+        archive.writestr(f"glycornascout-{project_version}.dist-info/METADATA", metadata)
+    sdist = dist / f"glycornascout-{project_version}.tar.gz"
     with tarfile.open(sdist, "w:gz") as archive:
-        member = tarfile.TarInfo("glycornascout-0.1.0/PKG-INFO")
+        member = tarfile.TarInfo(f"glycornascout-{project_version}/PKG-INFO")
         member.size = len(metadata)
         archive.addfile(member, io.BytesIO(metadata))
     return dist
@@ -233,18 +240,42 @@ def test_release_contract_rejects_non_exact_tags(tag: str, message: str) -> None
         module.validate_tag(tag, "0.1.0")
 
 
-def test_release_contract_rejects_version_and_python_drift(tmp_path: Path) -> None:
+def test_release_contract_reads_project_version_and_rejects_metadata_or_python_drift(
+    tmp_path: Path,
+) -> None:
     module = _script("verify-release-artifacts.py")
     (tmp_path / "pyproject.toml").write_text(
         '[project]\nname = "glycornascout"\nversion = "0.2.0"\nrequires-python = ">=3.11,<3.14"\n',
         encoding="utf-8",
     )
-    with pytest.raises(module.ReleaseContractError, match=r"must be '0\.1\.0'"):
-        module.project_version(tmp_path)
+    assert module.project_version(tmp_path) == "0.2.0"
+    module.validate_tag("v0.2.0", "0.2.0")
 
-    _write_release_fixture(tmp_path, metadata_version="0.2.0")
+    dist = _write_release_fixture(
+        tmp_path,
+        project_version="0.2.0",
+        metadata_version="0.2.0",
+    )
+    artifacts = module.verify_artifact_set(dist)
+    assert {artifact.filename for artifact in artifacts} == {
+        "glycornascout-0.2.0-py3-none-manylinux_2_39_x86_64.whl",
+        "glycornascout-0.2.0.tar.gz",
+    }
+
+    _write_release_fixture(
+        tmp_path,
+        project_version="0.2.0",
+        metadata_version="0.2.1",
+    )
     with pytest.raises(module.ReleaseContractError, match="metadata must be"):
         module.verify_artifact_set(tmp_path / "dist")
+
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "glycornascout"\nversion = "0.2.0"\nrequires-python = ">=3.12,<3.14"\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(module.ReleaseContractError, match=r"requires-python"):
+        module.project_version(tmp_path)
 
 
 def test_prepare_github_release_materializes_exact_assets_and_notes(tmp_path: Path) -> None:
@@ -370,7 +401,7 @@ class _FakeGitHubReleaseService:
         self.events.append(f"verify:{name}")
 
     def install(self, monkeypatch: pytest.MonkeyPatch, module: ModuleType) -> None:
-        monkeypatch.setattr(module, "_enforce_distribution_contract", lambda root: None)
+        monkeypatch.setattr(module, "_enforce_distribution_contract", lambda root, assets: None)
         monkeypatch.setattr(module, "_run_gh", self.run_gh)
         monkeypatch.setattr(module, "_release_state", self.release_state)
         monkeypatch.setattr(module, "_download_asset", self.download)
@@ -562,6 +593,25 @@ def test_release_publication_requires_git_tag_to_point_to_the_receipt_commit(
     assert fake.events == []
 
 
+def _write_pages_export_fixture(repository: Path) -> None:
+    repository.mkdir()
+    (repository / "index.html").write_text("documentation index", encoding="utf-8")
+    (repository / "versions.json").write_text(
+        json.dumps(
+            [
+                {"version": "dev", "title": "dev", "aliases": []},
+                {"version": "0.1.0", "title": "0.1.0", "aliases": ["latest"]},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    for channel in ("dev", "0.1.0", "latest"):
+        for relative in (f"{channel}/index.html", f"{channel}/zh/index.html"):
+            path = repository / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"{relative} fixture", encoding="utf-8")
+
+
 def test_pages_export_rejects_traversal_and_materializes_a_clean_tree(tmp_path: Path) -> None:
     module = _script("export-pages-site.py")
     malicious = io.BytesIO()
@@ -574,19 +624,7 @@ def test_pages_export_rejects_traversal_and_materializes_a_clean_tree(tmp_path: 
         module.extract_archive(malicious.getvalue(), tmp_path / "unsafe")
 
     repository = tmp_path / "repository"
-    repository.mkdir()
-    for relative in (
-        "index.html",
-        "versions.json",
-        "dev/index.html",
-        "0.1.0/index.html",
-        "0.1.0/zh/index.html",
-        "latest/index.html",
-        "latest/zh/index.html",
-    ):
-        path = repository / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(relative, encoding="utf-8")
+    _write_pages_export_fixture(repository)
     subprocess.run(("git", "init", "-q"), cwd=repository, check=True)
     subprocess.run(("git", "config", "user.name", "release test"), cwd=repository, check=True)
     subprocess.run(
@@ -613,19 +651,7 @@ def test_pages_export_uses_the_exact_published_revision(
 ) -> None:
     module = _script("export-pages-site.py")
     repository = tmp_path / "repository"
-    repository.mkdir()
-    for relative in (
-        "index.html",
-        "versions.json",
-        "dev/index.html",
-        "0.1.0/index.html",
-        "0.1.0/zh/index.html",
-        "latest/index.html",
-        "latest/zh/index.html",
-    ):
-        path = repository / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(relative, encoding="utf-8")
+    _write_pages_export_fixture(repository)
     subprocess.run(("git", "init", "-q"), cwd=repository, check=True)
     subprocess.run(("git", "config", "user.name", "release test"), cwd=repository, check=True)
     subprocess.run(
@@ -1066,7 +1092,7 @@ def test_pages_artifact_visibility_rejects_wrong_artifact_identity(
     ("mode", "source_commit", "expected_channels"),
     [
         ("dev", None, ("dev",)),
-        ("stable", "a" * 40, ("0.1.0", "latest")),
+        ("stable", "a" * 40, (_package_version(), "latest")),
     ],
 )
 def test_pages_transaction_verifies_only_channels_rebuilt_by_transaction(
@@ -1084,6 +1110,10 @@ def test_pages_transaction_verifies_only_channels_rebuilt_by_transaction(
 
     monkeypatch.setattr(module, "ROOT", tmp_path)
     monkeypatch.setattr(module, "_mike_executable", lambda: "mike")
+    (tmp_path / "pyproject.toml").write_text(
+        f'[project]\nname = "glycornascout"\nversion = "{_package_version()}"\n',
+        encoding="utf-8",
+    )
 
     def fake_run(arguments: list[str], *, cwd: Path) -> str:
         del cwd
@@ -1130,17 +1160,26 @@ def test_pages_transaction_verifies_only_channels_rebuilt_by_transaction(
             channels: tuple[str, ...],
         ) -> int:
             del site
-            assert version == "0.1.0"
+            assert version == _package_version()
             verified.append(tuple(channels))
             return 1
 
     def export_ref(revision: str, output: Path, *, root: Path) -> None:
         assert revision == commit
         output.relative_to(root)
-        for relative in module.REQUIRED_SITE_FILES:
+        version = _package_version()
+        versions = [
+            {"version": "dev", "title": "dev", "aliases": []},
+            {"version": version, "title": version, "aliases": ["latest"]},
+        ]
+        required = set(module.required_site_files(mode, version))
+        for channel in ("dev", version, "latest"):
+            required.update((f"{channel}/index.html", f"{channel}/zh/index.html"))
+        for relative in sorted(required):
             target = output / relative
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(relative, encoding="utf-8")
+            payload = json.dumps(versions) if relative == "versions.json" else relative
+            target.write_text(payload, encoding="utf-8")
 
     export_site = type("ExportSite", (), {"export_ref": staticmethod(export_ref)})
     modules = {
@@ -1172,7 +1211,8 @@ def _old_pages_page() -> str:
 
 
 def _new_pages_page() -> str:
-    return f"<html><body>Download from GitHub Releases <code>{WHEEL_NAME}</code></body></html>"
+    wheel = f"glycornascout-{_package_version()}-py3-none-manylinux_2_39_x86_64.whl"
+    return f"<html><body>Download from GitHub Releases <code>{wheel}</code></body></html>"
 
 
 def _write_channel(repository: Path, channel: str, payload: str) -> None:
@@ -1216,13 +1256,14 @@ def _replace_pages_channel(repository: Path, channels: tuple[str, ...], payload:
 def test_pages_mixed_channel_migration_preserves_inherited_channels(tmp_path: Path) -> None:
     exporter = _script("export-pages-site.py")
     links = _script("verify-pages-install-links.py")
+    version = _package_version()
 
     dev_repository = tmp_path / "dev-update"
     _create_mixed_pages_repository(dev_repository)
     dev_export = dev_repository / ".pages-artifact"
     exporter.export_ref("HEAD", dev_export, root=dev_repository)
     with pytest.raises(links.PagesInstallLinkError, match="retired installation reference"):
-        links.verify_pages_install_links(dev_export, channels=("dev",))
+        links.verify_pages_install_links(dev_export, version=version, channels=("dev",))
     preserved_stable = {
         relative: (dev_export / relative).read_text(encoding="utf-8")
         for relative in (
@@ -1233,30 +1274,58 @@ def test_pages_mixed_channel_migration_preserves_inherited_channels(tmp_path: Pa
 
     _replace_pages_channel(dev_repository, ("dev",), _new_pages_page())
     exporter.export_ref("HEAD", dev_export, root=dev_repository)
-    assert links.verify_pages_install_links(dev_export, channels=("dev",)) == 4
+    assert (
+        links.verify_pages_install_links(
+            dev_export,
+            version=version,
+            channels=("dev",),
+        )
+        == 4
+    )
     with pytest.raises(links.PagesInstallLinkError, match="retired installation reference"):
-        links.verify_pages_install_links(dev_export, channels=("0.1.0", "latest"))
+        links.verify_pages_install_links(
+            dev_export,
+            version=version,
+            channels=("0.1.0", "latest"),
+        )
     for relative, payload in preserved_stable.items():
         assert (dev_export / relative).read_text(encoding="utf-8") == payload
 
     stable_repository = tmp_path / "stable-update"
     _create_mixed_pages_repository(stable_repository)
     stable_export = stable_repository / ".pages-artifact"
-    _replace_pages_channel(stable_repository, ("0.1.0", "latest"), _new_pages_page())
+    for channel in (version, "latest"):
+        _write_channel(stable_repository, channel, _new_pages_page())
+    (stable_repository / "versions.json").write_text(
+        json.dumps(
+            [
+                {"version": "dev", "title": "dev", "aliases": []},
+                {"version": version, "title": version, "aliases": ["latest"]},
+                {"version": "0.1.0", "title": "0.1.0", "aliases": []},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    _git(stable_repository, "add", version, "latest", "versions.json")
+    _git(stable_repository, "commit", "-qm", "render stable documentation")
     exporter.export_ref("HEAD", stable_export, root=stable_repository)
     assert (
         links.verify_pages_install_links(
             stable_export,
-            channels=("0.1.0", "latest"),
+            version=version,
+            channels=(version, "latest"),
         )
         == 8
     )
     with pytest.raises(links.PagesInstallLinkError, match="retired installation reference"):
-        links.verify_pages_install_links(stable_export, channels=("dev",))
+        links.verify_pages_install_links(stable_export, version=version, channels=("dev",))
     assert (stable_export / "dev/installation/index.html").read_text(encoding="utf-8") == (
         _old_pages_page()
     )
     assert (stable_export / "dev/zh/installation/index.html").is_file()
+    assert (stable_export / "0.1.0/installation/index.html").read_text(encoding="utf-8") == (
+        _old_pages_page()
+    )
 
 
 def test_publish_helper_enforces_distribution_gate_before_any_gh_call(
@@ -1264,6 +1333,10 @@ def test_publish_helper_enforces_distribution_gate_before_any_gh_call(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     assets = _release_assets(tmp_path)
+    (assets / "RBP_Information.txt").write_text(
+        "synthetic forbidden official payload\n",
+        encoding="utf-8",
+    )
     module = _script("publish-github-release.py")
 
     def forbidden_gh(arguments: list[str], *, cwd: Path | None = None) -> str:
@@ -1271,7 +1344,7 @@ def test_publish_helper_enforces_distribution_gate_before_any_gh_call(
         raise AssertionError(f"gh was called before distribution admission: {arguments}")
 
     monkeypatch.setattr(module, "_run_gh", forbidden_gh)
-    with pytest.raises(RuntimeError, match="public release is blocked"):
+    with pytest.raises(RuntimeError, match="forbidden external CISBP-RNA payload"):
         module.publish_release(
             assets=assets,
             tag="v0.1.0",
@@ -1279,3 +1352,134 @@ def test_publish_helper_enforces_distribution_gate_before_any_gh_call(
             repository="QuaSiMoDooooo/glycornascout",
             root=ROOT,
         )
+
+
+_OFFICIAL_CISBP_MEMBERS = (
+    "RBP_Information.txt",
+    "RBP_Information_all_motifs.txt",
+    "pwms/M03040_2.00.txt",
+    "CISBP-RNA_2.00/pwms/M03040_2.00.txt",
+    "M03040_2.00.txt",
+    "CISBP-RNA_entire_RBPinfo_PWMs.zip",
+)
+
+
+def _write_distribution_gate_fixture(root: Path) -> None:
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "pyproject.toml").write_text(
+        '[project]\nname = "glycornascout"\nversion = "0.1.1"\nrequires-python = ">=3.11,<3.14"\n',
+        encoding="utf-8",
+    )
+    (root / "THIRD_PARTY_NOTICES.md").write_text("fixture notice\n", encoding="utf-8")
+    (root / "contracts").mkdir()
+    (root / "contracts/release-distribution.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "version": "0.1.1",
+                "components": [
+                    {
+                        "id": "cisbp-rna-2.00-motif-resources",
+                        "status": "external",
+                        "redistribution": "forbidden",
+                        "license": "fixture external resource",
+                        "basis": "fixture forbids bundled redistribution",
+                        "decision": "fixture keeps CISBP-RNA data outside artifacts",
+                        "previous_bundled_review": {
+                            "status": "blocked",
+                            "resolve_by": "fixture",
+                        },
+                        "evidence": ["THIRD_PARTY_NOTICES.md"],
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+
+@pytest.mark.parametrize("member", _OFFICIAL_CISBP_MEMBERS)
+def test_distribution_gate_rejects_official_cisbp_files_in_candidate_source_tree(
+    tmp_path: Path,
+    member: str,
+) -> None:
+    root = tmp_path / "candidate"
+    _write_distribution_gate_fixture(root)
+    target = root / "src/glycornascout/resources" / member
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"synthetic forbidden payload placeholder\n")
+    module = _script("check-release-distribution.py")
+
+    with pytest.raises(
+        module.DistributionAuthorizationError,
+        match="candidate source tree contains forbidden external CISBP-RNA payload",
+    ):
+        module.enforce("staging", root=root)
+
+
+@pytest.mark.parametrize("member", _OFFICIAL_CISBP_MEMBERS)
+def test_distribution_gate_rejects_official_cisbp_files_in_rendered_pages(
+    tmp_path: Path,
+    member: str,
+) -> None:
+    root = tmp_path / "candidate"
+    _write_distribution_gate_fixture(root)
+    site = tmp_path / "site"
+    target = site / "assets" / member
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"synthetic forbidden payload placeholder\n")
+    module = _script("check-release-distribution.py")
+
+    with pytest.raises(
+        module.DistributionAuthorizationError,
+        match="documentation site contains forbidden external CISBP-RNA payload",
+    ):
+        module.enforce("staging", root=root, site=site)
+
+
+def test_distribution_gate_scans_wheel_and_sdist_members(tmp_path: Path) -> None:
+    root = tmp_path / "candidate"
+    _write_distribution_gate_fixture(root)
+    dist = tmp_path / "dist"
+    dist.mkdir()
+    wheel = dist / "glycornascout-0.1.1-py3-none-any.whl"
+    wheel_members = tuple(f"glycornascout/vendor/{member}" for member in _OFFICIAL_CISBP_MEMBERS)
+    with zipfile.ZipFile(wheel, "w") as archive:
+        for member in wheel_members:
+            archive.writestr(member, "synthetic forbidden payload placeholder\n")
+
+    sdist = dist / "glycornascout-0.1.1.tar.gz"
+    sdist_members = tuple(
+        f"glycornascout-0.1.1/vendor/{member}" for member in _OFFICIAL_CISBP_MEMBERS
+    )
+    with tarfile.open(sdist, "w:gz") as archive:
+        for member in sdist_members:
+            payload = b"synthetic forbidden payload placeholder\n"
+            info = tarfile.TarInfo(member)
+            info.size = len(payload)
+            archive.addfile(info, io.BytesIO(payload))
+    module = _script("check-release-distribution.py")
+
+    with pytest.raises(module.DistributionAuthorizationError) as excinfo:
+        module.enforce("staging", root=root, dist=dist)
+    message = str(excinfo.value)
+    for member in wheel_members:
+        assert f"{wheel.name}!{member}" in message
+    for member in sdist_members:
+        assert f"{sdist.name}!{member}" in message
+
+
+def test_candidate_source_snapshot_scan_skips_generated_and_history_directories(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "candidate"
+    _write_distribution_gate_fixture(root)
+    for generated in (".git", "build", "dist", "site", "tmp"):
+        target = root / generated / "CISBP-RNA_2.00" / "RBP_Information.txt"
+        target.parent.mkdir(parents=True)
+        target.write_text("historical or generated fixture\n", encoding="utf-8")
+    module = _script("check-release-distribution.py")
+
+    result = module.enforce("staging", root=root)
+
+    assert result["external"] == ["cisbp-rna-2.00-motif-resources"]

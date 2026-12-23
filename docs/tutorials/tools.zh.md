@@ -43,6 +43,18 @@ glycornascout tool \
 
 然后运行：
 
+AME 和 FIMO 需要本地准备的 CISBP-RNA 2.00 库。请从官方
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
+获取 Build 2.00 的 RBP info 与 PWMs，并从合并 ZIP 或其解压目录准备 Human 缓存：
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+仅运行 STREME 时使用 `--motif-methods streme`，不需要库。显式
+`--motif-resource-dir` 优先于已准备缓存。缓存路径、失败行为和 Python API
+用法见[下游工具](../tools.md)。
+
 ```bash
 glycornascout tool \
   --motif \

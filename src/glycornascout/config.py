@@ -38,8 +38,8 @@ from glycornascout.general_runtime import (
     GENERAL_SPECIES,
     validate_execution_version,
 )
+from glycornascout.motif_library import MOTIF_SPECIES
 from glycornascout.paths import lexical_paths_overlap, normalize_lexical_path
-from glycornascout.tools import MOTIF_SPECIES
 
 _SAFE_ID = re.compile(r"[A-Za-z0-9._-]{1,100}\Z")
 _SAFE_ASSEMBLY = re.compile(r"[A-Za-z0-9._ -]{1,120}\Z")

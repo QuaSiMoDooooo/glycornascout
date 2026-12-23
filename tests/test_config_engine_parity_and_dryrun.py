@@ -1304,7 +1304,7 @@ def test_tool_cli_site_preparation_does_not_create_output_before_resource_check(
     )
     assert completed.exit_code != 0
     assert isinstance(completed.exception, ToolError)
-    assert "resources are unavailable" in str(completed.exception)
+    assert "motif-library prepare" in str(completed.exception)
     assert {path.name for path in plan.iterdir()} == {"config.json", "effective.json"}
     assert not output.exists()
     assert not output.parent.exists()

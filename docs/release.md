@@ -19,8 +19,8 @@ The package uses PEP 440 and Semantic Versioning:
 - minor: new workflow, tool, or backward-compatible option;
 - patch: bug fix without a public contract change.
 
-The first release candidate is `v0.1.0`; no prerelease or patch suffix is used.
-The release tag is exactly `v0.1.0`, matching `pyproject.toml` and
+The current release candidate is `v0.1.1`; no prerelease or patch suffix is used.
+The release tag is exactly `v0.1.1`, matching `pyproject.toml` and
 `CITATION.cff`.
 
 ## Pre-release verification
@@ -37,7 +37,7 @@ python scripts/verify-docs-i18n.py
 python scripts/verify-versioned-docs.py
 python -m build
 twine check dist/*
-python scripts/verify-release-artifacts.py --dist dist --tag v0.1.0
+python scripts/verify-release-artifacts.py --dist dist --tag v0.1.1
 ```
 
 Installation and runtime support are fixed to Linux x86-64, glibc 2.39 or
@@ -51,24 +51,30 @@ passed to the GitHub Release job without rebuilding.
 
 ## Third-party distribution decision
 
-`contracts/release-distribution.json` binds bundled third-party components to
-their evidence and file digests. `scripts/check-release-distribution.py`
-checks that record before publication:
+`contracts/release-distribution.json` binds third-party components to their
+evidence and file digests. `scripts/check-release-distribution.py` checks the
+record and scans the candidate source tree, package resources, distribution
+artifacts and rendered documentation site:
 
-- staging mode reports blockers but permits a local or CI candidate build;
-- publish mode fails closed while any component is `blocked`.
+- staging mode permits candidate builds but still rejects forbidden external
+  CISBP-RNA payloads;
+- publish mode fails closed while any component is `blocked` and rejects the
+  same forbidden payloads before GitHub Release publication.
 
 `wga-collapse-fastq` is approved as project-authored MIT source with a
 source-to-executable provenance record. It dynamically uses the host
 `libz.so.1`, which is not bundled in the wheel.
 
-The bundled CISBP-RNA 2.00 motif archive is currently blocked. The official
-bulk, help, and citation pages describe download and citation, but the archive
-contains no redistribution license and the repository has no written
-permission covering the complete derived archive. The decision required before
-publication is recorded in `THIRD_PARTY_NOTICES.md` and the contract JSON.
-Publication remains blocked until the rights decision is recorded or the
-archive is replaced or removed.
+CISBP-RNA 2.00 motif data are recorded as `external` with
+`redistribution: forbidden`. They are no longer bundled in wheels, sdists,
+source snapshots or Pages artifacts. Users obtain the official Build 2.00 RBP
+info and PFMs directly from
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) and
+prepare a local species library with `glycornascout motif-library prepare`.
+The contract retains the historical bundled-archive review as blocked and
+requires the release gate to reject official CISBP-RNA tables, PWM files,
+archives and legacy motif archives in distributed content. The citation and
+redistribution record remains in `THIRD_PARTY_NOTICES.md`.
 
 ## Tag publication
 
@@ -76,7 +82,7 @@ Before publication, an authorized maintainer checks whether the version tag
 already exists and whether it resolves to the audited release commit:
 
 ```bash
-git rev-parse --verify v0.1.0^{commit}
+git rev-parse --verify v0.1.1^{commit}
 ```
 
 If a historical tag uses the same version and points to another commit, treat it
@@ -86,9 +92,13 @@ an existing tag during preparation, and never use `git push --tags`. For a new,
 approved version, push the exact tag normally:
 
 ```bash
-git tag -a v0.1.0 -m "Release v0.1.0"
-git push origin v0.1.0
+git tag -a v0.1.1 -m "Release v0.1.1"
+git push origin v0.1.1
 ```
+
+This checkout also contains a historical local annotated tag `v0.1.0` that
+points to an older commit. It is retained unchanged for audit and must not be
+pushed or reused for the current candidate.
 
 The tag workflow performs these ordered jobs:
 
@@ -122,13 +132,13 @@ preparation.
 `scripts/prepare-github-release.py` copies the exact verified bytes into a new
 output directory and adds:
 
-- `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`;
-- `glycornascout-0.1.0.tar.gz`;
-- `glycornascout-0.1.0-SHA256SUMS`;
-- `glycornascout-0.1.0-release-receipt.json`;
+- `glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl`;
+- `glycornascout-0.1.1.tar.gz`;
+- `glycornascout-0.1.1-SHA256SUMS`;
+- `glycornascout-0.1.1-release-receipt.json`;
 - `RELEASE_NOTES.md`.
 
-The release notes are rendered from the frozen `[0.1.0]` section of
+The release notes are rendered from the frozen `[0.1.1]` section of
 `CHANGELOG.md` and include the exact tag, source commit, asset names, and
 installation command. A changed receipt, source commit, tag, filename, metadata
 field, or source Python requirement fails before an output directory is
@@ -144,9 +154,10 @@ published.
 - `scripts/verify-pages-install-links.py` rejects retired Pages wheel locations,
   PyPI locations, and bare PyPI install commands from every channel rebuilt by
   the current transaction. A `dev` transaction strictly checks `dev` while
-  preserving inherited `0.1.0` and `latest`; a stable transaction strictly
-  checks `0.1.0` and `latest` while preserving inherited `dev`. All three
-  channels must still expose their English and Chinese installation pages.
+  preserving inherited stable channels; a stable transaction strictly checks
+  `0.1.1` and `latest` while preserving inherited `dev` and historical `0.1.0`
+  pages. Every available channel must still expose its English and Chinese
+  entry and installation pages.
 
 This selective check allows the current mixed Pages history to migrate without
 one deployment rejecting the other channels it did not rebuild. Updating `dev`
@@ -161,9 +172,10 @@ single non-force Pages push. Do not delete or recreate the Release, create a
 second version, or force-push `gh-pages` for a Pages-only retry.
 
 Older `0.1.0` preview wheels stored in the durable Pages history came from an
-earlier 12-workflow revision. The new documentation no longer links to them.
-Users who installed such a wheel should reinstall the `v0.1.0` GitHub Release
-asset, or the source preview before publication, and verify that
+earlier 12-workflow revision and carried old bundled motif resources. The new
+documentation no longer links to them. Users who installed such a wheel should
+reinstall the `v0.1.1` GitHub Release asset, or the source preview before
+publication, and verify that
 `glycornascout catalog --json` reports 13 public workflows including
 `General Pipeline`.
 
@@ -173,7 +185,7 @@ asset, or the source preview before publication, and verify that
 python scripts/verify-versioned-docs.py
 ```
 
-The check builds `dev`, `0.1.0`, and `latest` in a temporary repository and
+The check builds `dev`, `0.1.1`, and `latest` in a temporary repository and
 verifies bilingual routes, canonical links, and language switching. The
 production transaction uses one non-force Pages push after all checks and
 content-addresses the immutable root assets.
@@ -190,7 +202,7 @@ the recipe in a clean Bioconda environment.
 ## Container
 
 ```bash
-docker build -t glycornascout:0.1.0 .
+docker build -t glycornascout:0.1.1 .
 ```
 
 Publishing a container image requires a separate registry and authorization.

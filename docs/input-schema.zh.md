@@ -139,7 +139,11 @@ source-only root。`bundle` 是参考或源码 ZIP；`zip` 是 `bundle` 的输�
 | `flank` | integer | 否 | 两侧各提取 13–100 nt，默认 25。打分使用居中的 51 nt 窗口 |
 | `max_per_label` | integer | 否 | 过滤前每种标签抽取 5–10,000 个位点，默认 10,000 |
 | `reference_cache` | path | 否 | 复用任务基因组的 FAI 缓存 |
-| `resource_directory` | path | 否 | 覆盖原生 motif 资源目录 |
+| `resource_directory` | path | 否 | 显式 motif 库目录；对 AME/FIMO 优先于已准备的 CISBP-RNA 缓存 |
+
+`resource_directory` 为可选项。AME 和 FIMO 需要来自该显式目录或本地已准备的
+CISBP-RNA 2.00 缓存的有效 motif 库（见[下游工具](tools.md)）。仅 STREME 分析
+不需要库。CISBP-RNA 数据不随包分发，分析期间也不会自动下载。
 
 ## 文件命名
 

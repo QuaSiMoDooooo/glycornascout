@@ -38,6 +38,7 @@ jobs:
           test "$(find dist -maxdepth 1 -type f -name '*.whl' | wc -l)" -eq 1
           test "$(find dist -maxdepth 1 -type f -name '*.tar.gz' | wc -l)" -eq 1
           twine check dist/*
+          python scripts/check-release-distribution.py --mode staging --dist dist
           auditwheel show dist/*.whl | tee /tmp/auditwheel-show.txt
           tr '\n' ' ' < /tmp/auditwheel-show.txt |
             tr -s ' ' |
@@ -53,6 +54,7 @@ jobs:
           ruff format --check .
           mypy src/
           python scripts/check-release-metadata.py
+          python scripts/check-release-distribution.py --mode staging --site site
           python scripts/validate-cross-runtime-receipt.py
           python scripts/export-web-contract-snapshot.py --check
           python scripts/check-web-authority-contract.py

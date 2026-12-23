@@ -14,7 +14,7 @@ package 使用 PEP 440 与 Semantic Versioning：
 - minor：新增流程、工具或向后兼容选项；
 - patch：不改变公开合同的修复。
 
-首个候选版本为 `v0.1.0`，不使用 pre-release 或 patch 后缀。发布 tag 必须精确为 `v0.1.0`，并与 `pyproject.toml`、`CITATION.cff` 一致。
+当前候选版本为 `v0.1.1`，不使用 pre-release 或 patch 后缀。发布 tag 必须精确为 `v0.1.1`，并与 `pyproject.toml`、`CITATION.cff` 一致。
 
 ## 发布前验证
 
@@ -30,7 +30,7 @@ python scripts/verify-docs-i18n.py
 python scripts/verify-versioned-docs.py
 python -m build
 twine check dist/*
-python scripts/verify-release-artifacts.py --dist dist --tag v0.1.0
+python scripts/verify-release-artifacts.py --dist dist --tag v0.1.1
 ```
 
 安装与运行支持范围固定为 Linux x86-64、glibc 2.39 或更新版本，以及 Python `>=3.11,<3.14`。wheel 标签保持为 `py3-none-manylinux_2_39_x86_64`。
@@ -39,14 +39,19 @@ python scripts/verify-release-artifacts.py --dist dist --tag v0.1.0
 
 ## 第三方分发决策
 
-`contracts/release-distribution.json` 把随包第三方组件与证据文件、文件摘要绑定。`scripts/check-release-distribution.py` 在发布前检查该记录：
+`contracts/release-distribution.json` 把第三方组件与证据文件、文件摘要绑定。`scripts/check-release-distribution.py` 检查该记录并扫描候选源码树、package 资源、分发制品与渲染后的文档站点：
 
-- staging 模式会显示阻塞项，但允许本地或 CI 候选构建；
-- 只要存在 `blocked` 组件，publish 模式就会 fail-closed。
+- staging 模式允许候选构建，但仍拒绝禁止外部分发的 CISBP-RNA 载荷；
+- 只要存在 `blocked` 组件，publish 模式就会 fail-closed，并在发布 GitHub Release 前拒绝同一类禁止载荷。
 
 `wga-collapse-fastq` 已按项目自编 MIT 源码批准，并记录源码到可执行文件的来源；它动态使用宿主机 `libz.so.1`，wheel 不捆绑 zlib。
 
-随包 CISBP-RNA 2.00 motif archive 当前为阻塞状态。官方 bulk、help 和 citation 页面说明了下载与引用，但 archive 中没有再分发许可，仓库也没有覆盖完整衍生 archive 的书面授权。公开发布前需要完成的选择记录在 `THIRD_PARTY_NOTICES.md` 与合同 JSON 中；在权利决定被记录，或 archive 被替换、移除前，发布保持阻塞。
+CISBP-RNA 2.00 motif 数据记录为 `external`，且 `redistribution: forbidden`。wheel、sdist、源码快照与 Pages 制品不再包含这些数据。用户直接从
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 获取官方
+Build 2.00 的 RBP info 与 PFMs，并用 `glycornascout motif-library prepare`
+准备本地物种库。合同保留历史上随包 archive 审核的 blocked 记录，并要求发布门禁
+拒绝分发内容中出现的官方 CISBP-RNA 表、PWM 文件、ZIP/归档和旧 motif 资源归档。
+引用与再分发说明保留在 `THIRD_PARTY_NOTICES.md`。
 
 ## Tag 发布
 
@@ -54,7 +59,7 @@ python scripts/verify-release-artifacts.py --dist dist --tag v0.1.0
 发布提交：
 
 ```bash
-git rev-parse --verify v0.1.0^{commit}
+git rev-parse --verify v0.1.1^{commit}
 ```
 
 如果历史 tag 使用同一版本但指向另一提交，应把它视为发布决策：保持候选版本不变并
@@ -62,9 +67,12 @@ git rev-parse --verify v0.1.0^{commit}
 不得使用 `git push --tags`。对于新的、已获批准的版本，才按正常方式推送精确 tag：
 
 ```bash
-git tag -a v0.1.0 -m "Release v0.1.0"
-git push origin v0.1.0
+git tag -a v0.1.1 -m "Release v0.1.1"
+git push origin v0.1.1
 ```
+
+当前仓库还保留着指向旧提交的历史本地 annotated tag `v0.1.0`，仅用于审计，不得
+推送或复用到当前候选版本。
 
 tag workflow 按以下顺序执行：
 
@@ -79,20 +87,20 @@ tag workflow 按以下顺序执行：
 
 `scripts/prepare-github-release.py` 把已校验的精确字节复制到新输出目录，并生成：
 
-- `glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl`；
-- `glycornascout-0.1.0.tar.gz`；
-- `glycornascout-0.1.0-SHA256SUMS`；
-- `glycornascout-0.1.0-release-receipt.json`；
+- `glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl`；
+- `glycornascout-0.1.1.tar.gz`；
+- `glycornascout-0.1.1-SHA256SUMS`；
+- `glycornascout-0.1.1-release-receipt.json`；
 - `RELEASE_NOTES.md`。
 
-release notes 从 `CHANGELOG.md` 中冻结的 `[0.1.0]` 段落生成，包含精确 tag、源码提交、资产名称和安装命令。回执、源码提交、tag、文件名、元数据字段或源码 Python 要求中的任何变化，都会在输出目录发布前失败。
+release notes 从 `CHANGELOG.md` 中冻结的 `[0.1.1]` 段落生成，包含精确 tag、源码提交、资产名称和安装命令。回执、源码提交、tag、文件名、元数据字段或源码 Python 要求中的任何变化，都会在输出目录发布前失败。
 
 ## 文档通道
 
 - `dev` 跟随 `main`，保存预览文档；
 - 只有精确 tag 提交对应的 GitHub Release job 成功后，稳定版本与 `latest` 才更新；
 - 每个通道都在根路径提供英文页面，在 `/zh/` 提供中文页面；
-- `scripts/verify-pages-install-links.py` 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。`dev` 事务严格检查 `dev` 并保留继承的 `0.1.0` 与 `latest`；稳定事务严格检查 `0.1.0` 与 `latest` 并保留继承的 `dev`。三个渠道都必须保留英文和中文安装入口页面。
+- `scripts/verify-pages-install-links.py` 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。`dev` 事务严格检查 `dev` 并保留继承的稳定渠道；稳定事务严格检查 `0.1.1` 与 `latest` 并保留继承的 `dev` 及历史 `0.1.0` 页面。所有可用渠道都必须保留英文和中文入口与安装页面。
 
 这种分渠道校验允许当前混合 Pages 历史平滑迁移，而不因未重建的其他渠道阻断本次部署。
 更新 `dev` 时保留现有稳定入口，直到发布事务更新稳定渠道；更新稳定渠道时保留继承的
@@ -103,7 +111,7 @@ release notes 从 `CHANGELOG.md` 中冻结的 `[0.1.0]` 段落生成，包含精
 替换；随后稳定 Pages 事务重试唯一一次非强推 Pages 推送。不得为仅重试 Pages 而删除、
 重建 Release、创建第二版本或强推 `gh-pages`。
 
-Pages 历史中曾保存过 `0.1.0` 旧预览 wheel，它来自更早的 12 流程修订。新文档不再链接该包。已安装旧 wheel 的用户应改用 `v0.1.0` GitHub Release 资产，或在正式发布前使用源码预览构建，并用 `glycornascout catalog --json` 确认公开 catalog 包含 13 个流程及 `General Pipeline`。
+Pages 历史中曾保存过 `0.1.0` 旧预览 wheel，它来自更早的 12 流程修订并带有旧随包 motif 资源。新文档不再链接该包。已安装旧 wheel 的用户应改用 `v0.1.1` GitHub Release 资产，或在正式发布前使用源码预览构建，并用 `glycornascout catalog --json` 确认公开 catalog 包含 13 个流程及 `General Pipeline`。
 
 ## 版本化文档门禁
 
@@ -111,7 +119,7 @@ Pages 历史中曾保存过 `0.1.0` 旧预览 wheel，它来自更早的 12 流�
 python scripts/verify-versioned-docs.py
 ```
 
-该检查在临时仓库构建 `dev`、`0.1.0` 和 `latest`，核对中英文路由、canonical 与语言切换。正式事务在全部检查通过后用一次非强推更新 Pages，并以内容地址保存不可变根资产。
+该检查在临时仓库构建 `dev`、`0.1.1` 和 `latest`，核对中英文路由、canonical 与语言切换。正式事务在全部检查通过后用一次非强推更新 Pages，并以内容地址保存不可变根资产。
 
 ## Bioconda
 
@@ -120,7 +128,7 @@ Bioconda 属于独立待处理项。仓库中的 `recipes/meta.yaml` 仍记录�
 ## 容器
 
 ```bash
-docker build -t glycornascout:0.1.0 .
+docker build -t glycornascout:0.1.1 .
 ```
 
 发布容器镜像需要另行确认目标 registry 与授权。

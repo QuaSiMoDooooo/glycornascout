@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-# Purpose: Verify the fixed 0.1.0 release contract and bind a receipt to exact artifacts
+# Purpose: Verify the package release contract and bind a receipt to exact artifacts
 # Created: 2026-12-13
 # Creator: Quasimodo
 # Last modified: 2026-12-23
-"""Verify fixed-version release metadata, artifacts and receipt hashes."""
+"""Verify package-version release metadata, artifacts and receipt hashes."""
 
 from __future__ import annotations
 
@@ -21,10 +21,12 @@ from email.parser import Parser
 from pathlib import Path
 
 PACKAGE_NAME = "glycornascout"
-EXPECTED_VERSION = "0.1.0"
 PYTHON_REQUIRES = ">=3.11,<3.14"
 WHEEL_TAG = "py3-none-manylinux_2_39_x86_64"
 SOURCE_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(?:[.-][0-9A-Za-z]+)*$")
+WHEEL_ARTIFACT = re.compile(rf"^{PACKAGE_NAME}-(?P<version>.+)-{re.escape(WHEEL_TAG)}\.whl$")
+SDIST_ARTIFACT = re.compile(rf"^{PACKAGE_NAME}-(?P<version>.+)\.tar\.gz$")
 
 
 class ReleaseContractError(RuntimeError):
@@ -64,16 +66,21 @@ def _canonical_python_requirement(value: str | None) -> tuple[str, ...] | None:
 
 
 def project_version(root: Path) -> str:
-    """Read the fixed package version and verified Python range."""
+    """Read the single package version and verified Python range."""
     path = root / "pyproject.toml"
     payload = tomllib.loads(path.read_text(encoding="utf-8"))
     project = payload.get("project")
     if not isinstance(project, dict):
         raise ReleaseContractError(f"{path} has no [project] table")
-    version = project.get("version")
-    if version != EXPECTED_VERSION:
+    name = project.get("name")
+    if name != PACKAGE_NAME:
         raise ReleaseContractError(
-            f"package version must be {EXPECTED_VERSION!r}, found {version!r} in {path}"
+            f"package name must be {PACKAGE_NAME!r}, found {name!r} in {path}"
+        )
+    version = project.get("version")
+    if not isinstance(version, str) or VERSION.fullmatch(version) is None:
+        raise ReleaseContractError(
+            f"package version must be a static release version, found {version!r} in {path}"
         )
     python_requires = project.get("requires-python")
     if not isinstance(python_requires, str) or (
@@ -84,7 +91,7 @@ def project_version(root: Path) -> str:
             f"package requires-python must be {PYTHON_REQUIRES!r}, "
             f"found {python_requires!r} in {path}"
         )
-    return EXPECTED_VERSION
+    return version
 
 
 def validate_tag(tag: str, version: str) -> None:
@@ -94,14 +101,14 @@ def validate_tag(tag: str, version: str) -> None:
         raise ReleaseContractError(f"release tag must be {expected!r}, found {tag!r}")
 
 
-def _metadata(payload: bytes, *, label: str) -> tuple[str, str]:
+def _metadata(payload: bytes, *, label: str, expected_version: str) -> tuple[str, str]:
     metadata = Parser().parsestr(payload.decode("utf-8"))
     name = metadata.get("Name")
     version = metadata.get("Version")
     python_requires = metadata.get("Requires-Python")
-    if name != PACKAGE_NAME or version != EXPECTED_VERSION:
+    if name != PACKAGE_NAME or version != expected_version:
         raise ReleaseContractError(
-            f"{label} metadata must be {PACKAGE_NAME} {EXPECTED_VERSION}, "
+            f"{label} metadata must be {PACKAGE_NAME} {expected_version}, "
             f"found {name!r} {version!r}"
         )
     if _canonical_python_requirement(python_requires) != _canonical_python_requirement(
@@ -113,19 +120,23 @@ def _metadata(payload: bytes, *, label: str) -> tuple[str, str]:
     return name, version
 
 
-def _inspect_wheel(path: Path) -> None:
-    expected_metadata = f"{PACKAGE_NAME}-{EXPECTED_VERSION}.dist-info/METADATA"
+def _inspect_wheel(path: Path, *, expected_version: str) -> None:
+    expected_metadata = f"{PACKAGE_NAME}-{expected_version}.dist-info/METADATA"
     with zipfile.ZipFile(path) as archive:
         matches = [name for name in archive.namelist() if name == expected_metadata]
         if len(matches) != 1:
             raise ReleaseContractError(
                 f"{path.name} must contain exactly one {expected_metadata}, found {len(matches)}"
             )
-        _metadata(archive.read(expected_metadata), label=path.name)
+        _metadata(
+            archive.read(expected_metadata),
+            label=path.name,
+            expected_version=expected_version,
+        )
 
 
-def _inspect_sdist(path: Path) -> None:
-    expected_metadata = f"{PACKAGE_NAME}-{EXPECTED_VERSION}/PKG-INFO"
+def _inspect_sdist(path: Path, *, expected_version: str) -> None:
+    expected_metadata = f"{PACKAGE_NAME}-{expected_version}/PKG-INFO"
     with tarfile.open(path, mode="r:gz") as archive:
         matches = [
             member
@@ -139,13 +150,39 @@ def _inspect_sdist(path: Path) -> None:
         stream = archive.extractfile(matches[0])
         if stream is None:
             raise ReleaseContractError(f"could not read {expected_metadata} from {path.name}")
-        _metadata(stream.read(), label=path.name)
+        _metadata(
+            stream.read(),
+            label=path.name,
+            expected_version=expected_version,
+        )
 
 
-def verify_artifact_set(dist: Path, *, version: str = EXPECTED_VERSION) -> list[ArtifactRecord]:
+def _inferred_version(dist: Path) -> str:
+    versions: set[str] = set()
+    for path in sorted(dist.iterdir()):
+        match = WHEEL_ARTIFACT.fullmatch(path.name)
+        if match is None:
+            match = SDIST_ARTIFACT.fullmatch(path.name)
+        if match is not None:
+            versions.add(match.group("version"))
+    if len(versions) != 1:
+        raise ReleaseContractError(
+            f"could not infer one package version from artifact names in {dist}"
+        )
+    return next(iter(versions))
+
+
+def verify_artifact_set(dist: Path, *, version: str | None = None) -> list[ArtifactRecord]:
     """Verify exact artifact names, metadata and payload hashes."""
     if not dist.is_dir():
         raise ReleaseContractError(f"distribution directory does not exist: {dist}")
+    if version is None:
+        if (dist.parent / "pyproject.toml").is_file():
+            version = project_version(dist.parent)
+        else:
+            version = _inferred_version(dist)
+    elif VERSION.fullmatch(version) is None:
+        raise ReleaseContractError(f"invalid release version: {version!r}")
     files = sorted(path for path in dist.iterdir() if path.is_file())
     unexpected = sorted(path.name for path in dist.iterdir() if not path.is_file())
     if unexpected:
@@ -164,8 +201,8 @@ def verify_artifact_set(dist: Path, *, version: str = EXPECTED_VERSION) -> list[
 
     wheel = dist / expected_wheel
     sdist = dist / expected_sdist
-    _inspect_wheel(wheel)
-    _inspect_sdist(sdist)
+    _inspect_wheel(wheel, expected_version=version)
+    _inspect_sdist(sdist, expected_version=version)
     return [
         ArtifactRecord(
             filename=wheel.name,
@@ -182,9 +219,32 @@ def verify_artifact_set(dist: Path, *, version: str = EXPECTED_VERSION) -> list[
     ]
 
 
+def _artifact_set_version(artifacts: list[ArtifactRecord]) -> str:
+    versions: set[str] = set()
+    kinds: set[str] = set()
+    for artifact in artifacts:
+        pattern = WHEEL_ARTIFACT if artifact.kind == "wheel" else SDIST_ARTIFACT
+        match = pattern.fullmatch(artifact.filename)
+        if match is None:
+            raise ReleaseContractError(
+                f"artifact filename does not match its kind: {artifact.filename!r}"
+            )
+        versions.add(match.group("version"))
+        kinds.add(artifact.kind)
+    if kinds != {"wheel", "sdist"} or len(versions) != 1:
+        raise ReleaseContractError(
+            "release receipt requires one wheel and one sdist with the same version"
+        )
+    version = next(iter(versions))
+    if VERSION.fullmatch(version) is None:
+        raise ReleaseContractError(f"invalid release version in artifact names: {version!r}")
+    return version
+
+
 def _receipt_payload(
     artifacts: list[ArtifactRecord],
     *,
+    version: str,
     source_commit: str,
 ) -> dict[str, object]:
     if SOURCE_COMMIT.fullmatch(source_commit) is None:
@@ -194,7 +254,7 @@ def _receipt_payload(
     return {
         "schema_version": 1,
         "package": PACKAGE_NAME,
-        "version": EXPECTED_VERSION,
+        "version": version,
         "python_requires": PYTHON_REQUIRES,
         "source_commit": source_commit,
         "artifacts": [artifact.as_dict() for artifact in artifacts],
@@ -225,7 +285,8 @@ def write_receipt(
     source_commit: str,
 ) -> dict[str, object]:
     """Write the deterministic receipt that authorizes the exact artifact bytes."""
-    payload = _receipt_payload(artifacts, source_commit=source_commit)
+    version = _artifact_set_version(artifacts)
+    payload = _receipt_payload(artifacts, version=version, source_commit=source_commit)
     _write_json(path, payload)
     return payload
 
@@ -243,7 +304,8 @@ def verify_receipt(
     recorded_commit = payload.get("source_commit")
     if not isinstance(recorded_commit, str):
         raise ReleaseContractError(f"release receipt has no source commit: {path}")
-    expected = _receipt_payload(artifacts, source_commit=recorded_commit)
+    version = _artifact_set_version(artifacts)
+    expected = _receipt_payload(artifacts, version=version, source_commit=recorded_commit)
     if payload != expected:
         raise ReleaseContractError(
             f"release receipt does not match the current artifact bytes: {path}"
@@ -291,7 +353,7 @@ def verify(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--tag", help="Exact Git tag, for example v0.1.0")
+    parser.add_argument("--tag", help="Exact Git tag matching the package version")
     parser.add_argument("--dist", type=Path, help="Directory containing one wheel and one sdist")
     parser.add_argument("--receipt", type=Path, help="Receipt produced after the shared wheel gate")
     parser.add_argument("--write-receipt", type=Path, help="Write a receipt for the verified bytes")
@@ -312,7 +374,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"release artifact contract failed: {error}")
         return 1
     if result is None:
-        print(f"verified release tag {args.tag} for {PACKAGE_NAME} {EXPECTED_VERSION}")
+        version = project_version(args.root.resolve())
+        print(f"verified release tag {args.tag} for {PACKAGE_NAME} {version}")
         return 0
     print(
         f"verified {PACKAGE_NAME} {result['version']} artifacts: "

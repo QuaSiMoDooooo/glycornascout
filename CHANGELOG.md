@@ -7,7 +7,34 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-No unreleased changes after the `v0.1.0` release candidate.
+No unreleased changes after the `v0.1.1` release candidate.
+
+## [0.1.1] - 2026-12-23
+
+### Added
+
+- Add `glycornascout motif-library prepare --species <species> --source-dir <path>`
+  and `GlycoRNAScout.prepare_motif_library()` for preparing content-addressed
+  CISBP-RNA 2.00 libraries from the official merged ZIP or an extracted directory.
+- Validate the CISBP-RNA source table, species, nonempty PWM matrices, motif IDs
+  and MEME identifiers; publish prepared caches atomically behind a process lock.
+- Keep STREME-only motif analysis usable without a motif library, while AME and
+  FIMO fail before creating outputs with an actionable missing-library message.
+
+### Changed
+
+- Remove the bundled CISBP-RNA 2.00 archive from wheel, sdist, source snapshots
+  and rendered documentation. The distribution contract now classifies
+  CISBP-RNA as a forbidden-to-redistribute external resource while retaining
+  the earlier blocked review.
+- Record prepared or explicit library identity, source digest, content digest
+  and manifest digest in Motif task provenance; explicit
+  `--motif-resource-dir` remains higher priority than the prepared cache.
+- Make package version resolution and GitHub Release artifact verification read
+  the package metadata instead of hard-coding a single release version.
+- Let development Pages transactions advance without requiring the future
+  `0.1.1` stable channel to exist, while stable transactions require and verify
+  the matching `0.1.1` and `latest` channels and retain `0.1.0` history.
 
 ## [0.1.0] - 2026-12-23
 

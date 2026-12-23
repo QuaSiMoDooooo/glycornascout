@@ -15,6 +15,7 @@ glycornascout identify --config rt-stop-mapping.yml --mode site --motif --motif-
 glycornascout reference --workflow MERR-HRP-seq --species human --out references/human
 glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --dry-run
 glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --build --offline
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
 glycornascout tool --result results/wga-glycorna --rna-id URS000062D1CA_10090 --blast --query query.fa --out blast-result
 glycornascout tool --site-result results/rt-stop-mapping --group H9 --motif --out motif-result
 glycornascout tool --motif --motif-mode rna --species human --positive-fasta positive.fa --control-fasta control.fa --motif-annotations annotations.tsv --out rna-motif-result
@@ -69,7 +70,10 @@ glycornascout doctor --json
   and expected version.
 
 Each JSON row contains `name`, `status`, `detail` and `remediation`. The process
-exits with status 1 if any row is not `ok`.
+exits with status 1 if any required row is not `ok`. The optional
+`motif_resources` row reports whether CISBP-RNA libraries are prepared and sets
+`required: false`; a missing or invalid optional library does not fail the
+core environment check.
 
 ## Catalog
 
@@ -102,6 +106,23 @@ For site-level workflows, `--motif` attaches AME/FIMO/STREME analysis. Control
 methods with `--motif-methods`; extraction and filtering with
 `--motif-cohort`, `--motif-flank`, `--motif-max-per-label`,
 `--motif-reference-cache` and `--motif-resource-dir`.
+
+AME and FIMO require an optional CISBP-RNA library. `--motif-resource-dir`
+overrides a locally prepared library; without an explicit directory the
+prepared cache is used. Preparation is local-only:
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+`--source-dir` accepts the official Build 2.00 merged ZIP or its extracted
+directory. Supported species aliases are `human`, `mouse`, `rat`, `zebrafish`,
+`fruit-fly`, `yeast` and `arabidopsis`. `--cache-root` overrides the cache
+base; otherwise the prepared library lives below `GLYCORNASCOUT_HOME`,
+`$XDG_CACHE_HOME/glycornascout` or `~/.cache/glycornascout`. A missing or
+invalid library needed by AME/FIMO fails before the Motif output directory is
+created. STREME-only analysis (`--motif-methods streme`) does not require a
+library.
 
 The same output directory can move from a dry-run plan to execution only when
 all non-execution fields are identical. Any changed input or parameter is
@@ -170,7 +191,9 @@ a subprocess.
 For `--motif`, `--motif-mode site` is the default. RNA-level analysis requires
 `--motif-mode rna`, `--species`, `--positive-fasta` and `--control-fasta`.
 `--motif-annotations` is optional. Site and RNA input forms are mutually
-exclusive.
+exclusive. `--motif-methods` defaults to `ame,fimo,streme`; pass `streme`
+alone for library-free STREME discovery. AME/FIMO require a prepared library or
+`--motif-resource-dir`.
 
 For `--secondary-structure`, `--sequence-scope candidate` is the default and
 uses the exact candidate sequence. Pass `--sequence-scope reference` to analyze

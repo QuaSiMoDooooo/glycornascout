@@ -21,41 +21,54 @@ General Pipeline 的公开目录，以及随包辅助二进制。
 
 GitHub Releases 是正式安装渠道，提供版本化 wheel、source distribution、`SHA256SUMS` 以及绑定源码提交的发布回执。PyPI 与 TestPyPI 不是本项目的发布目标。
 
-首个候选版本为 `v0.1.0`，其 GitHub Release 尚未发布。在此之前，可从当前源码构建候选 wheel：
+当前候选版本为 `v0.1.1`，其 GitHub Release 尚未发布。在此之前，可从当前源码构建候选 wheel：
 
 ```bash
 git clone https://github.com/QuaSiMoDooooo/glycornascout.git
 cd glycornascout
 python -m pip install --upgrade pip build
 python -m build --wheel
-python -m pip install dist/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout --help
 ```
 
 wheel 标签为 `py3-none-manylinux_2_39_x86_64`，包元数据要求 Python `>=3.11,<3.14`。请将 package 安装在 virtual environment 或其他隔离 Python 环境中。
 
-`v0.1.0` Release 正式发布后，从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载资产并安装下载得到的 wheel：
+`v0.1.1` Release 正式发布后，从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载资产并安装下载得到的 wheel：
 
 ```bash
-gh release download v0.1.0 \
+gh release download v0.1.1 \
   --repo QuaSiMoDooooo/glycornascout \
-  --pattern glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
-python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 ```
 
-发布回执把 wheel、sdist、版本、Python 要求与源码提交绑定在一起。安装前可用 `glycornascout-0.1.0-SHA256SUMS` 校验下载文件：
+发布回执把 wheel、sdist、版本、Python 要求与源码提交绑定在一起。安装前可用 `glycornascout-0.1.1-SHA256SUMS` 校验下载文件：
 
 ```bash
-sha256sum -c glycornascout-0.1.0-SHA256SUMS
+sha256sum -c glycornascout-0.1.1-SHA256SUMS
 ```
 
-此前托管在 Pages 上的 `0.1.0` 预览 wheel 来自旧的 12 流程源码修订，不是当前包含 13 个公开流程的候选版本。若已安装该旧包，请改用 `v0.1.0` GitHub Release 中的 wheel；正式发布前则使用上文的源码预览构建。升级后检查公开 catalog：
+此前托管在 Pages 上的 `0.1.0` 预览 wheel 来自旧的 12 流程源码修订，并带有旧的随包 motif 资源，不是当前包含 13 个公开流程的候选版本。若已安装该旧包，请改用 `v0.1.1` GitHub Release 中的 wheel；正式发布前则使用上文的源码预览构建。升级后检查公开 catalog：
 
 ```bash
 glycornascout catalog --json
 ```
 
 当前 catalog 包含 13 个公开流程，其中包括 `General Pipeline`。
+
+CISBP-RNA 2.00 motif 库是可选外部资源，不随 wheel 或 sdist 分发。如需使用
+AME 或 FIMO，请从官方
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
+下载 Build 2.00 的 RBP info 与 PWMs，并在本地准备：
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+来源可以是官方合并 ZIP 或其解压目录。准备缓存按内容寻址，损坏或失败不会覆盖
+已有有效库。仅运行 STREME 时传入 `--motif-methods streme`，不需要库。优先级、
+Python API 和离线用法见[下游工具](tools.md)。
 
 ## 准备原生工具
 
@@ -125,7 +138,8 @@ prefix 完整时，离线 bootstrap 不调用求解器。缺少 package 时 fail
 不会把不完整 prefix 与当前 Python 环境静默混用。
 
 `doctor` 可区分 Python import 缺失、随包运行时问题、原生工具缺失和
-bootstrap receipt 不完整。每个失败项都包含修复指引。
+bootstrap receipt 不完整。每个失败的必要项都包含修复指引。可选
+`motif_resources` 行报告 CISBP-RNA 库是否已准备，缺失不会使核心 doctor 检查失败。
 
 当 `GLYCORNASCOUT_TOOL_PREFIX` 内存在 `bin/python` 时，运行时发现会默认把原生
 Python 解释器绑定到同一 prefix；只有显式设置 `GLYCORNASCOUT_PYTHON` 才会覆盖。
@@ -164,7 +178,7 @@ Bioconda recipe 是独立待处理项，不属于 GitHub Release 的正式安装
 ```bash
 conda create -n glycornascout python=3.11
 conda activate glycornascout
-python -m pip install ./glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 ```
 

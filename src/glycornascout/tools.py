@@ -26,6 +26,12 @@ from glycornascout.execution import (
     validate_tsv_text,
     write_text_atomic,
 )
+from glycornascout.motif_library import (
+    MOTIF_SPECIES,
+    inspect_motif_library_resource,
+    library_availability_error,
+    prepared_motif_library,
+)
 from glycornascout.runtime import (
     RuntimePaths,
     activated_runtime,
@@ -33,15 +39,6 @@ from glycornascout.runtime import (
     public_native_record,
 )
 
-MOTIF_SPECIES = {
-    "human": "Homo_sapiens",
-    "mouse": "Mus_musculus",
-    "rat": "Rattus_norvegicus",
-    "zebrafish": "Danio_rerio",
-    "fruit-fly": "Drosophila_melanogaster",
-    "yeast": "Saccharomyces_cerevisiae",
-    "arabidopsis": "Arabidopsis_thaliana",
-}
 AME_TEXT_COLUMNS = (
     "rank",
     "motif_DB",
@@ -492,32 +489,65 @@ class MotifTool:
                     context=f"motif input {selected_path.name}",
                 )
             selected_inputs.append((name, text))
-        default_resource = getattr(self.runtime, "motif_resources", None)
-        if resource_directory is not None:
-            resource_value: str | Path = resource_directory
-        elif isinstance(default_resource, (str, Path)):
-            resource_value = default_resource
-        else:
-            raise ToolError(
-                "Motif resources are unavailable: the active runtime has no motif-resource "
-                "directory. Reinstall the wheel or provide --motif-resources."
-            )
-        resource = normalize_absolute_path(
-            resource_value,
-            error_type=ToolError,
-            context="motif resources directory",
-        )
-        try:
-            require_directory(
-                resource,
-                error_type=ToolError,
-                context="motif resources directory",
-            )
-        except ToolError as error:
-            raise ToolError(
-                f"Motif resources are unavailable: {error}. Reinstall the wheel to restore "
-                "its bundled resources, or check the explicit runtime resource directory."
-            ) from None
+        needs_library = any(method in {"ame", "fimo"} for method in selected)
+        resource: Path | None = None
+        resource_origin: str | None = None
+        if needs_library:
+            if resource_directory is not None:
+                resource = normalize_absolute_path(
+                    resource_directory,
+                    error_type=ToolError,
+                    context="motif resource directory",
+                )
+                try:
+                    require_directory(
+                        resource,
+                        error_type=ToolError,
+                        context="motif resource directory",
+                    )
+                except ToolError as error:
+                    raise ToolError(f"Motif library is unavailable: {error}") from None
+                resource_origin = "explicit"
+            else:
+                try:
+                    prepared = prepared_motif_library(species)
+                except ToolError as error:
+                    raise ToolError(
+                        f"Prepared Motif library is invalid: {error}. "
+                        "Re-run `glycornascout motif-library prepare`."
+                    ) from None
+                if prepared is not None:
+                    resource = prepared
+                    resource_origin = "prepared"
+                else:
+                    default_resource = getattr(self.runtime, "motif_resources", None)
+                    if not isinstance(default_resource, (str, Path)):
+                        raise ToolError(library_availability_error(species))
+                    resource = normalize_absolute_path(
+                        default_resource,
+                        error_type=ToolError,
+                        context="motif resource directory",
+                    )
+                    try:
+                        require_directory(
+                            resource,
+                            error_type=ToolError,
+                            context="motif resource directory",
+                        )
+                    except ToolError:
+                        raise ToolError(library_availability_error(species)) from None
+                    resource_origin = "runtime"
+        library_declaration: dict[str, object] | None = None
+        if needs_library and resource is not None:
+            try:
+                library_declaration = inspect_motif_library_resource(resource, species)
+            except ToolError as error:
+                if resource_origin == "prepared":
+                    raise ToolError(
+                        f"Prepared Motif library is invalid: {error}. "
+                        "Re-run `glycornascout motif-library prepare`."
+                    ) from None
+                raise ToolError(f"Motif resource directory is invalid: {error}") from None
         required_binaries = _required_motif_binaries(motif_mode, selected)
         binary_lookup = getattr(self.runtime, "binary", None)
         missing_binaries = (
@@ -530,6 +560,13 @@ class MotifTool:
                 "Motif analysis is unavailable; missing executables: " + ", ".join(missing_binaries)
             )
         request_inputs = _request_inputs(selected_inputs, self._materialized_inputs)
+        request_payload: dict[str, object] = {
+            "mode": motif_mode,
+            "species": MOTIF_SPECIES[species],
+            "methods": list(selected),
+        }
+        if library_declaration is not None:
+            request_payload["library"] = library_declaration
         callback = update or (lambda **_: None)
         try:
             with activated_runtime(self.runtime):
@@ -559,18 +596,32 @@ class MotifTool:
                         )
                     _write_request(
                         directory,
-                        {
-                            "mode": motif_mode,
-                            "species": MOTIF_SPECIES[species],
-                            "methods": list(selected),
-                        },
+                        request_payload,
                     )
-                    return cast(
-                        dict[str, object],
-                        public_native_record(
-                            native_module.run_analysis(directory, resource, callback)
-                        ),
+                    raw_result = native_module.run_analysis(
+                        directory,
+                        resource if resource is not None else directory,
+                        callback,
                     )
+                    if isinstance(raw_result, dict) and library_declaration is not None:
+                        raw_result["library"] = library_declaration
+                        provenance = raw_result.get("provenance")
+                        if isinstance(provenance, dict):
+                            for key in (
+                                "source_sha256",
+                                "source_table_sha256",
+                                "content_sha256",
+                                "manifest_sha256",
+                            ):
+                                if key in library_declaration:
+                                    provenance[f"library_{key}"] = library_declaration[key]
+                        write_text_atomic(
+                            directory / "result.json",
+                            json.dumps(raw_result, allow_nan=False) + "\n",
+                            error_type=ToolError,
+                            context="motif result.json",
+                        )
+                    return cast(dict[str, object], public_native_record(raw_result))
         except ToolError:
             raise
         except Exception as error:

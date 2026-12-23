@@ -101,6 +101,46 @@ receipt = client.reference_build(
 会校验 workflow、规范化物种、assembly、完整 source ID 集合、provenance 记录和锁定
 的 SHA-256。
 
+## Motif 库准备
+
+AME 和 FIMO 需要可选的 CISBP-RNA 2.00 motif 库。package 不随包分发，也不会自动
+下载 CISBP-RNA 数据。请从官方
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
+获取 Build 2.00 的 RBP info 与 PFMs，并从合并 ZIP 或其解压目录准备本地物种缓存：
+
+```python
+from glycornascout import GlycoRNAScout
+
+client = GlycoRNAScout()
+receipt = client.prepare_motif_library(
+    "human",
+    "/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip",
+)
+```
+
+可在本次调用中用 `cache_root="/path/to/motif-cache"` 覆盖默认缓存根目录。支持的物种为
+`human`、`mouse`、`rat`、`zebrafish`、`fruit-fly`、`yeast` 和 `arabidopsis`。
+返回字典包含 metadata motif 数、可用非空 motif 数、跳过的空 PWM 条目、来源身份、
+内容 SHA-256 和准备路径。
+
+准备好的缓存按物种和 release 隔离并使用内容寻址。非法输入或写入失败不会破坏已有
+有效库。`motif()` 按以下顺序解析库：显式 `resource_directory`、已准备物种缓存、
+可选的开发运行时目录。AME/FIMO 在所需库缺失或无效时，会在创建 Motif 输出目录前
+抛出带 `motif-library prepare` 修复提示的 `ToolError`。`methods=("streme",)`
+可运行无需库的纯 STREME 分析：
+
+```python
+streme_plan = client.motif(
+    motif_mode="rna",
+    species="human",
+    positive_fasta="positive.fa",
+    control_fasta="control.fa",
+    methods=("streme",),
+    output_dir="motif-streme",
+    execute=False,
+)
+```
+
 ## 导出与工具
 
 `export()`、`blast()`、`secondary_structure()` 和 `motif()` 均接受

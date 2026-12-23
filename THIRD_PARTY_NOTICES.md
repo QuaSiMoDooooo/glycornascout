@@ -29,25 +29,29 @@ below.
 
 ## CISBP-RNA 2.00 motif resources
 
-- Packaged archive:
-  `src/glycornascout/resources/native-runtime/web/runtime/motif-resources.tar.gz`
-- Archive SHA-256:
-  `3daba3c872f6e5889663fa6c096983893b436c7f0430adf1913b7b56aaafc3c6`
-- Embedded catalog identity: CISBP-RNA release `2.00`, source
+CISBP-RNA 2.00 motif data are not bundled in GlycoRNAScout 0.1.1 wheels, source
+distributions or GitHub Pages artifacts. They remain an optional external
+resource that users obtain directly from the official
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page and
+prepare locally for AME/FIMO analysis. The package never downloads this
+resource during bootstrap or analysis.
+
+- Library identity: CISBP-RNA release `2.00`, source
   `https://cisbp-rna.ccbr.utoronto.ca/`, source table `RBP_Information.txt`,
   source SHA-256
   `7d351a25b67b85556e6a522b286cfca6d35ea5b9ea191fb13b2176933198475e`.
 - Citation for the underlying resource: Ray D, Kazan H, Cook KB, Weirauch MT,
   Najafabadi HS, et al. "A compendium of RNA-binding motifs for decoding gene
   regulation." Nature 499, 172-177 (2013), doi:10.1038/nature12311.
-- The official CISBP-RNA bulk, help and citation pages describe browsable and
-  bulk downloads and scholarly citation. The packaged archive contains no
-  `LICENSE`, `NOTICE`, or redistribution statement. A license covering a
-  journal article or its CC BY statement does not by itself establish
-  permission for the complete bulk motif archive.
-- Redistribution permission for this complete derived archive has not been
-  established from an upstream license file or written authorization at this
-  revision. This is a release blocker recorded in
-  `contracts/release-distribution.json`; resolve it by obtaining a written
-  redistribution decision or by replacing/removing this bundled archive before
-  public release.
+- Earlier candidate archives, including `motif-resources.tar.gz` with SHA-256
+  `3daba3c872f6e5889663fa6c096983893b436c7f0430adf1913b7b56aaafc3c6`, were
+  removed after licensing review. The bulk archive contained no `LICENSE`,
+  `NOTICE`, or redistribution statement, and a journal article's license or
+  CC BY statement does not by itself establish permission for the complete
+  bulk archive.
+- `contracts/release-distribution.json` records this component as external
+  with redistribution forbidden for the package artifacts. Release gates
+  reject official CISBP-RNA tables, PWM files, archives and legacy motif
+  resource payloads in the candidate source tree, wheel, sdist and rendered
+  Pages output. The historical bundled-archive review remains documented as
+  blocked in that contract.

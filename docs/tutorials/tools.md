@@ -46,6 +46,20 @@ Prepare:
 
 Then:
 
+AME and FIMO require a locally prepared CISBP-RNA 2.00 library. Obtain the
+official Build 2.00 RBP info and PWMs from the
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page
+and prepare the Human cache from the merged ZIP or its extracted directory:
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+Use `--motif-methods streme` for STREME-only analysis, which runs without a
+library. An explicit `--motif-resource-dir` takes priority over the prepared
+cache. See [Tools](../tools.md) for cache paths, failure behavior and Python
+API calls.
+
 ```bash
 glycornascout tool \
   --motif \

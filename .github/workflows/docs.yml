@@ -40,6 +40,8 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Build strict
         run: mkdocs build --strict
+      - name: Enforce third-party distribution decisions on source and site
+        run: python scripts/check-release-distribution.py --mode staging --site site
       - name: Verify bilingual output and public workflow names
         run: python scripts/verify-docs-i18n.py
       - name: Verify versioned documentation build
@@ -59,6 +61,8 @@ jobs:
           python scripts/export-pages-site.py \
             --revision "$(cat "${RUNNER_TEMP}/pages-commit")" \
             --output .pages-artifact
+      - name: Enforce third-party distribution decisions on Pages output
+        run: python scripts/check-release-distribution.py --mode staging --site .pages-artifact
       - name: Prune stale Pages artifacts from earlier attempts
         env:
           GITHUB_TOKEN: ${{ github.token }}

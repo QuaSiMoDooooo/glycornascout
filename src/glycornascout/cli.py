@@ -35,6 +35,7 @@ from glycornascout.errors import GlycoRNAScoutError, ResultError, ToolError
 from glycornascout.examples import materialize_example
 from glycornascout.execution import read_utf8_text, write_text_atomic
 from glycornascout.logging import configure_logging
+from glycornascout.motif_library import prepare_motif_library
 from glycornascout.result_contract import migrate_result_receipt
 from glycornascout.results import ResultRepository, export_public_result
 from glycornascout.runtime import discover_runtime, public_native_label, public_native_record
@@ -52,6 +53,11 @@ results_app = typer.Typer(
     help="Inspect and migrate committed result directories.",
 )
 app.add_typer(results_app, name="results")
+motif_library_app = typer.Typer(
+    no_args_is_help=True,
+    help="Prepare optional CISBP-RNA motif libraries from official local downloads.",
+)
+app.add_typer(motif_library_app, name="motif-library")
 
 
 def _runtime(project_root: Path | None):  # type: ignore[no-untyped-def]
@@ -210,7 +216,13 @@ def identify(
     ] = None,
     motif_resource_directory: Annotated[
         Path | None,
-        typer.Option("--motif-resource-dir"),
+        typer.Option(
+            "--motif-resource-dir",
+            help=(
+                "Explicit Motif library directory. It overrides a prepared CISBP-RNA "
+                "cache. AME/FIMO require a library; STREME-only does not."
+            ),
+        ),
     ] = None,
     dry_run: Annotated[
         bool,
@@ -299,8 +311,58 @@ def doctor_command(
     else:
         for check in checks:
             typer.echo(f"{check['status']}\t{check['name']}\t{check['detail']}")
-    if any(check["status"] != "ok" for check in checks):
+    if any(check["status"] != "ok" and check.get("required", True) is True for check in checks):
         raise typer.Exit(1)
+
+
+@motif_library_app.command("prepare")
+def motif_library_prepare(
+    species: Annotated[
+        str,
+        typer.Option(
+            "--species",
+            help=(
+                "Species alias or canonical CISBP-RNA key: human, mouse, rat, zebrafish, "
+                "fruit-fly, yeast or arabidopsis."
+            ),
+        ),
+    ],
+    source_dir: Annotated[
+        Path,
+        typer.Option(
+            "--source-dir",
+            exists=True,
+            file_okay=True,
+            dir_okay=True,
+            readable=True,
+            help=(
+                "Official CISBP-RNA 2.00 merged ZIP or extracted directory containing "
+                "RBP_Information.txt and pwms/."
+            ),
+        ),
+    ],
+    cache_root: Annotated[
+        Path | None,
+        typer.Option(
+            "--cache-root",
+            help=(
+                "Override the cache base. Default: $GLYCORNASCOUT_HOME, "
+                "$XDG_CACHE_HOME/glycornascout, or ~/.cache/glycornascout."
+            ),
+        ),
+    ] = None,
+) -> None:
+    """Validate an official CISBP-RNA download and atomically publish one species library."""
+    try:
+        result = prepare_motif_library(
+            species,
+            source_dir,
+            cache_root=cache_root,
+        )
+    except GlycoRNAScoutError as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(json.dumps(result, indent=2, sort_keys=True))
 
 
 @app.command("bootstrap")
@@ -692,7 +754,13 @@ def tool_command(
     ] = ",".join(DEFAULT_MOTIF_METHODS),
     motif_resource_directory: Annotated[
         Path | None,
-        typer.Option("--motif-resource-dir"),
+        typer.Option(
+            "--motif-resource-dir",
+            help=(
+                "Explicit Motif library directory. It overrides a prepared CISBP-RNA "
+                "cache. AME/FIMO require a library; STREME-only does not."
+            ),
+        ),
     ] = None,
     blast_task: Annotated[
         Literal["blastn-short", "blastn"],

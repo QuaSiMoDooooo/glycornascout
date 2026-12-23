@@ -105,6 +105,52 @@ directory. `AutoBuildManager` validates the workflow, normalized species,
 assembly, complete source-ID set, provenance records and locked SHA-256 values
 before reusing or rebuilding from the cache.
 
+## Motif library preparation
+
+AME and FIMO require an optional CISBP-RNA 2.00 motif library. The package
+does not bundle or download CISBP-RNA data. Obtain RBP info and PFMs for Build
+2.00 from the official
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page
+and prepare the local species cache from the merged ZIP or its extracted
+directory:
+
+```python
+from glycornascout import GlycoRNAScout
+
+client = GlycoRNAScout()
+receipt = client.prepare_motif_library(
+    "human",
+    "/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip",
+)
+```
+
+Pass `cache_root="/path/to/motif-cache"` to override the default cache base
+for this call. Supported species are `human`, `mouse`, `rat`, `zebrafish`,
+`fruit-fly`, `yeast` and `arabidopsis`. The returned dictionary reports the
+metadata motif count, usable non-empty motifs, skipped empty PWM entries,
+source identity, content SHA-256 and prepared path.
+
+The prepared cache is content-addressed and isolated by species and release.
+Invalid input or a failed write leaves an existing valid library intact.
+`motif()` resolves libraries in this order: explicit `resource_directory`,
+prepared species cache, then an optional development runtime directory.
+AME/FIMO raise `ToolError` with a `motif-library prepare` remediation when a
+required library is missing or invalid, before creating the Motif output
+directory. `methods=("streme",)` is sufficient for library-free STREME-only
+analysis:
+
+```python
+streme_plan = client.motif(
+    motif_mode="rna",
+    species="human",
+    positive_fasta="positive.fa",
+    control_fasta="control.fa",
+    methods=("streme",),
+    output_dir="motif-streme",
+    execute=False,
+)
+```
+
 ## Export and tools
 
 `export()`, `blast()`, `secondary_structure()` and `motif()` accept

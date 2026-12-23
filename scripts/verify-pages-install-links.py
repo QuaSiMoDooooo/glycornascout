@@ -8,6 +8,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+import tomllib
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -18,24 +20,83 @@ FORBIDDEN = (
     "test.pypi.org",
     "python -m pip install glycornascout",
 )
-WHEEL_NAME = "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class PagesInstallLinkError(RuntimeError):
     """Report documentation that still points at a retired package channel."""
 
 
+def _project_version() -> str:
+    payload = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    project = payload.get("project")
+    version = project.get("version") if isinstance(project, dict) else None
+    if not isinstance(version, str) or not version:
+        raise PagesInstallLinkError("pyproject.toml does not declare a package version")
+    return version
+
+
+def wheel_name(version: str) -> str:
+    """Return the release wheel name for one package version."""
+    return f"glycornascout-{version}-py3-none-manylinux_2_39_x86_64.whl"
+
+
+def _site_channels(site: Path) -> tuple[str, ...]:
+    versions_path = site / "versions.json"
+    if not versions_path.is_file():
+        raise PagesInstallLinkError("Pages artifact is missing versions.json")
+    try:
+        payload = json.loads(versions_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise PagesInstallLinkError(f"versions.json is unreadable: {error}") from None
+    if not isinstance(payload, list):
+        raise PagesInstallLinkError("versions.json must contain a list of documentation versions")
+    channels: list[str] = []
+    for item in payload:
+        if not isinstance(item, dict):
+            raise PagesInstallLinkError("versions.json contains a non-object version entry")
+        version = item.get("version")
+        aliases = item.get("aliases", [])
+        if (
+            not isinstance(version, str)
+            or not version
+            or "/" in version
+            or "\\" in version
+            or version in {".", ".."}
+        ):
+            raise PagesInstallLinkError(f"versions.json has an invalid version: {version!r}")
+        if not isinstance(aliases, list) or any(
+            not isinstance(alias, str)
+            or not alias
+            or "/" in alias
+            or "\\" in alias
+            or alias in {".", ".."}
+            for alias in aliases
+        ):
+            raise PagesInstallLinkError("versions.json has an invalid alias list")
+        for channel in (version, *aliases):
+            if channel not in channels:
+                channels.append(channel)
+    if "dev" not in channels:
+        raise PagesInstallLinkError("versions.json does not contain the dev channel")
+    return tuple(channels)
+
+
 def _normalize_channels(
+    available: tuple[str, ...],
     version: str,
     channels: Sequence[str] | None,
 ) -> tuple[str, ...]:
-    required = ("dev", version, "latest")
     if channels is None:
-        return required
+        if version not in available:
+            raise PagesInstallLinkError(
+                f"current version {version!r} is not present in versions.json"
+            )
+        return available
     selected = tuple(channels)
     if not selected:
         raise PagesInstallLinkError("at least one updated Pages channel must be selected")
-    unknown = [channel for channel in selected if channel not in required]
+    unknown = [channel for channel in selected if channel not in available]
     if unknown:
         raise PagesInstallLinkError(f"unknown Pages channels: {unknown}")
     if len(set(selected)) != len(selected):
@@ -46,10 +107,10 @@ def _normalize_channels(
 def verify_pages_install_links(
     site: Path,
     *,
-    version: str = "0.1.0",
+    version: str | None = None,
     channels: Sequence[str] | None = None,
 ) -> int:
-    """Verify updated channels and require every retained channel entry to exist.
+    """Verify updated channels while requiring inherited channels to remain readable.
 
     A development deployment inherits the existing stable channels, and a stable
     deployment inherits the existing development channel. Only channels rebuilt
@@ -60,14 +121,21 @@ def verify_pages_install_links(
     site = site.resolve()
     if not site.is_dir():
         raise PagesInstallLinkError(f"Pages artifact directory does not exist: {site}")
-    required_channels = ("dev", version, "latest")
-    selected = _normalize_channels(version, channels)
+    resolved_version = version or _project_version()
+    available = _site_channels(site)
+    selected = _normalize_channels(available, resolved_version, channels)
 
     required_pages = [
         Path(channel) / language / "installation/index.html"
-        for channel in required_channels
+        for channel in available
         for language in ("", "zh")
     ]
+    required_roots = [
+        Path(channel) / language / "index.html" for channel in available for language in ("", "zh")
+    ]
+    for relative in required_roots:
+        if not (site / relative).is_file():
+            raise PagesInstallLinkError(f"documentation entry page is missing: {relative}")
     for relative in required_pages:
         if not (site / relative).is_file():
             raise PagesInstallLinkError(f"installation page is missing: {relative}")
@@ -89,10 +157,10 @@ def verify_pages_install_links(
         for language in ("", "zh"):
             relative = Path(channel) / language / "installation/index.html"
             payload = (site / relative).read_text(encoding="utf-8")
-            if "GitHub Releases" not in payload or WHEEL_NAME not in payload:
+            if "GitHub Releases" not in payload or wheel_name(resolved_version) not in payload:
                 raise PagesInstallLinkError(
                     "installation page does not document GitHub Releases and the "
-                    f"v{version} wheel: {relative}"
+                    f"v{resolved_version} wheel: {relative}"
                 )
     return checked
 
@@ -100,7 +168,7 @@ def verify_pages_install_links(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site", type=Path, required=True)
-    parser.add_argument("--version", default="0.1.0")
+    parser.add_argument("--version")
     parser.add_argument(
         "--channel",
         action="append",

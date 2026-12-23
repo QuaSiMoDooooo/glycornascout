@@ -6,8 +6,9 @@
 glycornascout doctor --json
 ```
 
-任一项失败时，命令返回状态 1。请按报告修复，不要随意删除运行时缓存或工具
-prefix 中的文件。
+任一必需项失败时，命令返回状态 1。请按报告中的必需项修复，不要随意删除运行时
+缓存或工具 prefix 中的文件。可选 `motif_resources` 行报告 CISBP-RNA 库状态；
+缺失或无效不会使核心检查失败。
 
 ## bootstrap 求解器缺失
 
@@ -111,6 +112,35 @@ glycornascout reference \
 
 也可用 `--spec /path/to/source.yml` 提供显式来源合同。
 
+## Motif 库缺失或无效
+
+出现以下错误：
+
+```text
+Motif library is unavailable for Homo_sapiens
+Prepared Motif library is invalid
+Motif resource directory is invalid
+```
+
+表示请求了 AME 或 FIMO，但没有可用的 CISBP-RNA motif 库。CISBP-RNA 数据不随包
+分发，也不会自动下载。请从官方
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
+下载 Build 2.00 的 RBP info 与 PFMs，并从合并 ZIP 或其解压目录准备所选物种：
+
+```bash
+glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+```
+
+`--source-dir` 必须指向官方表和 PWMs。准备过程按内容寻址并原子写入，因此失败或
+非法来源不会替换已有有效库。如果缓存需要放在默认位置之外，可用 `--cache-root`；
+默认位置遵循 `GLYCORNASCOUT_HOME`、`$XDG_CACHE_HOME/glycornascout` 或
+`~/.cache/glycornascout`。
+
+显式 `--motif-resource-dir`（或 API `resource_directory`）优先于已准备缓存；
+显式目录无效时会直接失败，不会回退。可运行 `glycornascout doctor --json`
+查看可选 `motif_resources` 行。仅运行 STREME 时传入 `--motif-methods streme`，
+即使缓存为空且没有显式资源目录也可执行。必需库错误发生在创建 Motif 输出目录之前。
+
 ## 来源缓存的 origin 或 checksum 不一致
 
 来源缓存按 source ID、role、provider、URL、文件名和格式绑定。其他 provider 的同名文件
@@ -166,8 +196,8 @@ annotation、sections 或 distribution 产物缺失、字节变化、重复、�
 
 先检查同一 run 的 `github-pages` artifact 与 GitHub Pages deployment job。排除外部
 故障后重跑同一 job；工作流会在上传替换内容前删除同名旧 artifact。开发事务只严格
-校验收本次重建的 `dev` 渠道并保留继承的稳定渠道；稳定事务只严格校验 `0.1.0` 与
-`latest`，并保留继承的 `dev` 渠道。若 GitHub Release 已公开，其 job 会回读并复用
+校验本次重建的 `dev` 渠道并保留继承的稳定渠道；稳定事务只严格校验 `0.1.1` 与
+`latest`，并保留继承的 `dev` 及历史 `0.1.0` 页面。若 GitHub Release 已公开，其 job 会回读并复用
 摘要一致的发布资产，随后文档 job 可重试唯一一次非强推 Pages 推送。不得强推
 `gh-pages`，不得替换已有 Release 资产，也不得为仅重试 Pages 而新发 Release。
 

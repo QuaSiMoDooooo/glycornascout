@@ -35,11 +35,11 @@ Build and inspect a temporary versioned site without pushing:
 python scripts/verify-versioned-docs.py
 ```
 
-The check uses a temporary Git repository, builds `0.1.0` with a `latest` copy
+The check uses a temporary Git repository, builds `0.1.1` with a `latest` copy
 alias, sets `latest` as the default, and verifies the English and Chinese pages
 exist under both paths. The local check never pushes a branch.
 
-Mike maintains the `dev`, `0.1.0` and historical version data on `gh-pages`.
+Mike maintains the `dev`, `0.1.1` and historical `0.1.0` version data on `gh-pages`.
 The workflows export those exact files into `.pages-artifact` and deploy them
 with `actions/upload-pages-artifact` and `actions/deploy-pages`. Development
 updates only rebuild `dev`; the alias repair selects the newest stable semantic
@@ -74,7 +74,7 @@ test -f site/zh/search/search_index.json
 ```
 
 Acceptance covers navigation labels, the language switch on every page, both
-search indexes, and the `dev`, `0.1.0` and `latest` Mike paths.
+search indexes, and the `dev`, `0.1.1` and `latest` Mike paths.
 
 ## Native contract tests
 
@@ -128,7 +128,7 @@ all 84 workflow/species planning combinations or production Web activation.
 
 The reusable wheel gate verifies the wheel and sdist on Python 3.11, 3.12, and
 3.13, then uploads the same bytes as `verified-dist` together with a receipt
-bound to version `0.1.0`, Python `>=3.11,<3.14`, the source commit, sizes, and
+bound to version `0.1.1`, Python `>=3.11,<3.14`, the source commit, sizes, and
 SHA-256 values:
 
 ```bash
@@ -139,7 +139,7 @@ python scripts/verify-release-artifacts.py \
 ```
 
 The `publish-release` job downloads only the sealed artifacts and receipt,
-rejects tags other than `v0.1.0`, and verifies the bytes before preparing the
+rejects tags other than `v0.1.1`, and verifies the bytes before preparing the
 GitHub Release asset directory. `scripts/prepare-github-release.py` adds the
 checksum manifest, versioned receipt, and rendered release notes:
 
@@ -148,27 +148,30 @@ python scripts/check-release-distribution.py --mode staging
 python scripts/prepare-github-release.py \
   --dist verified-dist \
   --receipt release-receipt/release-receipt.json \
-  --tag v0.1.0 \
+  --tag v0.1.1 \
   --source-commit "$(git rev-parse HEAD)" \
   --output release-assets
 ```
 
-The distribution gate fails in publish mode while any component in
-`contracts/release-distribution.json` is blocked. Staging mode reports the same
-record without stopping candidate verification. `publish-github-release.py`
-also runs this gate itself before any `git` or `gh` call, so invoking the helper
-directly cannot bypass workflow admission. The helper creates a draft for the
-exact tag, verifies every remote asset by SHA-256, and sets the draft public
-only after the full asset set matches. A later run reuses an identical published
-release; a changed asset fails without overwrite.
+The distribution gate records CISBP-RNA 2.00 as an external component whose
+redistribution is forbidden and rejects official tables, PWMs, archives or
+legacy motif payloads in the candidate source tree, distribution artifacts
+and rendered documentation site. Publish mode also fails while any component
+remains `blocked`. `publish-github-release.py` also runs this gate itself
+before any `git` or `gh` call, so invoking the helper directly cannot bypass
+workflow admission. The helper creates a draft for the exact tag, verifies
+every remote asset by SHA-256, and sets the draft public only after the full
+asset set matches. A later run reuses an identical published release; a
+changed asset fails without overwrite.
 
 Stable documentation runs only after the GitHub Release job succeeds. The Pages
 transaction no longer receives or embeds distribution files. A development
 transaction strictly checks rebuilt `dev` pages while preserving inherited
-`0.1.0`/`latest` channels. A stable transaction strictly checks `0.1.0` and
-`latest` while preserving inherited `dev`; every required channel entry must
-remain present. Updated channels must use GitHub Releases guidance and contain
-no retired Pages wheel or PyPI route before the single non-force `git push`.
+stable channels. A stable transaction strictly checks `0.1.1` and `latest`
+while preserving inherited `dev` and historical `0.1.0` pages; every required
+channel entry must remain present. Updated channels must use GitHub Releases
+guidance and contain no retired Pages wheel or PyPI route before the single
+non-force `git push`.
 Re-running identical content is idempotent. If publication succeeds and Pages
 fails, rerun the same tag workflow or failed documentation job: the release job
 reuses the verified public assets and the Pages transaction retries.
