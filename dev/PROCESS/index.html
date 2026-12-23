@@ -1806,6 +1806,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1334280800-push-github-only-commits-and-verify-ci-and-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T13:34:28+08:00 - Push GitHub-only commits and verify CI and Pages
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2162,6 +2173,17 @@
     <span class="md-ellipsis">
       
         2026-12-23T13:10:43+08:00 — Restrict package distribution to GitHub Releases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-23t1334280800-push-github-only-commits-and-verify-ci-and-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-23T13:34:28+08:00 - Push GitHub-only commits and verify CI and Pages
       
     </span>
   </a>
@@ -3009,6 +3031,46 @@ remaining boundary.</p>
 <li>Preflight receipt:
   <code>audit-receipts/github-release-preflight-0.1.1-github-only-20261223.md</code>
   and <code>.json</code>.</li>
+</ul>
+<h2 id="2026-12-23t1334280800-push-github-only-commits-and-verify-ci-and-pages">2026-12-23T13:34:28+08:00 - Push GitHub-only commits and verify CI and Pages<a class="headerlink" href="#2026-12-23t1334280800-push-github-only-commits-and-verify-ci-and-pages" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Pushed <code>aa332fb60f63164810cc8b2b5b5f0fe1c7603463</code> and
+  <code>46e87d21e69654dd75e7004e048ec1938c1c4edd</code> to <code>origin/main</code> using ordinary
+  non-force <code>git push origin HEAD:main</code>; the remote baseline was
+  <code>7a27d86cd255926bd6ce8ae6ccd9da8493261214</code> and no remote divergence
+  occurred. No tag was pushed; local annotated tag <code>v0.1.0</code>
+  (<code>fa5cadfd167745e3a4db9d6a49597c61694f4af7</code>, peeled commit
+  <code>1447525eb9f41a528f4aa2060ecca3be20557af8</code>) remains unchanged.</li>
+<li>CI #31 (run <code>51255292741</code>) passed for <code>aa332fb</code>. Documentation #31 (run
+  <code>51255292838</code>) failed at <code>Enforce third-party distribution decisions on
+  Pages output</code> because the new gate rejected 18 inherited historical
+  0.1.0 Pages release archives. The dev commit <code>cae1de4</code> was created in step
+  11, while Pages deployment was skipped.</li>
+<li>Commit <code>46e87d2</code> pinned those 18 pre-existing files by exact path and SHA-256
+  in <code>contracts/release-distribution.json</code>. The gate carries them forward only
+  during documentation-site scans when bytes still match; changed, extra, or
+  relocated archives and all source, resource, and distribution scans remain
+  rejected. The external CISBP-RNA component remains redistribution-forbidden.</li>
+<li>Local validation: <code>tests/test_release_workflows.py</code> passed 52 tests with
+  <code>--no-cov</code>; Ruff lint and format checks passed; export of actual
+  <code>gh-pages</code> <code>cae1de4</code> passed both staging and publish distribution modes;
+  <code>git diff --check</code> and git-hygiene candidate audit passed.</li>
+<li>CI #32 (run <code>51256482695</code>) and Documentation #32 (run <code>51256482719</code>)
+  completed successfully for <code>46e87d2</code>. Documentation deployed verified
+  <code>gh-pages</code> <code>cae1de480a263be09b25086f976ec5660b220653</code>; <code>versions.json</code> still
+  lists <code>dev</code> and <code>0.1.0</code> with alias <code>latest</code>.</li>
+<li>Live HTTP checks returned 200 for the English and Chinese <code>dev/installation</code>
+  pages and for the inherited <code>0.1.0</code> and <code>latest</code> installation pages; every
+  response matched its <code>gh-pages</code> blob. Both <code>dev</code> pages contain GitHub
+  Releases and 0.1.1 guidance and contain no retired archive links. Stable pages
+  remain the historical 0.1.0 content.</li>
+<li>Read-only publication checks found no GitHub Release or draft, no remote
+  <code>v0.1*</code> tag, and HTTP 404 for the PyPI, TestPyPI, and Bioconda project
+  endpoints. Only CI and Documentation ran for the pushed SHAs. No PyPI,
+  TestPyPI, or Bioconda publication, tag push, formal Web change, database
+  change, reference change, FASTQ run, or download occurred.</li>
+<li>Receipts: <code>audit-receipts/github-only-main-push-ci-pages-20261223T1334+0800.md</code> and
+  <code>audit-receipts/github-only-main-push-ci-pages-20261223T1334+0800.json</code>.</li>
 </ul>
 
 
