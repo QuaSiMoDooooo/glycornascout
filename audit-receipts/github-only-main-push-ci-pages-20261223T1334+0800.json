@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T13:34:28+08:00",
+  "repository": "QuaSiMoDooooo/glycornascout",
+  "branch": "main",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "release_artifact_source_commit": "8030210c49c3f453c7c7b8074c7d023e5e9d61f6",
+  "pushed_commits": [
+    {
+      "commit": "aa332fb60f63164810cc8b2b5b5f0fe1c7603463",
+      "message": "docs(release): record GitHub-only 0.1.1 preflight",
+      "range": "7a27d86cd255926bd6ce8ae6ccd9da8493261214..aa332fb60f63164810cc8b2b5b5f0fe1c7603463",
+      "push": "non-force fast-forward origin HEAD:main"
+    },
+    {
+      "commit": "46e87d21e69654dd75e7004e048ec1938c1c4edd",
+      "message": "fix(release): preserve pinned legacy Pages assets",
+      "range": "aa332fb60f63164810cc8b2b5b5f0fe1c7603463..46e87d21e69654dd75e7004e048ec1938c1c4edd",
+      "push": "non-force fast-forward origin HEAD:main"
+    }
+  ],
+  "workflow_runs": [
+    {
+      "sha": "aa332fb60f63164810cc8b2b5b5f0fe1c7603463",
+      "name": "CI",
+      "run_number": 31,
+      "run_id": 51255292741,
+      "conclusion": "success",
+      "url": "https://github.com/QuaSiMoDooooo/glycornascout/actions/runs/51255292741"
+    },
+    {
+      "sha": "aa332fb60f63164810cc8b2b5b5f0fe1c7603463",
+      "name": "Documentation",
+      "run_number": 31,
+      "run_id": 51255292838,
+      "conclusion": "failure",
+      "failed_step": "Enforce third-party distribution decisions on Pages output",
+      "detail": "The new gate rejected 18 inherited historical 0.1.0 Pages release archives; the dev transaction branch commit had been created but GitHub Pages deployment was skipped.",
+      "url": "https://github.com/QuaSiMoDooooo/glycornascout/actions/runs/51255292838"
+    },
+    {
+      "sha": "46e87d21e69654dd75e7004e048ec1938c1c4edd",
+      "name": "CI",
+      "run_number": 32,
+      "run_id": 51256482695,
+      "conclusion": "success",
+      "url": "https://github.com/QuaSiMoDooooo/glycornascout/actions/runs/51256482695"
+    },
+    {
+      "sha": "46e87d21e69654dd75e7004e048ec1938c1c4edd",
+      "name": "Documentation",
+      "run_number": 32,
+      "run_id": 51256482719,
+      "conclusion": "success",
+      "deployed": true,
+      "url": "https://github.com/QuaSiMoDooooo/glycornascout/actions/runs/51256482719"
+    }
+  ],
+  "compatibility_fix": {
+    "commit": "46e87d21e69654dd75e7004e048ec1938c1c4edd",
+    "files": [
+      "contracts/release-distribution.json",
+      "scripts/check-release-distribution.py",
+      "tests/test_release_workflows.py"
+    ],
+    "behavior": "The distribution gate accepts only the 18 exact, digest-pinned historical 0.1.0 Pages release archives at their legacy paths during documentation-site scans. Changed bytes, additional archives, relocated archives, candidate source trees, package resources, and distribution outputs remain rejected.",
+    "local_validation": {
+      "pytest": "52 passed: tests/test_release_workflows.py (--no-cov)",
+      "ruff_check": "passed",
+      "ruff_format_check": "passed",
+      "real_gh_pages_export_gate": "staging and publish modes passed on exported cae1de480a263be09b25086f976ec5660b220653",
+      "git_diff_check": "passed",
+      "git_hygiene_candidates": "3 candidates audited; no blocking findings"
+    }
+  },
+  "pages": {
+    "baseline_gh_pages_before_first_push": "b0e1e0fd7306842599bde4c020f0149f9a3610de",
+    "current_gh_pages": "cae1de480a263be09b25086f976ec5660b220653",
+    "current_gh_pages_commit_time": "2026-12-23T05:21:42+00:00",
+    "current_gh_pages_subject": "Deployed aa332fb to dev with MkDocs 1.6.1 and mike 2.2.0",
+    "deployed_by_run_id": 51256482719,
+    "versions": [
+      {
+        "version": "dev",
+        "title": "dev",
+        "aliases": []
+      },
+      {
+        "version": "0.1.0",
+        "title": "0.1.0",
+        "aliases": [
+          "latest"
+        ]
+      }
+    ],
+    "routes": {
+      "dev_english_installation": {
+        "url": "https://quasimodooooo.github.io/glycornascout/dev/installation/",
+        "status": 200,
+        "bytes": 49677,
+        "sha256": "fd323c55407cb4d031814c0104cf4e5c80ea3427aecc4f2f7788497c5f312354",
+        "matches_gh_pages_blob": true,
+        "markers": [
+          "GitHub Releases",
+          "0.1.1"
+        ],
+        "contains_assets_dist_link": false
+      },
+      "dev_chinese_installation": {
+        "url": "https://quasimodooooo.github.io/glycornascout/dev/zh/installation/",
+        "status": 200,
+        "bytes": 48557,
+        "sha256": "c0b7134b774354edf530e307225010a860ba7b037583fd297e92bbeff34021c3",
+        "matches_gh_pages_blob": true,
+        "markers": [
+          "GitHub Releases",
+          "0.1.1"
+        ],
+        "contains_assets_dist_link": false
+      },
+      "stable_english_installation": {
+        "url": "https://quasimodooooo.github.io/glycornascout/0.1.0/installation/",
+        "status": 200,
+        "sha256": "86bde6eb73c458f550c11810c35a3bad9c1b70761dbb2139bcf7e7b90950a709",
+        "matches_gh_pages_blob": true,
+        "remains_historical_0.1.0": true
+      },
+      "latest_english_installation": {
+        "url": "https://quasimodooooo.github.io/glycornascout/latest/installation/",
+        "status": 200,
+        "sha256": "86bde6eb73c458f550c11810c35a3bad9c1b70761dbb2139bcf7e7b90950a709",
+        "matches_gh_pages_blob": true,
+        "remains_historical_0.1.0": true
+      }
+    }
+  },
+  "release_and_publication_checks": {
+    "github_releases": [],
+    "remote_v01_tag_refs": [],
+    "pypi_project_http_status": 404,
+    "testpypi_project_http_status": 404,
+    "bioconda_package_http_status": 404,
+    "publish_workflow_runs_for_pushed_shas": [],
+    "local_annotated_tag_v0_1_0": {
+      "tag_object": "fa5cadfd167745e3a4db9d6a49597c61694f4af7",
+      "peeled_commit": "1447525eb9f41a528f4aa2060ecca3be20557af8",
+      "unchanged_and_not_pushed": true
+    }
+  },
+  "scope_confirmations": {
+    "formal_web_modified": false,
+    "mongodb_modified": false,
+    "reference_assets_modified": false,
+    "fastq_or_motif_data_redownloaded": false,
+    "pypi_testpypi_bioconda_published": false,
+    "release_or_draft_created": false,
+    "tag_created_or_pushed": false
+  }
+}

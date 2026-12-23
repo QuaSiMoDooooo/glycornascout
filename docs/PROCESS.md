@@ -830,3 +830,44 @@ remaining boundary.
 - Preflight receipt:
   `audit-receipts/github-release-preflight-0.1.1-github-only-20261223.md`
   and `.json`.
+
+
+## 2026-12-23T13:34:28+08:00 - Push GitHub-only commits and verify CI and Pages
+
+- Pushed `aa332fb60f63164810cc8b2b5b5f0fe1c7603463` and
+  `46e87d21e69654dd75e7004e048ec1938c1c4edd` to `origin/main` using ordinary
+  non-force `git push origin HEAD:main`; the remote baseline was
+  `7a27d86cd255926bd6ce8ae6ccd9da8493261214` and no remote divergence
+  occurred. No tag was pushed; local annotated tag `v0.1.0`
+  (`fa5cadfd167745e3a4db9d6a49597c61694f4af7`, peeled commit
+  `1447525eb9f41a528f4aa2060ecca3be20557af8`) remains unchanged.
+- CI #31 (run `51255292741`) passed for `aa332fb`. Documentation #31 (run
+  `51255292838`) failed at `Enforce third-party distribution decisions on
+  Pages output` because the new gate rejected 18 inherited historical
+  0.1.0 Pages release archives. The dev commit `cae1de4` was created in step
+  11, while Pages deployment was skipped.
+- Commit `46e87d2` pinned those 18 pre-existing files by exact path and SHA-256
+  in `contracts/release-distribution.json`. The gate carries them forward only
+  during documentation-site scans when bytes still match; changed, extra, or
+  relocated archives and all source, resource, and distribution scans remain
+  rejected. The external CISBP-RNA component remains redistribution-forbidden.
+- Local validation: `tests/test_release_workflows.py` passed 52 tests with
+  `--no-cov`; Ruff lint and format checks passed; export of actual
+  `gh-pages` `cae1de4` passed both staging and publish distribution modes;
+  `git diff --check` and git-hygiene candidate audit passed.
+- CI #32 (run `51256482695`) and Documentation #32 (run `51256482719`)
+  completed successfully for `46e87d2`. Documentation deployed verified
+  `gh-pages` `cae1de480a263be09b25086f976ec5660b220653`; `versions.json` still
+  lists `dev` and `0.1.0` with alias `latest`.
+- Live HTTP checks returned 200 for the English and Chinese `dev/installation`
+  pages and for the inherited `0.1.0` and `latest` installation pages; every
+  response matched its `gh-pages` blob. Both `dev` pages contain GitHub
+  Releases and 0.1.1 guidance and contain no retired archive links. Stable pages
+  remain the historical 0.1.0 content.
+- Read-only publication checks found no GitHub Release or draft, no remote
+  `v0.1*` tag, and HTTP 404 for the PyPI, TestPyPI, and Bioconda project
+  endpoints. Only CI and Documentation ran for the pushed SHAs. No PyPI,
+  TestPyPI, or Bioconda publication, tag push, formal Web change, database
+  change, reference change, FASTQ run, or download occurred.
+- Receipts: `audit-receipts/github-only-main-push-ci-pages-20261223T1334+0800.md` and
+  `audit-receipts/github-only-main-push-ci-pages-20261223T1334+0800.json`.
