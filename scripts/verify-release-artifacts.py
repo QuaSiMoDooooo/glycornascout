@@ -57,6 +57,12 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _canonical_python_requirement(value: str | None) -> tuple[str, ...] | None:
+    if value is None:
+        return None
+    return tuple(sorted("".join(item.split()) for item in value.split(",")))
+
+
 def project_version(root: Path) -> str:
     """Read the fixed package version and verified Python range."""
     path = root / "pyproject.toml"
@@ -70,7 +76,10 @@ def project_version(root: Path) -> str:
             f"package version must be {EXPECTED_VERSION!r}, found {version!r} in {path}"
         )
     python_requires = project.get("requires-python")
-    if python_requires != PYTHON_REQUIRES:
+    if not isinstance(python_requires, str) or (
+        _canonical_python_requirement(python_requires)
+        != _canonical_python_requirement(PYTHON_REQUIRES)
+    ):
         raise ReleaseContractError(
             f"package requires-python must be {PYTHON_REQUIRES!r}, "
             f"found {python_requires!r} in {path}"
@@ -95,7 +104,9 @@ def _metadata(payload: bytes, *, label: str) -> tuple[str, str]:
             f"{label} metadata must be {PACKAGE_NAME} {EXPECTED_VERSION}, "
             f"found {name!r} {version!r}"
         )
-    if python_requires != PYTHON_REQUIRES:
+    if _canonical_python_requirement(python_requires) != _canonical_python_requirement(
+        PYTHON_REQUIRES
+    ):
         raise ReleaseContractError(
             f"{label} Requires-Python must be {PYTHON_REQUIRES!r}, found {python_requires!r}"
         )

@@ -87,6 +87,7 @@ def _write_release_fixture(
     *,
     project_version: str = "0.1.0",
     metadata_version: str = "0.1.0",
+    metadata_requires_python: str = ">=3.11,<3.14",
 ) -> Path:
     (root / "pyproject.toml").write_text(
         f'[project]\nname = "glycornascout"\nversion = "{project_version}"\n'
@@ -104,7 +105,7 @@ def _write_release_fixture(
         "Metadata-Version: 2.1\n"
         "Name: glycornascout\n"
         f"Version: {metadata_version}\n"
-        "Requires-Python: >=3.11,<3.14\n"
+        f"Requires-Python: {metadata_requires_python}\n"
     ).encode()
     with zipfile.ZipFile(wheel, "w") as archive:
         archive.writestr("glycornascout-0.1.0.dist-info/METADATA", metadata)
@@ -204,6 +205,18 @@ def test_release_artifact_contract_binds_exact_bytes_to_fixed_version(tmp_path: 
     changed_artifacts = module.verify_artifact_set(dist)
     with pytest.raises(module.ReleaseContractError, match="does not match"):
         module.verify_receipt(receipt, changed_artifacts)
+
+
+def test_release_contract_accepts_build_normalized_requires_python(tmp_path: Path) -> None:
+    module = _script("verify-release-artifacts.py")
+    dist = _write_release_fixture(
+        tmp_path,
+        metadata_requires_python="<3.14,>=3.11",
+    )
+
+    artifacts = module.verify_artifact_set(dist)
+
+    assert [item.kind for item in artifacts] == ["wheel", "sdist"]
 
 
 @pytest.mark.parametrize(
