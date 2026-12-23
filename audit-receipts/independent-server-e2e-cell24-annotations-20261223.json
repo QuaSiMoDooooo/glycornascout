@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T16:52:40+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "fix_commit": "5ff96de",
+  "wheel": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-5ff96de/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "53cae17cbecdd5a71f7495718c3a3d34db13024ea36d048ef28e55ee11419281",
+    "version": "0.1.1",
+    "import_path": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-5ff96de/lib/python3.12/site-packages/glycornascout/__init__.py"
+  },
+  "fixture": {
+    "config_path": "/home/data/t120455/tmp/glycornascout-test/fixtures/c-stage/cell24/cell24-synthetic-5ff96de-r2.yml",
+    "config_sha256": "ba1609a09f523ded961ff7195b677ca13ae56ed953cd39fee6410d27b33fd577",
+    "input_fastq_sha256": "0d49d806910fa21d2f2108add8fba7c29a35194e0574483d7a5292f6bfc3bc27",
+    "wga_fastq_sha256": "1e1ee6cdf3ec2ba084a2bb08c648ba64983ee2a8afd890c040e3d8b7b1ba18fb",
+    "reference_zip_sha256": "32e9ac1d7ec6f6d9058d2faf2947b7c0a4d2b8679890ddc735291ee6b0599bcc",
+    "threads": 4
+  },
+  "attempts": [
+    {
+      "name": "initial_fixture_failure",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c2-cell24/full",
+      "status": "failed",
+      "error_type": "WorkflowError",
+      "message": "WGA glycoRNA profiling: 'RNAname'",
+      "classification": "fixture_contract",
+      "retained": true
+    },
+    {
+      "name": "fixture_corrected_before_package_fix",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c2-cell24/full-r2",
+      "status": "committed",
+      "candidate_count": 1,
+      "candidates_sha256": "eca4c85623870c1cc48520b1e9a8f2fa879ad2b0c6272dcd8b58f573142c5251",
+      "evidence_sha256": "692eebb536edc0c80a541543e6ec0d2d88a026ab8779af78de699ffccb24889d",
+      "annotation_sha256": "f3fb0700ae1973d042b0cb8bd3c933573ff1c3f8c1303fb8d8fe897549dd8907",
+      "annotation": {
+        "reference_ids": [],
+        "rna_name": "TX1",
+        "annotation_status": "unavailable",
+        "location_status": "not_provided",
+        "genomic_intervals": []
+      },
+      "classification": "package_annotation_gap",
+      "retained": true
+    },
+    {
+      "name": "installed_wheel_missing_tool_prefix_attempt",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c2-cell24/full-5ff96de",
+      "status": "failed",
+      "exit_code": 1,
+      "elapsed_seconds": 2.4,
+      "max_rss_kb": 71696,
+      "error_type": "TemplateCompatibilityError",
+      "message": "Native template binding failed for WGA-glycoRNA-profiling: Native tool 'kallisto' is missing: kallisto (environment 'primary'). Run `glycornascout bootstrap --execute`.",
+      "classification": "isolated_venv_environment_missing_prefix",
+      "analysis_started": false,
+      "retained": true
+    },
+    {
+      "name": "installed_wheel_retry",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c2-cell24/full-5ff96de-r2",
+      "status": "committed",
+      "exit_code": 0,
+      "elapsed_seconds": 15.59,
+      "cpu_percent": 362,
+      "max_rss_kb": 163860,
+      "threads": 4,
+      "candidate_count": 1,
+      "candidate": {
+        "rna_id": "TX1",
+        "rna_type": "rRNA",
+        "input_count": 1,
+        "wga_count": 100,
+        "fold": 50.5,
+        "pvalue": 7.452182348527281e-22,
+        "fdr": 1.490436469705459e-21
+      },
+      "candidates_sha256": "227fc0cd61f4cbe5b3088932c85a64ee70f6f34f6202d771eccef72478050766",
+      "evidence_sha256": "692eebb536edc0c80a541543e6ec0d2d88a026ab8779af78de699ffccb24889d",
+      "annotation_sha256": "ba1802944d3224b4903ec4055718279ada097ee8b15793fc82358b0a11ea9fca",
+      "report_sha256": "e7d0dce10e1adc260892ea4b5e41c1d43fbbb5efdbf9cc3792a8a371f7b1ad12",
+      "annotation": {
+        "reference_ids": ["TX1"],
+        "rna_name": "TX1",
+        "annotation_status": "available",
+        "location_status": "available",
+        "genomic_intervals": ["chr1:0-80(+)"],
+        "annotation_sources": ["Native candidate sequence", "ncrna_fasta", "ncrna_metadata"]
+      }
+    }
+  ],
+  "comparison": {
+    "evidence_identical_to_pre_fix": true,
+    "candidate_statistics_identical_to_pre_fix": true,
+    "candidates_difference": "annotation columns only",
+    "pre_fix_evidence_sha256": "692eebb536edc0c80a541543e6ec0d2d88a026ab8779af78de699ffccb24889d",
+    "post_fix_evidence_sha256": "692eebb536edc0c80a541543e6ec0d2d88a026ab8779af78de699ffccb24889d"
+  },
+  "resources": {
+    "log": "/home/data/t120455/tmp/glycornascout-test/logs/resource-usage.tsv",
+    "before_row_phase": "c2-cell24-5ff96de-r2-before",
+    "after_row_phase": "c2-cell24-5ff96de-r2-after",
+    "test_root_bytes_after": 9797820416,
+    "quota_growth_bytes_after": 471223934976
+  },
+  "focused_package_validation": {
+    "test_result_annotation_compat": "2 passed",
+    "combined_targeted_tests": "23 passed",
+    "ruff": "passed",
+    "mypy_strict_changed_modules": "passed",
+    "git_diff_check": "passed",
+    "git_hygiene_audit": "passed"
+  },
+  "scope": {
+    "formal_web_modified": false,
+    "database_modified": false,
+    "reference_asset_modified": false,
+    "original_fastq_modified": false,
+    "push_performed": false,
+    "tag_or_release_created": false,
+    "package_registry_published": false,
+    "pages_deployed": false
+  }
+}

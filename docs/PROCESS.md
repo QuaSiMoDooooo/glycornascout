@@ -925,3 +925,42 @@ remaining boundary.
   `audit-receipts/independent-server-e2e-custom-root-20261223.md`; independent
   server receipt:
   `/home/data/t120455/tmp/glycornascout-test/receipts/scenario-b-reference-contract.json`.
+
+## 2026-12-23T16:52:40+08:00 - Fix Cell24 source annotations after independent-server C2
+
+- The independent server `biotree_tang_12` exposed a Cell24/Cell2 annotation
+  gap after the synthetic fixture's metadata column was corrected to the
+  unified `RNAname` contract. The corrected run (`runs/c2-cell24/full-r2`) was
+  committed with one rRNA candidate `TX1`, Input 1 and WGA 100, but
+  `candidate-annotations.json` had empty `reference_ids` and
+  `annotation_status=unavailable`.
+- Root cause: single-group Cell24 candidate and native cohort annotation tables
+  have no `group_id`; the frozen Web helper grouped them under `Unassigned`
+  while design samples use group `Syn`, so the representative metadata row was
+  never selected.
+- Commit `5ff96de` adds package-owned `result_annotation_compat.py`, invoked
+  from `engine.py` before result-section publication, to derive the local group
+  scope from native cohort fields and call the frozen helper without modifying
+  Web authority files. Unknown or missing group evidence fails closed and
+  lower-level exceptions are translated to `WorkflowError`.
+- Focused package validation passed: `tests/test_result_annotation_compat.py`
+  (2 passed), combined targeted tests (23 passed), Ruff lint/format, strict mypy
+  for changed modules, `git diff --check`, and Git candidate audit.
+- A wheel built from `5ff96de` (SHA-256
+  `53cae17cbecdd5a71f7495718c3a3d34db13024ea36d048ef28e55ee11419281`)
+  was installed into `runtime-venv-5ff96de` and imported from `site-packages`.
+  One installed-wheel retry (`full-5ff96de-r2`) completed with exit 0 in
+  15.59 s, 362% CPU, maximum RSS 163,860 KiB, `threads=4`. `evidence.tsv` is
+  byte-identical to the pre-fix run; annotation now reports
+  `reference_ids=["TX1"]`, `chr1:0-80(+)`, `annotation_status=available`, and
+  `location_status=available`.
+- The failed original fixture (`full`), the pre-fix missing-annotation run
+  (`full-r2`), and an environment-only missing-tool-prefix attempt
+  (`full-5ff96de`) were retained. The successful rerun used the task-local
+  `GLYCORNASCOUT_TOOL_PREFIX` after doctor reported 39 `ok` checks and only the
+  optional CISBP-RNA library missing.
+- Receipts:
+  `audit-receipts/independent-server-e2e-cell24-annotations-20261223.md` and
+  `/home/data/t120455/tmp/glycornascout-test/receipts/scenario-c2-cell24-annotation-compat.json`.
+  No formal Web, database, reference, original FASTQ, remote branch, tag,
+  Release, registry, or Pages deployment was modified.
