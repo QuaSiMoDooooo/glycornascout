@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-23T17:44:08+08:00",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "fix_commit": "311dd8e67cce7d125be757a3affc750ba44f5aab",
+  "status": {
+    "cpup_packaging": "passed",
+    "installed_wheel_runtime_materialization": "passed",
+    "installed_wheel_sample_quantification": "passed",
+    "complete_c3_scientific_statistics": "blocked",
+    "reason": "The synthetic rPAL reference has only two rRNA features; after long-rRNA normalization removal there is no non-rRNA target transcript for DESeq2."
+  },
+  "cpup": {
+    "upstream": "y9c/cpup commit 2b4e552d4a3d51c75d17c86ec4c1454ef93b1ebf",
+    "license": "MIT",
+    "binary_sha256": "6011886caf36559b5f131cc27d01c41d02cdea0df338c2f135b73cbd7513aff7",
+    "packaged_members": [
+      "LICENSE",
+      "Makefile",
+      "README.md",
+      "cpup",
+      "cpup.cpp"
+    ],
+    "runtime_rpath": "bin/rpal-cpup-source/cpup"
+  },
+  "artifacts": {
+    "source_archive": {
+      "bytes": 17229525,
+      "sha256": "cd2c62205385ce42af0191a64b478b56253994f9b7d0272ce4f618af9e70ace2"
+    },
+    "sdist": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-sdist-311dd8e/glycornascout-0.1.1.tar.gz",
+      "bytes": 16990329,
+      "sha256": "7138dde244c3b374a2f48e245bb70d5e10660347eb2f75e644a8d93dd4bb67a5"
+    },
+    "wheel": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-311dd8e/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+      "bytes": 5923464,
+      "sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d"
+    }
+  },
+  "validation": {
+    "focused_pytest": "30 passed",
+    "contract_docs_release_pytest": "79 passed",
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "mypy_strict": "passed",
+    "distribution_gate": "3 components checked; blocked=none; CISBP-RNA external",
+    "docs_i18n": "36 pages and 5603 links passed",
+    "git_diff_check": "passed",
+    "git_hygiene_audit": "passed"
+  },
+  "c3_run": {
+    "post_fix_runs": 1,
+    "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/c3-rpal/full-311dd8e",
+    "exit_code": 1,
+    "elapsed_seconds": 19.26,
+    "cpu_percent": 392,
+    "max_rss_kb": 696444,
+    "threads": 4,
+    "samples_quantified": 6,
+    "cpup_probe_passed": true,
+    "failure_stage": "native-template/main/src/rpal-enrichment.R",
+    "error": "Error in data.frame(...): arguments imply differing number of rows: 0, 1",
+    "already_retried": false
+  },
+  "resources": {
+    "log": "/home/data/t120455/tmp/glycornascout-test/logs/resource-usage.tsv",
+    "final_test_root_bytes": 11548646558,
+    "disk_used_percent": 81,
+    "active_task_processes": 0
+  },
+  "receipts": {
+    "server_json": "/home/data/t120455/tmp/glycornascout-test/receipts/scenario-c3-rpal-cpup.json",
+    "server_markdown": "/home/data/t120455/tmp/glycornascout-test/receipts/scenario-c3-rpal-cpup.md",
+    "server_a2_wheel_contract": "/home/data/t120455/tmp/glycornascout-test/receipts/a2-wheel-contract.json"
+  },
+  "scope": {
+    "formal_web_modified": false,
+    "database_modified": false,
+    "reference_asset_modified": false,
+    "original_fastq_modified": false,
+    "git_push_performed": false,
+    "tag_or_release_created": false,
+    "package_registry_published": false,
+    "pages_deployed": false
+  }
+}

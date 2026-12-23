@@ -964,3 +964,39 @@ remaining boundary.
   `/home/data/t120455/tmp/glycornascout-test/receipts/scenario-c2-cell24-annotation-compat.json`.
   No formal Web, database, reference, original FASTQ, remote branch, tag,
   Release, registry, or Pages deployment was modified.
+
+## 2026-12-23T17:44:08+08:00 - Bundle cpup for standalone rPAL-seq workflows
+
+- Independent-server C3 exposed a package distribution defect: the isolated
+  wheel did not carry `cpup`, the MIT-licensed samtools-mpileup converter
+  required by the rPAL-seq template, and failed before analysis with a missing
+  runtime executable.
+- Commit `311dd8e67cce7d125be757a3affc750ba44f5aab` packages the verified
+  Linux x86-64 binary, `cpup.cpp`, `Makefile`, `README.md`, and MIT `LICENSE`;
+  adds manifest/runtime materialization and verification; validates package
+  tool inventory in the distribution gate; and updates third-party notices and
+  release documentation. The binary SHA-256 is
+  `6011886caf36559b5f131cc27d01c41d02cdea0df338c2f135b73cbd7513aff7`.
+- Focused package validation passed: 30 targeted tests, 79 contract/docs/release
+  tests, Ruff lint and format, strict mypy for the changed modules, the staging
+  distribution gate, bilingual documentation checks, `git diff --check`, and
+  the Git candidate audit.
+- A source archive from `311dd8e` produced sdist SHA-256
+  `7138dde244c3b374a2f48e245bb70d5e10660347eb2f75e644a8d93dd4bb67a5`
+  and wheel SHA-256
+  `42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d`.
+  In a fresh Python 3.12.3/glibc 2.39 venv outside the source tree, import came
+  from `site-packages`, version `0.1.1`, and the catalog exposed 13 workflows.
+  The wheel carries all five `cpup` members and no CISBP-RNA or legacy motif
+  archive.
+- The single installed-wheel C3 rerun with `threads: 4` materialized `cpup`,
+  passed its runtime probe, and quantified all six synthetic samples, but then
+  stopped in `rpal-enrichment.R`: the synthetic reference contains only two
+  rRNA features, so removing long-rRNA normalization leaves zero non-rRNA
+  target transcripts for DESeq2. This is a fixture-design boundary, not a
+  remaining packaging failure; it was not retried under the one-run limit.
+- Receipts:
+  `audit-receipts/independent-server-e2e-rpal-cpup-20261223.md` and
+  `/home/data/t120455/tmp/glycornascout-test/receipts/scenario-c3-rpal-cpup.json`.
+  No official reference, original FASTQ, formal Web, database, Git remote, tag,
+  Release, package registry, or Pages deployment was modified.
