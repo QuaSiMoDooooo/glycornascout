@@ -1,0 +1,1915 @@
+{
+  "code_context": {
+    "installed_wheel": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-0e1757c/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "installed_wheel_sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+    "installed_wheel_source_commit": "0e1757c",
+    "installed_wheel_version": "0.1.1",
+    "package_worktree_head_at_run": "c6ca3507858922098c16c24c8af1ad8fe53ec0f9",
+    "wheel_contains_dfam_entry": false
+  },
+  "dfam_provenance": {
+    "expected_sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+    "primary_build_phase_has_download_detail": false,
+    "primary_build_phase_status": "reused",
+    "primary_cache_birth": "2026-12-24 03:49:15.085683415 +0800",
+    "primary_download_started": "2026-12-24T03:49:11+08:00",
+    "primary_remaining_empty_source_cache": true,
+    "probe_build_phase_status": "reused",
+    "probe_download_phase_has_download_detail": true,
+    "probe_download_phase_status": "downloaded",
+    "source_id": "dfam-human-consensus"
+  },
+  "generated_at": "2026-12-24T05:34:31+08:00",
+  "method_cache_probe": {
+    "build_exit_code": 0,
+    "build_finished": "2026-12-24T05:30:07+08:00",
+    "build_started": "2026-12-24T05:14:11+08:00",
+    "build_time": {
+      "cpu_percent": "99%",
+      "elapsed": "15:55.84",
+      "max_rss_kib": 1851224,
+      "system_seconds": "91.57",
+      "user_seconds": "857.31"
+    },
+    "download_exit_code": 0,
+    "download_finished": "2026-12-24T05:13:58+08:00",
+    "download_phase": {
+      "assembly": "GRCh38.p14",
+      "hash_mismatch_count": 0,
+      "inputs": [
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 936478864,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 936478864,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 936478864,
+          "checkpoint_offset": 936478864,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 936478864,
+          "expected_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+          "filename": "Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+          "resumed_from": 936478864,
+          "role": "source__ensembl-human-genome",
+          "source_id": "ensembl-human-genome",
+          "status": "reused-partial",
+          "url": "https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.toplevel.fa.gz"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 145778890,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 145778890,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 145778890,
+          "checkpoint_offset": 145778890,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 145778890,
+          "expected_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+          "filename": "Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+          "resumed_from": 145778890,
+          "role": "source__ensembl-human-gtf",
+          "source_id": "ensembl-human-gtf",
+          "status": "reused-partial",
+          "url": "https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz"
+        },
+        {
+          "attempt_count": 6,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 245775689 bytes, expected 703029348)",
+              "outcome": "transport_error",
+              "received_bytes": 245775689,
+              "requested_offset": 0,
+              "status_code": 200
+            },
+            {
+              "attempt": 2,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 38159625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 38159625,
+              "requested_offset": 245775689,
+              "status_code": 206
+            },
+            {
+              "attempt": 3,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 25303625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 25303625,
+              "requested_offset": 485261906,
+              "status_code": 206
+            },
+            {
+              "attempt": 4,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 991625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 991625,
+              "requested_offset": 510565531,
+              "status_code": 206
+            },
+            {
+              "attempt": 5,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 16095625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 16095625,
+              "requested_offset": 511557156,
+              "status_code": 206
+            },
+            {
+              "attempt": 6,
+              "completed_offset": 703029348,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 41158839,
+              "requested_offset": 527652781,
+              "status_code": 206
+            }
+          ],
+          "bytes": 703029348,
+          "checkpoint_offset": 703029348,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 703029348,
+          "expected_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+          "filename": "homo_sapiens.fasta.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+          "resumed_from": 703029348,
+          "role": "source__rnacentral-human-sequences",
+          "source_id": "rnacentral-human-sequences",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/sequences/by-species/vertebrates/homo_sapiens.fasta.gz"
+        },
+        {
+          "attempt_count": 2,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 13103691 bytes, expected 59164937)",
+              "outcome": "transport_error",
+              "received_bytes": 13103691,
+              "requested_offset": 0,
+              "status_code": 200
+            },
+            {
+              "attempt": 2,
+              "completed_offset": 59164937,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 46061246,
+              "requested_offset": 13103691,
+              "status_code": 206
+            }
+          ],
+          "bytes": 59164937,
+          "checkpoint_offset": 59164937,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 59164937,
+          "expected_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+          "filename": "homo_sapiens.GRCh38.bed.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+          "resumed_from": 59164937,
+          "role": "source__rnacentral-human-bed",
+          "source_id": "rnacentral-human-bed",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/genome_coordinates/bed/homo_sapiens.GRCh38.bed.gz"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 80454,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 80454,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 80454,
+          "checkpoint_offset": 80454,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 80454,
+          "expected_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+          "filename": "GCA_000001405.29_GRCh38.p14_assembly_report.txt",
+          "hash_matches_lock": true,
+          "observed_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+          "resumed_from": 80454,
+          "role": "source__ncbi-human-assembly-report",
+          "source_id": "ncbi-human-assembly-report",
+          "status": "reused-partial",
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.29_GRCh38.p14/GCA_000001405.29_GRCh38.p14_assembly_report.txt"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 5372560,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 5372560,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 5372560,
+          "checkpoint_offset": 5372560,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 5372560,
+          "expected_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+          "filename": "mirbase.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+          "resumed_from": 5372560,
+          "role": "source__rnacentral-mapping-mirbase",
+          "source_id": "rnacentral-mapping-mirbase",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/mirbase.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 44085504,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 44085504,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 44085504,
+          "checkpoint_offset": 44085504,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 44085504,
+          "expected_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+          "filename": "gtrnadb.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+          "resumed_from": 44085504,
+          "role": "source__rnacentral-mapping-gtrnadb",
+          "source_id": "rnacentral-mapping-gtrnadb",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/gtrnadb.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 6759313,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 6759313,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 6759313,
+          "checkpoint_offset": 6759313,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 6759313,
+          "expected_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+          "filename": "refseq.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+          "resumed_from": 6759313,
+          "role": "source__rnacentral-mapping-refseq",
+          "source_id": "rnacentral-mapping-refseq",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/refseq.tsv"
+        },
+        {
+          "attempt_count": 2,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": null,
+              "message": "Server disconnected without sending a response.",
+              "outcome": "transport_error",
+              "received_bytes": null,
+              "requested_offset": 0,
+              "status_code": null
+            },
+            {
+              "attempt": 2,
+              "completed_offset": 324064825,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 324064825,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 324064825,
+          "checkpoint_offset": 324064825,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 324064825,
+          "expected_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+          "filename": "rfam.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+          "resumed_from": 324064825,
+          "role": "source__rnacentral-mapping-rfam",
+          "source_id": "rnacentral-mapping-rfam",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/rfam.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 252931314,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 252931314,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 252931314,
+          "checkpoint_offset": 252931314,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 252931314,
+          "expected_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+          "filename": "ensembl.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+          "resumed_from": 252931314,
+          "role": "source__rnacentral-mapping-ensembl",
+          "source_id": "rnacentral-mapping-ensembl",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/ensembl.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 6127225,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 6127225,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 6127225,
+          "checkpoint_offset": 6127225,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 6127225,
+          "expected_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+          "filename": "mature.fa",
+          "hash_matches_lock": true,
+          "observed_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+          "resumed_from": 6127225,
+          "role": "source__mirbase-mature-fa",
+          "source_id": "mirbase-mature-fa",
+          "status": "reused-partial",
+          "url": "https://www.mirbase.org/download_version_files/23.1/mature.fa"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 7650549,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 7650549,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 7650549,
+          "checkpoint_offset": 7650549,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 7650549,
+          "expected_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+          "filename": "hairpin.fa",
+          "hash_matches_lock": true,
+          "observed_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+          "resumed_from": 7650549,
+          "role": "source__mirbase-hairpin-fa",
+          "source_id": "mirbase-hairpin-fa",
+          "status": "reused-partial",
+          "url": "https://www.mirbase.org/download_version_files/23.1/hairpin.fa"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 545505,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 545505,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 545505,
+          "checkpoint_offset": 545505,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 545505,
+          "expected_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+          "filename": "hsa.gff3",
+          "hash_matches_lock": true,
+          "observed_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+          "resumed_from": 545505,
+          "role": "source__mirbase-human-gff",
+          "source_id": "mirbase-human-gff",
+          "status": "reused-partial",
+          "url": "https://www.mirbase.org/download/hsa.gff3"
+        }
+      ],
+      "integrity": {
+        "dynamic_observed_count": 0,
+        "dynamic_observed_sources": [],
+        "dynamic_snapshot_count": 0,
+        "dynamic_snapshot_sources": [],
+        "source_count": 13,
+        "static_pinned_count": 13,
+        "static_pinned_sources": [
+          "ensembl-human-genome",
+          "ensembl-human-gtf",
+          "rnacentral-human-sequences",
+          "rnacentral-human-bed",
+          "ncbi-human-assembly-report",
+          "rnacentral-mapping-mirbase",
+          "rnacentral-mapping-gtrnadb",
+          "rnacentral-mapping-refseq",
+          "rnacentral-mapping-rfam",
+          "rnacentral-mapping-ensembl",
+          "mirbase-mature-fa",
+          "mirbase-hairpin-fa",
+          "mirbase-human-gff"
+        ],
+        "unpinned_count": 0,
+        "unpinned_sources": []
+      },
+      "method_sources": {
+        "cell21-human-filter-DV": {
+          "bytes": 10990,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/cell21-human-filter-DV/U87411.1.fa",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "cell21-human-filter-DV",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/home/native/4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310/web/runtime/method-reference-sources/cell21-human-filter-DV/U87411.1.fa",
+          "sha256": "34de03a0655ea359ba15f6b22d6c7b4fc815f5d1c30aa91e48ba6d23933029b2",
+          "status": "bundled",
+          "url": "https://www.ebi.ac.uk/ena/browser/api/fasta/U87411.1"
+        },
+        "cell21-human-filter-HCV_JFH1": {
+          "bytes": 9929,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/cell21-human-filter-HCV_JFH1/AB047639.1.fa",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "cell21-human-filter-HCV_JFH1",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/home/native/4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310/web/runtime/method-reference-sources/cell21-human-filter-HCV_JFH1/AB047639.1.fa",
+          "sha256": "bc5c34269d9ae1b0b8bcf44a1ec08a1c9df74b56c4839ff8a2b117075dff62df",
+          "status": "bundled",
+          "url": "https://www.ebi.ac.uk/ena/browser/api/fasta/AB047639.1"
+        },
+        "cell21-human-filter-ZV": {
+          "bytes": 10923,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/cell21-human-filter-ZV/KU501215.1.fa",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "cell21-human-filter-ZV",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/home/native/4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310/web/runtime/method-reference-sources/cell21-human-filter-ZV/KU501215.1.fa",
+          "sha256": "b046895358204aead463fac61aeb5a66f563db265915bd0c79e56d771402a69c",
+          "status": "bundled",
+          "url": "https://www.ebi.ac.uk/ena/browser/api/fasta/KU501215.1"
+        },
+        "dfam-human-consensus": {
+          "bytes": 30902108,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+          "download": {
+            "attempts": [
+              {
+                "attempt": 1,
+                "delay_seconds": 0.587549659424407,
+                "if_range": null,
+                "message": "peer closed connection without sending complete message body (received 4390608 bytes, expected 30902108)",
+                "outcome": "transport_error",
+                "pid": 2243245,
+                "received_bytes": 4390608,
+                "requested_offset": 0,
+                "started_at": "2026-12-23T21:13:23.048156+00:00",
+                "status_code": 200
+              },
+              {
+                "attempt": 2,
+                "completed_offset": 30902108,
+                "if_range": "\"6a18b137-1d7875c\"",
+                "outcome": "success",
+                "pid": 2243245,
+                "received_bytes": 26511500,
+                "requested_offset": 4390608,
+                "started_at": "2026-12-23T21:13:34.958746+00:00",
+                "status_code": 206
+              }
+            ],
+            "cache_reset": null,
+            "etag": "\"6a18b137-1d7875c\"",
+            "expected_sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+            "filename": "Dfam-curated_only-1.embl.gz",
+            "observed_sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+            "resumed_from": 0,
+            "schema_version": 1,
+            "source_id": "dfam-human-consensus",
+            "status": "downloaded",
+            "total_bytes": 30902108,
+            "url": "https://dfam.org/releases/Dfam_4.0/families/Dfam-curated_only-1.embl.gz",
+            "url_sha256": "56595d9372611695006155650784443eb86420a0f475ec7946284dde16807f70"
+          },
+          "download_receipt_present": true,
+          "id": "dfam-human-consensus",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+          "sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+          "status": "downloaded",
+          "url": "https://dfam.org/releases/Dfam_4.0/families/Dfam-curated_only-1.embl.gz"
+        }
+      },
+      "source_count": 13,
+      "species": {
+        "aliases": [
+          "human",
+          "homo sapiens",
+          "homo_sapiens",
+          "hs",
+          "hg38",
+          "grch38"
+        ],
+        "canonical": "human",
+        "core": true,
+        "requested": "human",
+        "scientific_name": "Homo sapiens"
+      },
+      "statuses": [
+        "reused-partial"
+      ],
+      "total_bytes": 2492069288,
+      "workflow": "GlycoRNA-RT-stop-mapping"
+    },
+    "download_phase_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/logs/source-download-download-phase.json",
+    "download_started": "2026-12-24T05:13:22+08:00",
+    "download_time": {
+      "cpu_percent": "21%",
+      "elapsed": "0:35.91",
+      "max_rss_kib": 73464,
+      "system_seconds": "2.05",
+      "user_seconds": "5.74"
+    },
+    "final_source_download": {
+      "assembly": "GRCh38.p14",
+      "hash_mismatch_count": 0,
+      "inputs": [
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 936478864,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 936478864,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 936478864,
+          "checkpoint_offset": 936478864,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 936478864,
+          "expected_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+          "filename": "Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+          "resumed_from": 936478864,
+          "role": "source__ensembl-human-genome",
+          "source_id": "ensembl-human-genome",
+          "status": "reused-partial",
+          "url": "https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.toplevel.fa.gz"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 145778890,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 145778890,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 145778890,
+          "checkpoint_offset": 145778890,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 145778890,
+          "expected_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+          "filename": "Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+          "resumed_from": 145778890,
+          "role": "source__ensembl-human-gtf",
+          "source_id": "ensembl-human-gtf",
+          "status": "reused-partial",
+          "url": "https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz"
+        },
+        {
+          "attempt_count": 6,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 245775689 bytes, expected 703029348)",
+              "outcome": "transport_error",
+              "received_bytes": 245775689,
+              "requested_offset": 0,
+              "status_code": 200
+            },
+            {
+              "attempt": 2,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 38159625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 38159625,
+              "requested_offset": 245775689,
+              "status_code": 206
+            },
+            {
+              "attempt": 3,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 25303625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 25303625,
+              "requested_offset": 485261906,
+              "status_code": 206
+            },
+            {
+              "attempt": 4,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 991625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 991625,
+              "requested_offset": 510565531,
+              "status_code": 206
+            },
+            {
+              "attempt": 5,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 16095625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 16095625,
+              "requested_offset": 511557156,
+              "status_code": 206
+            },
+            {
+              "attempt": 6,
+              "completed_offset": 703029348,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 41158839,
+              "requested_offset": 527652781,
+              "status_code": 206
+            }
+          ],
+          "bytes": 703029348,
+          "checkpoint_offset": 703029348,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 703029348,
+          "expected_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+          "filename": "homo_sapiens.fasta.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+          "resumed_from": 703029348,
+          "role": "source__rnacentral-human-sequences",
+          "source_id": "rnacentral-human-sequences",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/sequences/by-species/vertebrates/homo_sapiens.fasta.gz"
+        },
+        {
+          "attempt_count": 2,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 13103691 bytes, expected 59164937)",
+              "outcome": "transport_error",
+              "received_bytes": 13103691,
+              "requested_offset": 0,
+              "status_code": 200
+            },
+            {
+              "attempt": 2,
+              "completed_offset": 59164937,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 46061246,
+              "requested_offset": 13103691,
+              "status_code": 206
+            }
+          ],
+          "bytes": 59164937,
+          "checkpoint_offset": 59164937,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 59164937,
+          "expected_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+          "filename": "homo_sapiens.GRCh38.bed.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+          "resumed_from": 59164937,
+          "role": "source__rnacentral-human-bed",
+          "source_id": "rnacentral-human-bed",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/genome_coordinates/bed/homo_sapiens.GRCh38.bed.gz"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 80454,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 80454,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 80454,
+          "checkpoint_offset": 80454,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 80454,
+          "expected_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+          "filename": "GCA_000001405.29_GRCh38.p14_assembly_report.txt",
+          "hash_matches_lock": true,
+          "observed_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+          "resumed_from": 80454,
+          "role": "source__ncbi-human-assembly-report",
+          "source_id": "ncbi-human-assembly-report",
+          "status": "reused-partial",
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.29_GRCh38.p14/GCA_000001405.29_GRCh38.p14_assembly_report.txt"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 5372560,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 5372560,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 5372560,
+          "checkpoint_offset": 5372560,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 5372560,
+          "expected_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+          "filename": "mirbase.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+          "resumed_from": 5372560,
+          "role": "source__rnacentral-mapping-mirbase",
+          "source_id": "rnacentral-mapping-mirbase",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/mirbase.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 44085504,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 44085504,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 44085504,
+          "checkpoint_offset": 44085504,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 44085504,
+          "expected_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+          "filename": "gtrnadb.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+          "resumed_from": 44085504,
+          "role": "source__rnacentral-mapping-gtrnadb",
+          "source_id": "rnacentral-mapping-gtrnadb",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/gtrnadb.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 6759313,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 6759313,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 6759313,
+          "checkpoint_offset": 6759313,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 6759313,
+          "expected_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+          "filename": "refseq.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+          "resumed_from": 6759313,
+          "role": "source__rnacentral-mapping-refseq",
+          "source_id": "rnacentral-mapping-refseq",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/refseq.tsv"
+        },
+        {
+          "attempt_count": 2,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": null,
+              "message": "Server disconnected without sending a response.",
+              "outcome": "transport_error",
+              "received_bytes": null,
+              "requested_offset": 0,
+              "status_code": null
+            },
+            {
+              "attempt": 2,
+              "completed_offset": 324064825,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 324064825,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 324064825,
+          "checkpoint_offset": 324064825,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 324064825,
+          "expected_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+          "filename": "rfam.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+          "resumed_from": 324064825,
+          "role": "source__rnacentral-mapping-rfam",
+          "source_id": "rnacentral-mapping-rfam",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/rfam.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 252931314,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 252931314,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 252931314,
+          "checkpoint_offset": 252931314,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 252931314,
+          "expected_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+          "filename": "ensembl.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+          "resumed_from": 252931314,
+          "role": "source__rnacentral-mapping-ensembl",
+          "source_id": "rnacentral-mapping-ensembl",
+          "status": "reused-partial",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/ensembl.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 6127225,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 6127225,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 6127225,
+          "checkpoint_offset": 6127225,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 6127225,
+          "expected_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+          "filename": "mature.fa",
+          "hash_matches_lock": true,
+          "observed_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+          "resumed_from": 6127225,
+          "role": "source__mirbase-mature-fa",
+          "source_id": "mirbase-mature-fa",
+          "status": "reused-partial",
+          "url": "https://www.mirbase.org/download_version_files/23.1/mature.fa"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 7650549,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 7650549,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 7650549,
+          "checkpoint_offset": 7650549,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 7650549,
+          "expected_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+          "filename": "hairpin.fa",
+          "hash_matches_lock": true,
+          "observed_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+          "resumed_from": 7650549,
+          "role": "source__mirbase-hairpin-fa",
+          "source_id": "mirbase-hairpin-fa",
+          "status": "reused-partial",
+          "url": "https://www.mirbase.org/download_version_files/23.1/hairpin.fa"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 545505,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 545505,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 545505,
+          "checkpoint_offset": 545505,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 545505,
+          "expected_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+          "filename": "hsa.gff3",
+          "hash_matches_lock": true,
+          "observed_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+          "resumed_from": 545505,
+          "role": "source__mirbase-human-gff",
+          "source_id": "mirbase-human-gff",
+          "status": "reused-partial",
+          "url": "https://www.mirbase.org/download/hsa.gff3"
+        }
+      ],
+      "integrity": {
+        "dynamic_observed_count": 0,
+        "dynamic_observed_sources": [],
+        "dynamic_snapshot_count": 0,
+        "dynamic_snapshot_sources": [],
+        "source_count": 13,
+        "static_pinned_count": 13,
+        "static_pinned_sources": [
+          "ensembl-human-genome",
+          "ensembl-human-gtf",
+          "rnacentral-human-sequences",
+          "rnacentral-human-bed",
+          "ncbi-human-assembly-report",
+          "rnacentral-mapping-mirbase",
+          "rnacentral-mapping-gtrnadb",
+          "rnacentral-mapping-refseq",
+          "rnacentral-mapping-rfam",
+          "rnacentral-mapping-ensembl",
+          "mirbase-mature-fa",
+          "mirbase-hairpin-fa",
+          "mirbase-human-gff"
+        ],
+        "unpinned_count": 0,
+        "unpinned_sources": []
+      },
+      "method_sources": {
+        "cell21-human-filter-DV": {
+          "bytes": 10990,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/cell21-human-filter-DV/U87411.1.fa",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "cell21-human-filter-DV",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/home/native/4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310/web/runtime/method-reference-sources/cell21-human-filter-DV/U87411.1.fa",
+          "sha256": "34de03a0655ea359ba15f6b22d6c7b4fc815f5d1c30aa91e48ba6d23933029b2",
+          "status": "bundled",
+          "url": "https://www.ebi.ac.uk/ena/browser/api/fasta/U87411.1"
+        },
+        "cell21-human-filter-HCV_JFH1": {
+          "bytes": 9929,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/cell21-human-filter-HCV_JFH1/AB047639.1.fa",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "cell21-human-filter-HCV_JFH1",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/home/native/4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310/web/runtime/method-reference-sources/cell21-human-filter-HCV_JFH1/AB047639.1.fa",
+          "sha256": "bc5c34269d9ae1b0b8bcf44a1ec08a1c9df74b56c4839ff8a2b117075dff62df",
+          "status": "bundled",
+          "url": "https://www.ebi.ac.uk/ena/browser/api/fasta/AB047639.1"
+        },
+        "cell21-human-filter-ZV": {
+          "bytes": 10923,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/cell21-human-filter-ZV/KU501215.1.fa",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "cell21-human-filter-ZV",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/home/native/4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310/web/runtime/method-reference-sources/cell21-human-filter-ZV/KU501215.1.fa",
+          "sha256": "b046895358204aead463fac61aeb5a66f563db265915bd0c79e56d771402a69c",
+          "status": "bundled",
+          "url": "https://www.ebi.ac.uk/ena/browser/api/fasta/KU501215.1"
+        },
+        "dfam-human-consensus": {
+          "bytes": 30902108,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "dfam-human-consensus",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+          "sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+          "status": "reused",
+          "url": "https://dfam.org/releases/Dfam_4.0/families/Dfam-curated_only-1.embl.gz"
+        }
+      },
+      "source_count": 13,
+      "species": {
+        "aliases": [
+          "human",
+          "homo sapiens",
+          "homo_sapiens",
+          "hs",
+          "hg38",
+          "grch38"
+        ],
+        "canonical": "human",
+        "core": true,
+        "requested": "Homo sapiens",
+        "scientific_name": "Homo sapiens"
+      },
+      "statuses": [
+        "reused-partial"
+      ],
+      "total_bytes": 2492069288,
+      "workflow": "GlycoRNA-RT-stop-mapping"
+    },
+    "method_source_file": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/method-cache/dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+      "stat": {
+        "birth": "2026-12-24 05:13:24.314316130 +0800",
+        "bytes": 30902108,
+        "change": "2026-12-24 05:13:51.448376672 +0800",
+        "modify": "2026-12-24 05:13:51.406370440 +0800"
+      }
+    },
+    "reference_build": {
+      "assembly": "GRCh38.p14",
+      "native_bundle": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/reference-out/native-build/original-file-conversion/native-reference.zip",
+        "sha256": "66ce5204c4846f96b57d4a5a0feda29ceaa00e3682e7ac6ffd36884d196db351"
+      },
+      "public_bundle": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/reference-out/public-reference.zip",
+        "sha256": "e25c511f86644c386105c551e828f85d1b0cac0c34bbed6f83258a719edc446c"
+      },
+      "schema_version": 1,
+      "source_download_sha256": "9c0aebee0440cc81107a7e659af95a49b2d2a0891661900e9b1fa31e49d26556",
+      "species": {
+        "aliases": [
+          "human",
+          "homo sapiens",
+          "homo_sapiens",
+          "hs",
+          "hg38",
+          "grch38"
+        ],
+        "canonical": "human",
+        "core": true,
+        "requested": "Homo sapiens",
+        "scientific_name": "Homo sapiens"
+      },
+      "workflow": "GlycoRNA-RT-stop-mapping"
+    },
+    "reference_zip": {
+      "bytes": 3362238661,
+      "manifest": {
+        "assembly": "GRCh38.p14",
+        "contract_version": 3,
+        "reference_revision": "paperlike-unified-sources-v3",
+        "reference_schema": "cell21-paperlike-repeat-trna-v1",
+        "reference_snapshot": "unified-2026-11-07-v1",
+        "role_count": 16,
+        "species": "human",
+        "workflow_id": "GlycoRNA-RT-stop-mapping"
+      },
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800/reference-out/public-reference.zip",
+      "repeat": {
+        "container_bytes": 16429,
+        "fasta_records": 1,
+        "member_sequence_bytes": 16036,
+        "rows": 19,
+        "spacer_bytes": 393,
+        "spacer_histogram": {
+          "20": 6,
+          "21": 13
+        }
+      },
+      "roles": {
+        "DV_fasta": "34de03a0655ea359ba15f6b22d6c7b4fc815f5d1c30aa91e48ba6d23933029b2",
+        "HCV_JFH1_fasta": "bc5c34269d9ae1b0b8bcf44a1ec08a1c9df74b56c4839ff8a2b117075dff62df",
+        "ZV_fasta": "b046895358204aead463fac61aeb5a66f563db265915bd0c79e56d771402a69c",
+        "annotation": "3b698e5f5924edc0ba0f75bafc820c9915b100f2251dbcc1bec214e470e1840d",
+        "compatible_annotation": "3b698e5f5924edc0ba0f75bafc820c9915b100f2251dbcc1bec214e470e1840d",
+        "genome": "3de3ef4d804e8df197ca66683056d30995756fe60c351449a1629b31d67bb436",
+        "metadata": "60c5be4578fc86143048222363452455382b5661d17fe873ab4dbf920dcf0036",
+        "reference_catalog": "2d81fba994860f890c5e6b89bc14ddd22c2b3ceaebda905be184e4fedbdd6fe0",
+        "reference_loci": "3bd277cf3b74812843d0191fee7940d7e21ae36cedbb2415da2e466a64e1fb4c",
+        "repeat_fasta": "509cd74aba13c775c1839c8adf18aa6dd514d4e0f5e1c86584569ed5c34a3f89",
+        "repeat_segments": "8b829759bb9721d4231ec564e2a5523779aeee85be4bc6f9ad4509ff7a27b58f",
+        "retroviral_fasta": "9e0d26a1b23d1712da8d1b88f3566d7b77a4b86f1d936fdf0936919dc7b0ccdd",
+        "retroviral_metadata": "9a720439bc53ae104ee720310f8fa62c069c57f2156d47f1d40dfc32eb5ae4b3",
+        "rna_fasta": "795115568d321cc29a6a4cdcb51dab622e12d1ec029a542504df98aab229a062",
+        "trna_fasta": "4c3a1e9525a9eb9ff583cfbe3645079ea39c76202e2547e054d541db284df455",
+        "trna_sequences": "9a291aaee8caff349dd5946f36a4908e17f0204aba081a018fe9f624163c725f"
+      },
+      "sha256": "e25c511f86644c386105c551e828f85d1b0cac0c34bbed6f83258a719edc446c",
+      "trna": {
+        "cca_added_rows": 285,
+        "fasta_records": 354,
+        "rows": 354,
+        "unique_post_cca_sha256": 354,
+        "unique_source_reference_ids": 354
+      }
+    },
+    "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-method-cache-probe-0e1757c-20261224T0515+0800"
+  },
+  "primary": {
+    "baseline_empty": {
+      "created_at": "2026-12-24T03:48:54+08:00",
+      "existing_source_cache_seen": false,
+      "home": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home",
+      "home_files_before": 0,
+      "proxy_set_for_this_attempt": false,
+      "reference_out": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out",
+      "reference_out_entries_before": 0,
+      "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800",
+      "wheel_sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+      "xdg_cache_files_before": 0,
+      "xdg_cache_home": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/xdg-cache"
+    },
+    "build_exit_code": 0,
+    "build_finished": "2026-12-24T05:07:02+08:00",
+    "build_started": "2026-12-24T04:51:23+08:00",
+    "build_time": {
+      "cpu_percent": "99%",
+      "elapsed": "15:35.75",
+      "max_rss_kib": 1853244,
+      "system_seconds": "88.02",
+      "user_seconds": "842.90"
+    },
+    "download_exit_code": 0,
+    "download_finished": "2026-12-24T04:51:23+08:00",
+    "download_started": "2026-12-24T03:49:11+08:00",
+    "download_time": {
+      "cpu_percent": "1%",
+      "elapsed": "1:01:58",
+      "max_rss_kib": 77316,
+      "system_seconds": "16.76",
+      "user_seconds": "30.02"
+    },
+    "method_source_file": {
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home/runtime/method-reference-sources/dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+      "stat": {
+        "birth": "2026-12-24 03:49:15.085683415 +0800",
+        "bytes": 30902108,
+        "change": "2026-12-24 03:51:26.949476119 +0800",
+        "modify": "2026-12-24 03:51:26.909471949 +0800"
+      }
+    },
+    "reference_build": {
+      "assembly": "GRCh38.p14",
+      "native_bundle": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out/native-build/original-file-conversion/native-reference.zip",
+        "sha256": "2f9d0add39bc4c43bceb04489d65a4fb2ff6acef9410c45a8b45d619bf082a87"
+      },
+      "public_bundle": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out/public-reference.zip",
+        "sha256": "400e3c7b9805e2c27edce5da1bdd6be4dee51943574459572f1492ca9352c8c1"
+      },
+      "schema_version": 1,
+      "source_download_sha256": "e039c6559d299a6f92e1617617077cdbcc629c4760e644f8afd41b1ce1ba6044",
+      "species": {
+        "aliases": [
+          "human",
+          "homo sapiens",
+          "homo_sapiens",
+          "hs",
+          "hg38",
+          "grch38"
+        ],
+        "canonical": "human",
+        "core": true,
+        "requested": "Homo sapiens",
+        "scientific_name": "Homo sapiens"
+      },
+      "workflow": "GlycoRNA-RT-stop-mapping"
+    },
+    "reference_zip": {
+      "bytes": 3362238661,
+      "manifest": {
+        "assembly": "GRCh38.p14",
+        "contract_version": 3,
+        "reference_revision": "paperlike-unified-sources-v3",
+        "reference_schema": "cell21-paperlike-repeat-trna-v1",
+        "reference_snapshot": "unified-2026-11-07-v1",
+        "role_count": 16,
+        "species": "human",
+        "workflow_id": "GlycoRNA-RT-stop-mapping"
+      },
+      "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out/public-reference.zip",
+      "repeat": {
+        "container_bytes": 16429,
+        "fasta_records": 1,
+        "member_sequence_bytes": 16036,
+        "rows": 19,
+        "spacer_bytes": 393,
+        "spacer_histogram": {
+          "20": 6,
+          "21": 13
+        }
+      },
+      "roles": {
+        "DV_fasta": "34de03a0655ea359ba15f6b22d6c7b4fc815f5d1c30aa91e48ba6d23933029b2",
+        "HCV_JFH1_fasta": "bc5c34269d9ae1b0b8bcf44a1ec08a1c9df74b56c4839ff8a2b117075dff62df",
+        "ZV_fasta": "b046895358204aead463fac61aeb5a66f563db265915bd0c79e56d771402a69c",
+        "annotation": "3b698e5f5924edc0ba0f75bafc820c9915b100f2251dbcc1bec214e470e1840d",
+        "compatible_annotation": "3b698e5f5924edc0ba0f75bafc820c9915b100f2251dbcc1bec214e470e1840d",
+        "genome": "3de3ef4d804e8df197ca66683056d30995756fe60c351449a1629b31d67bb436",
+        "metadata": "60c5be4578fc86143048222363452455382b5661d17fe873ab4dbf920dcf0036",
+        "reference_catalog": "2d81fba994860f890c5e6b89bc14ddd22c2b3ceaebda905be184e4fedbdd6fe0",
+        "reference_loci": "3bd277cf3b74812843d0191fee7940d7e21ae36cedbb2415da2e466a64e1fb4c",
+        "repeat_fasta": "509cd74aba13c775c1839c8adf18aa6dd514d4e0f5e1c86584569ed5c34a3f89",
+        "repeat_segments": "8b829759bb9721d4231ec564e2a5523779aeee85be4bc6f9ad4509ff7a27b58f",
+        "retroviral_fasta": "9e0d26a1b23d1712da8d1b88f3566d7b77a4b86f1d936fdf0936919dc7b0ccdd",
+        "retroviral_metadata": "9a720439bc53ae104ee720310f8fa62c069c57f2156d47f1d40dfc32eb5ae4b3",
+        "rna_fasta": "795115568d321cc29a6a4cdcb51dab622e12d1ec029a542504df98aab229a062",
+        "trna_fasta": "4c3a1e9525a9eb9ff583cfbe3645079ea39c76202e2547e054d541db284df455",
+        "trna_sequences": "9a291aaee8caff349dd5946f36a4908e17f0204aba081a018fe9f624163c725f"
+      },
+      "sha256": "400e3c7b9805e2c27edce5da1bdd6be4dee51943574459572f1492ca9352c8c1",
+      "trna": {
+        "cca_added_rows": 285,
+        "fasta_records": 354,
+        "rows": 354,
+        "unique_post_cca_sha256": 354,
+        "unique_source_reference_ids": 354
+      }
+    },
+    "run_dir": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800",
+    "source_download": {
+      "assembly": "GRCh38.p14",
+      "hash_mismatch_count": 0,
+      "inputs": [
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 936478864,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 936478864,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 936478864,
+          "checkpoint_offset": 936478864,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 936478864,
+          "expected_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+          "filename": "Homo_sapiens.GRCh38.dna.toplevel.fa.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "a9b98f01b34057693db124a8e276f7d62822c3380e538c386c98512e0f6211d1",
+          "resumed_from": 0,
+          "role": "source__ensembl-human-genome",
+          "source_id": "ensembl-human-genome",
+          "status": "downloaded",
+          "url": "https://ftp.ensembl.org/pub/release-116/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.toplevel.fa.gz"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 145778890,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 145778890,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 145778890,
+          "checkpoint_offset": 145778890,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 145778890,
+          "expected_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+          "filename": "Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "ef38b04cde03949d3b6a965575f1cad7861098ef029e7e8ed35c84debcaf13b8",
+          "resumed_from": 0,
+          "role": "source__ensembl-human-gtf",
+          "source_id": "ensembl-human-gtf",
+          "status": "downloaded",
+          "url": "https://ftp.ensembl.org/pub/release-116/gtf/homo_sapiens/Homo_sapiens.GRCh38.116.chr_patch_hapl_scaff.gtf.gz"
+        },
+        {
+          "attempt_count": 6,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 245775689 bytes, expected 703029348)",
+              "outcome": "transport_error",
+              "received_bytes": 245775689,
+              "requested_offset": 0,
+              "status_code": 200
+            },
+            {
+              "attempt": 2,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 38159625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 38159625,
+              "requested_offset": 245775689,
+              "status_code": 206
+            },
+            {
+              "attempt": 3,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 25303625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 25303625,
+              "requested_offset": 485261906,
+              "status_code": 206
+            },
+            {
+              "attempt": 4,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 991625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 991625,
+              "requested_offset": 510565531,
+              "status_code": 206
+            },
+            {
+              "attempt": 5,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 16095625 bytes, expected 67108864)",
+              "outcome": "transport_error",
+              "received_bytes": 16095625,
+              "requested_offset": 511557156,
+              "status_code": 206
+            },
+            {
+              "attempt": 6,
+              "completed_offset": 703029348,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 41158839,
+              "requested_offset": 527652781,
+              "status_code": 206
+            }
+          ],
+          "bytes": 703029348,
+          "checkpoint_offset": 703029348,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 703029348,
+          "expected_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+          "filename": "homo_sapiens.fasta.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "d355b6968efc9e9415d92bc1ff3dd85eb39a64df6d0f768c2f691327c083351d",
+          "resumed_from": 0,
+          "role": "source__rnacentral-human-sequences",
+          "source_id": "rnacentral-human-sequences",
+          "status": "downloaded",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/sequences/by-species/vertebrates/homo_sapiens.fasta.gz"
+        },
+        {
+          "attempt_count": 2,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": null,
+              "message": "peer closed connection without sending complete message body (received 13103691 bytes, expected 59164937)",
+              "outcome": "transport_error",
+              "received_bytes": 13103691,
+              "requested_offset": 0,
+              "status_code": 200
+            },
+            {
+              "attempt": 2,
+              "completed_offset": 59164937,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 46061246,
+              "requested_offset": 13103691,
+              "status_code": 206
+            }
+          ],
+          "bytes": 59164937,
+          "checkpoint_offset": 59164937,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 59164937,
+          "expected_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+          "filename": "homo_sapiens.GRCh38.bed.gz",
+          "hash_matches_lock": true,
+          "observed_sha256": "b03d4fc545d42dfb5ee4a98d8c5c607c9bf343610d917808d2810500d8b2fa93",
+          "resumed_from": 0,
+          "role": "source__rnacentral-human-bed",
+          "source_id": "rnacentral-human-bed",
+          "status": "downloaded",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/genome_coordinates/bed/homo_sapiens.GRCh38.bed.gz"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 80454,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 80454,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 80454,
+          "checkpoint_offset": 80454,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 80454,
+          "expected_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+          "filename": "GCA_000001405.29_GRCh38.p14_assembly_report.txt",
+          "hash_matches_lock": true,
+          "observed_sha256": "64318ddff470b69b261a667d813210044f60d4ce654253a547db80ff73638d38",
+          "resumed_from": 0,
+          "role": "source__ncbi-human-assembly-report",
+          "source_id": "ncbi-human-assembly-report",
+          "status": "downloaded",
+          "url": "https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/001/405/GCA_000001405.29_GRCh38.p14/GCA_000001405.29_GRCh38.p14_assembly_report.txt"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 5372560,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 5372560,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 5372560,
+          "checkpoint_offset": 5372560,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 5372560,
+          "expected_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+          "filename": "mirbase.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "d03ac6f9a325fb0f2bf4dd7e9100d101cec3e9a9bdbdf5afce70cd7ca918966e",
+          "resumed_from": 0,
+          "role": "source__rnacentral-mapping-mirbase",
+          "source_id": "rnacentral-mapping-mirbase",
+          "status": "downloaded",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/mirbase.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 44085504,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 44085504,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 44085504,
+          "checkpoint_offset": 44085504,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 44085504,
+          "expected_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+          "filename": "gtrnadb.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "0928c98338eb94a6b8c8dfb3aeb142835fc7afad7d30e6e59c6544a4655792ae",
+          "resumed_from": 0,
+          "role": "source__rnacentral-mapping-gtrnadb",
+          "source_id": "rnacentral-mapping-gtrnadb",
+          "status": "downloaded",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/gtrnadb.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 6759313,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 6759313,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 6759313,
+          "checkpoint_offset": 6759313,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 6759313,
+          "expected_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+          "filename": "refseq.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "8022c065045f5264c1db510b3e7c0bfbce467a69f4b1a7be5aa8c38c11459426",
+          "resumed_from": 0,
+          "role": "source__rnacentral-mapping-refseq",
+          "source_id": "rnacentral-mapping-refseq",
+          "status": "downloaded",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/refseq.tsv"
+        },
+        {
+          "attempt_count": 2,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": null,
+              "message": "Server disconnected without sending a response.",
+              "outcome": "transport_error",
+              "received_bytes": null,
+              "requested_offset": 0,
+              "status_code": null
+            },
+            {
+              "attempt": 2,
+              "completed_offset": 324064825,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 324064825,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 324064825,
+          "checkpoint_offset": 324064825,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 324064825,
+          "expected_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+          "filename": "rfam.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "c8f7802a0e8c59a4f8121b67ddd20877115c1f9b6f787a5be18e010a6355834a",
+          "resumed_from": 0,
+          "role": "source__rnacentral-mapping-rfam",
+          "source_id": "rnacentral-mapping-rfam",
+          "status": "downloaded",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/rfam.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 252931314,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 252931314,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 252931314,
+          "checkpoint_offset": 252931314,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 252931314,
+          "expected_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+          "filename": "ensembl.tsv",
+          "hash_matches_lock": true,
+          "observed_sha256": "a164a3d22797d32f012c6fc59a88bc5fd3498360734a8e47ea659984a8e7858a",
+          "resumed_from": 0,
+          "role": "source__rnacentral-mapping-ensembl",
+          "source_id": "rnacentral-mapping-ensembl",
+          "status": "downloaded",
+          "url": "https://ftp.ebi.ac.uk/pub/databases/RNAcentral/releases/28.0/id_mapping/database_mappings/ensembl.tsv"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 6127225,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 6127225,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 6127225,
+          "checkpoint_offset": 6127225,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 6127225,
+          "expected_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+          "filename": "mature.fa",
+          "hash_matches_lock": true,
+          "observed_sha256": "52d69eeb3c23c5ed0f66c8c9f24e1ad2cd94cc34e72e4fc376c0dd438d2779ff",
+          "resumed_from": 0,
+          "role": "source__mirbase-mature-fa",
+          "source_id": "mirbase-mature-fa",
+          "status": "downloaded",
+          "url": "https://www.mirbase.org/download_version_files/23.1/mature.fa"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 7650549,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 7650549,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 7650549,
+          "checkpoint_offset": 7650549,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 7650549,
+          "expected_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+          "filename": "hairpin.fa",
+          "hash_matches_lock": true,
+          "observed_sha256": "0b315c6071e84ee3bd8357c9696845f99b55842ec1cf8a83116fa01749467a5b",
+          "resumed_from": 0,
+          "role": "source__mirbase-hairpin-fa",
+          "source_id": "mirbase-hairpin-fa",
+          "status": "downloaded",
+          "url": "https://www.mirbase.org/download_version_files/23.1/hairpin.fa"
+        },
+        {
+          "attempt_count": 1,
+          "attempts": [
+            {
+              "attempt": 1,
+              "completed_offset": 545505,
+              "message": null,
+              "outcome": "success",
+              "received_bytes": 545505,
+              "requested_offset": 0,
+              "status_code": 200
+            }
+          ],
+          "bytes": 545505,
+          "checkpoint_offset": 545505,
+          "checkpoint_status": "verified",
+          "checkpoint_total_bytes": 545505,
+          "expected_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+          "filename": "hsa.gff3",
+          "hash_matches_lock": true,
+          "observed_sha256": "45b2aa4f8306dc6b86831f652acb166567efe9e59c599d1b6f009f15d3424d07",
+          "resumed_from": 0,
+          "role": "source__mirbase-human-gff",
+          "source_id": "mirbase-human-gff",
+          "status": "downloaded",
+          "url": "https://www.mirbase.org/download/hsa.gff3"
+        }
+      ],
+      "integrity": {
+        "dynamic_observed_count": 0,
+        "dynamic_observed_sources": [],
+        "dynamic_snapshot_count": 0,
+        "dynamic_snapshot_sources": [],
+        "source_count": 13,
+        "static_pinned_count": 13,
+        "static_pinned_sources": [
+          "ensembl-human-genome",
+          "ensembl-human-gtf",
+          "rnacentral-human-sequences",
+          "rnacentral-human-bed",
+          "ncbi-human-assembly-report",
+          "rnacentral-mapping-mirbase",
+          "rnacentral-mapping-gtrnadb",
+          "rnacentral-mapping-refseq",
+          "rnacentral-mapping-rfam",
+          "rnacentral-mapping-ensembl",
+          "mirbase-mature-fa",
+          "mirbase-hairpin-fa",
+          "mirbase-human-gff"
+        ],
+        "unpinned_count": 0,
+        "unpinned_sources": []
+      },
+      "method_sources": {
+        "cell21-human-filter-DV": {
+          "bytes": 10990,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home/runtime/method-reference-sources/cell21-human-filter-DV/U87411.1.fa",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "cell21-human-filter-DV",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home/native/4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310/web/runtime/method-reference-sources/cell21-human-filter-DV/U87411.1.fa",
+          "sha256": "34de03a0655ea359ba15f6b22d6c7b4fc815f5d1c30aa91e48ba6d23933029b2",
+          "status": "bundled",
+          "url": "https://www.ebi.ac.uk/ena/browser/api/fasta/U87411.1"
+        },
+        "cell21-human-filter-HCV_JFH1": {
+          "bytes": 9929,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home/runtime/method-reference-sources/cell21-human-filter-HCV_JFH1/AB047639.1.fa",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "cell21-human-filter-HCV_JFH1",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home/native/4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310/web/runtime/method-reference-sources/cell21-human-filter-HCV_JFH1/AB047639.1.fa",
+          "sha256": "bc5c34269d9ae1b0b8bcf44a1ec08a1c9df74b56c4839ff8a2b117075dff62df",
+          "status": "bundled",
+          "url": "https://www.ebi.ac.uk/ena/browser/api/fasta/AB047639.1"
+        },
+        "cell21-human-filter-ZV": {
+          "bytes": 10923,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home/runtime/method-reference-sources/cell21-human-filter-ZV/KU501215.1.fa",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "cell21-human-filter-ZV",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home/native/4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310/web/runtime/method-reference-sources/cell21-human-filter-ZV/KU501215.1.fa",
+          "sha256": "b046895358204aead463fac61aeb5a66f563db265915bd0c79e56d771402a69c",
+          "status": "bundled",
+          "url": "https://www.ebi.ac.uk/ena/browser/api/fasta/KU501215.1"
+        },
+        "dfam-human-consensus": {
+          "bytes": 30902108,
+          "cache_path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home/runtime/method-reference-sources/dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+          "download": null,
+          "download_receipt_present": false,
+          "id": "dfam-human-consensus",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/home/runtime/method-reference-sources/dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+          "sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+          "status": "reused",
+          "url": "https://dfam.org/releases/Dfam_4.0/families/Dfam-curated_only-1.embl.gz"
+        }
+      },
+      "source_count": 13,
+      "species": {
+        "aliases": [
+          "human",
+          "homo sapiens",
+          "homo_sapiens",
+          "hs",
+          "hg38",
+          "grch38"
+        ],
+        "canonical": "human",
+        "core": true,
+        "requested": "Homo sapiens",
+        "scientific_name": "Homo sapiens"
+      },
+      "statuses": [
+        "downloaded"
+      ],
+      "total_bytes": 2492069288,
+      "workflow": "GlycoRNA-RT-stop-mapping"
+    }
+  },
+  "receipt_id": "independent-autobuild-human-empty-coldstart-0e1757c-20261224",
+  "reference_comparison": {
+    "previous_verified_roles_source": "/home/data/t120455/tmp/glycornascout-test/logs/human-dfam-reference-audit.json",
+    "previous_whole_library_metrics": {
+      "assembly": "GRCh38.p14",
+      "catalog_no_valid_genomic_occurrence": 536,
+      "catalog_no_valid_genomic_occurrence_with_reason": 536,
+      "catalog_no_valid_genomic_occurrence_without_reason": 0,
+      "catalog_rows": 8451,
+      "catalog_unique_ids": 8451,
+      "catalog_without_metadata_or_locus_with_reason": 527,
+      "catalog_without_metadata_or_locus_without_reason": [],
+      "loci_without_valid_genomic_or_reason": [],
+      "locus_rows": 587,
+      "metadata_rows": 8826,
+      "valid_genomic_locus_rows": 574,
+      "valid_genomic_metadata_rows": 8826
+    },
+    "primary_roles_equal_previous": true,
+    "probe_roles_equal_previous": true,
+    "role_count_expected": 16,
+    "whole_library_metrics_inherited_by_exact_role_hashes": true
+  },
+  "resources": {
+    "primary_finish": {
+      "guard_breach": "",
+      "load1": "62.05",
+      "load15": "84.33",
+      "load5": "69.10",
+      "mem_available_bytes": "1470001975296",
+      "phase": "human-empty-coldstart-finished",
+      "quota_avail_bytes": "547740401664",
+      "quota_avail_pct": "51.01",
+      "quota_limit_bytes": "1073741824000",
+      "quota_used_bytes": "526001422336",
+      "task_cpu_pct": "0.00",
+      "task_proc_count": "0",
+      "task_rss_kb": "0",
+      "test_root_bytes": "95436300288",
+      "timestamp": "2026-12-24T05:08:59+08:00"
+    },
+    "primary_start": {
+      "guard_breach": "",
+      "load1": "95.93",
+      "load15": "95.37",
+      "load5": "95.54",
+      "mem_available_bytes": "1475145875456",
+      "phase": "human-empty-coldstart-start",
+      "quota_avail_bytes": "576413679616",
+      "quota_avail_pct": "53.68",
+      "quota_limit_bytes": "1073741824000",
+      "quota_used_bytes": "497328144384",
+      "task_cpu_pct": "16.60",
+      "task_proc_count": "2",
+      "task_rss_kb": "7976",
+      "test_root_bytes": "66763022336",
+      "timestamp": "2026-12-24T03:49:11+08:00"
+    },
+    "probe_finish": {
+      "guard_breach": "",
+      "load1": "68.66",
+      "load15": "81.32",
+      "load5": "76.64",
+      "mem_available_bytes": "1335762931712",
+      "phase": "human-method-cache-probe-finished",
+      "quota_avail_bytes": "521559285760",
+      "quota_avail_pct": "48.57",
+      "quota_limit_bytes": "1073741824000",
+      "quota_used_bytes": "552182538240",
+      "task_cpu_pct": "0.00",
+      "task_proc_count": "0",
+      "task_rss_kb": "0",
+      "test_root_bytes": "121617416192",
+      "timestamp": "2026-12-24T05:30:31+08:00"
+    }
+  },
+  "schema_version": 1,
+  "scope": {
+    "fastq_or_identify_rerun": false,
+    "method_probe": "Supplemental run with a fresh empty method cache and the primary run's verified 13-source cache, capturing Dfam before the build overwrites source-download.json.",
+    "new_biological_download": false,
+    "primary": "Installed-wheel Human --download from an empty isolated source and method cache, then --build --offline."
+  },
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test"
+}
