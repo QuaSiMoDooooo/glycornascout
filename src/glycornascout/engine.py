@@ -28,6 +28,7 @@ from glycornascout.config import (
     AnalysisConfig,
     SampleConfig,
     public_species,
+    validate_custom_reference_root,
     validate_custom_reference_source,
 )
 from glycornascout.contract import (
@@ -327,6 +328,10 @@ def _archive_reference_root(root: Path, destination: Path) -> Path:
     manifest = source / "web-reference.json"
     if manifest.is_symlink() or not manifest.is_file():
         raise ReferenceError("Custom reference root must contain web-reference.json")
+    try:
+        validate_custom_reference_root(source)
+    except ValueError as error:
+        raise ReferenceError(str(error)) from None
     if destination.is_symlink() or (destination.exists() and not destination.is_file()):
         raise ReferenceError(f"Reference snapshot must be a regular file: {destination}")
     if destination.is_file():
@@ -1218,6 +1223,8 @@ class WebserverEngine:
             raise WorkflowError(
                 "Execute requires a rendered task plan. Call render_config before execute."
             )
+        if config.reference.mode == "custom" and config.reference.root is not None:
+            assert_physical_paths_disjoint(config.reference.root, output)
         with OutputDirectoryLock(
             output / _RUN_LOCK,
             error_type=WorkflowError,

@@ -149,6 +149,65 @@ def test_custom_reference_rejects_unsafe_archives_and_directory_links(
             ReferenceConfig(mode="custom", root=fifo_root)
 
 
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "validated-reference.json",
+        "built/index.1.bt2",
+        "downloads/source.part",
+        "cache/source.tmp",
+    ],
+)
+def test_custom_reference_root_rejects_build_and_intermediate_artifacts(
+    tmp_path: Path, relative: str
+) -> None:
+    root = _custom_root(tmp_path / "root")
+    target = root / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text("pollution\n", encoding="utf-8")
+    with pytest.raises(ValidationError, match="build or intermediate"):
+        ReferenceConfig(mode="custom", root=root)
+
+
+def test_custom_reference_root_requires_exact_manifest_inventory(tmp_path: Path) -> None:
+    root = tmp_path / "root"
+    payload = root / "reference"
+    payload.mkdir(parents=True)
+    (payload / "genome.fa").write_text(">chr1\nACGT\n", encoding="utf-8")
+    manifest = {
+        "reference_root": "reference",
+        "files": [{"role": "genome", "path": "genome.fa"}],
+    }
+    (root / "web-reference.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert ReferenceConfig(mode="custom", root=root).root == root
+
+    (root / "task-output.json").write_text("{}\n", encoding="utf-8")
+    with pytest.raises(ValidationError, match="undeclared file"):
+        ReferenceConfig(mode="custom", root=root)
+
+
+def test_custom_reference_archive_rejects_build_and_undeclared_members(tmp_path: Path) -> None:
+    polluted = tmp_path / "polluted.zip"
+    with zipfile.ZipFile(polluted, "w") as archive:
+        archive.writestr("web-reference.json", "{}\n")
+        archive.writestr("genome.fa", ">chr1\nACGT\n")
+        archive.writestr("built/genome.1.bt2", "index")
+    with pytest.raises(ValidationError, match="build or intermediate"):
+        ReferenceConfig(mode="custom", bundle=polluted)
+
+    manifest = {
+        "reference_root": "reference",
+        "files": [{"role": "genome", "path": "genome.fa"}],
+    }
+    undeclared = tmp_path / "undeclared.zip"
+    with zipfile.ZipFile(undeclared, "w") as archive:
+        archive.writestr("web-reference.json", json.dumps(manifest))
+        archive.writestr("reference/genome.fa", ">chr1\nACGT\n")
+        archive.writestr("reference/extra.fa", ">chr2\nACGT\n")
+    with pytest.raises(ValidationError, match="undeclared member"):
+        ReferenceConfig(mode="custom", bundle=undeclared)
+
+
 def test_engine_plan_and_render_never_discover_runtime(tmp_path: Path, monkeypatch) -> None:
     config = _analysis(tmp_path)
     root = _custom_root(tmp_path / "reference")

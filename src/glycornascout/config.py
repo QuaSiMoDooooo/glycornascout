@@ -64,6 +64,88 @@ def _reference_root_error(message: str, path: Path) -> ValueError:
     return ValueError(f"{message}: {path}. {CUSTOM_REFERENCE_GUIDANCE}")
 
 
+_POLLUTED_REFERENCE_DIRECTORIES = frozenset({"built", "__pycache__", ".cache", "tmp"})
+_POLLUTED_REFERENCE_FILES = frozenset(
+    {
+        "auto-build.lock.yml",
+        "reference-build.json",
+        "source-download.json",
+        "validated-reference.json",
+        "web-assets.json",
+    }
+)
+_POLLUTED_REFERENCE_SUFFIXES = (
+    ".bt2",
+    ".bt2l",
+    ".bwt",
+    ".ebwt",
+    ".fai",
+    ".ht2",
+    ".ht2l",
+    ".idx",
+    ".lock",
+    ".mmi",
+    ".part",
+    ".part.json",
+    ".sa",
+    ".sai",
+    ".tmp",
+)
+
+
+def _reference_payload_inventory(payload: Mapping[str, object]) -> set[str] | None:
+    """Return the exact manifest-declared source inventory when it is explicit."""
+    rows = payload.get("files")
+    if not isinstance(rows, list) or not rows:
+        return None
+    prefix = payload.get("reference_root")
+    prefix_path = ""
+    if isinstance(prefix, str) and prefix not in {"", "."}:
+        normalized_prefix = prefix.replace("\\", "/").rstrip("/")
+        if not _safe_archive_member(normalized_prefix):
+            return None
+        prefix_path = normalized_prefix
+    expected = {"web-reference.json"}
+    declared = 0
+    for row in rows:
+        if not isinstance(row, Mapping):
+            continue
+        value = row.get("path")
+        if not isinstance(value, str) or not value:
+            continue
+        normalized = value.replace("\\", "/")
+        while normalized.startswith("./"):
+            normalized = normalized[2:]
+        combined = f"{prefix_path}/{normalized}" if prefix_path else normalized
+        combined = combined.rstrip("/")
+        if not _safe_archive_member(combined):
+            continue
+        expected.add(combined)
+        declared += 1
+    return expected if declared else None
+
+
+def _reference_artifact_error(name: str, *, label: str, source: Path) -> ValueError | None:
+    normalized = name.replace("\\", "/").rstrip("/")
+    path = PurePosixPath(normalized)
+    lowered = normalized.casefold()
+    if any(part.casefold() in _POLLUTED_REFERENCE_DIRECTORIES for part in path.parts):
+        return ValueError(
+            f"Custom reference {label} contains a build or intermediate directory "
+            f"{normalized!r}: {source}. Pass a source-only root or the generated "
+            "public-reference.zip instead."
+        )
+    if path.name.casefold() in _POLLUTED_REFERENCE_FILES or lowered.endswith(
+        _POLLUTED_REFERENCE_SUFFIXES
+    ):
+        return ValueError(
+            f"Custom reference {label} contains a build or intermediate artifact "
+            f"{normalized!r}: {source}. Pass a source-only root or the generated "
+            "public-reference.zip instead."
+        )
+    return None
+
+
 def _normalize_species_label(value: str) -> str:
     """Resolve one safe species name without accepting an assembly alias."""
     label = value.strip()
@@ -89,7 +171,7 @@ def public_species(value: str) -> str:
     return resolved.canonical if resolved.core else "custom"
 
 
-def _validate_reference_root(path: Path) -> None:
+def validate_custom_reference_root(path: Path) -> None:
     """Validate a ready reference directory without modifying or unpacking it."""
     source = path.expanduser()
     if source.is_symlink() or not source.is_dir():
@@ -120,6 +202,7 @@ def _validate_reference_root(path: Path) -> None:
             "Custom reference web-reference.json must contain a JSON object",
             manifest,
         )
+    expected = _reference_payload_inventory(payload)
     payload_files = 0
     try:
         for candidate in source.rglob("*"):
@@ -127,6 +210,16 @@ def _validate_reference_root(path: Path) -> None:
             if candidate.is_symlink():
                 raise _reference_root_error(
                     f"Custom reference root contains a symlink ({relative})",
+                    source,
+                )
+            artifact_error = _reference_artifact_error(
+                relative.as_posix(), label="root", source=source
+            )
+            if artifact_error is not None:
+                raise artifact_error
+            if expected is not None and candidate.is_file() and relative.as_posix() not in expected:
+                raise _reference_root_error(
+                    f"Custom reference root contains undeclared file ({relative})",
                     source,
                 )
             if candidate.is_dir():
@@ -143,6 +236,20 @@ def _validate_reference_root(path: Path) -> None:
             f"Custom reference root cannot be traversed ({error})",
             source,
         ) from error
+    if expected is not None:
+        missing = sorted(
+            expected
+            - {
+                candidate.relative_to(source).as_posix()
+                for candidate in source.rglob("*")
+                if candidate.is_file()
+            }
+        )
+        if missing:
+            raise _reference_root_error(
+                f"Custom reference root omits manifest-declared files ({', '.join(missing)})",
+                source,
+            )
     if payload_files == 0:
         raise _reference_root_error(
             "Custom reference root must contain at least one payload file besides "
@@ -178,6 +285,7 @@ def _validate_reference_archive(path: Path) -> None:
                 raise ValueError(f"Custom reference ZIP is empty: {source}")
             names: set[str] = set()
             payload_files = 0
+            manifest_payload: dict[str, object] | None = None
             for info in infos:
                 name = info.filename
                 normalized = name.replace("\\", "/")
@@ -191,6 +299,9 @@ def _validate_reference_archive(path: Path) -> None:
                         f"Custom reference ZIP contains a duplicate member {name!r}: {source}"
                     )
                 names.add(canonical)
+                artifact_error = _reference_artifact_error(canonical, label="ZIP", source=source)
+                if artifact_error is not None:
+                    raise artifact_error
                 if info.flag_bits & 0x1:
                     raise ValueError(
                         f"Custom reference ZIP contains an encrypted member {name!r}: {source}"
@@ -227,6 +338,25 @@ def _validate_reference_archive(path: Path) -> None:
                 if not isinstance(payload, dict):
                     raise ValueError(
                         f"Custom reference web-reference.json must contain a JSON object: {source}"
+                    )
+                manifest_payload = payload
+            expected = (
+                _reference_payload_inventory(manifest_payload)
+                if manifest_payload is not None
+                else None
+            )
+            if expected is not None:
+                actual = {name.rstrip("/") for name in names if not name.endswith("/")}
+                extra = sorted(actual - expected)
+                missing = sorted(expected - actual)
+                if extra:
+                    raise ValueError(
+                        f"Custom reference ZIP contains undeclared member {extra[0]!r}: {source}"
+                    )
+                if missing:
+                    raise ValueError(
+                        "Custom reference ZIP omits manifest-declared member "
+                        f"{missing[0]!r}: {source}"
                     )
     except (OSError, RuntimeError, zipfile.BadZipFile) as error:
         raise ValueError(
@@ -448,7 +578,7 @@ def validate_custom_reference_source(reference: ReferenceConfig) -> None:
     if reference.bundle is not None:
         _validate_reference_archive(reference.bundle)
     if reference.root is not None:
-        _validate_reference_root(reference.root)
+        validate_custom_reference_root(reference.root)
 
 
 class RuntimeConfig(BaseModel):
