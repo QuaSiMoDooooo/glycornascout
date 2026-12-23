@@ -871,3 +871,31 @@ remaining boundary.
   change, reference change, FASTQ run, or download occurred.
 - Receipts: `audit-receipts/github-only-main-push-ci-pages-20261223T1334+0800.md` and
   `audit-receipts/github-only-main-push-ci-pages-20261223T1334+0800.json`.
+
+## 2026-12-23T13:44:01+08:00 - Verify receipt push, CI #33, and Pages deployment
+
+- Pushed the documentation receipt commit
+  `72247af8e418fe64b2f677089d57f9a01d84924b` with the ordinary non-force
+  command `git push origin HEAD:main`; the remote advanced fast-forward from
+  `46e87d21e69654dd75e7004e048ec1938c1c4edd` without divergence.
+- CI #33 (run `51258008409`) completed successfully for all jobs: lint, typing,
+  documentation checks, Python 3.11-3.13 tests, distribution build, and all
+  three wheel release-candidate gates. Documentation #33 (run `51258008313`)
+  also completed successfully.
+- Documentation #33 deployed `gh-pages`
+  `71292ab6e9d4bcd06e2b653dbb8263697907133f`. Its `versions.json` still
+  contains `dev` plus the historical `0.1.0` channel with alias `latest`.
+- Live HTTP checks returned 200 for both `dev` installation pages; these pages
+  contain GitHub Releases and 0.1.1 guidance and no retired archive links. The
+  inherited `0.1.0` and `latest` pages remain the historical release content.
+- Read-only checks found no GitHub Release or draft and no remote `v0.1*` tag.
+  The PyPI, TestPyPI, and Bioconda package endpoints returned HTTP 404. The
+  local annotated `v0.1.0` tag remains unchanged and was not pushed.
+- Local validation: strict MkDocs build, bilingual/versioned documentation
+  checks, staging distribution gate, `git diff --check`, and git-hygiene
+  candidate audit passed. The raw MkDocs `site/` is not a versioned Pages
+  artifact and has no `versions.json`; the complete Pages transaction gate
+  passed inside Documentation #33.
+- Receipt pair:
+  `audit-receipts/github-only-main-push-ci-pages-final-20261223T1344+0800.md`
+  and `audit-receipts/github-only-main-push-ci-pages-final-20261223T1344+0800.json`.

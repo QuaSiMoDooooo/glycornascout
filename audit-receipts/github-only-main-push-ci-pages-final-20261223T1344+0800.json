@@ -1,0 +1,94 @@
+{
+  "recorded": "2026-12-23T13:44:01+08:00",
+  "repository": "QuaSiMoDooooo/glycornascout",
+  "branch": "main",
+  "worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "package_branch": "codex/glycornascout-web-sync-stage2-20261217",
+  "release_artifact_source_commit": "8030210c49c3f453c7c7b8074c7d023e5e9d61f6",
+  "pushed_commits": [
+    "aa332fb60f63164810cc8b2b5b5f0fe1c7603463",
+    "46e87d21e69654dd75e7004e048ec1938c1c4edd",
+    "72247af8e418fe64b2f677089d57f9a01d84924b"
+  ],
+  "final_push": {
+    "command": "git push origin HEAD:main",
+    "type": "fast-forward",
+    "non_force": true,
+    "range": "46e87d2..72247af",
+    "remote_main": "72247af8e418fe64b2f677089d57f9a01d84924b",
+    "divergence": false
+  },
+  "local_tag": {
+    "name": "v0.1.0",
+    "object": "fa5cadfd167745e3a4db9d6a49597c61694f4af7",
+    "peeled_commit": "1447525eb9f41a528f4aa2060ecca3be20557af8",
+    "pushed": false,
+    "unchanged": true
+  },
+  "workflows": [
+    {
+      "name": "CI",
+      "run_number": 33,
+      "run_id": 51258008409,
+      "conclusion": "success",
+      "jobs": [
+        "Lint, type check and docs",
+        "Test Python 3.11",
+        "Test Python 3.12",
+        "Test Python 3.13",
+        "Build distributions",
+        "Release candidate gate / Python 3.11",
+        "Release candidate gate / Python 3.12",
+        "Release candidate gate / Python 3.13"
+      ],
+      "url": "https://github.com/QuaSiMoDooooo/glycornascout/actions/runs/51258008409"
+    },
+    {
+      "name": "Documentation",
+      "run_number": 33,
+      "run_id": 51258008313,
+      "conclusion": "success",
+      "deployed": true,
+      "url": "https://github.com/QuaSiMoDooooo/glycornascout/actions/runs/51258008313"
+    }
+  ],
+  "pages": {
+    "gh_pages_commit": "71292ab6e9d4bcd06e2b653dbb8263697907133f",
+    "versions": [
+      {"version": "dev", "aliases": []},
+      {"version": "0.1.0", "aliases": ["latest"]}
+    ],
+    "live_checks": [
+      {"route": "/dev/installation/", "status": 200, "bytes": 49677, "guide_011": true, "retired_links": false},
+      {"route": "/dev/zh/installation/", "status": 200, "bytes": 48557, "guide_011": true, "retired_links": false},
+      {"route": "/0.1.0/installation/", "status": 200, "bytes": 47737, "historical_content": true},
+      {"route": "/latest/installation/", "status": 200, "bytes": 47737, "historical_content": true}
+    ]
+  },
+  "publication_checks": {
+    "github_releases": [],
+    "remote_v01_tags": [],
+    "pypi_status": 404,
+    "test_pypi_status": 404,
+    "bioconda_status": 404
+  },
+  "local_validation": {
+    "mkdocs_strict": "passed",
+    "bilingual_docs": "36 pages and 5600 internal links verified with PYTHONPATH=src",
+    "versioned_docs": "passed",
+    "distribution_staging_gate": "passed",
+    "git_diff_check": "passed",
+    "git_hygiene": "passed"
+  },
+  "scope": {
+    "tag_pushed": false,
+    "release_or_draft_created": false,
+    "pypi_or_testpypi_published": false,
+    "bioconda_published": false,
+    "formal_web_changed": false,
+    "database_changed": false,
+    "reference_changed": false,
+    "fastq_run": false,
+    "data_downloaded": false
+  }
+}
