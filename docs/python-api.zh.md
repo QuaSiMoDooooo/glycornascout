@@ -96,6 +96,10 @@ receipt = client.reference_build(
 离线模式会校验本地来源身份和 checksum。缓存缺失时抛出 `ReferenceError`，
 不会回退到网络。
 
+固定方法源遵循同一 `allow_network` 策略。对于人类 `GlycoRNA RT-stop mapping`，
+离线重建需要随包携带的病毒过滤资源以及持久方法源缓存中已校验的 Dfam 4.0 条目；
+缺失时会在编译前抛出 `ReferenceError`。
+
 首次下载成功后，请保留 `auto-build.yml`、`auto-build.lock.yml`、
 `source-download.json` 与完整 `source/` 目录。`AutoBuildManager` 在复用或离线重建前
 会校验 workflow、规范化物种、assembly、完整 source ID 集合、provenance 记录和锁定

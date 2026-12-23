@@ -161,6 +161,18 @@ glycornascout reference \
 typed analysis model 中的 `allow_network: false` 与
 `GlycoRNAScout.reference_build()` 的 `allow_network=False` 是同一合同。
 
+对于人类 `GlycoRNA RT-stop mapping`，编译器还需要固定方法源。三个小型病毒过滤
+FASTA 已随包携带。Dfam 4.0 的 `Dfam-curated_only-1.embl.gz`
+（`30,902,108` B，SHA-256
+`d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54`）由
+`--download` 或 `--build` 按需获取并缓存，不计入可编辑的 13 来源计划。
+`--offline` 只在所有固定方法源已随包提供或已进入该缓存时成功；缺项会在编译前、
+任何网络请求之前直接抛出 `ReferenceError`。持久方法源缓存依次使用
+`GLYCORNASCOUT_METHOD_SOURCE_CACHE`、
+`$GLYCORNASCOUT_HOME/runtime/method-reference-sources`、
+`$XDG_CACHE_HOME/glycornascout/runtime/method-reference-sources` 或
+`~/.cache/glycornascout/runtime/method-reference-sources`。
+
 ### 可恢复 HTTP 下载
 
 共享 HTTP 下载器会把未完成字节与校验元数据保存在任务输出目录之外的持久化
@@ -208,6 +220,10 @@ SHA-256 均与参考基线一致（退出码 0，`20:10.19`）。
 `reference --build --offline` 在 `19:02.03` 内以退出码 0 编译 GRCh38.p14 参考，
 最大 RSS 为 `1,844,140 KiB`，16 个参考角色的摘要全部与已验收的 Human 基线一致。
 这是独立的离线复验，不是第二次全量下载，也不是重跑此前的 H9 FASTQ 分析。
+
+此前收据保留其原始验收范围。当前包把 Dfam 4.0 固定方法源纳入显式合同：断网主机
+须先通过在线 `--download` 或已校验的方法源缓存准备该文件；缺失时 `--offline`
+会明确失败，绝不隐式下载。
 
 ### 跨目录复用来源缓存
 

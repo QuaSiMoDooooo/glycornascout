@@ -99,6 +99,11 @@ receipt = client.reference_build(
 Offline mode verifies the local source identity and checksum. A cache miss
 raises `ReferenceError`; it never falls back to the network.
 
+Fixed method sources follow the same `allow_network` policy. For human
+`GlycoRNA RT-stop mapping`, an offline rebuild requires the bundled viral
+filters and a verified Dfam 4.0 entry in the persistent method-source cache;
+otherwise `ReferenceError` is raised before compilation.
+
 After a successful first download, preserve `auto-build.yml`,
 `auto-build.lock.yml`, `source-download.json` and the complete `source/`
 directory. `AutoBuildManager` validates the workflow, normalized species,

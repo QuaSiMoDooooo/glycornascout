@@ -1,0 +1,299 @@
+{
+  "artifacts": {
+    "import_path": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-1e025b8/lib/python3.12/site-packages/glycornascout/__init__.py",
+    "isolated_venv": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-1e025b8",
+    "python_version": "3.12.3",
+    "sdist": {
+      "bytes": 16998241,
+      "path_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217/tmp/human-dfam-fix-1e025b8-20261223T235706+0800/glycornascout-0.1.1.tar.gz",
+      "sha256": "342fd3ab1e9c7e7475814951e5dead10d2c896ee575e35965c69c76feefcbc29"
+    },
+    "wheel": {
+      "bytes": 5926125,
+      "path_independent": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-1e025b8/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+      "path_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217/tmp/human-dfam-fix-1e025b8-20261223T235706+0800/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+      "sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498"
+    }
+  },
+  "constraints_confirmed": {
+    "no_formal_web_or_mongodb_change": true,
+    "no_pages_deploy": true,
+    "no_production_reference_or_original_fastq_modification": true,
+    "no_push": true,
+    "no_pypi_testpypi_or_bioconda": true,
+    "no_registered_fastq_rerun": true,
+    "no_tag_or_release": true
+  },
+  "generated_at": "2026-12-24T01:16:57+08:00",
+  "limitations": [
+    "The Human identify smoke did not reach public candidate/annotation/export completion; the blocked step is synthetic tRNA signal insufficiency at cohort denominator validation.",
+    "No real H9 FASTQ, passed scenario FASTQ, reference download, or 13 official sources were rerun or re-downloaded.",
+    "The corrected attempt-2 fixture was statically verified but not run, because reusing the built Human reference and genome indexes would require a new output directory and rebuilding 7.4 GB indexes."
+  ],
+  "package": {
+    "branch": "codex/glycornascout-web-sync-stage2-20261217",
+    "code_commit": "1e025b8f4fa80e467d1e813d9d38a5d21c012491",
+    "code_commit_subject": "fix(autobuild): cache fixed method sources explicitly",
+    "version": "0.1.1",
+    "worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217"
+  },
+  "receipt_id": "independent-autobuild-human-dfam-1e025b8-20261224",
+  "resource_usage": {
+    "final_entry": "2026-12-24T01:16:57+08:00 human-dfam-followup-finished",
+    "guard_breach": "",
+    "monitor_log": "/home/data/t120455/tmp/glycornascout-test/logs/resource-usage.tsv",
+    "quota_avail_bytes": 594006306816,
+    "quota_avail_pct": 55.32,
+    "quota_growth_bytes": 18309402624,
+    "quota_limit_bytes": 1073741824000,
+    "quota_used_bytes": 479735517184,
+    "running_task_processes": 0,
+    "test_root_bytes": 49201012736,
+    "test_root_human": "46G"
+  },
+  "root_cause": {
+    "cause": "Human Cell21 fixed method source dfam-human-consensus was not in the explicit download/cache contract; stage_method_sources() could attempt an implicit download even under --offline, and the old build failed after 9:34.45.",
+    "fix": "The three small viral filter FASTAs remain bundled. Dfam 4.0 Dfam-curated_only-1.embl.gz is fetched by explicit --download/--build or reused from the persistent method-source cache. --offline raises ReferenceError before compilation and before any network access when it is missing.",
+    "old_attempt": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-retry-build-20261223T230840+0800",
+    "old_error": "Reference source compilation failed: Original database source compilation failed: ValueError: Fixed method source is unavailable: dfam-human-consensus; inspect the task reference compilation log"
+  },
+  "schema_version": 1,
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "test_root_cleanup": {
+    "candidates_for_user_confirmation": [
+      {
+        "path": "/home/data/t120455/tmp/glycornascout-test/tmp/trna_probe_20261224",
+        "reason": "small Bowtie2 static probe scratch from this follow-up; left untouched to avoid any deletion without explicit confirmation",
+        "size": "604K"
+      }
+    ],
+    "correct_root": {
+      "deleted": false,
+      "exists": true,
+      "path": "/home/data/t120455/tmp/glycornascout-test",
+      "realpath": "/home/data/t120455/tmp/glycornascout-test",
+      "reason": "Preserve all passed scenarios, failed Human build evidence, official source cache and the current test root."
+    },
+    "decision": "\u672a\u5220\u9664\uff0c\u907f\u514d\u8bef\u5220\u8bc1\u636e",
+    "deleted_this_round": [],
+    "rationale": "No path created in this follow-up can be safely classified as an erroneous generated directory; the candidate directory is intentionally retained for reproducibility. Current Human build directories and all passed scenario directories were left untouched.",
+    "retained_paths": [
+      {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-dfam-offline-build-1e025b8-20261224T000730+0800",
+        "reason": "current Human offline build evidence",
+        "size": "27G"
+      },
+      {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-identify-smoke-with-tools-1e025b8",
+        "reason": "Human identify smoke failure evidence and built indexes",
+        "size": "7.4G"
+      },
+      {
+        "path": "/home/data/t120455/tmp/glycornascout-test/fixtures/e-autobuild-human-smoke-dfam-1e025b8/attempt-1-trna-multimap",
+        "reason": "original attempt-1 fixture backup",
+        "size": "20K"
+      },
+      {
+        "path": "/home/data/t120455/tmp/glycornascout-test/fixtures/e-autobuild-human-smoke-dfam-1e025b8-attempt2-unique-trna",
+        "reason": "statically validated corrected fixture, not executed",
+        "size": "32K"
+      }
+    ],
+    "wrong_path_historical": {
+      "current_exists": false,
+      "deleted_this_round": false,
+      "note": "This was verified absent; the wrong directory had already been removed in an earlier authorized step, not in this follow-up.",
+      "path": "/home/data/t120455/tmp/glycorna-test",
+      "realpath_check": "not a symlink to the correct root; absent"
+    }
+  },
+  "test_root_realpath": "/home/data/t120455/tmp/glycornascout-test",
+  "user": "t120455",
+  "verification": {
+    "dfam_download": {
+      "bytes": 30902108,
+      "cache_path": "/home/data/t120455/tmp/glycornascout-test/cache/xdg/glycornascout/runtime/method-reference-sources/dfam-human-consensus/Dfam-curated_only-1.embl.gz",
+      "elapsed": "4:07.39",
+      "etag": "\"6a18b137-1d7875c\"",
+      "exit_code": 0,
+      "max_rss_kib": 66676,
+      "method_sources": {
+        "cell21-human-filter-DV": "bundled",
+        "cell21-human-filter-HCV_JFH1": "bundled",
+        "cell21-human-filter-ZV": "bundled",
+        "dfam-human-consensus": "downloaded"
+      },
+      "run_directory": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-dfam-download-1e025b8-20261224T000221+0800",
+      "sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+      "sources_from_13_official_cache": "all 13 reused-partial; 2,492,069,288 bytes; checksum mismatches none",
+      "status": "passed",
+      "url": "https://dfam.org/releases/Dfam_4.0/families/Dfam-curated_only-1.embl.gz"
+    },
+    "human_identify_smoke": {
+      "attempt2_changed_fixture": {
+        "conclusion": "The fail-closed lifecycle guard correctly rejected changed FASTQ contents in the same bound output directory; old run-state was not overwritten.",
+        "error": "Existing analysis lifecycle inputs differ from the requested task; choose a new output directory",
+        "exit_code": 1,
+        "original_fixture_restored": true,
+        "restored_inputs_match_run_state_mtime_and_size": true,
+        "retry_elapsed": "0:00.36",
+        "retry_max_rss_kib": 45096,
+        "run_directory": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-identify-smoke-with-tools-1e025b8",
+        "static_replacement_validation": "A corrected synthetic fixture was designed against TRNA_036424b4397a2b9d6ab6f78239e3fed69bd3a054753f71e7c0ad75090d01995c (URS0000703691_9606, 73 nt, direct chr2:84858751-84858824(+)). Ten windows ([1:b] b=68..72 for plus; rc([a:71]) a=1..5 for minus) were statically confirmed unique under Bowtie2 2.5.5 with no XS tags, MAPQ 42, flags 0/16. Corrected fixture preserved at /home/data/t120455/tmp/glycornascout-test/fixtures/e-autobuild-human-smoke-dfam-1e025b8-attempt2-unique-trna; not executed because a new output directory would rebuild 7.4 GB indexes.",
+        "status": "rejected_by_lifecycle_input_guard",
+        "verify_bound_task_before_retry": "OK"
+      },
+      "attempt_missing_tool_prefix": {
+        "classification": "Invocation omitted the required GLYCORNASCOUT_TOOL_PREFIX; not a package defect.",
+        "elapsed": "0:04.72",
+        "error": "Native template binding failed: Native tool 'kallisto' is missing: kallisto (environment 'primary'). Run glycornascout bootstrap --execute.",
+        "exit_code": 1,
+        "max_rss_kib": 171632,
+        "run_directory": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-identify-smoke-1e025b8"
+      },
+      "attempt_with_tools": {
+        "cause": "Synthetic tRNA reads were not unique under the native unique filter. Bowtie2 2.5.5 defaults produced XS tags for the 22 trna-branch reads (22 aligned multiple, 0 unique), although the exact 60 nt window is a substring of only one tRNA reference. Background/partial tRNA windows and close homologs cause multi-mapping.",
+        "completed_before_failure": "Reference ZIP staged; 7.4 GB task-local Bowtie2 indexes built; all four synthetic samples quantified; reference-build.json written; candidate/public results not committed.",
+        "effective_status": "bound",
+        "elapsed": "31:52.12",
+        "evidence_files": [
+          "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-identify-smoke-with-tools-1e025b8/analysis/native/logs/cohort.log",
+          "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-identify-smoke-with-tools-1e025b8/analysis/native/samples/syn_input_1/trna.bowtie2.log",
+          "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-identify-smoke-with-tools-1e025b8/analysis/native/samples/syn_input_1/trna.signal.json"
+        ],
+        "exit_code": 1,
+        "failure": "ValueError: Zero source RPM denominator: human/H9/Input/trna/+ (cohort-analysis.py -> cell21-analysis.py:355)",
+        "max_rss_kib": 6956328,
+        "run_directory": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-identify-smoke-with-tools-1e025b8",
+        "status": "failed_at_cohort_analysis",
+        "task_binding_status": "task_configuration_bound_not_scientific_execution_accepted",
+        "task_state": {
+          "error_type": "WorkflowError",
+          "recoverable": true,
+          "status": "failed"
+        }
+      },
+      "scope": "Four-sample synthetic technical smoke for Human RT-stop reference binding, indexing and annotation; not H9 or biological inference. No real FASTQ was rerun.",
+      "status": "blocked_fixture_signal_after_build_and_binding"
+    },
+    "offline_build": {
+      "elapsed": "15:27.30",
+      "exit_code": 0,
+      "max_rss_kib": 1857384,
+      "method_sources": {
+        "cell21-human-filter-DV": "bundled",
+        "cell21-human-filter-HCV_JFH1": "bundled",
+        "cell21-human-filter-ZV": "bundled",
+        "dfam-human-consensus": "reused"
+      },
+      "native_bundle": {
+        "sha256": "23b0a885df360dcf236d55b7c02198ac7ec30d81bf1c21cbf331d0164bcab3a1"
+      },
+      "proxy": "http://127.0.0.1:9",
+      "public_bundle": {
+        "bytes": 3362238661,
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-dfam-offline-build-1e025b8-20261224T000730+0800/public-reference.zip",
+        "sha256": "930dc99753da85cb166b06c72a20831fbed0526055c9e9fc149c9e24d1b43eef"
+      },
+      "run_directory": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-dfam-offline-build-1e025b8-20261224T000730+0800",
+      "source_download": {
+        "sha256": "73d2570cb34ce07ec39ce5096aefba897eff8b7706467a90c9f9c8f5b3c3a429"
+      },
+      "sources": "13 reused-partial; 2,492,069,288 bytes; checksum mismatches none",
+      "status": "passed",
+      "system_seconds": 79.02,
+      "user_seconds": 841.99
+    },
+    "offline_missing_method_source_rejected": {
+      "elapsed": "0:00.88",
+      "error": "Required fixed method source is not cached for offline use: dfam-human-consensus (dfam-human-consensus/Dfam-curated_only-1.embl.gz). Run an online `reference --download` step for this workflow and species first.",
+      "exit_code": 1,
+      "max_rss_kib": 61248,
+      "proxy": "http://127.0.0.1:9",
+      "run_directory": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-offline-missing-dfam-1e025b8-20261224T000104+0800",
+      "status": "passed_fail_closed",
+      "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-offline-missing-dfam-1e025b8-20261224T000104+0800.stderr.log"
+    },
+    "old_failed_build_retained": {
+      "elapsed": "9:34.45",
+      "exit_code": 1,
+      "max_rss_kib": 74228,
+      "retained": true,
+      "run_directory": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-proxy-retry-build-20261223T230840+0800",
+      "status": "failed_as_expected_before_fix",
+      "stderr": "/home/data/t120455/tmp/glycornascout-test/logs/e-autobuild-human-offline-build.stderr",
+      "time_log": "/home/data/t120455/tmp/glycornascout-test/logs/e-autobuild-human-offline-build-time.log"
+    },
+    "reference_audit": {
+      "archive_identity_note": "The public ZIP archive digest is this build identity (930dc997...); the historical HTTP cold-start ZIP had a different archive digest. Equivalence is established by 16 role hashes, manifest identity, whole-library metrics and Repeat/tRNA checks, not archive byte identity.",
+      "audit_file": "/home/data/t120455/tmp/glycornascout-test/logs/human-dfam-reference-audit.json",
+      "differing_roles_vs_historical_baseline": [],
+      "metrics": {
+        "catalog_no_valid_genomic_occurrence": 536,
+        "catalog_no_valid_genomic_occurrence_with_reason": 536,
+        "catalog_no_valid_genomic_occurrence_without_reason": 0,
+        "catalog_rows": 8451,
+        "catalog_unique_ids": 8451,
+        "catalog_without_metadata_or_locus_with_reason": 527,
+        "loci_without_valid_genomic_or_reason": [],
+        "locus_rows": 587,
+        "metadata_rows": 8826,
+        "valid_genomic_locus_rows": 574,
+        "valid_genomic_metadata_rows": 8826
+      },
+      "reference_identity": {
+        "assembly": "GRCh38.p14",
+        "contract_version": 3,
+        "reference_revision": "paperlike-unified-sources-v3",
+        "reference_root": "reference",
+        "reference_schema": "cell21-paperlike-repeat-trna-v1",
+        "reference_snapshot": "unified-2026-11-07-v1",
+        "species": "human"
+      },
+      "repeat_and_trna": {
+        "repeat_all_checks_passed": true,
+        "repeat_container_length": 16429,
+        "repeat_container_sha256": "02f4bbe1026d294cbed9f89f726653b41ea311c53d7452051d8d3dffe5f765a0",
+        "repeat_orders": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "repeat_rows": 19,
+        "repeat_spacer_lengths": {
+          "20": 6,
+          "21": 13
+        },
+        "repeat_total_source_length": 16036,
+        "repeat_total_spacer_length": 393,
+        "trna_all_checks_passed": true,
+        "trna_cca_added": 285,
+        "trna_fasta_records": 354,
+        "trna_rows": 354,
+        "trna_unique_sequences": 354,
+        "trna_without_cca_addition": 69
+      },
+      "role_count": 16,
+      "role_hashes_equal_to_historical_baseline": true,
+      "status": "passed",
+      "whole_library_metrics_equal": true
+    }
+  }
+}

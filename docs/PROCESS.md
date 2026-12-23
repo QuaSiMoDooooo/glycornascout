@@ -1124,3 +1124,62 @@ remaining boundary.
   (also `/home/data/t120455/tmp/glycornascout-test/receipts/`). No package source code
   changed; no push, tag, Release, PyPI/TestPyPI/Bioconda, Pages, formal Web, database,
   production reference, or original FASTQ modification occurred.
+
+## 2026-12-24T01:21:46+08:00 - Human Auto-build Dfam fixed method source
+
+- Code commit `1e025b8f4fa80e467d1e813d9d38a5d21c012491` (`fix(autobuild): cache fixed method sources explicitly`) makes the Human Cell21 fixed Dfam source part of the explicit download/cache contract. The three small viral-filter FASTA files remain bundled. `--download` or `--build` fetches and verifies Dfam 4.0 into the persistent method-source cache; `--offline` raises `ReferenceError` before compilation and before any network access when it is absent. The receipt commit follows separately without changing that code identity.
+- On `biotree_tang_12`, the installed wheel
+  `tmp/human-dfam-fix-1e025b8-20261223T235706+0800/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl`
+  (SHA-256 `303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498`)
+  was verified from `/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-1e025b8`
+  without `PYTHONPATH`. The earlier failed build remains at
+  `runs/e-autobuild-human-proxy-retry-build-20261223T230840+0800` with the
+  original `Fixed method source is unavailable: dfam-human-consensus` error.
+- The offline missing-cache probe (`runs/e-autobuild-human-offline-missing-dfam-1e025b8-20261224T000104+0800`)
+  exited 1 in 0.88 s before network access. The explicit download
+  (`runs/e-autobuild-human-dfam-download-1e025b8-20261224T000221+0800`) fetched
+  `https://dfam.org/releases/Dfam_4.0/families/Dfam-curated_only-1.embl.gz`
+  (30,902,108 B, ETag `"6a18b137-1d7875c"`, SHA-256
+  `d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54`) in
+  4:07.39, with all 13 official workflow sources reused and verified.
+- The offline build (`runs/e-autobuild-human-dfam-offline-build-1e025b8-20261224T000730+0800`)
+  exited 0 in 15:27.30 with 13 sources reused (`2,492,069,288` B), Dfam reused,
+  three filters bundled and target proxy `127.0.0.1:9`. It produced a
+  3,362,238,661-byte public ZIP. `logs/human-dfam-reference-audit.json` confirms
+  all 16 role hashes and whole-library metrics match the accepted Human baseline,
+  with GRCh38.p14, 19 ordered Repeat members, 393 nt total spacer, 354 unique
+  mature tRNA sequences and explicit reasons for every catalog entry without a
+  valid direct genomic occurrence. The new archive digest is a rebuild identity;
+  equivalence is recorded at role, manifest and whole-library level.
+- The synthetic identify smoke with the correct tool prefix staged the built
+  reference, built task-local indexes and quantified four samples, then stopped
+  at `cell21-analysis.py:355` with
+  `ValueError: Zero source RPM denominator: human/H9/Input/trna/+`. The first
+  synthetic tRNA reads produced 22 multiple and 0 unique alignments under
+  Bowtie2 2.5.5. This is a synthetic fixture signal limitation, not a Dfam,
+  staging, indexing or package defect. A replacement read design was statically
+  checked for unique Bowtie2 placement, but was not executed because a new
+  output directory would rebuild the 7.4 GB task-local indexes. Reusing the
+  bound directory after changing FASTQ contents was rejected by the package
+  (`Existing analysis lifecycle inputs differ from the requested task`), and the
+  original fixture and failed run state were preserved.
+- Resource log final entry is `2026-12-24T01:16:57+08:00
+  human-dfam-followup-finished`: test root 49,201,012,736 B (46 GiB), quota
+  479,735,517,184 / 1,073,741,824,000 B used, 55.32% available, growth
+  18,309,402,624 B; no task process remained and `guard_breach` was empty.
+- Independent-server receipts are mirrored at
+  `/home/data/t120455/tmp/glycornascout-test/receipts/independent-autobuild-human-dfam-1e025b8-20261224.{json,md}`.
+  Package receipts are `audit-receipts/independent-autobuild-human-dfam-1e025b8-20261224.{json,md}`
+  and `test/auto-build-end-to-end/main/05-fixed-method-source/result/human-dfam-method-source.{json,md}`.
+- Test-root cleanup is recorded separately from this code change:
+  `/home/data/t120455/tmp/glycorna-test` is absent; the correct root
+  `/home/data/t120455/tmp/glycornascout-test` remains untouched. No evidence was
+  deleted in this follow-up to avoid removing evidence. Human offline build
+  (27 GiB), failed smoke (7.4 GiB), attempt-1 fixture backup (20 KiB) and
+  attempt-2 static fixture (32 KiB) remain. `tmp/trna_probe_20261224` (604 KiB)
+  is retained as a user-confirmation cleanup candidate and was not deleted.
+- No real H9 FASTQ or previously passed FASTQ scenario was rerun; no official
+  source was downloaded again. No push, tag, GitHub Release, PyPI/TestPyPI/Bioconda
+  publication, Pages deployment, formal Web/MongoDB change, production reference
+  change or original FASTQ modification occurred.
+- Delivery checks after adding these records passed: `mkdocs build --strict`, and `verify-docs-i18n.py` verified 36 English/Chinese pages and 5,624 internal links after `dbac8d9` scoped historical `PROCESS` search titles out of the public workflow-name check. `pytest tests/test_docs_i18n.py -q --no-cov` passed 10 tests; Ruff check and format check passed for the two changed gate files. No scientific code changed after `1e025b8`.

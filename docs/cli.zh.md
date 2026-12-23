@@ -121,10 +121,10 @@ glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-
 阶段：
 
 - `--write-template`：解析并写入完整来源计划，不下载载荷；
-- `--download`：获取并校验全部来源；
-- `--build`：下载并编译任务可用参考 ZIP；
+- `--download`：获取、校验并缓存全部流程来源，包括固定方法源；
+- `--build`：获取或复用所需流程来源与固定方法源后编译任务可用参考 ZIP；
 - `--dry-run`：停留在规划阶段，不能与动作参数组合；
-- `--offline`：禁止全部物种解析和来源网络访问。
+- `--offline`：禁止全部物种解析和来源网络访问；缺少固定方法源时在编译前失败。
 
 `--download` 与 `--build` 互斥。离线执行时请提供 `--spec`，或复用已有
 `<out>/auto-build.yml` 及其已验证来源缓存。

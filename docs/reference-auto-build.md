@@ -182,6 +182,19 @@ glycornascout reference \
   --offline
 ```
 
+For human `GlycoRNA RT-stop mapping`, the compiler also requires fixed method
+sources. Three small viral-filter FASTA files are bundled. Dfam 4.0
+`Dfam-curated_only-1.embl.gz` (`30,902,108` bytes, SHA-256
+`d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54`) is fetched
+on demand by `--download` or `--build` and cached separately from the editable
+13-source plan. `--offline` succeeds only when every fixed method source is
+bundled or present in this cache; a missing file raises `ReferenceError` before
+compilation and before any network request. The persistent method-source cache
+is `GLYCORNASCOUT_METHOD_SOURCE_CACHE` when set, otherwise
+`$GLYCORNASCOUT_HOME/runtime/method-reference-sources`,
+`$XDG_CACHE_HOME/glycornascout/runtime/method-reference-sources`, or
+`~/.cache/glycornascout/runtime/method-reference-sources`.
+
 `allow_network: false` in a typed analysis model is the same contract exposed
 as `allow_network=False` in `GlycoRNAScout.reference_build()`.
 
@@ -249,6 +262,12 @@ sources were reused without network access and all final attempts succeeded.
 maximum RSS `1,844,140 KiB`; all 16 reference-role digests matched the accepted
 Human baseline. This was a separate offline verification, not a second full
 download and not a rerun of the earlier H9 FASTQ analysis.
+
+The earlier receipt is retained at its original scope. Current package
+contracts make the Dfam 4.0 fixed method source explicit: an air-gapped host
+must seed it through online `--download` or an already verified method-source
+cache. `--offline` fails clearly when that entry is absent and never downloads
+it implicitly.
 
 ### Reuse a source cache from another directory
 

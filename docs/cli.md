@@ -137,10 +137,13 @@ Phases:
 
 - `--write-template`: resolve and write the complete source plan without
   downloading payloads;
-- `--download`: fetch and verify every source into the selected output;
-- `--build`: download and compile a task-ready reference ZIP;
+- `--download`: fetch, verify and cache every workflow source, including fixed
+  method sources;
+- `--build`: fetch or reuse required workflow and fixed method sources, then
+  compile a task-ready reference ZIP;
 - `--dry-run`: remain in planning mode; incompatible with the action flags;
-- `--offline`: disable all species-resolution and source-network access.
+- `--offline`: disable all species-resolution and source-network access; a
+  missing fixed method source fails before compilation.
 
 `--download` and `--build` are mutually exclusive. For offline execution,
 provide `--spec`, or reuse the existing `<out>/auto-build.yml` together with its

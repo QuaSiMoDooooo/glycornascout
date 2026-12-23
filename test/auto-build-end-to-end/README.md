@@ -51,3 +51,26 @@ compiled the Human reference offline in 19:02.03 with maximum RSS 1,844,140 KiB.
 terminal attempt states, build hashes and whole-library comparison against the
 accepted Human reference. `result/http-recovery-summary.md` summarizes the
 same evidence without the large scratch artifacts.
+
+## Stage 5 fixed method source verification
+
+Stage 5 records are under `main/05-fixed-method-source/`. They document the
+Human RT-stop fixed method-source contract after the independent server
+reproduced `Fixed method source is unavailable: dfam-human-consensus`.
+The code fix in `1e025b8` keeps the three small viral-filter FASTA files
+bundled, downloads Dfam 4.0 only through an explicit `--download` or `--build`
+step, and makes `--offline` fail before compilation and before any network
+request when that verified cache entry is missing.
+
+The installed candidate wheel reused all 13 official workflow sources
+(`2,492,069,288` B, every checksum matched), fetched the 30,902,108-byte Dfam
+file, and compiled the Human GRCh38.p14 reference offline. The whole-reference
+audit matched all 16 role hashes and the accepted whole-library metrics. The
+subsequent synthetic identify smoke staged the reference, built task-local
+indexes and quantified all four samples, then stopped at
+`Zero source RPM denominator: human/H9/Input/trna/+` because the first
+synthetic tRNA reads were multi-mapping. A statically checked replacement
+fixture was not executed to avoid another full index build; the smoke is
+recorded as blocked by synthetic signal design, not as a package or Dfam build
+failure. `result/human-dfam-method-source.md` and `.json` contain the full
+commands, resource use, source identities and cleanup boundary.
