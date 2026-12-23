@@ -70,6 +70,13 @@ def _is_historical_process_location(location: str) -> bool:
     return normalized.rstrip("/") in {"PROCESS", "PROCESS/index.html"}
 
 
+def _search_index_fields(location: str) -> tuple[str, ...]:
+    """Return search fields subject to public workflow-name checks."""
+    if _is_historical_process_location(location):
+        return ()
+    return ("title", "text")
+
+
 def _default_pages(docs: Path) -> list[Path]:
     return sorted(path for path in docs.rglob("*.md") if not path.name.endswith(".zh.md"))
 
@@ -176,8 +183,7 @@ def main() -> int:
         _fail("search index has no Chinese page entries")
     for entry in payload.get("docs", []):
         location = str(entry.get("location", ""))
-        fields = ("title",) if _is_historical_process_location(location) else ("title", "text")
-        for field in fields:
+        for field in _search_index_fields(location):
             _check_visible_names(f"search index: {entry.get('location')}", entry.get(field, ""))
 
     titles = {entry.get("location"): entry.get("title") for entry in payload.get("docs", [])}

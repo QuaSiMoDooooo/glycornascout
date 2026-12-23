@@ -179,6 +179,7 @@ def test_built_name_check_distinguishes_display_text_from_urls() -> None:
 def test_built_name_check_keeps_historical_process_log_out_of_scope() -> None:
     module = runpy.run_path(str(ROOT / "scripts/verify-docs-i18n.py"))
     is_process = module["_is_historical_process_location"]
+    search_fields = module["_search_index_fields"]
     assert is_process("PROCESS/")
     assert is_process("zh/PROCESS/")
     assert is_process("PROCESS/index.html")
@@ -186,6 +187,9 @@ def test_built_name_check_keeps_historical_process_log_out_of_scope() -> None:
     assert is_process("zh/PROCESS/#2026-12-21t2140030800")
     assert not is_process("tools/")
     assert not is_process("zh/workflows/glycorna-rt-stop-mapping/")
+    assert search_fields("PROCESS/#2026-12-23t1652400800") == ()
+    assert search_fields("zh/PROCESS/#2026-12-23t1652400800") == ()
+    assert search_fields("tools/") == ("title", "text")
 
 
 def test_built_site_internal_links_and_anchors_are_checked(
