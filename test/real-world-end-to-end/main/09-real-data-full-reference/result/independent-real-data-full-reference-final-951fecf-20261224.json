@@ -1,0 +1,2449 @@
+{
+  "contract": "independent-real-data-full-reference-final-v1",
+  "generated_at": "2026-12-24T23:32:58+08:00",
+  "status": "passed_with_declared_scope",
+  "server": "biotree_tang_12",
+  "test_user": "t120455",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "run_root": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224",
+  "test_root_retained": true,
+  "package_worktree_head_at_receipt": "467bed729945a52173e22639cb662235678f2cf8",
+  "wheel": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-951fecf/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "version": "0.1.1",
+    "sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+    "source_commit": "951fecf5843588644b5786530a401bcc31b376fa",
+    "venv": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2",
+    "import_path": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/lib/python3.12/site-packages/glycornascout/__init__.py",
+    "python": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/python",
+    "python_version": "3.12.3"
+  },
+  "earlier_autobuild_wheel": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-0e1757c/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+    "source_commit": "0e1757c",
+    "version": "0.1.1"
+  },
+  "package_source_identity_note": "Wheel source commit is 951fecf5843588644b5786530a401bcc31b376fa; package worktree commits after it through 467bed729945a52173e22639cb662235678f2cf8 changed docs/receipts only (git diff 951fecf..HEAD -- src is empty).",
+  "scenario_count": 8,
+  "scenarios": [
+    {
+      "scenario_id": "cell21_human_h9",
+      "label": "Human H9 RT-stop mapping",
+      "workflow": "GlycoRNA RT-stop mapping",
+      "species": "human",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/cell21-human-h9-fullref.json",
+      "command": [
+        "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/glycornascout",
+        "identify",
+        "--config",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/cell21-human-h9-fullref.json"
+      ],
+      "configured_threads": 4,
+      "input": {
+        "source_kind": "real_public_FASTQ_prefix",
+        "synthetic": false,
+        "read_layout": "single_end",
+        "samples": 4,
+        "source_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE136967",
+        "source_accessions": [
+          "SRR10075168",
+          "SRR10075169",
+          "SRR10075170",
+          "SRR10075171"
+        ],
+        "sampling_rule": "first 100,000 complete 4-line FASTQ records per listed run in original order; sequences/qualities unchanged; recompressed only",
+        "files_count": 4,
+        "records_across_files": 400000,
+        "fragments": 400000,
+        "files": [
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/human-h9/SRR10075168.fastq.gz",
+            "bytes": 3986591,
+            "sha256": "370fdb985fd2bc0df5e745070fdcec6a16eaadd6318fb8cb52a5f86a2d362612",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/human-h9/SRR10075169.fastq.gz",
+            "bytes": 4041890,
+            "sha256": "2a0571b1ce938feb03fbf721c8745e33753df4ef7130c5f8d1a55b9216db2284",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/human-h9/SRR10075170.fastq.gz",
+            "bytes": 4176459,
+            "sha256": "72e9cce380b40e7766a07b97ba74bac1ad56452e3c63853f22eda2e4ba3d417b",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/human-h9/SRR10075171.fastq.gz",
+            "bytes": 4194524,
+            "sha256": "b66b3acb6ac56032bc7eb34220681bdfeffe3ece5aa31811e0db9f142d536212",
+            "records": 100000
+          }
+        ],
+        "source_receipt": "receipts/fastq-slice-source-map.json"
+      },
+      "reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out/public-reference.zip",
+        "bytes": 3362238661,
+        "sha256": "400e3c7b9805e2c27edce5da1bdd6be4dee51943574459572f1492ca9352c8c1",
+        "complete_official_source_reference": true
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "elapsed": "33:13.24",
+      "cpu_percent_of_one_core": 378,
+      "max_rss_kib": 6930680,
+      "user_seconds": 7382.44,
+      "system_seconds": 167.01,
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/cell21-human-h9-fullref-951fecf",
+      "counts": {
+        "candidates": 3095,
+        "evidence": 3095,
+        "samples": 4,
+        "alignment": 56,
+        "qc": 4,
+        "unique_candidate_ids": 3095,
+        "unique_source_site_ids": 948,
+        "unique_candidate_rna_id_values": 197,
+        "rna_type_counts": {
+          "SRP_RNA": 40,
+          "Y_RNA": 55,
+          "ncRNA": 7,
+          "pre_miRNA": 1,
+          "rRNA": 768,
+          "scaRNA": 1,
+          "snRNA": 1141,
+          "snoRNA": 305,
+          "tRNA": 777
+        },
+        "annotation_quality": {
+          "total": 197,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 197,
+          "with_rna_reference_only": 0,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "statistics_methods": [
+          "edgeR quasi-likelihood"
+        ],
+        "distribution_selected_total": 17060,
+        "distribution_unit": "rt_stop_reads",
+        "distribution_status": null
+      },
+      "public_exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-public-consumption/exports/candidates.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 1054674,
+          "sha256": "f4d135cd7091cac3ae57c8759278799e7cd3edace98e9525ea2ad6a3c6aba123"
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-public-consumption/exports/evidence.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 837384,
+          "sha256": "8a14c32fd89cb204db0ead61f53ae0075b1d6031c35e837c2cbc4b07e91502c7"
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-public-consumption/exports/samples.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 144,
+          "sha256": "433b993d9b0de74fbdcf4d2e2d6abf782fcd2f89a9690ae6635403aa31dcbbf2"
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-public-consumption/exports/alignment.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 5848,
+          "sha256": "63bfbf31c2a934a68a94c73ec627d6e25a8ae70aaa97fa333c9fd1b2c345116e"
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-public-consumption/exports/annotations.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 225717,
+          "sha256": "b6d48c81b100b68aebac926e73ba48491ba3995c7bf1445c70dc6a57df011644"
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-public-consumption/exports/distribution.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 4346,
+          "sha256": "0f8c150b232ceff16be64e0366b7460c25cc06ccad44bfa237f01b85da232733"
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-public-consumption/exports/reproduction.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 1086,
+          "sha256": "aa4fd8d2c4d373a0d331f46ba8315e5a55ef8a3cfc7c58551e31299928793a78"
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-public-consumption/exports/native-results.tar.gz",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 743035,
+          "sha256": "cfdaef9e271a7aa0d1ffd7dc2b77431e83c6b1ca10f8c676c6959e12bfbf8bde"
+        }
+      },
+      "public_exports_all_exist": true,
+      "public_export_recorded_exit_codes_all_zero": true,
+      "public_export_exit_codes_recorded": 8,
+      "comparison": {
+        "public_tsv_byte_equal": {
+          "candidates": true,
+          "evidence": true,
+          "samples": true,
+          "alignment": true
+        },
+        "json_semantic_equal": {
+          "annotations": true,
+          "distribution": true,
+          "reproduction": true
+        },
+        "native_archive": {
+          "sealed_exists": true,
+          "export_members": 53,
+          "sealed_members": 53,
+          "member_inventory_equal": false,
+          "member_names_equal": true,
+          "difference_note": "Both archives contain the same 53 member paths. Public native export intentionally sanitizes internal metadata (e.g. removes internal hashes and normalizes paths); scientific result rows remain available in sealed result tables and public exports."
+        }
+      },
+      "consumption_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-public-consumption/h9-public-consumption.json",
+      "log": {
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/cell21-human-h9-fullref.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/cell21-human-h9-fullref.stderr",
+        "time": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/cell21-human-h9-fullref.time"
+      }
+    },
+    {
+      "scenario_id": "general_dog",
+      "label": "Dog General abundance",
+      "workflow": "General Pipeline",
+      "species": "Canis lupus familiaris",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/dog-general-fullref-2threads.json",
+      "command": [
+        "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/glycornascout",
+        "identify",
+        "--config",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/dog-general-fullref-2threads.json"
+      ],
+      "configured_threads": 2,
+      "input": {
+        "source_kind": "real_public_FASTQ_prefix",
+        "synthetic": false,
+        "read_layout": "single_end",
+        "samples": 1,
+        "source_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_accessions": [
+          "SRR3659971"
+        ],
+        "sampling_rule": "first 20,000 real reads from SRR3659971 small-RNA library",
+        "files_count": 1,
+        "records_across_files": 20000,
+        "fragments": 20000,
+        "files": [
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/fixtures/dog/SRR3659971.subset-20k.fastq.gz",
+            "bytes": 601334,
+            "sha256": "c89efc28449cfd26df4f6499f2d85fbf2a4352564b29b67b03fd813da679caa6",
+            "records": 20000
+          }
+        ],
+        "source_receipt": "runs/full-release-acceptance-0e1757c/cases/fixture20k/source-receipt.json"
+      },
+      "reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/references/dog-ensembl116-0e1757c-20261224T0219+0800/General Pipeline-custom-reference.zip",
+        "bytes": 213274687,
+        "sha256": "11fe4966f21d46ead879479d9d6e52934ace1b6976385e8acbb4198678c7d03c",
+        "complete_official_source_reference": true
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "elapsed": "10:33.16",
+      "cpu_percent_of_one_core": 98,
+      "max_rss_kib": 603696,
+      "user_seconds": 618.53,
+      "system_seconds": 5.55,
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/dog-general-fullref-951fecf-2t",
+      "counts": {
+        "candidates": 444,
+        "evidence": 444,
+        "samples": 1,
+        "alignment": 26,
+        "qc": 1,
+        "unique_candidate_ids": null,
+        "unique_source_site_ids": null,
+        "unique_candidate_rna_id_values": null,
+        "rna_type_counts": {
+          "Y_RNA": 6,
+          "lncRNA": 18,
+          "miRNA": 131,
+          "misc_RNA": 3,
+          "protein_coding": 185,
+          "pseudogene": 2,
+          "rRNA": 16,
+          "ribozyme": 1,
+          "scaRNA": 2,
+          "snRNA": 2,
+          "snoRNA": 77,
+          "vault_RNA": 1
+        },
+        "annotation_quality": {
+          "total": 444,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 444,
+          "with_rna_reference_only": 0,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "statistics_methods": null,
+        "distribution_selected_total": 12314.750221,
+        "distribution_unit": "estimated_molecules",
+        "distribution_status": null
+      },
+      "public_exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/dog-public-consumption/exports/candidates.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 152037,
+          "sha256": "fa5a06e83fbaa0c9d771ddd97c13fbf8027b0af1719056ebbc31505404f2d4ee"
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/dog-public-consumption/exports/evidence.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 249153,
+          "sha256": "9ac89abd5907fe5af3fc4ca63d10ad0280be4371d5fbc91333ad3008b5f4b901"
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/dog-public-consumption/exports/samples.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 69,
+          "sha256": "805783724a0db0b502e15e2644ff102d08518c090f76e8e003394a06ea4fea64"
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/dog-public-consumption/exports/alignment.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 2569,
+          "sha256": "bec790fb51b1c02eb6d55ce529f390cbb7928f653c209c35670a61a7243d1819"
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/dog-public-consumption/exports/annotations.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 778107,
+          "sha256": "30a11e23a289331a179ae624dbe577a327f7d5bbe5f7830187b73a796d8ab0be"
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/dog-public-consumption/exports/distribution.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 3300,
+          "sha256": "05ebaed5da766150f9259e59c90eadd2bceedf33e46f041aadaa8a29f32f0472"
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/dog-public-consumption/exports/reproduction.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 950,
+          "sha256": "e7491136e4903659cfd1f5bed9c9241457d3ca1eeaabb176929496c8f0487aee"
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/dog-public-consumption/exports/native-results.tar.gz",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 218777385,
+          "sha256": "5c5d153154072e4a95bd70f4a9a5e7daea90f90fba27de9925834ffcc0122e80"
+        }
+      },
+      "public_exports_all_exist": true,
+      "public_export_recorded_exit_codes_all_zero": true,
+      "public_export_exit_codes_recorded": 8,
+      "comparison": {
+        "public_tsv_byte_equal": {
+          "candidates": true,
+          "evidence": true,
+          "samples": true,
+          "alignment": true
+        },
+        "json_semantic_equal": {
+          "annotations": true,
+          "distribution": true,
+          "reproduction": true
+        },
+        "native_archive": {
+          "sealed_members": 22,
+          "export_members": 22,
+          "same_member_paths": 22,
+          "content_equal": 8,
+          "content_different": 14,
+          "only_sealed": [],
+          "only_export": []
+        }
+      },
+      "consumption_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/dog-public-consumption/dog-public-consumption.json",
+      "log": {
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/dog-general-fullref-2t.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/dog-general-fullref-2t.stderr",
+        "time": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/dog-general-fullref-2t.time"
+      }
+    },
+    {
+      "scenario_id": "general_chicken",
+      "label": "Chicken General abundance",
+      "workflow": "General Pipeline",
+      "species": "Gallus gallus",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/chicken-general-fullref-2threads.json",
+      "command": [
+        "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/glycornascout",
+        "identify",
+        "--config",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/chicken-general-fullref-2threads.json"
+      ],
+      "configured_threads": 2,
+      "input": {
+        "source_kind": "real_public_FASTQ_prefix",
+        "synthetic": false,
+        "read_layout": "single_end",
+        "samples": 1,
+        "source_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline",
+        "source_accessions": [
+          "SRR10868942"
+        ],
+        "sampling_rule": "first 20,000 real reads from SRR10868942 small-RNA library",
+        "files_count": 1,
+        "records_across_files": 20000,
+        "fragments": 20000,
+        "files": [
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/fixtures/chicken/SRR10868942.subset-20k.fastq.gz",
+            "bytes": 388984,
+            "sha256": "ac4c2d13838a6c1b230f8e6d2d19294218d6730918f447b0cbed3a505ceffc80",
+            "records": 20000
+          }
+        ],
+        "source_receipt": "runs/full-release-acceptance-0e1757c/cases/fixture20k/source-receipt.json"
+      },
+      "reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/references/chicken-ensembl116-0e1757c-20261224T0305+0800/General Pipeline-custom-reference.zip",
+        "bytes": 304768348,
+        "sha256": "4ae8ee8c38437b361c5d1fee8bf80a6073b901952b36594cef6a102cc1ea2a52",
+        "complete_official_source_reference": true
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "elapsed": "16:29.04",
+      "cpu_percent_of_one_core": 99,
+      "max_rss_kib": 790180,
+      "user_seconds": 981.98,
+      "system_seconds": 7.04,
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/chicken-general-fullref-951fecf-2t",
+      "counts": {
+        "candidates": 234,
+        "evidence": 234,
+        "samples": 1,
+        "alignment": 26,
+        "qc": 1,
+        "unique_candidate_ids": null,
+        "unique_source_site_ids": null,
+        "unique_candidate_rna_id_values": null,
+        "rna_type_counts": {
+          "Mt_rRNA": 2,
+          "Mt_tRNA": 5,
+          "Y_RNA": 1,
+          "lncRNA": 41,
+          "miRNA": 90,
+          "protein_coding": 48,
+          "rRNA": 26,
+          "snRNA": 1,
+          "snoRNA": 20
+        },
+        "annotation_quality": {
+          "total": 234,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 234,
+          "with_rna_reference_only": 0,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "statistics_methods": null,
+        "distribution_selected_total": 14052.729488,
+        "distribution_unit": "estimated_molecules",
+        "distribution_status": null
+      },
+      "public_exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/chicken-public-consumption/exports/candidates.tsv",
+          "exists": true,
+          "exit_code": null,
+          "bytes": 88056,
+          "sha256": "50fb89d92bf863a804b4e32358bbe32c3c74fec1c819445467952f6345af4081"
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/chicken-public-consumption/exports/evidence.tsv",
+          "exists": true,
+          "exit_code": null,
+          "bytes": 134126,
+          "sha256": "fd7c7a525d59af7ffeb2c3e3221ed1da4bdda9571504161367f1673e6f5dcb95"
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/chicken-public-consumption/exports/samples.tsv",
+          "exists": true,
+          "exit_code": null,
+          "bytes": 74,
+          "sha256": "3472f31004db2c068d83c4278e0cd37ae3a94797a1e0418a62695b3f3a71fe17"
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/chicken-public-consumption/exports/alignment.tsv",
+          "exists": true,
+          "exit_code": null,
+          "bytes": 2698,
+          "sha256": "debb6f2aab4b03090df48947e3bd8840738be34faacee0a13b66deca9c58b829"
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/chicken-public-consumption/exports/annotations.json",
+          "exists": true,
+          "exit_code": null,
+          "bytes": 420933,
+          "sha256": "251274a6e23a25b51e3995a8ece77ade73d9321fdd053488d8b4d83cdd6c15fc"
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/chicken-public-consumption/exports/distribution.json",
+          "exists": true,
+          "exit_code": null,
+          "bytes": 2677,
+          "sha256": "1c7014613227d0bacdc12e9b1c9dd8e56902a983732a70567c794b920e6b0064"
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/chicken-public-consumption/exports/reproduction.json",
+          "exists": true,
+          "exit_code": null,
+          "bytes": 956,
+          "sha256": "93a05e1a7d804fb2e4d6fe9f6c97a01ec47c1445aafff347f621566eed9e2828"
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/chicken-public-consumption/exports/native-results.tar.gz",
+          "exists": true,
+          "exit_code": null,
+          "bytes": 309280033,
+          "sha256": "831d8e6f8603de170349728996629cf44c944f6e35ba137a546a0a5426efa222"
+        }
+      },
+      "public_exports_all_exist": true,
+      "public_export_recorded_exit_codes_all_zero": true,
+      "public_export_exit_codes_recorded": 0,
+      "comparison": {
+        "public_tsv_byte_equal": {
+          "candidates": true,
+          "evidence": true,
+          "samples": true,
+          "alignment": true
+        },
+        "json_semantic_equal": {
+          "annotations": true,
+          "distribution": true,
+          "reproduction": true
+        },
+        "native_archive": {
+          "sealed_members": 22,
+          "export_members": 22,
+          "same_member_paths": 22,
+          "content_equal": 8,
+          "content_different": 14,
+          "only_sealed": [],
+          "only_export": []
+        }
+      },
+      "consumption_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/chicken-public-consumption/chicken-public-consumption-final.json",
+      "log": {
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/chicken-general-fullref-2t.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/chicken-general-fullref-2t.stderr",
+        "time": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/chicken-general-fullref-2t.time"
+      }
+    },
+    {
+      "scenario_id": "rpal_human_293t",
+      "label": "Human 293T rPAL-seq",
+      "workflow": "rPAL-seq",
+      "species": "human",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/rpal-human-293t-fullref-2threads.json",
+      "command": [
+        "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/glycornascout",
+        "identify",
+        "--config",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/rpal-human-293t-fullref-2threads.json"
+      ],
+      "configured_threads": 2,
+      "input": {
+        "source_kind": "real_public_FASTQ_prefix",
+        "synthetic": false,
+        "read_layout": "single_end",
+        "samples": 12,
+        "source_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/newdata/25 biorixv rPAL-seq/FASTQ",
+        "source_accessions": [
+          "SRR35543042",
+          "SRR35543043",
+          "SRR35543044",
+          "SRR35543045",
+          "SRR35543046",
+          "SRR35543047",
+          "SRR35543048",
+          "SRR35543049",
+          "SRR35543050",
+          "SRR35543051",
+          "SRR35543180",
+          "SRR35543181",
+          "SRR35543186",
+          "SRR35543187",
+          "SRR35543188",
+          "SRR35543189",
+          "SRR35543190",
+          "SRR35543191",
+          "SRR35543192",
+          "SRR35543193",
+          "SRR35543194",
+          "SRR35543195",
+          "SRR35543196",
+          "SRR35543197",
+          "SRR35543198",
+          "SRR35543199",
+          "SRR35543200",
+          "SRR35543201",
+          "SRR35543202",
+          "SRR35543203",
+          "SRR35543204",
+          "SRR35543205"
+        ],
+        "sampling_rule": "first 100,000 complete 4-line FASTQ records per each of 32 listed SRA runs; 12 libraries; sequences/qualities unchanged; recompressed only",
+        "files_count": 12,
+        "records_across_files": 3200000,
+        "fragments": 3200000,
+        "files": [
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/1i.fastq.gz",
+            "bytes": 18487786,
+            "sha256": "84b4bbce951326b7ff1656389e414cf12b7895e7c2368d65721c3c8631a88720",
+            "records": 400000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/1p.fastq.gz",
+            "bytes": 7696250,
+            "sha256": "d7ad56cffe315205860857608fc2f81a53ec2047da5b6ca330c1a678bfa3db43",
+            "records": 200000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/1h.fastq.gz",
+            "bytes": 8354032,
+            "sha256": "8ef17eaa2b435983708159c36cae5514d5536e03e6aede7871b6217407b009bf",
+            "records": 200000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/2i.fastq.gz",
+            "bytes": 19997877,
+            "sha256": "5c39672d255e72917393b6d1a0072291874e5919c1983f179a1c841be41e311e",
+            "records": 400000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/2p.fastq.gz",
+            "bytes": 8224932,
+            "sha256": "b2e8d6a1e602f8de45436afb9c4bfa7b5bcbd7c006382b8c179dfaeea7593aeb",
+            "records": 200000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/2h.fastq.gz",
+            "bytes": 7629910,
+            "sha256": "0c3a5162e4ef7c8d91869e6e5365d6eb3ce44d05b10f85656ff507812768e281",
+            "records": 200000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/3i.fastq.gz",
+            "bytes": 20222147,
+            "sha256": "ace1064ad196c67c167ed7011bb909937efab1806662c9e3c5cda89c13e495d8",
+            "records": 400000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/3p.fastq.gz",
+            "bytes": 10271150,
+            "sha256": "ad120dbddac3c0858cb33abde45186f963c23383669024bfd93ee218edab4d81",
+            "records": 200000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/3h.fastq.gz",
+            "bytes": 7885483,
+            "sha256": "e4f200f6e73a9ebaf463f76e19118d3fb53105bfd4f781cbd31904005ababcbe",
+            "records": 200000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/4i.fastq.gz",
+            "bytes": 20487880,
+            "sha256": "da120ecad8a2d13665609b2289790657193be212322a0b7d8f7b0cc77c5572be",
+            "records": 400000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/4p.fastq.gz",
+            "bytes": 8118535,
+            "sha256": "23efe3e23aefa0102d4533711b4da1b364a07504b4565971134c7bd0d6977b4c",
+            "records": 200000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/4h.fastq.gz",
+            "bytes": 8037490,
+            "sha256": "409e1beef97dbaf459fb269c0398b499e043474476ae90b23cc09fdf0d819009",
+            "records": 200000
+          }
+        ],
+        "source_receipt": "receipts/fastq-slice-source-map.json"
+      },
+      "reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/references/rpal-human-complete-source.zip",
+        "bytes": 18645920,
+        "sha256": "80913454b7486848c30c46115387fdd0d024ca87dc7fe1f3b1c4e86edab69cd7",
+        "complete_official_source_reference": true
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "elapsed": "6:52.31",
+      "cpu_percent_of_one_core": 141,
+      "max_rss_kib": 733856,
+      "user_seconds": 499.39,
+      "system_seconds": 85.89,
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/rpal-human-293t-fullref-951fecf-2t",
+      "counts": {
+        "candidates": 10,
+        "evidence": 10,
+        "samples": 12,
+        "alignment": 24,
+        "qc": 12,
+        "unique_candidate_ids": 10,
+        "unique_source_site_ids": null,
+        "unique_candidate_rna_id_values": 10,
+        "rna_type_counts": {
+          "mt-tRNA": 2,
+          "rRNA": 1,
+          "snRNA": 4,
+          "snoRNA": 2,
+          "vault RNA": 1
+        },
+        "annotation_quality": {
+          "total": 10,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 8,
+          "with_rna_reference_only": 2,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "statistics_methods": null,
+        "distribution_selected_total": 4483.938518,
+        "distribution_unit": "umi_em_expected_molecules",
+        "distribution_status": null
+      },
+      "public_exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-public-consumption/exports/candidates.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 4086,
+          "sha256": "a2ebf804b97c15958c83dbd8cbd5096836ee4e9e79fc1ad0a02baca64efd1ac6"
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-public-consumption/exports/evidence.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 13396,
+          "sha256": "027376134dd5feb45bd99cf6ac1821e024cf5eff15489d709699581f57d3cba5"
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-public-consumption/exports/samples.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 234,
+          "sha256": "6f922e88d212e807e19980c15b1a5e648661eb3a6ac2764b101fdd35e399b1e2"
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-public-consumption/exports/alignment.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 2364,
+          "sha256": "3676d56705ca625a7e6a669185159f5c960bfbfd4a6beda3216a1c352a2c9fc6"
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-public-consumption/exports/annotations.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 32176,
+          "sha256": "7220c7f9f13afef0332b098808b90d968a04fc5803084519fabee1082ee29481"
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-public-consumption/exports/distribution.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 8129,
+          "sha256": "f52e214fb4262cf6180994e88533f4c3511d6911b853c2b8b7ead4fc7c6609ba"
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-public-consumption/exports/reproduction.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 1603,
+          "sha256": "1327d02f7a671d1979e14c76bd354e3b7e3be8608b3cd7f3c69b75f337deb78d"
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-public-consumption/exports/native-results.tar.gz",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 4682628,
+          "sha256": "0c26bfe0c3d97adffecd7ed61b27c9524d6ba5916d4ee2319c44b2fdc2589f4b"
+        }
+      },
+      "public_exports_all_exist": true,
+      "public_export_recorded_exit_codes_all_zero": true,
+      "public_export_exit_codes_recorded": 8,
+      "comparison": {
+        "public_tsv_byte_equal": {
+          "candidates": true,
+          "evidence": true,
+          "samples": true,
+          "alignment": true
+        },
+        "json_semantic_equal": {
+          "annotations": true,
+          "distribution": true,
+          "reproduction": true
+        },
+        "native_archive": {
+          "sealed_exists": true,
+          "export_members": 87,
+          "sealed_members": 87,
+          "same_member_paths": 87,
+          "only_sealed": [],
+          "only_export": [],
+          "same_member_paths_content_equal": 19,
+          "same_member_paths_content_different": 68,
+          "note": "Native export sanitizes task-absolute paths and internal metadata; all 87 member paths match, while scientific CSV/JSON outputs are checked separately through sealed public files."
+        }
+      },
+      "consumption_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-public-consumption/rpal-public-consumption.json",
+      "log": {
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-human-293t-fullref-2t.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-human-293t-fullref-2t.stderr",
+        "time": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-human-293t-fullref-2t.time"
+      }
+    },
+    {
+      "scenario_id": "merr_human",
+      "label": "Human MERR-HRP-seq",
+      "workflow": "MERR HRP-seq",
+      "species": "human",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/merr-human-fullref.json",
+      "command": [
+        "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/glycornascout",
+        "identify",
+        "--config",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/merr-human-fullref.json"
+      ],
+      "configured_threads": 4,
+      "input": {
+        "source_kind": "real_public_FASTQ_prefix",
+        "synthetic": false,
+        "read_layout": "paired_end",
+        "samples": 8,
+        "source_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/data/example-samples/23-AcsBiochem-MERR-HRP-seq",
+        "source_accessions": [
+          "SRR23851082",
+          "SRR23851083",
+          "SRR23851085",
+          "SRR23851073",
+          "SRR23851074",
+          "SRR23851075",
+          "SRR23851077",
+          "SRR23851078"
+        ],
+        "sampling_rule": "existing real source FASTQ prefixes: 100,000 pairs per sample for 8 samples; exact files hashed in this run",
+        "files_count": 16,
+        "records_across_files": 1600000,
+        "fragments": 800000,
+        "files": [
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851082.R1.fastq.gz",
+            "bytes": 8375790,
+            "sha256": "6b922468b513d8cbdee23965cdea85834b3ce5c8fc6b507780c7c01632c92334",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851082.R2.fastq.gz",
+            "bytes": 8504193,
+            "sha256": "63177323bd5f47ba48843f7d3b2f951b8a86e8b594283e91a4f899e491e3e91c",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851083.R1.fastq.gz",
+            "bytes": 8383538,
+            "sha256": "4ec66374607d218a8e4359673a26542b71d0d68d450360517b1eafba4b9a112c",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851083.R2.fastq.gz",
+            "bytes": 8481124,
+            "sha256": "e4188b757fbe0422195c9c5a984632fe04b19f38d74aa70ce0ec7164bcc3374b",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851085.R1.fastq.gz",
+            "bytes": 8248248,
+            "sha256": "3b631011c41cb35ed4f3f5444c22d4e5ee54722049d7f0dc9a1545361afd9269",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851085.R2.fastq.gz",
+            "bytes": 8317989,
+            "sha256": "21649eb3005c011364289e7a939252d4b1ff5a349cdb9aa74a0d0ef8dbfeb3fa",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851073.R1.fastq.gz",
+            "bytes": 8399647,
+            "sha256": "8b3a034c4b2f56c5d980b7cd56739d4ddd5db1caf28edf076de04321d3803b49",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851073.R2.fastq.gz",
+            "bytes": 8419875,
+            "sha256": "f67428eb0eea2d8be16e03e4ac59ac678f4a8e2680d022ad6e3172a8ad0a4f69",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851074.R1.fastq.gz",
+            "bytes": 8497777,
+            "sha256": "9754b2cd13f28e3a54e9507a9bc2eaddf18b3828bfcb421f7304ecbd0d508a03",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851074.R2.fastq.gz",
+            "bytes": 8960373,
+            "sha256": "5f064ac9bf80a22c7b0ef6c931b17365fa96c5739de1d7a3997b5e4a867d2d72",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851075.R1.fastq.gz",
+            "bytes": 8454983,
+            "sha256": "3d2ea33f9e5e4af72c52148f843b6f4dd57ea8bda8169d9bf5c8afb55514f793",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851075.R2.fastq.gz",
+            "bytes": 8661473,
+            "sha256": "ffff5029028e5aeda2bf94e057a336ccb52e0faef55b1cd2b9b79886b87c285a",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851077.R1.fastq.gz",
+            "bytes": 8220056,
+            "sha256": "2bf4ddba40fd7cb21505685eff0370f60d1d55a760ee112f6b2cda07123e64ff",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851077.R2.fastq.gz",
+            "bytes": 8705608,
+            "sha256": "bff4d30c2fb2f5fb69a51c082c946d5baf2f4caa9841b8d9a542285da3364f72",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851078.R1.fastq.gz",
+            "bytes": 8566405,
+            "sha256": "235e9ccb4bead814c0b8a040b6b9d1830ebc355fcfcc152c0ffd772ef3a249f3",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/merr/fastq/SRR23851078.R2.fastq.gz",
+            "bytes": 8560991,
+            "sha256": "aa226016116099b3e5176627fd2a74518f6a1416c4f04487e110f90291cde7e9",
+            "records": 100000
+          }
+        ],
+        "source_receipt": "runs/full-release-acceptance-0e1757c/cases/merr/source-receipt.json"
+      },
+      "reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/references/merr-human-complete-source.zip",
+        "bytes": 1296455344,
+        "sha256": "bfd5cc3c71da1c5421afd4bd2bd6481125d9a6031cfad9b2cba7d8c0aa7c62ce",
+        "complete_official_source_reference": true
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "elapsed": "1:20:35",
+      "cpu_percent_of_one_core": 162,
+      "max_rss_kib": 6950708,
+      "user_seconds": 7659.72,
+      "system_seconds": 222.1,
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/merr-human-fullref-951fecf",
+      "counts": {
+        "candidates": 0,
+        "evidence": 0,
+        "samples": 8,
+        "alignment": 16,
+        "qc": 8,
+        "unique_candidate_ids": 0,
+        "unique_source_site_ids": 0,
+        "unique_candidate_rna_id_values": 0,
+        "rna_type_counts": {},
+        "annotation_quality": {
+          "total": 0,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 0,
+          "with_rna_reference_only": 0,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "statistics_methods": [],
+        "distribution_selected_total": 0,
+        "distribution_unit": "assigned_counts",
+        "distribution_status": "empty"
+      },
+      "public_exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/merr-public-consumption/exports/candidates.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 312,
+          "sha256": "9e780bd9396835a789d7dd6180622fc32f53b81ceb02c6d9c1b3ee56648c6a98"
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/merr-public-consumption/exports/evidence.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 158,
+          "sha256": "d1e3f514bbde74dbe0e53597a98ad957adf8699c0717eea4cd7c0583f9a4f588"
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/merr-public-consumption/exports/samples.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 372,
+          "sha256": "5e2028804ea054f96293cde8adbd9551f8f646b567b4e511e4a68d6d944823ab"
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/merr-public-consumption/exports/alignment.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 1856,
+          "sha256": "97d6711ee399a50fb0d6a6ed00a12832c02d7d76f8c361b9330bd6c982dcfe0f"
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/merr-public-consumption/exports/annotations.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 369,
+          "sha256": "49b87becb20d6af4249ba800fa3e10b7b8c6304ecc10951b2c729e6266d279aa"
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/merr-public-consumption/exports/distribution.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 2188,
+          "sha256": "63d27ffa8a81ebf81328d9b21fcb5bef292518f6f571e2bef397a2f169d98a56"
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/merr-public-consumption/exports/reproduction.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 1513,
+          "sha256": "052dd0f79f55c2531ebf5c13ba162d1bccc0932db673d0ad7b1c7e92228bc677"
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/merr-public-consumption/exports/native-results.tar.gz",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 2191813,
+          "sha256": "3f9b618257bd71085c16db6c993bae7ab2b76378932288e676c6376d329b72b6"
+        }
+      },
+      "public_exports_all_exist": true,
+      "public_export_recorded_exit_codes_all_zero": true,
+      "public_export_exit_codes_recorded": 8,
+      "comparison": {
+        "public_tsv_byte_equal": {
+          "candidates": true,
+          "evidence": true,
+          "samples": true,
+          "alignment": true
+        },
+        "json_semantic_equal": {
+          "annotations": true,
+          "distribution": true,
+          "reproduction": true
+        },
+        "native_archive": {
+          "sealed_exists": true,
+          "export_members": 46,
+          "sealed_members": 46,
+          "member_names_equal": true,
+          "exact_member_bytes_equal": 16,
+          "semantic_json_equal_after_whitespace_normalization": 20,
+          "expected_export_normalizations": [
+            {
+              "member": "cohort/groups/group-human_small/commands.log",
+              "normalization": "exported template filename merr-deseq2.R -> MERR-HRP-seq-deseq2.R"
+            },
+            {
+              "member": "cohort/groups/group-human_total/commands.log",
+              "normalization": "exported template filename merr-deseq2.R -> MERR-HRP-seq-deseq2.R"
+            },
+            {
+              "member": "samples/SRR23851073/quantification.json",
+              "normalization": "assay merr-hrp -> MERR-HRP-seq; all other fields unchanged"
+            },
+            {
+              "member": "samples/SRR23851074/quantification.json",
+              "normalization": "assay merr-hrp -> MERR-HRP-seq; all other fields unchanged"
+            },
+            {
+              "member": "samples/SRR23851075/quantification.json",
+              "normalization": "assay merr-hrp -> MERR-HRP-seq; all other fields unchanged"
+            },
+            {
+              "member": "samples/SRR23851077/quantification.json",
+              "normalization": "assay merr-hrp -> MERR-HRP-seq; all other fields unchanged"
+            },
+            {
+              "member": "samples/SRR23851078/quantification.json",
+              "normalization": "assay merr-hrp -> MERR-HRP-seq; all other fields unchanged"
+            },
+            {
+              "member": "samples/SRR23851082/quantification.json",
+              "normalization": "assay merr-hrp -> MERR-HRP-seq; all other fields unchanged"
+            },
+            {
+              "member": "samples/SRR23851083/quantification.json",
+              "normalization": "assay merr-hrp -> MERR-HRP-seq; all other fields unchanged"
+            },
+            {
+              "member": "samples/SRR23851085/quantification.json",
+              "normalization": "assay merr-hrp -> MERR-HRP-seq; all other fields unchanged"
+            }
+          ],
+          "scientific_fields_equal_after_expected_normalization": true,
+          "unexpected_differences": [],
+          "note": "Export canonically compacts JSON, normalizes assay display name and template filename; all counts, QC, commands arguments and scientific fields remain equal."
+        }
+      },
+      "consumption_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/merr-public-consumption/merr-public-consumption.json",
+      "log": {
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/merr-human-fullref.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/merr-human-fullref.stderr",
+        "time": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/merr-human-fullref.time"
+      }
+    },
+    {
+      "scenario_id": "ont_human",
+      "label": "Human GalNAz-ONT",
+      "workflow": "GalNAz-ONT glycoRNA profiling",
+      "species": "human",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/ont-human-fullref.json",
+      "command": [
+        "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/glycornascout",
+        "identify",
+        "--config",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/ont-human-fullref.json"
+      ],
+      "configured_threads": 4,
+      "input": {
+        "source_kind": "real_public_FASTQ_prefix",
+        "synthetic": false,
+        "read_layout": "single_end",
+        "samples": 4,
+        "source_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/data/example-samples/25 NCB GalNAz-seq exosome ONT",
+        "source_accessions": [
+          "SRR29728903",
+          "SRR29728918",
+          "SRR29728917",
+          "SRR29728916"
+        ],
+        "sampling_rule": "existing real source FASTQ prefixes (10,000 / 10,000 / 4,835 / 10,000 reads); exact files hashed in this run",
+        "files_count": 4,
+        "records_across_files": 34835,
+        "fragments": 34835,
+        "files": [
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/ont/fastq/SRR29728903.R1.fastq.gz",
+            "bytes": 3368113,
+            "sha256": "16a8fc79cec56d3d13f998159e7793c4b34d5b718c288727ad5a7a0096f8b0cb",
+            "records": 10000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/ont/fastq/SRR29728918.R1.fastq.gz",
+            "bytes": 3277061,
+            "sha256": "6f1f116007b7ad3d6a1fc36f5ee09195fb1d1b2f1754a53bb0539ea54ee5e3c4",
+            "records": 10000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/ont/fastq/SRR29728917.R1.fastq.gz",
+            "bytes": 1498047,
+            "sha256": "cf76bd88edcc7007212fa86a82902760550165c335411cd9fe1468bce7942340",
+            "records": 4835
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/ont/fastq/SRR29728916.R1.fastq.gz",
+            "bytes": 2546250,
+            "sha256": "b479b512ffbf856f276e3649604fe7ea9b73abff5bc3ca515424c74268515350",
+            "records": 10000
+          }
+        ],
+        "source_receipt": "runs/full-release-acceptance-0e1757c/cases/ont/source-receipt.json"
+      },
+      "reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/references/ont-human-complete-source.zip",
+        "bytes": 1615912348,
+        "sha256": "e1ce8b2335b7d65d57992bd9147489f9f2e5dab524ef2920f541b3dbf7d0c24a",
+        "complete_official_source_reference": true
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "elapsed": "9:23.92",
+      "cpu_percent_of_one_core": 129,
+      "max_rss_kib": 19770876,
+      "user_seconds": 555.65,
+      "system_seconds": 177.0,
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/ont-human-fullref-951fecf",
+      "counts": {
+        "candidates": 23,
+        "evidence": 23,
+        "samples": 4,
+        "alignment": 8,
+        "qc": 4,
+        "unique_candidate_ids": 23,
+        "unique_source_site_ids": null,
+        "unique_candidate_rna_id_values": null,
+        "rna_type_counts": {
+          "lncRNA": 3,
+          "misc_RNA": 1,
+          "nonsense_mediated_decay": 1,
+          "protein_coding": 2,
+          "rRNA": 14,
+          "snoRNA": 2
+        },
+        "annotation_quality": {
+          "total": 23,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 23,
+          "with_rna_reference_only": 0,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "statistics_methods": [],
+        "distribution_selected_total": 3075.942,
+        "distribution_unit": "estimated_reads",
+        "distribution_status": "available"
+      },
+      "public_exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ont-public-consumption/exports/candidates.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 6982,
+          "sha256": "eb9d0bc6c2ebc382c30a197ab03aa639cde582fdd8317198827fe28d5ae352b3"
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ont-public-consumption/exports/evidence.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 11789,
+          "sha256": "28b8f12ff5e8e4ae1a0f669eb7c87de7fb17285213fa0f211d5599e8c95303f9"
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ont-public-consumption/exports/samples.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 144,
+          "sha256": "594ed4f28436e16d834a8c13c39792ead7d9880ec8fb030dd994f236f26ccf46"
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ont-public-consumption/exports/alignment.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 816,
+          "sha256": "29ea7de31f25dfbf59a7af014138b99d8ab2050e39337871f98f02c181104933"
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ont-public-consumption/exports/annotations.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 32154,
+          "sha256": "a843e10233254b268c15797b9972b49e7ecba9e659f787450f995f91bdb0fc95"
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ont-public-consumption/exports/distribution.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 3185,
+          "sha256": "430b22d228e8786d9301102a33d4a5bbd58e21b52d47f0f5dec9c11d8c949851"
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ont-public-consumption/exports/reproduction.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 903,
+          "sha256": "a468b4ebfec2a73490c1494f9660989098221305faefe351ede30144bd739851"
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ont-public-consumption/exports/native-results.tar.gz",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 9014285,
+          "sha256": "651f9ffae13764020381d7f20c347fba150f5ea1fc5b19ed8c01c700a6c6adb9"
+        }
+      },
+      "public_exports_all_exist": true,
+      "public_export_recorded_exit_codes_all_zero": true,
+      "public_export_exit_codes_recorded": 8,
+      "comparison": {
+        "public_tsv_byte_equal": {
+          "candidates": true,
+          "evidence": true,
+          "samples": true,
+          "alignment": true
+        },
+        "json_semantic_equal": {
+          "annotations": true,
+          "distribution": true,
+          "reproduction": true
+        },
+        "native_archive": {
+          "sealed_members": 38,
+          "export_members": 38,
+          "member_names_equal": true,
+          "exact_member_bytes_equal": 27,
+          "json_equal_after_whitespace_only": 0,
+          "expected_public_export_sanitizations": [
+            "cohort/complete.json",
+            "cohort/human/aggregation.json",
+            "config/effective.json",
+            "samples/SRR29728903/preprocess.json",
+            "samples/SRR29728903/quantification.json",
+            "samples/SRR29728916/preprocess.json",
+            "samples/SRR29728916/quantification.json",
+            "samples/SRR29728917/preprocess.json",
+            "samples/SRR29728917/quantification.json",
+            "samples/SRR29728918/preprocess.json",
+            "samples/SRR29728918/quantification.json"
+          ],
+          "sanitization_scope": [
+            "canonical output directory, workflow id and assay display names",
+            "remove internal sha256/provenance/source-runtime/contract metadata",
+            "remove preprocessing input_signature and empty minimap2 index hash placeholders"
+          ],
+          "scientific_fields_preserved": "candidate/evidence/annotations/distribution/reproduction public exports match; sample QC numeric fields, feature counts, count sums and quantification values are unchanged after the listed metadata sanitization",
+          "unexpected_scientific_differences": []
+        }
+      },
+      "consumption_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ont-public-consumption/ont-public-consumption.json",
+      "log": {
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/ont-human-fullref.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/ont-human-fullref.stderr",
+        "time": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/ont-human-fullref.time"
+      }
+    },
+    {
+      "scenario_id": "ev_human",
+      "label": "Human Large-EV",
+      "workflow": "Large-EV glycoRNA profiling",
+      "species": "human",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/ev-human-fullref.json",
+      "command": [
+        "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/glycornascout",
+        "identify",
+        "--config",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/ev-human-fullref.json"
+      ],
+      "configured_threads": 4,
+      "input": {
+        "source_kind": "real_public_FASTQ_prefix",
+        "synthetic": false,
+        "read_layout": "single_end",
+        "samples": 4,
+        "source_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/test/multi-species-pipeline-validation/main/02-example-data/data/example-samples/26 NSMB EV",
+        "source_accessions": [
+          "SRR33690598",
+          "SRR33690597",
+          "SRR33690595",
+          "SRR33690594"
+        ],
+        "sampling_rule": "existing real source FASTQ prefixes: 100,000 reads per sample for 4 samples; exact files hashed in this run",
+        "files_count": 4,
+        "records_across_files": 400000,
+        "fragments": 400000,
+        "files": [
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/ev/fastq/input-1.R1.fastq.gz",
+            "bytes": 6334255,
+            "sha256": "26afb0d3fd0d1577c1883b0aa37ab4eee215213123cd4674a3003bb80cc01c64",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/ev/fastq/input-2.R1.fastq.gz",
+            "bytes": 6412762,
+            "sha256": "8d49164721b6fca92552edeba933543cc6fccb399118f7337767eef72bd904f7",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/ev/fastq/enriched-1.R1.fastq.gz",
+            "bytes": 5844594,
+            "sha256": "03283bc6915cf4de9df5efd32023b514ead6de78a6ded64f704f1ecad386414e",
+            "records": 100000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/cases/ev/fastq/enriched-2.R1.fastq.gz",
+            "bytes": 5484868,
+            "sha256": "08caec0d7eb7248c006df2a8850353d9fbc7a69842e1c88833d00eac3d24e607",
+            "records": 100000
+          }
+        ],
+        "source_receipt": "runs/full-release-acceptance-0e1757c/cases/ev/source-receipt.json"
+      },
+      "reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/references/ev-human-source-sequences-v3.zip",
+        "bytes": 1302967462,
+        "sha256": "ded1cf21454e0d54a13cba252a448f083128ade3b0041ac51490a03de8e151de",
+        "complete_official_source_reference": true
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "elapsed": "50:52.77",
+      "cpu_percent_of_one_core": 282,
+      "max_rss_kib": 6340048,
+      "user_seconds": 8416.13,
+      "system_seconds": 193.65,
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/ev-human-fullref-951fecf",
+      "counts": {
+        "candidates": 115,
+        "evidence": 115,
+        "samples": 4,
+        "alignment": 8,
+        "qc": 4,
+        "unique_candidate_ids": 115,
+        "unique_source_site_ids": null,
+        "unique_candidate_rna_id_values": null,
+        "rna_type_counts": {
+          "rRNA": 57,
+          "snRNA": 4,
+          "snoRNA": 47,
+          "tRNA": 7
+        },
+        "annotation_quality": {
+          "total": 115,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 115,
+          "with_rna_reference_only": 0,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "statistics_methods": [],
+        "distribution_selected_total": 21264,
+        "distribution_unit": "assigned_counts",
+        "distribution_status": "available"
+      },
+      "public_exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ev-public-consumption/exports/candidates.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 27299,
+          "sha256": "1be23520a41da34e78eeb6f4f563a23ecc0aadc460bba72d285bc3b678f3e1e8"
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ev-public-consumption/exports/evidence.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 70222,
+          "sha256": "7e8788c5c46d5f33e8561bb9c0bf355f53a4281b1739c09dd8b3127ff70f1e1f"
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ev-public-consumption/exports/samples.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 134,
+          "sha256": "1c88ff540087d8341590bd79db16acdf83c0e0473ba16f9142babb92e98e3823"
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ev-public-consumption/exports/alignment.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 847,
+          "sha256": "c318ee8d3d3fa9592c483fde053ee7f7c02adc221aa7517728732052a7317205"
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ev-public-consumption/exports/annotations.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 131275,
+          "sha256": "6214c05190f93f13605a6153c57c21f140a77eecbda9858714aa0f895ab9d38c"
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ev-public-consumption/exports/distribution.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 2895,
+          "sha256": "744b4fe822759d5fe5fb7f7dc2a27a8f16a0e5922fc01f67fb61a174c51b7673"
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ev-public-consumption/exports/reproduction.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 904,
+          "sha256": "61eae28f9edceb796621861eb257f3b5b0edd8a9d39a0d6fbc6e48e4d4f6573d"
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ev-public-consumption/exports/native-results.tar.gz",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 123073,
+          "sha256": "a2f146b31faffd6c506ce6cd1c90f7fe3fa6c248badfab7a926bb17b0d84ab84"
+        }
+      },
+      "public_exports_all_exist": true,
+      "public_export_recorded_exit_codes_all_zero": true,
+      "public_export_exit_codes_recorded": 8,
+      "comparison": {
+        "public_tsv_byte_equal": {
+          "candidates": true,
+          "evidence": true,
+          "samples": true,
+          "alignment": true
+        },
+        "json_semantic_equal": {
+          "annotations": true,
+          "distribution": true,
+          "reproduction": true
+        },
+        "native_archive": {
+          "sealed_members": 25,
+          "export_members": 25,
+          "member_names_equal": true,
+          "exact_member_bytes_equal": 6,
+          "json_equal_after_whitespace_only": 4,
+          "expected_public_export_sanitizations": [
+            "cohort/complete.json",
+            "cohort/human.samples.tsv",
+            "config/effective.json",
+            "samples/enriched-1/cutadapt.json",
+            "samples/enriched-1/preprocess.json",
+            "samples/enriched-1/quantification.json",
+            "samples/enriched-2/cutadapt.json",
+            "samples/enriched-2/preprocess.json",
+            "samples/enriched-2/quantification.json",
+            "samples/input-1/cutadapt.json",
+            "samples/input-1/preprocess.json",
+            "samples/input-1/quantification.json",
+            "samples/input-2/cutadapt.json",
+            "samples/input-2/preprocess.json",
+            "samples/input-2/quantification.json"
+          ],
+          "sanitization_scope": [
+            "canonical output directory, workflow id and assay display names in JSON and cohort sample TSV",
+            "remove internal sha256/provenance/source-runtime/contract metadata and cutadapt schema_version",
+            "remove preprocessing input_signature"
+          ],
+          "scientific_fields_preserved": "candidate/evidence/annotations/distribution/reproduction public exports match; sample QC, counts, assigned-count distributions and quantification values are unchanged after the listed metadata sanitization",
+          "unexpected_scientific_differences": []
+        }
+      },
+      "consumption_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/ev-public-consumption/ev-public-consumption.json",
+      "log": {
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/ev-human-fullref.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/ev-human-fullref.stderr",
+        "time": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/ev-human-fullref.time"
+      }
+    },
+    {
+      "scenario_id": "wga_mouse_cell24",
+      "label": "Mouse WGA / Cell24",
+      "workflow": "WGA glycoRNA profiling",
+      "species": "mouse",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/cell24-mouse-wga-fullref.json",
+      "command": [
+        "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/glycornascout",
+        "identify",
+        "--config",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/cell24-mouse-wga-fullref.json"
+      ],
+      "configured_threads": 4,
+      "input": {
+        "source_kind": "real_public_FASTQ_prefix",
+        "synthetic": false,
+        "read_layout": "single_end",
+        "samples": 2,
+        "source_root": "/mnt/raid/wutian/project/GlycoRNA_pipeline/rawdata/GSE224128",
+        "source_accessions": [
+          "SRR27034834",
+          "SRR27034830"
+        ],
+        "sampling_rule": "first 500,000 complete 4-line FASTQ records per listed run in original order; two independent libraries pMN_Input and pMN_WGA; sequences/qualities unchanged; recompressed only",
+        "files_count": 2,
+        "records_across_files": 1000000,
+        "fragments": 1000000,
+        "files": [
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/cell24-wga/SRR27034834.fastq.gz",
+            "bytes": 11737991,
+            "sha256": "adc00c5c820b9c6f9be399be1098cacb857c757082e1b2541337ae4dad9c2dc8",
+            "records": 500000
+          },
+          {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/cell24-wga/SRR27034830.fastq.gz",
+            "bytes": 10956390,
+            "sha256": "129fbcb78be4a0e4344d6625ed869c6ba057281e1c390b503b9214ec7c3de2e7",
+            "records": 500000
+          }
+        ],
+        "source_receipt": "receipts/fastq-slice-source-map.json"
+      },
+      "reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/references/cell24-mouse-complete-source.zip",
+        "bytes": 3015891637,
+        "sha256": "6a72d9d7976e5abec4697eaa9dd1e76b25409492e5bd58e962df4c178a4f45ce",
+        "complete_official_source_reference": true
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "elapsed": "6:11:20",
+      "cpu_percent_of_one_core": 293,
+      "max_rss_kib": 16748748,
+      "user_seconds": 63765.61,
+      "system_seconds": 1641.33,
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/cell24-mouse-wga-fullref-951fecf",
+      "counts": {
+        "candidates": 61,
+        "evidence": 61,
+        "samples": 2,
+        "alignment": 6,
+        "qc": 2,
+        "unique_candidate_ids": 61,
+        "unique_source_site_ids": null,
+        "unique_candidate_rna_id_values": null,
+        "rna_type_counts": {
+          "circRNA": 11,
+          "miRNA": 3,
+          "ncRNA": 3,
+          "rRNA": 36,
+          "snRNA": 2,
+          "snoRNA": 4,
+          "tRNA": 2
+        },
+        "annotation_quality": {
+          "total": 61,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 51,
+          "with_rna_reference_only": 10,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "statistics_methods": [],
+        "distribution_selected_total": 123402,
+        "distribution_unit": "weighted_reads",
+        "distribution_status": "available"
+      },
+      "public_exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/wga-public-consumption/exports/candidates.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 22729,
+          "sha256": "47bbffae2f9531a203cc354ec82436d485755e9c72dafef85a09523a4e964c08"
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/wga-public-consumption/exports/evidence.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 49406,
+          "sha256": "235ef11af713b6cee5617c73e12bbd00e65ed1b2e821f1e79750a38e8d4df539"
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/wga-public-consumption/exports/samples.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 86,
+          "sha256": "e1b25e4f3e30471269e9132961b6ccc20fc4b87bdfd9d2662e8a9bdd217ba9ab"
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/wga-public-consumption/exports/alignment.tsv",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 731,
+          "sha256": "64e7d8106b485133f3d31ee538a3fff1e0830fddb5736f25965d6c6962f117d1"
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/wga-public-consumption/exports/annotations.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 100493,
+          "sha256": "85e5cb96af68ff557ccca1c26cbff0585a5a80fbe22a1ac583f6476e3ab5dff9"
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/wga-public-consumption/exports/distribution.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 2725,
+          "sha256": "5373ffaff4946007a16e2726dd7733aa2218de428766e0c4e5f686c422a209ca"
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/wga-public-consumption/exports/reproduction.json",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 889,
+          "sha256": "ff91e42ad65223feb12ad14f6ac4327f1479783dab878ac4e13ff24a16168b42"
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/wga-public-consumption/exports/native-results.tar.gz",
+          "exists": true,
+          "exit_code": 0,
+          "bytes": 274705,
+          "sha256": "c89936210e1f06ed90bdc989067322a10e010da367a0786835787ffed43d2f9b"
+        }
+      },
+      "public_exports_all_exist": true,
+      "public_export_recorded_exit_codes_all_zero": true,
+      "public_export_exit_codes_recorded": 8,
+      "comparison": {
+        "public_tsv_byte_equal": {
+          "candidates": true,
+          "evidence": true,
+          "samples": true,
+          "alignment": true
+        },
+        "json_semantic_equal": {
+          "annotations": true,
+          "distribution": true,
+          "reproduction": true
+        },
+        "native_archive": {
+          "sealed_members": 17,
+          "export_members": 17,
+          "member_names_equal": true,
+          "exact_member_bytes_equal": 6,
+          "json_equal_after_whitespace_only": 2,
+          "expected_public_export_sanitizations": [
+            "cohort/complete.json",
+            "cohort/glycorna-candidates.tsv",
+            "cohort/small-rna-annotations.tsv",
+            "cohort/small-rna-tests.tsv",
+            "config/effective.json",
+            "samples/pMN_Input/preprocess.json",
+            "samples/pMN_Input/quantification.json",
+            "samples/pMN_WGA/preprocess.json",
+            "samples/pMN_WGA/quantification.json"
+          ],
+          "tsv_scientific_parity_after_RNAname_canonicalization": {
+            "cohort/glycorna-candidates.tsv": {
+              "rows": 64,
+              "rows_after_RNAname_canonicalization_equal": 64,
+              "RNAname_canonicalized_rows": 61,
+              "unexpected_row_differences": 0
+            },
+            "cohort/small-rna-annotations.tsv": {
+              "rows": 275,
+              "rows_after_RNAname_canonicalization_equal": 275,
+              "RNAname_canonicalized_rows": 270,
+              "unexpected_row_differences": 0
+            },
+            "cohort/small-rna-tests.tsv": {
+              "rows": 275,
+              "rows_after_RNAname_canonicalization_equal": 275,
+              "RNAname_canonicalized_rows": 270,
+              "unexpected_row_differences": 0
+            }
+          },
+          "sanitization_scope": [
+            "canonical output directory, workflow id and assay display names",
+            "canonical RNAname in exported native cohort TSVs from scoped feature keys to source RNA IDs",
+            "remove internal sha256/provenance/source-runtime/contract metadata and preprocessing input_signature"
+          ],
+          "scientific_fields_preserved": "counts, mapped denominators, RPM, fold, P values, FDR, enriched flags, RNA types, QC numeric fields and quantification values are unchanged; public candidate/evidence/annotation/distribution/reproduction exports match",
+          "unexpected_scientific_differences": []
+        }
+      },
+      "consumption_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/wga-public-consumption/wga-public-consumption.json",
+      "log": {
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/cell24-mouse-wga-fullref.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/cell24-mouse-wga-fullref.stderr",
+        "time": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/cell24-mouse-wga-fullref.time"
+      }
+    }
+  ],
+  "autobuild": {
+    "wheel_generations": {
+      "reference_build_wheel": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-0e1757c/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+        "sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+        "source_commit": "0e1757c",
+        "version": "0.1.1"
+      },
+      "real_downstream_wheel": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-951fecf/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+        "version": "0.1.1",
+        "sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+        "source_commit": "951fecf5843588644b5786530a401bcc31b376fa",
+        "venv": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2",
+        "import_path": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/lib/python3.12/site-packages/glycornascout/__init__.py",
+        "python": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/python",
+        "python_version": "3.12.3"
+      },
+      "binding": "All Human/Dog/Chicken downstream tasks bind the exact Auto-build reference ZIP SHA-256 values; wheel generations are recorded separately."
+    },
+    "human": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/receipts/independent-autobuild-human-empty-coldstart-0e1757c-20261224.json",
+      "wheel": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-0e1757c/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+        "sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+        "source_commit": "0e1757c",
+        "version": "0.1.1"
+      },
+      "scope": {
+        "fastq_or_identify_rerun": false,
+        "method_probe": "Supplemental run with a fresh empty method cache and the primary run's verified 13-source cache, capturing Dfam before the build overwrites source-download.json.",
+        "new_biological_download": false,
+        "primary": "Installed-wheel Human --download from an empty isolated source and method cache, then --build --offline."
+      },
+      "dfam_provenance": {
+        "expected_sha256": "d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54",
+        "primary_build_phase_has_download_detail": false,
+        "primary_build_phase_status": "reused",
+        "primary_cache_birth": "2026-12-24 03:49:15.085683415 +0800",
+        "primary_download_started": "2026-12-24T03:49:11+08:00",
+        "primary_remaining_empty_source_cache": true,
+        "probe_build_phase_status": "reused",
+        "probe_download_phase_has_download_detail": true,
+        "probe_download_phase_status": "downloaded",
+        "source_id": "dfam-human-consensus"
+      },
+      "method_cache_probe": {
+        "download_exit_code": 0,
+        "build_exit_code": 0,
+        "download_time": {
+          "cpu_percent": "21%",
+          "elapsed": "0:35.91",
+          "max_rss_kib": 73464,
+          "system_seconds": "2.05",
+          "user_seconds": "5.74"
+        },
+        "build_time": {
+          "cpu_percent": "99%",
+          "elapsed": "15:55.84",
+          "max_rss_kib": 1851224,
+          "system_seconds": "91.57",
+          "user_seconds": "857.31"
+        },
+        "download_phase_summary": {
+          "assembly": "GRCh38.p14",
+          "hash_mismatch_count": 0,
+          "source_count": 13
+        }
+      },
+      "reference_comparison": {
+        "previous_verified_roles_source": "/home/data/t120455/tmp/glycornascout-test/logs/human-dfam-reference-audit.json",
+        "previous_whole_library_metrics": {
+          "assembly": "GRCh38.p14",
+          "catalog_no_valid_genomic_occurrence": 536,
+          "catalog_no_valid_genomic_occurrence_with_reason": 536,
+          "catalog_no_valid_genomic_occurrence_without_reason": 0,
+          "catalog_rows": 8451,
+          "catalog_unique_ids": 8451,
+          "catalog_without_metadata_or_locus_with_reason": 527,
+          "catalog_without_metadata_or_locus_without_reason": [],
+          "loci_without_valid_genomic_or_reason": [],
+          "locus_rows": 587,
+          "metadata_rows": 8826,
+          "valid_genomic_locus_rows": 574,
+          "valid_genomic_metadata_rows": 8826
+        },
+        "primary_roles_equal_previous": true,
+        "probe_roles_equal_previous": true,
+        "role_count_expected": 16,
+        "whole_library_metrics_inherited_by_exact_role_hashes": true
+      },
+      "reference_zip": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out/public-reference.zip",
+        "bytes": 3362238661,
+        "sha256": "400e3c7b9805e2c27edce5da1bdd6be4dee51943574459572f1492ca9352c8c1"
+      }
+    },
+    "dog": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/receipts/independent-autobuild-dog-ensembl116-20261224.json",
+      "status": "passed",
+      "wheel": {
+        "sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+        "source_commit": "0e1757c"
+      },
+      "source_download": {
+        "provider": "Ensembl",
+        "release": "116",
+        "assembly": "ROS_Cfam_1.0",
+        "assembly_accession": "GCA_014441545.1",
+        "total_bytes": 777146252,
+        "exit_code": 0,
+        "wall": "23:22.15"
+      },
+      "reference_build": {
+        "exit_code": 0,
+        "wall": "1:06.18",
+        "max_rss_kb": 241208,
+        "public_bundle": "/home/data/t120455/tmp/glycornascout-test/references/dog-ensembl116-0e1757c-20261224T0219+0800/General Pipeline-custom-reference.zip",
+        "public_bundle_bytes": 213274687,
+        "public_bundle_sha256": "11fe4966f21d46ead879479d9d6e52934ace1b6976385e8acbb4198678c7d03c",
+        "transcript_records": 55335,
+        "rna_coordinate_rows": 55335
+      },
+      "identify": {
+        "exit_code": 0,
+        "run_state": "committed",
+        "wall": "10:58.23",
+        "max_rss_kb": 607040,
+        "effective": {
+          "quantification_mode": "abundance_detection",
+          "read_layout": "single_end",
+          "preprocessing_preset": "custom",
+          "execution_version": "cutadapt-em-v2",
+          "threads": 4
+        }
+      },
+      "results": {
+        "candidate_count": 444,
+        "annotation_quality": {
+          "total": 444,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 444,
+          "with_rna_reference_only": 0,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "distribution_selected_total": 12314.750221,
+        "distribution_aligned_read_unit": "estimated_molecules"
+      }
+    },
+    "chicken": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/receipts/independent-autobuild-chicken-ensembl116-20261224.json",
+      "status": "passed",
+      "wheel": {
+        "sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+        "source_commit": "0e1757c"
+      },
+      "source_download": {
+        "provider": "Ensembl",
+        "release": "116",
+        "assembly": "bGalGal1.mat.broiler.GRCg7b",
+        "assembly_accession": "GCA_016699485.1",
+        "total_bytes": 386264923,
+        "exit_code": 0,
+        "wall": "10:07.58"
+      },
+      "reference_build": {
+        "exit_code": 0,
+        "wall": "0:48.94",
+        "max_rss_kb": 278628,
+        "public_bundle": "/home/data/t120455/tmp/glycornascout-test/references/chicken-ensembl116-0e1757c-20261224T0305+0800/General Pipeline-custom-reference.zip",
+        "public_bundle_bytes": 304768348,
+        "public_bundle_sha256": "4ae8ee8c38437b361c5d1fee8bf80a6073b901952b36594cef6a102cc1ea2a52",
+        "transcript_records": 72689,
+        "rna_coordinate_rows": 72689
+      },
+      "identify": {
+        "exit_code": 0,
+        "run_state": "committed",
+        "wall": "16:59.79",
+        "max_rss_kb": 792688,
+        "effective": {
+          "workflow": "General Pipeline",
+          "quantification_mode": "abundance_detection",
+          "read_layout": "single_end",
+          "preprocessing_preset": "custom",
+          "execution_version": "cutadapt-em-v2",
+          "threads": 4
+        }
+      },
+      "results": {
+        "candidate_count": 234,
+        "annotation_quality": {
+          "total": 234,
+          "multiple_primary_ids": 0,
+          "with_genomic_location": 234,
+          "with_rna_reference_only": 0,
+          "without_location": 0,
+          "with_alternate_names": 0
+        },
+        "distribution_selected_total": 14052.729488,
+        "distribution_aligned_read_unit": "estimated_molecules"
+      }
+    },
+    "bat_boundary": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/autobuild-bat-boundary-951fecf.json",
+      "status": "missing_source_prompt_and_templates_verified",
+      "wheel": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-951fecf/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+        "sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+        "version": "0.1.1"
+      },
+      "boundary": [
+        {
+          "id": "merr",
+          "workflow": "MERR HRP-seq",
+          "species_requested": "Eptesicus fuscus",
+          "exit_code": 1,
+          "stderr": "Error: Auto-build still needs explicit URLs for: genome, gtf. Generate and edit the YAML template.",
+          "template": {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/autobuild-bat-boundary-951fecf/merr-build/auto-build.yml",
+            "bytes": 1805,
+            "sha256": "407009cd71d5ec57279c08d091e67e18f17c186f0c3f551d6e8e067b977f98a1",
+            "sources": [
+              {
+                "role": "source__genome",
+                "required": null,
+                "filename": null,
+                "format": "FASTA",
+                "url": null
+              },
+              {
+                "role": "source__gtf",
+                "required": null,
+                "filename": null,
+                "format": "GTF",
+                "url": null
+              }
+            ]
+          }
+        },
+        {
+          "id": "general",
+          "workflow": "General Pipeline",
+          "species_requested": "Eptesicus fuscus",
+          "exit_code": 1,
+          "stderr": "Error: Auto-build still needs explicit URLs for: transcripts, transcript_family, rna_metadata, rna_coordinates, rna_catalog. Generate and edit the YAML template.",
+          "template": {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/autobuild-bat-boundary-951fecf/general-build/auto-build.yml",
+            "bytes": 3783,
+            "sha256": "1b5d6862e3349df8fa5c8d264da8efbdf9ee06825d1ff5fc10b4726305f837d7",
+            "sources": [
+              {
+                "role": "source__transcripts",
+                "required": null,
+                "filename": null,
+                "format": "FASTA",
+                "url": null
+              },
+              {
+                "role": "source__transcript_family",
+                "required": null,
+                "filename": null,
+                "format": "CSV",
+                "url": null
+              },
+              {
+                "role": "source__rna_metadata",
+                "required": null,
+                "filename": null,
+                "format": "TSV",
+                "url": null
+              },
+              {
+                "role": "source__rna_coordinates",
+                "required": null,
+                "filename": null,
+                "format": "TSV",
+                "url": null
+              },
+              {
+                "role": "source__rna_catalog",
+                "required": null,
+                "filename": null,
+                "format": "TSV",
+                "url": null
+              }
+            ]
+          }
+        }
+      ],
+      "manual_recovery": {
+        "real_complete_reference_validation": "not_run; no matching real Eptesicus fuscus complete reference and real FASTQ pair verified in this run",
+        "previous_synthetic_manual_case": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/receipts/independent-autobuild-bat-20261223.json",
+          "wheel_source_commit": "ea990c4e9191251ed9f1d0ded74d0b19932935fd",
+          "wheel_sha256": "42910cf7999183dd43132f321cfeba3354ed821e64ed193695edd4361d10e43d",
+          "classification": "synthetic/manual technical fixture only; not complete-reference real-data acceptance"
+        }
+      },
+      "limitations": [
+        "No official bat source was downloaded or fabricated.",
+        "Missing-source templates were generated by the installed 951fecf wheel; commands exited 1 as expected.",
+        "No real bat FASTQ downstream was run in this follow-up."
+      ]
+    }
+  },
+  "advanced_tools_from_real_results": {
+    "h9_self_fasta_tools": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-tools-verification.json",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "results": {
+        "blast-standard": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.665,
+          "max_rss_kb": 71696
+        },
+        "blast-short": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.666,
+          "max_rss_kb": 69700
+        },
+        "secondary-structure": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.916,
+          "max_rss_kb": 49180
+        }
+      }
+    },
+    "h9_result_linked_tools": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-result-linked-tools.json",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "results": {
+        "result-linked-blast": {
+          "exit_code": 0,
+          "elapsed_seconds": 1.266,
+          "max_rss_kb": 69728
+        },
+        "result-linked-structure": {
+          "exit_code": 0,
+          "elapsed_seconds": 1.417,
+          "max_rss_kb": 67484
+        },
+        "direct_python_api_with_runtime": {
+          "exit_code": 0,
+          "elapsed_seconds": null,
+          "max_rss_kb": null
+        }
+      }
+    },
+    "h9_site_motif": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-site-motif.json",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "run": {
+        "exit_code": 0,
+        "elapsed_seconds": 55.108,
+        "cpu_percent": "Percent of CPU this job got: 86%",
+        "max_rss_kb": 130100,
+        "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/h9-tools/site-motif"
+      },
+      "library": {
+        "name": "CISBP-RNA",
+        "release": "2.00",
+        "species": "Homo_sapiens",
+        "motif_count": 599,
+        "evidence": "Direct (D) and inferred (I) RBP associations",
+        "empty_pwm_motif_count": 40,
+        "source_sha256": "e1e764401a5154a2353095af6869c7d5ff4a2e8cbf2dbf3b90d9009d2b41f25c",
+        "source_table_sha256": "7d351a25b67b85556e6a522b286cfca6d35ea5b9ea191fb13b2176933198475e",
+        "content_sha256": "5671bb87db2e44e96074b3c1f5f633bd77735946351ee21a184b5a07b9af701f",
+        "manifest_sha256": "77ff8ec8bfa2f477fa3efb94f6ad25e8479af732e40abe504eeb7dfecf6285e3"
+      },
+      "summary": {
+        "input_sequences": 400,
+        "input_sites": 400,
+        "positive": 200,
+        "control": 200,
+        "padded_windows": 0,
+        "ambiguous_windows": 47,
+        "positive_analyzed": 169,
+        "control_analyzed": 178
+      },
+      "method_counts": {
+        "ame_entries": 0,
+        "ame_significant": 0,
+        "fimo_entries": 599,
+        "fimo_significant": 0,
+        "streme_motifs": 5,
+        "streme_significant": 1,
+        "hit_total": 1879
+      }
+    },
+    "rpal_rna_motif": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-rna-motif-receipt.json",
+      "wheel": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-951fecf/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+        "sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40"
+      },
+      "input_source": {
+        "contract": "rpal-real-rna-motif-input-preparation-v1",
+        "created_at": "2026-12-24T19:17:13+0800",
+        "source_result": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/rpal-human-293t-fullref-951fecf-2t",
+        "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+        "reference_transcripts_fa_sha256": "1880357668a0785ee54162c54f0ed6ac421c38708ae826f83d303ff2c9fab59b",
+        "positive": {
+          "selection_rule": "All 10 rPAL public candidates (candidate-annotations primary reference_ids[0]); one complete task-bound reference RNA per candidate.",
+          "count": 10,
+          "ids": [
+            "URS0000000A8C_9606",
+            "URS000034A3BC_9606",
+            "URS00003DAB0C_9606",
+            "URS00003EE995_9606",
+            "URS000053962A_9606",
+            "URS0000634EB5_9606",
+            "URS00006A3E7F_9606",
+            "URS00006D1C46_9606",
+            "URS00007383EE_9606",
+            "URS000231198C_9606"
+          ]
+        },
+        "control": {
+          "selection_rule": "Top 100 non-candidate transcripts from the same paired DESeq2 wald-all.csv with model_status_pI=statistical and true_positive!=TRUE, ranked descending baseMean_pI then transcript_id, restricted to sequences in the task-bound reference.",
+          "count": 100,
+          "ids": [
+            "URS000044BAE3_9606",
+            "URS00000F9D45_9606",
+            "URS000034AAC2_9606",
+            "URS00005AFD62_9606",
+            "URS0000326EAC_9606",
+            "URS000063FB43_9606",
+            "URS000002B0D5_9606",
+            "URS00002D7BB5_9606",
+            "URS00001B506A_9606",
+            "URS000219601E_9606",
+            "URS0002F12C5F_9606",
+            "URS0000415026_9606",
+            "URS00006365BC_9606",
+            "URS00021AD4BB_9606",
+            "URS00029EB33C_9606",
+            "URS000047CD44_9606",
+            "URS000059900F_9606",
+            "URS000070B37B_9606",
+            "URS00001AD596_9606",
+            "URS0000209048_9606",
+            "URS000037D8E7_9606",
+            "URS00004BF687_9606",
+            "URS000002176F_9606",
+            "URS00003A4B65_9606",
+            "URS00004F0321_9606",
+            "URS000064027A_9606",
+            "URS00021A25C6_9606",
+            "URS000042F13F_9606",
+            "URS0002915684_9606",
+            "URS00005F2359_9606",
+            "URS000014E598_9606",
+            "URS00002440F7_9606",
+            "URS000044730B_9606",
+            "URS00002DDD59_9606",
+            "URS000061F57C_9606",
+            "URS0000282AB2_9606",
+            "URS0002316A23_9606",
+            "URS0000305D7E_9606",
+            "URS0000491D45_9606",
+            "URS000064D54F_9606",
+            "URS00006C8EDF_9606",
+            "URS00021C9AA9_9606",
+            "URS00006C6D0A_9606",
+            "URS00001E7E7D_9606",
+            "URS00001EC8D7_9606",
+            "URS000005AEAB_9606",
+            "URS000291572F_9606",
+            "URS00003B4E0F_9606",
+            "URS00021C33D3_9606",
+            "URS00021ED9AF_9606",
+            "URS000064B6FC_9606",
+            "URS0000637E4A_9606",
+            "URS00004EE8AA_9606",
+            "URS000071E903_9606",
+            "URS0000677B31_9606",
+            "URS00003C9A26_9606",
+            "URS000032B6B6_9606",
+            "URS0002A146BA_9606",
+            "URS00004D4536_9606",
+            "URS0000B4D359_9606",
+            "URS00006CC125_9606",
+            "URS0000639DBE_9606",
+            "URS0000287398_9606",
+            "URS000005A7A9_9606",
+            "URS00000CC06A_9606",
+            "URS00005B30A9_9606",
+            "URS00000B27D7_9606",
+            "URS0000120E41_9606",
+            "URS0000209246_9606",
+            "URS0000753215_9606",
+            "URS000066103F_9606",
+            "URS0002199CD4_9606",
+            "URS00000C18F2_9606",
+            "URS0000188F7D_9606",
+            "URS00004CAA6C_9606",
+            "URS00001ED477_9606",
+            "URS000059D2BF_9606",
+            "URS00006D68C3_9606",
+            "URS000032F6AC_9606",
+            "URS000035C796_9606",
+            "URS000009DDCA_9606",
+            "URS00003C7688_9606",
+            "URS00004A2461_9606",
+            "URS0000703910_9606",
+            "URS00039BBE4F_9606",
+            "URS000063E4FD_9606",
+            "URS0000636BA8_9606",
+            "URS000007A90A_9606",
+            "URS00021D59F7_9606",
+            "URS000027A98A_9606",
+            "URS00021CE851_9606",
+            "URS000080DE76_9606",
+            "URS00006C133C_9606",
+            "URS0002F10445_9606",
+            "URS0000418239_9606",
+            "URS0000505E42_9606",
+            "URS0000005270_9606",
+            "URS000038D768_9606",
+            "URS00005A4CE1_9606",
+            "URS00003516B6_9606"
+          ],
+          "baseMean_pI_min": 73.5135017720853,
+          "baseMean_pI_max": 12915.4591024893
+        },
+        "files": {
+          "positive.fa": {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-rna-motif-inputs/positive.fa",
+            "bytes": 1676,
+            "sha256": "c17b32f32c521fa57ec21ce331ea195318ee370d7f169bd85b456e392f5efb2e"
+          },
+          "control.fa": {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-rna-motif-inputs/control.fa",
+            "bytes": 11986,
+            "sha256": "fe128a39b40b8a4f6127b6fb6947e7ff73f7c07467fa77a9e9f266b9d5314645"
+          },
+          "annotations.tsv": {
+            "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-rna-motif-inputs/annotations.tsv",
+            "bytes": 6985,
+            "sha256": "d8e4149e783f8423902caeb20f5c674b4b163c8ef3a5156aeded6709a6c67ef5"
+          }
+        },
+        "summary": {
+          "positive_lengths": {
+            "URS0000000A8C_9606": 88,
+            "URS000034A3BC_9606": 187,
+            "URS00003DAB0C_9606": 69,
+            "URS00003EE995_9606": 188,
+            "URS000053962A_9606": 217,
+            "URS0000634EB5_9606": 132,
+            "URS00006A3E7F_9606": 191,
+            "URS00006D1C46_9606": 191,
+            "URS00007383EE_9606": 71,
+            "URS000231198C_9606": 119
+          },
+          "control_length_min": 62,
+          "control_length_max": 975
+        }
+      },
+      "first_attempt": {
+        "exit_code": 1,
+        "failure": "Error: Motif analysis is unavailable; missing executables: ame, fimo, streme",
+        "classification": "wrapper PATH omitted materialized test-root ame/fimo/streme; all three executables existed",
+        "log": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-rna-motif.stderr",
+        "output_plan": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/rpal-rna-motif-951fecf/.plan"
+      },
+      "retry": {
+        "exit_code": 0,
+        "wall_seconds": 11.84,
+        "cpu_percent": 91,
+        "max_rss_kib": 124308,
+        "time_file": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-rna-motif-r2.time",
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-rna-motif-r2.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-rna-motif-r2.stderr",
+        "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    372G   1000G   1000G           1451k       0       0        \n"
+      },
+      "summary": {
+        "positive": 10,
+        "positive_analyzed": 10,
+        "control": 100,
+        "control_analyzed": 100,
+        "input_sequences": 110
+      },
+      "method_results": {
+        "ame_entries": 105,
+        "ame_significant": 0,
+        "fimo_entries": 599,
+        "fimo_significant": 0,
+        "streme_motifs": 5,
+        "streme_significant": 0,
+        "hit_total": 1255
+      },
+      "interpretation": "Tool execution and output contracts passed. No AME/FIMO/STREME motif met the package significance threshold on the 10 real rPAL candidates versus 100 deterministic expressed non-candidate controls; this is recorded as a no-signal result, not a tool failure."
+    }
+  },
+  "resources": {
+    "limits": {
+      "per_task_cpu_hard": 8,
+      "per_task_cpu_observed_max_percent_of_one_core": 378,
+      "per_task_max_rss_kib_observed": 19770876,
+      "account_cpu_limit": 48,
+      "account_memory_gib_limit": 200,
+      "quota_limit_gib": 1000
+    },
+    "execution": {
+      "serial": true,
+      "configured_threads_by_scenario": {
+        "cell21_human_h9": 4,
+        "general_dog": 2,
+        "general_chicken": 2,
+        "rpal_human_293t": 2,
+        "merr_human": 4,
+        "ont_human": 4,
+        "ev_human": 4,
+        "wga_mouse_cell24": 4
+      }
+    },
+    "final_snapshot": {
+      "timestamp": "2026-12-24T23:32:58+08:00",
+      "quota_raw": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    425G   1000G   1000G           1454k       0       0",
+      "quota_used_gib": 425,
+      "quota_limit_gib": 1000,
+      "quota_available_gib": 575,
+      "test_root_du_bytes": 313814546631,
+      "run_root_du_bytes": 90871336063,
+      "active_science_processes": [],
+      "resource_sampler_process": "449873       1 S     0.0 17060    09:32:46 python3         python3 /home/data/t120455/tmp/glycornascout-test/logs/resource-sampler-v2.py"
+    },
+    "cleanup": {
+      "test_root_retained": true,
+      "run_root_retained": true,
+      "deleted_paths": [],
+      "note": "All test-root evidence, failed attempts, caches and outputs were retained. No cleanup was performed in this follow-up."
+    }
+  },
+  "limitations": [
+    "Human H9, rPAL, WGA, Dog and Chicken used real FASTQ prefixes (100,000 reads per H9/rPAL run, 500,000 per WGA library, 20,000 per Dog/Chicken library), not full production FASTQ libraries; results are prefix-level full-reference results.",
+    "MERR HRP-seq completed committed with zero candidates under its native truth-flag selection rule; the zero-candidate outcome is not a failed execution and is retained with QC and export evidence.",
+    "Eptesicus fuscus Auto-build returned the real missing-source boundary and generated editable templates; no matching real complete bat reference plus real bat FASTQ manual-recovery run was available, so the earlier manual case remains synthetic technical evidence only.",
+    "Human/Dog/Chicken Auto-build reference downloads/builds were produced with earlier wheel 0e1757c (SHA-256 303f9c...91498); the real FASTQ downstream runs used wheel 951fecf (SHA-256 d738a5...cbe40) and bind the exact same reference ZIP SHA-256 values.",
+    "Chicken public-export files were verified from existing installed-CLI exports and compared to sealed public outputs; its consumption receipt does not record per-export exit codes, while the other seven scenarios record exit 0 for all eight exports.",
+    "No full production-library FASTQ rerun, no reference rebuild/download, no formal Web/MongoDB/production reference change, and no push/tag/Release/Pages/PyPI/TestPyPI/Bioconda action occurred in this follow-up."
+  ],
+  "provenance_receipts": {
+    "reference_and_fastq_verification": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/reference-and-fastq-verification.json",
+    "fastq_slice_source_map": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/fastq-slice-source-map.json",
+    "stage_receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/independent-real-data-full-reference-stage-951fecf-20261224.json",
+    "public_consumption_directory": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts"
+  }
+}

@@ -27,6 +27,12 @@ Current stages:
    tools.
 8. `08-motif-downstream`: H9 site-window Motif analysis from the completed
    human RT-stop result after the repeat-segment resolution fix.
+9. `09-real-data-full-reference`: independent-server final acceptance on
+   `biotree_tang_12` with the installed 0.1.1 wheel, eight real FASTQ
+   prefix/full-reference scenarios, public export verification, Auto-build
+   identity binding and real-result advanced tools. The final receipt is
+   `result/independent-real-data-full-reference-final-951fecf-20261224.{json,md}`
+   and the machine-readable copy is also under `audit-receipts/`.
 
 The consolidated evaluation report is in
 `docs/real-world-end-to-end-evaluation.md`, with a cleanup receipt in

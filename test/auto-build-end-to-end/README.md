@@ -122,3 +122,16 @@ was run serially with four threads. The test root
   PyPI/TestPyPI/Bioconda publication, Pages deployment, formal Web change, database
   change, production reference change, or repeat FASTQ run occurred.
 - Human empty-cache cold start (`0e1757c` installed wheel): a fresh isolated HOME/XDG/reference directory with zero pre-existing files performed the normal `reference --workflow "GlycoRNA RT-stop mapping" --species human --download` entry and verified all 13 official sources (`2,492,069,288 B`, 0 mismatches), then completed `--build --offline` with 16 role hashes matching the prior audit. The build-phase `reused` Dfam status denotes same-run cache reuse: the Dfam file was born in the isolated HOME four seconds after download start, its SHA-256 matched the pinned value, and no Dfam data is present in the installed wheel. A fresh-method-cache probe captured the download-phase receipt (`downloaded`, 30,902,108 B, HTTP 206 resume after transport loss) before its build changed the record to `reused`. See `audit-receipts/independent-autobuild-human-empty-coldstart-0e1757c-20261224.{json,md}` and its mirror under `main/05-fixed-method-source/result/`; no FASTQ or identify rerun occurred.
+
+## Real-data downstream binding follow-up
+
+The retained independent-server final receipt
+`audit-receipts/independent-real-data-full-reference-final-951fecf-20261224.{json,md}`
+binds the exact Human, Dog and Chicken Auto-build reference ZIP SHA-256 values
+above to real FASTQ downstream runs executed with wheel `951fecf`
+(SHA-256 `d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40`).
+It records 3,095 Human H9 candidates, 444 Dog and 234 Chicken General
+abundance candidates with direct genomic annotations, all eight public export
+verifications, and the current-wheel Eptesicus fuscus missing-source boundary.
+No reference download/build or FASTQ was repeated for that binding check; the
+earlier synthetic bat manual fixture remains technical evidence only.
