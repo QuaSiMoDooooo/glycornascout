@@ -1,0 +1,585 @@
+{
+  "commit": "951fecf",
+  "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+  "module": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/lib/python3.12/site-packages/glycornascout/__init__.py",
+  "version": "0.1.1",
+  "source_retests": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-6326b0f",
+  "retests": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r1",
+  "python": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/python",
+  "started_epoch": 1798095330.6405694,
+  "scenarios": {
+    "spcgrna-bundle": {
+      "task": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r1/spcgrna-bundle",
+      "source": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-6326b0f/spcgrna-bundle",
+      "elapsed_seconds": 4.893,
+      "before_quality": {
+        "total": 1209,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 499,
+        "with_rna_reference_only": 2,
+        "without_location": 708,
+        "with_alternate_names": 0
+      },
+      "after_quality": {
+        "total": 1209,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 1207,
+        "with_rna_reference_only": 2,
+        "without_location": 0,
+        "with_alternate_names": 0
+      },
+      "expected_quality": {
+        "with_genomic_location": 1207,
+        "with_rna_reference_only": 2,
+        "without_location": 0
+      },
+      "internal_counts": {
+        "total": 1209,
+        "genomic": 1207,
+        "rna_reference_only": 2,
+        "without_location": 0
+      },
+      "public_counts": {
+        "total": 1209,
+        "genomic": 1207,
+        "rna_reference_only": 2,
+        "without_location": 0
+      },
+      "candidate_rows": 1209,
+      "qc_internal_rows": 2,
+      "qc_public_rows": 0,
+      "candidate_annotation_key_mismatches": [],
+      "native_quantitative_files_unchanged": true,
+      "alignment_payload_unchanged_excluding_signature": true,
+      "public_files_changed": [
+        "candidate-annotations.json",
+        "candidates.tsv"
+      ],
+      "public_artifacts_unchanged_except_expected": true,
+      "exports": {
+        "candidates": {
+          "path": "spcgrna-bundle/exports-e9324d0/candidates.tsv",
+          "bytes": 480918,
+          "sha256": "f924c58056e4b033472677588ce846d33070e51ef9072bc98972399aa839c27d"
+        },
+        "evidence": {
+          "path": "spcgrna-bundle/exports-e9324d0/evidence.tsv",
+          "bytes": 296929,
+          "sha256": "c481e75efc100fee06fb8adb267781b911f0840b321f70af2a7abdba602e7072"
+        },
+        "samples": {
+          "path": "spcgrna-bundle/exports-e9324d0/samples.tsv",
+          "bytes": 132,
+          "sha256": "d25d90007d3aa6bd7bf0d998801ed1bfa2bc92730481faef14083a0359d0b0a2"
+        },
+        "alignment": {
+          "path": "spcgrna-bundle/exports-e9324d0/alignment.tsv",
+          "bytes": 655,
+          "sha256": "92ed1399c4887d180536921671667ea087b6698244c43d141fe78cdf54ab43c8"
+        },
+        "annotations": {
+          "path": "spcgrna-bundle/exports-e9324d0/annotations.json",
+          "bytes": 2654509,
+          "sha256": "1bd631d5f1b65feb8f1cc111375973ef8c2d8fb029b9cfe578ab9b768efdc6cf"
+        },
+        "distribution": {
+          "path": "spcgrna-bundle/exports-e9324d0/distribution.json",
+          "bytes": 1843,
+          "sha256": "2757899ecba894f2b0abc26b7b04d56c2e796e0456025ab81107bf66e1ffb7bf"
+        },
+        "reproduction": {
+          "path": "spcgrna-bundle/exports-e9324d0/reproduction.json",
+          "bytes": 1058,
+          "sha256": "082c78abacc8914cecf0c44cfb6f3c937d82728e15f3382351735ba2d0681c5e"
+        },
+        "native": {
+          "path": "spcgrna-bundle/exports-e9324d0/native.tar.gz",
+          "bytes": 82589,
+          "sha256": "42c51e4eb90d2ccfe6c456b158196d16ff08731c3784482308e76caaf727e5f6"
+        }
+      },
+      "receipt_artifacts": {
+        "candidates": {
+          "path": "analysis/public/candidates.tsv",
+          "sha256": "f924c58056e4b033472677588ce846d33070e51ef9072bc98972399aa839c27d",
+          "bytes": 480918,
+          "rows": 1209
+        },
+        "evidence": {
+          "path": "analysis/public/evidence.tsv",
+          "sha256": "c481e75efc100fee06fb8adb267781b911f0840b321f70af2a7abdba602e7072",
+          "bytes": 296929,
+          "rows": 1209
+        },
+        "annotations": {
+          "path": "analysis/public/candidate-annotations.json",
+          "sha256": "1bd631d5f1b65feb8f1cc111375973ef8c2d8fb029b9cfe578ab9b768efdc6cf",
+          "bytes": 2654509,
+          "records": 1209
+        },
+        "sections": {
+          "path": "analysis/public/result-sections.json",
+          "sha256": "2c9fe4459fb87288bd7f21cb584848f578c9183bb7b7ee591bf210d55588a51b",
+          "bytes": 15232
+        },
+        "distribution": {
+          "path": "analysis/public/rna-distribution.json",
+          "sha256": "2757899ecba894f2b0abc26b7b04d56c2e796e0456025ab81107bf66e1ffb7bf",
+          "bytes": 1843
+        },
+        "samples": {
+          "path": "analysis/public/samples.tsv",
+          "sha256": "d25d90007d3aa6bd7bf0d998801ed1bfa2bc92730481faef14083a0359d0b0a2",
+          "bytes": 132,
+          "rows": 2
+        },
+        "alignment": {
+          "path": "analysis/public/alignment.tsv",
+          "sha256": "92ed1399c4887d180536921671667ea087b6698244c43d141fe78cdf54ab43c8",
+          "bytes": 655,
+          "rows": 4
+        }
+      },
+      "candidate_contract": {
+        "namespace": "Candidate-NNNNNN",
+        "count": 1209,
+        "first": "Candidate-000001",
+        "last": "Candidate-001209",
+        "ids_sha256": "425ba0d3c8a9f293b2234ce49990854660a32c8eeab525467360621c4d39b298"
+      },
+      "old_annotations_backup": "spcgrna-bundle/analysis/result/candidate-annotations.pre-e9324d0.json",
+      "old_public_backup": "spcgrna-bundle/analysis/public.pre-e9324d0",
+      "old_receipt_backup": "spcgrna-bundle/glycornascout-run.pre-e9324d0.json"
+    },
+    "spcgrna-root": {
+      "task": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r1/spcgrna-root",
+      "source": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-6326b0f/spcgrna-root",
+      "elapsed_seconds": 4.127,
+      "before_quality": {
+        "total": 1209,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 499,
+        "with_rna_reference_only": 2,
+        "without_location": 708,
+        "with_alternate_names": 0
+      },
+      "after_quality": {
+        "total": 1209,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 1207,
+        "with_rna_reference_only": 2,
+        "without_location": 0,
+        "with_alternate_names": 0
+      },
+      "expected_quality": {
+        "with_genomic_location": 1207,
+        "with_rna_reference_only": 2,
+        "without_location": 0
+      },
+      "internal_counts": {
+        "total": 1209,
+        "genomic": 1207,
+        "rna_reference_only": 2,
+        "without_location": 0
+      },
+      "public_counts": {
+        "total": 1209,
+        "genomic": 1207,
+        "rna_reference_only": 2,
+        "without_location": 0
+      },
+      "candidate_rows": 1209,
+      "qc_internal_rows": 2,
+      "qc_public_rows": 0,
+      "candidate_annotation_key_mismatches": [],
+      "native_quantitative_files_unchanged": true,
+      "alignment_payload_unchanged_excluding_signature": true,
+      "public_files_changed": [
+        "candidate-annotations.json",
+        "candidates.tsv"
+      ],
+      "public_artifacts_unchanged_except_expected": true,
+      "exports": {
+        "candidates": {
+          "path": "spcgrna-root/exports-e9324d0/candidates.tsv",
+          "bytes": 480918,
+          "sha256": "f924c58056e4b033472677588ce846d33070e51ef9072bc98972399aa839c27d"
+        },
+        "evidence": {
+          "path": "spcgrna-root/exports-e9324d0/evidence.tsv",
+          "bytes": 296929,
+          "sha256": "c481e75efc100fee06fb8adb267781b911f0840b321f70af2a7abdba602e7072"
+        },
+        "samples": {
+          "path": "spcgrna-root/exports-e9324d0/samples.tsv",
+          "bytes": 132,
+          "sha256": "d25d90007d3aa6bd7bf0d998801ed1bfa2bc92730481faef14083a0359d0b0a2"
+        },
+        "alignment": {
+          "path": "spcgrna-root/exports-e9324d0/alignment.tsv",
+          "bytes": 655,
+          "sha256": "92ed1399c4887d180536921671667ea087b6698244c43d141fe78cdf54ab43c8"
+        },
+        "annotations": {
+          "path": "spcgrna-root/exports-e9324d0/annotations.json",
+          "bytes": 2654509,
+          "sha256": "1bd631d5f1b65feb8f1cc111375973ef8c2d8fb029b9cfe578ab9b768efdc6cf"
+        },
+        "distribution": {
+          "path": "spcgrna-root/exports-e9324d0/distribution.json",
+          "bytes": 1843,
+          "sha256": "2757899ecba894f2b0abc26b7b04d56c2e796e0456025ab81107bf66e1ffb7bf"
+        },
+        "reproduction": {
+          "path": "spcgrna-root/exports-e9324d0/reproduction.json",
+          "bytes": 1058,
+          "sha256": "082c78abacc8914cecf0c44cfb6f3c937d82728e15f3382351735ba2d0681c5e"
+        },
+        "native": {
+          "path": "spcgrna-root/exports-e9324d0/native.tar.gz",
+          "bytes": 82593,
+          "sha256": "d84d4dbf2e5458e6124c8c03be84c05b13afc21b4dd24b5a0c51407018ed0f40"
+        }
+      },
+      "receipt_artifacts": {
+        "candidates": {
+          "path": "analysis/public/candidates.tsv",
+          "sha256": "f924c58056e4b033472677588ce846d33070e51ef9072bc98972399aa839c27d",
+          "bytes": 480918,
+          "rows": 1209
+        },
+        "evidence": {
+          "path": "analysis/public/evidence.tsv",
+          "sha256": "c481e75efc100fee06fb8adb267781b911f0840b321f70af2a7abdba602e7072",
+          "bytes": 296929,
+          "rows": 1209
+        },
+        "annotations": {
+          "path": "analysis/public/candidate-annotations.json",
+          "sha256": "1bd631d5f1b65feb8f1cc111375973ef8c2d8fb029b9cfe578ab9b768efdc6cf",
+          "bytes": 2654509,
+          "records": 1209
+        },
+        "sections": {
+          "path": "analysis/public/result-sections.json",
+          "sha256": "2c9fe4459fb87288bd7f21cb584848f578c9183bb7b7ee591bf210d55588a51b",
+          "bytes": 15232
+        },
+        "distribution": {
+          "path": "analysis/public/rna-distribution.json",
+          "sha256": "2757899ecba894f2b0abc26b7b04d56c2e796e0456025ab81107bf66e1ffb7bf",
+          "bytes": 1843
+        },
+        "samples": {
+          "path": "analysis/public/samples.tsv",
+          "sha256": "d25d90007d3aa6bd7bf0d998801ed1bfa2bc92730481faef14083a0359d0b0a2",
+          "bytes": 132,
+          "rows": 2
+        },
+        "alignment": {
+          "path": "analysis/public/alignment.tsv",
+          "sha256": "92ed1399c4887d180536921671667ea087b6698244c43d141fe78cdf54ab43c8",
+          "bytes": 655,
+          "rows": 4
+        }
+      },
+      "candidate_contract": {
+        "namespace": "Candidate-NNNNNN",
+        "count": 1209,
+        "first": "Candidate-000001",
+        "last": "Candidate-001209",
+        "ids_sha256": "425ba0d3c8a9f293b2234ce49990854660a32c8eeab525467360621c4d39b298"
+      },
+      "old_annotations_backup": "spcgrna-root/analysis/result/candidate-annotations.pre-e9324d0.json",
+      "old_public_backup": "spcgrna-root/analysis/public.pre-e9324d0",
+      "old_receipt_backup": "spcgrna-root/glycornascout-run.pre-e9324d0.json"
+    },
+    "tnorna-bundle": {
+      "task": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r1/tnorna-bundle",
+      "source": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-6326b0f/tnorna-bundle",
+      "elapsed_seconds": 4.068,
+      "before_quality": {
+        "total": 1183,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 473,
+        "with_rna_reference_only": 2,
+        "without_location": 708,
+        "with_alternate_names": 0
+      },
+      "after_quality": {
+        "total": 1183,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 1181,
+        "with_rna_reference_only": 2,
+        "without_location": 0,
+        "with_alternate_names": 0
+      },
+      "expected_quality": {
+        "with_genomic_location": 1181,
+        "with_rna_reference_only": 2,
+        "without_location": 0
+      },
+      "internal_counts": {
+        "total": 1183,
+        "genomic": 1181,
+        "rna_reference_only": 2,
+        "without_location": 0
+      },
+      "public_counts": {
+        "total": 1183,
+        "genomic": 1181,
+        "rna_reference_only": 2,
+        "without_location": 0
+      },
+      "candidate_rows": 1183,
+      "qc_internal_rows": 2,
+      "qc_public_rows": 0,
+      "candidate_annotation_key_mismatches": [],
+      "native_quantitative_files_unchanged": true,
+      "alignment_payload_unchanged_excluding_signature": true,
+      "public_files_changed": [
+        "candidate-annotations.json",
+        "candidates.tsv"
+      ],
+      "public_artifacts_unchanged_except_expected": true,
+      "exports": {
+        "candidates": {
+          "path": "tnorna-bundle/exports-e9324d0/candidates.tsv",
+          "bytes": 474023,
+          "sha256": "dbc5f37642a0a33e10fd8269e8a9ea11c37d801ce1874c618b71736d1c061f1f"
+        },
+        "evidence": {
+          "path": "tnorna-bundle/exports-e9324d0/evidence.tsv",
+          "bytes": 290527,
+          "sha256": "a1eeb6dd023740f45d78a678a32961d591583540ae5b966d29ddde61794f0655"
+        },
+        "samples": {
+          "path": "tnorna-bundle/exports-e9324d0/samples.tsv",
+          "bytes": 132,
+          "sha256": "4a9f2b94b6eafc666ee7971a240b38f206bad9ba3a74beab0617d00b87ca74cc"
+        },
+        "alignment": {
+          "path": "tnorna-bundle/exports-e9324d0/alignment.tsv",
+          "bytes": 654,
+          "sha256": "1e91782d042bc3b7013fcec78f2359c8ffa2935ceb17b4235202ca2eac65bebd"
+        },
+        "annotations": {
+          "path": "tnorna-bundle/exports-e9324d0/annotations.json",
+          "bytes": 2634274,
+          "sha256": "4281973dcc47806de83c91b66cc105e781dc89a02e9889c3dbfc850a609fa5ab"
+        },
+        "distribution": {
+          "path": "tnorna-bundle/exports-e9324d0/distribution.json",
+          "bytes": 1841,
+          "sha256": "1cfda69343095131440ebf930af705e409ce5bcba3401dd01af14baed86d32c4"
+        },
+        "reproduction": {
+          "path": "tnorna-bundle/exports-e9324d0/reproduction.json",
+          "bytes": 1072,
+          "sha256": "82c88ada8d829e93cbabc4dc9053c663420f463853e8a8d32e7839b7bc5341b8"
+        },
+        "native": {
+          "path": "tnorna-bundle/exports-e9324d0/native.tar.gz",
+          "bytes": 80952,
+          "sha256": "ed24c065aa54f76b9856a73056496e8db925616f9e563e15fba4a72baf233859"
+        }
+      },
+      "receipt_artifacts": {
+        "candidates": {
+          "path": "analysis/public/candidates.tsv",
+          "sha256": "dbc5f37642a0a33e10fd8269e8a9ea11c37d801ce1874c618b71736d1c061f1f",
+          "bytes": 474023,
+          "rows": 1183
+        },
+        "evidence": {
+          "path": "analysis/public/evidence.tsv",
+          "sha256": "a1eeb6dd023740f45d78a678a32961d591583540ae5b966d29ddde61794f0655",
+          "bytes": 290527,
+          "rows": 1183
+        },
+        "annotations": {
+          "path": "analysis/public/candidate-annotations.json",
+          "sha256": "4281973dcc47806de83c91b66cc105e781dc89a02e9889c3dbfc850a609fa5ab",
+          "bytes": 2634274,
+          "records": 1183
+        },
+        "sections": {
+          "path": "analysis/public/result-sections.json",
+          "sha256": "7f198e46a725961cd0ce9ae078160b1cb000002f564699530420e3f1ec363e27",
+          "bytes": 15230
+        },
+        "distribution": {
+          "path": "analysis/public/rna-distribution.json",
+          "sha256": "1cfda69343095131440ebf930af705e409ce5bcba3401dd01af14baed86d32c4",
+          "bytes": 1841
+        },
+        "samples": {
+          "path": "analysis/public/samples.tsv",
+          "sha256": "4a9f2b94b6eafc666ee7971a240b38f206bad9ba3a74beab0617d00b87ca74cc",
+          "bytes": 132,
+          "rows": 2
+        },
+        "alignment": {
+          "path": "analysis/public/alignment.tsv",
+          "sha256": "1e91782d042bc3b7013fcec78f2359c8ffa2935ceb17b4235202ca2eac65bebd",
+          "bytes": 654,
+          "rows": 4
+        }
+      },
+      "candidate_contract": {
+        "namespace": "Candidate-NNNNNN",
+        "count": 1183,
+        "first": "Candidate-000001",
+        "last": "Candidate-001183",
+        "ids_sha256": "8c524b2bccb088d19aa3ca0747a596e531e0f8f7db7513e4fddea3944411795b"
+      },
+      "old_annotations_backup": "tnorna-bundle/analysis/result/candidate-annotations.pre-e9324d0.json",
+      "old_public_backup": "tnorna-bundle/analysis/public.pre-e9324d0",
+      "old_receipt_backup": "tnorna-bundle/glycornascout-run.pre-e9324d0.json"
+    },
+    "tnorna-root": {
+      "task": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r1/tnorna-root",
+      "source": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-6326b0f/tnorna-root",
+      "elapsed_seconds": 4.064,
+      "before_quality": {
+        "total": 1183,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 473,
+        "with_rna_reference_only": 2,
+        "without_location": 708,
+        "with_alternate_names": 0
+      },
+      "after_quality": {
+        "total": 1183,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 1181,
+        "with_rna_reference_only": 2,
+        "without_location": 0,
+        "with_alternate_names": 0
+      },
+      "expected_quality": {
+        "with_genomic_location": 1181,
+        "with_rna_reference_only": 2,
+        "without_location": 0
+      },
+      "internal_counts": {
+        "total": 1183,
+        "genomic": 1181,
+        "rna_reference_only": 2,
+        "without_location": 0
+      },
+      "public_counts": {
+        "total": 1183,
+        "genomic": 1181,
+        "rna_reference_only": 2,
+        "without_location": 0
+      },
+      "candidate_rows": 1183,
+      "qc_internal_rows": 2,
+      "qc_public_rows": 0,
+      "candidate_annotation_key_mismatches": [],
+      "native_quantitative_files_unchanged": true,
+      "alignment_payload_unchanged_excluding_signature": true,
+      "public_files_changed": [
+        "candidate-annotations.json",
+        "candidates.tsv"
+      ],
+      "public_artifacts_unchanged_except_expected": true,
+      "exports": {
+        "candidates": {
+          "path": "tnorna-root/exports-e9324d0/candidates.tsv",
+          "bytes": 474023,
+          "sha256": "dbc5f37642a0a33e10fd8269e8a9ea11c37d801ce1874c618b71736d1c061f1f"
+        },
+        "evidence": {
+          "path": "tnorna-root/exports-e9324d0/evidence.tsv",
+          "bytes": 290527,
+          "sha256": "a1eeb6dd023740f45d78a678a32961d591583540ae5b966d29ddde61794f0655"
+        },
+        "samples": {
+          "path": "tnorna-root/exports-e9324d0/samples.tsv",
+          "bytes": 132,
+          "sha256": "4a9f2b94b6eafc666ee7971a240b38f206bad9ba3a74beab0617d00b87ca74cc"
+        },
+        "alignment": {
+          "path": "tnorna-root/exports-e9324d0/alignment.tsv",
+          "bytes": 654,
+          "sha256": "1e91782d042bc3b7013fcec78f2359c8ffa2935ceb17b4235202ca2eac65bebd"
+        },
+        "annotations": {
+          "path": "tnorna-root/exports-e9324d0/annotations.json",
+          "bytes": 2634274,
+          "sha256": "4281973dcc47806de83c91b66cc105e781dc89a02e9889c3dbfc850a609fa5ab"
+        },
+        "distribution": {
+          "path": "tnorna-root/exports-e9324d0/distribution.json",
+          "bytes": 1841,
+          "sha256": "1cfda69343095131440ebf930af705e409ce5bcba3401dd01af14baed86d32c4"
+        },
+        "reproduction": {
+          "path": "tnorna-root/exports-e9324d0/reproduction.json",
+          "bytes": 1072,
+          "sha256": "82c88ada8d829e93cbabc4dc9053c663420f463853e8a8d32e7839b7bc5341b8"
+        },
+        "native": {
+          "path": "tnorna-root/exports-e9324d0/native.tar.gz",
+          "bytes": 80973,
+          "sha256": "3feb65cb9410daa61e78e5300f18b7aa1da690dab38e4667722f9632797ed14f"
+        }
+      },
+      "receipt_artifacts": {
+        "candidates": {
+          "path": "analysis/public/candidates.tsv",
+          "sha256": "dbc5f37642a0a33e10fd8269e8a9ea11c37d801ce1874c618b71736d1c061f1f",
+          "bytes": 474023,
+          "rows": 1183
+        },
+        "evidence": {
+          "path": "analysis/public/evidence.tsv",
+          "sha256": "a1eeb6dd023740f45d78a678a32961d591583540ae5b966d29ddde61794f0655",
+          "bytes": 290527,
+          "rows": 1183
+        },
+        "annotations": {
+          "path": "analysis/public/candidate-annotations.json",
+          "sha256": "4281973dcc47806de83c91b66cc105e781dc89a02e9889c3dbfc850a609fa5ab",
+          "bytes": 2634274,
+          "records": 1183
+        },
+        "sections": {
+          "path": "analysis/public/result-sections.json",
+          "sha256": "7f198e46a725961cd0ce9ae078160b1cb000002f564699530420e3f1ec363e27",
+          "bytes": 15230
+        },
+        "distribution": {
+          "path": "analysis/public/rna-distribution.json",
+          "sha256": "1cfda69343095131440ebf930af705e409ce5bcba3401dd01af14baed86d32c4",
+          "bytes": 1841
+        },
+        "samples": {
+          "path": "analysis/public/samples.tsv",
+          "sha256": "4a9f2b94b6eafc666ee7971a240b38f206bad9ba3a74beab0617d00b87ca74cc",
+          "bytes": 132,
+          "rows": 2
+        },
+        "alignment": {
+          "path": "analysis/public/alignment.tsv",
+          "sha256": "1e91782d042bc3b7013fcec78f2359c8ffa2935ceb17b4235202ca2eac65bebd",
+          "bytes": 654,
+          "rows": 4
+        }
+      },
+      "candidate_contract": {
+        "namespace": "Candidate-NNNNNN",
+        "count": 1183,
+        "first": "Candidate-000001",
+        "last": "Candidate-001183",
+        "ids_sha256": "8c524b2bccb088d19aa3ca0747a596e531e0f8f7db7513e4fddea3944411795b"
+      },
+      "old_annotations_backup": "tnorna-root/analysis/result/candidate-annotations.pre-e9324d0.json",
+      "old_public_backup": "tnorna-root/analysis/public.pre-e9324d0",
+      "old_receipt_backup": "tnorna-root/glycornascout-run.pre-e9324d0.json"
+    }
+  },
+  "elapsed_seconds": 17.153
+}

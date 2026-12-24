@@ -1,0 +1,1172 @@
+{
+  "contract": "independent-server-public-result-consumption-v1",
+  "verified_at": "2026-12-24T15:32:05+0800",
+  "wheel": {
+    "version": "0.1.1",
+    "sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40"
+  },
+  "python_executable": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/python",
+  "package_import": "/home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/lib/python3.12/site-packages/glycornascout/__init__.py",
+  "working_directory": "/home/data/t120455",
+  "environment": {
+    "PYTHONPATH": "",
+    "PYTHONNOUSERSITE": "",
+    "GLYCORNASCOUT_HOME": "",
+    "GLYCORNASCOUT_TOOL_PREFIX": ""
+  },
+  "scenarios": {
+    "merr": {
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/merr-subsetsource-r2",
+      "workflow": "MERR-HRP-seq",
+      "run_status": "committed",
+      "state_status": "committed",
+      "candidate_count": 1,
+      "candidate_rna_types": {
+        "protein_coding": 1
+      },
+      "candidate_ids_first_last": [
+        "Candidate-000001",
+        "Candidate-000001"
+      ],
+      "annotation_candidates": 1,
+      "location_status": {
+        "available": 1
+      },
+      "annotation_status": {
+        "available": 1
+      },
+      "with_genomic_intervals": 1,
+      "with_reference_intervals": 0,
+      "missing_location_reasons": {},
+      "location_kind": {
+        "rna_reference": 1
+      },
+      "distribution": {
+        "aligned_read_status": "available",
+        "aligned_read_unit": "assigned_counts",
+        "aligned_read_title": "Assigned counts by RNA category",
+        "selected_total": 16,
+        "final_rna_categories": [
+          {
+            "name": "protein_coding",
+            "value": 1
+          }
+        ],
+        "aligned_read_categories": [
+          {
+            "name": "protein_coding",
+            "value": 16
+          }
+        ],
+        "sample_count": 8
+      },
+      "sections_keys": [
+        "alignment",
+        "comparisons",
+        "evidence",
+        "qc",
+        "samples"
+      ],
+      "reproduction": {
+        "workflow": "MERR-HRP-seq",
+        "species": "human",
+        "assembly": "GRCh38.p14",
+        "records": [
+          "config.json",
+          "effective.json",
+          "glycornascout-run.json",
+          "reference-build.json"
+        ]
+      },
+      "quantification": [
+        {
+          "path": "analysis/groups/group-human_small/analysis/native/samples/SRR23851074/quantification.json",
+          "sample": "SRR23851074",
+          "features": 6460,
+          "count_sum": 422,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "__alignment_not_unique",
+            "__ambiguous",
+            "__no_feature",
+            "__not_aligned",
+            "__too_low_aQual"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {
+            "__no_feature": 555,
+            "__ambiguous": 19,
+            "__too_low_aQual": 521,
+            "__not_aligned": 93536,
+            "__alignment_not_unique": 4947
+          }
+        },
+        {
+          "path": "analysis/groups/group-human_small/analysis/native/samples/SRR23851075/quantification.json",
+          "sample": "SRR23851075",
+          "features": 6460,
+          "count_sum": 963,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "__alignment_not_unique",
+            "__ambiguous",
+            "__no_feature",
+            "__not_aligned",
+            "__too_low_aQual"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {
+            "__no_feature": 4392,
+            "__ambiguous": 44,
+            "__too_low_aQual": 981,
+            "__not_aligned": 86943,
+            "__alignment_not_unique": 6677
+          }
+        },
+        {
+          "path": "analysis/groups/group-human_small/analysis/native/samples/SRR23851077/quantification.json",
+          "sample": "SRR23851077",
+          "features": 6460,
+          "count_sum": 257,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "__alignment_not_unique",
+            "__ambiguous",
+            "__no_feature",
+            "__not_aligned",
+            "__too_low_aQual"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {
+            "__no_feature": 447,
+            "__ambiguous": 21,
+            "__too_low_aQual": 443,
+            "__not_aligned": 93531,
+            "__alignment_not_unique": 5301
+          }
+        },
+        {
+          "path": "analysis/groups/group-human_small/analysis/native/samples/SRR23851078/quantification.json",
+          "sample": "SRR23851078",
+          "features": 6460,
+          "count_sum": 2314,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "__alignment_not_unique",
+            "__ambiguous",
+            "__no_feature",
+            "__not_aligned",
+            "__too_low_aQual"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {
+            "__no_feature": 2642,
+            "__ambiguous": 237,
+            "__too_low_aQual": 2724,
+            "__not_aligned": 51484,
+            "__alignment_not_unique": 40599
+          }
+        },
+        {
+          "path": "analysis/groups/group-human_total/analysis/native/samples/SRR23851073/quantification.json",
+          "sample": "SRR23851073",
+          "features": 6460,
+          "count_sum": 2752,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "__alignment_not_unique",
+            "__ambiguous",
+            "__no_feature",
+            "__not_aligned",
+            "__too_low_aQual"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {
+            "__no_feature": 3220,
+            "__ambiguous": 131,
+            "__too_low_aQual": 4171,
+            "__not_aligned": 5885,
+            "__alignment_not_unique": 83841
+          }
+        },
+        {
+          "path": "analysis/groups/group-human_total/analysis/native/samples/SRR23851082/quantification.json",
+          "sample": "SRR23851082",
+          "features": 6460,
+          "count_sum": 2381,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "__alignment_not_unique",
+            "__ambiguous",
+            "__no_feature",
+            "__not_aligned",
+            "__too_low_aQual"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {
+            "__no_feature": 3792,
+            "__ambiguous": 290,
+            "__too_low_aQual": 8273,
+            "__not_aligned": 27115,
+            "__alignment_not_unique": 58149
+          }
+        },
+        {
+          "path": "analysis/groups/group-human_total/analysis/native/samples/SRR23851083/quantification.json",
+          "sample": "SRR23851083",
+          "features": 6460,
+          "count_sum": 2682,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "__alignment_not_unique",
+            "__ambiguous",
+            "__no_feature",
+            "__not_aligned",
+            "__too_low_aQual"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {
+            "__no_feature": 3508,
+            "__ambiguous": 307,
+            "__too_low_aQual": 7263,
+            "__not_aligned": 26482,
+            "__alignment_not_unique": 59758
+          }
+        },
+        {
+          "path": "analysis/groups/group-human_total/analysis/native/samples/SRR23851085/quantification.json",
+          "sample": "SRR23851085",
+          "features": 6460,
+          "count_sum": 2876,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "__alignment_not_unique",
+            "__ambiguous",
+            "__no_feature",
+            "__not_aligned",
+            "__too_low_aQual"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {
+            "__no_feature": 2501,
+            "__ambiguous": 126,
+            "__too_low_aQual": 3733,
+            "__not_aligned": 6224,
+            "__alignment_not_unique": 84540
+          }
+        }
+      ],
+      "qc_tables": [
+        {
+          "path": "analysis/groups/group-human_small/analysis/result/qc.tsv",
+          "rows": 4,
+          "samples": [
+            "SRR23851078",
+            "SRR23851075",
+            "SRR23851074",
+            "SRR23851077"
+          ],
+          "stages": [
+            "quantification_complete"
+          ]
+        },
+        {
+          "path": "analysis/groups/group-human_total/analysis/result/qc.tsv",
+          "rows": 4,
+          "samples": [
+            "SRR23851073",
+            "SRR23851083",
+            "SRR23851082",
+            "SRR23851085"
+          ],
+          "stages": [
+            "quantification_complete"
+          ]
+        },
+        {
+          "path": "analysis/result/qc.tsv",
+          "rows": 8,
+          "samples": [
+            "SRR23851082",
+            "SRR23851083",
+            "SRR23851085",
+            "SRR23851073",
+            "SRR23851074",
+            "SRR23851075",
+            "SRR23851077",
+            "SRR23851078"
+          ],
+          "stages": [
+            "quantification_complete"
+          ]
+        }
+      ],
+      "exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/candidates.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/candidates.tsv",
+          "size_bytes": 584,
+          "sha256": "66bd12ce3fcbb1ca996aa458a6ca4b8b2c64ef1f3c2e8e0d1c942b65427dec4f",
+          "data_rows": 1,
+          "byte_match_sealed": true
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/evidence.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/evidence.tsv",
+          "size_bytes": 813,
+          "sha256": "9adb297ea92a88eb05e5e16e8b15775c6987b87d1f5dab3e21ea17b69326c263",
+          "data_rows": 1,
+          "byte_match_sealed": true
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/samples.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/samples.tsv",
+          "size_bytes": 372,
+          "sha256": "5e2028804ea054f96293cde8adbd9551f8f646b567b4e511e4a68d6d944823ab",
+          "data_rows": 8,
+          "byte_match_sealed": true
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/alignment.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/alignment.tsv",
+          "size_bytes": 1851,
+          "sha256": "ed4e9e3af27193422cdc33ed9258dffeb03dd6be6068b865227ba05bca296cfe",
+          "data_rows": 16,
+          "byte_match_sealed": true
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/annotations.json",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/annotations.json",
+          "size_bytes": 1513,
+          "sha256": "c1cf834d52ec9db3783f52333bce0cfa26573dfb01458e60fed80c54bdedefd4",
+          "json_type": "dict",
+          "json_keys": [
+            "annotation_quality",
+            "assembly",
+            "candidates",
+            "coordinate_system",
+            "species",
+            "workflow_id"
+          ],
+          "semantic_match_sealed": true
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/distribution.json",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/distribution.json",
+          "size_bytes": 2520,
+          "sha256": "a4cfd85b6f19cb59076a191afda35cf6966b9b3636c21483fe751af65ace4fda",
+          "json_type": "dict",
+          "json_keys": [
+            "aligned_read_categories",
+            "aligned_read_help",
+            "aligned_read_message",
+            "aligned_read_scope",
+            "aligned_read_status",
+            "aligned_read_title",
+            "aligned_read_unit",
+            "final_rna_categories",
+            "samples",
+            "selected_total",
+            "version"
+          ],
+          "semantic_match_sealed": true
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/reproduction.json",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/reproduction.json",
+          "size_bytes": 1513,
+          "sha256": "052dd0f79f55c2531ebf5c13ba162d1bccc0932db673d0ad7b1c7e92228bc677",
+          "json_type": "dict",
+          "json_keys": [
+            "analysis_parameters",
+            "assembly",
+            "comparison_plan",
+            "records",
+            "species",
+            "workflow",
+            "workflow_name"
+          ]
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/native-results.tar.gz",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/merr/native-results.tar.gz",
+          "size_bytes": 232239,
+          "sha256": "f4904c0bb6d4834e5c5cb7e09ce57e92effeb8397a9dde2f9f0fe6f192819eb0",
+          "archive_members": 46,
+          "archive_regular_files": 46
+        }
+      }
+    },
+    "ont": {
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/ont-subsetsource",
+      "workflow": "GalNAz-ONT-glycoRNA-profiling",
+      "run_status": "committed",
+      "state_status": "committed",
+      "candidate_count": 17,
+      "candidate_rna_types": {
+        "lncRNA": 3,
+        "misc_RNA": 7,
+        "rRNA": 4,
+        "rRNA_pseudogene": 1,
+        "snRNA": 2
+      },
+      "candidate_ids_first_last": [
+        "Candidate-000001",
+        "Candidate-000017"
+      ],
+      "annotation_candidates": 17,
+      "location_status": {
+        "available": 17
+      },
+      "annotation_status": {
+        "available": 17
+      },
+      "with_genomic_intervals": 17,
+      "with_reference_intervals": 17,
+      "missing_location_reasons": {},
+      "location_kind": {
+        "rna_reference": 17
+      },
+      "distribution": {
+        "aligned_read_status": "available",
+        "aligned_read_unit": "estimated_reads",
+        "aligned_read_title": "Estimated reads by RNA category",
+        "selected_total": 3603.732,
+        "final_rna_categories": [
+          {
+            "name": "misc_RNA",
+            "value": 7
+          },
+          {
+            "name": "rRNA",
+            "value": 4
+          },
+          {
+            "name": "lncRNA",
+            "value": 3
+          },
+          {
+            "name": "snRNA",
+            "value": 2
+          },
+          {
+            "name": "rRNA_pseudogene",
+            "value": 1
+          }
+        ],
+        "aligned_read_categories": [
+          {
+            "name": "rRNA",
+            "value": 1585.001
+          },
+          {
+            "name": "lncRNA",
+            "value": 1497.414
+          },
+          {
+            "name": "misc_RNA",
+            "value": 275.066
+          },
+          {
+            "name": "rRNA_pseudogene",
+            "value": 201.04
+          },
+          {
+            "name": "snRNA",
+            "value": 45.211
+          }
+        ],
+        "sample_count": 4
+      },
+      "sections_keys": [
+        "alignment",
+        "comparisons",
+        "evidence",
+        "qc",
+        "samples"
+      ],
+      "reproduction": {
+        "workflow": "GalNAz-ONT-glycoRNA-profiling",
+        "species": "human",
+        "assembly": "GRCh38.p14",
+        "records": [
+          "config.json",
+          "effective.json",
+          "glycornascout-run.json",
+          "reference-build.json"
+        ]
+      },
+      "quantification": [
+        {
+          "path": "analysis/native/samples/SRR29728903/quantification.json",
+          "sample": "SRR29728903",
+          "features": 57347,
+          "count_sum": 1990.9980000000003,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "call",
+            "end_time",
+            "eq_class_properties",
+            "frag_dist_length",
+            "frag_length_mean",
+            "frag_length_sd",
+            "gc_bias_correct",
+            "index_decoy_name_hash",
+            "index_decoy_seq_hash",
+            "index_name_hash",
+            "index_name_hash512",
+            "index_seq_hash",
+            "index_seq_hash512",
+            "length_classes",
+            "library_types",
+            "mapping_type",
+            "num_alignments_below_threshold_for_mapped_fragments_vm",
+            "num_bias_bins",
+            "num_bootstraps",
+            "num_decoy_fragments",
+            "num_decoy_targets",
+            "num_dovetail_fragments",
+            "num_eq_classes",
+            "num_fragments_filtered_vm",
+            "num_libraries",
+            "num_mapped",
+            "num_processed",
+            "num_valid_targets",
+            "opt_type",
+            "percent_mapped",
+            "quant_errors",
+            "salmon_version",
+            "samp_type",
+            "seq_bias_correct",
+            "serialized_eq_classes",
+            "start_time"
+          ],
+          "num_processed": 10000,
+          "num_mapped": 1991,
+          "percent_mapped": 19.91,
+          "num_valid_targets": 57347,
+          "markers": {}
+        },
+        {
+          "path": "analysis/native/samples/SRR29728916/quantification.json",
+          "sample": "SRR29728916",
+          "features": 57347,
+          "count_sum": 176.0,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "call",
+            "end_time",
+            "eq_class_properties",
+            "frag_dist_length",
+            "frag_length_mean",
+            "frag_length_sd",
+            "gc_bias_correct",
+            "index_decoy_name_hash",
+            "index_decoy_seq_hash",
+            "index_name_hash",
+            "index_name_hash512",
+            "index_seq_hash",
+            "index_seq_hash512",
+            "length_classes",
+            "library_types",
+            "mapping_type",
+            "num_alignments_below_threshold_for_mapped_fragments_vm",
+            "num_bias_bins",
+            "num_bootstraps",
+            "num_decoy_fragments",
+            "num_decoy_targets",
+            "num_dovetail_fragments",
+            "num_eq_classes",
+            "num_fragments_filtered_vm",
+            "num_libraries",
+            "num_mapped",
+            "num_processed",
+            "num_valid_targets",
+            "opt_type",
+            "percent_mapped",
+            "quant_errors",
+            "salmon_version",
+            "samp_type",
+            "seq_bias_correct",
+            "serialized_eq_classes",
+            "start_time"
+          ],
+          "num_processed": 10000,
+          "num_mapped": 176,
+          "percent_mapped": 1.76,
+          "num_valid_targets": 57347,
+          "markers": {}
+        },
+        {
+          "path": "analysis/native/samples/SRR29728917/quantification.json",
+          "sample": "SRR29728917",
+          "features": 57347,
+          "count_sum": 215.0,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "call",
+            "end_time",
+            "eq_class_properties",
+            "frag_dist_length",
+            "frag_length_mean",
+            "frag_length_sd",
+            "gc_bias_correct",
+            "index_decoy_name_hash",
+            "index_decoy_seq_hash",
+            "index_name_hash",
+            "index_name_hash512",
+            "index_seq_hash",
+            "index_seq_hash512",
+            "length_classes",
+            "library_types",
+            "mapping_type",
+            "num_alignments_below_threshold_for_mapped_fragments_vm",
+            "num_bias_bins",
+            "num_bootstraps",
+            "num_decoy_fragments",
+            "num_decoy_targets",
+            "num_dovetail_fragments",
+            "num_eq_classes",
+            "num_fragments_filtered_vm",
+            "num_libraries",
+            "num_mapped",
+            "num_processed",
+            "num_valid_targets",
+            "opt_type",
+            "percent_mapped",
+            "quant_errors",
+            "salmon_version",
+            "samp_type",
+            "seq_bias_correct",
+            "serialized_eq_classes",
+            "start_time"
+          ],
+          "num_processed": 4835,
+          "num_mapped": 215,
+          "percent_mapped": 4.446742502585315,
+          "num_valid_targets": 57347,
+          "markers": {}
+        },
+        {
+          "path": "analysis/native/samples/SRR29728918/quantification.json",
+          "sample": "SRR29728918",
+          "features": 57347,
+          "count_sum": 1904.0019999999997,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "call",
+            "end_time",
+            "eq_class_properties",
+            "frag_dist_length",
+            "frag_length_mean",
+            "frag_length_sd",
+            "gc_bias_correct",
+            "index_decoy_name_hash",
+            "index_decoy_seq_hash",
+            "index_name_hash",
+            "index_name_hash512",
+            "index_seq_hash",
+            "index_seq_hash512",
+            "length_classes",
+            "library_types",
+            "mapping_type",
+            "num_alignments_below_threshold_for_mapped_fragments_vm",
+            "num_bias_bins",
+            "num_bootstraps",
+            "num_decoy_fragments",
+            "num_decoy_targets",
+            "num_dovetail_fragments",
+            "num_eq_classes",
+            "num_fragments_filtered_vm",
+            "num_libraries",
+            "num_mapped",
+            "num_processed",
+            "num_valid_targets",
+            "opt_type",
+            "percent_mapped",
+            "quant_errors",
+            "salmon_version",
+            "samp_type",
+            "seq_bias_correct",
+            "serialized_eq_classes",
+            "start_time"
+          ],
+          "num_processed": 10000,
+          "num_mapped": 1904,
+          "percent_mapped": 19.040000000000003,
+          "num_valid_targets": 57347,
+          "markers": {}
+        }
+      ],
+      "qc_tables": [
+        {
+          "path": "analysis/result/qc.tsv",
+          "rows": 4,
+          "samples": [
+            "SRR29728917",
+            "SRR29728903",
+            "SRR29728916",
+            "SRR29728918"
+          ],
+          "stages": [
+            "quantification_complete"
+          ]
+        }
+      ],
+      "exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/candidates.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/candidates.tsv",
+          "size_bytes": 5217,
+          "sha256": "c37cb2e786a52a5c60c849e0f054e2c78f81811a681127a916fc7ee851fb6f3a",
+          "data_rows": 17,
+          "byte_match_sealed": true
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/evidence.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/evidence.tsv",
+          "size_bytes": 8776,
+          "sha256": "5b72bead8713f029574a995b73da83e030b56f178fc1aac5dfea04ecbea1e6b3",
+          "data_rows": 17,
+          "byte_match_sealed": true
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/samples.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/samples.tsv",
+          "size_bytes": 144,
+          "sha256": "594ed4f28436e16d834a8c13c39792ead7d9880ec8fb030dd994f236f26ccf46",
+          "data_rows": 4,
+          "byte_match_sealed": true
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/alignment.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/alignment.tsv",
+          "size_bytes": 816,
+          "sha256": "83cb60635f846c68c531d89197077410ed8b47a3950a90e57779fad055426e20",
+          "data_rows": 8,
+          "byte_match_sealed": true
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/annotations.json",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/annotations.json",
+          "size_bytes": 23552,
+          "sha256": "7bcf063ea0e505b63f1c4e34427e6d2488ed697829bf26f4c07e6feb3c6f5122",
+          "json_type": "dict",
+          "json_keys": [
+            "annotation_quality",
+            "assembly",
+            "candidates",
+            "coordinate_system",
+            "species",
+            "workflow_id"
+          ],
+          "semantic_match_sealed": true
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/distribution.json",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/distribution.json",
+          "size_bytes": 3229,
+          "sha256": "041c34df0fe6b3c15e3f7cdd90e8362b3e6d195ea21910f6afe7731ba30309c4",
+          "json_type": "dict",
+          "json_keys": [
+            "aligned_read_categories",
+            "aligned_read_help",
+            "aligned_read_message",
+            "aligned_read_scope",
+            "aligned_read_status",
+            "aligned_read_title",
+            "aligned_read_unit",
+            "final_rna_categories",
+            "samples",
+            "selected_total",
+            "version"
+          ],
+          "semantic_match_sealed": true
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/reproduction.json",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/reproduction.json",
+          "size_bytes": 903,
+          "sha256": "a468b4ebfec2a73490c1494f9660989098221305faefe351ede30144bd739851",
+          "json_type": "dict",
+          "json_keys": [
+            "analysis_parameters",
+            "assembly",
+            "comparison_plan",
+            "records",
+            "species",
+            "workflow",
+            "workflow_name"
+          ]
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/native-results.tar.gz",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ont/native-results.tar.gz",
+          "size_bytes": 810746,
+          "sha256": "e40673e884485384e3824953f76c6b9b41c4cf76da5da340cea45d17470da473",
+          "archive_members": 42,
+          "archive_regular_files": 38
+        }
+      }
+    },
+    "ev": {
+      "result_directory": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/ev-subsetsource",
+      "workflow": "Large-EV-glycoRNA-profiling",
+      "run_status": "committed",
+      "state_status": "committed",
+      "candidate_count": 18,
+      "candidate_rna_types": {
+        "rRNA": 7,
+        "snRNA": 3,
+        "snoRNA": 6,
+        "tRNA": 2
+      },
+      "candidate_ids_first_last": [
+        "Candidate-000001",
+        "Candidate-000018"
+      ],
+      "annotation_candidates": 18,
+      "location_status": {
+        "available": 18
+      },
+      "annotation_status": {
+        "available": 18
+      },
+      "with_genomic_intervals": 18,
+      "with_reference_intervals": 0,
+      "missing_location_reasons": {},
+      "location_kind": {
+        "rna_reference": 18
+      },
+      "distribution": {
+        "aligned_read_status": "available",
+        "aligned_read_unit": "assigned_counts",
+        "aligned_read_title": "Assigned counts by RNA category",
+        "selected_total": 12122,
+        "final_rna_categories": [
+          {
+            "name": "rRNA",
+            "value": 7
+          },
+          {
+            "name": "snoRNA",
+            "value": 6
+          },
+          {
+            "name": "snRNA",
+            "value": 3
+          },
+          {
+            "name": "tRNA",
+            "value": 2
+          }
+        ],
+        "aligned_read_categories": [
+          {
+            "name": "rRNA",
+            "value": 11651
+          },
+          {
+            "name": "tRNA",
+            "value": 213
+          },
+          {
+            "name": "snoRNA",
+            "value": 192
+          },
+          {
+            "name": "snRNA",
+            "value": 66
+          }
+        ],
+        "sample_count": 4
+      },
+      "sections_keys": [
+        "alignment",
+        "comparisons",
+        "evidence",
+        "qc",
+        "samples"
+      ],
+      "reproduction": {
+        "workflow": "Large-EV-glycoRNA-profiling",
+        "species": "human",
+        "assembly": "GRCh38.p14",
+        "records": [
+          "config.json",
+          "effective.json",
+          "glycornascout-run.json",
+          "reference-build.json"
+        ]
+      },
+      "quantification": [
+        {
+          "path": "analysis/native/samples/enriched-1/quantification.json",
+          "sample": "enriched-1",
+          "features": 102,
+          "count_sum": 37507,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "assigned",
+            "assigned_by_class",
+            "features_with_counts",
+            "low_mapq",
+            "method",
+            "min_mapq",
+            "qc_or_duplicate",
+            "reads",
+            "sample",
+            "secondary",
+            "strand_mode",
+            "unassigned_after_ncrna",
+            "unmapped"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {}
+        },
+        {
+          "path": "analysis/native/samples/enriched-2/quantification.json",
+          "sample": "enriched-2",
+          "features": 107,
+          "count_sum": 37706,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "assigned",
+            "assigned_by_class",
+            "features_with_counts",
+            "low_mapq",
+            "method",
+            "min_mapq",
+            "qc_or_duplicate",
+            "reads",
+            "sample",
+            "secondary",
+            "strand_mode",
+            "unassigned_after_ncrna",
+            "unmapped"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {}
+        },
+        {
+          "path": "analysis/native/samples/input-1/quantification.json",
+          "sample": "input-1",
+          "features": 157,
+          "count_sum": 55744,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "assigned",
+            "assigned_by_class",
+            "features_with_counts",
+            "low_mapq",
+            "method",
+            "min_mapq",
+            "qc_or_duplicate",
+            "reads",
+            "sample",
+            "secondary",
+            "strand_mode",
+            "unassigned_after_ncrna",
+            "unmapped"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {}
+        },
+        {
+          "path": "analysis/native/samples/input-2/quantification.json",
+          "sample": "input-2",
+          "features": 163,
+          "count_sum": 55663,
+          "stage": "quantification_complete",
+          "qc_keys": [
+            "assigned",
+            "assigned_by_class",
+            "features_with_counts",
+            "low_mapq",
+            "method",
+            "min_mapq",
+            "qc_or_duplicate",
+            "reads",
+            "sample",
+            "secondary",
+            "strand_mode",
+            "unassigned_after_ncrna",
+            "unmapped"
+          ],
+          "num_processed": null,
+          "num_mapped": null,
+          "percent_mapped": null,
+          "num_valid_targets": null,
+          "markers": {}
+        }
+      ],
+      "qc_tables": [
+        {
+          "path": "analysis/result/qc.tsv",
+          "rows": 4,
+          "samples": [
+            "enriched-1",
+            "input-1",
+            "enriched-2",
+            "input-2"
+          ],
+          "stages": [
+            "quantification_complete"
+          ]
+        }
+      ],
+      "exports": {
+        "candidates": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/candidates.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/candidates.tsv",
+          "size_bytes": 4517,
+          "sha256": "2665734784c04ef88901012090215e3c52dfcb5753c964bbf7962ee4449f5a3d",
+          "data_rows": 18,
+          "byte_match_sealed": true
+        },
+        "evidence": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/evidence.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/evidence.tsv",
+          "size_bytes": 11270,
+          "sha256": "dd1e673c2ee3d0be79a48d4e3c872016c93a105e7903be7fad0b8d6974b96a83",
+          "data_rows": 18,
+          "byte_match_sealed": true
+        },
+        "samples": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/samples.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/samples.tsv",
+          "size_bytes": 134,
+          "sha256": "1c88ff540087d8341590bd79db16acdf83c0e0473ba16f9142babb92e98e3823",
+          "data_rows": 4,
+          "byte_match_sealed": true
+        },
+        "alignment": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/alignment.tsv",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/alignment.tsv",
+          "size_bytes": 849,
+          "sha256": "97553c72d4e935225daca80982c3f56280e63cbd1e84afc0a1548fe3babe2f9a",
+          "data_rows": 8,
+          "byte_match_sealed": true
+        },
+        "annotations": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/annotations.json",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/annotations.json",
+          "size_bytes": 20822,
+          "sha256": "2bec6610eae1d3cad08a00b6662d97be7dfd26b41364d588f7729ca463fd2da3",
+          "json_type": "dict",
+          "json_keys": [
+            "annotation_quality",
+            "assembly",
+            "candidates",
+            "coordinate_system",
+            "species",
+            "workflow_id"
+          ],
+          "semantic_match_sealed": true
+        },
+        "distribution": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/distribution.json",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/distribution.json",
+          "size_bytes": 2879,
+          "sha256": "7f4faec018ebabb515dbe884837324229a3ddae16cadd8459779d556f3c0b3cc",
+          "json_type": "dict",
+          "json_keys": [
+            "aligned_read_categories",
+            "aligned_read_help",
+            "aligned_read_message",
+            "aligned_read_scope",
+            "aligned_read_status",
+            "aligned_read_title",
+            "aligned_read_unit",
+            "final_rna_categories",
+            "samples",
+            "selected_total",
+            "version"
+          ],
+          "semantic_match_sealed": true
+        },
+        "reproduction": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/reproduction.json",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/reproduction.json",
+          "size_bytes": 904,
+          "sha256": "61eae28f9edceb796621861eb257f3b5b0edd8a9d39a0d6fbc6e48e4d4f6573d",
+          "json_type": "dict",
+          "json_keys": [
+            "analysis_parameters",
+            "assembly",
+            "comparison_plan",
+            "records",
+            "species",
+            "workflow",
+            "workflow_name"
+          ]
+        },
+        "native": {
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/native-results.tar.gz",
+          "status": "passed",
+          "produced": "/home/data/t120455/tmp/glycornascout-test/runs/full-release-acceptance-0e1757c/retests-951fecf-r2/public-exports-951fecf-r2/ev/native-results.tar.gz",
+          "size_bytes": 26059,
+          "sha256": "0bb4a6c2b03bb693a09f729a0767eb780ed7d2ad333a3c8040c2e95f258d25e5",
+          "archive_members": 28,
+          "archive_regular_files": 25
+        }
+      }
+    }
+  }
+}
