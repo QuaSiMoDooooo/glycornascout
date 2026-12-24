@@ -1,0 +1,700 @@
+{
+  "contract": "independent-real-data-full-reference-stage-951fecf-v1",
+  "generated_at": "2026-12-24T19:48:55+0800",
+  "status": "stage_record_in_progress_wga_pending_merr_ont_ev_full_reference",
+  "server": "biotree_tang_12",
+  "test_root": "/home/data/t120455/tmp/glycornascout-test",
+  "test_root_retained": true,
+  "package_worktree": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-web-sync-stage2-20261217",
+  "package_head": "3ca9eae0032726f38efa79c475c3d780125d6338",
+  "frozen_wheel": {
+    "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-951fecf/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+    "version": "0.1.1",
+    "source_commit": "951fecf5843588644b5786530a401bcc31b376fa"
+  },
+  "completed_scenarios": [
+    {
+      "scenario_id": "cell21_human_h9",
+      "workflow": "GlycoRNA RT-stop mapping",
+      "scope_label": "human H9",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/cell21-human-h9-fullref.json",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/cell21-human-h9-fullref-951fecf",
+      "bundle": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out/public-reference.zip",
+        "bytes": 3362238661,
+        "sha256": "400e3c7b9805e2c27edce5da1bdd6be4dee51943574459572f1492ca9352c8c1",
+        "task_binding_source_input": {
+          "kind": "bundle",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out/public-reference.zip",
+          "sha256": "400e3c7b9805e2c27edce5da1bdd6be4dee51943574459572f1492ca9352c8c1"
+        }
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "time": {
+        "user_seconds": 7382.44,
+        "system_seconds": 167.01,
+        "cpu_percent": "378%",
+        "elapsed": "33:13.24",
+        "max_rss_kib": 6930680,
+        "exit_status": 0
+      },
+      "summary_json": {
+        "task": "cell21-human-h9-fullref",
+        "exit_code": 0,
+        "start": {
+          "epoch": 1798101275,
+          "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    347G   1000G   1000G           1445k       0       0        \n",
+          "base_du": "7448756117\t/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224"
+        },
+        "end": {
+          "epoch": 1798103269,
+          "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    355G   1000G   1000G           1447k       0       0        \n",
+          "base_du": "15350197992\t/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224"
+        },
+        "time_file": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/cell21-human-h9-fullref.time",
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/cell21-human-h9-fullref.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/cell21-human-h9-fullref.stderr"
+      },
+      "input_files_count": 4,
+      "input_files": [
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/human-h9/SRR10075168.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/human-h9/SRR10075169.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/human-h9/SRR10075170.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/human-h9/SRR10075171.fastq.gz"
+      ],
+      "counts": {
+        "candidates": 3095,
+        "evidence": 3095,
+        "samples": 4,
+        "alignment": 56,
+        "qc": 4,
+        "rna_type_counts": {
+          "SRP_RNA": 40,
+          "Y_RNA": 55,
+          "ncRNA": 7,
+          "pre_miRNA": 1,
+          "rRNA": 768,
+          "scaRNA": 1,
+          "snRNA": 1141,
+          "snoRNA": 305,
+          "tRNA": 777
+        },
+        "unique_source_site_ids": 948,
+        "unique_rna_id_values": 197,
+        "unique_candidate_ids": 3095
+      },
+      "annotation_quality": {
+        "total": 197,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 197,
+        "with_rna_reference_only": 0,
+        "without_location": 0,
+        "with_alternate_names": 0
+      },
+      "distribution": {
+        "selected_total": 17060,
+        "unit": "rt_stop_reads",
+        "samples": 4
+      },
+      "task_binding": {
+        "workflow": null,
+        "requested_species": null,
+        "species": "human",
+        "assembly": null,
+        "reference": null,
+        "reference_revision": "paperlike-unified-sources-v3",
+        "reference_schema": "cell21-paperlike-repeat-trna-v1",
+        "source_species": null,
+        "source_input": {
+          "kind": "bundle",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out/public-reference.zip",
+          "sha256": "400e3c7b9805e2c27edce5da1bdd6be4dee51943574459572f1492ca9352c8c1"
+        }
+      },
+      "methods": [
+        "edgeR quasi-likelihood"
+      ]
+    },
+    {
+      "scenario_id": "general_dog",
+      "workflow": "General Pipeline",
+      "scope_label": "Canis lupus familiaris ROS_Cfam_1.0 abundance",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/dog-general-fullref-2threads.json",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/dog-general-fullref-951fecf-2t",
+      "bundle": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/references/dog-ensembl116-0e1757c-20261224T0219+0800/General Pipeline-custom-reference.zip",
+        "bytes": 213274687,
+        "sha256": "11fe4966f21d46ead879479d9d6e52934ace1b6976385e8acbb4198678c7d03c",
+        "task_binding_source_input": {
+          "kind": "bundle",
+          "path": "/home/data/t120455/tmp/glycornascout-test/references/dog-ensembl116-0e1757c-20261224T0219+0800/General Pipeline-custom-reference.zip",
+          "sha256": "11fe4966f21d46ead879479d9d6e52934ace1b6976385e8acbb4198678c7d03c"
+        }
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "time": {
+        "user_seconds": 618.53,
+        "system_seconds": 5.55,
+        "cpu_percent": "98%",
+        "elapsed": "10:33.16",
+        "max_rss_kib": 603696,
+        "exit_status": 0
+      },
+      "summary_json": {
+        "task": "dog-general-fullref-2t",
+        "exit_code": 0,
+        "start": {
+          "epoch": 1798110518,
+          "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    372G   1000G   1000G           1449k       0       0        \n",
+          "base_du": "32750669864\t/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224"
+        },
+        "end": {
+          "epoch": 1798111151,
+          "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    372G   1000G   1000G           1451k       0       0        \n",
+          "base_du": "33814822785\t/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224"
+        },
+        "time_file": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/dog-general-fullref-2t.time",
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/dog-general-fullref-2t.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/dog-general-fullref-2t.stderr"
+      },
+      "input_files_count": 1,
+      "input_files": [
+        "/home/data/t120455/tmp/glycornascout-test/fixtures/dog/SRR3659971.subset-20k.fastq.gz"
+      ],
+      "counts": {
+        "candidates": 444,
+        "evidence": 444,
+        "samples": 1,
+        "alignment": 26,
+        "qc": 1,
+        "rna_type_counts": {
+          "Y_RNA": 6,
+          "lncRNA": 18,
+          "miRNA": 131,
+          "misc_RNA": 3,
+          "protein_coding": 185,
+          "pseudogene": 2,
+          "rRNA": 16,
+          "ribozyme": 1,
+          "scaRNA": 2,
+          "snRNA": 2,
+          "snoRNA": 77,
+          "vault_RNA": 1
+        }
+      },
+      "annotation_quality": {
+        "total": 444,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 444,
+        "with_rna_reference_only": 0,
+        "without_location": 0,
+        "with_alternate_names": 0
+      },
+      "distribution": {
+        "selected_total": 12314.750221,
+        "unit": "estimated_molecules",
+        "samples": 1
+      },
+      "task_binding": {
+        "workflow": "General Pipeline",
+        "requested_species": "canis_lupus_familiaris",
+        "species": "custom",
+        "assembly": "ROS_Cfam_1.0",
+        "reference": "auto-build-ensembl",
+        "reference_revision": "ensembl-release-116",
+        "reference_schema": null,
+        "source_species": "canis_lupus_familiaris",
+        "source_input": {
+          "kind": "bundle",
+          "path": "/home/data/t120455/tmp/glycornascout-test/references/dog-ensembl116-0e1757c-20261224T0219+0800/General Pipeline-custom-reference.zip",
+          "sha256": "11fe4966f21d46ead879479d9d6e52934ace1b6976385e8acbb4198678c7d03c"
+        }
+      }
+    },
+    {
+      "scenario_id": "general_chicken",
+      "workflow": "General Pipeline",
+      "scope_label": "Gallus gallus bGalGal1.mat.broiler.GRCg7b abundance",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/chicken-general-fullref-2threads.json",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/chicken-general-fullref-951fecf-2t",
+      "bundle": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/references/chicken-ensembl116-0e1757c-20261224T0305+0800/General Pipeline-custom-reference.zip",
+        "bytes": 304768348,
+        "sha256": "4ae8ee8c38437b361c5d1fee8bf80a6073b901952b36594cef6a102cc1ea2a52",
+        "task_binding_source_input": {
+          "kind": "bundle",
+          "path": "/home/data/t120455/tmp/glycornascout-test/references/chicken-ensembl116-0e1757c-20261224T0305+0800/General Pipeline-custom-reference.zip",
+          "sha256": "4ae8ee8c38437b361c5d1fee8bf80a6073b901952b36594cef6a102cc1ea2a52"
+        }
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "time": {
+        "user_seconds": 981.98,
+        "system_seconds": 7.04,
+        "cpu_percent": "99%",
+        "elapsed": "16:29.04",
+        "max_rss_kib": 790180,
+        "exit_status": 0
+      },
+      "summary_json": {
+        "task": "chicken-general-fullref-2t",
+        "exit_code": 0,
+        "start": {
+          "epoch": 1798111382,
+          "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    372G   1000G   1000G           1451k       0       0        \n",
+          "base_du": "34045123706\t/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224"
+        },
+        "end": {
+          "epoch": 1798112371,
+          "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    374G   1000G   1000G           1451k       0       0        \n",
+          "base_du": "35637150901\t/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224"
+        },
+        "time_file": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/chicken-general-fullref-2t.time",
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/chicken-general-fullref-2t.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/chicken-general-fullref-2t.stderr"
+      },
+      "input_files_count": 1,
+      "input_files": [
+        "/home/data/t120455/tmp/glycornascout-test/fixtures/chicken/SRR10868942.subset-20k.fastq.gz"
+      ],
+      "counts": {
+        "candidates": 234,
+        "evidence": 234,
+        "samples": 1,
+        "alignment": 26,
+        "qc": 1,
+        "rna_type_counts": {
+          "Mt_rRNA": 2,
+          "Mt_tRNA": 5,
+          "Y_RNA": 1,
+          "lncRNA": 41,
+          "miRNA": 90,
+          "protein_coding": 48,
+          "rRNA": 26,
+          "snRNA": 1,
+          "snoRNA": 20
+        }
+      },
+      "annotation_quality": {
+        "total": 234,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 234,
+        "with_rna_reference_only": 0,
+        "without_location": 0,
+        "with_alternate_names": 0
+      },
+      "distribution": {
+        "selected_total": 14052.729488,
+        "unit": "estimated_molecules",
+        "samples": 1
+      },
+      "task_binding": {
+        "workflow": "General Pipeline",
+        "requested_species": "gallus_gallus",
+        "species": "custom",
+        "assembly": "bGalGal1.mat.broiler.GRCg7b",
+        "reference": "auto-build-ensembl",
+        "reference_revision": "ensembl-release-116",
+        "reference_schema": null,
+        "source_species": "gallus_gallus",
+        "source_input": {
+          "kind": "bundle",
+          "path": "/home/data/t120455/tmp/glycornascout-test/references/chicken-ensembl116-0e1757c-20261224T0305+0800/General Pipeline-custom-reference.zip",
+          "sha256": "4ae8ee8c38437b361c5d1fee8bf80a6073b901952b36594cef6a102cc1ea2a52"
+        }
+      }
+    },
+    {
+      "scenario_id": "rpal_human_293t",
+      "workflow": "rPAL-seq",
+      "scope_label": "human 293T 12 libraries",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "config": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/rpal-human-293t-fullref-2threads.json",
+      "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/rpal-human-293t-fullref-951fecf-2t",
+      "bundle": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/references/rpal-human-complete-source.zip",
+        "bytes": 18645920,
+        "sha256": "80913454b7486848c30c46115387fdd0d024ca87dc7fe1f3b1c4e86edab69cd7",
+        "task_binding_source_input": {
+          "kind": "bundle",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/references/rpal-human-complete-source.zip",
+          "sha256": "80913454b7486848c30c46115387fdd0d024ca87dc7fe1f3b1c4e86edab69cd7"
+        }
+      },
+      "exit_code": 0,
+      "run_receipt_status": "committed",
+      "state_status": "committed",
+      "time": {
+        "user_seconds": 499.39,
+        "system_seconds": 85.89,
+        "cpu_percent": "141%",
+        "elapsed": "6:52.31",
+        "max_rss_kib": 733856,
+        "exit_status": 0
+      },
+      "summary_json": {
+        "task": "rpal-human-293t-fullref-2t",
+        "exit_code": 0,
+        "start": {
+          "epoch": 1798110067,
+          "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    371G   1000G   1000G           1449k       0       0        \n",
+          "base_du": "32376452686\t/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224"
+        },
+        "end": {
+          "epoch": 1798110479,
+          "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    372G   1000G   1000G           1449k       0       0        \n",
+          "base_du": "32562807590\t/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224"
+        },
+        "time_file": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-human-293t-fullref-2t.time",
+        "stdout": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-human-293t-fullref-2t.stdout",
+        "stderr": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-human-293t-fullref-2t.stderr"
+      },
+      "input_files_count": 12,
+      "input_files": [
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/1h.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/1i.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/1p.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/2h.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/2i.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/2p.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/3h.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/3i.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/3p.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/4h.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/4i.fastq.gz",
+        "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/fastq/rpal-293t/4p.fastq.gz"
+      ],
+      "counts": {
+        "candidates": 10,
+        "evidence": 10,
+        "samples": 12,
+        "alignment": 24,
+        "qc": 12,
+        "rna_type_counts": {
+          "mt-tRNA": 2,
+          "rRNA": 1,
+          "snRNA": 4,
+          "snoRNA": 2,
+          "vault RNA": 1
+        },
+        "unique_candidate_ids": 10
+      },
+      "annotation_quality": {
+        "total": 10,
+        "multiple_primary_ids": 0,
+        "with_genomic_location": 8,
+        "with_rna_reference_only": 2,
+        "without_location": 0,
+        "with_alternate_names": 0
+      },
+      "distribution": {
+        "selected_total": 4483.938518,
+        "unit": "umi_em_expected_molecules",
+        "samples": 12
+      },
+      "task_binding": {
+        "workflow": null,
+        "requested_species": null,
+        "species": "human",
+        "assembly": null,
+        "reference": null,
+        "reference_revision": "source-supported-v2",
+        "reference_schema": null,
+        "source_species": null,
+        "source_input": {
+          "kind": "bundle",
+          "path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/references/rpal-human-complete-source.zip",
+          "sha256": "80913454b7486848c30c46115387fdd0d024ca87dc7fe1f3b1c4e86edab69cd7"
+        }
+      }
+    }
+  ],
+  "autobuild_identity_bindings": [
+    {
+      "species": "human",
+      "autobuild_receipt": "/home/data/t120455/tmp/glycornascout-test/receipts/independent-autobuild-human-empty-coldstart-0e1757c-20261224.json",
+      "autobuild_wheel": {
+        "installed_wheel": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-0e1757c/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+        "installed_wheel_sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+        "installed_wheel_source_commit": "0e1757c",
+        "installed_wheel_version": "0.1.1",
+        "package_worktree_head_at_run": "c6ca3507858922098c16c24c8af1ad8fe53ec0f9",
+        "wheel_contains_dfam_entry": false
+      },
+      "built_reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/runs/e-autobuild-human-empty-coldstart-0e1757c-20261224T0352+0800/reference-out/public-reference.zip",
+        "sha256": "400e3c7b9805e2c27edce5da1bdd6be4dee51943574459572f1492ca9352c8c1"
+      },
+      "current_downstream_scenario": "cell21_human_h9",
+      "current_downstream_wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "bundle_sha256_matches_current_config": true,
+      "extra": {
+        "source_download_sha256": "e039c6559d299a6f92e1617617077cdbcc629c4760e644f8afd41b1ce1ba6044",
+        "role_count": 16
+      }
+    },
+    {
+      "species": "dog",
+      "autobuild_receipt": "/home/data/t120455/tmp/glycornascout-test/receipts/independent-autobuild-dog-ensembl116-20261224.json",
+      "autobuild_wheel": {
+        "installed_wheel": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-0e1757c/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+        "installed_wheel_sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+        "installed_wheel_source_commit": "0e1757c"
+      },
+      "built_reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/references/dog-ensembl116-0e1757c-20261224T0219+0800/General Pipeline-custom-reference.zip",
+        "sha256": "11fe4966f21d46ead879479d9d6e52934ace1b6976385e8acbb4198678c7d03c"
+      },
+      "current_downstream_scenario": "general_dog",
+      "current_downstream_wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "bundle_sha256_matches_current_config": true,
+      "extra": {
+        "source_total_bytes": 777146252,
+        "assembly": "ROS_Cfam_1.0",
+        "release": "116"
+      }
+    },
+    {
+      "species": "chicken",
+      "autobuild_receipt": "/home/data/t120455/tmp/glycornascout-test/receipts/independent-autobuild-chicken-ensembl116-20261224.json",
+      "autobuild_wheel": {
+        "installed_wheel": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-0e1757c/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+        "installed_wheel_sha256": "303f9c9e2af48013bca1dbf117e1fffe9f6988047b0e3f6d2356abdb9bb91498",
+        "installed_wheel_source_commit": "0e1757c"
+      },
+      "built_reference": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/references/chicken-ensembl116-0e1757c-20261224T0305+0800/General Pipeline-custom-reference.zip",
+        "sha256": "4ae8ee8c38437b361c5d1fee8bf80a6073b901952b36594cef6a102cc1ea2a52"
+      },
+      "current_downstream_scenario": "general_chicken",
+      "current_downstream_wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "bundle_sha256_matches_current_config": true,
+      "extra": {
+        "source_total_bytes": 386264923,
+        "assembly": "bGalGal1.mat.broiler.GRCg7b",
+        "release": "116"
+      }
+    }
+  ],
+  "advanced_tools": {
+    "h9_self_fasta_tools": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-tools-verification.json",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "results": {
+        "blast-standard": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.665,
+          "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/h9-tools/blast-standard"
+        },
+        "blast-short": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.666,
+          "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/h9-tools/blast-short"
+        },
+        "secondary-structure": {
+          "exit_code": 0,
+          "elapsed_seconds": 0.916,
+          "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/h9-tools/secondary-structure"
+        }
+      }
+    },
+    "h9_result_linked_tools": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-result-linked-tools.json",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "results": {
+        "result-linked-blast": {
+          "exit_code": 0,
+          "elapsed_seconds": 1.266,
+          "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/h9-tools/result-linked-blast"
+        },
+        "result-linked-structure": {
+          "exit_code": 0,
+          "elapsed_seconds": 1.417,
+          "output_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/h9-tools/result-linked-structure"
+        },
+        "direct_python_api_with_runtime": {
+          "exit_code": 0,
+          "elapsed_seconds": null,
+          "output_dir": null
+        }
+      }
+    },
+    "h9_site_motif": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/h9-site-motif.json",
+      "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+      "exit_code": 0,
+      "elapsed_seconds": 55.108,
+      "max_rss_kb": "Maximum resident set size (kbytes): 130100",
+      "summary": {
+        "input_sequences": 400,
+        "input_sites": 400,
+        "positive": 200,
+        "control": 200,
+        "padded_windows": 0,
+        "ambiguous_windows": 47,
+        "positive_analyzed": 169,
+        "control_analyzed": 178
+      },
+      "ame_entries": 0,
+      "fimo_entries": 599,
+      "streme_entries": 5,
+      "library_motif_count": 599
+    },
+    "rpal_rna_motif": {
+      "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/rpal-rna-motif-receipt.json",
+      "wheel": {
+        "path": "/home/data/t120455/tmp/glycornascout-test/install/dist-wheel-951fecf/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+        "sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40"
+      },
+      "first_attempt": {
+        "exit_code": 1,
+        "failure": "Error: Motif analysis is unavailable; missing executables: ame, fimo, streme",
+        "classification": "wrapper PATH omitted materialized test-root ame/fimo/streme; all three executables existed",
+        "log": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/rpal-rna-motif.stderr",
+        "output_plan": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/rpal-rna-motif-951fecf/.plan"
+      },
+      "retry": {
+        "exit_code": 0,
+        "wall_seconds": 11.84,
+        "cpu_percent": 91,
+        "max_rss_kib": 124308
+      },
+      "library": {
+        "name": "CISBP-RNA",
+        "release": "2.00",
+        "species": "Homo_sapiens",
+        "motif_count": 599,
+        "evidence": "Direct (D) and inferred (I) RBP associations",
+        "empty_pwm_motif_count": 40,
+        "source_sha256": "e1e764401a5154a2353095af6869c7d5ff4a2e8cbf2dbf3b90d9009d2b41f25c",
+        "source_table_sha256": "7d351a25b67b85556e6a522b286cfca6d35ea5b9ea191fb13b2176933198475e",
+        "content_sha256": "5671bb87db2e44e96074b3c1f5f633bd77735946351ee21a184b5a07b9af701f",
+        "manifest_sha256": "77ff8ec8bfa2f477fa3efb94f6ad25e8479af732e40abe504eeb7dfecf6285e3"
+      },
+      "summary": {
+        "positive": 10,
+        "positive_analyzed": 10,
+        "control": 100,
+        "control_analyzed": 100,
+        "input_sequences": 110
+      },
+      "method_results": {
+        "ame_entries": 105,
+        "ame_significant": 0,
+        "fimo_entries": 599,
+        "fimo_significant": 0,
+        "streme_motifs": 5,
+        "streme_significant": 0,
+        "hit_total": 1255
+      },
+      "interpretation": "Tool execution and output contracts passed. No AME/FIMO/STREME motif met the package significance threshold on the 10 real rPAL candidates versus 100 deterministic expressed non-candidate controls; this is recorded as a no-signal result, not a tool failure."
+    }
+  },
+  "bat_boundary": {
+    "receipt": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/autobuild-bat-boundary-951fecf.json",
+    "wheel_sha256": "d738a5dba3b67112965818276ff0d0731d1c6837d13242115288c7396bfcbe40",
+    "boundary": [
+      {
+        "workflow": "MERR HRP-seq",
+        "exit_code": 1,
+        "stderr": "Error: Auto-build still needs explicit URLs for: genome, gtf. Generate and edit the YAML template.",
+        "template_path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/autobuild-bat-boundary-951fecf/merr-build/auto-build.yml",
+        "template_sha256": "407009cd71d5ec57279c08d091e67e18f17c186f0c3f551d6e8e067b977f98a1",
+        "roles": [
+          "source__genome",
+          "source__gtf"
+        ]
+      },
+      {
+        "workflow": "General Pipeline",
+        "exit_code": 1,
+        "stderr": "Error: Auto-build still needs explicit URLs for: transcripts, transcript_family, rna_metadata, rna_coordinates, rna_catalog. Generate and edit the YAML template.",
+        "template_path": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/receipts/autobuild-bat-boundary-951fecf/general-build/auto-build.yml",
+        "template_sha256": "1b5d6862e3349df8fa5c8d264da8efbdf9ee06825d1ff5fc10b4726305f837d7",
+        "roles": [
+          "source__transcripts",
+          "source__transcript_family",
+          "source__rna_metadata",
+          "source__rna_coordinates",
+          "source__rna_catalog"
+        ]
+      }
+    ],
+    "real_manual_recovery": "not verified; old manual case is synthetic technical evidence only"
+  },
+  "code_fixes_in_frozen_wheel": [
+    {
+      "commit": "0beeec8",
+      "subject": "isolate custom reference snapshots from native grouping"
+    },
+    {
+      "commit": "6326b0f",
+      "subject": "join scoped small-RNA candidates to native counts"
+    },
+    {
+      "commit": "e9324d0",
+      "subject": "resolve scoped small-RNA annotations"
+    },
+    {
+      "commit": "951fecf",
+      "subject": "preserve scoped small-RNA distributions"
+    }
+  ],
+  "resources": {
+    "observed_at": "2026-12-24T19:48:55+0800",
+    "quota": "Disk quotas for user t120455 (uid 1303): \n     Filesystem   space   quota   limit   grace   files   quota   limit   grace\n       /dev/sda    374G   1000G   1000G           1453k       0       0",
+    "test_root_du": "259455463531\t/home/data/t120455/tmp/glycornascout-test",
+    "run_base_du": "36512271106\t/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224",
+    "ps_top": [
+      "    PID    PPID STAT %CPU   RSS     ELAPSED COMMAND",
+      "2990552 2990549 Sl    296 9028960  02:35:28 /home/data/t120455/tmp/glycornascout-test/tools/bin/bowtie2-build-l --wrapper basic-0 --threads 4 /home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/cell24-mouse-wga-fullref-951fecf/custom-reference/reference/sources/ncrna_fasta.fa /home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/cell24-mouse-wga-fullref-951fecf/custom-reference/reference/built/ncrna",
+      "2935149 2935147 Sl    2.6 460832   02:39:38 /home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/python /home/data/t120455/tmp/glycornascout-test/install/runtime-venv-951fecf-r2/bin/glycornascout identify --config /home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/cell24-mouse-wga-fullref.json",
+      " 708592  708577 Ss   63.6 29972       00:05 python3 -c import base64; exec(base64.b64decode('aW1wb3J0IG9zLCBzeXMsIGpzb24sIGNzdiwgaGFzaGxpYiwgcmUsIHRpbWUsIGNvbGxlY3Rpb25zLCBzdWJwcm9jZXNzCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApyb290PVBhdGgoJy9ob21lL2RhdGEvdDEyMDQ1NS90bXAvZ2x5Y29ybmFzY291dC10ZXN0JykKYmFzZT1yb290LydydW5zL3JlYWwtZGF0YS1mdWxsLXJlZmVyZW5jZS05NTFmZWNmLTIwMjYxMjI0JwpkZWYgc2hhKHApOgogaD1oYXNobGliLnNoYTI1NigpCiB3aXRoIG9wZW4ocCwncmInKSBhcyBmOgogIGZvciBiIGluIGl0ZXIobGFtYmRhOmYucmVhZCgxPDwyMCksYicnKTogaC51cGRhdGUoYikKIHJldHVybiBoLmhleGRpZ2VzdCgpCmRlZiBqbChwKTogcmV0dXJuIGpzb24ubG9hZHMoUGF0aChwKS5yZWFkX3RleHQoZW5jb2Rpbmc9J3V0Zi04JykpCmRlZiByb3dzKHApOgogd2l0aCBvcGVuKHAsbmV3bGluZT0nJyxlbmNvZGluZz0ndXRmLTgnKSBhcyBmOgogIHI9Y3N2LkRpY3RSZWFkZXIoZixkZWxpbWl0ZXI9J1x0Jyk7IHJldHVybiBsaXN0KHIpCmRlZiBwYXJzZV90aW1lKHApOgogZD17fQogaWYgbm90IHAuZXhpc3RzKCk6IHJldHVybiBkCiBmb3IgbGluZSBpbiBwLnJlYWRfdGV4dChlcnJvcnM9J3JlcGxhY2UnKS5zcGxpdGxpbmVzKCk6CiAgcz1saW5lLnN0cmlwKCkKICBpZiBzLnN0YXJ0c3dpdGgoJ1VzZXIgdGltZScpOiBkWyd1c2VyX3NlY29uZHMnXT1mbG9hdChzLnNwbGl0KCc6JywxKVsxXSkKICBlbGlmIHMuc3RhcnRzd2l0aCgnU3lzdGVtIHRpbWUnKTogZFsnc3lzdGVtX3NlY29uZHMnXT1mbG9hdChzLnNwbGl0KCc6JywxKVsxXSkKICBlbGlmIHMuc3RhcnRzd2l0aCgnUGVyY2VudCBvZiBDUFUnKTogZFsnY3B1X3BlcmNlbnQnXT1zLnNwbGl0KCc6JywxKVsxXS5zdHJpcCgpCiAgZWxpZiBzLnN0YXJ0c3dpdGgoJ0VsYXBzZWQgKHdhbGwgY2xvY2spJyk6IGRbJ2VsYXBzZWQnXT1zLnNwbGl0KCcpOicsMSlbMV0uc3RyaXAoKQogIGVsaWYgcy5zdGFydHN3aXRoKCdNYXhpbXVtIHJlc2lkZW50Jyk6IGRbJ21heF9yc3Nfa2liJ109aW50KHMuc3BsaXQoJzonLDEpWzFdLnN0cmlwKCkpCiAgZWxpZiBzLnN0YXJ0c3dpdGgoJ0V4aXQgc3RhdHVzJyk6IGRbJ2V4aXRfc3RhdHVzJ109aW50KHMuc3BsaXQoJzonLDEpWzFdLnN0cmlwKCkpCiByZXR1cm4gZApkZWYgd2Fsa19mYXN0cSh4LG91dCk6CiBpZiBpc2luc3RhbmNlKHgsZGljdCk6CiAgZm9yIHYgaW4geC52YWx1ZXMoKTogd2Fsa19mYXN0cSh2LG91dCkKIGVsaWYgaXNpbnN0YW5jZSh4LGxpc3QpOgogIGZvciB2IGluIHg6IHdhbGtfZmFzdHEodixvdXQpCiBlbGlmIGlzaW5zdGFuY2UoeCxzdHIpIGFuZCB4LmVuZHN3aXRoKCgnLmZhc3RxLmd6JywnLmZxLmd6JykpOgogIG91dC5hZGQoeCkKd2hlZWw9cm9vdC8naW5zdGFsbC9kaXN0LXdoZWVsLTk1MWZlY2YvZ2x5Y29ybmFzY291dC0wLjEuMS1weTMtbm9uZS1tYW55bGludXhfMl8zOV94ODZfNjQud2hsJwpwcmV2aW91c193aGVlbD1yb290LydpbnN0YWxsL2Rpc3Qtd2hlZWwtMGUxNzU3Yy9nbHljb3JuYXNjb3V0LTAuMS4xLXB5My1ub25lLW1hbnlsaW51eF8yXzM5X3g4Nl82NC53aGwnCnNjZW5hcmlvcz1bXQpzcGVjcz1bCiAoJ2NlbGwyMV9odW1hbl9oOScsJ0dseWNvUk5BIFJULXN0b3AgbWFwcGluZycsJ2h1bWFuIEg5JywnY29uZmlncy9jZWxsMjEtaHVtYW4taDktZnVsbHJlZi5qc29uJywnb3V0cHV0cy9jZWxsMjEtaHVtYW4taDktZnVsbHJlZi05NTFmZWNmJywnY2VsbDIxLWh1bWFuLWg5LWZ1bGxyZWYnKSwKICgnZ2VuZXJhbF9kb2cnLCdHZW5lcmFsIFBpcGVsaW5lJywnQ2FuaXMgbHVwdXMgZmFtaWxpYXJpcyBST1NfQ2ZhbV8xLjAgYWJ1bmRhbmNlJywnY29uZmlncy9kb2ctZ2VuZXJhbC1mdWxscmVmLTJ0aHJlYWRzLmpzb24nLCdvdXRwdXRzL2RvZy1nZW5lcmFsLWZ1bGxyZWYtOTUxZmVjZi0ydCcsJ2RvZy1nZW5lcmFsLWZ1bGxyZWYtMnQnKSwKICgnZ2VuZXJhbF9jaGlja2VuJywnR2VuZXJhbCBQaXBlbGluZScsJ0dhbGx1cyBnYWxsdXMgYkdhbEdhbDEubWF0LmJyb2lsZXIuR1JDZzdiIGFidW5kYW5jZScsJ2NvbmZpZ3MvY2hpY2tlbi1nZW5lcmFsLWZ1bGxyZWYtMnRocmVhZHMuanNvbicsJ291dHB1dHMvY2hpY2tlbi1nZW5lcmFsLWZ1bGxyZWYtOTUxZmVjZi0ydCcsJ2NoaWNrZW4tZ2VuZXJhbC1mdWxscmVmLTJ0JyksCiAoJ3JwYWxfaHVtYW5fMjkzdCcsJ3JQQUwtc2VxJywnaHVtYW4gMjkzVCAxMiBsaWJyYXJpZXMnLCdjb25maWdzL3JwYWwtaHVtYW4tMjkzdC1mdWxscmVmLTJ0aHJlYWRzLmpzb24nLCdvdXRwdXRzL3JwYWwtaHVtYW4tMjkzdC1mdWxscmVmLTk1MWZlY2YtMnQnLCdycGFsLWh1bWFuLTI5M3QtZnVsbHJlZi0ydCcpXQpmb3Igc2lkLHdmLGxhYmVsLGNmZ3JlbCxvdXRyZWwsdGFzayBpbiBzcGVjczoKIGNmZ3A9YmFzZS9jZmdyZWw7IG91dD1iYXNlL291dHJlbDsgY2ZnPWpsKGNmZ3ApCiBmaWxlcz1zZXQoKTsgd2Fsa19mYXN0cShjZmcsZmlsZXMpCiBjcj1yb3dzKG91dC8nYW5hbHlzaXMvcHVibGljL2NhbmRpZGF0ZXMudHN2Jyk7IGVyPXJvd3Mob3V0LydhbmFseXNpcy9wdWJsaWMvZXZpZGVuY2UudHN2Jyk7IHFyPXJvd3Mob3V0LydhbmFseXNpcy9yZXN1bHQvcWMudHN2Jyk7IGFyPXJvd3Mob3V0LydhbmFseXNpcy9wdWJsaWMvYWxpZ25tZW50LnRzdicpCiBhbm49amwob3V0LydhbmFseXNpcy9wdWJsaWMvY2FuZGlkYXRlLWFubm90YXRpb25zLmpzb24nKTsgZGlzdD1qbChvdXQvJ2FuYWx5c2lzL3B1YmxpYy9ybmEtZGlzdHJpYnV0aW9uLmpzb24nKQogdGI9amwob3V0Lyd0YXNrLWJpbmRpbmcuanNvbicpOyBydW49amwob3V0LydnbHljb3JuYXNjb3V0LXJ1bi5qc29uJyk7IHN0YXRlPWpsKG91dC8nLmdseWNvcm5hc2NvdXQtcnVuLXN0YXRlLmpzb24nKQogYnVuZGxlPWNmZy5nZXQoJ3JlZmVyZW5jZScse30pLmdldCgnYnVuZGxlJykKIGVudHJ5PXsnc2NlbmFyaW9faWQnOnNpZCwnd29ya2Zsb3cnOndmLCdzY29wZV9sYWJlbCc6bGFiZWwsJ3doZWVsX3NoYTI1Nic6c2hhKHdoZWVsKSwnY29uZmlnJzpzdHIoY2ZncCksJ291dHB1dF9kaXInOnN0cihvdXQpLCdidW5kbGUnOnsncGF0aCc6YnVuZGxlLCdieXRlcyc6UGF0aChidW5kbGUpLnN0YXQoKS5zdF9zaXplIGlmIGJ1bmRsZSBhbmQgUGF0aChidW5kbGUpLmlzX2ZpbGUoKSBlbHNlIE5vbmUsJ3NoYTI1Nic6c2hhKGJ1bmRsZSkgaWYgYnVuZGxlIGFuZCBQYXRoKGJ1bmRsZSkuaXNfZmlsZSgpIGVsc2UgTm9uZSwndGFza19iaW5kaW5nX3NvdXJjZV9pbnB1dCc6dGIuZ2V0KCdzb3VyY2VfaW5wdXQnKX0sJ2V4aXRfY29kZSc6aW50KChiYXNlLydsb2dzJy9mJ3t0YXNrfS5leGl0Y29kZScpLnJlYWRfdGV4dCgpLnN0cmlwKCkpLCdydW5fcmVjZWlwdF9zdGF0dXMnOnJ1bi5nZXQoJ3N0YXR1cycpLCdzdGF0ZV9zdGF0dXMnOnN0YXRlLmdldCgnc3RhdHVzJyksJ3RpbWUnOnBhcnNlX3RpbWUoYmFzZS8nbG9ncycvZid7dGFza30udGltZScpLCdzdW1tYXJ5X2pzb24nOmpsKGJhc2UvJ2xvZ3MnL2Yne3Rhc2t9LnN1bW1hcnkuanNvbicpIGlmIChiYXNlLydsb2dzJy9mJ3t0YXNrfS5zdW1tYXJ5Lmpzb24nKS5leGlzdHMoKSBlbHNlIE5vbmUsJ2lucHV0X2ZpbGVzX2NvdW50JzpsZW4oZmlsZXMpLCdpbnB1dF9maWxlcyc6c29ydGVkKGZpbGVzKSwnY291bnRzJzp7J2NhbmRpZGF0ZXMnOmxlbihjciksJ2V2aWRlbmNlJzpsZW4oZXIpLCdzYW1wbGVzJzpsZW4ocm93cyhvdXQvJ2FuYWx5c2lzL3B1YmxpYy9zYW1wbGVzLnRzdicpKSwnYWxpZ25tZW50JzpsZW4oYXIpLCdxYyc6bGVuKHFyKSwncm5hX3R5cGVfY291bnRzJzpkaWN0KHNvcnRlZChjb2xsZWN0aW9ucy5Db3VudGVyKHIuZ2V0KCdybmFfdHlwZScsJycpIGZvciByIGluIGNyKS5pdGVtcygpKSl9LCdhbm5vdGF0aW9uX3F1YWxpdHknOmFubi5nZXQoJ2Fubm90YXRpb25fcXVhbGl0eScpLCdkaXN0cmlidXRpb24nOnsnc2VsZWN0ZWRfdG90YWwnOmRpc3QuZ2V0KCdzZWxlY3RlZF90b3RhbCcpLCd1bml0JzpkaXN0LmdldCgnYWxpZ25lZF9yZWFkX3VuaXQnKSwnc2FtcGxlcyc6bGVuKGRpc3QuZ2V0KCdzYW1wbGVzJyxbXSkpfSwndGFza19iaW5kaW5nJzp7J3dvcmtmbG93Jzp0Yi5nZXQoJ3dvcmtmbG93JyksJ3JlcXVlc3RlZF9zcGVjaWVzJzp0Yi5nZXQoJ3JlcXVlc3RlZF9zcGVjaWVzJyksJ3NwZWNpZXMnOnRiLmdldCgnc3BlY2llcycpLCdhc3NlbWJseSc6dGIuZ2V0KCdhc3NlbWJseScpLCdyZWZlcmVuY2UnOnRiLmdldCgncmVmZXJlbmNlJyksJ3JlZmVyZW5jZV9yZXZpc2lvbic6dGIuZ2V0KCdyZWZlcmVuY2VfcmV2aXNpb24nKSwncmVmZXJlbmNlX3NjaGVtYSc6dGIuZ2V0KCdyZWZlcmVuY2Vfc2NoZW1hJyksJ3NvdXJjZV9zcGVjaWVzJzp0Yi5nZXQoJ3NvdXJjZV9zcGVjaWVzJyksJ3NvdXJjZV9pbnB1dCc6dGIuZ2V0KCdzb3VyY2VfaW5wdXQnKX19CiBpZiBzaWQ9PSdjZWxsMjFfaHVtYW5faDknOgogIGVudHJ5Wydjb3VudHMnXVsndW5pcXVlX3NvdXJjZV9zaXRlX2lkcyddPWxlbihzZXQoci5nZXQoJ3NvdXJjZV9zaXRlX2lkJywnJykgZm9yIHIgaW4gY3IpKQogIGVudHJ5Wydjb3VudHMnXVsndW5pcXVlX3JuYV9pZF92YWx1ZXMnXT1sZW4oc2V0KHIuZ2V0KCdybmFfaWQnLCcnKSBmb3IgciBpbiBjcikpCiAgZW50cnlbJ2NvdW50cyddWyd1bmlxdWVfY2FuZGlkYXRlX2lkcyddPWxlbihzZXQoci5nZXQoJ2NhbmRpZGF0ZV9pZCcsJycpIGZvciByIGluIGNyKSkKICBlbnRyeVsnbWV0aG9kcyddPXNvcnRlZChzZXQoci5nZXQoJ3N0YXRpc3RpY3NfbWV0aG9kJywnJykgZm9yIHIgaW4gZXIgaWYgci5nZXQoJ3N0YXRpc3RpY3NfbWV0aG9kJykpKQogaWYgc2lkPT0ncnBhbF9odW1hbl8yOTN0JzoKICBlbnRyeVsnY291bnRzJ11bJ3VuaXF1ZV9jYW5kaWRhdGVfaWRzJ109bGVuKHNldChyLmdldCgnY2FuZGlkYXRlX2lkJywnJykgZm9yIHIgaW4gY3IpKQogc2NlbmFyaW9zLmFwcGVuZChlbnRyeSkKYXV0b2J1aWxkPVtdCmZvciBrZXkscmVjZWlwdCxjdXJyZW50IGluIFsKICgnaHVtYW4nLCdpbmRlcGVuZGVudC1hdXRvYnVpbGQtaHVtYW4tZW1wdHktY29sZHN0YXJ0LTBlMTc1N2MtMjAyNjEyMjQuanNvbicsJ2NlbGwyMV9odW1hbl9oOScpLAogKCdkb2cnLCdpbmRlcGVuZGVudC1hdXRvYnVpbGQtZG9nLWVuc2VtYmwxMTYtMjAyNjEyMjQuanNvbicsJ2dlbmVyYWxfZG9nJyksCiAoJ2NoaWNrZW4nLCdpbmRlcGVuZGVudC1hdXRvYnVpbGQtY2hpY2tlbi1lbnNlbWJsMTE2LTIwMjYxMjI0Lmpzb24nLCdnZW5lcmFsX2NoaWNrZW4nKV06CiBwPXJvb3QvJ3JlY2VpcHRzJy9yZWNlaXB0OyBkPWpsKHApCiBpZiBrZXk9PSdodW1hbic6CiAgcmVmPWRbJ3ByaW1hcnknXVsncmVmZXJlbmNlX2J1aWxkJ11bJ3B1YmxpY19idW5kbGUnXTsgd2hlZWxfaW5mbz1kWydjb2RlX2NvbnRleHQnXTsgZXh0cmE9eydzb3VyY2VfZG93bmxvYWRfc2hhMjU2JzpkWydwcmltYXJ5J11bJ3JlZmVyZW5jZV9idWlsZCddWydzb3VyY2VfZG93bmxvYWRfc2hhMjU2J10sJ3JvbGVfY291bnQnOmRbJ3ByaW1hcnknXVsncmVmZXJlbmNlX3ppcCddWydtYW5pZmVzdCddWydyb2xlX2NvdW50J119CiBlbHNlOgogIHJlZj17J3BhdGgnOmRbJ3JlZmVyZW5jZV9idWlsZCddWydwdWJsaWNfYnVuZGxlJ10sJ3NoYTI1Nic6ZFsncmVmZXJlbmNlX2J1aWxkJ11bJ3B1YmxpY19idW5kbGVfc2hhMjU2J119OyB3aGVlbF9pbmZvPXsnaW5zdGFsbGVkX3doZWVsJzpzdHIocHJldmlvdXNfd2hlZWwpLCdpbnN0YWxsZWRfd2hlZWxfc2hhMjU2JzpkWyd3aGVlbF9zaGEyNTYnXSwnaW5zdGFsbGVkX3doZWVsX3NvdXJjZV9jb21taXQnOmRbJ2NvZGVfY29tbWl0J119OyBleHRyYT17J3NvdXJjZV90b3RhbF9ieXRlcyc6ZFsnc291cmNlX2Rvd25sb2FkJ11bJ3RvdGFsX2J5dGVzJ10sJ2Fzc2VtYmx5JzpkWydzb3VyY2VfZG93bmxvYWQnXVsnYXNzZW1ibHknXSwncmVsZWFzZSc6ZFsnc291cmNlX2Rvd25sb2FkJ11bJ3JlbGVhc2UnXX0KIGN1cnJlbnRfZW50cnk9bmV4dChzIGZvciBzIGluIHNjZW5hcmlvcyBpZiBzWydzY2VuYXJpb19pZCddPT1jdXJyZW50KQogYXV0b2J1aWxkLmFwcGVuZCh7J3NwZWNpZXMnOmtleSwnYXV0b2J1aWxkX3JlY2VpcHQnOnN0cihwKSwnYXV0b2J1aWxkX3doZWVsJzp3aGVlbF9pbmZvLCdidWlsdF9yZWZlcmVuY2UnOnJlZiwnY3VycmVudF9kb3duc3RyZWFtX3NjZW5hcmlvJzpjdXJyZW50LCdjdXJyZW50X2Rvd25zdHJlYW1fd2hlZWxfc2hhMjU2JzpjdXJyZW50X2VudHJ5Wyd3aGVlbF9zaGEyNTYnXSwnYnVuZGxlX3NoYTI1Nl9tYXRjaGVzX2N1cnJlbnRfY29uZmlnJzpyZWZbJ3NoYTI1NiddPT1jdXJyZW50X2VudHJ5WydidW5kbGUnXVsnc2hhMjU2J10sJ2V4dHJhJzpleHRyYX0pCmFkdj17fQpwPWJhc2UvJ3JlY2VpcHRzL2g5LXRvb2xzLXZlcmlmaWNhdGlvbi5qc29uJzsgZD1qbChwKTsgYWR2WydoOV9zZWxmX2Zhc3RhX3Rvb2xzJ109eydyZWNlaXB0JzpzdHIocCksJ3doZWVsX3NoYTI1Nic6ZC5nZXQoJ3doZWVsX3NoYTI1NicpLCdyZXN1bHRzJzp7azp7J2V4aXRfY29kZSc6di5nZXQoJ2V4aXRfY29kZScpLCdlbGFwc2VkX3NlY29uZHMnOnYuZ2V0KCdlbGFwc2VkX3NlY29uZHMnKSwnb3V0cHV0X2Rpcic6di5nZXQoJ291dHB1dF9kaXInKX0gZm9yIGssdiBpbiBkLmdldCgncmVzdWx0cycse30pLml0ZW1zKCl9fQpwPWJhc2UvJ3JlY2VpcHRzL2g5LXJlc3VsdC1saW5rZWQtdG9vbHMuanNvbic7IGQ9amwocCk7IGFkdlsnaDlfcmVzdWx0X2xpbmtlZF90b29scyddPXsncmVjZWlwdCc6c3RyKHApLCd3aGVlbF9zaGEyNTYnOmQuZ2V0KCd3aGVlbF9zaGEyNTYnKSwncmVzdWx0cyc6e2s6eydleGl0X2NvZGUnOnYuZ2V0KCdleGl0X2NvZGUnKSwnZWxhcHNlZF9zZWNvbmRzJzp2LmdldCgnZWxhcHNlZF9zZWNvbmRzJyksJ291dHB1dF9kaXInOnYuZ2V0KCdvdXRwdXRfZGlyJyl9IGZvciBrLHYgaW4gZC5nZXQoJ3Jlc3VsdHMnLHt9KS5pdGVtcygpfX0KcD1iYXNlLydyZWNlaXB0cy9oOS1zaXRlLW1vdGlmLmpzb24nOyBkPWpsKHApOyByPWRbJ3J1biddWydyZXN1bHQuanNvbiddOyBhZHZbJ2g5X3NpdGVfbW90aWYnXT17J3JlY2VpcHQnOnN0cihwKSwnd2hlZWxfc2hhMjU2JzpkLmdldCgnd2hlZWxfc2hhMjU2JyksJ2V4aXRfY29kZSc6ZFsncnVuJ11bJ2V4aXRfY29kZSddLCdlbGFwc2VkX3NlY29uZHMnOmRbJ3J1biddWydlbGFwc2VkX3NlY29uZHMnXSwnbWF4X3Jzc19rYic6ZFsncnVuJ11bJ21heF9yc3Nfa2InXSwnc3VtbWFyeSc6ci5nZXQoJ3N1bW1hcnknKSwnYW1lX2VudHJpZXMnOmxlbihyLmdldCgnYW1lJyxbXSkpLCdmaW1vX2VudHJpZXMnOmxlbihyLmdldCgnZmltbycsW10pKSwnc3RyZW1lX2VudHJpZXMnOmxlbihyLmdldCgnc3RyZW1lJyxbXSkpLCdsaWJyYXJ5X21vdGlmX2NvdW50JzpyLmdldCgnbGlicmFyeScse30pLmdldCgnbW90aWZfY291bnQnKX0KcD1iYXNlLydyZWNlaXB0cy9ycGFsLXJuYS1tb3RpZi1yZWNlaXB0Lmpzb24nOyBkPWpsKHApOyBhZHZbJ3JwYWxfcm5hX21vdGlmJ109eydyZWNlaXB0JzpzdHIocCksJ3doZWVsJzpkLmdldCgnd2hlZWwnKSwnZmlyc3RfYXR0ZW1wdCc6ZC5nZXQoJ2ZpcnN0X2F0dGVtcHQnKSwncmV0cnknOntrOmRbJ3JldHJ5J10uZ2V0KGspIGZvciBrIGluIFsnZXhpdF9jb2RlJywnd2FsbF9zZWNvbmRzJywnY3B1X3BlcmNlbnQnLCdtYXhfcnNzX2tpYiddfSwnbGlicmFyeSc6ZC5nZXQoJ2xpYnJhcnknKSwnc3VtbWFyeSc6ZC5nZXQoJ3N1bW1hcnknKSwnbWV0aG9kX3Jlc3VsdHMnOmQuZ2V0KCdtZXRob2RfcmVzdWx0cycpLCdpbnRlcnByZXRhdGlvbic6ZC5nZXQoJ2ludGVycHJldGF0aW9uJyl9CmJhdHA9YmFzZS8ncmVjZWlwdHMvYXV0b2J1aWxkLWJhdC1ib3VuZGFyeS05NTFmZWNmLmpzb24nOyBiYXQ9amwoYmF0cCkKcT1zdWJwcm9jZXNzLnJ1bihbJ3F1b3RhJywnLXMnXSxjYXB0dXJlX291dHB1dD1UcnVlLHRleHQ9VHJ1ZSkuc3Rkb3V0LnN0cmlwKCk7IGR1PXN1YnByb2Nlc3MucnVuKFsnZHUnLCctc2InLHN0cihyb290KV0sY2FwdHVyZV9vdXRwdXQ9VHJ1ZSx0ZXh0PVRydWUpLnN0ZG91dC5zdHJpcCgpOyBiYXNlX2R1PXN1YnByb2Nlc3MucnVuKFsnZHUnLCctc2InLHN0cihiYXNlKV0sY2FwdHVyZV9vdXRwdXQ9VHJ1ZSx0ZXh0PVRydWUpLnN0ZG91dC5zdHJpcCgpOyBwcz1zdWJwcm9jZXNzLnJ1bihbJ3BzJywnLXUnLCd0MTIwNDU1JywnLW8nLCdwaWQscHBpZCxzdGF0LHBjcHUscnNzLGV0aW1lLGFyZ3MnLCctLXNvcnQ9LXJzcyddLGNhcHR1cmVfb3V0cHV0PVRydWUsdGV4dD1UcnVlKS5zdGRvdXQuc3BsaXRsaW5lcygpWzoxMl0KcmVjPXsnY29udHJhY3QnOidpbmRlcGVuZGVudC1yZWFsLWRhdGEtZnVsbC1yZWZlcmVuY2Utc3RhZ2UtOTUxZmVjZi12MScsJ2dlbmVyYXRlZF9hdCc6dGltZS5zdHJmdGltZSgnJVktJW0tJWRUJUg6JU06JVMleicpLCdzdGF0dXMnOidzdGFnZV9yZWNvcmRfaW5fcHJvZ3Jlc3Nfd2dhX3BlbmRpbmdfbWVycl9vbnRfZXZfZnVsbF9yZWZlcmVuY2UnLCdzZXJ2ZXInOidiaW90cmVlX3RhbmdfMTInLCd0ZXN0X3Jvb3QnOnN0cihyb290KSwndGVzdF9yb290X3JldGFpbmVkJzpUcnVlLCdwYWNrYWdlX3dvcmt0cmVlJzonL21udC9yYWlkL3d1dGlhbi9wcm9qZWN0L0dseWNvUk5BX3dlYnNlcnZlci90bXAvZ2x5Y29ybmFzY291dC13ZWItc3luYy1zdGFnZTItMjAyNjEyMTcnLCdwYWNrYWdlX2hlYWQnOiczY2E5ZWFlMDAzMjcyNmYzOGVmYTc5YzQ3NWMzZDc4MDEyNWQ2MzM4JywnZnJvemVuX3doZWVsJzp7J3BhdGgnOnN0cih3aGVlbCksJ3NoYTI1Nic6c2hhKHdoZWVsKSwndmVyc2lvbic6JzAuMS4xJywnc291cmNlX2NvbW1pdCc6Jzk1MWZlY2Y1ODQzNTg4NjQ0YjU3ODY1MzBhNDAxYmNjMzFiMzc2ZmEnfSwnY29tcGxldGVkX3NjZW5hcmlvcyc6c2NlbmFyaW9zLCdhdXRvYnVpbGRfaWRlbnRpdHlfYmluZGluZ3MnOmF1dG9idWlsZCwnYWR2YW5jZWRfdG9vbHMnOmFkdiwnYmF0X2JvdW5kYXJ5Jzp7J3JlY2VpcHQnOnN0cihiYXRwKSwnd2hlZWxfc2hhMjU2JzpiYXRbJ3doZWVsJ11bJ3NoYTI1NiddLCdib3VuZGFyeSc6W3snd29ya2Zsb3cnOnhbJ3dvcmtmbG93J10sJ2V4aXRfY29kZSc6eFsnZXhpdF9jb2RlJ10sJ3N0ZGVycic6eFsnc3RkZXJyJ10sJ3RlbXBsYXRlX3BhdGgnOnhbJ3RlbXBsYXRlJ11bJ3BhdGgnXSwndGVtcGxhdGVfc2hhMjU2Jzp4Wyd0ZW1wbGF0ZSddWydzaGEyNTYnXSwncm9sZXMnOltzWydyb2xlJ10gZm9yIHMgaW4geFsndGVtcGxhdGUnXVsnc291cmNlcyddXX0gZm9yIHggaW4gYmF0Wydib3VuZGFyeSddXSwncmVhbF9tYW51YWxfcmVjb3ZlcnknOidub3QgdmVyaWZpZWQ7IG9sZCBtYW51YWwgY2FzZSBpcyBzeW50aGV0aWMgdGVjaG5pY2FsIGV2aWRlbmNlIG9ubHknfSwnY29kZV9maXhlc19pbl9mcm96ZW5fd2hlZWwnOlt7J2NvbW1pdCc6JzBiZWVlYzgnLCdzdWJqZWN0JzonaXNvbGF0ZSBjdXN0b20gcmVmZXJlbmNlIHNuYXBzaG90cyBmcm9tIG5hdGl2ZSBncm91cGluZyd9LHsnY29tbWl0JzonNjMyNmIwZicsJ3N1YmplY3QnOidqb2luIHNjb3BlZCBzbWFsbC1STkEgY2FuZGlkYXRlcyB0byBuYXRpdmUgY291bnRzJ30seydjb21taXQnOidlOTMyNGQwJywnc3ViamVjdCc6J3Jlc29sdmUgc2NvcGVkIHNtYWxsLVJOQSBhbm5vdGF0aW9ucyd9LHsnY29tbWl0JzonOTUxZmVjZicsJ3N1YmplY3QnOidwcmVzZXJ2ZSBzY29wZWQgc21hbGwtUk5BIGRpc3RyaWJ1dGlvbnMnfV0sJ3Jlc291cmNlcyc6eydvYnNlcnZlZF9hdCc6dGltZS5zdHJmdGltZSgnJVktJW0tJWRUJUg6JU06JVMleicpLCdxdW90YSc6cSwndGVzdF9yb290X2R1JzpkdSwncnVuX2Jhc2VfZHUnOmJhc2VfZHUsJ3BzX3RvcCc6cHN9LCdwZW5kaW5nJzpbeyd3b3JrZmxvdyc6J1dHQSBnbHljb1JOQSBwcm9maWxpbmcnLCdzdGF0ZSc6J3J1bm5pbmcnLCd0YXNrX2Rpcic6c3RyKGJhc2UvJ291dHB1dHMvY2VsbDI0LW1vdXNlLXdnYS1mdWxscmVmLTk1MWZlY2YnKX0seyd3b3JrZmxvdyc6J01FUlItSFJQLXNlcScsJ3N0YXRlJzonZnVsbC1yZWZlcmVuY2UgcnVuIG5vdF9zdGFydGVkJ30seyd3b3JrZmxvdyc6J0dhbE5Bei1PTlQgZ2x5Y29STkEgcHJvZmlsaW5nJywnc3RhdGUnOidmdWxsLXJlZmVyZW5jZSBydW4gbm90X3N0YXJ0ZWQnfSx7J3dvcmtmbG93JzonTGFyZ2UtRVYgZ2x5Y29STkEgcHJvZmlsaW5nJywnc3RhdGUnOidmdWxsLXJlZmVyZW5jZSBydW4gbm90X3N0YXJ0ZWQnfV0sJ2xpbWl0YXRpb25zJzpbJ1RoaXMgaXMgYSBzdGFnZSByZWNvcmQ7IGl0IGlzIG5vdCBmaW5hbCBmdWxsLW1hdHJpeCBhY2NlcHRhbmNlLicsJ1JlYWwgRkFTVFEgaW5wdXRzIGFyZSBkb2N1bWVudGVkIG9yaWdpbmFsLW9yZGVyIHByZWZpeGVzLCBub3QgY29tcGxldGUgcHJvZHVjdGlvbiBsaWJyYXJpZXMuJywnTUVSUi9PTlQvRVYgZnVsbC1yZWZlcmVuY2UgcnVucyByZW1haW4gcGVuZGluZzsgcHJpb3IgcmVwb3J0ZWQgcnVucyB1c2VkIHRlY2huaWNhbCBzb3VyY2Ugc3Vic2V0cy4nLCdObyByZWFsIGNvbXBsZXRlLXJlZmVyZW5jZSBiYXQgbWFudWFsIHJlY292ZXJ5IHdhcyB2ZXJpZmllZDsgb2xkIDItY2FuZGlkYXRlIG1hbnVhbCBjYXNlIGlzIHN5bnRoZXRpYyB0ZWNobmljYWwgZXZpZGVuY2UuJywnTm8gb3JpZ2luYWwgRkFTVFEsIGZvcm1hbCBXZWIgc2VydmljZSwgTW9uZ29EQiwgcHJvZHVjdGlvbiByZWZlcmVuY2UsIG9yIGV4aXN0aW5nIHRlc3QgZXZpZGVuY2Ugd2FzIG1vZGlmaWVkIG9yIGRlbGV0ZWQuJywnTm8gcHVzaCwgdGFnLCBHaXRIdWIgUmVsZWFzZS9kcmFmdCwgUHlQSS9UZXN0UHlQSS9CaW9jb25kYSBwdWJsaWNhdGlvbiwgb3IgUGFnZXMgZGVwbG95bWVudCB3YXMgcGVyZm9ybWVkLiddfQpqcD1iYXNlLydyZWNlaXB0cy9pbmRlcGVuZGVudC1yZWFsLWRhdGEtZnVsbC1yZWZlcmVuY2Utc3RhZ2UtOTUxZmVjZi0yMDI2MTIyNC5qc29uJzsgbXA9YmFzZS8ncmVjZWlwdHMvaW5kZXBlbmRlbnQtcmVhbC1kYXRhLWZ1bGwtcmVmZXJlbmNlLXN0YWdlLTk1MWZlY2YtMjAyNjEyMjQubWQnCmpwLndyaXRlX3RleHQoanNvbi5kdW1wcyhyZWMsaW5kZW50PTIsZW5zdXJlX2FzY2lpPUZhbHNlKSxlbmNvZGluZz0ndXRmLTgnKQpsaW5lcz1bJyMgSW5kZXBlbmRlbnQtc2VydmVyIHJlYWwtZGF0YS9mdWxsLXJlZmVyZW5jZSBzdGFnZSByZWNlaXB0JywnJyxmIkdlbmVyYXRlZDoge3JlY1snZ2VuZXJhdGVkX2F0J119IChBc2lhL1NoYW5naGFpKSIsZiJTdGF0dXM6IGB7cmVjWydzdGF0dXMnXX1gIiwnJywnIyMgRnJvemVuIHdoZWVsIGFuZCBlYXJsaWVyIEF1dG8tYnVpbGQgd2hlZWwnLCcnLGYiLSBDdXJyZW50IHdoZWVsOiBge3JlY1snZnJvemVuX3doZWVsJ11bJ3NoYTI1NiddfWAgKHNvdXJjZSBjb21taXQgYDk1MWZlY2ZgLCB2ZXJzaW9uIDAuMS4xKS4iLCctIEVhcmxpZXIgQXV0by1idWlsZCB3aGVlbDogYDMwM2Y5YzllMmFmNDgwMTNiY2ExZGJmMTE3ZTFmZmZlOWY2OTg4MDQ3YjBlM2Y2ZDIzNTZhYmRiOWJiOTE0OThgIChzb3VyY2UgY29tbWl0IGAwZTE3NTdjYCkuJywnLSBDdXJyZW50IGRvd25zdHJlYW0gcnVucyBiaW5kIHRoZSBleGFjdCBlYXJsaWVyIEF1dG8tYnVpbGQgWklQcyBieSBTSEEtMjU2IChzZWUgdGFibGUpOyB0aGVzZSBhcmUgdHdvIGRpc3RpbmN0IHdoZWVsIGdlbmVyYXRpb25zLicsJycsJyMjIENvbXBsZXRlZCByZWFsLXByZWZpeC9mdWxsLXJlZmVyZW5jZSBzY2VuYXJpb3MnLCcnLCAnfCBTY2VuYXJpbyB8IElucHV0cyB8IFJlZiBaSVAgU0hBLTI1NiB8IENhbmRpZGF0ZXMgfCBHZW5vbWljIGFubm90YXRpb24gfCBEaXN0cmlidXRpb24gfCBFeGl0L3N0YXRlIHwgVGltZTsgUlNTIHwnLCd8LS0tfC0tLTp8LS0tfC0tLTp8LS0tfC0tLXwtLS18LS0tfCddCmZvciBzIGluIHNjZW5hcmlvczoKIHFhbm49cy5nZXQoJ2Fubm90YXRpb25fcXVhbGl0eScpIG9yIHt9OyBkaXN0PXNbJ2Rpc3RyaWJ1dGlvbiddOyB0PXNbJ3RpbWUnXTsgbGluZXMuYXBwZW5kKGYifCB7c1snc2NlbmFyaW9faWQnXX0gfCB7c1snaW5wdXRfZmlsZXNfY291bnQnXX0gRkFTVFEgZmlsZXMgfCBge3NbJ2J1bmRsZSddWydzaGEyNTYnXX1gIHwge3NbJ2NvdW50cyddWydjYW5kaWRhdGVzJ119IHwge3Fhbm4uZ2V0KCd3aXRoX2dlbm9taWNfbG9jYXRpb24nLCc/Jyl9L3txYW5uLmdldCgndG90YWwnLCc/Jyl9IGdlbm9taWM7IHtxYW5uLmdldCgnd2l0aF9ybmFfcmVmZXJlbmNlX29ubHknLCc/Jyl9IFJOQS1yZWY7IHtxYW5uLmdldCgnd2l0aG91dF9sb2NhdGlvbicsJz8nKX0gbWlzc2luZyB8IHtkaXN0LmdldCgnc2VsZWN0ZWRfdG90YWwnKX0ge2Rpc3QuZ2V0KCd1bml0Jyl9IHwge3NbJ2V4aXRfY29kZSddfS97c1sncnVuX3JlY2VpcHRfc3RhdHVzJ119IHwge3QuZ2V0KCdlbGFwc2VkJyl9OyB7dC5nZXQoJ21heF9yc3Nfa2liJyl9IEtpQiB8IikKbGluZXMgKz0gWycnLCcjIyBBdXRvLWJ1aWxkIGlkZW50aXR5IGJpbmRpbmcnLCcnXQpmb3IgYSBpbiBhdXRvYnVpbGQ6CiBsaW5lcy5hcHBlbmQoZiItICoqe2FbJ3NwZWNpZXMnXX0qKjogZWFybGllciB3aGVlbCBge2FbJ2F1dG9idWlsZF93aGVlbCddLmdldCgnaW5zdGFsbGVkX3doZWVsX3NoYTI1NicpfWAgYnVpbHQgYHthWydidWlsdF9yZWZlcmVuY2UnXVsncGF0aCddfWAgKFNIQS0yNTYgYHthWydidWlsdF9yZWZlcmVuY2UnXVsnc2hhMjU2J119YCk7IGN1cnJlbnQgYHthWydjdXJyZW50X2Rvd25zdHJlYW1fc2NlbmFyaW8nXX1gIGNvbmZpZy90YXNrLWJpbmRpbmcgdXNlcyB0aGUgc2FtZSBidW5kbGU6IGB7YVsnYnVuZGxlX3NoYTI1Nl9tYXRjaGVzX2N1cnJlbnRfY29uZmlnJ119YC4iKQpsaW5lcyArPSBbJycsJyMjIEFkdmFuY2VkIHRvb2xzIGZyb20gcmVhbCByZXN1bHRzJywnJyxmIi0gSDkgc2VsZi1GQVNUQSBCTEFTVC9zdHJ1Y3R1cmU6IGB7YWR2WydoOV9zZWxmX2Zhc3RhX3Rvb2xzJ11bJ3JlY2VpcHQnXX1gIChyZXN1bHRzIHsnLCAnLmpvaW4oaysnOicrc3RyKHZbJ2V4aXRfY29kZSddKSBmb3Igayx2IGluIGFkdlsnaDlfc2VsZl9mYXN0YV90b29scyddWydyZXN1bHRzJ10uaXRlbXMoKSl9KS4iLGYiLSBIOSB0YXNrLWJvdW5kIEJMQVNUL3N0cnVjdHVyZS9BUEk6IGB7YWR2WydoOV9yZXN1bHRfbGlua2VkX3Rvb2xzJ11bJ3JlY2VpcHQnXX1gIChyZXN1bHRzIHsnLCAnLmpvaW4oaysnOicrc3RyKHZbJ2V4aXRfY29kZSddKSBmb3Igayx2IGluIGFkdlsnaDlfcmVzdWx0X2xpbmtlZF90b29scyddWydyZXN1bHRzJ10uaXRlbXMoKSl9KS4iLGYiLSBIOSByZWFsIHNpdGUgTW90aWY6IGV4aXQge2FkdlsnaDlfc2l0ZV9tb3RpZiddWydleGl0X2NvZGUnXX0sIEFNRSB7YWR2WydoOV9zaXRlX21vdGlmJ11bJ2FtZV9lbnRyaWVzJ119LCBGSU1PIHthZHZbJ2g5X3NpdGVfbW90aWYnXVsnZmltb19lbnRyaWVzJ119LCBTVFJFTUUge2FkdlsnaDlfc2l0ZV9tb3RpZiddWydzdHJlbWVfZW50cmllcyddfSwgc3VtbWFyeSB7YWR2WydoOV9zaXRlX21vdGlmJ11bJ3N1bW1hcnknXX0uIixmIi0gclBBTCByZWFsIFJOQS1sZXZlbCBNb3RpZjogcmV0cnkgZXhpdCB7YWR2WydycGFsX3JuYV9tb3RpZiddWydyZXRyeSddWydleGl0X2NvZGUnXX0sIHthZHZbJ3JwYWxfcm5hX21vdGlmJ11bJ21ldGhvZF9yZXN1bHRzJ119OyBmaXJzdCBhdHRlbXB0IGZhaWx1cmUgd2FzIHdyYXBwZXIgUEFUSCBvbWlzc2lvbiwgcmV0YWluZWQuIiwnJywnIyMgQmF0IGJvdW5kYXJ5IChjdXJyZW50IHdoZWVsKScsJycsZiItIFJlY2VpcHQ6IGB7YmF0cH1gIiwnLSBCb3RoIE1FUlIgYW5kIEdlbmVyYWwgbWlzc2luZy1zb3VyY2UgcHJvYmVzIHJldHVybmVkIGV4aXQgMSBhbmQgZ2VuZXJhdGVkIGVkaXRhYmxlIHRlbXBsYXRlczsgbm8gb2ZmaWNpYWwgYmF0IHNvdXJjZSB3YXMgZG93bmxvYWRlZCBvciBmYWJyaWNhdGVkLicsJy0gTm8gcmVhbCBtYXRjaGluZyBiYXQgY29tcGxldGUgcmVmZXJlbmNlICsgcmVhbCBGQVNUUSBtYW51YWwgcmVjb3Zlcnkgd2FzIHZlcmlmaWVkLiBUaGUgZWFybGllciB0d28tY2FuZGlkYXRlIG1hbnVhbCBjYXNlIGlzIHN5bnRoZXRpYyB0ZWNobmljYWwgZXZpZGVuY2Ugb25seS4nLCcnLCcjIyBQZW5kaW5nIGJlZm9yZSBmaW5hbCBhY2NlcHRhbmNlJywnJywnLSBXR0EgZnVsbC1yZWZlcmVuY2UgcnVuIGlzIHN0aWxsIGluIHByb2dyZXNzOyBpdHMgcmVzdWx0IGlzIG5vdCBjb3VudGVkIHlldC4nLCctIE1FUlIsIE9OVCBhbmQgRVYgZnVsbC1yZWZlcmVuY2UgcnVucyByZW1haW4gdG8gYmUgZXhlY3V0ZWQgc2VyaWFsbHkgYWZ0ZXIgV0dBOyBwcmlvciBzb3VyY2Utc3Vic2V0IHJ1bnMgYXJlIG5vdCBmdWxsLXJlZmVyZW5jZSBhY2NlcHRhbmNlLicsJy0gTm8gcHVzaCwgdGFnLCBSZWxlYXNlLCBQeVBJL1Rlc3RQeVBJL0Jpb2NvbmRhLCBQYWdlcywgZm9ybWFsIFdlYi9Nb25nb0RCLCBwcm9kdWN0aW9uIHJlZmVyZW5jZSwgb3Igb3JpZ2luYWwtRkFTVFEgbW9kaWZpY2F0aW9uL2RlbGV0aW9uIG9jY3VycmVkLicsJycsJyMjIFJlY2VpcHRzJywnJyxmIi0gTWFjaGluZS1yZWFkYWJsZTogYHtqcH1gIixmIi0gUmF3IHJ1biBsb2dzL3Jlc291cmNlcyByZW1haW4gdW5kZXIgYHtiYXNlfS9sb2dzYCBhbmQgb3V0cHV0cyB1bmRlciBge2Jhc2V9L291dHB1dHNgLiJdCm1wLndyaXRlX3RleHQoJ1xuJy5qb2luKGxpbmVzKSsnXG4nLGVuY29kaW5nPSd1dGYtOCcpCnByaW50KGpzb24uZHVtcHMoeydqc29uJzpzdHIoanApLCdtZCc6c3RyKG1wKSwnc2NlbmFyaW9zJzpbeydpZCc6c1snc2NlbmFyaW9faWQnXSwnY2FuZGlkYXRlcyc6c1snY291bnRzJ11bJ2NhbmRpZGF0ZXMnXSwnYW5uJzpzWydhbm5vdGF0aW9uX3F1YWxpdHknXSwnZGlzdCc6c1snZGlzdHJpYnV0aW9uJ10sJ3RpbWUnOnNbJ3RpbWUnXSwnZXhpdCc6c1snZXhpdF9jb2RlJ10sJ3N0YXR1cyc6c1sncnVuX3JlY2VpcHRfc3RhdHVzJ10sJ2J1bmRsZSc6c1snYnVuZGxlJ11bJ3NoYTI1NiddLCd1bmlxdWVfc2l0ZSc6c1snY291bnRzJ10uZ2V0KCd1bmlxdWVfc291cmNlX3NpdGVfaWRzJyksJ3VuaXF1ZV9ybmEnOnNbJ2NvdW50cyddLmdldCgndW5pcXVlX3JuYV9pZF92YWx1ZXMnKX0gZm9yIHMgaW4gc2NlbmFyaW9zXSwnYmluZGluZ3MnOmF1dG9idWlsZH0saW5kZW50PTIsZW5zdXJlX2FzY2lpPUZhbHNlKVs6MTQwMDBdKQ==').decode())",
+      " 449873       1 S     0.0 16636    05:48:41 python3 /home/data/t120455/tmp/glycornascout-test/logs/resource-sampler-v2.py",
+      "2770365 2770341 Ssl   0.0 16528    08:20:55 /usr/bin/wireplumber",
+      "2990549 2935149 S     0.0 14660    02:35:28 python3 /home/data/t120455/tmp/glycornascout-test/tools/bin/bowtie2-build --threads 4 /home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/cell24-mouse-wga-fullref-951fecf/custom-reference/reference/sources/ncrna_fasta.fa /home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/cell24-mouse-wga-fullref-951fecf/custom-reference/reference/built/ncrna",
+      "2938180 2938177 S     0.0 13180    02:39:29 python3 -u",
+      "2770341       1 Ss    0.0 12688    08:20:56 /usr/lib/systemd/systemd --user",
+      "2770368 2770341 Ssl   0.0 11116    08:20:55 /usr/bin/pipewire-pulse",
+      "2935130       1 Ss    0.0 10284    02:39:38 python3 /home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/logs/run_fullref_task.py cell24-mouse-wga-fullref /home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/configs/cell24-mouse-wga-fullref.json /home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/cell24-mouse-wga-fullref-951fecf",
+      "2770357 2770341 Ssl   0.0  9360    08:20:55 /usr/bin/pipewire"
+    ]
+  },
+  "pending": [
+    {
+      "workflow": "WGA glycoRNA profiling",
+      "state": "running",
+      "task_dir": "/home/data/t120455/tmp/glycornascout-test/runs/real-data-full-reference-951fecf-20261224/outputs/cell24-mouse-wga-fullref-951fecf"
+    },
+    {
+      "workflow": "MERR-HRP-seq",
+      "state": "full-reference run not_started"
+    },
+    {
+      "workflow": "GalNAz-ONT glycoRNA profiling",
+      "state": "full-reference run not_started"
+    },
+    {
+      "workflow": "Large-EV glycoRNA profiling",
+      "state": "full-reference run not_started"
+    }
+  ],
+  "limitations": [
+    "This is a stage record; it is not final full-matrix acceptance.",
+    "Real FASTQ inputs are documented original-order prefixes, not complete production libraries.",
+    "MERR/ONT/EV full-reference runs remain pending; prior reported runs used technical source subsets.",
+    "No real complete-reference bat manual recovery was verified; old 2-candidate manual case is synthetic technical evidence.",
+    "No original FASTQ, formal Web service, MongoDB, production reference, or existing test evidence was modified or deleted.",
+    "No push, tag, GitHub Release/draft, PyPI/TestPyPI/Bioconda publication, or Pages deployment was performed."
+  ]
+}
