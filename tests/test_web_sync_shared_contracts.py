@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
+from glycornascout import engine as engine_module
 from glycornascout.runtime import RuntimePaths, activated_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -250,6 +251,71 @@ def test_reference_identity_participates_in_result_cache_compatibility(tmp_path:
     assert (
         distributions._compatible_signature(legacy_distribution, distribution_signature, {}) is True
     )
+
+
+def test_small_rna_group_distribution_joins_prefixed_candidates_to_native_counts(
+    tmp_path: Path,
+) -> None:
+    directory = tmp_path / "task"
+    result = directory / "analysis/result"
+    result.mkdir(parents=True)
+    with (result / "candidates.tsv").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(
+            handle,
+            delimiter="\t",
+            fieldnames=["candidate_id", "rna_id", "rna_type", "group_id"],
+        )
+        writer.writeheader()
+        for group in ("colon-cancerous", "colon-paracancerous"):
+            identity = f"{group}:miRNA|hsa-let-7d-3p"
+            writer.writerow(
+                {
+                    "candidate_id": identity,
+                    "rna_id": identity,
+                    "rna_type": "miRNA",
+                    "group_id": group,
+                }
+            )
+    for sample_id, count in (("sample-a", 5), ("sample-b", 7)):
+        sample = directory / "analysis/native/samples" / sample_id
+        sample.mkdir(parents=True)
+        (sample / "counts.tsv").write_text(
+            "feature_id\tcount\nmiRNA|hsa-let-7d-3p\t" + str(count) + "\n",
+            encoding="utf-8",
+        )
+    design = {
+        "pipeline_id": "spcgrna",
+        "species": "human",
+        "samples": [
+            {
+                "sample_id": "sample-a",
+                "group_id": "colon-cancerous",
+                "condition": "cancerous",
+            },
+            {
+                "sample_id": "sample-b",
+                "group_id": "colon-paracancerous",
+                "condition": "paracancerous",
+            },
+        ],
+    }
+    with activated_runtime(_bundled_runtime(tmp_path)):
+        distributions = importlib.import_module("glycoserver.result_distributions")
+        with pytest.raises(ValueError, match="Final candidate identities"):
+            distributions.build_distribution(directory, design)
+        with engine_module._native_group_count_compatibility(directory, design):
+            summary = distributions.build_distribution(directory, design)
+            (directory / "analysis/native/samples/sample-b/counts.tsv").write_text(
+                "feature_id\tcount\nmiRNA|missing-feature\t7\n", encoding="utf-8"
+            )
+            with pytest.raises(ValueError, match="Final candidate identities"):
+                distributions.build_distribution(directory, design)
+    assert summary["selected_total"] == 12
+    assert summary["aligned_read_categories"] == [{"name": "miRNA", "value": 12}]
+    assert summary["sample_support"] == {
+        "sample-a": ["colon-cancerous:miRNA|hsa-let-7d-3p"],
+        "sample-b": ["colon-paracancerous:miRNA|hsa-let-7d-3p"],
+    }
 
 
 def test_rpal_binding_guards_estimability_before_deseq_fit(tmp_path: Path) -> None:
