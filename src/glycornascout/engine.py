@@ -64,7 +64,10 @@ from glycornascout.general_runtime import (
 from glycornascout.logging import get_logger
 from glycornascout.paths import assert_physical_paths_disjoint
 from glycornascout.report import generate_result_report
-from glycornascout.result_annotation_compat import refresh_cell24_annotations
+from glycornascout.result_annotation_compat import (
+    refresh_cell24_annotations,
+    refresh_scoped_small_rna_annotations,
+)
 from glycornascout.result_contract import (
     PUBLIC_RESULT_DIRECTORY,
     build_artifact_inventory,
@@ -127,9 +130,7 @@ def _general_thread_environment(threads: int) -> Iterator[None]:
 
 
 @contextmanager
-def _native_group_count_compatibility(
-    output: Path, design: Mapping[str, Any]
-) -> Iterator[None]:
+def _native_group_count_compatibility(output: Path, design: Mapping[str, Any]) -> Iterator[None]:
     """Map scoped public small-RNA candidates to each group's native count keys."""
     if design.get("pipeline_id") not in {"spcgrna", "tnorna"}:
         yield
@@ -162,7 +163,7 @@ def _native_group_count_compatibility(
 
     original_rows = result_distributions._rows
 
-    def scoped_rows(path: Path):
+    def scoped_rows(path: Path) -> Iterator[dict[str, Any]]:
         path = Path(path)
         group = None
         if path.name == "counts.tsv" and path.parent.parent.name == "samples":
@@ -1697,6 +1698,7 @@ class WebserverEngine:
                     runner=self._runner,
                 )
             refresh_cell24_annotations(output, public_design, bound)
+            refresh_scoped_small_rna_annotations(output, public_design, bound)
             _publish_result_sections(output, public_design, cfg)
             repository = ResultRepository(
                 output,

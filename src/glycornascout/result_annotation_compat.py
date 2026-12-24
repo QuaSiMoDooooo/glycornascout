@@ -1,4 +1,4 @@
-"""Package-owned compatibility refresh for Cell24 source annotations."""
+"""Package-owned compatibility refreshes for source annotations."""
 
 from __future__ import annotations
 
@@ -133,6 +133,72 @@ def _cell24_group_map(
     return candidate_groups, sequences_by_group
 
 
+def _annotation_quality(records: Mapping[str, Mapping[str, Any]]) -> dict[str, int]:
+    """Recompute the same quality counters used by the frozen annotation builder."""
+    return {
+        "total": len(records),
+        "multiple_primary_ids": sum(
+            len(row.get("reference_ids") or []) > 1 for row in records.values()
+        ),
+        "with_genomic_location": sum(
+            bool(row.get("genomic_intervals")) for row in records.values()
+        ),
+        "with_rna_reference_only": sum(
+            not row.get("genomic_intervals") and bool(row.get("reference_intervals"))
+            for row in records.values()
+        ),
+        "without_location": sum(
+            not row.get("genomic_intervals") and not row.get("reference_intervals")
+            for row in records.values()
+        ),
+        "with_alternate_names": sum(
+            bool(row.get("alternate_rna_names")) for row in records.values()
+        ),
+    }
+
+
+def _scoped_small_rna_aliases(
+    output: Path, design: Mapping[str, Any]
+) -> tuple[dict[str, str], dict[str, tuple[str, ...]]]:
+    """Recover native small-RNA identities from public group-scoped candidate keys."""
+    candidate_path = output / "analysis/result/candidates.tsv"
+    if not candidate_path.is_file():
+        return {}, {}
+    known = _known_groups(design)
+    known_set = set(known)
+    alias_to_base: dict[str, str] = {}
+    base_to_aliases: dict[str, list[str]] = {}
+    with candidate_path.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            public_id = str(row.get("rna_id") or "")
+            raw_group = str(row.get("group_id") or "").strip()
+            group = raw_group if raw_group in known_set else ""
+            if not group:
+                group = next(
+                    (
+                        name
+                        for name in sorted(known, key=len, reverse=True)
+                        if public_id.startswith(name + ":")
+                    ),
+                    "",
+                )
+            if not group or not public_id.startswith(group + ":"):
+                continue
+            if known_set and group not in known_set:
+                raise ValueError(f"Scoped small-RNA candidate uses an unknown group: {group}")
+            base = public_id[len(group) + 1 :]
+            if not base:
+                raise ValueError("Scoped small-RNA candidate has an empty native identity")
+            previous = alias_to_base.get(public_id)
+            if previous is not None and previous != base:
+                raise ValueError(f"Conflicting native identities for scoped key: {public_id}")
+            alias_to_base[public_id] = base
+            aliases = base_to_aliases.setdefault(base, [])
+            if public_id not in aliases:
+                aliases.append(public_id)
+    return alias_to_base, {key: tuple(value) for key, value in base_to_aliases.items()}
+
+
 def refresh_cell24_annotations(
     output: Path,
     design: Mapping[str, Any],
@@ -206,3 +272,85 @@ def refresh_cell24_annotations(
         raise WorkflowError(
             f"WGA glycoRNA profiling annotation refresh failed: {message}"
         ) from None
+
+
+def refresh_scoped_small_rna_annotations(
+    output: Path,
+    design: Mapping[str, Any],
+    bound: Any,
+) -> None:
+    """Join public group-scoped small-RNA candidates to their native source annotations."""
+    pipeline_id = str(design.get("pipeline_id") or "")
+    if pipeline_id not in {"spcgrna", "tnorna"}:
+        return
+    label = public_native_label(pipeline_id)
+    annotations_method = getattr(bound, "annotations", None)
+    try:
+        from glycoserver import result_annotations as annotations
+
+        alias_to_base, base_to_aliases = _scoped_small_rna_aliases(output, design)
+        if not base_to_aliases:
+            return
+        sources = annotations_method(design) if callable(annotations_method) else None
+        candidate_path = (output / "analysis/result/candidates.tsv").resolve()
+        original_read_rows = annotations.read_rows
+
+        def read_rows(path: Any) -> Any:
+            rows = original_read_rows(path)
+            if Path(path).resolve() != candidate_path:
+                return rows
+            adjusted: list[dict[str, Any]] = []
+            for item in rows:
+                row = dict(item)
+                base = alias_to_base.get(str(row.get("rna_id") or ""))
+                if base is not None:
+                    row["rna_id"] = base
+                adjusted.append(row)
+            return adjusted
+
+        build = _scoped(annotations.build_annotations, read_rows=read_rows)
+
+        def build_scoped(
+            directory: Any,
+            incoming_design: Any,
+            sources: Any = None,
+            *,
+            native: Any = None,
+        ) -> Any:
+            value = build(directory, incoming_design, sources=sources, native=native)
+            raw_records = value.get("candidates")
+            if not isinstance(raw_records, dict):
+                raise ValueError("Annotation builder returned no candidate records")
+            records: dict[str, Any] = {}
+            for identity, record in raw_records.items():
+                aliases = base_to_aliases.get(identity)
+                if not aliases:
+                    records[identity] = record
+                    continue
+                for alias in aliases:
+                    scoped = dict(record)
+                    scoped["rna_id"] = alias
+                    records[alias] = scoped
+            for base, aliases in base_to_aliases.items():
+                if base not in raw_records:
+                    raise ValueError(
+                        f"Annotation refresh did not resolve small-RNA identity: {base}"
+                    )
+                missing = [alias for alias in aliases if alias not in records]
+                if missing:
+                    raise ValueError(
+                        "Annotation refresh did not preserve scoped small-RNA candidate(s): "
+                        + ", ".join(missing)
+                    )
+            annotations.validate_annotation_records(records)
+            return dict(
+                value,
+                candidates=records,
+                annotation_quality=_annotation_quality(records),
+            )
+
+        save = _scoped(annotations.save_annotations, build_annotations=build_scoped)
+        save(output, design, sources=sources, native=output / "analysis/native")
+    except (OSError, ValueError, KeyError, TypeError, csv.Error, ImportError) as error:
+        message = public_native_label(str(error))
+        raise WorkflowError(f"{label} annotation refresh failed: {message}") from None
