@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import json
 from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from pathlib import Path
 from types import FunctionType
 from typing import Any
@@ -33,6 +34,60 @@ def _known_groups(design: Mapping[str, Any]) -> tuple[str, ...]:
         if group not in groups:
             groups.append(group)
     return tuple(groups)
+
+
+@contextmanager
+def scoped_small_rna_count_compatibility(output: Path, design: Mapping[str, Any]) -> Iterator[None]:
+    """Map scoped public small-RNA candidates to each group's native count keys."""
+    if design.get("pipeline_id") not in {"spcgrna", "tnorna"}:
+        yield
+        return
+    from glycoserver import result_distributions
+    from glycoserver.result_groups import public_samples
+
+    samples = public_samples(design)
+    groups = {
+        str(sample.get("sample_id")): str(sample.get("group_id") or "Unassigned")
+        for sample in samples
+    }
+    if len(set(groups.values())) <= 1:
+        yield
+        return
+    candidates = output / "analysis/result/candidates.tsv"
+    if not candidates.is_file():
+        yield
+        return
+    prefixed: dict[str, set[str]] = {}
+    with candidates.open(encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            group = str(row.get("group_id") or "")
+            identity = str(row.get("rna_id") or row.get("candidate_id") or "")
+            if group and identity.startswith(group + ":"):
+                prefixed.setdefault(group, set()).add(identity)
+    if not prefixed:
+        yield
+        return
+
+    original_rows = result_distributions._rows
+
+    def scoped_rows(path: Path) -> Iterator[dict[str, Any]]:
+        path = Path(path)
+        group = None
+        if path.name == "counts.tsv" and path.parent.parent.name == "samples":
+            group = groups.get(path.parent.name)
+        for row in original_rows(path):
+            feature = str(row.get("feature_id") or "")
+            if group and feature and not feature.startswith(group + ":"):
+                qualified = group + ":" + feature
+                if qualified in prefixed.get(group, set()):
+                    row = dict(row, feature_id=qualified)
+            yield row
+
+    result_distributions._rows = scoped_rows
+    try:
+        yield
+    finally:
+        result_distributions._rows = original_rows
 
 
 def _evidence_group(row: Mapping[str, Any], known: tuple[str, ...]) -> str:

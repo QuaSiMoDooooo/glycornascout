@@ -16,7 +16,9 @@ from glycornascout.errors import WorkflowError
 from glycornascout.result_annotation_compat import (
     refresh_cell24_annotations,
     refresh_scoped_small_rna_annotations,
+    scoped_small_rna_count_compatibility,
 )
+from glycornascout.results import ResultRepository
 from glycornascout.runtime import RuntimePaths, activated_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -407,3 +409,61 @@ def test_refresh_scoped_small_rna_annotations_restores_direct_source_joins(
         "without_location": 1,
         "with_alternate_names": 0,
     }
+
+
+def test_scoped_small_rna_count_compatibility_preserves_distribution(
+    tmp_path: Path,
+) -> None:
+    task, _design, _ = _small_rna_fixture(tmp_path)
+    for sample, counts in (
+        (
+            "sample-a",
+            {"snoRNA|ENST_DIRECT": 4, "rRNA|ENST_RNA": 2, "snoRNA|ENST_UNMATCHED": 1},
+        ),
+        (
+            "sample-b",
+            {"snoRNA|ENST_DIRECT": 5, "rRNA|ENST_RNA": 3, "snoRNA|ENST_UNMATCHED": 0},
+        ),
+    ):
+        _write_tsv(
+            task / "analysis/native/samples" / sample / "counts.tsv",
+            ["feature_id", "count"],
+            [{"feature_id": key, "count": str(value)} for key, value in counts.items()],
+        )
+    (task / ".glycornascout-result-compatibility.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "kind": "legacy-result",
+                "status": "committed",
+                "candidate_namespace": "native",
+            }
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    runtime = _runtime(tmp_path)
+    repository = ResultRepository(task, runtime=runtime)
+    data = repository.distribution()
+    assert data["aligned_read_status"] == "available"
+    assert data["selected_total"] == 15
+    assert {sample["sample_id"]: sample["selected_total"] for sample in data["samples"]} == {
+        "sample-a": 7,
+        "sample-b": 8,
+    }
+    assert sum(item["value"] for item in data["final_rna_categories"]) == 5
+    assert {item["name"]: item["value"] for item in data["aligned_read_categories"]} == {
+        "snoRNA": 10,
+        "rRNA": 5,
+    }
+
+
+def test_scoped_small_rna_count_compatibility_restores_rows(tmp_path: Path) -> None:
+    task, design, _ = _small_rna_fixture(tmp_path)
+    with activated_runtime(_runtime(tmp_path)):
+        from glycoserver import result_distributions
+
+        original = result_distributions._rows
+        with scoped_small_rna_count_compatibility(task, design):
+            assert result_distributions._rows is not original
+        assert result_distributions._rows is original

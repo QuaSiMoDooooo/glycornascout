@@ -26,6 +26,7 @@ from glycornascout.execution import (
     require_regular_file,
     write_text_atomic,
 )
+from glycornascout.result_annotation_compat import scoped_small_rna_count_compatibility
 from glycornascout.result_contract import resolve_result_receipt
 from glycornascout.result_schema import CANDIDATE_ID_PATTERN
 from glycornascout.runtime import (
@@ -670,7 +671,8 @@ class ResultRepository:
             if native_workflow_matches(design, WGA) and "samples" in design:
                 categories, _ = self._wga_reference_counts(design)
             try:
-                data = load_distribution(self.root, design)
+                with scoped_small_rna_count_compatibility(self.root, design):
+                    data = load_distribution(self.root, design)
             except (OSError, ValueError, KeyError, TypeError):
                 unit, title = call_native_design_workflow(
                     design, METRICS.get, ("assigned_counts", "Assigned counts")
