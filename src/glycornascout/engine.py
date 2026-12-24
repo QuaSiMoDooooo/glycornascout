@@ -108,6 +108,8 @@ _RUN_STATE = ANALYSIS_RUN_STATE
 _RUN_LOCK = ANALYSIS_RUN_LOCK
 _PUBLIC_RESULTS = PUBLIC_RESULT_DIRECTORY
 _PUBLISH_TEMP_PREFIX = ".glycornascout-publish-"
+_REFERENCE_SOURCE_DIRECTORY = Path("analysis/reference-source")
+_REFERENCE_ROOT_SNAPSHOT = _REFERENCE_SOURCE_DIRECTORY / "reference-root.zip"
 
 
 @contextmanager
@@ -1031,6 +1033,14 @@ def _prepare_execution_lifecycle(output: Path) -> None:
                     for nested in sorted(child.iterdir()):
                         if nested.name != "reference-root.zip":
                             _remove_generated_path(nested)
+                elif (
+                    child.name == _REFERENCE_SOURCE_DIRECTORY.name
+                    and child.is_dir()
+                    and not child.is_symlink()
+                ):
+                    for nested in sorted(child.iterdir()):
+                        if nested.name != _REFERENCE_ROOT_SNAPSHOT.name:
+                            _remove_generated_path(nested)
                 else:
                     _remove_generated_path(child)
 
@@ -1315,7 +1325,7 @@ class WebserverEngine:
             assert_physical_paths_disjoint(config.reference.root, output)
             reference_bundle = _archive_reference_root(
                 config.reference.root,
-                output / "analysis/native/reference-root.zip",
+                output / _REFERENCE_ROOT_SNAPSHOT,
             )
         source_species = resolve_species(config.species).canonical
         if config.reference.mode == "auto-build":

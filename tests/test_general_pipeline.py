@@ -497,7 +497,8 @@ def _general_bound_fixture(
     }
     snapshot: Path | None = None
     if not bundle_reference:
-        snapshot = output / "analysis/native/reference-root.zip"
+        snapshot = output / "analysis/reference-source/reference-root.zip"
+        snapshot.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(snapshot, "w") as archive:
             for path in sorted(source_root.rglob("*")):
                 if path.is_file():

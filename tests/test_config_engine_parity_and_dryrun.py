@@ -272,7 +272,9 @@ def test_custom_reference_root_executes_without_a_bundle(
     engine.render_config(task)
     assert engine.execute(task) == "executed"
 
-    archived = config.output_dir / "analysis/native/reference-root.zip"
+    archived = (
+        config.output_dir / "analysis/reference-source/reference-root.zip"
+    )
     assert captured == {"reference_bundle": archived, "runtime": runtime}
     with zipfile.ZipFile(archived) as archive:
         assert archive.namelist() == ["genome.fa", "web-reference.json"]
@@ -595,9 +597,14 @@ def test_failed_executable_task_can_retry_only_its_exact_contract(tmp_path: Path
     }
     (task.output / ANALYSIS_RUN_STATE).write_text(json.dumps(lifecycle), encoding="utf-8")
     (task.output / ANALYSIS_RUN_LOCK).write_text("pid=123\n", encoding="ascii")
-    snapshot = task.output / "analysis/native/reference-root.zip"
+    snapshot = (
+        task.output / "analysis/reference-source/reference-root.zip"
+    )
     snapshot.parent.mkdir(parents=True)
     snapshot.write_bytes(b"verified snapshot placeholder")
+    legacy_snapshot = task.output / "analysis/native/reference-root.zip"
+    legacy_snapshot.parent.mkdir(parents=True)
+    legacy_snapshot.write_bytes(b"legacy snapshot placeholder")
     (task.output / "native-template").mkdir()
     (task.output / "native-template/partial.txt").write_text("partial\n", encoding="utf-8")
     binding = task.output / "reference-source-binding.json"
@@ -605,6 +612,8 @@ def test_failed_executable_task_can_retry_only_its_exact_contract(tmp_path: Path
 
     TaskPlan.from_config(config).materialize()
     assert binding.read_text(encoding="utf-8") == '{"schema_version": 1}\n'
+    assert snapshot.read_bytes() == b"verified snapshot placeholder"
+    assert legacy_snapshot.read_bytes() == b"legacy snapshot placeholder"
 
     changed = _analysis(tmp_path, execute=True).model_copy(update={"threads": 7})
     with pytest.raises(WorkflowError, match=r"config\.threads"):

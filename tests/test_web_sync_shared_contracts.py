@@ -38,6 +38,24 @@ def _bundled_runtime(tmp_path: Path) -> RuntimePaths:
     )
 
 
+def test_native_group_view_replacement_preserves_reference_snapshot(tmp_path: Path) -> None:
+    output = tmp_path / "task"
+    snapshot = output / "analysis/reference-source/reference-root.zip"
+    snapshot.parent.mkdir(parents=True)
+    snapshot.write_bytes(b"verified snapshot")
+    native = output / "analysis/native"
+    native.mkdir(parents=True)
+    (native / "stale.txt").write_text("stale\n", encoding="utf-8")
+    with activated_runtime(_bundled_runtime(tmp_path)):
+        group_runtime = importlib.import_module("glycoserver.group_runtime")
+        destination = group_runtime.build_native_view(
+            [], output, {"species": "human", "pipeline_id": None}
+        )
+    assert destination == (output / "analysis/native").resolve()
+    assert snapshot.read_bytes() == b"verified snapshot"
+    assert not (destination / "stale.txt").exists()
+
+
 def test_public_metrics_keep_finite_decimals_and_reject_invalid_values(tmp_path: Path) -> None:
     with activated_runtime(_bundled_runtime(tmp_path)):
         alignment = importlib.import_module("glycoserver.result_alignment")
