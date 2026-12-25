@@ -7,7 +7,7 @@ and releases follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-No unreleased changes after the `v0.1.1` release candidate.
+No unreleased changes after the `v0.1.1` release.
 
 ## [0.1.1] - 2026-12-23
 
@@ -38,7 +38,8 @@ No unreleased changes after the `v0.1.1` release candidate.
   the package metadata instead of hard-coding a single release version.
 - Let development Pages transactions advance without requiring the future
   `0.1.1` stable channel to exist, while stable transactions require and verify
-  the matching `0.1.1` and `latest` channels and retain `0.1.0` history.
+  the matching `0.1.1` and `latest` channels, remove retired public numeric
+  versions such as `0.1.0` from the Pages index, and retain Git history.
 
 ## [0.1.0] - 2026-12-23
 

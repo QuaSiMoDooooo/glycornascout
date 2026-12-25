@@ -17,37 +17,27 @@ GitHub Releases is the official distribution channel for versioned wheels,
 source distributions, checksum manifests, and source-bound release receipts.
 PyPI and TestPyPI are not publication targets for this package.
 
-The current release candidate is `v0.1.1`. If the `v0.1.1` GitHub Release has
-not been published yet, build a preview wheel from the current source checkout:
-
-```bash
-git clone https://github.com/QuaSiMoDooooo/glycornascout.git
-cd glycornascout
-python -m pip install --upgrade pip build
-python -m build --wheel
-python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout bootstrap --execute
-glycornascout doctor
-```
-
-When the `v0.1.1` GitHub Release is available, download the wheel from
-[Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and install
-the downloaded file directly:
+The current official release is `v0.1.1`. Download its assets from
+[Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases), verify the
+checksums, and install the downloaded wheel:
 
 ```bash
 gh release download v0.1.1 \
   --repo QuaSiMoDooooo/glycornascout \
-  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
+  --pattern glycornascout-0.1.1.tar.gz \
+  --pattern glycornascout-0.1.1-SHA256SUMS \
+  --pattern glycornascout-0.1.1-release-receipt.json
+sha256sum -c glycornascout-0.1.1-SHA256SUMS
 python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+glycornascout bootstrap --execute
+glycornascout doctor
 ```
 
 The release artifact is tagged `py3-none-manylinux_2_39_x86_64` and requires
 Linux x86-64, glibc 2.39 or newer, and Python 3.11 through 3.13. `pip` rejects
 unsupported platforms and Python versions outside `>=3.11,<3.14` before native
 execution.
-
-Earlier `0.1.0` preview wheels hosted under Pages came from a 12-workflow
-revision. Use the current `0.1.1` candidate instead.
 
 The first bootstrap requires network access to configured Conda channels. Its
 default prefix is `~/.local/share/glycornascout`. Set

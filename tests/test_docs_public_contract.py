@@ -193,7 +193,7 @@ def test_release_workflows_trigger_glob_tags_and_validate_semver() -> None:
     assert "scripts/publish-github-release.py" in publish
 
 
-def test_public_install_commands_use_the_github_release_candidate() -> None:
+def test_public_install_commands_use_the_current_github_release() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     version = project["project"]["version"]
     wheel = f"glycornascout-{version}-py3-none-manylinux_2_39_x86_64.whl"
@@ -209,8 +209,15 @@ def test_public_install_commands_use_the_github_release_candidate() -> None:
         text = (ROOT / relative).read_text(encoding="utf-8")
         assert "GitHub Releases" in text, relative
         assert wheel in text, relative
+        assert f"gh release download v{version}" in text, relative
+        assert f"sha256sum -c glycornascout-{version}-SHA256SUMS" in text, relative
+        assert f"glycornascout-{version}-release-receipt.json" in text, relative
         assert "assets/dist/" not in text, relative
         assert "python -m pip install glycornascout" not in text, relative
+        assert "has not been published yet" not in text, relative
+        assert "尚未发布" not in text, relative
+        assert "尚未正式发布" not in text, relative
+        assert "0.1.0" not in text, relative
     for relative in (
         "docs/tutorials/wga-glycorna-profiling.md",
         "docs/tutorials/wga-glycorna-profiling.zh.md",
@@ -228,11 +235,8 @@ def test_public_install_commands_use_the_github_release_candidate() -> None:
     ):
         text = (ROOT / relative).read_text(encoding="utf-8")
         normalized = " ".join(text.split())
-        assert (
-            "has not been published yet" in normalized
-            or "尚未发布" in normalized
-            or "尚未正式发布" in normalized
-        )
+        assert version in normalized
+        assert "GitHub Releases" in normalized
 
 
 @pytest.mark.parametrize(

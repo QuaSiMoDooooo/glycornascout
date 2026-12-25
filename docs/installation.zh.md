@@ -17,38 +17,27 @@ package 不依赖 GlycoRNA_webserver、GlycoRNA_pipeline、MongoDB 或 Web
 应用运行时。wheel 内含固定版本的原生流程运行时、Python 源码、12 套文献流程与
 General Pipeline 的公开目录，以及随包辅助二进制。
 
-## 安装候选版本
+## 安装当前正式版本
 
 GitHub Releases 是正式安装渠道，提供版本化 wheel、source distribution、`SHA256SUMS` 以及绑定源码提交的发布回执。PyPI 与 TestPyPI 不是本项目的发布目标。
 
-当前候选版本为 `v0.1.1`。若 `v0.1.1` GitHub Release 尚未发布，可从当前源码构建候选 wheel：
-
-```bash
-git clone https://github.com/QuaSiMoDooooo/glycornascout.git
-cd glycornascout
-python -m pip install --upgrade pip build
-python -m build --wheel
-python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout --help
-```
-
-wheel 标签为 `py3-none-manylinux_2_39_x86_64`，包元数据要求 Python `>=3.11,<3.14`。请将 package 安装在 virtual environment 或其他隔离 Python 环境中。
-
-`v0.1.1` Release 可用后，从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载资产，校验后安装 wheel：
+当前正式版本为 `v0.1.1`。从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载资产，校验后安装 wheel：
 
 ```bash
 gh release download v0.1.1 \
   --repo QuaSiMoDooooo/glycornascout \
   --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
   --pattern glycornascout-0.1.1.tar.gz \
-  --pattern glycornascout-0.1.1-SHA256SUMS
+  --pattern glycornascout-0.1.1-SHA256SUMS \
+  --pattern glycornascout-0.1.1-release-receipt.json
 sha256sum -c glycornascout-0.1.1-SHA256SUMS
 python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+glycornascout --help
 ```
 
-发布回执把 wheel、sdist、版本、Python 要求与源码提交绑定在一起。以上命令同时下载两个归档与 `glycornascout-0.1.1-SHA256SUMS`，并在安装前校验文件。
+wheel 标签为 `py3-none-manylinux_2_39_x86_64`，包元数据要求 Python `>=3.11,<3.14`。请将 package 安装在 virtual environment 或其他隔离 Python 环境中。
 
-此前托管在 Pages 上的 `0.1.0` 预览 wheel 来自旧的 12 流程源码修订，并带有旧的随包 motif 资源，不是当前包含 13 个公开流程的候选版本。若已安装该旧包，请改用 `v0.1.1` GitHub Release 中的 wheel；正式发布前则使用上文的源码预览构建。升级后检查公开 catalog：
+发布回执把 wheel、sdist、版本、Python 要求与源码提交绑定在一起。以上命令同时下载两个归档与 `glycornascout-0.1.1-SHA256SUMS`，并在安装前校验文件。
 
 ```bash
 glycornascout catalog --json

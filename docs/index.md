@@ -17,25 +17,25 @@ The package combines:
 ## Install and verify
 
 GitHub Releases is the official wheel distribution channel. The current
-release candidate is `v0.1.1`. If the `v0.1.1` Release has not been published
-yet, build the preview wheel from a source checkout:
+official release is `v0.1.1`. Download the wheel, sdist, checksum manifest,
+and source-bound release receipt from GitHub Releases, verify them, and install
+the wheel:
 
 ```bash
-git clone https://github.com/QuaSiMoDooooo/glycornascout.git
-cd glycornascout
-python -m pip install --upgrade pip build
-python -m build --wheel
-python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+gh release download v0.1.1 \
+  --repo QuaSiMoDooooo/glycornascout \
+  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
+  --pattern glycornascout-0.1.1.tar.gz \
+  --pattern glycornascout-0.1.1-SHA256SUMS \
+  --pattern glycornascout-0.1.1-release-receipt.json
+sha256sum -c glycornascout-0.1.1-SHA256SUMS
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-Earlier `0.1.0` preview wheels under Pages used a 12-workflow revision and are
-not the current candidate.
-
-When the `v0.1.1` Release is available, download the wheel from
-[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
-install it directly. See [Installation](installation.md) for both routes.
+See [Installation](installation.md) for platform requirements, optional Motif
+resources, and runtime preparation.
 
 The first bootstrap prepares native programs and R libraries in an isolated
 prefix. Later runs can reuse a complete prefix with

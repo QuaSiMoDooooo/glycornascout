@@ -39,7 +39,8 @@ python scripts/verify-versioned-docs.py
 `latest` 设为默认版本，并确认两个版本路径都包含英文和中文页面。本地检查不会
 推送分支。
 
-Mike 在 `gh-pages` 中维护 `dev`、`0.1.1` 与历史 `0.1.0` 版本的数据。工作流把这份数据
+Mike 在 `gh-pages` 中维护 `dev` 与当前 `0.1.1` 版本的数据；稳定事务会从 Pages 目录和
+版本索引移除 `0.1.0` 等已退役的公开数字版本，同时保留其 Git 历史。工作流把这份数据
 安全导出为 `.pages-artifact`，再通过 `actions/upload-pages-artifact` 和
 `actions/deploy-pages` 正式部署。开发更新只重建 `dev`；别名修复会把 `latest`
 指向最新正式语义版本。
@@ -155,7 +156,8 @@ python scripts/prepare-github-release.py \
 
 稳定文档只在该 GitHub Release job 成功后运行。Pages 事务不再接收或嵌入分发文件；
 开发事务严格校验重建的 `dev` 页面，同时保留继承的稳定渠道；稳定事务
-严格校验 `0.1.1` 与 `latest`，同时保留继承的 `dev` 及历史 `0.1.0` 页面；所有必需渠道入口都必须存在。
+严格校验 `0.1.1` 与 `latest`，仅当公开版本索引精确包含 `dev`、`0.1.1` 与 `latest` 时成功；
+`0.1.0` 等已退役数字版本会被移除，同时保留继承的 `dev`。所有必需渠道入口都必须存在。
 被更新渠道必须使用 GitHub Releases 说明，且不包含旧 Pages wheel 或 PyPI 路径；全部
 通过后才执行唯一一次非强推 `git push`。相同内容重跑幂等。若 Release 已成功而 Pages
 失败，可重跑同一 tag workflow 或失败的文档 job：Release job 会复用已核验资产，Pages

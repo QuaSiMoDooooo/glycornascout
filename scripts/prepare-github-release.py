@@ -58,15 +58,16 @@ def render_release_notes(root: Path, *, version: str, source_commit: str, tag: s
         f"- `glycornascout-{version}-SHA256SUMS`\n"
         f"- `glycornascout-{version}-release-receipt.json`\n\n"
         "## Install\n\n"
-        "Download the wheel from this GitHub Release and install it inside an isolated "
-        "Python environment:\n\n"
+        "Download the wheel and checksum manifest from this GitHub Release, verify the "
+        "files, and install the wheel inside an isolated Python environment:\n\n"
         "```bash\n"
+        f"sha256sum -c glycornascout-{version}-SHA256SUMS\n"
         f"python -m pip install ./{wheel}\n"
         "glycornascout bootstrap --execute\n"
         "glycornascout doctor --json\n"
         "```\n\n"
-        "GitHub Releases is the official package distribution channel. PyPI and TestPyPI "
-        "are not publication targets for this release.\n"
+        "GitHub Releases is the official package distribution channel. PyPI, TestPyPI, "
+        "and Bioconda are not publication targets for this release.\n"
     )
 
 

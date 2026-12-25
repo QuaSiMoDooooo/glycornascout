@@ -21,7 +21,7 @@ The package uses PEP 440 and Semantic Versioning:
 - minor: new workflow, tool, or backward-compatible option;
 - patch: bug fix without a public contract change.
 
-The current release candidate is `v0.1.1`; no prerelease or patch suffix is used.
+The current release is `v0.1.1`; no prerelease or patch suffix is used.
 The release tag is exactly `v0.1.1`, matching `pyproject.toml` and
 `CITATION.cff`.
 
@@ -105,7 +105,7 @@ git push origin v0.1.1
 
 This checkout also contains a historical local annotated tag `v0.1.0` that
 points to an older commit. It is retained unchanged for audit and must not be
-pushed or reused for the current candidate.
+pushed or reused for the current release.
 
 The tag workflow performs these ordered jobs:
 
@@ -162,9 +162,10 @@ published.
   PyPI locations, and bare PyPI install commands from every channel rebuilt by
   the current transaction. A `dev` transaction strictly checks `dev` while
   preserving inherited stable channels; a stable transaction strictly checks
-  `0.1.1` and `latest` while preserving inherited `dev` and historical `0.1.0`
-  pages. Every available channel must still expose its English and Chinese
-  entry and installation pages.
+  `0.1.1` and `latest`, removes retired numeric version channels such as
+  `0.1.0` from the public Pages tree and index, preserves inherited `dev`, and
+  keeps older releases in Git history. Every remaining channel must still
+  expose its English and Chinese entry and installation pages.
 
 This selective check allows the current mixed Pages history to migrate without
 one deployment rejecting the other channels it did not rebuild. Updating `dev`
@@ -180,9 +181,10 @@ second version, or force-push `gh-pages` for a Pages-only retry.
 
 Older `0.1.0` preview wheels stored in the durable Pages history came from an
 earlier 12-workflow revision and carried old bundled motif resources. The new
-documentation no longer links to them. Users who installed such a wheel should
-reinstall the `v0.1.1` GitHub Release asset, or the source preview before
-publication, and verify that
+documentation no longer links to them, and the stable Pages transaction removes
+the retired `0.1.0` version channel from the public version index. Users who
+installed such a wheel should reinstall the `v0.1.1` GitHub Release asset and
+verify that
 `glycornascout catalog --json` reports 13 public workflows including
 `General Pipeline`.
 

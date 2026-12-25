@@ -14,7 +14,7 @@ package 使用 PEP 440 与 Semantic Versioning：
 - minor：新增流程、工具或向后兼容选项；
 - patch：不改变公开合同的修复。
 
-当前候选版本为 `v0.1.1`，不使用 pre-release 或 patch 后缀。发布 tag 必须精确为 `v0.1.1`，并与 `pyproject.toml`、`CITATION.cff` 一致。
+当前正式版本为 `v0.1.1`，不使用 pre-release 或 patch 后缀。发布 tag 必须精确为 `v0.1.1`，并与 `pyproject.toml`、`CITATION.cff` 一致。
 
 ## 发布前验证
 
@@ -74,7 +74,7 @@ git push origin v0.1.1
 ```
 
 当前仓库还保留着指向旧提交的历史本地 annotated tag `v0.1.0`，仅用于审计，不得
-推送或复用到当前候选版本。
+推送或复用到当前正式版本。
 
 tag workflow 按以下顺序执行：
 
@@ -102,7 +102,7 @@ release notes 从 `CHANGELOG.md` 中冻结的 `[0.1.1]` 段落生成，包含精
 - `dev` 跟随 `main`，保存预览文档；
 - 只有精确 tag 提交对应的 GitHub Release job 成功后，稳定版本与 `latest` 才更新；
 - 每个通道都在根路径提供英文页面，在 `/zh/` 提供中文页面；
-- `scripts/verify-pages-install-links.py` 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。`dev` 事务严格检查 `dev` 并保留继承的稳定渠道；稳定事务严格检查 `0.1.1` 与 `latest` 并保留继承的 `dev` 及历史 `0.1.0` 页面。所有可用渠道都必须保留英文和中文入口与安装页面。
+- `scripts/verify-pages-install-links.py` 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。`dev` 事务严格检查 `dev` 并保留继承的稳定渠道；稳定事务严格检查 `0.1.1` 与 `latest`，从公开 Pages 目录和索引移除 `0.1.0` 等已退役数字版本渠道，保留继承的 `dev`，并将旧版本留在 Git 历史中。所有剩余渠道都必须保留英文和中文入口与安装页面。
 
 这种分渠道校验允许当前混合 Pages 历史平滑迁移，而不因未重建的其他渠道阻断本次部署。
 更新 `dev` 时保留现有稳定入口，直到发布事务更新稳定渠道；更新稳定渠道时保留继承的
@@ -113,7 +113,7 @@ release notes 从 `CHANGELOG.md` 中冻结的 `[0.1.1]` 段落生成，包含精
 替换；随后稳定 Pages 事务重试唯一一次非强推 Pages 推送。不得为仅重试 Pages 而删除、
 重建 Release、创建第二版本或强推 `gh-pages`。
 
-Pages 历史中曾保存过 `0.1.0` 旧预览 wheel，它来自更早的 12 流程修订并带有旧随包 motif 资源。新文档不再链接该包。已安装旧 wheel 的用户应改用 `v0.1.1` GitHub Release 资产，或在正式发布前使用源码预览构建，并用 `glycornascout catalog --json` 确认公开 catalog 包含 13 个流程及 `General Pipeline`。
+Pages 历史中曾保存过 `0.1.0` 旧预览 wheel，它来自更早的 12 流程修订并带有旧随包 motif 资源。新文档不再链接该包，稳定 Pages 事务也会从公开版本索引移除已退役的 `0.1.0` 渠道。已安装旧 wheel 的用户应改用 `v0.1.1` GitHub Release 资产，并用 `glycornascout catalog --json` 确认公开 catalog 包含 13 个流程及 `General Pipeline`。
 
 ## 版本化文档门禁
 

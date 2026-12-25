@@ -5,21 +5,22 @@
 
 ## 1. 安装依赖与原生工具
 
-GitHub Releases 是正式安装渠道。若 `v0.1.1` 尚未发布，可从源码构建候选 wheel：
+GitHub Releases 是正式安装渠道。下载 `v0.1.1` Release 资产，校验后安装 wheel：
 
 ```bash
-git clone https://github.com/QuaSiMoDooooo/glycornascout.git
-cd glycornascout
-python -m pip install --upgrade pip build
-python -m build --wheel
-python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+gh release download v0.1.1 \
+  --repo QuaSiMoDooooo/glycornascout \
+  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
+  --pattern glycornascout-0.1.1.tar.gz \
+  --pattern glycornascout-0.1.1-SHA256SUMS \
+  --pattern glycornascout-0.1.1-release-receipt.json
+sha256sum -c glycornascout-0.1.1-SHA256SUMS
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-此前 Pages 上的 `0.1.0` 预览 wheel 来自 12 流程修订。
-
-`v0.1.1` Release 可用后的下载方式见[安装](installation.md)。
+平台要求、可选 Motif 资源与运行环境准备见[安装](installation.md)。
 
 任一必需组件缺失时，`doctor` 返回状态 1。开始完整 FASTQ 分析前，请解决全部
 必需项中的 `missing` 或 `invalid` 项。可选 `motif_resources` 行会报告

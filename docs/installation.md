@@ -19,30 +19,13 @@ the Web application runtime. The wheel contains the pinned native workflow
 runtime, its Python sources, the public catalog of twelve literature workflows
 plus General Pipeline, and packaged helper binaries.
 
-## Install the release candidate
+## Install the current release
 
 GitHub Releases is the official installation channel. It provides the versioned
 wheel, source distribution, `SHA256SUMS`, and source-bound release receipt.
 PyPI and TestPyPI are not publication targets.
 
-The current release candidate is `v0.1.1`. If the `v0.1.1` GitHub Release has
-not been published yet, use the current source checkout to build a preview
-wheel:
-
-```bash
-git clone https://github.com/QuaSiMoDooooo/glycornascout.git
-cd glycornascout
-python -m pip install --upgrade pip build
-python -m build --wheel
-python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout --help
-```
-
-The wheel tag is `py3-none-manylinux_2_39_x86_64`, and package metadata requires
-Python `>=3.11,<3.14`. Keep the package inside a virtual environment or another
-isolated Python environment.
-
-When the `v0.1.1` Release is available, download its assets from
+The current official release is `v0.1.1`. Download its assets from
 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
 verify and install the downloaded wheel:
 
@@ -51,21 +34,21 @@ gh release download v0.1.1 \
   --repo QuaSiMoDooooo/glycornascout \
   --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
   --pattern glycornascout-0.1.1.tar.gz \
-  --pattern glycornascout-0.1.1-SHA256SUMS
+  --pattern glycornascout-0.1.1-SHA256SUMS \
+  --pattern glycornascout-0.1.1-release-receipt.json
 sha256sum -c glycornascout-0.1.1-SHA256SUMS
 python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+glycornascout --help
 ```
+
+The wheel tag is `py3-none-manylinux_2_39_x86_64`, and package metadata requires
+Python `>=3.11,<3.14`. Keep the package inside a virtual environment or another
+isolated Python environment.
 
 The release receipt binds the wheel, sdist, version, Python requirement, and
 source commit. The download command retrieves both archives and
 `glycornascout-0.1.1-SHA256SUMS`, so `sha256sum` verifies the exact files before
 installation.
-
-Earlier `0.1.0` preview wheels hosted under Pages were built from an older
-12-workflow source revision and included old bundled motif resources. They are
-not the current 13-workflow candidate. If such a wheel is installed, replace
-it with the wheel from the `v0.1.1` GitHub Release, or with the source preview
-above before publication. Check the public catalog after upgrading:
 
 ```bash
 glycornascout catalog --json

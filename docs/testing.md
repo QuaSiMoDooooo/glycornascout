@@ -39,7 +39,9 @@ The check uses a temporary Git repository, builds `0.1.1` with a `latest` copy
 alias, sets `latest` as the default, and verifies the English and Chinese pages
 exist under both paths. The local check never pushes a branch.
 
-Mike maintains the `dev`, `0.1.1` and historical `0.1.0` version data on `gh-pages`.
+Mike maintains the `dev` and current `0.1.1` version data on `gh-pages`; the
+stable transaction removes retired public numeric versions such as `0.1.0`
+from the Pages tree and version index while preserving their Git history.
 The workflows export those exact files into `.pages-artifact` and deploy them
 with `actions/upload-pages-artifact` and `actions/deploy-pages`. Development
 updates only rebuild `dev`; the alias repair selects the newest stable semantic
@@ -168,10 +170,11 @@ Stable documentation runs only after the GitHub Release job succeeds. The Pages
 transaction no longer receives or embeds distribution files. A development
 transaction strictly checks rebuilt `dev` pages while preserving inherited
 stable channels. A stable transaction strictly checks `0.1.1` and `latest`
-while preserving inherited `dev` and historical `0.1.0` pages; every required
-channel entry must remain present. Updated channels must use GitHub Releases
-guidance and contain no retired Pages wheel or PyPI route before the single
-non-force `git push`.
+and succeeds only when the public version index contains exactly `dev`,
+`0.1.1`, and `latest`; retired numeric versions such as `0.1.0` are removed
+while inherited `dev` remains present. Every required channel entry must
+remain present. Updated channels must use GitHub Releases guidance and contain
+no retired Pages wheel or PyPI route before the single non-force `git push`.
 Re-running identical content is idempotent. If publication succeeds and Pages
 fails, rerun the same tag workflow or failed documentation job: the release job
 reuses the verified public assets and the Pages transaction retries.

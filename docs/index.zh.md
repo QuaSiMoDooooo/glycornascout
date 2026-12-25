@@ -15,21 +15,22 @@ package 集成了：
 
 ## 安装与检查
 
-GitHub Releases 是正式 wheel 分发渠道。当前候选版本为 `v0.1.1`。若 `v0.1.1` Release 尚未正式发布，可从源码构建候选 wheel：
+GitHub Releases 是正式 wheel 分发渠道。当前正式版本为 `v0.1.1`。从 GitHub Releases 下载 wheel、sdist、校验清单与源码绑定发布回执，校验后安装 wheel：
 
 ```bash
-git clone https://github.com/QuaSiMoDooooo/glycornascout.git
-cd glycornascout
-python -m pip install --upgrade pip build
-python -m build --wheel
-python -m pip install dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+gh release download v0.1.1 \
+  --repo QuaSiMoDooooo/glycornascout \
+  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
+  --pattern glycornascout-0.1.1.tar.gz \
+  --pattern glycornascout-0.1.1-SHA256SUMS \
+  --pattern glycornascout-0.1.1-release-receipt.json
+sha256sum -c glycornascout-0.1.1-SHA256SUMS
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-此前 Pages 上的 `0.1.0` 预览 wheel 来自 12 流程修订，不是当前候选版本。
-
-`v0.1.1` Release 可用后，可直接从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载 wheel 安装。两条路径见[安装](installation.md)。
+平台要求、可选 Motif 资源与运行环境准备见[安装](installation.md)。
 
 首次 bootstrap 会在隔离 prefix 中准备原生程序和 R 库。后续可在 prefix
 完整时执行 `glycornascout bootstrap --offline --execute` 离线复用。

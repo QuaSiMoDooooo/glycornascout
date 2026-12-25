@@ -293,6 +293,8 @@ def test_prepare_github_release_materializes_exact_assets_and_notes(tmp_path: Pa
         assert f"  {filename}\n" in sums
     notes = (assets / "RELEASE_NOTES.md").read_text(encoding="utf-8")
     assert "GitHub Releases is the official package distribution channel" in notes
+    assert "PyPI, TestPyPI, and Bioconda are not publication targets" in notes
+    assert "sha256sum -c glycornascout-0.1.0-SHA256SUMS" in notes
     assert "python -m pip install glycornascout" not in notes
     assert "python -m pip install ./" + WHEEL_NAME in notes
 
@@ -1136,6 +1138,18 @@ def test_pages_transaction_verifies_only_channels_rebuilt_by_transaction(
         calls.append(arguments)
         if arguments[:4] == ["git", "worktree", "add", "--detach"]:
             Path(arguments[4]).mkdir(parents=True)
+        elif arguments[:2] == ["mike", "list"]:
+            return json.dumps(
+                [
+                    {"version": "dev", "title": "dev", "aliases": []},
+                    {"version": "0.1.0", "title": "0.1.0", "aliases": []},
+                    {
+                        "version": _package_version(),
+                        "title": _package_version(),
+                        "aliases": ["latest"],
+                    },
+                ]
+            )
         elif arguments == ["git", "rev-parse", "FETCH_HEAD"]:
             return base_commit
         elif arguments == ["git", "status", "--porcelain=v1", "--untracked-files=all"]:
@@ -1217,6 +1231,25 @@ def test_pages_transaction_verifies_only_channels_rebuilt_by_transaction(
     assert verified == [expected_channels, expected_channels]
     pushes = [arguments for arguments in calls if arguments[:2] == ["git", "push"]]
     assert pushes == [["git", "push", "origin", f"{commit}:gh-pages"]]
+    mike_calls = [arguments for arguments in calls if arguments[:1] == ["mike"]]
+    if mode == "stable":
+        assert ["mike", "list", "--branch", f"pages-test-{mode}", "--json"] in mike_calls
+        assert [
+            "mike",
+            "delete",
+            "--branch",
+            f"pages-test-{mode}",
+            "0.1.0",
+        ] in mike_calls
+        delete_index = mike_calls.index(
+            ["mike", "delete", "--branch", f"pages-test-{mode}", "0.1.0"]
+        )
+        default_index = mike_calls.index(
+            ["mike", "set-default", "--branch", f"pages-test-{mode}", "latest"]
+        )
+        assert delete_index < default_index
+    else:
+        assert not any("delete" in arguments for arguments in mike_calls)
 
 
 OLD_PAGES_LINK = "https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/" + WHEEL_NAME

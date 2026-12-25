@@ -136,6 +136,32 @@ def _mike_executable() -> str:
     return str(executable)
 
 
+def _retired_public_versions(
+    mike: str,
+    *,
+    candidate: str,
+    version: str,
+) -> tuple[str, ...]:
+    raw = _run(
+        [mike, "list", "--branch", candidate, "--json"],
+        cwd=ROOT,
+    )
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise PagesTransactionError(f"mike list returned invalid JSON: {error}") from None
+    if not isinstance(payload, list):
+        raise PagesTransactionError("mike list JSON must contain a version list")
+    retired: list[str] = []
+    for item in payload:
+        if not isinstance(item, dict) or not isinstance(item.get("version"), str):
+            raise PagesTransactionError("mike list JSON contains an invalid version entry")
+        listed = item["version"]
+        if listed not in {"dev", version} and listed not in retired:
+            retired.append(listed)
+    return tuple(retired)
+
+
 def _prepare_candidate(
     *,
     mode: str,
@@ -171,6 +197,16 @@ def _prepare_candidate(
             ],
             cwd=ROOT,
         )
+        retired = _retired_public_versions(
+            mike,
+            candidate=candidate,
+            version=version,
+        )
+        if retired:
+            _run(
+                [mike, "delete", "--branch", candidate, *retired],
+                cwd=ROOT,
+            )
         _run([mike, "set-default", "--branch", candidate, "latest"], cwd=ROOT)
     else:
         _run([mike, "deploy", "--branch", candidate, "dev"], cwd=ROOT)
@@ -228,7 +264,13 @@ def _prepare_candidate(
             for relative in required_site_files(mode, version):
                 if not (exported / relative).is_file():
                     raise PagesTransactionError(f"verified Pages transaction is missing {relative}")
-            for channel in _channels_from_versions(exported):
+            available_channels = _channels_from_versions(exported)
+            if mode == "stable" and set(available_channels) != {"dev", version, "latest"}:
+                raise PagesTransactionError(
+                    "verified stable Pages transaction must expose only "
+                    f"dev, {version}, and latest: {available_channels}"
+                )
+            for channel in available_channels:
                 for relative in (f"{channel}/index.html", f"{channel}/zh/index.html"):
                     if not (exported / relative).is_file():
                         raise PagesTransactionError(
