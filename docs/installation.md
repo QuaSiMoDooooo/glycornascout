@@ -30,7 +30,7 @@ not been published yet, use the current source checkout to build a preview
 wheel:
 
 ```bash
-git clone https://github.com/QuaSiModooooo/glycornascout.git
+git clone https://github.com/QuaSiMoDooooo/glycornascout.git
 cd glycornascout
 python -m pip install --upgrade pip build
 python -m build --wheel
@@ -43,12 +43,12 @@ Python `>=3.11,<3.14`. Keep the package inside a virtual environment or another
 isolated Python environment.
 
 When the `v0.1.1` Release is available, download its assets from
-[GitHub Releases](https://github.com/QuaSiModooooo/glycornascout/releases) and
+[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
 verify and install the downloaded wheel:
 
 ```bash
 gh release download v0.1.1 \
-  --repo QuaSiModooooo/glycornascout \
+  --repo QuaSiMoDooooo/glycornascout \
   --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
   --pattern glycornascout-0.1.1.tar.gz \
   --pattern glycornascout-0.1.1-SHA256SUMS
