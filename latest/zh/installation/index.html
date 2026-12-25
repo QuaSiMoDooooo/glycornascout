@@ -10,7 +10,7 @@
       
       
       
-        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.0/zh/installation/">
+        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.1/zh/installation/">
       
       
         <link rel="prev" href="../">
@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -404,7 +404,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        安装已审核候选包
+        安装当前正式版本
       
     </span>
   </a>
@@ -449,17 +449,6 @@
     <span class="md-ellipsis">
       
         可选环境变量
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#conda-package" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Conda package
       
     </span>
   </a>
@@ -562,6 +551,8 @@
       
         
       
+        
+      
     
     
     
@@ -631,6 +622,34 @@
     
   
     支持物种与数据源
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflows/general-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General Pipeline
   
 
     
@@ -1489,6 +1508,8 @@
       
         
       
+        
+      
     
     
     
@@ -1577,6 +1598,34 @@
     
   
     测试
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROCESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    过程记录
   
 
     
@@ -1694,7 +1743,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        安装已审核候选包
+        安装当前正式版本
       
     </span>
   </a>
@@ -1739,17 +1788,6 @@
     <span class="md-ellipsis">
       
         可选环境变量
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#conda-package" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Conda package
       
     </span>
   </a>
@@ -1812,23 +1850,35 @@
 <p>发布 wheel 的平台标签为 <code>py3-none-manylinux_2_39_x86_64</code>，因此 <code>pip</code> 会在
 执行原生工具前拒绝不受支持的主机。</p>
 <p>package 不依赖 GlycoRNA_webserver、GlycoRNA_pipeline、MongoDB 或 Web
-应用运行时。wheel 内含固定版本的原生流程运行时、Python 源码、12 套流程注册表和
-随包辅助二进制。</p>
-<h2 id="_3">安装已审核候选包<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
+应用运行时。wheel 内含固定版本的原生流程运行时、Python 源码、12 套文献流程与
+General Pipeline 的公开目录，以及随包辅助二进制。</p>
+<h2 id="_3">安装当前正式版本<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>GitHub Releases 是正式安装渠道，提供版本化 wheel、source distribution、<code>SHA256SUMS</code> 以及绑定源码提交的发布回执。PyPI 与 TestPyPI 不是本项目的发布目标。</p>
+<p>当前正式版本为 <code>v0.1.1</code>。从 <a href="https://github.com/QuaSiMoDooooo/glycornascout/releases">GitHub Releases</a> 下载资产，校验后安装 wheel：</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--repo<span class="w"> </span>QuaSiMoDooooo/glycornascout<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1.tar.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-release-receipt.json
+sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout<span class="w"> </span>--help
 </code></pre></div>
-<p><code>pip</code> 会按 package 元数据安装 Python 依赖。请将 package 安装在 virtual
-environment 或其他隔离 Python 环境中。</p>
-<p>PyPI 上传属于后续正式发布动作。在该动作完成前，部署后的 <code>0.1.0</code> 与 <code>latest</code>
-页面是已审核 <code>0.1.0</code> 的安装通道。Pages 导出步骤会把上面的版本级 URL 改写为绑定本次
-源码提交的不可变候选目录，因此复制得到的命令始终指向一组明确的 wheel 与 sdist，
-不会因同版本重建而改变。同一候选目录也发布与 wheel 配套的 source distribution：</p>
-<div class="highlight"><pre><span></span><code>https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0.tar.gz
+<p>wheel 标签为 <code>py3-none-manylinux_2_39_x86_64</code>，包元数据要求 Python <code>&gt;=3.11,&lt;3.14</code>。请将 package 安装在 virtual environment 或其他隔离 Python 环境中。</p>
+<p>发布回执把 wheel、sdist、版本、Python 要求与源码提交绑定在一起。以上命令同时下载两个归档与 <code>glycornascout-0.1.1-SHA256SUMS</code>，并在安装前校验文件。</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 </code></pre></div>
-<p>版本级路径继续作为兼容回执保留；公开 release 页面统一使用
-<code>assets/dist/0.1.0/&lt;source-commit&gt;/</code> 作为安装地址。</p>
+<p>当前 catalog 包含 13 个公开流程，其中包括 <code>General Pipeline</code>。</p>
+<p>CISBP-RNA 2.00 motif 库是可选外部资源，不随 wheel 或 sdist 分发。如需使用
+AME 或 FIMO，请从官方
+<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> 页面
+下载 Build 2.00 的 RBP info 与 PWMs，并在本地准备：</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+</code></pre></div>
+<p>来源可以是官方合并 ZIP 或其解压目录。准备缓存按内容寻址，损坏或失败不会覆盖
+已有有效库。仅运行 STREME 时传入 <code>--motif-methods streme</code>，不需要库。优先级、
+Python API 和离线用法见<a href="../tools/">下游工具</a>。</p>
 <h2 id="_4">准备原生工具<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>首次准备会创建默认 prefix，并在安装完成后运行 <code>doctor</code>：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
@@ -1871,7 +1921,8 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <p>prefix 完整时，离线 bootstrap 不调用求解器。缺少 package 时 fail-closed，
 不会把不完整 prefix 与当前 Python 环境静默混用。</p>
 <p><code>doctor</code> 可区分 Python import 缺失、随包运行时问题、原生工具缺失和
-bootstrap receipt 不完整。每个失败项都包含修复指引。</p>
+bootstrap receipt 不完整。每个失败的必要项都包含修复指引。可选
+<code>motif_resources</code> 行报告 CISBP-RNA 库是否已准备，缺失不会使核心 doctor 检查失败。</p>
 <p>当 <code>GLYCORNASCOUT_TOOL_PREFIX</code> 内存在 <code>bin/python</code> 时，运行时发现会默认把原生
 Python 解释器绑定到同一 prefix；只有显式设置 <code>GLYCORNASCOUT_PYTHON</code> 才会覆盖。
 <code>doctor</code> 会实际运行该解释器并检查 <code>RNA</code> module，避免 wheel 进程与另一版本的
@@ -1919,14 +1970,6 @@ Python 解释器绑定到同一 prefix；只有显式设置 <code>GLYCORNASCOUT_
 <p>第三方安装不应设置 <code>GLYCORNASCOUT_RUNTIME</code> 或 <code>GLYCO_PIPELINE_ROOT</code>。这两个
 变量只用于与 Web 实现做开发对照。显式运行时无效时，package 会直接报错，不会静默
 回退到 bundled 或缓存来源。</p>
-<h2 id="conda-package">Conda package<a class="headerlink" href="#conda-package" title="Permanent link">&para;</a></h2>
-<p>Bioconda recipe 计划在后续版本提交。正式 recipe 通过审核前，请在 Python
-环境中安装 wheel，再由 <code>bootstrap</code> 准备原生工具：</p>
-<div class="highlight"><pre><span></span><code>conda<span class="w"> </span>create<span class="w"> </span>-n<span class="w"> </span>glycornascout<span class="w"> </span><span class="nv">python</span><span class="o">=</span><span class="m">3</span>.11
-conda<span class="w"> </span>activate<span class="w"> </span>glycornascout
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
-glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
-</code></pre></div>
 <h2 id="_8">容器<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <p>源码分发包包含用于开发检查的 Dockerfile：</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>glycornascout<span class="w"> </span>.

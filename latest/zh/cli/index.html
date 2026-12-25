@@ -10,7 +10,7 @@
       
       
       
-        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.0/zh/cli/">
+        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.1/zh/cli/">
       
       
         <link rel="prev" href="../tools/">
@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -416,6 +416,8 @@
       
         
       
+        
+      
     
     
     
@@ -485,6 +487,34 @@
     
   
     支持物种与数据源
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflows/general-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General Pipeline
   
 
     
@@ -1489,6 +1519,8 @@
       
         
       
+        
+      
     
     
     
@@ -1577,6 +1609,34 @@
     
   
     测试
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROCESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    过程记录
   
 
     
@@ -1813,6 +1873,7 @@ glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<sp
 glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human
 glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human<span class="w"> </span>--build<span class="w"> </span>--offline
+glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
 glycornascout<span class="w"> </span>tool<span class="w"> </span>--result<span class="w"> </span>results/wga-glycorna<span class="w"> </span>--rna-id<span class="w"> </span>URS000062D1CA_10090<span class="w"> </span>--blast<span class="w"> </span>--query<span class="w"> </span>query.fa<span class="w"> </span>--out<span class="w"> </span>blast-result
 glycornascout<span class="w"> </span>tool<span class="w"> </span>--site-result<span class="w"> </span>results/rt-stop-mapping<span class="w"> </span>--group<span class="w"> </span>H9<span class="w"> </span>--motif<span class="w"> </span>--out<span class="w"> </span>motif-result
 glycornascout<span class="w"> </span>tool<span class="w"> </span>--motif<span class="w"> </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--positive-fasta<span class="w"> </span>positive.fa<span class="w"> </span>--control-fasta<span class="w"> </span>control.fa<span class="w"> </span>--motif-annotations<span class="w"> </span>annotations.tsv<span class="w"> </span>--out<span class="w"> </span>rna-motif-result
@@ -1848,8 +1909,9 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <li>参考选择清单；</li>
 <li>每个注册 package/bootstrap 工具的可执行权限和预期版本。</li>
 </ul>
-<p>每个 JSON 行包含 <code>name</code>、<code>status</code>、<code>detail</code> 和 <code>remediation</code>。任一行不是
-<code>ok</code> 时，进程返回状态 1。</p>
+<p>每个 JSON 行包含 <code>name</code>、<code>status</code>、<code>detail</code> 和 <code>remediation</code>。任一必需行不是
+<code>ok</code> 时，进程返回状态 1。可选 <code>motif_resources</code> 行报告 CISBP-RNA 库是否已准备，
+并设置 <code>required: false</code>；可选库缺失或无效不会使核心环境检查失败。</p>
 <h2 id="catalog">catalog<a class="headerlink" href="#catalog" title="Permanent link">&para;</a></h2>
 <p><code>catalog</code> 不需要原生运行时。JSON 同时提供稳定的 <code>public_id</code>、便于阅读的
 <code>display_name</code>、路线、研究对象和论文元数据。<code>--workflow</code> 或 YAML 的
@@ -1867,6 +1929,16 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <code>--motif-methods</code> 控制方法；使用 <code>--motif-cohort</code>、<code>--motif-flank</code>、
 <code>--motif-max-per-label</code>、<code>--motif-reference-cache</code> 和
 <code>--motif-resource-dir</code> 控制提取与过滤。</p>
+<p>AME 和 FIMO 需要可选的 CISBP-RNA 库。<code>--motif-resource-dir</code> 优先于本地准备的
+库；未显式提供目录时使用已准备的缓存。准备命令只在本地执行：</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+</code></pre></div>
+<p><code>--source-dir</code> 接受官方 Build 2.00 合并 ZIP 或其解压目录。支持的物种别名是
+<code>human</code>、<code>mouse</code>、<code>rat</code>、<code>zebrafish</code>、<code>fruit-fly</code>、<code>yeast</code> 和 <code>arabidopsis</code>。
+<code>--cache-root</code> 覆盖缓存根目录；否则准备好的库位于 <code>GLYCORNASCOUT_HOME</code>、
+<code>$XDG_CACHE_HOME/glycornascout</code> 或 <code>~/.cache/glycornascout</code> 下。AME/FIMO 所需
+库缺失或无效时，会在创建 Motif 输出目录前失败。仅 STREME 分析
+（<code>--motif-methods streme</code>）不需要库。</p>
 <p>只有当除执行状态外的全部字段相同时，同一输出目录才可从 dry-run 计划升级为执行。
 输入或参数变化会作为合同差异报告，不会被覆盖。</p>
 <h2 id="reference">reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h2>
@@ -1875,10 +1947,10 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <p>阶段：</p>
 <ul>
 <li><code>--write-template</code>：解析并写入完整来源计划，不下载载荷；</li>
-<li><code>--download</code>：获取并校验全部来源；</li>
-<li><code>--build</code>：下载并编译任务可用参考 ZIP；</li>
+<li><code>--download</code>：获取、校验并缓存全部流程来源，包括固定方法源；</li>
+<li><code>--build</code>：获取或复用所需流程来源与固定方法源后编译任务可用参考 ZIP；</li>
 <li><code>--dry-run</code>：停留在规划阶段，不能与动作参数组合；</li>
-<li><code>--offline</code>：禁止全部物种解析和来源网络访问。</li>
+<li><code>--offline</code>：禁止全部物种解析和来源网络访问；缺少固定方法源时在编译前失败。</li>
 </ul>
 <p><code>--download</code> 与 <code>--build</code> 互斥。离线执行时请提供 <code>--spec</code>，或复用已有
 <code>&lt;out&gt;/auto-build.yml</code> 及其已验证来源缓存。</p>
@@ -1910,7 +1982,9 @@ candidate ID 未知、candidate 重复或路径越出任务目录时，命令会
 不发现运行时，也不启动子进程。</p>
 <p>使用 <code>--motif</code> 时，默认 <code>--motif-mode site</code>。RNA 级分析要求
 <code>--motif-mode rna</code>、<code>--species</code>、<code>--positive-fasta</code> 和 <code>--control-fasta</code>。
-<code>--motif-annotations</code> 可选。位点级与 RNA 级输入形式互斥。</p>
+<code>--motif-annotations</code> 可选。位点级与 RNA 级输入形式互斥。<code>--motif-methods</code>
+默认为 <code>ame,fimo,streme</code>；只传 <code>streme</code> 可运行无需库的 STREME 发现。
+AME/FIMO 需要已准备的库或 <code>--motif-resource-dir</code>。</p>
 <p>使用 <code>--secondary-structure</code> 时，默认 <code>--sequence-scope candidate</code>，分析精确候选
 序列。传入 <code>--sequence-scope reference</code> 可分析绑定参考中的完整代表 RNA。</p>
 

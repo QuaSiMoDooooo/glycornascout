@@ -10,7 +10,7 @@
       
       
       
-        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.0/">
+        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.1/">
       
       
       
@@ -18,14 +18,14 @@
       
       
         
-          <link rel="alternate" href="/glycornascout/0.1.0/" hreflang="en">
+          <link rel="alternate" href="/glycornascout/0.1.1/" hreflang="en">
         
-          <link rel="alternate" href="/glycornascout/0.1.0/zh/" hreflang="zh">
+          <link rel="alternate" href="/glycornascout/0.1.1/zh/" hreflang="zh">
         
       
       
       <link rel="icon" href="assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -57,7 +57,7 @@
     
       <link rel="stylesheet" href="assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -169,13 +169,13 @@
       <ul class="md-select__list">
         
           <li class="md-select__item">
-            <a href="/glycornascout/0.1.0/" hreflang="en" class="md-select__link">
+            <a href="/glycornascout/0.1.1/" hreflang="en" class="md-select__link">
               English
             </a>
           </li>
         
           <li class="md-select__item">
-            <a href="/glycornascout/0.1.0/zh/" hreflang="zh" class="md-select__link">
+            <a href="/glycornascout/0.1.1/zh/" hreflang="zh" class="md-select__link">
               中文
             </a>
           </li>
@@ -525,6 +525,8 @@
       
         
       
+        
+      
     
     
     
@@ -594,6 +596,34 @@
     
   
     Supported species and sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="workflows/general-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General Pipeline
   
 
     
@@ -1452,6 +1482,8 @@
       
         
       
+        
+      
     
     
     
@@ -1540,6 +1572,34 @@
     
   
     Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="PROCESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process log
   
 
     
@@ -1729,8 +1789,9 @@
 
 
 <h1 id="glycornascout">GlycoRNAScout<a class="headerlink" href="#glycornascout" title="Permanent link">&para;</a></h1>
-<p>GlycoRNAScout is a standalone Python distribution for twelve validated
-glycoRNA, cell-surface RNA and ER-RNA workflows. It runs from a wheel without a
+<p>GlycoRNAScout is a standalone Python distribution for twelve literature
+workflows and General Pipeline (13 public workflows) for glycoRNA,
+cell-surface RNA and ER-RNA analysis. It runs from a wheel without a
 Web application checkout, MongoDB or an adjacent pipeline tree.</p>
 <p>The package combines:</p>
 <ul>
@@ -1742,10 +1803,23 @@ Web application checkout, MongoDB or an adjacent pipeline tree.</p>
 <li>result export with a stable public workflow contract.</li>
 </ul>
 <h2 id="install-and-verify">Install and verify<a class="headerlink" href="#install-and-verify" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
+<p>GitHub Releases is the official wheel distribution channel. The current
+official release is <code>v0.1.1</code>. Download the wheel, sdist, checksum manifest,
+and source-bound release receipt from GitHub Releases, verify them, and install
+the wheel:</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--repo<span class="w"> </span>QuaSiMoDooooo/glycornascout<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1.tar.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-release-receipt.json
+sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
+<p>See <a href="installation/">Installation</a> for platform requirements, optional Motif
+resources, and runtime preparation.</p>
 <p>The first bootstrap prepares native programs and R libraries in an isolated
 prefix. Later runs can reuse a complete prefix with
 <code>glycornascout bootstrap --offline --execute</code>.</p>
@@ -1791,6 +1865,10 @@ the capture chemistry and native evidence unit.</p>
 <td><code>glycornascout tool --motif</code> / <code>motif()</code></td>
 </tr>
 <tr>
+<td>Optional CISBP-RNA motif library preparation</td>
+<td><code>glycornascout motif-library prepare</code> / <code>prepare_motif_library()</code></td>
+</tr>
+<tr>
 <td>Runtime diagnosis</td>
 <td><code>glycornascout doctor</code> / <code>doctor()</code></td>
 </tr>
@@ -1822,11 +1900,11 @@ through a complete explicit source YAML for cross-database workflows.</p>
 <h2 id="documentation-channels">Documentation channels<a class="headerlink" href="#documentation-channels" title="Permanent link">&para;</a></h2>
 <p>The public documentation keeps three distinct channels:</p>
 <ul>
-<li><a href="https://quasimodooooo.github.io/glycornascout/latest/">latest</a> is the
-  current tagged release;</li>
+<li><a href="https://quasimodooooo.github.io/glycornascout/latest/">latest</a> follows the
+  latest published GitHub Release;</li>
 <li><a href="https://quasimodooooo.github.io/glycornascout/dev/">dev</a> is the preview
   built from the <code>main</code> branch;</li>
-<li><code>/&lt;version&gt;/</code> is the immutable page set for a tagged release.</li>
+<li><code>/&lt;version&gt;/</code> is the immutable page set for its matching published release.</li>
 </ul>
 <p>The root site redirects to <code>latest</code>. Chinese pages use the same channel under
 <code>/zh/</code>, so the release and preview URLs have matching bilingual routes.</p>

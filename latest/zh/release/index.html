@@ -10,10 +10,10 @@
       
       
       
-        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.0/zh/release/">
+        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.1/zh/release/">
       
       
-        <link rel="prev" href="../testing/">
+        <link rel="prev" href="../PROCESS/">
       
       
         <link rel="next" href="../contributing/">
@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -61,7 +61,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -416,6 +416,8 @@
       
         
       
+        
+      
     
     
     
@@ -485,6 +487,34 @@
     
   
     支持物种与数据源
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflows/general-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General Pipeline
   
 
     
@@ -1345,6 +1375,8 @@
       
         
       
+        
+      
     
     
     
@@ -1450,6 +1482,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROCESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    过程记录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1516,7 +1576,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        版本策略
+        分发渠道
       
     </span>
   </a>
@@ -1527,29 +1587,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        发布前检查
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#tag" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tag
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pypi-trusted-publishing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PyPI Trusted Publishing
+        版本策略
       
     </span>
   </a>
@@ -1560,7 +1598,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        文档版本
+        发布前验证
       
     </span>
   </a>
@@ -1571,7 +1609,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        版本化文档门禁
+        第三方分发决策
       
     </span>
   </a>
@@ -1579,10 +1617,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#bioconda" class="md-nav__link">
+  <a href="#tag" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bioconda
+        Tag 发布
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#github-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub Release 资产
       
     </span>
   </a>
@@ -1591,6 +1640,39 @@
       
         <li class="md-nav__item">
   <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        文档通道
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        版本化文档门禁
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        排除的分发渠道
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         容器
@@ -1674,7 +1756,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        版本策略
+        分发渠道
       
     </span>
   </a>
@@ -1685,29 +1767,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        发布前检查
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#tag" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tag
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#pypi-trusted-publishing" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PyPI Trusted Publishing
+        版本策略
       
     </span>
   </a>
@@ -1718,7 +1778,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        文档版本
+        发布前验证
       
     </span>
   </a>
@@ -1729,7 +1789,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        版本化文档门禁
+        第三方分发决策
       
     </span>
   </a>
@@ -1737,10 +1797,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#bioconda" class="md-nav__link">
+  <a href="#tag" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Bioconda
+        Tag 发布
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#github-release" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GitHub Release 资产
       
     </span>
   </a>
@@ -1749,6 +1820,39 @@
       
         <li class="md-nav__item">
   <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        文档通道
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        版本化文档门禁
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        排除的分发渠道
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         容器
@@ -1779,100 +1883,103 @@
 
 
 <h1 id="_1">发布流程<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<h2 id="_2">版本策略<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>package 使用 PEP 440 和 Semantic Versioning：</p>
+<h2 id="_2">分发渠道<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>GitHub Releases 是唯一正式的 package 分发渠道。每个 Release 提供版本化 wheel、source distribution、<code>SHA256SUMS</code>、release notes 以及绑定源码提交的 JSON 回执。GitHub Pages 只托管中英文帮助文档。</p>
+<p>PyPI、TestPyPI 与 Bioconda 都不是 package 分发或发布目标。仓库不包含 Bioconda recipe，任何 workflow、tag、branch、手动触发或可复用 workflow 都不会调用 PyPI 上传 action，也不会构建 Bioconda package。追加式过程日志保留历史原貌。</p>
+<h2 id="_3">版本策略<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>package 使用 PEP 440 与 Semantic Versioning：</p>
 <ul>
-<li>major：Python API 或 YAML 合同不兼容；</li>
+<li>major：不兼容的 Python API 或 YAML 合同变化；</li>
 <li>minor：新增流程、工具或向后兼容选项；</li>
 <li>patch：不改变公开合同的修复。</li>
 </ul>
-<h2 id="_3">发布前检查<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>当前正式版本为 <code>v0.1.1</code>，不使用 pre-release 或 patch 后缀。发布 tag 必须精确为 <code>v0.1.1</code>，并与 <code>pyproject.toml</code>、<code>CITATION.cff</code> 一致。</p>
+<h2 id="_4">发布前验证<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/check-release-metadata.py
+python<span class="w"> </span>scripts/check-release-distribution.py<span class="w"> </span>--mode<span class="w"> </span>staging
 ruff<span class="w"> </span>check<span class="w"> </span>.
 ruff<span class="w"> </span>format<span class="w"> </span>--check<span class="w"> </span>.
-mypy<span class="w"> </span>src/
+mypy<span class="w"> </span>--strict<span class="w"> </span>src
 pytest
 mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
+python<span class="w"> </span>scripts/verify-docs-i18n.py
+python<span class="w"> </span>scripts/verify-versioned-docs.py
 python<span class="w"> </span>-m<span class="w"> </span>build
 twine<span class="w"> </span>check<span class="w"> </span>dist/*
-python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span>--dist<span class="w"> </span>dist
+python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"> </span>--dist<span class="w"> </span>dist<span class="w"> </span>--tag<span class="w"> </span>v0.1.1
 </code></pre></div>
-<p>更新 <code>pyproject.toml</code> 版本，然后更新 <code>CHANGELOG.md</code>、<code>CITATION.cff</code> 和 <code>recipes/meta.yaml</code>。</p>
-<p>发布 workflow 在安装构建依赖前运行 <code>check-release-metadata.py</code>。示例仓库值、占位作者地址、Conda 来源 checksum 或缺失元数据仍存在时，tag 会在发布前失败。</p>
-<h2 id="tag">Tag<a class="headerlink" href="#tag" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v0.1.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Release v0.1.0"</span>
-git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v0.1.0
-</code></pre></div>
-<p>候选版本保持 <code>0.1.0</code>，不增加预发行或补丁后缀。发布工作流只接受 <code>v0.1.0</code>，同时
-核对 wheel 文件名 <code>glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl</code>、
-sdist <code>glycornascout-0.1.0.tar.gz</code>、两份元数据和源码提交。</p>
-<p>复用 wheel 门禁在 Python 3.11、3.12、3.13 下执行；最后的封存任务上传
-<code>verified-dist</code> 和包含两个 SHA-256 的 JSON 回执。PyPI 任务只下载这些工件、重算
-哈希，然后调用 Trusted Publishing，不会再次构建发行物。</p>
-<h2 id="pypi-trusted-publishing">PyPI Trusted Publishing<a class="headerlink" href="#pypi-trusted-publishing" title="Permanent link">&para;</a></h2>
-<p>配置：</p>
+<p>安装与运行支持范围固定为 Linux x86-64、glibc 2.39 或更新版本，以及 Python <code>&gt;=3.11,&lt;3.14</code>。wheel 标签保持为 <code>py3-none-manylinux_2_39_x86_64</code>。</p>
+<p>共享 wheel gate 在 Python 3.11、3.12、3.13 上验证 wheel 与 sdist。封存 job 写出的回执包含源码提交、Python 要求、制品名称、大小与 SHA-256。GitHub Release job 消费同一批字节，不重新构建。</p>
+<h2 id="_5">第三方分发决策<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p><code>contracts/release-distribution.json</code> 把第三方组件与证据文件、文件摘要绑定。<code>scripts/check-release-distribution.py</code> 检查该记录并扫描候选源码树、package 资源、分发制品与渲染后的文档站点：</p>
 <ul>
-<li>PyPI project：<code>glycornascout</code>；</li>
-<li>workflow：<code>publish.yml</code>；</li>
-<li>GitHub environment：<code>release</code>；</li>
-<li>permissions：OIDC <code>id-token: write</code>。</li>
+<li>staging 模式允许候选构建，但仍拒绝禁止外部分发的 CISBP-RNA 载荷；</li>
+<li>只要存在 <code>blocked</code> 组件，publish 模式就会 fail-closed，并在发布 GitHub Release 前拒绝同一类禁止载荷。</li>
 </ul>
-<p>仓库不保存 PyPI API token。</p>
-<h2 id="_4">文档版本<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>mike<span class="w"> </span>deploy<span class="w"> </span>--push<span class="w"> </span>--alias-type<span class="w"> </span>copy<span class="w"> </span><span class="m">0</span>.1.0
-python<span class="w"> </span>scripts/sync-latest-doc-alias.py<span class="w"> </span>--repair
-mike<span class="w"> </span>set-default<span class="w"> </span>--push<span class="w"> </span>latest
+<p><code>wga-collapse-fastq</code> 已按项目自编 MIT 源码批准，并记录源码到可执行文件的来源；它动态使用宿主机 <code>libz.so.1</code>，wheel 不捆绑 zlib。</p>
+<p><code>cpup</code> 按其上游 MIT 许可随包提供，包含 <code>cpup.cpp</code>、<code>Makefile</code>、<code>README</code>、许可正文与 Linux x86-64 可执行文件。该可执行文件动态使用宿主机 C/C++ 运行库，wheel 不捆绑这些系统库。</p>
+<p>CISBP-RNA 2.00 motif 数据记录为 <code>external</code>，且 <code>redistribution: forbidden</code>。wheel、sdist、源码快照与 Pages 制品不再包含这些数据。用户直接从
+<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> 获取官方
+Build 2.00 的 RBP info 与 PFMs，并用 <code>glycornascout motif-library prepare</code>
+准备本地物种库。合同保留历史上随包 archive 审核的 blocked 记录，并要求发布门禁
+拒绝分发内容中出现的官方 CISBP-RNA 表、PWM 文件、ZIP/归档和旧 motif 资源归档。
+引用与再分发说明保留在 <code>THIRD_PARTY_NOTICES.md</code>。</p>
+<h2 id="tag">Tag 发布<a class="headerlink" href="#tag" title="Permanent link">&para;</a></h2>
+<p>发布前，获授权的维护者必须核对版本 tag 是否已经存在，以及它是否指向通过审计的
+发布提交：</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>rev-parse<span class="w"> </span>--verify<span class="w"> </span>v0.1.1^<span class="o">{</span>commit<span class="o">}</span>
 </code></pre></div>
-<p>文档 workflow 从主分支部署 <code>dev</code>。<code>v0.1.0</code> 等 tag 只有在共享 wheel 门禁通过后
-才部署 <code>0.1.0</code>。随后别名修复把 <code>latest</code> 指向最新正式语义版本，防止旧 tag 把
-别名回滚。Material 通过配置的 <code>mike</code> provider 读取当前版本。</p>
-<p>同一套受门禁保护的正式文档也可以在不创建或移动 tag 的情况下重建：推送路径与
-package 版本完全一致的 <code>release/0.1.0</code> 分支即可。workflow 会拒绝版本与分支路径
-不一致的请求，先执行共享 wheel 门禁，之后才更新 <code>0.1.0</code>、修复 <code>latest</code> 并部署
-正式 Pages artifact。这样文档修复不必提前触发 PyPI tag。</p>
-<p>Mike 的 <code>gh-pages</code> 分支是持久版本存储。工作流使用
-<code>scripts/export-pages-site.py</code> 导出该分支，再通过
-<code>actions/upload-pages-artifact</code> 与 <code>actions/deploy-pages</code> 正式部署。文档部署不
-依赖 PyPI 上传。构建、合同检查或工件校验失败时会在 Pages 部署前停止，当前线上
-站点保持不变。</p>
-<p>上传正式 Pages artifact 前，部署任务会删除同一 workflow run 早先尝试遗留的
-<code>github-pages</code> artifact。由此重跑保持幂等，<code>actions/deploy-pages</code> 每次只会看到
-一个同名 artifact，不会因重复上传而失败。</p>
-<p>共享门禁封存的 wheel 与 sdist 只有在再次核对回执、源码提交、大小和 SHA-256 后，
-才会同时写入 <code>gh-pages</code> 的版本级兼容路径 <code>assets/dist/0.1.0/</code> 和不可变路径
-<code>assets/dist/0.1.0/&lt;source-commit&gt;/</code>。同一批字节与回执随后进入正式 Pages
-artifact。导出完成后，<code>dev</code>、<code>0.1.0</code> 与 <code>latest</code> 中的安装命令统一改写为源码提交级
-路径；后续部署重新导出持久分支时也会重复该改写。因此公开安装命令能够明确指向
-同一源码修订与同一组工件字节，直到后续 PyPI 发布成功。</p>
-<p>每个 Mike 版本同时包含根路径英文文档和 <code>/zh/</code> 中文文档。发布验收检查 <code>dev</code>、<code>0.1.0</code> 和 <code>latest</code> 中的语言切换、双语搜索和中文页面路由。</p>
-<h2 id="_5">版本化文档门禁<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
-<p>发布前运行自包含的版本化站点检查：</p>
+<p>如果历史 tag 使用同一版本但指向另一提交，应把它视为发布决策：保持候选版本不变并
+选择新的版本号，或取得对 tag 流程的明确授权。准备阶段不得删除或重指既有 tag，也
+不得使用 <code>git push --tags</code>。对于新的、已获批准的版本，才按正常方式推送精确 tag：</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v0.1.1<span class="w"> </span>-m<span class="w"> </span><span class="s2">"Release v0.1.1"</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v0.1.1
+</code></pre></div>
+<p>当前仓库还保留着指向旧提交的历史本地 annotated tag <code>v0.1.0</code>，仅用于审计，不得
+推送或复用到当前正式版本。</p>
+<p>tag workflow 按以下顺序执行：</p>
+<ol>
+<li><code>build</code> 验证精确 tag、发布元数据、代码、测试和双语文档，并在只读仓库权限下构建发行物。</li>
+<li><code>release-gate</code> 复用 <code>wheel-gate.yml</code>，在 Python 3.11-3.13 中安装验证，并封存 <code>verified-dist</code> 与 <code>release-receipt</code>。</li>
+<li><code>publish-release</code> 是唯一写入 GitHub Release 资产的 job。它再次核对 tag、源码提交、制品字节、Python 要求和回执，以 publish 模式执行第三方分发决策检查，准备 <code>RELEASE_NOTES.md</code>、<code>SHA256SUMS</code> 和回执资产，再调用 <code>scripts/publish-github-release.py</code> 为精确 tag 创建或恢复 draft。helper 自身也会在任何 <code>git</code> 或 <code>gh</code> 调用前执行分发门禁；它只上传 draft 缺失的资产，逐个下载回读并校验 SHA-256，只有完整资产集合一致后才公开 Release。已有公开 Release 仅在 tag 与全部资产摘要一致时复用，任何差异都会失败，不会覆盖或使用 <code>--clobber</code>。该 job 没有 PyPI、TestPyPI 或 OIDC 权限。</li>
+<li><code>docs-release</code> 等待 GitHub Release job。它再次核对绑定同一源码提交的封存制品，部署稳定 Mike 版本与 <code>latest</code> copy alias，再发布官方 GitHub Pages artifact。Pages 保留自己的 <code>pages: write</code>、<code>id-token: write</code> 权限和发布门禁。</li>
+</ol>
+<p>发布准备阶段不会本地创建 tag、远端 Release 或部署。</p>
+<h2 id="github-release">GitHub Release 资产<a class="headerlink" href="#github-release" title="Permanent link">&para;</a></h2>
+<p><code>scripts/prepare-github-release.py</code> 把已校验的精确字节复制到新输出目录，并生成：</p>
+<ul>
+<li><code>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl</code>；</li>
+<li><code>glycornascout-0.1.1.tar.gz</code>；</li>
+<li><code>glycornascout-0.1.1-SHA256SUMS</code>；</li>
+<li><code>glycornascout-0.1.1-release-receipt.json</code>；</li>
+<li><code>RELEASE_NOTES.md</code>。</li>
+</ul>
+<p>release notes 从 <code>CHANGELOG.md</code> 中冻结的 <code>[0.1.1]</code> 段落生成，包含精确 tag、源码提交、资产名称和安装命令。回执、源码提交、tag、文件名、元数据字段或源码 Python 要求中的任何变化，都会在输出目录发布前失败。</p>
+<h2 id="_6">文档通道<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>dev</code> 跟随 <code>main</code>，保存预览文档；</li>
+<li>只有精确 tag 提交对应的 GitHub Release job 成功后，稳定版本与 <code>latest</code> 才更新；</li>
+<li>每个通道都在根路径提供英文页面，在 <code>/zh/</code> 提供中文页面；</li>
+<li><code>scripts/verify-pages-install-links.py</code> 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。<code>dev</code> 事务严格检查 <code>dev</code> 并保留继承的稳定渠道；稳定事务严格检查 <code>0.1.1</code> 与 <code>latest</code>，从公开 Pages 目录和索引移除 <code>0.1.0</code> 等已退役数字版本渠道，保留继承的 <code>dev</code>，并将旧版本留在 Git 历史中。所有剩余渠道都必须保留英文和中文入口与安装页面。</li>
+</ul>
+<p>这种分渠道校验允许当前混合 Pages 历史平滑迁移，而不因未重建的其他渠道阻断本次部署。
+更新 <code>dev</code> 时保留现有稳定入口，直到发布事务更新稳定渠道；更新稳定渠道时保留继承的
+<code>dev</code> 入口。</p>
+<p>若 GitHub Release 已成功公开但 <code>docs-release</code> 失败，可重跑失败的文档 job，或对同一
+提交重跑 tag workflow。Release job 会核对并复用已公开且摘要一致的资产，不会重新上传
+替换；随后稳定 Pages 事务重试唯一一次非强推 Pages 推送。不得为仅重试 Pages 而删除、
+重建 Release、创建第二版本或强推 <code>gh-pages</code>。</p>
+<p>Pages 历史中曾保存过 <code>0.1.0</code> 旧预览 wheel，它来自更早的 12 流程修订并带有旧随包 motif 资源。新文档不再链接该包，稳定 Pages 事务也会从公开版本索引移除已退役的 <code>0.1.0</code> 渠道。已安装旧 wheel 的用户应改用 <code>v0.1.1</code> GitHub Release 资产，并用 <code>glycornascout catalog --json</code> 确认公开 catalog 包含 13 个流程及 <code>General Pipeline</code>。</p>
+<h2 id="_7">版本化文档门禁<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-versioned-docs.py
 </code></pre></div>
-<p>该检查把文档输入复制到临时 Git 仓库，构建 <code>0.1.0</code> 和指向它的 <code>latest</code> copy
-alias，将 <code>latest</code> 设为默认版本，并断言两个版本路径都包含英文和中文页面。检查不会
-向远端推送。同一检查在 CI 的 wheel 验证之前和文档部署 workflow 的 tag 发布之前
-运行。</p>
-<p><code>dev</code>、<code>0.1.0</code> 和 <code>latest</code> 作为同一 GitHub Pages artifact 下的独立 Mike 版本
-保留。语言切换和 canonical 链接必须留在所选版本内；公开验收同时覆盖三个通道的
-中英文页面。</p>
-<h2 id="bioconda">Bioconda<a class="headerlink" href="#bioconda" title="Permanent link">&para;</a></h2>
-<ol>
-<li>将已审核的 source distribution 发布到 PyPI。</li>
-<li>确认 PyPI sdist 可从规范 URL 下载，并与 <code>recipes/meta.yaml</code> 记录的 SHA-256 一致：</li>
-</ol>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-L<span class="w"> </span>--fail<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>https://files.pythonhosted.org/packages/source/g/glycornascout/glycornascout-0.1.0.tar.gz<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-o<span class="w"> </span>/tmp/glycornascout-0.1.0.tar.gz
-sha256sum<span class="w"> </span>/tmp/glycornascout-0.1.0.tar.gz
+<p>该检查在临时仓库构建 <code>dev</code>、<code>0.1.1</code> 和 <code>latest</code>，核对中英文路由、canonical 与语言切换。正式事务在全部检查通过后用一次非强推更新 Pages，并以内容地址保存不可变根资产。</p>
+<h2 id="_8">排除的分发渠道<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<p>本项目不提供 Bioconda package。历史 recipe 及其候选构建 helper 已直接移除，不会改写为 GitHub Release recipe；PyPI 与 TestPyPI 也一并排除。用户只从 GitHub Releases 安装版本化制品，GitHub Pages 仅提供文档，不是 package 下载渠道。</p>
+<h2 id="_9">容器<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>glycornascout:0.1.1<span class="w"> </span>.
 </code></pre></div>
-<p>准备后续版本时使用 <code>scripts/update-conda-recipe.py</code>。它从已构建 sdist 计算 checksum，并只更新 recipe 来源块。Python sdist 排除 <code>recipes/</code>，因此绑定 checksum 不会修改被描述的归档。
-3. 在干净 Bioconda 环境中测试 recipe。
-4. 向 <code>bioconda-recipes</code> 提交 recipe。</p>
-<h2 id="_6">容器<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>ghcr.io/example/glycornascout:0.1.0<span class="w"> </span>.
-</code></pre></div>
-<p>发布容器镜像需要目标 registry 和仓库权限。</p>
+<p>发布容器镜像需要另行确认目标 registry 与授权。</p>
 
 
 
@@ -1908,7 +2015,7 @@ sha256sum<span class="w"> </span>/tmp/glycornascout-0.1.0.tar.gz
       <nav class="md-footer__inner md-grid" aria-label="页脚" >
         
           
-          <a href="../testing/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 测试">
+          <a href="../PROCESS/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 过程记录">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1918,7 +2025,7 @@ sha256sum<span class="w"> </span>/tmp/glycornascout-0.1.0.tar.gz
                 上一页
               </span>
               <div class="md-ellipsis">
-                测试
+                过程记录
               </div>
             </div>
           </a>

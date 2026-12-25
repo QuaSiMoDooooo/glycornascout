@@ -10,7 +10,7 @@
       
       
       
-        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.0/quickstart/">
+        <link rel="canonical" href="https://QuaSiMoDooooo.github.io/glycornascout/0.1.1/quickstart/">
       
       
         <link rel="prev" href="../installation/">
@@ -27,7 +27,7 @@
       
       
       <link rel="icon" href="../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -59,7 +59,7 @@
     
       <link rel="stylesheet" href="../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -571,6 +571,8 @@
       
         
       
+        
+      
     
     
     
@@ -640,6 +642,34 @@
     
   
     Supported species and sources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../workflows/general-pipeline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    General Pipeline
   
 
     
@@ -1498,6 +1528,8 @@
       
         
       
+        
+      
     
     
     
@@ -1586,6 +1618,34 @@
     
   
     Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROCESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Process log
   
 
     
@@ -1823,12 +1883,25 @@
 pMN example. The commands assume that FASTQ files are already available on the
 local filesystem.</p>
 <h2 id="1-install-dependencies-and-native-tools">1. Install dependencies and native tools<a class="headerlink" href="#1-install-dependencies-and-native-tools" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"https://quasimodooooo.github.io/glycornascout/assets/dist/0.1.0/e3525a4299f0a8b51ed04d34550509dd81420473/glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl"</span>
+<p>GitHub Releases is the official installation channel. Download the <code>v0.1.1</code>
+release assets, verify the checksums, and install the wheel:</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--repo<span class="w"> </span>QuaSiMoDooooo/glycornascout<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1.tar.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-release-receipt.json
+sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
+<p>See <a href="../installation/">Installation</a> for platform requirements, optional Motif
+resources, and runtime preparation.</p>
 <p><code>doctor</code> returns status 1 when any required component is missing. Resolve every
-<code>missing</code> or <code>invalid</code> row before starting a full FASTQ analysis.</p>
+required <code>missing</code> or <code>invalid</code> row before starting a full FASTQ analysis.
+The optional <code>motif_resources</code> row reports CISBP-RNA library availability
+without failing the core environment check.</p>
 <h2 id="2-verify-the-wheel-with-the-packaged-public-result">2. Verify the wheel with the packaged public result<a class="headerlink" href="#2-verify-the-wheel-with-the-packaged-public-result" title="Permanent link">&para;</a></h2>
 <p>The wheel includes the real 250,000-record WGA result described in
 <a href="../examples/wga-pmn-real-subset/">the public example</a>. This smoke path needs no
@@ -1980,7 +2053,15 @@ tabular or JSON export.</p>
 </code></pre></div>
 <p>OMIT <code>--sequence-scope reference</code> to analyze the exact candidate sequence. The
 default is <code>candidate</code>.</p>
-<p>RNA-level motif:</p>
+<p>AME and FIMO require a locally prepared CISBP-RNA 2.00 library. Download the
+official Build 2.00 RBP info and PWMs from the
+<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> page
+and prepare the Human library:</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+</code></pre></div>
+<p>The command accepts the official merged ZIP or its extracted directory. For
+STREME-only analysis, pass <code>--motif-methods streme</code>; no motif library is
+needed. RNA-level motif analysis:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span><span class="se">\</span>
