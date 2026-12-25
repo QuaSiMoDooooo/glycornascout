@@ -61,12 +61,12 @@ is set, it must match the assembly declared by the selected reference.
 Use the exact public ID or display name shown by `glycornascout catalog`.
 Normalized configurations and run records use the stable public ID.
 
-With `execute: false`, the task stops after plan/render. It does not discover or
-activate the native runtime, read FASTQ, unpack or build references, modify
-external reference directories, change the process environment or start a
-subprocess. `identify --dry-run` forces this behavior. An outer
-`execute: true` with `reference.auto_build.execute: false` is rejected because
-it does not define whether the reference should be materialized.
+With `execute: false`, the task stops after writing the plan. It does not
+discover or activate the native runtime, read FASTQ, unpack or build
+references, modify external reference directories, change the process
+environment or start a subprocess. `identify --dry-run` forces this behavior.
+An outer `execute: true` with `reference.auto_build.execute: false` is rejected
+because it does not define whether the reference should be prepared.
 
 Use the RNA type labels for the workflow and species in WebServer Analyze,
 for example `target_rna_types: [snoRNA]` for yeast SPCgRNA. An empty or duplicate

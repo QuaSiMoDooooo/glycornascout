@@ -1,92 +1,66 @@
 # GlycoRNAScout
 
-GlycoRNAScout 通过命令行或 Python API 分析 FASTQ 中的 glycoRNA、
-细胞表面 RNA 和 ER-RNA。可选用 12 套文献流程，也可用 General Pipeline
-进行 RNA 层面的富集比较或丰度检出。
+GlycoRNAScout 通过命令行或 Python API，从 FASTQ 文件分析 glycoRNA、细胞表面 RNA
+和 ER-RNA。新的 RNA 级富集或丰度研究可使用 General Pipeline；需要特定文献实验设计
+及其原生统计证据时，可选用 12 套已发表流程。
 
-按物种构建参考，或使用兼容的本地参考。分析提供候选表、证据表、RNA 注释和报告。
-选定序列后，可进一步运行 BLAST、RNA 二级结构比较或基序分析。
-首次运行请参阅[快速开始](quickstart.zh.md)。
+GlycoRNAScout 支持 Linux x86-64、glibc 2.39 或更新版本，以及 Python 3.11 至
+3.13。请从 GitHub Releases 安装 `v0.1.1` wheel。下载、可选校验、`bootstrap`
+和 `doctor` 步骤见[安装](installation.zh.md)。
 
-## 安装与检查
+<a id="start"></a>
 
-从 GitHub Releases 下载 `v0.1.1` 文件。校验后安装 wheel，再准备分析工具。
+## 从这里开始
 
-```bash
-gh release download v0.1.1 \
-  --repo QuaSiMoDooooo/glycornascout \
-  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
-  --pattern glycornascout-0.1.1.tar.gz \
-  --pattern glycornascout-0.1.1-SHA256SUMS \
-  --pattern glycornascout-0.1.1-release-receipt.json
-sha256sum -c glycornascout-0.1.1-SHA256SUMS
-python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout bootstrap --execute
-glycornascout doctor --json
-```
-
-平台要求、可选 Motif 资源与运行环境准备见[安装](installation.md)。
-
-首次 bootstrap 会在隔离 prefix 中准备原生程序和 R 库。后续可在 prefix
-完整时执行 `glycornascout bootstrap --offline --execute` 离线复用。
-
-## 查看 package 能力
+安装后，无需 FASTQ、参考下载或原生工具，即可验证 wheel 并读取随包结果：
 
 ```bash
-glycornascout catalog --route site
-glycornascout catalog --route rna --json
-glycornascout --help
+glycornascout example --out quickstart-result
+glycornascout export \
+  --result quickstart-result \
+  --kind candidates \
+  --out quickstart-candidates.tsv
 ```
 
-请从[安装](installation.md)和[快速开始](quickstart.md)开始。使用
-[流程选择指南](workflows/index.md)根据捕获化学和原生证据单位选择流程。
+导出文件包含真实 WGA 公开结果中的 39 个候选。[快速开始](quickstart.zh.md)继续介绍
+流程选择、参考准备、`analysis.yml`、`identify`、结果导出和下游工具。
 
-## 主要能力
+<a id="workflows"></a>
+<a id="package"></a>
 
-| 能力 | 入口 |
-| --- | --- |
-| 完整 FASTQ 鉴定 | `glycornascout identify` / `GlycoRNAScout.identify()` |
-| 参考规划与 auto-build | `glycornascout reference` / `reference_build()` |
-| 结果导出 | `glycornascout export` / `export()` |
-| BLAST | `glycornascout tool --blast` / `blast()` |
-| RNA 二级结构 | `glycornascout tool --secondary-structure` / `secondary_structure()` |
-| 位点级与 RNA 级 motif | `glycornascout tool --motif` / `motif()` |
-| 可选 CISBP-RNA motif 库准备 | `glycornascout motif-library prepare` / `prepare_motif_library()` |
-| 运行环境诊断 | `glycornascout doctor` / `doctor()` |
+## 分析流程
 
-原生流程注册表固定在 wheel 中。规划与执行严格分离：dry-run 只写入
-`config.json` 和 `effective.json`；执行命令会在创建或发布声明输出前完成输入和
-运行时依赖校验。
+- [General Pipeline](workflows/general-pipeline.zh.md) 用于 `input` 与 `enriched`
+  文库之间的 RNA 级富集比较，也用于仅含 Input 文库的丰度检出。默认预处理不裁剪，
+  也不捕获 UMI。
+- 12 套文献流程保留各自来源方法的捕获设计、归一化和统计证据。见
+  [流程选择指南](workflows/index.zh.md)。
 
-## 数据与可复现性
+`glycornascout catalog --json` 会列出每个流程稳定的 `public_id` 和便于阅读的
+`display_name`。命令行 `--workflow` 和 YAML 的 `workflow` 均可填写任一完整值。
 
-参考计划绑定流程、物种、组装、数据库 release、来源标识、文件角色和校验值。
-原始下载、编译参考和公开 ZIP 分别具有独立身份。只有来源身份和实测 checksum
-仍然匹配时，才会复用来源缓存。
+<a id="references-results"></a>
 
-Auto-build 规划覆盖 human、mouse、rat、zebrafish、fruit-fly、yeast 和
-Arabidopsis 上的全部 12 套流程。非核心物种可通过 5 套 Ensembl-only
-流程的官方 Ensembl 规划支持，或通过完整显式来源 YAML 支持跨数据库流程。
+## 参考与结果
 
-## 故障排查
+使用 `glycornascout reference --build` 构建 source-only 参考，或提供兼容的本地
+`custom` 根目录或 bundle。完成的任务提供候选表、证据表、QC、RNA 注释、RNA 分布、
+HTML 报告和原生结果。可用 `glycornascout export` 导出稳定的 TSV 或 JSON 文件。
 
-[故障排查](troubleshooting.md)包含：
+<a id="tools"></a>
 
-- bootstrap 求解器缺失；
-- 下载失败或中断；
-- 原生工具版本不匹配；
-- 显式运行时无效；
-- 离线规划与缓存错误；
-- 失败或中断运行留下的输出目录。
+## 下游工具
 
-## 文档版本通道
+完成分析后，可运行 BLAST、RNA 二级结构比较，以及位点级或 RNA 级 motif 分析。
+[下游工具](tools.zh.md)说明输入选择和输出文件，也说明如何在本地准备可选的
+CISBP-RNA 2.00 motif 库。仅运行 STREME 时不需要 motif 库。
 
-公开文档保留三个明确通道：
+<a id="help"></a>
 
-- [latest](https://quasimodooooo.github.io/glycornascout/latest/) 跟随最新已公开的
-  GitHub Release；
-- [dev](https://quasimodooooo.github.io/glycornascout/dev/) 是 `main` 分支的预览；
-- `/<version>/` 是与其对应已公开 Release 绑定且不可变的页面集合。
+## 获取帮助
 
-站点根路径会重定向到 `latest`。中文页面使用同样的 `/zh/` 子路径，因此正式版本
-和开发预览都提供对应的中英文路由。
+bootstrap、运行环境、下载、参考校验、输出目录和结果读取问题见
+[故障排查](troubleshooting.zh.md)。
+
+公开站点提供 `latest` 渠道，跟随当前 GitHub Release；`dev` 渠道展示 main 分支的
+预览。两个渠道都提供对应的中英文页面。

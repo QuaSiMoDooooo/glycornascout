@@ -1,8 +1,12 @@
 # General Pipeline
 
-用 General Pipeline 比较富集文库与输入文库，或单独测量输入文库中的 RNA 丰度。
-请选择分析模式，提供 FASTQ 和符合 rPAL 来源要求的参考。流程支持七个核心物种。
-其他物种的 Ensembl 参考选项见[非核心物种流程](../reference-auto-build.zh.md#ensembl)。
+需要 RNA 级富集比较或 Input-only 丰度分析，并能提供符合 rPAL 来源角色要求的参考
+时，可使用 General Pipeline。若实验对应某篇文献的特定捕获设计，请从
+[流程选择指南](index.zh.md)选择 12 套文献流程之一。
+
+请选择分析模式，并提供 FASTQ 与兼容参考。General Pipeline 支持七个核心物种；其他
+物种的 Ensembl 参考选项见
+[非核心物种流程](../reference-auto-build.zh.md#ensembl)。
 
 ## 分析模式
 
@@ -46,7 +50,7 @@ samples:
     fastq1: /data/fastq/enriched-1_R1.fastq.gz
 output_dir: /data/results/general-enrichment
 threads: 8
-execute: false
+execute: true
 ```
 
 默认模式是 `enrichment_comparison`。进行丰度检出时设置
@@ -59,8 +63,10 @@ glycornascout identify --config general.yml --dry-run
 glycornascout identify --config general.yml
 ```
 
-dry-run 只写入 `config.json` 和 `effective.json`。只有在科学合同未变化时，
-才可在同一目录正式执行；任一输入、参考、流程或参数变化都必须使用新目录。
+首条命令带有 `--dry-run`，即使 YAML 中设置了 `execute: true`，也只写入
+`config.json` 和 `effective.json`。次条命令不带 `--dry-run`，会正式执行分析。
+只有在分析设置未变化时，才可在同一目录正式执行；任一输入、参考、流程或参数变化
+都必须使用新目录。
 
 ```python
 from glycornascout import GlycoRNAScout

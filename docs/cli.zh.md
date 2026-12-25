@@ -1,27 +1,22 @@
 # 命令行
 
+命令行适合 shell 脚本和可复现的单条命令。在 Python 代码中集成时使用
+[Python API](python-api.zh.md)；对已完成结果运行 BLAST、RNA 二级结构或 motif
+分析时使用[下游工具](tools.zh.md)。
+
+常用命令：
+
 ```bash
 glycornascout --help
-glycornascout bootstrap --execute
-glycornascout bootstrap --offline --execute
-glycornascout doctor --json
-glycornascout catalog --route site --json
+glycornascout catalog --json
 glycornascout example --out quickstart-result
 glycornascout export --result quickstart-result --kind candidates --out quickstart-candidates.tsv
-glycornascout results migrate --result quickstart-result --dry-run
-glycornascout identify --config analysis.yml
 glycornascout identify --config analysis.yml --dry-run
-glycornascout identify --config rt-stop-mapping.yml --mode site --motif --motif-cohort H9
-glycornascout reference --workflow MERR-HRP-seq --species human --out references/human
-glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --dry-run
-glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --build --offline
-glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
-glycornascout tool --result results/wga-glycorna --rna-id URS000062D1CA_10090 --blast --query query.fa --out blast-result
-glycornascout tool --site-result results/rt-stop-mapping --group H9 --motif --out motif-result
-glycornascout tool --motif --motif-mode rna --species human --positive-fasta positive.fa --control-fasta control.fa --motif-annotations annotations.tsv --out rna-motif-result
+glycornascout identify --config analysis.yml
 ```
 
-使用 `glycornascout <command> --help` 查看权威参数列表、当前默认值和约束。
+使用 `glycornascout <command> --help` 查看权威参数列表、当前默认值和约束；其余
+子命令见下文。
 
 ## bootstrap
 
@@ -166,6 +161,8 @@ candidate ID 未知、candidate 重复或路径越出任务目录时，命令会
 
 `--dry-run` 只校验选定输入形式并写入计划文件。它不准备输入、不选择结果 FASTA、
 不发现运行时，也不启动子进程。
+
+结果选择、输入文件和输出文件见[下游工具](tools.zh.md)。
 
 使用 `--motif` 时，默认 `--motif-mode site`。RNA 级分析要求
 `--motif-mode rna`、`--species`、`--positive-fasta` 和 `--control-fasta`。

@@ -199,13 +199,8 @@ def test_public_install_commands_use_the_current_github_release() -> None:
     version = project["project"]["version"]
     wheel = f"glycornascout-{version}-py3-none-manylinux_2_39_x86_64.whl"
     for relative in (
-        "README.md",
-        "docs/index.md",
-        "docs/index.zh.md",
         "docs/installation.md",
         "docs/installation.zh.md",
-        "docs/quickstart.md",
-        "docs/quickstart.zh.md",
     ):
         text = (ROOT / relative).read_text(encoding="utf-8")
         assert "GitHub Releases" in text, relative
@@ -213,6 +208,27 @@ def test_public_install_commands_use_the_current_github_release() -> None:
         assert f"gh release download v{version}" in text, relative
         assert f"sha256sum -c glycornascout-{version}-SHA256SUMS" in text, relative
         assert f"glycornascout-{version}-release-receipt.json" in text, relative
+        assert "optional" in text.casefold() or "可选" in text, relative
+        assert "assets/dist/" not in text, relative
+        assert "python -m pip install glycornascout" not in text, relative
+        assert "has not been published yet" not in text, relative
+        assert "尚未发布" not in text, relative
+        assert "尚未正式发布" not in text, relative
+        assert "0.1.0" not in text, relative
+    for relative, installation_link in (
+        ("README.md", "installation.md"),
+        ("docs/index.md", "installation.md"),
+        ("docs/index.zh.md", "installation.zh.md"),
+        ("docs/quickstart.md", "installation.md"),
+        ("docs/quickstart.zh.md", "installation.zh.md"),
+    ):
+        text = (ROOT / relative).read_text(encoding="utf-8")
+        assert "GitHub Releases" in text, relative
+        assert installation_link in text, relative
+        assert f"v{version}" in text, relative
+        assert f"gh release download v{version}" not in text, relative
+        assert f"sha256sum -c glycornascout-{version}-SHA256SUMS" not in text, relative
+        assert f"glycornascout-{version}-release-receipt.json" not in text, relative
         assert "assets/dist/" not in text, relative
         assert "python -m pip install glycornascout" not in text, relative
         assert "has not been published yet" not in text, relative

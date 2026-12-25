@@ -1,9 +1,13 @@
 # General Pipeline
 
-Use General Pipeline to compare enriched and input libraries or measure RNA
-abundance in input libraries alone. Set the analysis mode and supply FASTQ files
-with a reference that meets the rPAL source requirements. The workflow supports
-seven core species. See [non-core species](../reference-auto-build.md#ensembl-only-non-core-workflows)
+Use General Pipeline when you need an RNA-level enrichment comparison or an
+Input-only abundance analysis and can supply a reference with the rPAL source
+roles. For a published capture-specific design, choose one of the 12 literature
+workflows in the [selection guide](index.md).
+
+Set the analysis mode and supply FASTQ files with a compatible reference.
+General Pipeline supports seven core species. See
+[non-core species](../reference-auto-build.md#ensembl-only-non-core-workflows)
 for Ensembl-based reference options.
 
 ## Analysis modes
@@ -52,7 +56,7 @@ samples:
     fastq1: /data/fastq/enriched-1_R1.fastq.gz
 output_dir: /data/results/general-enrichment
 threads: 8
-execute: false
+execute: true
 ```
 
 The default mode is `enrichment_comparison`. For abundance detection, set
@@ -65,10 +69,11 @@ glycornascout identify --config general.yml --dry-run
 glycornascout identify --config general.yml
 ```
 
-The dry run writes only `config.json` and `effective.json`. Reusing the same
-directory for execution is allowed only while the scientific contract is
-unchanged. A different input, reference, workflow or parameter requires a new
-directory.
+The first command forces a dry run and writes only `config.json` and
+`effective.json`, even when `execute: true` is set in the YAML. The second
+command omits `--dry-run` and runs the analysis. Reusing the same directory for
+execution is allowed only while the analysis settings are unchanged. A
+different input, reference, workflow or parameter requires a new directory.
 
 ```python
 from glycornascout import GlycoRNAScout

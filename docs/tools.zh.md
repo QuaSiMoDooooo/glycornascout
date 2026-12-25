@@ -1,6 +1,8 @@
 # 下游工具
 
-下游工具读取已完成的结果目录或外部 FASTA 文件。
+下游工具用于对已完成结果或外部 FASTA 文件运行 BLAST、RNA 二级结构比较和 motif
+分析。新的鉴定任务与结果导出见[命令行](cli.zh.md)或 [Python API](python-api.zh.md)。
+AME 和 FIMO 需要本地 CISBP-RNA 库，因此 motif 库准备也放在本页。
 
 如需只校验工具请求，不发现原生运行时、也不启动子进程，可加 `--dry-run`。
 命令只在 `<out>/.plan` 或 `--plan-dir` 指定目录写入 `config.json` 和
@@ -67,7 +69,9 @@ glycornascout tool \
 
 工具预测两条序列的结构，使用 RNAforester 对齐，并写入 RNAdistance 的树距离和字符串距离指标。
 
-## Motif 库准备
+<a id="motif"></a>
+
+## Motif 库准备 {: #motif-library-preparation }
 
 CISBP-RNA 2.00 motif 数据是外部资源，不随 wheel 或 sdist 分发。请在官方
 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
@@ -112,12 +116,16 @@ glycornascout tool \
   --out rna-motif-streme
 ```
 
-## Motif 分析
+<a id="motif_1"></a>
+
+## Motif 分析 {: #motif-analysis }
 
 Motif 分析同时支持位点级窗口和 RNA 级完整序列。`--motif-mode site` 是默认模式，
 因此已有位点级命令的行为保持不变。
 
-### 位点级 motif 分析
+<a id="motif_2"></a>
+
+### 位点级 motif 分析 {: #site-motif-analysis }
 
 ```bash
 glycornascout tool \

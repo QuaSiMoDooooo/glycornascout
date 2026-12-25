@@ -1,5 +1,9 @@
 # Python API
 
+Use the Python API to integrate GlycoRNAScout into scripts, notebooks, and
+automation. Use the [CLI](cli.md) for shell commands and
+[Tools](tools.md) for downstream analysis of a completed result.
+
 ## Create a client
 
 ```python
@@ -15,7 +19,7 @@ is not part of the third-party installation workflow.
 
 ## Packaged example
 
-`example()` materializes the checksum-pinned WGA public result from the wheel:
+`example()` writes the packaged WGA public result into a new directory:
 
 ```python
 root = client.example("quickstart-result")

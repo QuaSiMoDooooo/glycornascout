@@ -1,28 +1,23 @@
 # CLI
 
+Use the CLI for shell scripts and reproducible command-line runs. Use the
+[Python API](python-api.md) when integrating GlycoRNAScout into Python code.
+For BLAST, RNA secondary structure, and motif analysis from a completed
+result, see [Tools](tools.md).
+
+Common commands:
+
 ```bash
 glycornascout --help
-glycornascout bootstrap --execute
-glycornascout bootstrap --offline --execute
-glycornascout doctor --json
-glycornascout catalog --route site --json
+glycornascout catalog --json
 glycornascout example --out quickstart-result
 glycornascout export --result quickstart-result --kind candidates --out quickstart-candidates.tsv
-glycornascout results migrate --result quickstart-result --dry-run
-glycornascout identify --config analysis.yml
 glycornascout identify --config analysis.yml --dry-run
-glycornascout identify --config rt-stop-mapping.yml --mode site --motif --motif-cohort H9
-glycornascout reference --workflow MERR-HRP-seq --species human --out references/human
-glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --dry-run
-glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --build --offline
-glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
-glycornascout tool --result results/wga-glycorna --rna-id URS000062D1CA_10090 --blast --query query.fa --out blast-result
-glycornascout tool --site-result results/rt-stop-mapping --group H9 --motif --out motif-result
-glycornascout tool --motif --motif-mode rna --species human --positive-fasta positive.fa --control-fasta control.fa --motif-annotations annotations.tsv --out rna-motif-result
+glycornascout identify --config analysis.yml
 ```
 
 Run `glycornascout <command> --help` for the authoritative option list, current
-defaults and constraints.
+defaults and constraints. The sections below cover the remaining subcommands.
 
 ## Bootstrap
 
@@ -190,6 +185,8 @@ Select exactly one:
 `--dry-run` validates only the selected input form and writes the plan files.
 It does not prepare inputs, select a result FASTA, discover the runtime or start
 a subprocess.
+
+See [Tools](tools.md) for result selection, input files, and output files.
 
 For `--motif`, `--motif-mode site` is the default. RNA-level analysis requires
 `--motif-mode rna`, `--species`, `--positive-fasta` and `--control-fasta`.

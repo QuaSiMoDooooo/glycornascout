@@ -1,13 +1,78 @@
 # 参数与样本角色
 
-用下表为所选流程分配样本角色并设置参数。每个流程均列出样本角色、参数可选值和默认值。
+先确定样本设计，再选择流程参数。`glycornascout catalog --json` 会列出每个流程
+稳定的 `public_id` 和显示名称。命令行 `--workflow` 和 YAML 的 `workflow` 均可填写
+任一完整值。
+
+<a id="sample-fields"></a>
+
+## 样本字段
+
+`samples` 中每一行代表一个独立测序文库。同一文库的技术 Run 写在该行的 FASTQ 路径
+列表中，不增加独立重复。
+
+- `sample_id`：该文库唯一且可用于路径的标签。
+- `condition`：流程要求的实验条件，例如 `Input`、`WGA`、`input` 或 `enriched`。
+  AMOUR、SPCgRNA 和 TnORNA 在部分情况下可以自动推断。
+- `group`：比较单位或独立实验组。原生流程在组内比较或归一化时，同组文库会一起
+  处理。旧字段 `cohort` 仍可作为别名读取。
+- `replicate`：同一组、同一条件下的生物文库标签；省略时由运行时分配。
+- `fastq1` / `fastq2`：单端读段或 R1/R2 路径。双端文库的 R1 和 R2 列表须按技术
+  Run 顺序一一对应。
+- `template_role`：流程能够推断角色时可省略；否则填写该流程要求的角色或 `assay`。
+  下表列出的是文献中的示例角色，不是新研究必须使用的样本数。
+
+全部字段见[输入结构](input-schema.zh.md)，各流程的实验设计见
+[流程选择指南](workflows/index.zh.md)及对应流程页。General Pipeline 的 RNA 级
+配置见 [General Pipeline](workflows/general-pipeline.zh.md)。
+
+<a id="minimal-example"></a>
+
+## 最小示例
+
+以下已核实的双文库 WGA 配置说明字段之间的关系。使用时请替换路径，并按所选流程
+设置参数和样本设计。
+
+```yaml
+schema_version: 1
+workflow: WGA glycoRNA profiling
+species: mouse
+reference:
+  mode: custom
+  bundle: references/mouse-wga/public-reference.zip
+samples:
+  - sample_id: pMN_Input
+    condition: Input
+    group: pMN
+    replicate: "1"
+    fastq1: /data/SRR27034834.fastq.gz
+  - sample_id: pMN_WGA
+    condition: WGA
+    group: pMN
+    replicate: "1"
+    fastq1: /data/SRR27034830.fastq.gz
+parameters:
+  counts_per_library: 30
+  fdr: 0.05
+  rpm_fold: 4
+output_dir: results/pmn-wga
+threads: 8
+execute: true
+```
+
+<a id="workflow-tables"></a>
+
+## 流程参数表
+
+下表列出各文献流程的示例角色、参数可选值和默认值。角色名来自原始文献，只作示例，
+不代表所有研究都使用相同样本数。General Pipeline 的参数和样本模式见其流程页。
 
 ## GlycoRNA RT-stop mapping
 
 - Route：`site`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -35,7 +100,7 @@
 - Route：`rna`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -67,7 +132,7 @@
 - Route：`rna`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -96,7 +161,7 @@
 - Route：`rna`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -117,7 +182,7 @@
 - Route：`rna`
 - 示例物种：`mouse`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -139,7 +204,7 @@
 - Route：`rna`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -170,7 +235,7 @@
 - Route：`rna`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -202,7 +267,7 @@
 - Route：`rna`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -223,7 +288,7 @@
 - Route：`rna`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -253,7 +318,7 @@ median-of-ratios 归一化；各组仅对本组的 Input 和 SCOOPS 文库应用
 - Route：`rna`
 - 示例物种：`mouse`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -281,7 +346,7 @@ median-of-ratios 归一化；各组仅对本组的 Input 和 SCOOPS 文库应用
 - Route：`rna`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |
@@ -304,7 +369,7 @@ median-of-ratios 归一化；各组仅对本组的 Input 和 SCOOPS 文库应用
 - Route：`rna`
 - 示例物种：`human`
 
-### 样本角色
+### 文献示例角色
 
 | 模板角色 | 条件 | 公开实验 ID | 布局 |
 | --- | --- | --- | --- |

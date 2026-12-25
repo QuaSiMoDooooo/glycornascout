@@ -2,7 +2,9 @@
 
 用分析 YAML 文件选择流程和参考，为 FASTQ 样本分组，并指定结果目录。
 
-## 分析 YAML
+<a id="yaml"></a>
+
+## 分析 YAML {: #analysis-yaml }
 
 ```yaml
 schema_version: 1
@@ -14,13 +16,13 @@ reference:
 samples:
   - sample_id: pMN_Input
     condition: Input
-    cohort: pMN
+    group: pMN
     replicate: "1"
     template_role: pMN_Input
     fastq1: /data/SRR27034834.fastq.gz
   - sample_id: pMN_WGA
     condition: WGA
-    cohort: pMN
+    group: pMN
     replicate: "1"
     template_role: pMN_WGA
     fastq1: /data/SRR27034830.fastq.gz
@@ -35,7 +37,9 @@ validate_fastq: true
 execute: true
 ```
 
-## 顶层字段
+<a id="_2"></a>
+
+## 顶层字段 {: #top-level-fields }
 
 | 字段 | 类型 | 必需 | 含义 |
 | --- | --- | --- | --- |
@@ -53,19 +57,21 @@ execute: true
 | `threads` | integer | 否 | Snakemake 核心数，默认 32 |
 | `runtime` | object | 否 | 显式原生运行时路径 |
 | `validate_fastq` | boolean | 否 | 完整 FASTQ 校验，默认 true |
-| `execute` | boolean | 否 | false 为纯规划与物化；true 才进入外部执行 |
+| `execute` | boolean | 否 | false 只生成规划；true 才进入外部执行 |
 
 `species` 填写物种名，不填写组装名称。若指定 `reference.assembly`，其值必须与所选参考声明的组装版本一致。
 请填写 `glycornascout catalog` 显示的完整公开标识或展示名称。规范化配置及运行回执使用稳定的公开标识。
 
-`execute: false` 时，任务在规划与物化后停止。它不发现或激活原生运行时、不读取 FASTQ、
+`execute: false` 时，任务写出规划后停止。它不发现或激活原生运行时、不读取 FASTQ、
 不解包或构建参考、不修改外部参考目录、不改变进程环境，也不启动子进程。
 `identify --dry-run` 会强制采用此行为。外层 `execute: true` 与
-`reference.auto_build.execute: false` 因无法确定是否应物化参考而立即拒绝。
+`reference.auto_build.execute: false` 因无法确定是否应准备参考而立即拒绝。
 
 使用 WebServer Analyze 中该流程和物种的 RNA 类型名称。例如，酵母 SPCgRNA 可填写 `target_rna_types: [snoRNA]`。列表不能为空，也不能重复。省略此字段或列出所有支持的类型时，按完整原生流程处理。选择子集时，自定义参考和自动构建参考必须使用统一参考合同；规划阶段不会解包参考，实际执行阶段才准备任务本地参考。WGA glycoRNA profiling 根据完整定量背景进行检验及多重校正后，再按所选类型输出候选。
 
-## 参考字段
+<a id="_3"></a>
+
+## 参考字段 {: #reference-fields }
 
 干净 wheel 安装应使用生成的 source-only bundle：
 
@@ -109,7 +115,9 @@ source-only root。`bundle` 是参考或源码 ZIP；`zip` 是 `bundle` 的输�
 执行阶段会把 `root` 归档到任务本地，或读取 `bundle`；规划阶段不会解包任何来源。
 任务 `output_dir` 必须位于自定义参考 `root` 之外，避免任务文件被写入参考归档。
 
-## 样本字段
+<a id="_4"></a>
+
+## 样本字段 {: #sample-fields }
 
 | 字段 | 类型 | 必需 | 含义 |
 | --- | --- | --- | --- |
@@ -130,7 +138,9 @@ source-only root。`bundle` 是参考或源码 ZIP；`zip` 是 `bundle` 的输�
 不会传入原生设计；可复用的实验信息应写入 `sample_id`、`group`、`condition` 和
 `replicate`。
 
-## Motif 字段
+<a id="motif"></a>
+
+## Motif 字段 {: #motif-fields }
 
 `motif` 只用于 GlycoRNA RT-stop mapping 等位点级流程。
 
@@ -147,7 +157,9 @@ source-only root。`bundle` 是参考或源码 ZIP；`zip` 是 `bundle` 的输�
 CISBP-RNA 2.00 缓存的有效 motif 库（见[下游工具](tools.md)）。仅 STREME 分析
 不需要库。CISBP-RNA 数据不随包分发，分析期间也不会自动下载。
 
-## 文件命名
+<a id="_5"></a>
+
+## 文件命名 {: #file-naming }
 
 普通文件名通过 YAML 中的 `fastq1` 和 `fastq2` 手工关联。使用 `sample=<ID>__group=<ID>__condition=<条件>__run=<ID>__read=<SE|R1|R2>.fastq.gz` 时，包按 WebServer 合同核对文件名中的样本信息，并按 Run ID 配对。AMOUR 省略 `condition`；`run` 和 `replicate` 可省略，同时填写时须将 `replicate` 放在 `run` 前。同一文库使用同一种命名方式。启用完整 FASTQ 校验时，每个 Run 的双端记录独立核对；普通文件按列表顺序配对。
 

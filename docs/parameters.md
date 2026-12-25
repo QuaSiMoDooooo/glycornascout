@@ -1,14 +1,85 @@
 # Parameters and sample roles
 
-Use the tables below to match samples to a workflow and choose parameter
-values. Each workflow lists its sample roles, accepted values, and defaults.
+Start with the sample design, then choose workflow parameters.
+`glycornascout catalog --json` reports each workflow's stable `public_id`
+and display name. The CLI `--workflow` option and the YAML `workflow`
+field accept either exact value.
+
+## Sample fields
+
+Each row in `samples` is one independent sequencing library. Technical
+runs for the same library belong in that row as a list of FASTQ paths.
+They do not add independent replicates.
+
+- `sample_id`: unique, path-safe label for the library.
+- `condition`: condition expected by the workflow, such as `Input`, `WGA`,
+  `input`, or `enriched`. AMOUR, SPCgRNA, and TnORNA can infer it in some
+  cases.
+- `group`: comparison unit or independent experimental group. Libraries
+  in the same group are compared or normalized together when the native
+  workflow operates within groups. `cohort` is a legacy alias.
+- `replicate`: biological library label within a group and condition. If
+  omitted, the runtime assigns one.
+- `fastq1` / `fastq2`: single-end reads or R1/R2 paths. For paired-end
+  libraries, keep R1 and R2 lists in matching technical-run order.
+- `template_role`: optional when the workflow can infer the role; otherwise
+  use the role or `assay` required by that workflow. The tables below list
+  the published example roles, not a required sample count for new studies.
+
+See [Input schema](input-schema.md) for all fields and the
+[workflow selection guide](workflows/index.md) for each workflow's design.
+General Pipeline uses the RNA-level configuration described on the
+[General Pipeline](workflows/general-pipeline.md) page.
+
+## Minimal example
+
+This verified two-library WGA configuration shows how the fields relate.
+Replace the paths and use the parameters and sample design of your selected
+workflow.
+
+```yaml
+schema_version: 1
+workflow: WGA glycoRNA profiling
+species: mouse
+reference:
+  mode: custom
+  bundle: references/mouse-wga/public-reference.zip
+samples:
+  - sample_id: pMN_Input
+    condition: Input
+    group: pMN
+    replicate: "1"
+    fastq1: /data/SRR27034834.fastq.gz
+  - sample_id: pMN_WGA
+    condition: WGA
+    group: pMN
+    replicate: "1"
+    fastq1: /data/SRR27034830.fastq.gz
+parameters:
+  counts_per_library: 30
+  fdr: 0.05
+  rpm_fold: 4
+output_dir: results/pmn-wga
+threads: 8
+execute: true
+```
+
+## Workflow tables
+
+The tables below list the published example roles and the accepted
+parameter values for each literature workflow. The role names come from
+the source studies and are examples, not a universal sample count.
+General Pipeline parameters and sample modes are documented on its
+workflow page.
 
 ## GlycoRNA RT-stop mapping
 
 - Route: `site`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -36,7 +107,9 @@ values. Each workflow lists its sample roles, accepted values, and defaults.
 - Route: `rna`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles_1"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -68,7 +141,9 @@ values. Each workflow lists its sample roles, accepted values, and defaults.
 - Route: `rna`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles_2"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -97,7 +172,9 @@ values. Each workflow lists its sample roles, accepted values, and defaults.
 - Route: `rna`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles_3"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -118,7 +195,9 @@ values. Each workflow lists its sample roles, accepted values, and defaults.
 - Route: `rna`
 - Example species: `mouse`
 
-### Sample roles
+<a id="sample-roles_4"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -140,7 +219,9 @@ values. Each workflow lists its sample roles, accepted values, and defaults.
 - Route: `rna`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles_5"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -171,7 +252,9 @@ values. Each workflow lists its sample roles, accepted values, and defaults.
 - Route: `rna`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles_6"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -203,7 +286,9 @@ values. Each workflow lists its sample roles, accepted values, and defaults.
 - Route: `rna`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles_7"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -224,7 +309,9 @@ values. Each workflow lists its sample roles, accepted values, and defaults.
 - Route: `rna`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles_8"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -251,7 +338,9 @@ For ordinary submissions, omit `template_role` and assign at least one `Input` a
 - Route: `rna`
 - Example species: `mouse`
 
-### Sample roles
+<a id="sample-roles_9"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -279,7 +368,9 @@ For ordinary submissions, omit `template_role` and assign at least one `Input` a
 - Route: `rna`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles_10"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |
@@ -302,7 +393,9 @@ For ordinary submissions, omit `template_role` and assign at least one `Input` a
 - Route: `rna`
 - Example species: `human`
 
-### Sample roles
+<a id="sample-roles_11"></a>
+
+### Historical example roles
 
 | Template role | Condition | Public assay ID | Layout |
 | --- | --- | --- | --- |

@@ -1,5 +1,9 @@
 # Python API
 
+Python API 适合在脚本、notebook 和自动化流程中调用。shell 命令见
+[命令行](cli.zh.md)，对已完成结果运行 BLAST、二级结构或 motif 分析见
+[下游工具](tools.zh.md)。
+
 ## 创建客户端
 
 ```python
@@ -14,7 +18,7 @@ client = GlycoRNAScout()
 
 ## 随包示例
 
-`example()` 从 wheel 中展开带固定 checksum 的 WGA 公开结果：
+`example()` 把 wheel 内的 WGA 公开结果写入新目录：
 
 ```python
 root = client.example("quickstart-result")

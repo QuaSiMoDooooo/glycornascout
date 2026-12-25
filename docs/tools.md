@@ -1,6 +1,10 @@
 # Tools
 
-The tools consume a completed result or external FASTA files.
+Use these tools for BLAST, RNA secondary-structure comparison, and motif
+analysis from a completed result or external FASTA files. To run a new
+identification or export a result, use the [CLI](cli.md) or
+[Python API](python-api.md). Motif library preparation is included here
+because AME and FIMO require a local CISBP-RNA library.
 
 To validate a tool request without discovering the runtime or starting a
 subprocess, add `--dry-run`. The command writes only `config.json` and
