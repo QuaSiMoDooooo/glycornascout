@@ -111,24 +111,15 @@ jobs:
             --repository "${GITHUB_REPOSITORY}"
 
   docs-release:
-    name: Deploy gated stable documentation
+    name: Dispatch gated stable documentation deployment
     needs: [build, release-gate, publish-release]
     runs-on: ubuntu-latest
     concurrency:
-      group: docs-gh-pages
+      group: release-pages-dispatch
       cancel-in-progress: false
     permissions:
       actions: write
       contents: write
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    env:
-      DOCS_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-      DOCS_REPO_NAME: ${{ github.repository }}
-      DOCS_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v4
         with:
@@ -136,66 +127,35 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
       - name: Verify requested release version
         run: python scripts/verify-release-artifacts.py --tag "${GITHUB_REF_NAME}"
-      - name: Install documentation dependencies
-        run: pip install -e ".[docs]"
-      - name: Configure GitHub Pages
-        id: pages
-        uses: actions/configure-pages@v5
-      - name: Verify release documentation
-        run: |
-          mkdocs build --strict
-          python scripts/verify-docs-i18n.py
-          python scripts/verify-versioned-docs.py
       - name: Configure Git
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - uses: actions/download-artifact@v4
-        with:
-          name: verified-dist
-          path: verified-dist/
-      - uses: actions/download-artifact@v4
-        with:
-          name: release-receipt
-          path: release-receipt/
-      - name: Verify documentation is tied to the sealed release commit
+      - name: Advance unique release documentation dispatch commit
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          python scripts/verify-release-artifacts.py \
-            --dist verified-dist \
-            --receipt release-receipt/release-receipt.json \
-            --tag "${GITHUB_REF_NAME}" \
-            --source-commit "${GITHUB_SHA}"
-      - name: Assemble and publish one verified release Pages transaction
-        run: |
-          python scripts/prepare-pages-transaction.py \
-            --mode stable \
-            --candidate "pages-release-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            --source-commit "${GITHUB_SHA}" \
-            --commit-file "${RUNNER_TEMP}/pages-commit"
-      - name: Export Mike data branch as a Pages artifact
-        run: |
-          python scripts/export-pages-site.py \
-            --revision "$(cat "${RUNNER_TEMP}/pages-commit")" \
-            --output .pages-artifact
-      - name: Enforce third-party distribution decisions on Pages output
-        run: python scripts/check-release-distribution.py --mode publish --site .pages-artifact
-      - name: Prune stale Pages artifacts from earlier attempts
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin refs/heads/release/pages >/dev/null; then
+            git fetch origin refs/heads/release/pages
+            PARENT="$(git rev-parse FETCH_HEAD)"
+          else
+            PARENT="$(git rev-parse "${RELEASE_TAG}^{commit}")"
+          fi
+          TREE="$(git rev-parse "${RELEASE_TAG}^{tree}")"
+          COMMIT="$(printf 'docs: dispatch stable Pages for %s\n' "${RELEASE_TAG}" | git commit-tree "${TREE}" -p "${PARENT}")"
+          git push origin "${COMMIT}:refs/heads/release/pages"
+          echo "PAGES_DISPATCH_COMMIT=${COMMIT}" >> "${GITHUB_ENV}"
+      - name: Dispatch and await stable Documentation workflow
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/prune-pages-artifacts.py
-      - name: Upload Pages artifact
-        id: upload-pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: .pages-artifact
-      - name: Wait for uploaded Pages artifact visibility
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PAGES_ARTIFACT_ID: ${{ steps.upload-pages.outputs.artifact_id }}
-        run: python scripts/wait-pages-artifact.py --artifact-id "${PAGES_ARTIFACT_ID}"
-      - name: Deploy GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python scripts/dispatch-pages-release.py \
+            --repository "${GITHUB_REPOSITORY}" \
+            --workflow docs.yml \
+            --ref release/pages \
+            --release-tag "${RELEASE_TAG}" \
+            --head-sha "${PAGES_DISPATCH_COMMIT}"

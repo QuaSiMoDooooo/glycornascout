@@ -324,6 +324,208 @@ def test_release_asset_validation_rejects_duplicate_checksum_entries(tmp_path: P
         )
 
 
+def test_release_validation_only_checks_exact_assets_without_github_calls(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repository, assets, source_commit = _tagged_release_assets(tmp_path)
+    module = _script("publish-github-release.py")
+    monkeypatch.setattr(module, "_enforce_distribution_contract", lambda root, assets: None)
+
+    def unexpected_gh(*args: object, **kwargs: object) -> str:
+        del args, kwargs
+        raise AssertionError("--validate-only must not call gh")
+
+    monkeypatch.setattr(module, "_run_gh", unexpected_gh)
+    arguments = [
+        "--root",
+        str(repository),
+        "--assets",
+        str(assets),
+        "--tag",
+        "v0.1.0",
+        "--source-commit",
+        source_commit,
+        "--repository",
+        "QuaSiMoDooooo/glycornascout",
+        "--validate-only",
+    ]
+    assert module.main(arguments) == 0
+
+    (assets / WHEEL_NAME).write_bytes(b"tampered")
+    assert module.main(arguments) == 1
+
+
+def test_pages_release_dispatch_uses_unique_commit_and_waits_for_terminal_state() -> None:
+    module = _script("dispatch-pages-release.py")
+    head_sha = "a" * 40
+    responses = iter(
+        [
+            {},
+            {
+                "workflow_runs": [
+                    {
+                        "id": 321,
+                        "head_sha": head_sha,
+                        "event": "workflow_dispatch",
+                    }
+                ]
+            },
+            {
+                "id": 321,
+                "status": "in_progress",
+                "conclusion": None,
+                "html_url": "https://github.example/run/321",
+            },
+            {
+                "id": 321,
+                "status": "completed",
+                "conclusion": "success",
+                "html_url": "https://github.example/run/321",
+            },
+        ]
+    )
+    calls: list[tuple[str, str, dict[str, Any]]] = []
+
+    def request(method: str, url: str, **kwargs: Any) -> dict[str, Any]:
+        calls.append((method, url, kwargs))
+        return next(responses)
+
+    run = module.dispatch_and_wait(
+        repository="QuaSiMoDooooo/glycornascout",
+        workflow="docs.yml",
+        ref="release/pages",
+        release_tag="v0.1.1",
+        head_sha=head_sha,
+        token="not-a-real-token",
+        timeout_seconds=100,
+        poll_interval_seconds=1,
+        request=request,
+        sleep=lambda _: None,
+        monotonic=lambda: 0,
+    )
+
+    assert run["id"] == 321
+    assert calls[0][0] == "POST"
+    assert calls[0][1].endswith("/actions/workflows/docs.yml/dispatches")
+    assert calls[0][2]["payload"] == {
+        "ref": "release/pages",
+        "inputs": {"release_tag": "v0.1.1"},
+    }
+    assert "event=workflow_dispatch" in calls[1][1]
+    assert "branch=release%2Fpages" in calls[1][1]
+
+    failed_responses = iter(
+        [
+            {},
+            {
+                "workflow_runs": [
+                    {
+                        "id": 322,
+                        "head_sha": head_sha,
+                        "event": "workflow_dispatch",
+                    }
+                ]
+            },
+            {
+                "id": 322,
+                "status": "completed",
+                "conclusion": "failure",
+                "html_url": "https://github.example/run/322",
+            },
+        ]
+    )
+
+    def failed_request(method: str, url: str, **kwargs: Any) -> dict[str, Any]:
+        del method, url, kwargs
+        return next(failed_responses)
+
+    with pytest.raises(module.PagesWorkflowDispatchError, match="completed with 'failure'"):
+        module.dispatch_and_wait(
+            repository="QuaSiMoDooooo/glycornascout",
+            workflow="docs.yml",
+            ref="release/pages",
+            release_tag="v0.1.1",
+            head_sha=head_sha,
+            token="not-a-real-token",
+            timeout_seconds=100,
+            poll_interval_seconds=1,
+            request=failed_request,
+            sleep=lambda _: None,
+            monotonic=lambda: 0,
+        )
+
+
+def test_public_pages_verification_waits_for_exact_artifact_bytes(tmp_path: Path) -> None:
+    module = _script("verify-public-pages.py")
+    artifact = tmp_path / "artifact"
+    artifact.mkdir()
+    (artifact / "index.html").write_text("root", encoding="utf-8")
+    (artifact / "versions.json").write_text(
+        json.dumps(
+            [
+                {"version": "dev", "title": "dev", "aliases": []},
+                {"version": "0.1.1", "title": "0.1.1", "aliases": ["latest"]},
+            ]
+        ),
+        encoding="utf-8",
+    )
+    for channel in ("dev", "0.1.1", "latest"):
+        for relative in (
+            "index.html",
+            "zh/index.html",
+            "installation/index.html",
+            "zh/installation/index.html",
+            "reference-auto-build/index.html",
+            "zh/reference-auto-build/index.html",
+            "workflows/general-pipeline/index.html",
+            "zh/workflows/general-pipeline/index.html",
+        ):
+            path = artifact / channel / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"{channel}/{relative}", encoding="utf-8")
+
+    expected = {
+        relative: (artifact / relative).read_bytes()
+        for relative in module.verification_paths(artifact)
+    }
+
+    def fetch(url: str) -> bytes:
+        if "probe=1" in url:
+            return b"stale deployment"
+        relative = url.split("?", 1)[0].split("/glycornascout/", 1)[1]
+        return expected[relative]
+
+    result = module.verify_public_pages(
+        artifact=artifact,
+        site_url="https://example.test/glycornascout/",
+        deployment_id="run-1",
+        timeout_seconds=30,
+        poll_interval_seconds=1,
+        fetch=fetch,
+        sleep=lambda _: None,
+        monotonic=lambda: 0,
+    )
+    assert result["probes"] == 2
+    assert result["paths"] == len(expected)
+
+    clock = iter([0.0, 0.0, 31.0])
+    with pytest.raises(
+        module.PublicPagesVerificationError,
+        match=r"within 30 seconds: versions\.json",
+    ):
+        module.verify_public_pages(
+            artifact=artifact,
+            site_url="https://example.test/glycornascout/",
+            deployment_id="run-2",
+            timeout_seconds=30,
+            poll_interval_seconds=1,
+            fetch=lambda _: b"stale deployment",
+            sleep=lambda _: None,
+            monotonic=lambda: next(clock),
+        )
+
+
 class _FakeGitHubReleaseService:
     def __init__(
         self,
@@ -703,12 +905,21 @@ def test_publish_workflow_removes_pypi_paths_and_isolates_release_writes() -> No
     assert docs_job["permissions"] == {
         "actions": "write",
         "contents": "write",
-        "pages": "write",
-        "id-token": "write",
     }
+    assert "environment" not in docs_job
     docs_commands = _commands(docs_job)
     assert not any("publish-github-release.py" in value for value in docs_commands.values())
     assert not any("gh release" in value for value in docs_commands.values())
+    assert not any("prepare-pages-transaction.py" in value for value in docs_commands.values())
+    assert not any(
+        str(step.get("uses", "")).startswith("actions/deploy-pages")
+        for step in docs_job["steps"]
+        if isinstance(step, dict)
+    )
+    assert (
+        "scripts/dispatch-pages-release.py"
+        in docs_commands["Dispatch and await stable Documentation workflow"]
+    )
 
     for path in WORKFLOWS.glob("*.yml"):
         text = path.read_text(encoding="utf-8").casefold()
@@ -885,12 +1096,31 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
         < positions["Wait for uploaded Pages artifact visibility"]
         < positions["Deploy GitHub Pages"]
     )
+    assert (
+        positions["Deploy GitHub Pages"]
+        < positions["Verify deployed Pages site matches exported artifact"]
+    )
     _assert_pages_artifact_visibility_gate(docs_job)
     docs_commands = _commands(docs_job)
+    assert (
+        "scripts/publish-github-release.py"
+        in docs_commands["Verify dispatched stable release context"]
+    )
+    assert "--validate-only" in docs_commands["Verify dispatched stable release context"]
+    assert (
+        positions["Verify dispatched stable release context"]
+        < positions["Assemble and publish one verified release Pages transaction"]
+    )
     transaction = docs_commands["Assemble and publish one verified development Pages transaction"]
     assert "scripts/prepare-pages-transaction.py" in transaction
     assert "--mode dev" in transaction
     assert "--dist" not in transaction
+    stable_transaction = docs_commands[
+        "Assemble and publish one verified release Pages transaction"
+    ]
+    assert "scripts/prepare-pages-transaction.py" in stable_transaction
+    assert "--mode stable" in stable_transaction
+    assert '--source-commit "${RELEASE_COMMIT}"' in stable_transaction
     uses = {step.get("uses") for step in docs_steps}
     assert {
         "actions/configure-pages@v5",
@@ -909,15 +1139,18 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     release_job = publish["jobs"]["docs-release"]
     assert {"build", "release-gate", "publish-release"} <= set(release_job["needs"])
     release_commands = _commands(release_job)
-    transaction = release_commands["Assemble and publish one verified release Pages transaction"]
-    assert "scripts/prepare-pages-transaction.py" in transaction
-    assert "--mode stable" in transaction
-    assert "--dist" not in transaction
-    assert '--source-commit "${GITHUB_SHA}"' in transaction
-    assert '--commit-file "${RUNNER_TEMP}/pages-commit"' in transaction
+    dispatch = release_commands["Dispatch and await stable Documentation workflow"]
+    assert "scripts/dispatch-pages-release.py" in dispatch
+    assert "--ref release/pages" in dispatch
+    assert '--release-tag "${RELEASE_TAG}"' in dispatch
+    assert '--head-sha "${PAGES_DISPATCH_COMMIT}"' in dispatch
     assert all("mike deploy" not in command for command in release_commands.values())
-    _assert_pages_artifact_visibility_gate(release_job)
-    assert publish["jobs"]["docs-release"]["permissions"]["actions"] == "write"
+    assert all(
+        "deploy-pages" not in str(step.get("uses", ""))
+        for step in release_job["steps"]
+        if isinstance(step, dict)
+    )
+    assert release_job["permissions"] == {"actions": "write", "contents": "write"}
 
 
 def test_pages_artifact_prune_removes_rerun_duplicates(

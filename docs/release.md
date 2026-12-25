@@ -125,11 +125,17 @@ The tag workflow performs these ordered jobs:
    asset set matches. An existing public release is reused only when its tag
    and complete asset hashes match; any difference fails without overwrite or
    `--clobber`. The job has no PyPI, TestPyPI, or OIDC permission.
-4. `docs-release` waits for the GitHub Release job. It re-verifies the same
-   sealed artifacts against the same source commit, deploys the stable Mike
-   version and `latest` copy alias, and publishes the official GitHub Pages
-   artifact. Pages keeps its own `pages: write` and `id-token: write`
-   permissions and gates.
+4. `docs-release` waits for the GitHub Release job, advances the fast-forward
+   `release/pages` dispatch commit with the exact tag tree, and triggers the
+   `Documentation` workflow on that unique commit. GitHub Pages associates
+   deployments with `GITHUB_SHA`; a tag workflow running at a commit already
+   deployed for `dev` can otherwise report success without replacing the site.
+   The separate workflow run re-verifies the published Release assets against
+   the tag commit, publishes the stable Mike version and `latest` copy alias,
+   deploys the official Pages artifact, and compares the public
+   `versions.json` and key bilingual pages byte-for-byte with that artifact.
+   Only the `Documentation` workflow owns the `pages: write` and
+   `id-token: write` permissions and the `github-pages` environment gate.
 
 No local tag, remote Release, or deployment is performed during release
 preparation.
@@ -155,7 +161,9 @@ published.
 
 - `dev` follows `main` and contains preview documentation.
 - A stable version and `latest` are updated only after the matching GitHub
-  Release job succeeds for the exact tag commit.
+  Release job succeeds for the exact tag commit and the Documentation workflow
+  on the unique `release/pages` dispatch commit completes its public-site
+  verification.
 - Both channels contain English pages at their root and Chinese pages under
   `/zh/`.
 - `scripts/verify-pages-install-links.py` rejects retired Pages wheel locations,
@@ -172,12 +180,15 @@ one deployment rejecting the other channels it did not rebuild. Updating `dev`
 keeps the existing stable entry points until the release transaction updates
 them; updating the stable channels keeps the inherited `dev` entry points.
 
-If GitHub Release publication succeeds but `docs-release` fails, rerun the
-failed documentation job or rerun the tag workflow for the same commit. The
-release job verifies and reuses the already public, digest-matching assets
-without uploading replacements; the stable Pages transaction then retries the
-single non-force Pages push. Do not delete or recreate the Release, create a
-second version, or force-push `gh-pages` for a Pages-only retry.
+If GitHub Release publication succeeds but `docs-release` or the dispatched
+Documentation workflow fails, rerun the failed job or rerun the tag workflow
+for the same commit. Each dispatch advances `release/pages` to a new commit
+whose tree is the exact release tag, so the retry receives a new Pages
+deployment identity. The release job verifies and reuses the already public,
+digest-matching assets without uploading replacements; the stable Pages
+transaction then retries the single non-force Pages push. Do not delete or
+recreate the Release, create a second version, or force-push `gh-pages` for a
+Pages-only retry.
 
 Older `0.1.0` preview wheels stored in the durable Pages history came from an
 earlier 12-workflow revision and carried old bundled motif resources. The new

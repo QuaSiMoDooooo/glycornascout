@@ -187,7 +187,8 @@ def test_release_workflows_trigger_glob_tags_and_validate_semver() -> None:
     assert expected in publish
     assert '"v[0-9]+.[0-9]+.[0-9]+*"' not in publish
     assert "verify-release-artifacts.py --tag" in publish
-    assert "Assemble and publish one verified release Pages transaction" in publish
+    assert "Dispatch and await stable Documentation workflow" in publish
+    assert "scripts/dispatch-pages-release.py" in publish
     assert not (ROOT / ".github/workflows/stable-docs.yml").exists()
     assert "publish-release" in publish
     assert "scripts/publish-github-release.py" in publish

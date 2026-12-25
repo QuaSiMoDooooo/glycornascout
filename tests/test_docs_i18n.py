@@ -102,6 +102,11 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
     assert "scripts/prepare-pages-transaction.py" in development
     assert "--mode dev" in development
     assert "latest" not in development
+    release = commands["Assemble and publish one verified release Pages transaction"]
+    assert "scripts/prepare-pages-transaction.py" in release
+    assert "--mode stable" in release
+    assert '--source-commit "${RELEASE_COMMIT}"' in release
+    assert "--dist" not in release
     publish = yaml.safe_load((ROOT / ".github/workflows/publish.yml").read_text(encoding="utf-8"))
     release_job = publish["jobs"]["docs-release"]
     assert {"build", "release-gate", "publish-release"} <= set(release_job["needs"])
@@ -110,11 +115,15 @@ def test_versioned_docs_keep_development_and_release_channels_separate() -> None
         for step in release_job["steps"]
         if isinstance(step, dict) and "name" in step
     }
-    release = release_commands["Assemble and publish one verified release Pages transaction"]
-    assert "scripts/prepare-pages-transaction.py" in release
-    assert "--mode stable" in release
-    assert '--source-commit "${GITHUB_SHA}"' in release
-    assert "--dist" not in release
+    assert (
+        "scripts/dispatch-pages-release.py"
+        in release_commands["Dispatch and await stable Documentation workflow"]
+    )
+    assert all(
+        str(step.get("uses", "")) != "actions/deploy-pages@v4"
+        for step in release_job["steps"]
+        if isinstance(step, dict)
+    )
     assert workflow["concurrency"] == {
         "group": "docs-gh-pages",
         "cancel-in-progress": False,

@@ -81,7 +81,7 @@ tag workflow 按以下顺序执行：
 1. `build` 验证精确 tag、发布元数据、代码、测试和双语文档，并在只读仓库权限下构建发行物。
 2. `release-gate` 复用 `wheel-gate.yml`，在 Python 3.11-3.13 中安装验证，并封存 `verified-dist` 与 `release-receipt`。
 3. `publish-release` 是唯一写入 GitHub Release 资产的 job。它再次核对 tag、源码提交、制品字节、Python 要求和回执，以 publish 模式执行第三方分发决策检查，准备 `RELEASE_NOTES.md`、`SHA256SUMS` 和回执资产，再调用 `scripts/publish-github-release.py` 为精确 tag 创建或恢复 draft。helper 自身也会在任何 `git` 或 `gh` 调用前执行分发门禁；它只上传 draft 缺失的资产，逐个下载回读并校验 SHA-256，只有完整资产集合一致后才公开 Release。已有公开 Release 仅在 tag 与全部资产摘要一致时复用，任何差异都会失败，不会覆盖或使用 `--clobber`。该 job 没有 PyPI、TestPyPI 或 OIDC 权限。
-4. `docs-release` 等待 GitHub Release job。它再次核对绑定同一源码提交的封存制品，部署稳定 Mike 版本与 `latest` copy alias，再发布官方 GitHub Pages artifact。Pages 保留自己的 `pages: write`、`id-token: write` 权限和发布门禁。
+4. `docs-release` 等待 GitHub Release job，以精确 tag 树推进 `release/pages` 调度提交并使其保持 fast-forward，然后在该唯一提交上触发 `Documentation` workflow。GitHub Pages 按 `GITHUB_SHA` 关联部署；若 tag workflow 与已部署 `dev` 的 `main` 使用同一提交，部署 action 可能报告成功却不替换站点。独立 workflow run 会再次核对 tag 提交对应的已公开 Release 资产，发布稳定 Mike 版本与 `latest` copy alias，部署官方 Pages artifact，并把公开 `versions.json` 与关键双语页面和该 artifact 逐字节比对。只有 `Documentation` workflow 持有 `pages: write`、`id-token: write` 权限并经过 `github-pages` 环境保护。
 
 发布准备阶段不会本地创建 tag、远端 Release 或部署。
 
@@ -100,7 +100,7 @@ release notes 从 `CHANGELOG.md` 中冻结的 `[0.1.1]` 段落生成，包含精
 ## 文档通道
 
 - `dev` 跟随 `main`，保存预览文档；
-- 只有精确 tag 提交对应的 GitHub Release job 成功后，稳定版本与 `latest` 才更新；
+- 只有精确 tag 提交对应的 GitHub Release job 成功，并且该唯一 `release/pages` 调度提交上的 Documentation workflow 完成公开站点核验后，稳定版本与 `latest` 才更新；
 - 每个通道都在根路径提供英文页面，在 `/zh/` 提供中文页面；
 - `scripts/verify-pages-install-links.py` 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。`dev` 事务严格检查 `dev` 并保留继承的稳定渠道；稳定事务严格检查 `0.1.1` 与 `latest`，从公开 Pages 目录和索引移除 `0.1.0` 等已退役数字版本渠道，保留继承的 `dev`，并将旧版本留在 Git 历史中。所有剩余渠道都必须保留英文和中文入口与安装页面。
 
@@ -108,10 +108,7 @@ release notes 从 `CHANGELOG.md` 中冻结的 `[0.1.1]` 段落生成，包含精
 更新 `dev` 时保留现有稳定入口，直到发布事务更新稳定渠道；更新稳定渠道时保留继承的
 `dev` 入口。
 
-若 GitHub Release 已成功公开但 `docs-release` 失败，可重跑失败的文档 job，或对同一
-提交重跑 tag workflow。Release job 会核对并复用已公开且摘要一致的资产，不会重新上传
-替换；随后稳定 Pages 事务重试唯一一次非强推 Pages 推送。不得为仅重试 Pages 而删除、
-重建 Release、创建第二版本或强推 `gh-pages`。
+若 GitHub Release 已成功公开但 `docs-release` 或派发的 Documentation workflow 失败，可重跑失败的 job，或对同一提交重跑 tag workflow。每次重试都会把 `release/pages` 推进到树内容严格等于发布 tag 的新提交，使 Pages 部署获得新的身份。Release job 会核对并复用已公开且摘要一致的资产，不会重新上传替换；随后稳定 Pages 事务重试唯一一次非强推 Pages 推送。不得为仅重试 Pages 而删除、重建 Release、创建第二版本或强推 `gh-pages`。
 
 Pages 历史中曾保存过 `0.1.0` 旧预览 wheel，它来自更早的 12 流程修订并带有旧随包 motif 资源。新文档不再链接该包，稳定 Pages 事务也会从公开版本索引移除已退役的 `0.1.0` 渠道。已安装旧 wheel 的用户应改用 `v0.1.1` GitHub Release 资产，并用 `glycornascout catalog --json` 确认公开 catalog 包含 13 个流程及 `General Pipeline`。
 
