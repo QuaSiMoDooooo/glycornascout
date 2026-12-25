@@ -1804,8 +1804,8 @@ Web application checkout, MongoDB or an adjacent pipeline tree.</p>
 </ul>
 <h2 id="install-and-verify">Install and verify<a class="headerlink" href="#install-and-verify" title="Permanent link">&para;</a></h2>
 <p>GitHub Releases is the official wheel distribution channel. The current
-release candidate is <code>v0.1.1</code>; until it is published, build the preview wheel from a
-source checkout:</p>
+release candidate is <code>v0.1.1</code>. If the <code>v0.1.1</code> Release has not been published
+yet, build the preview wheel from a source checkout:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/QuaSiMoDooooo/glycornascout.git
 <span class="nb">cd</span><span class="w"> </span>glycornascout
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip<span class="w"> </span>build
@@ -1816,7 +1816,7 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
 <p>Earlier <code>0.1.0</code> preview wheels under Pages used a 12-workflow revision and are
 not the current candidate.</p>
-<p>After publication, download the wheel from
+<p>When the <code>v0.1.1</code> Release is available, download the wheel from
 <a href="https://github.com/QuaSiMoDooooo/glycornascout/releases">GitHub Releases</a> and
 install it directly. See <a href="installation/">Installation</a> for both routes.</p>
 <p>The first bootstrap prepares native programs and R libraries in an isolated

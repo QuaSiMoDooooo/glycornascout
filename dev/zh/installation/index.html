@@ -1854,7 +1854,7 @@
 General Pipeline 的公开目录，以及随包辅助二进制。</p>
 <h2 id="_3">安装候选版本<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>GitHub Releases 是正式安装渠道，提供版本化 wheel、source distribution、<code>SHA256SUMS</code> 以及绑定源码提交的发布回执。PyPI 与 TestPyPI 不是本项目的发布目标。</p>
-<p>当前候选版本为 <code>v0.1.1</code>，其 GitHub Release 尚未发布。在此之前，可从当前源码构建候选 wheel：</p>
+<p>当前候选版本为 <code>v0.1.1</code>。若 <code>v0.1.1</code> GitHub Release 尚未发布，可从当前源码构建候选 wheel：</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/QuaSiMoDooooo/glycornascout.git
 <span class="nb">cd</span><span class="w"> </span>glycornascout
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip<span class="w"> </span>build
@@ -1863,15 +1863,16 @@ python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </sp
 glycornascout<span class="w"> </span>--help
 </code></pre></div>
 <p>wheel 标签为 <code>py3-none-manylinux_2_39_x86_64</code>，包元数据要求 Python <code>&gt;=3.11,&lt;3.14</code>。请将 package 安装在 virtual environment 或其他隔离 Python 环境中。</p>
-<p><code>v0.1.1</code> Release 正式发布后，从 <a href="https://github.com/QuaSiMoDooooo/glycornascout/releases">GitHub Releases</a> 下载资产并安装下载得到的 wheel：</p>
+<p><code>v0.1.1</code> Release 可用后，从 <a href="https://github.com/QuaSiMoDooooo/glycornascout/releases">GitHub Releases</a> 下载资产，校验后安装 wheel：</p>
 <div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--repo<span class="w"> </span>QuaSiMoDooooo/glycornascout<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1.tar.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
+sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 </code></pre></div>
-<p>发布回执把 wheel、sdist、版本、Python 要求与源码提交绑定在一起。安装前可用 <code>glycornascout-0.1.1-SHA256SUMS</code> 校验下载文件：</p>
-<div class="highlight"><pre><span></span><code>sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
-</code></pre></div>
+<p>发布回执把 wheel、sdist、版本、Python 要求与源码提交绑定在一起。以上命令同时下载两个归档与 <code>glycornascout-0.1.1-SHA256SUMS</code>，并在安装前校验文件。</p>
 <p>此前托管在 Pages 上的 <code>0.1.0</code> 预览 wheel 来自旧的 12 流程源码修订，并带有旧的随包 motif 资源，不是当前包含 13 个公开流程的候选版本。若已安装该旧包，请改用 <code>v0.1.1</code> GitHub Release 中的 wheel；正式发布前则使用上文的源码预览构建。升级后检查公开 catalog：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 </code></pre></div>

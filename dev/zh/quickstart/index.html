@@ -1884,7 +1884,7 @@
 <p>本教程使用 WGA glycoRNA profiling 和 pMN 两库示例。命令假设 FASTQ 文件已经
 位于本机文件系统。</p>
 <h2 id="1">1. 安装依赖与原生工具<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
-<p>GitHub Releases 是正式安装渠道；<code>v0.1.1</code> 尚未发布。当前可先从源码构建候选 wheel：</p>
+<p>GitHub Releases 是正式安装渠道。若 <code>v0.1.1</code> 尚未发布，可从源码构建候选 wheel：</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/QuaSiMoDooooo/glycornascout.git
 <span class="nb">cd</span><span class="w"> </span>glycornascout
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip<span class="w"> </span>build
@@ -1894,7 +1894,7 @@ glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
 <p>此前 Pages 上的 <code>0.1.0</code> 预览 wheel 来自 12 流程修订。</p>
-<p>正式 Release 发布后的下载方式见<a href="../installation/">安装</a>。</p>
+<p><code>v0.1.1</code> Release 可用后的下载方式见<a href="../installation/">安装</a>。</p>
 <p>任一必需组件缺失时，<code>doctor</code> 返回状态 1。开始完整 FASTQ 分析前，请解决全部
 必需项中的 <code>missing</code> 或 <code>invalid</code> 项。可选 <code>motif_resources</code> 行会报告
 CISBP-RNA 库可用性，但不使核心环境检查失败。</p>

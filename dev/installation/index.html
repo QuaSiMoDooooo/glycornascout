@@ -1856,8 +1856,9 @@ plus General Pipeline, and packaged helper binaries.</p>
 <p>GitHub Releases is the official installation channel. It provides the versioned
 wheel, source distribution, <code>SHA256SUMS</code>, and source-bound release receipt.
 PyPI and TestPyPI are not publication targets.</p>
-<p>The current release candidate is <code>v0.1.1</code>, and its GitHub Release has not been
-published yet. Use the current source checkout to build a preview wheel:</p>
+<p>The current release candidate is <code>v0.1.1</code>. If the <code>v0.1.1</code> GitHub Release has
+not been published yet, use the current source checkout to build a preview
+wheel:</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/QuaSiMoDooooo/glycornascout.git
 <span class="nb">cd</span><span class="w"> </span>glycornascout
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip<span class="w"> </span>build
@@ -1868,19 +1869,21 @@ glycornascout<span class="w"> </span>--help
 <p>The wheel tag is <code>py3-none-manylinux_2_39_x86_64</code>, and package metadata requires
 Python <code>&gt;=3.11,&lt;3.14</code>. Keep the package inside a virtual environment or another
 isolated Python environment.</p>
-<p>After the <code>v0.1.1</code> Release is published, download its assets from
+<p>When the <code>v0.1.1</code> Release is available, download its assets from
 <a href="https://github.com/QuaSiMoDooooo/glycornascout/releases">GitHub Releases</a> and
-install the downloaded wheel:</p>
+verify and install the downloaded wheel:</p>
 <div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--repo<span class="w"> </span>QuaSiMoDooooo/glycornascout<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1.tar.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
+sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 </code></pre></div>
 <p>The release receipt binds the wheel, sdist, version, Python requirement, and
-source commit. <code>glycornascout-0.1.1-SHA256SUMS</code> lets users verify the downloaded
-files before installation:</p>
-<div class="highlight"><pre><span></span><code>sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
-</code></pre></div>
+source commit. The download command retrieves both archives and
+<code>glycornascout-0.1.1-SHA256SUMS</code>, so <code>sha256sum</code> verifies the exact files before
+installation.</p>
 <p>Earlier <code>0.1.0</code> preview wheels hosted under Pages were built from an older
 12-workflow source revision and included old bundled motif resources. They are
 not the current 13-workflow candidate. If such a wheel is installed, replace
