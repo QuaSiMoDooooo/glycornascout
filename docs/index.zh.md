@@ -43,9 +43,10 @@ glycornascout export \
 
 ## 参考与结果
 
-使用 `glycornascout reference --build` 构建 source-only 参考，或提供兼容的本地
-`custom` 根目录或 bundle。完成的任务提供候选表、证据表、QC、RNA 注释、RNA 分布、
-HTML 报告和原生结果。可用 `glycornascout export` 导出稳定的 TSV 或 JSON 文件。
+使用 `glycornascout reference --build` 让 GlycoRNAScout 获取并处理所需来源文件，
+生成供 `analysis.yml` 使用的 `public-reference.zip`；也可提供兼容的本地 `custom`
+根目录或 bundle。完成的任务提供候选表、证据表、QC、RNA 注释、RNA 分布、HTML
+报告和原生结果。可用 `glycornascout export` 导出稳定的 TSV 或 JSON 文件。
 
 <a id="tools"></a>
 

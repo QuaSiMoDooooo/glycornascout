@@ -50,11 +50,12 @@ human-readable `display_name`. The CLI `--workflow` option and the YAML
 
 ## References and results
 
-Build a source-only reference with `glycornascout reference --build`, or use a
-compatible local `custom` root or bundle. Completed runs provide candidate and
-evidence tables, QC, RNA annotations, an RNA distribution, an HTML report, and
-native results. Use `glycornascout export` to create stable TSV or JSON
-downloads.
+Let GlycoRNAScout obtain and process the required source files with
+`glycornascout reference --build` to create `public-reference.zip` for
+`analysis.yml`, or use a compatible local `custom` root or bundle. Completed
+runs provide candidate and evidence tables, QC, RNA annotations, an RNA
+distribution, an HTML report, and native results. Use `glycornascout export` to
+create stable TSV or JSON downloads.
 
 ## Tools
 

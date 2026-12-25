@@ -35,6 +35,15 @@
 `display_name`。命令行 `--workflow` 和 YAML 的 `workflow` 均可填写任一完整值；
 运行记录使用公开 ID。例如 `MERR-HRP-seq` 是公开 ID，`MERR HRP-seq` 是显示名称。
 
+<a id="sample-design"></a>
+
+## 样本设计与参数
+
+每个流程页说明实验模型和主要证据。共享的[样本字段](../parameters.zh.md#sample-fields)、
+[最小 YAML 配置](../parameters.zh.md#minimal-example)，以及各流程的默认值和可接受
+范围，见[参数与样本角色](../parameters.zh.md)。表中的 SRR 角色是原始文献的历史
+示例，不是新实验必须采用的文库数。
+
 <a id="selection-rules"></a>
 
 ## 选择规则

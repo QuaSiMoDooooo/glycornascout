@@ -1,15 +1,14 @@
 # 快速开始
 
-本页先验证已安装的 wheel，这一步不需要 FASTQ 文件、参考下载或原生工具；随后给出
-分析自有 FASTQ 的简要步骤。平台要求、安装、可选校验、`bootstrap` 和 `doctor` 见
-[安装](installation.zh.md)。
+本页以已安装 GlycoRNAScout wheel 为起点。若尚未从 GitHub Releases 安装 `v0.1.1`
+wheel，请先按[安装](installation.zh.md)操作。第 1 节的随包示例安装后即可运行，
+不需要 `bootstrap`、参考下载、FASTQ 文件或原生工具。
 
 <a id="_2"></a>
 <a id="1"></a>
 
-正式运行 FASTQ 分析前，请从 GitHub Releases 安装 `v0.1.1` wheel，并按
-[安装](installation.zh.md)完成 `bootstrap` 与 `doctor`。下面的随包示例在安装
-wheel 后即可运行。
+正式运行 FASTQ 分析前，请按[安装](installation.zh.md)完成 `bootstrap` 与
+`doctor`。
 
 <a id="_3"></a>
 <a id="2-wheel"></a>
@@ -65,7 +64,7 @@ glycornascout catalog --json
 
 ## 3. 准备参考 {: #prepare-reference }
 
-小鼠 WGA 示例可按流程和科学物种名构建 source-only 参考：
+小鼠 WGA 示例可按流程和科学物种名，让 GlycoRNAScout 获取并处理所需的官方来源文件：
 
 ```bash
 glycornascout reference \
@@ -75,9 +74,10 @@ glycornascout reference \
   --build
 ```
 
-首次构建会下载原始来源文件并编译可复用参考，写入
-`references/mouse-wga/public-reference.zip`。后续分析可复用该 bundle，无需再次
-下载来源。
+命令会写入 `references/mouse-wga/public-reference.zip`。在 `analysis.yml` 中以
+`reference.mode: custom` 和 `bundle:` 使用该文件。这个 ZIP 是 source-only 参考包，
+包含参考输入和注释，但不包含各工具的预建索引；分析会在准备阶段建立所需索引。
+后续分析可复用该 bundle，无需再次下载来源。
 
 也可以提供兼容的本地 `custom` 根目录或 bundle。只有 GlycoRNA Web 应用已经准备好
 匹配参考时，才可使用 `prepared`。详见[参考数据自动构建](reference-auto-build.zh.md)

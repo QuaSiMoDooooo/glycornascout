@@ -39,6 +39,16 @@ and the YAML `workflow` field accept either exact value. Run records use the
 public ID. For example, `MERR-HRP-seq` is the public ID and `MERR HRP-seq` is
 the display name.
 
+## Sample design and parameters
+
+Each workflow page describes its experimental model and primary evidence. For
+the shared [sample fields](../parameters.md#sample-fields), a
+[minimal YAML configuration](../parameters.md#minimal-example), and each
+workflow's defaults and accepted ranges, see
+[Parameters and sample roles](../parameters.md). The SRR roles in those tables
+are historical examples from the source studies, not required library counts
+for a new experiment.
+
 ## Selection rules
 
 1. Match the workflow to the capture method, not only to the sequencing

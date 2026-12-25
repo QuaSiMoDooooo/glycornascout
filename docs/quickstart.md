@@ -1,17 +1,15 @@
 # Quick start
 
-This guide starts with an installed-wheel check that needs no FASTQ files,
-reference download, or native tools. It then gives the short path for analyzing
-your own FASTQ files. Platform requirements, installation, optional checksum
-verification, `bootstrap`, and `doctor` are on the
-[Installation](installation.md) page.
+This guide starts with an installed GlycoRNAScout wheel. If you have not
+installed the `v0.1.1` wheel from GitHub Releases, follow
+[Installation](installation.md) first. The packaged example in section 1 works
+immediately after installation and needs no `bootstrap`, reference download,
+FASTQ files, or native tools.
 
 <a id="1-install-dependencies-and-native-tools"></a>
 
-Before a full FASTQ analysis, install the `v0.1.1` wheel from GitHub Releases
-and run `bootstrap` and `doctor` as described in
-[Installation](installation.md). The packaged example below works immediately
-after wheel installation.
+Before a full FASTQ analysis, run `bootstrap` and `doctor` as described in
+[Installation](installation.md).
 
 <a id="verify-installed-wheel"></a>
 <a id="2-verify-the-wheel-with-the-packaged-public-result"></a>
@@ -74,8 +72,8 @@ value. Run records use the public ID.
 
 ## 3. Prepare a reference
 
-For the mouse WGA example, build a source-only reference by workflow and
-scientific species:
+For the mouse WGA example, let GlycoRNAScout obtain and process the required
+official source files by workflow and scientific species:
 
 ```bash
 glycornascout reference \
@@ -85,9 +83,12 @@ glycornascout reference \
   --build
 ```
 
-The first build downloads the original source files and compiles a reusable
-reference. It writes `references/mouse-wga/public-reference.zip`. Later
-analyses can reuse this bundle without another source download.
+The command writes `references/mouse-wga/public-reference.zip`. Use that file
+in `analysis.yml` with `reference.mode: custom` and `bundle:`. The ZIP is a
+source-only reference package: it contains the reference inputs and
+annotations, not prebuilt indices for every tool. Each analysis prepares the
+indices it needs. Later analyses can reuse the bundle without another source
+download.
 
 You can also supply a compatible local `custom` root or bundle. A `prepared`
 reference is available only when the GlycoRNA Web application has already

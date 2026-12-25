@@ -42,6 +42,12 @@ YAML config / Python API / CLI
 | `api` | 稳定 Python API |
 | `cli` | Typer 命令界面 |
 
+## CLI 与 Python API 边界
+
+CLI 和 `GlycoRNAScout` 调用同一套规划与执行操作。`AnalysisResult` 返回结果文件
+路径，脚本通过 `ResultRepository` 读取公开表格和产物。`RuntimePaths`、
+`AutoBuildManager` 及直接工具类是 package 开发扩展点，完整说明见生成 API 参考。
+
 ## 流程身份边界
 
 `catalog.Workflow` 是公开命名的唯一来源：`public_id` 是稳定的机器可读标识，

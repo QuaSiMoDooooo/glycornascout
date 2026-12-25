@@ -169,8 +169,8 @@ FASTQ 或已成功完成的结果。
 
 ## 输出目录包含不同计划 {: #output-conflict }
 
-`Existing plan file differs from the requested contract` 表示该目录曾为其他输入、
-参考、流程或参数生成计划。命令会报告不同的 JSON 路径。
+`Existing plan file differs from the requested contract` 表示该目录已经保存了
+另一套配置的计划。命令会报告不同的配置字段。
 
 请使用新的 `output_dir`。不得通过修改 `config.json` 或 `effective.json` 绕过检查。
 

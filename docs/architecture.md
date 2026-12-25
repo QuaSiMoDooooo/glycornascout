@@ -42,6 +42,14 @@ YAML config / Python API / CLI
 | `api` | Stable Python API |
 | `cli` | Typer command surface |
 
+## CLI and Python API boundary
+
+The CLI and `GlycoRNAScout` call the same planning and execution operations.
+`AnalysisResult` returns paths to result files; scripts use `ResultRepository`
+to read public tables and artifacts. `RuntimePaths`, `AutoBuildManager`, and
+the direct tool classes are extension points for package development and appear
+in the generated API reference.
+
 ## Workflow identity boundary
 
 `catalog.Workflow` is the public naming source: `public_id` is the stable

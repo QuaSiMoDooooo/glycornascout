@@ -171,8 +171,8 @@ separately and stop the build.
 ## Output directory contains a different plan
 
 `Existing plan file differs from the requested contract` means the directory
-was previously planned for another input, reference, workflow, or parameter
-set. The command reports the differing JSON paths.
+already contains a plan for a different configuration. The command reports the
+differing configuration fields.
 
 Use a new `output_dir`. Do not edit `config.json` or `effective.json` to bypass
 the check.

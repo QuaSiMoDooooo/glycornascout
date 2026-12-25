@@ -2,7 +2,7 @@
 
 安装 `v0.1.1` wheel 后，即可使用 GlycoRNAScout 命令行或 Python API。随包示例、
 `export`、`catalog` 和试运行规划可以立即使用。正式运行 FASTQ 分析或调用原生程序的
-下游工具前，请先执行 `bootstrap`。
+下游工具前，请执行 `bootstrap`，再运行 `doctor`。
 
 <a id="_2"></a>
 
@@ -58,18 +58,22 @@ python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 
 ## 准备原生工具 {: #prepare-native-tools }
 
-首次安装后执行 bootstrap，再检查环境：
+首次运行 FASTQ 分析或原生下游工具前，先执行以下命令：
 
 ```bash
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-默认工具 prefix 为 `~/.local/share/glycornascout`。在 Linux x86-64 上，主环境按
-包内显式依赖锁安装。工具集包括序列处理程序、MEME suite、ViennaRNA、Snakemake、
-STAR、HISAT2、Kallisto、RSEM、DESeq2、edgeR 和 limma。Salmon 1.10.0 与
-GlycoRNA RT-stop mapping 使用的 Bowtie2 2.4.4 依赖不同的原生库，因此分别安装到
-独立的版本化 prefix。
+默认工具 prefix 为 `~/.local/share/glycornascout`。
+
+??? note "Bootstrap 环境"
+
+    Bootstrap 会准备主环境、独立的 Salmon 1.10.0 环境，以及供 GlycoRNA
+    RT-stop mapping 使用的 Bowtie2 2.4.4 环境。主环境按包内显式依赖锁安装，
+    包括序列处理程序、MEME suite、ViennaRNA、Snakemake、STAR、HISAT2、
+    Kallisto、RSEM、DESeq2、edgeR 和 limma。独立的版本化 prefix 用于避开冲突的
+    原生库依赖。
 
 只查看计划而不修改环境：
 

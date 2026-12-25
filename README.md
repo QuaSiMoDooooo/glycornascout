@@ -44,8 +44,9 @@ human-readable `display_name`. The CLI `--workflow` option and the YAML
 ## Run a FASTQ analysis
 
 1. Select the workflow and scientific species.
-2. Build a source-only reference with `glycornascout reference --build`, or
-   point `analysis.yml` to a compatible local `custom` root or bundle.
+2. Let GlycoRNAScout obtain and process the required official source files with
+   `glycornascout reference --build`, or point `analysis.yml` to a compatible
+   local `custom` root or bundle.
 3. Write `analysis.yml` with the reference, samples, and parameters.
 4. Plan and run with `glycornascout identify`.
 5. Inspect and export the result, then run BLAST, RNA secondary-structure, or
@@ -101,7 +102,13 @@ client = GlycoRNAScout()
 result = client.identify(load_analysis_config("analysis.yml"))
 print(result.candidates)
 print(result.report)
+repository = client.results(result.job_directory)
+print(repository.candidates()[0]["candidate_id"])
 ```
+
+`result.candidates` and `result.report` are file paths. Use
+`client.results(...)` to read candidate rows, annotations, distributions, and
+exported artifacts.
 
 ## References
 
@@ -111,7 +118,8 @@ the same seven core species. Other species can use `custom` references or the
 [Auto-build](docs/reference-auto-build.md) routes that support official Ensembl
 sources.
 
-Build a source-only reference before the first analysis:
+Let GlycoRNAScout obtain and process the required official source files before
+the first analysis:
 
 ```bash
 glycornascout reference \
@@ -121,7 +129,10 @@ glycornascout reference \
   --build
 ```
 
-The build writes `public-reference.zip`. Later analyses can reuse that bundle.
+The build writes `public-reference.zip`. Use it in `analysis.yml` with
+`reference.mode: custom` and `bundle:`. The ZIP is a source-only reference
+package and does not contain prebuilt indices for every tool; each analysis
+prepares the indices it needs. Later analyses can reuse the bundle.
 Reference builds and full FASTQ analyses vary widely in CPU, memory, disk, and
 runtime with the workflow, species, reference, and libraries. The
 [quick start](docs/quickstart.md) includes one recorded WGA resource case to

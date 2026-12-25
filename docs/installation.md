@@ -2,8 +2,8 @@
 
 Install the `v0.1.1` wheel to use the GlycoRNAScout CLI or Python API. The
 packaged example, `export`, `catalog`, and dry-run planning work immediately.
-Run `bootstrap` before FASTQ analysis or downstream tools that invoke native
-programs.
+Run `bootstrap`, then `doctor`, when you are ready for FASTQ analysis or a
+downstream tool that invokes native programs.
 
 ## Requirements
 
@@ -62,20 +62,23 @@ requirement, and source commit.
 
 ## Prepare native tools
 
-Run the first bootstrap after installation, then check the environment:
+Run these commands before the first FASTQ analysis or native downstream tool:
 
 ```bash
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-The default tool prefix is `~/.local/share/glycornascout`. On Linux x86-64,
-the primary environment is installed from a packaged explicit package lock.
-The recipe includes sequence-processing programs, MEME suite, ViennaRNA,
-Snakemake, STAR, HISAT2, Kallisto, RSEM, DESeq2, edgeR, and limma. Salmon
-1.10.0 and the Bowtie2 2.4.4 environment for GlycoRNA RT-stop mapping use
-separate versioned prefixes because their native library requirements conflict
-with the primary environment.
+The default tool prefix is `~/.local/share/glycornascout`.
+
+??? note "Bootstrap environments"
+
+    Bootstrap prepares a primary environment, a separate Salmon 1.10.0
+    environment, and a Bowtie2 2.4.4 environment for GlycoRNA RT-stop mapping.
+    The primary environment is installed from a packaged explicit package lock
+    and includes sequence-processing programs, MEME suite, ViennaRNA,
+    Snakemake, STAR, HISAT2, Kallisto, RSEM, DESeq2, edgeR, and limma. The
+    separate versioned prefixes avoid conflicting native library requirements.
 
 To review the commands without changing the environment:
 
