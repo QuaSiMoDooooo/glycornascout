@@ -25,11 +25,12 @@ GitHub Releases is the official installation channel. It provides the versioned
 wheel, source distribution, `SHA256SUMS`, and source-bound release receipt.
 PyPI and TestPyPI are not publication targets.
 
-The current release candidate is `v0.1.1`, and its GitHub Release has not been
-published yet. Use the current source checkout to build a preview wheel:
+The current release candidate is `v0.1.1`. If the `v0.1.1` GitHub Release has
+not been published yet, use the current source checkout to build a preview
+wheel:
 
 ```bash
-git clone https://github.com/QuaSiMoDooooo/glycornascout.git
+git clone https://github.com/QuaSiModooooo/glycornascout.git
 cd glycornascout
 python -m pip install --upgrade pip build
 python -m build --wheel
@@ -41,24 +42,24 @@ The wheel tag is `py3-none-manylinux_2_39_x86_64`, and package metadata requires
 Python `>=3.11,<3.14`. Keep the package inside a virtual environment or another
 isolated Python environment.
 
-After the `v0.1.1` Release is published, download its assets from
-[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
-install the downloaded wheel:
+When the `v0.1.1` Release is available, download its assets from
+[GitHub Releases](https://github.com/QuaSiModooooo/glycornascout/releases) and
+verify and install the downloaded wheel:
 
 ```bash
 gh release download v0.1.1 \
-  --repo QuaSiMoDooooo/glycornascout \
-  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+  --repo QuaSiModooooo/glycornascout \
+  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
+  --pattern glycornascout-0.1.1.tar.gz \
+  --pattern glycornascout-0.1.1-SHA256SUMS
+sha256sum -c glycornascout-0.1.1-SHA256SUMS
 python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 ```
 
 The release receipt binds the wheel, sdist, version, Python requirement, and
-source commit. `glycornascout-0.1.1-SHA256SUMS` lets users verify the downloaded
-files before installation:
-
-```bash
-sha256sum -c glycornascout-0.1.1-SHA256SUMS
-```
+source commit. The download command retrieves both archives and
+`glycornascout-0.1.1-SHA256SUMS`, so `sha256sum` verifies the exact files before
+installation.
 
 Earlier `0.1.0` preview wheels hosted under Pages were built from an older
 12-workflow source revision and included old bundled motif resources. They are
