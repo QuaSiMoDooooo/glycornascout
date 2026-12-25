@@ -165,13 +165,15 @@ STREME-only analysis (`--motif-methods streme`) needs no motif library.
 
 ## Documentation
 
-The public documentation provides English and Chinese pages at:
+Stable documentation is published at `latest` with each GitHub Release:
 
-- <https://quasimodooooo.github.io/glycornascout/latest/>
-- <https://quasimodooooo.github.io/glycornascout/latest/zh/>
+- [English](https://quasimodooooo.github.io/glycornascout/latest/)
+- [中文](https://quasimodooooo.github.io/glycornascout/latest/zh/)
 
-Use the documentation version menu to switch between the current release and
-the development preview.
+The newest documentation revisions are available in the `dev` preview:
+
+- [English](https://quasimodooooo.github.io/glycornascout/dev/)
+- [中文](https://quasimodooooo.github.io/glycornascout/dev/zh/)
 
 ## Development
 

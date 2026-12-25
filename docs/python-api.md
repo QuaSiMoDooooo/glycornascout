@@ -13,9 +13,7 @@ from glycornascout import GlycoRNAScout
 client = GlycoRNAScout()
 ```
 
-The default client resolves the runtime bundled in the wheel. It does not need
-a GlycoRNA Web checkout or pipeline path. `RuntimePaths` and other development
-extension points are listed in the generated API reference below.
+The default client uses the runtime bundled in the wheel.
 
 ## Common tasks
 

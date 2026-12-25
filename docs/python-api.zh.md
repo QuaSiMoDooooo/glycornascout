@@ -12,8 +12,7 @@ from glycornascout import GlycoRNAScout
 client = GlycoRNAScout()
 ```
 
-默认客户端会解析 wheel 随包运行时，不需要 GlycoRNA Web 源码或 pipeline 路径。
-`RuntimePaths` 等开发扩展入口列在文末的生成 API 参考中。
+默认客户端使用 wheel 随包运行时。
 
 ## 常用操作
 

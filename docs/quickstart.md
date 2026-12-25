@@ -84,11 +84,10 @@ glycornascout reference \
 ```
 
 The command writes `references/mouse-wga/public-reference.zip`. Use that file
-in `analysis.yml` with `reference.mode: custom` and `bundle:`. The ZIP is a
-source-only reference package: it contains the reference inputs and
-annotations, not prebuilt indices for every tool. Each analysis prepares the
-indices it needs. Later analyses can reuse the bundle without another source
-download.
+in `analysis.yml` with `reference.mode: custom` and `bundle:`. The ZIP contains
+the reference inputs and annotations defined for the selected workflow. It
+does not include tool indices; each analysis prepares the indices it needs.
+Later analyses can reuse the bundle without another source download.
 
 You can also supply a compatible local `custom` root or bundle. A `prepared`
 reference is available only when the GlycoRNA Web application has already
@@ -111,11 +110,11 @@ glycornascout reference \
 
 Resource use varies with workflow, species, reference, libraries, and threads.
 In one recorded mouse WGA run with the two pMN libraries (`SRR27034834` Input
-and `SRR27034830` WGA), the WGA glycoRNA profiling source-only reference
-contained 432,359 annotation units. With `threads: 8` and sample Bowtie2 at
-4 threads, the run took 3 h 21 min, used 598% CPU and up to 16,088,024 KiB RSS.
-Treat this as one
-observed case when estimating disk and runtime, not a general requirement.
+and `SRR27034830` WGA), the WGA glycoRNA profiling reference package contained
+432,359 annotation units. With `threads: 8` and sample Bowtie2 at 4 threads,
+the run took 3 h 21 min, used 598% CPU and up to 16,088,024 KiB RSS.
+Treat this as one observed case when estimating disk and runtime, not a
+general requirement.
 
 <a id="write-analysis-config"></a>
 <a id="5-create-an-analysis-contract"></a>

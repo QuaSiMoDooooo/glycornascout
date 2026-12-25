@@ -67,7 +67,7 @@ glycornascout doctor --json
 
 默认工具 prefix 为 `~/.local/share/glycornascout`。
 
-??? note "Bootstrap 环境"
+??? note "可选：查看工具环境组成"
 
     Bootstrap 会准备主环境、独立的 Salmon 1.10.0 环境，以及供 GlycoRNA
     RT-stop mapping 使用的 Bowtie2 2.4.4 环境。主环境按包内显式依赖锁安装，
