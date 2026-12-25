@@ -1,16 +1,7 @@
 # Parameters and sample roles
 
-This reference is generated from the frozen unified Web registry.
-
-- Reference snapshot: `unified-2026-11-07-v1`
-- Registered workflows: 12
-- Species supported for every workflow plan: seven
-
-Regenerate with:
-
-```bash
-python scripts/render-contract-docs.py
-```
+Use the tables below to match samples to a workflow and choose parameter
+values. Each workflow lists its sample roles, accepted values, and defaults.
 
 ## GlycoRNA RT-stop mapping
 

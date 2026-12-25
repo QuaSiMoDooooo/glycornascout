@@ -11,7 +11,7 @@ import argparse
 from pathlib import Path
 
 from glycornascout.catalog import NATIVE_TEMPLATE_WORKFLOWS
-from glycornascout.contract import contract_document, workflow_contract
+from glycornascout.contract import workflow_contract
 
 
 def _cell(value: object) -> str:
@@ -29,21 +29,11 @@ def _range(spec) -> str:
 
 def render() -> str:
     """Render deterministic Markdown from the package contract."""
-    document = contract_document()
     lines = [
         "# Parameters and sample roles",
         "",
-        "This reference is generated from the frozen unified Web registry.",
-        "",
-        f"- Reference snapshot: `{document.reference_snapshot}`",
-        f"- Registered native workflows: {len(document.workflows)}",
-        "- Species supported for every workflow plan: seven",
-        "",
-        "Regenerate with:",
-        "",
-        "```bash",
-        "python scripts/render-contract-docs.py",
-        "```",
+        "Use the tables below to match samples to a workflow and choose parameter",
+        "values. Each workflow lists its sample roles, accepted values, and defaults.",
         "",
     ]
     for workflow in NATIVE_TEMPLATE_WORKFLOWS:

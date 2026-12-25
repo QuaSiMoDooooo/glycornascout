@@ -1,7 +1,8 @@
 # Identify
 
-`glycornascout identify` validates one YAML design and sends it to the selected
-native workflow.
+`glycornascout identify` runs the workflow selected in your analysis YAML.
+Choose a workflow and species, list the FASTQ files, and select a reference.
+See [Input schema](input-schema.md) for an example.
 
 ```bash
 glycornascout identify --config analysis.yml
@@ -9,21 +10,13 @@ glycornascout identify --config analysis.yml
 
 ## Execution sequence
 
-1. Load and validate the YAML schema.
-2. Resolve paths and compute the effective configuration without probing the
-   native runtime.
-3. Write only `config.json` and `effective.json`.
-4. If `execute: true`, discover and activate the native runtime and unified
-   registry.
-5. Load the selected custom `root`/`bundle` or Auto Build result. The
-   `reference.mode: prepared` branch is reserved for a payload already staged by
-   the Web integration; it is not a self-contained wheel workflow.
-6. Validate FASTQ files and paired-read names.
-7. Stage the native template and config.
-8. Run Snakemake with the configured thread budget.
-9. Convert native output to candidates, evidence, QC, annotations and
-   distributions.
-10. Optionally prepare positive/control site windows and run AME, FIMO or
+1. Plan the run and review `config.json` and `effective.json`.
+2. Use a custom reference `root` or `bundle`, or enable Auto-build. Use `prepared`
+   within Web integrations that have already staged the matching reference.
+3. Run the workflow with `execute: true`. The run checks FASTQ files and
+   paired-read names when validation is enabled and uses the configured threads.
+4. Open the output directory to review candidates, evidence, QC, annotations,
+   distributions, and the run receipt (`glycornascout-run.json`).
    STREME.
 11. Write `glycornascout-run.json`.
 

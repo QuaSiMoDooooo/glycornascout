@@ -1,5 +1,9 @@
 # GlycoRNA RT-stop mapping
 
+Use GlycoRNA RT-stop mapping to compare single-base RT-stop signals between
+input and enriched libraries. Prepare the FASTQ files and select a reference for
+your species. Each reported site carries a strand and a reference coordinate.
+
 ## Source
 
 Small RNAs are modified with N-glycans and displayed on the surface of living

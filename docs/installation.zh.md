@@ -1,27 +1,20 @@
 # 安装
 
+安装正式版 wheel 后，可通过命令行或 Python API 分析 FASTQ。
+安装后用 `bootstrap` 准备分析工具。
+
 ## 环境要求
 
 - Linux x86-64，glibc 2.39 或更新版本。
-- Python 3.11 至 3.13。捆绑的科学运行时代码使用 Python 3.11 才提供的
-  `hashlib.file_digest` API，因此 Python 3.10 会在安装阶段被明确拒绝。
+- Python 3.11 至 3.13。
 - 可写的用户缓存目录和分析输出目录。
-- 首次准备原生工具时，需要 Conda 兼容求解器（`micromamba`、`mamba` 或
-  `conda`）。
-- 首次依赖安装和参考来源下载需要网络访问。
-
-发布 wheel 的平台标签为 `py3-none-manylinux_2_39_x86_64`，因此 `pip` 会在
-执行原生工具前拒绝不受支持的主机。
-
-package 不依赖 GlycoRNA_webserver、GlycoRNA_pipeline、MongoDB 或 Web
-应用运行时。wheel 内含固定版本的原生流程运行时、Python 源码、12 套文献流程与
-General Pipeline 的公开目录，以及随包辅助二进制。
+- 首次准备工具需要 `micromamba`、`mamba` 或 `conda`。
+- 首次准备工具和下载参考需要联网。
 
 ## 安装当前正式版本
 
-GitHub Releases 是正式安装渠道，提供版本化 wheel、source distribution、`SHA256SUMS` 以及绑定源码提交的发布回执。PyPI 与 TestPyPI 不是本项目的发布目标。
-
-当前正式版本为 `v0.1.1`。从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载资产，校验后安装 wheel：
+从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases)
+下载 `v0.1.1` 文件。校验下载后再安装 wheel。
 
 ```bash
 gh release download v0.1.1 \

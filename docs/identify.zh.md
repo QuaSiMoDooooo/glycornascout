@@ -1,6 +1,7 @@
 # 鉴定
 
-`glycornascout identify` 校验一份 YAML 设计，并将任务交给选定的原生流程。
+`glycornascout identify` 运行分析 YAML 中选定的流程。
+请指定流程和物种、列出 FASTQ 文件，并选择参考。配置示例见[输入结构](input-schema.zh.md)。
 
 ```bash
 glycornascout identify --config analysis.yml
@@ -8,19 +9,12 @@ glycornascout identify --config analysis.yml
 
 ## 执行顺序
 
-1. 加载并校验 YAML 结构。
-2. 解析路径并计算有效配置，不探测原生运行时。
-3. 只写入 `config.json` 和 `effective.json`。
-4. 仅当 `execute: true` 时发现并激活原生运行时与统一注册表。
-5. 载入选定的 custom `root`/`bundle` 或 Auto Build 产物。`reference.mode:
-   prepared` 分支只用于 Web 集成已经准备好的载荷，不是 wheel 的自包含默认流程。
-6. 校验 FASTQ 文件和配对 read 名称。
-7. 准备原生模板与配置。
-8. 按配置的线程预算运行 Snakemake。
-9. 将原生输出转换为 candidates、evidence、QC、注释和分布产物。
-10. 可选：生成 positive/control 位点窗口并运行 AME、FIMO 或 STREME。
-11. 写入 `glycornascout-run.json`。
-
+1. 先规划任务，查看 `config.json` 和 `effective.json`。
+2. 指定自定义参考 `root` 或 `bundle`，也可以启用 Auto-build。
+   若 Web 集成已准备匹配的参考，可使用 `prepared`。
+3. 设置 `execute: true` 运行分析。启用校验时，流程检查 FASTQ 文件和配对读段名称，
+   并按设定的线程数运行分析。
+4. 在输出目录查看候选、证据、质控、注释、分布，以及运行记录 `glycornascout-run.json`。
 ## 一站式位点 motif 分析
 
 GlycoRNA RT-stop mapping 可以在同一次 `identify` 中运行 motif 分析：

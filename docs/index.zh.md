@@ -1,21 +1,16 @@
 # GlycoRNAScout
 
-GlycoRNAScout 是可独立安装的 Python 发行包，提供 12 套文献流程与
-General Pipeline（共 13 个公开流程），覆盖 glycoRNA、细胞表面 RNA 和 ER-RNA 分析。它可直接从 wheel 运行，不依赖 Web
-应用源码、MongoDB 或相邻 pipeline 工作树。
+GlycoRNAScout 通过命令行或 Python API 分析 FASTQ 中的 glycoRNA、
+细胞表面 RNA 和 ER-RNA。可选用 12 套文献流程，也可用 General Pipeline
+进行 RNA 层面的富集比较或丰度检出。
 
-package 集成了：
-
-- 有完整说明的命令行接口；
-- 带类型标注的 Python API；
-- 随包交付的原生流程模板和参考编译器；
-- 可复现的参考数据 auto-build；
-- BLAST、RNA 二级结构和 motif 分析；
-- 使用稳定公开流程合同的结果导出。
+按物种构建参考，或使用兼容的本地参考。分析提供候选表、证据表、RNA 注释和报告。
+选定序列后，可进一步运行 BLAST、RNA 二级结构比较或基序分析。
+首次运行请参阅[快速开始](quickstart.zh.md)。
 
 ## 安装与检查
 
-GitHub Releases 是正式 wheel 分发渠道。当前正式版本为 `v0.1.1`。从 GitHub Releases 下载 wheel、sdist、校验清单与源码绑定发布回执，校验后安装 wheel：
+从 GitHub Releases 下载 `v0.1.1` 文件。校验后安装 wheel，再准备分析工具。
 
 ```bash
 gh release download v0.1.1 \

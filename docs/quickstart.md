@@ -1,8 +1,8 @@
 # Quick start
 
-This walkthrough uses the WGA glycoRNA profiling workflow and the two-library
-pMN example. The commands assume that FASTQ files are already available on the
-local filesystem.
+Run WGA glycoRNA profiling on two matched pMN libraries. For the FASTQ
+walkthrough, have SRR27034834 (Input) and SRR27034830 (WGA) available locally.
+You can also inspect the packaged example before running the analysis.
 
 ## 1. Install dependencies and native tools
 

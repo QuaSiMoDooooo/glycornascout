@@ -1,8 +1,8 @@
 # General Pipeline
 
-General Pipeline 是面向富集比较和丰度检出的 RNA-level 独立入口。它使用
-rPAL 来源参考合同，支持 7 个核心物种，不依赖 Web 应用、MongoDB 或
-GlycoRNA RT-stop mapping 的人类专用参考。
+用 General Pipeline 比较富集文库与输入文库，或单独测量输入文库中的 RNA 丰度。
+请选择分析模式，提供 FASTQ 和符合 rPAL 来源要求的参考。流程支持七个核心物种。
+其他物种的 Ensembl 参考选项见[非核心物种流程](../reference-auto-build.zh.md)。
 
 ## 分析模式
 

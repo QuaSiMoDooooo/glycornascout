@@ -1,5 +1,8 @@
 # Input schema
 
+Use an analysis YAML file to choose a workflow and reference, group your
+FASTQ samples, and specify where to write results.
+
 ## Analysis YAML
 
 ```yaml

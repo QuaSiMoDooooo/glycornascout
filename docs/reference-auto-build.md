@@ -1,9 +1,8 @@
 # Reference auto-build
 
-Auto-build resolves original database sources, verifies their identity and
-records every download before native compilation. The workflow registry,
-source contracts and compilers are shipped in the wheel; no Web or pipeline
-checkout is required.
+Use Auto-build to prepare a reference from database files for your workflow
+and species. Check supported sources below, then build a reusable reference
+ZIP or let `identify` prepare the reference when it runs.
 
 ## Support boundary
 
@@ -45,31 +44,17 @@ For non-core species:
 
 ## Validated reference paths
 
-The installed wheel was exercised through normal public entry points with
-release-pinned official files:
+Choose the source route that matches your workflow and species.
 
-| Workflow | Species | Official sources | Compiled reference and annotation | Acceptance scope |
-| --- | --- | --- | --- | --- |
-| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl genome and GTF; RNAcentral sequences, BED and mappings; NCBI assembly report; miRBase; GtRNAdb; RefSeq; Rfam | Genome, annotation, fixed Repeat panel, 393 nt spacer layout, mature tRNA panel and direct projection windows | Complete H9 four-run execution from 13 verified official source files through local-source YAML; separate installed-wheel HTTP cold start completed all 13 sources across two processes, and the final wheel reused that cache offline to compile the reference |
-| General Pipeline | `Canis lupus familiaris`, `Gallus gallus` | Ensembl release 116 genome, GTF, cDNA and ncRNA | Transcripts, transcript family, RNA metadata, whole-library `rna_coordinates` and `rna_catalog` | Complete single-end abundance runs and direct genomic annotation |
-| MERR HRP-seq | `Eptesicus fuscus` | NCBI RefSeq `GCF_027574615.1` genome FASTA and GTF | Genome and annotation with matching sequence IDs | Automatic missing-role response, manual RefSeq completion and a real paired technical execution |
+| Workflow | Species | Official sources | Compiled reference and annotation |
+| --- | --- | --- | --- |
+| GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl genome and GTF; RNAcentral sequences, BED and mappings; NCBI assembly report; miRBase; GtRNAdb; RefSeq; Rfam | Genome, annotation, fixed Repeat panel, 393 nt spacer layout, mature tRNA panel and direct projection windows |
+| General Pipeline | `Canis lupus familiaris`, `Gallus gallus` | Ensembl release 116 genome, GTF, cDNA and ncRNA | Transcripts, transcript family, RNA metadata, whole-library `rna_coordinates` and `rna_catalog` |
+| MERR HRP-seq | `Eptesicus fuscus` | NCBI RefSeq `GCF_027574615.1` genome FASTA and GTF | Genome and annotation with matching sequence IDs |
 
-The Human build accepts the same release-pinned official files through the
-online downloader or an explicit local-source YAML. An earlier stage-3
-installed-wheel HTTP cold start stopped during the RNAcentral human sequences
-download after five consecutive connection failures (`peer closed connection
-without sending complete message body`), before reference compilation,
-indexing or FASTQ analysis. The H9 four-run FASTQ execution then supplied the 13
-verified official files through an explicit local-source YAML with
-`allow_network: false`; the normal `identify` entry validated those files,
-compiled and bound the reference, and produced 11,927 public RT-stop site
-candidates across 10 RNA types. A separate installed-wheel HTTP recovery
-evaluation started from an empty cache, completed the 13-source download across
-two processes, resumed the interrupted human RNAcentral FASTA automatically,
-and reused all 13 verified sources offline in the final wheel to compile
-GRCh38.p14. The exact counts and timings are under
-[Installed-wheel HTTP recovery evidence](#installed-wheel-http-recovery-evidence);
-the HTTP recovery did not rerun FASTQ analysis.
+For Human RT-stop mapping, choose the built-in downloader or provide verified
+local files from the same database releases. See the
+[Human example](#human-rt-stop-mapping-from-official-sources) for both paths.
 
 ## Web-staged prepared references
 
@@ -200,74 +185,26 @@ as `allow_network=False` in `GlycoRNAScout.reference_build()`.
 
 ### Resumable HTTP downloads
 
-The shared HTTP downloader keeps incomplete bytes and validation metadata in a
-persistent source cache outside the task output directory. The cache location
-is `GLYCORNASCOUT_DOWNLOAD_CACHE` when set, otherwise
-`$GLYCORNASCOUT_HOME/source-download-cache`,
+If a download stops, rerun it with the same source plan and cache. Auto-build
+reuses verified files and resumes partial transfers when the server confirms
+that the file and byte range still match.
+
+To choose a shared cache directory, set `GLYCORNASCOUT_DOWNLOAD_CACHE`.
+Otherwise Auto-build looks under `$GLYCORNASCOUT_HOME/source-download-cache`,
 `$XDG_CACHE_HOME/glycornascout/source-download-cache`, or
-`~/.cache/glycornascout/source-download-cache`.
-
-Each source file uses a per-file lock, a `.part` file and a `.part.json` state
-file keyed by source identity, role, URL, filename and expected SHA-256. The
-key does not include the output directory. A verified complete download remains
-in this cache, so if a later source fails and the task output transaction rolls
-back, retrying the same plan can restore the earlier verified source without a
-network request. `allow_network: false` also accepts only complete verified
-cache entries. A complete cached file with a pinned SHA-256 is verified and
-reused even when the origin supplied no ETag; incomplete bytes require a
-strong ETag before any range request.
-
-Connection resets, read timeouts, HTTP 408, 425, 429, 500, 502, 503 and 504 are
-retried with bounded exponential backoff, jitter and `Retry-After` support.
-Defaults allow 64 total attempts, stop after 5 consecutive attempts without
-byte progress, and enforce a 6-hour per-file elapsed limit with a 120-second
-read timeout. The initial request establishes the strong ETag and total length.
-Resume requests use a bounded 64 MiB single-connection byte range with
-`If-Range`, and progress is checkpointed every 16 MiB. A `206` response must
-match the requested offset, finite range, total length, strong ETag,
-`Content-Range`, `Content-Length` and identity encoding. A changed object,
-missing strong validator, ignored range or invalid range restarts safely from
-zero. Each chunk is checked against both the current range segment and the
-total before it is written.
-
-HTTP 4xx errors other than retryable statuses fail immediately. Transport
-failures retain the partial state and report the retry diagnostics. Final byte
-length and the locked SHA-256 are verified before the verified file and its
-provenance record are published atomically. A checksum mismatch discards the
-partial file and never reaches compilation.
+`~/.cache/glycornascout/source-download-cache`, in that order.
 
 ### Installed-wheel HTTP recovery evidence
 
-A candidate installed wheel started Human Auto-build with an empty source cache,
-no prepared reference and no local-source YAML, using the built-in resolver and
-downloader. The human RNAcentral FASTA transfer was interrupted and resumed
-automatically from confirmed byte offsets with bounded `Range` requests, then
-matched its pinned SHA-256.
+The Human reference check started from an empty cache and downloaded the
+release-pinned sources across two processes. The second process reused the
+same cache after a connection timeout, and an offline build used the verified
+files to compile GRCh38.p14. The H9 FASTQ example used local source files in a
+separate run.
 
-The first process exited 1 after `1:08:46` when Rfam reconnects repeatedly
-timed out during the TLS handshake. It had validated 8 of the 13 sources, and
-Rfam retained `5,559,683` of `324,064,825` bytes with its strong ETag. A second
-process reused the same output directory and persistent cache. Seven of the
-eight previously verified sources required no network transfer; the
-`80,454`-byte NCBI assembly report had no ETag and was requested again in that
-process. It completed all 13 release-pinned official sources, totalling
-`2,492,069,288` bytes, with every observed SHA-256 matching the pinned
-baseline (exit 0, `20:10.19`).
-
-A narrow final-wheel change wrote terminal attempt fields before saving the
-verified cache state. After the task `source/` directory was removed, that
-wheel ran the same source plan with `--download --offline`; all 13 verified
-sources were reused without network access and all final attempts succeeded.
-`reference --build --offline` compiled GRCh38.p14 in `19:02.03` with exit 0 and
-maximum RSS `1,844,140 KiB`; all 16 reference-role digests matched the accepted
-Human baseline. This was a separate offline verification, not a second full
-download and not a rerun of the earlier H9 FASTQ analysis.
-
-The earlier receipt is retained at its original scope. Current package
-contracts make the Dfam 4.0 fixed method source explicit: an air-gapped host
-must seed it through online `--download` or an already verified method-source
-cache. `--offline` fails clearly when that entry is absent and never downloads
-it implicitly.
+For an offline Human build, first cache the required Dfam 4.0 file with
+`--download` on a connected host, or provide a verified method-source cache.
+If the file is missing, prepare it before running `--build --offline`.
 
 ### Reuse a source cache from another directory
 
@@ -694,30 +631,16 @@ human RT-stop method contract and then starts FASTQ analysis. The public
 reference contains the fixed Repeat panel, 393 nt spacer layout,
 `repeat_segments.tsv`, mature tRNA sequences and post-CCA identity rules.
 
-The installed-wheel evaluation separates two evidence paths. The four-run H9
-FASTQ analysis used the explicit local-source YAML described below and produced
-11,927 public RT-stop site candidates. The built-in HTTP download path was
-evaluated separately: its first process exited during Rfam TLS retries, a second
-process completed all 13 sources from the same persistent cache, and the final
-wheel reused those sources offline to compile GRCh38.p14.
-[Installed-wheel HTTP recovery evidence](#installed-wheel-http-recovery-evidence)
-records the exact counts and timings; FASTQ analysis was not rerun for the HTTP
-recovery.
+If you already have the 13 verified official files, set `provider: local` and
+`local_source: /path/to/downloaded/file` for each item in the source YAML's
+`sources` list. Keep the pinned `sha256` and original `urls`, point
+`reference.auto_build.spec_file` to the file, and set `allow_network: false`.
+Prepare the Dfam 4.0 method source as described in
+[offline planning and build](#offline-planning-and-build).
 
-For recovery, keep the 13 verified official files obtained from the same
-release-pinned sources and write them into an explicit source YAML: in the
-`sources` list, set `provider: local` and `local_source: /path/to/downloaded/file`
-for each role, retain its release-pinned `sha256` and original `urls` as
-provenance, and set `reference.auto_build.spec_file` to that YAML with
-`allow_network: false`. In this offline recovery mode, `local_source` must
-point to an already downloaded file; remote URLs are provenance records, or
-download inputs only when network access is enabled or a validated cache
-already exists. The normal `identify` entry then validates the local files,
-compiles and binds the human reference, and completes FASTQ analysis. In the
-verified recovery run this path completed all four H9 runs and produced
-11,927 public RT-stop site candidates across 10 RNA types. The local-source
-YAML remains a supported offline recovery path and does not replace the
-compiler.
+Run the same `identify` command to validate the local files, build the
+reference, and analyze FASTQ. The four-run H9 example used this local-source
+route and returned 11,927 RT-stop site candidates across 10 RNA types.
 
 ### Dog General Pipeline from Ensembl
 

@@ -1,33 +1,21 @@
 # Installation
 
+Install the release wheel to analyze FASTQ through the CLI or Python API.
+After installation, use `bootstrap` to prepare the analysis tools.
+
 ## Requirements
 
 - Linux on x86-64 with glibc 2.39 or newer.
-- Python 3.11 through 3.13. Python 3.10 is rejected during installation because
-  the bundled scientific runtime uses the Python 3.11 `hashlib.file_digest` API.
+- Python 3.11 through 3.13.
 - A writable user cache and analysis output directory.
-- A Conda-compatible solver (`micromamba`, `mamba` or `conda`) for the first
-  native-tool bootstrap.
-- Network access during the first dependency bootstrap and while downloading
-  reference sources.
-
-The release artifact is tagged `py3-none-manylinux_2_39_x86_64`. `pip` therefore
-rejects unsupported platforms before native tool execution.
-
-The package does not require GlycoRNA_webserver, GlycoRNA_pipeline, MongoDB or
-the Web application runtime. The wheel contains the pinned native workflow
-runtime, its Python sources, the public catalog of twelve literature workflows
-plus General Pipeline, and packaged helper binaries.
+- `micromamba`, `mamba`, or `conda` for the first tool setup.
+- Network access for the first tool setup and for reference downloads.
 
 ## Install the current release
 
-GitHub Releases is the official installation channel. It provides the versioned
-wheel, source distribution, `SHA256SUMS`, and source-bound release receipt.
-PyPI and TestPyPI are not publication targets.
-
-The current official release is `v0.1.1`. Download its assets from
-[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
-verify and install the downloaded wheel:
+Download the `v0.1.1` files from
+[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases).
+Verify the downloads before installing the wheel.
 
 ```bash
 gh release download v0.1.1 \

@@ -2,9 +2,9 @@
 
 ## 分发渠道
 
-GitHub Releases 是唯一正式的 package 分发渠道。每个 Release 提供版本化 wheel、source distribution、`SHA256SUMS`、release notes 以及绑定源码提交的 JSON 回执。GitHub Pages 只托管中英文帮助文档。
-
-PyPI、TestPyPI 与 Bioconda 都不是 package 分发或发布目标。仓库不包含 Bioconda recipe，任何 workflow、tag、branch、手动触发或可复用 workflow 都不会调用 PyPI 上传 action，也不会构建 Bioconda package。追加式过程日志保留历史原貌。
+从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases)
+下载 wheel、源码包和校验文件，再按[安装指南](installation.zh.md)校验并安装。
+GitHub Pages 提供中英文文档。
 
 ## 版本策略
 
@@ -99,18 +99,15 @@ release notes 从 `CHANGELOG.md` 中冻结的 `[0.1.1]` 段落生成，包含精
 
 ## 文档通道
 
-- `dev` 跟随 `main`，保存预览文档；
-- 只有精确 tag 提交对应的 GitHub Release job 成功，并且该唯一 `release/pages` 调度提交上的 Documentation workflow 完成公开站点核验后，稳定版本与 `latest` 才更新；
-- 每个通道都在根路径提供英文页面，在 `/zh/` 提供中文页面；
-- `scripts/verify-pages-install-links.py` 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。`dev` 事务严格检查 `dev` 并保留继承的稳定渠道；稳定事务严格检查 `0.1.1` 与 `latest`，从公开 Pages 目录和索引移除 `0.1.0` 等已退役数字版本渠道，保留继承的 `dev`，并将旧版本留在 Git 历史中。所有剩余渠道都必须保留英文和中文入口与安装页面。
+当前正式版文档可通过 `0.1.1` 或 `latest` 查看。`dev` 提供 `main` 的预览文档。
+每个通道的根路径为英文，`/zh/` 为中文。对应 GitHub Release 发布后，稳定版文档
+在公开站点核验通过时更新。
 
-这种分渠道校验允许当前混合 Pages 历史平滑迁移，而不因未重建的其他渠道阻断本次部署。
-更新 `dev` 时保留现有稳定入口，直到发布事务更新稳定渠道；更新稳定渠道时保留继承的
-`dev` 入口。
+如果装过预览 wheel，请安装 GitHub Releases 上的 `v0.1.1` wheel。运行
+`glycornascout catalog --json` 确认列表中有 13 个流程，其中包括 General Pipeline。
 
-若 GitHub Release 已成功公开但 `docs-release` 或派发的 Documentation workflow 失败，可重跑失败的 job，或对同一提交重跑 tag workflow。每次重试都会把 `release/pages` 推进到树内容严格等于发布 tag 的新提交，使 Pages 部署获得新的身份。Release job 会核对并复用已公开且摘要一致的资产，不会重新上传替换；随后稳定 Pages 事务重试唯一一次非强推 Pages 推送。不得为仅重试 Pages 而删除、重建 Release、创建第二版本或强推 `gh-pages`。
-
-Pages 历史中曾保存过 `0.1.0` 旧预览 wheel，它来自更早的 12 流程修订并带有旧随包 motif 资源。新文档不再链接该包，稳定 Pages 事务也会从公开版本索引移除已退役的 `0.1.0` 渠道。已安装旧 wheel 的用户应改用 `v0.1.1` GitHub Release 资产，并用 `glycornascout catalog --json` 确认公开 catalog 包含 13 个流程及 `General Pipeline`。
+维护者可对同一发布版本重试失败的 Pages 步骤。若发布任务再次运行，会核对现有制品。
+Pages 调度使用新的提交，内容与发布标签一致。
 
 ## 版本化文档门禁
 

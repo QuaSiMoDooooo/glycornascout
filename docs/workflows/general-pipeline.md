@@ -1,9 +1,10 @@
 # General Pipeline
 
-General Pipeline is the RNA-level entry for enrichment comparison and abundance
-detection. It uses the rPAL source reference contract and supports seven core
-species without relying on the Web application, MongoDB or the human-specific
-reference of GlycoRNA RT-stop mapping.
+Use General Pipeline to compare enriched and input libraries or measure RNA
+abundance in input libraries alone. Set the analysis mode and supply FASTQ files
+with a reference that meets the rPAL source requirements. The workflow supports
+seven core species. See [non-core species](../reference-auto-build.md#ensembl-only-non-core-workflows)
+for Ensembl-based reference options.
 
 ## Analysis modes
 

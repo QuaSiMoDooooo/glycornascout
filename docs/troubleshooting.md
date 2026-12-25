@@ -1,15 +1,14 @@
 # Troubleshooting
 
-Start with a machine-readable environment report:
+If an analysis cannot start, check the installed tools and resources:
 
 ```bash
 glycornascout doctor --json
 ```
 
-The command exits with status 1 if a required check fails. Fix the reported
-required row rather than deleting arbitrary files from the runtime cache or
-tool prefix. The optional `motif_resources` row reports CISBP-RNA library
-state without failing the core check when absent or invalid.
+Exit status 1 means a required check failed. Fix the required item named in
+that row. For motif analysis, also check `motif_resources` for the status of
+the optional CISBP-RNA library.
 
 ## Bootstrap solver is missing
 

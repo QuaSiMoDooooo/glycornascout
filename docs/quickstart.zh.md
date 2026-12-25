@@ -1,7 +1,7 @@
 # 快速开始
 
-本教程使用 WGA glycoRNA profiling 和 pMN 两库示例。命令假设 FASTQ 文件已经
-位于本机文件系统。
+本教程用 WGA glycoRNA profiling 分析同一来源的两份 pMN 文库。运行 FASTQ 示例前，
+请准备本地文件 SRR27034834（Input）和 SRR27034830（WGA）。也可以先查看随包示例。
 
 ## 1. 安装依赖与原生工具
 

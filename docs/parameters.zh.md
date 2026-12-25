@@ -1,16 +1,6 @@
 # 参数与样本角色
 
-本参考由冻结的统一 Web 注册表生成。
-
-- Reference snapshot：`unified-2026-11-07-v1`
-- 已登记流程：12
-- 每套流程计划支持的物种数：7
-
-重新生成：
-
-```bash
-python scripts/render-contract-docs.py
-```
+用下表为所选流程分配样本角色并设置参数。每个流程均列出样本角色、参数可选值和默认值。
 
 ## GlycoRNA RT-stop mapping
 

@@ -1,25 +1,19 @@
 # GlycoRNAScout
 
-GlycoRNAScout is an independently installable Python package for reproducible
-glycoRNA, cell-surface RNA and ER-RNA analysis. It provides a command-line
-interface and Python API for twelve literature workflows and General Pipeline
-(13 public workflows), reference auto-build, result export, BLAST, RNA
-secondary-structure comparison, and site-level or RNA-level motif analysis.
+Analyze glycoRNA, cell-surface RNA, and ER-RNA sequencing data from FASTQ
+files using the GlycoRNAScout CLI or Python API. Choose from 12 published
+workflows or use General Pipeline for RNA-level enrichment or abundance.
+Build a reference for your species or supply a compatible local reference.
 
-The package does not require the GlycoRNA Web application, MongoDB, a Web
-runtime checkout, or an adjacent pipeline working tree. A pinned native
-workflow runtime is included in the wheel. Native programs and R analysis
-dependencies are prepared in an isolated prefix by the `bootstrap` command.
+For a first run, install the package and follow the [quick start](docs/quickstart.md).
+Analysis results include candidate and evidence tables, RNA annotations, and
+a report. Follow up with BLAST, RNA secondary structure, or motif analysis.
 
 ## Install
 
-GitHub Releases is the official distribution channel for versioned wheels,
-source distributions, checksum manifests, and source-bound release receipts.
-PyPI and TestPyPI are not publication targets for this package.
-
-The current official release is `v0.1.1`. Download its assets from
-[Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases), verify the
-checksums, and install the downloaded wheel:
+Download the `v0.1.1` files from
+[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases).
+Verify the downloads, install the wheel, and prepare the analysis tools.
 
 ```bash
 gh release download v0.1.1 \

@@ -1,5 +1,8 @@
 # GlycoRNA RT-stop mapping
 
+用 GlycoRNA RT-stop mapping 比较输入文库与富集文库的单碱基 RT-stop 信号。
+请准备 FASTQ 文件并选择对应物种的参考。每个位点均记录链方向与参考坐标。
+
 ## 来源
 
 小 RNA 带有 N-糖基修饰并展示在活细胞表面。*Cell* (2021)。数据集：`GSE136967`。
