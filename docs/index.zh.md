@@ -15,7 +15,7 @@ package 集成了：
 
 ## 安装与检查
 
-GitHub Releases 是正式 wheel 分发渠道。当前候选版本为 `v0.1.1`，尚未正式发布。在 Release 创建前，可从源码构建候选 wheel：
+GitHub Releases 是正式 wheel 分发渠道。当前候选版本为 `v0.1.1`。若 `v0.1.1` Release 尚未正式发布，可从源码构建候选 wheel：
 
 ```bash
 git clone https://github.com/QuaSiMoDooooo/glycornascout.git
@@ -29,7 +29,7 @@ glycornascout doctor --json
 
 此前 Pages 上的 `0.1.0` 预览 wheel 来自 12 流程修订，不是当前候选版本。
 
-正式发布后，可直接从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载 wheel 安装。两条路径见[安装](installation.md)。
+`v0.1.1` Release 可用后，可直接从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载 wheel 安装。两条路径见[安装](installation.md)。
 
 首次 bootstrap 会在隔离 prefix 中准备原生程序和 R 库。后续可在 prefix
 完整时执行 `glycornascout bootstrap --offline --execute` 离线复用。
