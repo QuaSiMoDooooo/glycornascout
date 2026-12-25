@@ -2021,6 +2021,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-25t2246030800-complete-ci-formatting-follow-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T22:46:03+08:00 - Complete CI formatting follow-up
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2592,6 +2603,17 @@
     <span class="md-ellipsis">
       
         2026-12-25T22:42:00+08:00 - Align documentation contract tests after public guide revision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-25t2246030800-complete-ci-formatting-follow-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T22:46:03+08:00 - Complete CI formatting follow-up
       
     </span>
   </a>
@@ -3927,6 +3949,10 @@ remaining boundary.</p>
 <li>Pushed the three accepted documentation commits <code>b0359d7</code>, <code>d09ab58</code>, and <code>5da5161</code> to remote <code>main</code>; Documentation run <code>51800730848</code> (run 40, attempt 1) completed <code>success</code>, deployed <code>gh-pages</code> <code>e276206afbe082963f69d481b8c8e183aea1b002</code>, and the public site retained <code>dev</code> plus <code>0.1.1</code>/<code>latest</code>. Public dev checks returned HTTP 200 for bilingual installation and quick-start pages, confirmed the <code>v0.1.1</code>/<code>SHA256SUMS</code>/<code>bootstrap</code>/<code>doctor</code> guidance, and confirmed the General Pipeline <code>execute: true</code> examples.</li>
 <li>CI run <code>51800730880</code> (run 39, attempt 1) then failed on four documentation contract assertions: README no longer duplicates the wheel platform tag, README no longer duplicates the secondary-structure CLI example, and the parameters test treated new narrative headings as workflow names while still looking for the retired <code>Sample roles</code> heading. Updated only <code>tests/test_distribution.py</code>, <code>tests/test_docs_cli_parity.py</code>, and <code>tests/test_public_contract_sanitization.py</code> so the tests keep validating platform requirements, bilingual tool examples, all 12 workflow role tables, and the new historical-example-role headings without requiring removed README duplication.</li>
 <li>Targeted validation: <code>pytest -q -o addopts=</code> for those three tests exited 0 (<code>4 passed</code>). No FASTQ, reference download, Auto-build, wheel gate, package runtime, tag, GitHub Release, PyPI/TestPyPI/Bioconda, or formal Web/MongoDB/reference change occurred.</li>
+</ul>
+<h2 id="2026-12-25t2246030800-complete-ci-formatting-follow-up">2026-12-25T22:46:03+08:00 - Complete CI formatting follow-up<a class="headerlink" href="#2026-12-25t2246030800-complete-ci-formatting-follow-up" title="Permanent link">&para;</a></h2>
+<ul>
+<li>CI run <code>51801512135</code> (run 40, attempt 1) passed the Python 3.11, 3.12 and 3.13 test jobs on <code>5cf66ff</code>; its only remaining failure was <code>ruff format --check</code> for two quoted YAML lines in <code>scripts/render-contract-docs.py</code>. Applied Ruff's exact quote-only formatting change without changing generated output. Documentation run <code>51801512070</code> (run 41, attempt 1) had already completed <code>success</code>. No FASTQ, reference download, Auto-build, package runtime, tag, Release, PyPI/TestPyPI/Bioconda or formal Web/MongoDB/reference change occurred.</li>
 </ul>
 
 
