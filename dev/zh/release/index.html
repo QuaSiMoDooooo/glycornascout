@@ -1893,7 +1893,7 @@
 <li>minor：新增流程、工具或向后兼容选项；</li>
 <li>patch：不改变公开合同的修复。</li>
 </ul>
-<p>当前候选版本为 <code>v0.1.1</code>，不使用 pre-release 或 patch 后缀。发布 tag 必须精确为 <code>v0.1.1</code>，并与 <code>pyproject.toml</code>、<code>CITATION.cff</code> 一致。</p>
+<p>当前正式版本为 <code>v0.1.1</code>，不使用 pre-release 或 patch 后缀。发布 tag 必须精确为 <code>v0.1.1</code>，并与 <code>pyproject.toml</code>、<code>CITATION.cff</code> 一致。</p>
 <h2 id="_4">发布前验证<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/check-release-metadata.py
 python<span class="w"> </span>scripts/check-release-distribution.py<span class="w"> </span>--mode<span class="w"> </span>staging
@@ -1917,6 +1917,7 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 <li>只要存在 <code>blocked</code> 组件，publish 模式就会 fail-closed，并在发布 GitHub Release 前拒绝同一类禁止载荷。</li>
 </ul>
 <p><code>wga-collapse-fastq</code> 已按项目自编 MIT 源码批准，并记录源码到可执行文件的来源；它动态使用宿主机 <code>libz.so.1</code>，wheel 不捆绑 zlib。</p>
+<p><code>cpup</code> 按其上游 MIT 许可随包提供，包含 <code>cpup.cpp</code>、<code>Makefile</code>、<code>README</code>、许可正文与 Linux x86-64 可执行文件。该可执行文件动态使用宿主机 C/C++ 运行库，wheel 不捆绑这些系统库。</p>
 <p>CISBP-RNA 2.00 motif 数据记录为 <code>external</code>，且 <code>redistribution: forbidden</code>。wheel、sdist、源码快照与 Pages 制品不再包含这些数据。用户直接从
 <a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> 获取官方
 Build 2.00 的 RBP info 与 PFMs，并用 <code>glycornascout motif-library prepare</code>
@@ -1935,7 +1936,7 @@ Build 2.00 的 RBP info 与 PFMs，并用 <code>glycornascout motif-library prep
 git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v0.1.1
 </code></pre></div>
 <p>当前仓库还保留着指向旧提交的历史本地 annotated tag <code>v0.1.0</code>，仅用于审计，不得
-推送或复用到当前候选版本。</p>
+推送或复用到当前正式版本。</p>
 <p>tag workflow 按以下顺序执行：</p>
 <ol>
 <li><code>build</code> 验证精确 tag、发布元数据、代码、测试和双语文档，并在只读仓库权限下构建发行物。</li>
@@ -1959,7 +1960,7 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 <li><code>dev</code> 跟随 <code>main</code>，保存预览文档；</li>
 <li>只有精确 tag 提交对应的 GitHub Release job 成功后，稳定版本与 <code>latest</code> 才更新；</li>
 <li>每个通道都在根路径提供英文页面，在 <code>/zh/</code> 提供中文页面；</li>
-<li><code>scripts/verify-pages-install-links.py</code> 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。<code>dev</code> 事务严格检查 <code>dev</code> 并保留继承的稳定渠道；稳定事务严格检查 <code>0.1.1</code> 与 <code>latest</code> 并保留继承的 <code>dev</code> 及历史 <code>0.1.0</code> 页面。所有可用渠道都必须保留英文和中文入口与安装页面。</li>
+<li><code>scripts/verify-pages-install-links.py</code> 只对本次事务重建的渠道严格检查旧 Pages wheel、PyPI 地址和裸 PyPI 安装命令。<code>dev</code> 事务严格检查 <code>dev</code> 并保留继承的稳定渠道；稳定事务严格检查 <code>0.1.1</code> 与 <code>latest</code>，从公开 Pages 目录和索引移除 <code>0.1.0</code> 等已退役数字版本渠道，保留继承的 <code>dev</code>，并将旧版本留在 Git 历史中。所有剩余渠道都必须保留英文和中文入口与安装页面。</li>
 </ul>
 <p>这种分渠道校验允许当前混合 Pages 历史平滑迁移，而不因未重建的其他渠道阻断本次部署。
 更新 <code>dev</code> 时保留现有稳定入口，直到发布事务更新稳定渠道；更新稳定渠道时保留继承的
@@ -1968,7 +1969,7 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 提交重跑 tag workflow。Release job 会核对并复用已公开且摘要一致的资产，不会重新上传
 替换；随后稳定 Pages 事务重试唯一一次非强推 Pages 推送。不得为仅重试 Pages 而删除、
 重建 Release、创建第二版本或强推 <code>gh-pages</code>。</p>
-<p>Pages 历史中曾保存过 <code>0.1.0</code> 旧预览 wheel，它来自更早的 12 流程修订并带有旧随包 motif 资源。新文档不再链接该包。已安装旧 wheel 的用户应改用 <code>v0.1.1</code> GitHub Release 资产，或在正式发布前使用源码预览构建，并用 <code>glycornascout catalog --json</code> 确认公开 catalog 包含 13 个流程及 <code>General Pipeline</code>。</p>
+<p>Pages 历史中曾保存过 <code>0.1.0</code> 旧预览 wheel，它来自更早的 12 流程修订并带有旧随包 motif 资源。新文档不再链接该包，稳定 Pages 事务也会从公开版本索引移除已退役的 <code>0.1.0</code> 渠道。已安装旧 wheel 的用户应改用 <code>v0.1.1</code> GitHub Release 资产，并用 <code>glycornascout catalog --json</code> 确认公开 catalog 包含 13 个流程及 <code>General Pipeline</code>。</p>
 <h2 id="_7">版本化文档门禁<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-versioned-docs.py
 </code></pre></div>

@@ -1961,10 +1961,13 @@ reported as a contract difference and is not overwritten.</p>
 <ul>
 <li><code>--write-template</code>: resolve and write the complete source plan without
   downloading payloads;</li>
-<li><code>--download</code>: fetch and verify every source into the selected output;</li>
-<li><code>--build</code>: download and compile a task-ready reference ZIP;</li>
+<li><code>--download</code>: fetch, verify and cache every workflow source, including fixed
+  method sources;</li>
+<li><code>--build</code>: fetch or reuse required workflow and fixed method sources, then
+  compile a task-ready reference ZIP;</li>
 <li><code>--dry-run</code>: remain in planning mode; incompatible with the action flags;</li>
-<li><code>--offline</code>: disable all species-resolution and source-network access.</li>
+<li><code>--offline</code>: disable all species-resolution and source-network access; a
+  missing fixed method source fails before compilation.</li>
 </ul>
 <p><code>--download</code> and <code>--build</code> are mutually exclusive. For offline execution,
 provide <code>--spec</code>, or reuse the existing <code>&lt;out&gt;/auto-build.yml</code> together with its

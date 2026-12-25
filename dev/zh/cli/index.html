@@ -1947,10 +1947,10 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <p>阶段：</p>
 <ul>
 <li><code>--write-template</code>：解析并写入完整来源计划，不下载载荷；</li>
-<li><code>--download</code>：获取并校验全部来源；</li>
-<li><code>--build</code>：下载并编译任务可用参考 ZIP；</li>
+<li><code>--download</code>：获取、校验并缓存全部流程来源，包括固定方法源；</li>
+<li><code>--build</code>：获取或复用所需流程来源与固定方法源后编译任务可用参考 ZIP；</li>
 <li><code>--dry-run</code>：停留在规划阶段，不能与动作参数组合；</li>
-<li><code>--offline</code>：禁止全部物种解析和来源网络访问。</li>
+<li><code>--offline</code>：禁止全部物种解析和来源网络访问；缺少固定方法源时在编译前失败。</li>
 </ul>
 <p><code>--download</code> 与 <code>--build</code> 互斥。离线执行时请提供 <code>--spec</code>，或复用已有
 <code>&lt;out&gt;/auto-build.yml</code> 及其已验证来源缓存。</p>

@@ -4123,6 +4123,10 @@ previously written <code>&lt;out&gt;/auto-build.yml</code>:</p>
 </code></pre></div>
 <p>Offline mode verifies the local source identity and checksum. A cache miss
 raises <code>ReferenceError</code>; it never falls back to the network.</p>
+<p>Fixed method sources follow the same <code>allow_network</code> policy. For human
+<code>GlycoRNA RT-stop mapping</code>, an offline rebuild requires the bundled viral
+filters and a verified Dfam 4.0 entry in the persistent method-source cache;
+otherwise <code>ReferenceError</code> is raised before compilation.</p>
 <p>After a successful first download, preserve <code>auto-build.yml</code>,
 <code>auto-build.lock.yml</code>, <code>source-download.json</code> and the complete <code>source/</code>
 directory. <code>AutoBuildManager</code> validates the workflow, normalized species,

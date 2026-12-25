@@ -2369,6 +2369,18 @@ step:</p>
 <span class="w">  </span>--build<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--offline
 </code></pre></div>
+<p>For human <code>GlycoRNA RT-stop mapping</code>, the compiler also requires fixed method
+sources. Three small viral-filter FASTA files are bundled. Dfam 4.0
+<code>Dfam-curated_only-1.embl.gz</code> (<code>30,902,108</code> bytes, SHA-256
+<code>d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54</code>) is fetched
+on demand by <code>--download</code> or <code>--build</code> and cached separately from the editable
+13-source plan. <code>--offline</code> succeeds only when every fixed method source is
+bundled or present in this cache; a missing file raises <code>ReferenceError</code> before
+compilation and before any network request. The persistent method-source cache
+is <code>GLYCORNASCOUT_METHOD_SOURCE_CACHE</code> when set, otherwise
+<code>$GLYCORNASCOUT_HOME/runtime/method-reference-sources</code>,
+<code>$XDG_CACHE_HOME/glycornascout/runtime/method-reference-sources</code>, or
+<code>~/.cache/glycornascout/runtime/method-reference-sources</code>.</p>
 <p><code>allow_network: false</code> in a typed analysis model is the same contract exposed
 as <code>allow_network=False</code> in <code>GlycoRNAScout.reference_build()</code>.</p>
 <h3 id="resumable-http-downloads">Resumable HTTP downloads<a class="headerlink" href="#resumable-http-downloads" title="Permanent link">&para;</a></h3>
@@ -2427,6 +2439,11 @@ sources were reused without network access and all final attempts succeeded.
 maximum RSS <code>1,844,140 KiB</code>; all 16 reference-role digests matched the accepted
 Human baseline. This was a separate offline verification, not a second full
 download and not a rerun of the earlier H9 FASTQ analysis.</p>
+<p>The earlier receipt is retained at its original scope. Current package
+contracts make the Dfam 4.0 fixed method source explicit: an air-gapped host
+must seed it through online <code>--download</code> or an already verified method-source
+cache. <code>--offline</code> fails clearly when that entry is absent and never downloads
+it implicitly.</p>
 <h3 id="reuse-a-source-cache-from-another-directory">Reuse a source cache from another directory<a class="headerlink" href="#reuse-a-source-cache-from-another-directory" title="Permanent link">&para;</a></h3>
 <p>After the first successful download, Auto Build writes:</p>
 <ul>

@@ -1911,7 +1911,8 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 <p>该检查使用临时 Git 仓库构建 <code>0.1.1</code> 和指向它的 <code>latest</code> copy alias，将
 <code>latest</code> 设为默认版本，并确认两个版本路径都包含英文和中文页面。本地检查不会
 推送分支。</p>
-<p>Mike 在 <code>gh-pages</code> 中维护 <code>dev</code>、<code>0.1.1</code> 与历史 <code>0.1.0</code> 版本的数据。工作流把这份数据
+<p>Mike 在 <code>gh-pages</code> 中维护 <code>dev</code> 与当前 <code>0.1.1</code> 版本的数据；稳定事务会从 Pages 目录和
+版本索引移除 <code>0.1.0</code> 等已退役的公开数字版本，同时保留其 Git 历史。工作流把这份数据
 安全导出为 <code>.pages-artifact</code>，再通过 <code>actions/upload-pages-artifact</code> 和
 <code>actions/deploy-pages</code> 正式部署。开发更新只重建 <code>dev</code>；别名修复会把 <code>latest</code>
 指向最新正式语义版本。</p>
@@ -2000,7 +2001,8 @@ python<span class="w"> </span>scripts/prepare-github-release.py<span class="w"> 
 且不会覆盖。</p>
 <p>稳定文档只在该 GitHub Release job 成功后运行。Pages 事务不再接收或嵌入分发文件；
 开发事务严格校验重建的 <code>dev</code> 页面，同时保留继承的稳定渠道；稳定事务
-严格校验 <code>0.1.1</code> 与 <code>latest</code>，同时保留继承的 <code>dev</code> 及历史 <code>0.1.0</code> 页面；所有必需渠道入口都必须存在。
+严格校验 <code>0.1.1</code> 与 <code>latest</code>，仅当公开版本索引精确包含 <code>dev</code>、<code>0.1.1</code> 与 <code>latest</code> 时成功；
+<code>0.1.0</code> 等已退役数字版本会被移除，同时保留继承的 <code>dev</code>。所有必需渠道入口都必须存在。
 被更新渠道必须使用 GitHub Releases 说明，且不包含旧 Pages wheel 或 PyPI 路径；全部
 通过后才执行唯一一次非强推 <code>git push</code>。相同内容重跑幂等。若 Release 已成功而 Pages
 失败，可重跑同一 tag workflow 或失败的文档 job：Release job 会复用已核验资产，Pages

@@ -1804,17 +1804,19 @@ General Pipeline（共 13 个公开流程），覆盖 glycoRNA、细胞表面 RN
 <li>使用稳定公开流程合同的结果导出。</li>
 </ul>
 <h2 id="_1">安装与检查<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p>GitHub Releases 是正式 wheel 分发渠道。当前候选版本为 <code>v0.1.1</code>。若 <code>v0.1.1</code> Release 尚未正式发布，可从源码构建候选 wheel：</p>
-<div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/QuaSiMoDooooo/glycornascout.git
-<span class="nb">cd</span><span class="w"> </span>glycornascout
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--upgrade<span class="w"> </span>pip<span class="w"> </span>build
-python<span class="w"> </span>-m<span class="w"> </span>build<span class="w"> </span>--wheel
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>dist/glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+<p>GitHub Releases 是正式 wheel 分发渠道。当前正式版本为 <code>v0.1.1</code>。从 GitHub Releases 下载 wheel、sdist、校验清单与源码绑定发布回执，校验后安装 wheel：</p>
+<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--repo<span class="w"> </span>QuaSiMoDooooo/glycornascout<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1.tar.gz<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-release-receipt.json
+sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
+python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>此前 Pages 上的 <code>0.1.0</code> 预览 wheel 来自 12 流程修订，不是当前候选版本。</p>
-<p><code>v0.1.1</code> Release 可用后，可直接从 <a href="https://github.com/QuaSiMoDooooo/glycornascout/releases">GitHub Releases</a> 下载 wheel 安装。两条路径见<a href="installation/">安装</a>。</p>
+<p>平台要求、可选 Motif 资源与运行环境准备见<a href="installation/">安装</a>。</p>
 <p>首次 bootstrap 会在隔离 prefix 中准备原生程序和 R 库。后续可在 prefix
 完整时执行 <code>glycornascout bootstrap --offline --execute</code> 离线复用。</p>
 <h2 id="package">查看 package 能力<a class="headerlink" href="#package" title="Permanent link">&para;</a></h2>

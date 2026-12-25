@@ -2141,8 +2141,9 @@ same run. Re-run that same job after fixing the external failure; the workflow
 removes an earlier artifact with the same name before uploading a replacement.
 The development transaction strictly checks the rebuilt <code>dev</code> channel while
 preserving the inherited stable channels. The stable transaction strictly
-checks <code>0.1.1</code> and <code>latest</code> while preserving inherited <code>dev</code> and historical
-<code>0.1.0</code> pages. If
+checks <code>0.1.1</code> and <code>latest</code>, removes retired numeric version channels such as
+<code>0.1.0</code> from the public Pages tree and index, and preserves inherited <code>dev</code>
+and Git history. If
 the GitHub Release is already public, its job verifies and reuses the identical
 release assets, then the documentation job can retry the single non-force Pages
 push. Do not force-push <code>gh-pages</code>, replace existing release assets, or publish

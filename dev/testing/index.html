@@ -1909,7 +1909,9 @@ python<span class="w"> </span>scripts/verify-release-artifacts.py<span class="w"
 <p>The check uses a temporary Git repository, builds <code>0.1.1</code> with a <code>latest</code> copy
 alias, sets <code>latest</code> as the default, and verifies the English and Chinese pages
 exist under both paths. The local check never pushes a branch.</p>
-<p>Mike maintains the <code>dev</code>, <code>0.1.1</code> and historical <code>0.1.0</code> version data on <code>gh-pages</code>.
+<p>Mike maintains the <code>dev</code> and current <code>0.1.1</code> version data on <code>gh-pages</code>; the
+stable transaction removes retired public numeric versions such as <code>0.1.0</code>
+from the Pages tree and version index while preserving their Git history.
 The workflows export those exact files into <code>.pages-artifact</code> and deploy them
 with <code>actions/upload-pages-artifact</code> and <code>actions/deploy-pages</code>. Development
 updates only rebuild <code>dev</code>; the alias repair selects the newest stable semantic
@@ -2010,10 +2012,11 @@ changed asset fails without overwrite.</p>
 transaction no longer receives or embeds distribution files. A development
 transaction strictly checks rebuilt <code>dev</code> pages while preserving inherited
 stable channels. A stable transaction strictly checks <code>0.1.1</code> and <code>latest</code>
-while preserving inherited <code>dev</code> and historical <code>0.1.0</code> pages; every required
-channel entry must remain present. Updated channels must use GitHub Releases
-guidance and contain no retired Pages wheel or PyPI route before the single
-non-force <code>git push</code>.
+and succeeds only when the public version index contains exactly <code>dev</code>,
+<code>0.1.1</code>, and <code>latest</code>; retired numeric versions such as <code>0.1.0</code> are removed
+while inherited <code>dev</code> remains present. Every required channel entry must
+remain present. Updated channels must use GitHub Releases guidance and contain
+no retired Pages wheel or PyPI route before the single non-force <code>git push</code>.
 Re-running identical content is idempotent. If publication succeeds and Pages
 fails, rerun the same tag workflow or failed documentation job: the release job
 reuses the verified public assets and the Pages transaction retries.</p>

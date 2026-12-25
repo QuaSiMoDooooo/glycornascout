@@ -2349,6 +2349,17 @@ source-only root。</p>
 </code></pre></div>
 <p>typed analysis model 中的 <code>allow_network: false</code> 与
 <code>GlycoRNAScout.reference_build()</code> 的 <code>allow_network=False</code> 是同一合同。</p>
+<p>对于人类 <code>GlycoRNA RT-stop mapping</code>，编译器还需要固定方法源。三个小型病毒过滤
+FASTA 已随包携带。Dfam 4.0 的 <code>Dfam-curated_only-1.embl.gz</code>
+（<code>30,902,108</code> B，SHA-256
+<code>d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54</code>）由
+<code>--download</code> 或 <code>--build</code> 按需获取并缓存，不计入可编辑的 13 来源计划。
+<code>--offline</code> 只在所有固定方法源已随包提供或已进入该缓存时成功；缺项会在编译前、
+任何网络请求之前直接抛出 <code>ReferenceError</code>。持久方法源缓存依次使用
+<code>GLYCORNASCOUT_METHOD_SOURCE_CACHE</code>、
+<code>$GLYCORNASCOUT_HOME/runtime/method-reference-sources</code>、
+<code>$XDG_CACHE_HOME/glycornascout/runtime/method-reference-sources</code> 或
+<code>~/.cache/glycornascout/runtime/method-reference-sources</code>。</p>
 <h3 id="http">可恢复 HTTP 下载<a class="headerlink" href="#http" title="Permanent link">&para;</a></h3>
 <p>共享 HTTP 下载器会把未完成字节与校验元数据保存在任务输出目录之外的持久化
 来源缓存中。设置 <code>GLYCORNASCOUT_DOWNLOAD_CACHE</code> 时使用该路径；否则依次使用
@@ -2388,6 +2399,9 @@ SHA-256 均与参考基线一致（退出码 0，<code>20:10.19</code>）。</p>
 <code>reference --build --offline</code> 在 <code>19:02.03</code> 内以退出码 0 编译 GRCh38.p14 参考，
 最大 RSS 为 <code>1,844,140 KiB</code>，16 个参考角色的摘要全部与已验收的 Human 基线一致。
 这是独立的离线复验，不是第二次全量下载，也不是重跑此前的 H9 FASTQ 分析。</p>
+<p>此前收据保留其原始验收范围。当前包把 Dfam 4.0 固定方法源纳入显式合同：断网主机
+须先通过在线 <code>--download</code> 或已校验的方法源缓存准备该文件；缺失时 <code>--offline</code>
+会明确失败，绝不隐式下载。</p>
 <h3 id="_7">跨目录复用来源缓存<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
 <p>首次下载成功后，Auto Build 会写入：</p>
 <ul>
