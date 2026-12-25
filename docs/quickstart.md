@@ -6,8 +6,8 @@ local filesystem.
 
 ## 1. Install dependencies and native tools
 
-GitHub Releases is the official installation channel, and `v0.1.1` has not
-been published yet. Build the current preview wheel from source:
+GitHub Releases is the official installation channel. If `v0.1.1` has not been
+published yet, build the current preview wheel from source:
 
 ```bash
 git clone https://github.com/QuaSiMoDooooo/glycornascout.git
@@ -21,8 +21,8 @@ glycornascout doctor --json
 
 Earlier `0.1.0` preview wheels under Pages came from a 12-workflow revision.
 
-See [Installation](installation.md) for the download commands after the Release
-is published.
+See [Installation](installation.md) for the download commands once the Release
+is available.
 
 `doctor` returns status 1 when any required component is missing. Resolve every
 required `missing` or `invalid` row before starting a full FASTQ analysis.
