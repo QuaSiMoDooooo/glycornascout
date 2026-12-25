@@ -2061,8 +2061,8 @@ Permanent HTTP errors, checksum mismatches, and local I/O errors are reported
 separately and stop the build.</p>
 <h2 id="output-directory-contains-a-different-plan">Output directory contains a different plan<a class="headerlink" href="#output-directory-contains-a-different-plan" title="Permanent link">&para;</a></h2>
 <p><code>Existing plan file differs from the requested contract</code> means the directory
-was previously planned for another input, reference, workflow, or parameter
-set. The command reports the differing JSON paths.</p>
+already contains a plan for a different configuration. The command reports the
+differing configuration fields.</p>
 <p>Use a new <code>output_dir</code>. Do not edit <code>config.json</code> or <code>effective.json</code> to bypass
 the check.</p>
 <h2 id="a-run-was-interrupted">A run was interrupted<a class="headerlink" href="#a-run-was-interrupted" title="Permanent link">&para;</a></h2>

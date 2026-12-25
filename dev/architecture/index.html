@@ -1509,6 +1509,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cli-and-python-api-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI and Python API boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#workflow-identity-boundary" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1751,6 +1762,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cli-and-python-api-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI and Python API boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#workflow-identity-boundary" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1921,6 +1943,12 @@
 </tr>
 </tbody>
 </table>
+<h2 id="cli-and-python-api-boundary">CLI and Python API boundary<a class="headerlink" href="#cli-and-python-api-boundary" title="Permanent link">&para;</a></h2>
+<p>The CLI and <code>GlycoRNAScout</code> call the same planning and execution operations.
+<code>AnalysisResult</code> returns paths to result files; scripts use <code>ResultRepository</code>
+to read public tables and artifacts. <code>RuntimePaths</code>, <code>AutoBuildManager</code>, and
+the direct tool classes are extension points for package development and appear
+in the generated API reference.</p>
 <h2 id="workflow-identity-boundary">Workflow identity boundary<a class="headerlink" href="#workflow-identity-boundary" title="Permanent link">&para;</a></h2>
 <p><code>catalog.Workflow</code> is the public naming source: <code>public_id</code> is the stable
 machine-readable identifier and <code>display_name</code> is the human-readable label.

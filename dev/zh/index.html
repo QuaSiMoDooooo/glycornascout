@@ -1800,9 +1800,10 @@ glycornascout<span class="w"> </span><span class="nb">export</span><span class="
 <code>display_name</code>。命令行 <code>--workflow</code> 和 YAML 的 <code>workflow</code> 均可填写任一完整值。</p>
 <p><a id="references-results"></a></p>
 <h2 id="_3">参考与结果<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>使用 <code>glycornascout reference --build</code> 构建 source-only 参考，或提供兼容的本地
-<code>custom</code> 根目录或 bundle。完成的任务提供候选表、证据表、QC、RNA 注释、RNA 分布、
-HTML 报告和原生结果。可用 <code>glycornascout export</code> 导出稳定的 TSV 或 JSON 文件。</p>
+<p>使用 <code>glycornascout reference --build</code> 让 GlycoRNAScout 获取并处理所需来源文件，
+生成供 <code>analysis.yml</code> 使用的 <code>public-reference.zip</code>；也可提供兼容的本地 <code>custom</code>
+根目录或 bundle。完成的任务提供候选表、证据表、QC、RNA 注释、RNA 分布、HTML
+报告和原生结果。可用 <code>glycornascout export</code> 导出稳定的 TSV 或 JSON 文件。</p>
 <p><a id="tools"></a></p>
 <h2 id="_4">下游工具<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>完成分析后，可运行 BLAST、RNA 二级结构比较，以及位点级或 RNA 级 motif 分析。

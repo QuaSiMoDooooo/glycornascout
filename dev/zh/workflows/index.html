@@ -1610,7 +1610,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        选择规则
+        样本设计与参数
       
     </span>
   </a>
@@ -1619,6 +1619,17 @@
       
         <li class="md-nav__item">
   <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        选择规则
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         核心物种
@@ -1754,8 +1765,14 @@
 <p><code>glycornascout catalog --json</code> 会列出每个流程稳定的 <code>public_id</code> 和便于阅读的
 <code>display_name</code>。命令行 <code>--workflow</code> 和 YAML 的 <code>workflow</code> 均可填写任一完整值；
 运行记录使用公开 ID。例如 <code>MERR-HRP-seq</code> 是公开 ID，<code>MERR HRP-seq</code> 是显示名称。</p>
+<p><a id="sample-design"></a></p>
+<h2 id="_3">样本设计与参数<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>每个流程页说明实验模型和主要证据。共享的<a href="../parameters/#sample-fields">样本字段</a>、
+<a href="../parameters/#minimal-example">最小 YAML 配置</a>，以及各流程的默认值和可接受
+范围，见<a href="../parameters/">参数与样本角色</a>。表中的 SRR 角色是原始文献的历史
+示例，不是新实验必须采用的文库数。</p>
 <p><a id="selection-rules"></a></p>
-<h2 id="_3">选择规则<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h2 id="_4">选择规则<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <ol>
 <li>按捕获方法选择流程，不只按测序平台。</li>
 <li>保留原生条件和匹配对照。</li>
@@ -1764,7 +1781,7 @@
 <li>原生方法在组内归一化或比较时，保持各组分开。</li>
 </ol>
 <p><a id="core-species"></a></p>
-<h2 id="_4">核心物种<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<h2 id="_5">核心物种<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>12 套文献流程为以下七个核心物种提供规划：</p>
 <p><code>human</code>、<code>mouse</code>、<code>rat</code>、<code>zebrafish</code>、<code>fruit-fly</code>、<code>yeast</code>、<code>arabidopsis</code>。</p>
 <p>因此，12 套文献流程共有 84 个核心流程/物种组合；General Pipeline 增加同一组七个

@@ -1813,16 +1813,14 @@
 
 
 <h1 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h1>
-<p>This guide starts with an installed-wheel check that needs no FASTQ files,
-reference download, or native tools. It then gives the short path for analyzing
-your own FASTQ files. Platform requirements, installation, optional checksum
-verification, <code>bootstrap</code>, and <code>doctor</code> are on the
-<a href="../installation/">Installation</a> page.</p>
+<p>This guide starts with an installed GlycoRNAScout wheel. If you have not
+installed the <code>v0.1.1</code> wheel from GitHub Releases, follow
+<a href="../installation/">Installation</a> first. The packaged example in section 1 works
+immediately after installation and needs no <code>bootstrap</code>, reference download,
+FASTQ files, or native tools.</p>
 <p><a id="1-install-dependencies-and-native-tools"></a></p>
-<p>Before a full FASTQ analysis, install the <code>v0.1.1</code> wheel from GitHub Releases
-and run <code>bootstrap</code> and <code>doctor</code> as described in
-<a href="../installation/">Installation</a>. The packaged example below works immediately
-after wheel installation.</p>
+<p>Before a full FASTQ analysis, run <code>bootstrap</code> and <code>doctor</code> as described in
+<a href="../installation/">Installation</a>.</p>
 <p><a id="verify-installed-wheel"></a>
 <a id="2-verify-the-wheel-with-the-packaged-public-result"></a></p>
 <h2 id="1-verify-the-wheel-with-the-packaged-example">1. Verify the wheel with the packaged example<a class="headerlink" href="#1-verify-the-wheel-with-the-packaged-example" title="Permanent link">&para;</a></h2>
@@ -1867,17 +1865,20 @@ value. Run records use the public ID.</p>
 <p><a id="prepare-reference"></a>
 <a id="4-build-a-reference-by-scientific-name"></a></p>
 <h2 id="3-prepare-a-reference">3. Prepare a reference<a class="headerlink" href="#3-prepare-a-reference" title="Permanent link">&para;</a></h2>
-<p>For the mouse WGA example, build a source-only reference by workflow and
-scientific species:</p>
+<p>For the mouse WGA example, let GlycoRNAScout obtain and process the required
+official source files by workflow and scientific species:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"WGA glycoRNA profiling"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>mouse<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>references/mouse-wga<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build
 </code></pre></div>
-<p>The first build downloads the original source files and compiles a reusable
-reference. It writes <code>references/mouse-wga/public-reference.zip</code>. Later
-analyses can reuse this bundle without another source download.</p>
+<p>The command writes <code>references/mouse-wga/public-reference.zip</code>. Use that file
+in <code>analysis.yml</code> with <code>reference.mode: custom</code> and <code>bundle:</code>. The ZIP is a
+source-only reference package: it contains the reference inputs and
+annotations, not prebuilt indices for every tool. Each analysis prepares the
+indices it needs. Later analyses can reuse the bundle without another source
+download.</p>
 <p>You can also supply a compatible local <code>custom</code> root or bundle. A <code>prepared</code>
 reference is available only when the GlycoRNA Web application has already
 staged that reference. See <a href="../reference-auto-build/">Reference auto-build</a> and

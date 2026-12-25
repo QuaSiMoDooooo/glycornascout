@@ -1511,6 +1511,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cli-python-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI 与 Python API 边界
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1753,6 +1764,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#cli-python-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CLI 与 Python API 边界
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1923,6 +1945,10 @@
 </tr>
 </tbody>
 </table>
+<h2 id="cli-python-api">CLI 与 Python API 边界<a class="headerlink" href="#cli-python-api" title="Permanent link">&para;</a></h2>
+<p>CLI 和 <code>GlycoRNAScout</code> 调用同一套规划与执行操作。<code>AnalysisResult</code> 返回结果文件
+路径，脚本通过 <code>ResultRepository</code> 读取公开表格和产物。<code>RuntimePaths</code>、
+<code>AutoBuildManager</code> 及直接工具类是 package 开发扩展点，完整说明见生成 API 参考。</p>
 <h2 id="_4">流程身份边界<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p><code>catalog.Workflow</code> 是公开命名的唯一来源：<code>public_id</code> 是稳定的机器可读标识，
 <code>display_name</code> 是面向用户的名称。只有运行时适配器会将它们映射为原生模板键和

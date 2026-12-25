@@ -1805,11 +1805,12 @@ human-readable <code>display_name</code>. The CLI <code>--workflow</code> option
 <code>workflow</code> field accept either exact value.</p>
 <p><a id="data-and-reproducibility"></a></p>
 <h2 id="references-and-results">References and results<a class="headerlink" href="#references-and-results" title="Permanent link">&para;</a></h2>
-<p>Build a source-only reference with <code>glycornascout reference --build</code>, or use a
-compatible local <code>custom</code> root or bundle. Completed runs provide candidate and
-evidence tables, QC, RNA annotations, an RNA distribution, an HTML report, and
-native results. Use <code>glycornascout export</code> to create stable TSV or JSON
-downloads.</p>
+<p>Let GlycoRNAScout obtain and process the required source files with
+<code>glycornascout reference --build</code> to create <code>public-reference.zip</code> for
+<code>analysis.yml</code>, or use a compatible local <code>custom</code> root or bundle. Completed
+runs provide candidate and evidence tables, QC, RNA annotations, an RNA
+distribution, an HTML report, and native results. Use <code>glycornascout export</code> to
+create stable TSV or JSON downloads.</p>
 <h2 id="tools">Tools<a class="headerlink" href="#tools" title="Permanent link">&para;</a></h2>
 <p>Run BLAST, RNA secondary-structure comparison, and site- or RNA-level motif
 analysis from completed results. The <a href="tools/">Tools guide</a> covers input
