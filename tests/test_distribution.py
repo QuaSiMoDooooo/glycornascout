@@ -283,7 +283,11 @@ def test_release_platform_contract_and_auditwheel_gate_are_consistent() -> None:
     )
     assert expected_tag in (ROOT / "hatch_build.py").read_text(encoding="utf-8")
     assert expected_tag in (ROOT / "src/glycornascout/distribution.py").read_text(encoding="utf-8")
-    for relative in ("README.md", "docs/installation.md", "docs/installation.zh.md"):
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "Linux x86-64" in readme
+    assert "glibc 2.39" in readme
+    assert "docs/installation.md" in readme
+    for relative in ("docs/installation.md", "docs/installation.zh.md"):
         assert expected_tag in (ROOT / relative).read_text(encoding="utf-8")
     workflow = (ROOT / ".github/workflows/wheel-gate.yml").read_text(encoding="utf-8")
     assert "auditwheel show dist/*.whl" in workflow

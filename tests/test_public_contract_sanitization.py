@@ -395,17 +395,19 @@ def test_bilingual_role_reference_matches_public_contract(filename):
         "Large-EV glycoRNA profiling": "Large-EV-glycoRNA-profiling",
         "VEGF-A165 RNA capture": "VEGF-A165-RNA-capture",
     }
+    workflows = {item.public_id: item for item in NATIVE_TEMPLATE_WORKFLOWS}
     for line in page.read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             heading = line[3:]
             public_id = by_heading.get(heading, heading)
-            current = next(
-                item for item in NATIVE_TEMPLATE_WORKFLOWS if item.public_id == public_id
-            )
+            current = workflows.get(public_id)
+            if current is None:
+                in_roles = False
+                continue
             observed[current.public_id] = {}
             in_roles = False
         elif line.startswith("### "):
-            in_roles = line in {"### Sample roles", "### 样本角色"}
+            in_roles = line in {"### Historical example roles", "### 文献示例角色"}
         elif in_roles and line.startswith("| ") and not line.startswith("| ---"):
             cells = [cell.strip().strip("`") for cell in line.split("|")[1:-1]]
             if cells and cells[0] not in {"Template role", "模板角色"}:

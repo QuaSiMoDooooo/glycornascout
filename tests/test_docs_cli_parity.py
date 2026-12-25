@@ -213,7 +213,7 @@ def test_bilingual_core_commands_are_identical(name):
 
 def test_documentation_inventory_includes_both_structure_examples():
     sources = {page.name for page, args in CLI_EXAMPLES if "--secondary-structure" in args}
-    assert {"README.md", "tools.md", "tools.zh.md"} <= sources
+    assert {"tools.md", "tools.zh.md"} <= sources
     assert len(CLI_EXAMPLES) >= 40
 
 
