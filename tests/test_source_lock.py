@@ -128,9 +128,14 @@ def test_rpal_snapshot_archives_match_fixed_pages_root_urls() -> None:
         assert local_archive.stat().st_size == archive["bytes"]
         assert _sha256(local_archive) == archive["sha256"]
 
-    for workflow in ("docs.yml", "publish.yml"):
-        text = (root / ".github/workflows" / workflow).read_text(encoding="utf-8")
-        assert "scripts/prepare-pages-transaction.py" in text
+    docs_text = (root / ".github/workflows/docs.yml").read_text(encoding="utf-8")
+    publish_text = (root / ".github/workflows/publish.yml").read_text(encoding="utf-8")
+    assert "scripts/prepare-pages-transaction.py" in docs_text
+    assert "--mode dev" in docs_text
+    assert "--mode stable" in docs_text
+    assert "scripts/dispatch-pages-release.py" in publish_text
+    assert "--workflow docs.yml" in publish_text
+    for text in (docs_text, publish_text):
         assert "scripts/publish-pages-root-assets.py" not in text
         assert "scripts/publish-release-pages-assets.py" not in text
 
