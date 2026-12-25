@@ -17,8 +17,8 @@ The package combines:
 ## Install and verify
 
 GitHub Releases is the official wheel distribution channel. The current
-release candidate is `v0.1.1`; until it is published, build the preview wheel from a
-source checkout:
+release candidate is `v0.1.1`. If the `v0.1.1` Release has not been published
+yet, build the preview wheel from a source checkout:
 
 ```bash
 git clone https://github.com/QuaSiMoDooooo/glycornascout.git
@@ -33,7 +33,7 @@ glycornascout doctor --json
 Earlier `0.1.0` preview wheels under Pages used a 12-workflow revision and are
 not the current candidate.
 
-After publication, download the wheel from
+When the `v0.1.1` Release is available, download the wheel from
 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
 install it directly. See [Installation](installation.md) for both routes.
 
