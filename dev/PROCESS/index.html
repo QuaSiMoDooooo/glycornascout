@@ -1969,6 +1969,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="2026-12-25T15:50:00+08:00 - Repair stable GitHub Pages deployment identity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deployment-verification-and-ci-contract-follow-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deployment verification and CI contract follow-up
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2495,6 +2512,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="2026-12-25T15:50:00+08:00 - Repair stable GitHub Pages deployment identity">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#deployment-verification-and-ci-contract-follow-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deployment verification and CI contract follow-up
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3802,6 +3836,11 @@ remaining boundary.</p>
 <li>Public verification: <code>scripts/verify-public-pages.py</code> now compares no-cache public responses for <code>versions.json</code> and the exported bilingual channel pages byte-for-byte with <code>.pages-artifact</code>, failing the Documentation run if GitHub still serves older bytes. <code>scripts/dispatch-pages-release.py</code> dispatches and awaits the exact <code>release/pages</code> run and fails on a non-success conclusion.</li>
 <li>Targeted validation: <code>pytest -q -o addopts= tests/test_release_workflows.py tests/test_docs_i18n.py tests/test_docs_public_contract.py -k "not wheel_gate_smoke_executes_public_contract_against_installed_catalog"</code> exited 0 (<code>96 passed, 1 deselected</code>; the unchanged installed-wheel smoke is retained for release CI). Ruff check and format checks exited 0 for all six task-owned Python files; mypy exited 0 for all three task-owned release scripts. <code>mkdocs build --strict</code>, <code>verify-docs-i18n.py</code> (36 bilingual pages, 5,639 internal links), <code>verify-versioned-docs.py</code> (<code>dev</code>, <code>0.1.1</code>, <code>latest</code>), <code>check-release-metadata.py</code> and <code>check-release-distribution.py --mode staging --site site</code> all exited 0. <code>git diff --check</code> exited 0.</li>
 <li>Scope: no FASTQ analysis, reference download/rebuild, package version change, PyPI/TestPyPI/Bioconda publication, formal Web/MongoDB/reference modification, or tag/Release rewrite occurred. The tag remains <code>v0.1.1</code> -&gt; <code>19bd7e24d3d215db6e266361413a5a1da710d702</code>.</li>
+</ul>
+<h3 id="deployment-verification-and-ci-contract-follow-up">Deployment verification and CI contract follow-up<a class="headerlink" href="#deployment-verification-and-ci-contract-follow-up" title="Permanent link">&para;</a></h3>
+<ul>
+<li>After <code>ac673c7</code> was fast-forwarded to remote <code>main</code>, Documentation run <code>51750409571</code> completed <code>success</code> (including <code>Verify deployed Pages site matches exported artifact</code>) and advanced <code>gh-pages</code> to <code>c7a33b89df34d012bfab120a9c45b6b13d3906c9</code>. Public no-cache checks then returned <code>versions.json</code> with only <code>dev</code> and <code>0.1.1</code>/<code>latest</code>, HTTP 200 for <code>/0.1.1/</code> and <code>/latest/</code>, HTTP 404 for <code>/0.1.0/</code>, and HTTP 200 bilingual installation, General Pipeline and Auto-build pages; the bilingual installation pages contain <code>gh release download v0.1.1</code>, <code>glycornascout-0.1.1</code> assets and <code>SHA256SUMS</code>, with no <code>尚未发布</code>, <code>not yet published</code> or <code>0.1.0</code> download entry.</li>
+<li>CI run <code>51750409459</code> failed at <code>tests/test_source_lock.py::test_rpal_snapshot_archives_match_fixed_pages_root_urls</code> because the test still required <code>publish.yml</code> itself to invoke <code>scripts/prepare-pages-transaction.py</code>. The test now verifies the intended split contract: <code>docs.yml</code> contains both <code>--mode dev</code> and <code>--mode stable</code> calls to <code>scripts/prepare-pages-transaction.py</code>, while <code>publish.yml</code> invokes <code>scripts/dispatch-pages-release.py</code> with <code>--workflow docs.yml</code>; both continue to forbid the retired direct Pages-root asset publishers. The focused regression plus release/docs contract tests exited 0 (<code>97 passed, 1 deselected</code>), and Ruff check/format plus <code>git diff --check</code> exited 0.</li>
 </ul>
 
 
