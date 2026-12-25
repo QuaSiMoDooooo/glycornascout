@@ -2010,6 +2010,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-25t2242000800-align-documentation-contract-tests-after-public-guide-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T22:42:00+08:00 - Align documentation contract tests after public guide revision
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2570,6 +2581,17 @@
     <span class="md-ellipsis">
       
         2026-12-25T22:05:43+08:00 - Third-party public documentation review follow-up
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-25t2242000800-align-documentation-contract-tests-after-public-guide-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T22:42:00+08:00 - Align documentation contract tests after public guide revision
       
     </span>
   </a>
@@ -3899,6 +3921,12 @@ remaining boundary.</p>
 <li>A final example review caught that the General Pipeline YAML still set <code>execute: false</code> before showing the plain <code>identify</code> command. Both language pages now use <code>execute: true</code> and state that <code>--dry-run</code> forces planning for the first command while the second command runs the analysis.</li>
 <li>Validation: <code>mkdocs build --strict</code> exit 0; <code>scripts/verify-docs-i18n.py</code> exit 0 (<code>36</code> pages and <code>5691</code> internal links); <code>scripts/verify-versioned-docs.py</code> exit 0 (<code>dev</code>, <code>0.1.1</code>, <code>latest</code>); <code>scripts/check-release-distribution.py --mode staging --site site</code> exit 0; <code>scripts/render-contract-docs.py</code> output matched <code>docs/parameters.md</code> byte-for-byte; <code>pytest -q -o addopts= tests/test_docs_i18n.py tests/test_docs_public_contract.py</code> exit 0 (<code>42 passed</code>); rendered anchor/example assertion exit 0; <code>git diff --check</code> exit 0; git-hygiene candidate audit exit 0.</li>
 <li>Human-readable review checklist and commands: <code>audit-receipts/public-docs-third-party-review-20261225.md</code>. No FASTQ, reference download, Auto-build, wheel gate, scientific execution, push, tag, GitHub Release, Pages deployment, PyPI/TestPyPI/Bioconda publication, formal Web/MongoDB/reference change or version-route change occurred.</li>
+</ul>
+<h2 id="2026-12-25t2242000800-align-documentation-contract-tests-after-public-guide-revision">2026-12-25T22:42:00+08:00 - Align documentation contract tests after public guide revision<a class="headerlink" href="#2026-12-25t2242000800-align-documentation-contract-tests-after-public-guide-revision" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Pushed the three accepted documentation commits <code>b0359d7</code>, <code>d09ab58</code>, and <code>5da5161</code> to remote <code>main</code>; Documentation run <code>51800730848</code> (run 40, attempt 1) completed <code>success</code>, deployed <code>gh-pages</code> <code>e276206afbe082963f69d481b8c8e183aea1b002</code>, and the public site retained <code>dev</code> plus <code>0.1.1</code>/<code>latest</code>. Public dev checks returned HTTP 200 for bilingual installation and quick-start pages, confirmed the <code>v0.1.1</code>/<code>SHA256SUMS</code>/<code>bootstrap</code>/<code>doctor</code> guidance, and confirmed the General Pipeline <code>execute: true</code> examples.</li>
+<li>CI run <code>51800730880</code> (run 39, attempt 1) then failed on four documentation contract assertions: README no longer duplicates the wheel platform tag, README no longer duplicates the secondary-structure CLI example, and the parameters test treated new narrative headings as workflow names while still looking for the retired <code>Sample roles</code> heading. Updated only <code>tests/test_distribution.py</code>, <code>tests/test_docs_cli_parity.py</code>, and <code>tests/test_public_contract_sanitization.py</code> so the tests keep validating platform requirements, bilingual tool examples, all 12 workflow role tables, and the new historical-example-role headings without requiring removed README duplication.</li>
+<li>Targeted validation: <code>pytest -q -o addopts=</code> for those three tests exited 0 (<code>4 passed</code>). No FASTQ, reference download, Auto-build, wheel gate, package runtime, tag, GitHub Release, PyPI/TestPyPI/Bioconda, or formal Web/MongoDB/reference change occurred.</li>
 </ul>
 
 
