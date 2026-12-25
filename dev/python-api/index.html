@@ -4051,6 +4051,9 @@
 
 
 <h1 id="python-api">Python API<a class="headerlink" href="#python-api" title="Permanent link">&para;</a></h1>
+<p>Use the Python API to integrate GlycoRNAScout into scripts, notebooks, and
+automation. Use the <a href="../cli/">CLI</a> for shell commands and
+<a href="../tools/">Tools</a> for downstream analysis of a completed result.</p>
 <h2 id="create-a-client">Create a client<a class="headerlink" href="#create-a-client" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glycornascout</span><span class="w"> </span><span class="kn">import</span> <span class="n">GlycoRNAScout</span>
 
@@ -4061,7 +4064,7 @@ a Web application checkout or pipeline path. Passing a <code>RuntimePaths</code>
 an external development root remains available for package development, but it
 is not part of the third-party installation workflow.</p>
 <h2 id="packaged-example">Packaged example<a class="headerlink" href="#packaged-example" title="Permanent link">&para;</a></h2>
-<p><code>example()</code> materializes the checksum-pinned WGA public result from the wheel:</p>
+<p><code>example()</code> writes the packaged WGA public result into a new directory:</p>
 <div class="highlight"><pre><span></span><code><span class="n">root</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="s2">"quickstart-result"</span><span class="p">)</span>
 <span class="n">repository</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">repository</span><span class="o">.</span><span class="n">candidates</span><span class="p">())</span> <span class="o">==</span> <span class="mi">39</span>

@@ -1795,9 +1795,12 @@
 
 
 <h1 id="general-pipeline">General Pipeline<a class="headerlink" href="#general-pipeline" title="Permanent link">&para;</a></h1>
-<p>General Pipeline 是面向富集比较和丰度检出的 RNA-level 独立入口。它使用
-rPAL 来源参考合同，支持 7 个核心物种，不依赖 Web 应用、MongoDB 或
-GlycoRNA RT-stop mapping 的人类专用参考。</p>
+<p>需要 RNA 级富集比较或 Input-only 丰度分析，并能提供符合 rPAL 来源角色要求的参考
+时，可使用 General Pipeline。若实验对应某篇文献的特定捕获设计，请从
+<a href="../">流程选择指南</a>选择 12 套文献流程之一。</p>
+<p>请选择分析模式，并提供 FASTQ 与兼容参考。General Pipeline 支持七个核心物种；其他
+物种的 Ensembl 参考选项见
+<a href="../../reference-auto-build/#ensembl">非核心物种流程</a>。</p>
 <h2 id="_1">分析模式<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>enrichment_comparison</code>（默认）：每个实验组必须同时提供 <code>input</code> 和
@@ -1834,7 +1837,7 @@ GlycoRNA RT-stop mapping 的人类专用参考。</p>
 <span class="w">    </span><span class="nt">fastq1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/fastq/enriched-1_R1.fastq.gz</span>
 <span class="nt">output_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/results/general-enrichment</span>
 <span class="nt">threads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
-<span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <p>默认模式是 <code>enrichment_comparison</code>。进行丰度检出时设置
 <code>quantification_mode: abundance_detection</code>，并只提供 <code>input</code> 文库。</p>
@@ -1842,8 +1845,10 @@ GlycoRNA RT-stop mapping 的人类专用参考。</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>general.yml<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>general.yml
 </code></pre></div>
-<p>dry-run 只写入 <code>config.json</code> 和 <code>effective.json</code>。只有在科学合同未变化时，
-才可在同一目录正式执行；任一输入、参考、流程或参数变化都必须使用新目录。</p>
+<p>首条命令带有 <code>--dry-run</code>，即使 YAML 中设置了 <code>execute: true</code>，也只写入
+<code>config.json</code> 和 <code>effective.json</code>。次条命令不带 <code>--dry-run</code>，会正式执行分析。
+只有在分析设置未变化时，才可在同一目录正式执行；任一输入、参考、流程或参数变化
+都必须使用新目录。</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glycornascout</span><span class="w"> </span><span class="kn">import</span> <span class="n">GlycoRNAScout</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GlycoRNAScout</span><span class="p">()</span>

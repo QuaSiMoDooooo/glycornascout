@@ -1882,15 +1882,10 @@
 
 <h1 id="release-process">Release process<a class="headerlink" href="#release-process" title="Permanent link">&para;</a></h1>
 <h2 id="distribution-channels">Distribution channels<a class="headerlink" href="#distribution-channels" title="Permanent link">&para;</a></h2>
-<p>GitHub Releases is the only official package distribution channel. A release
-provides the versioned wheel, source distribution, <code>SHA256SUMS</code>, release notes,
-and a JSON receipt bound to the source commit. GitHub Pages hosts the English
-and Chinese documentation only.</p>
-<p>PyPI, TestPyPI, and Bioconda are not package distribution or publication
-targets. The repository contains no Bioconda recipe, and no workflow, tag,
-branch, manual dispatch, or reusable workflow calls a PyPI upload action or
-builds a Bioconda package. Historical process logs retain their original
-wording.</p>
+<p>Download the wheel, source archive, and checksum files from
+<a href="https://github.com/QuaSiMoDooooo/glycornascout/releases">GitHub Releases</a>.
+Follow the <a href="../installation/">installation guide</a> to verify the files and install
+the package. GitHub Pages hosts the English and Chinese documentation.</p>
 <h2 id="version-policy">Version policy<a class="headerlink" href="#version-policy" title="Permanent link">&para;</a></h2>
 <p>The package uses PEP 440 and Semantic Versioning:</p>
 <ul>
@@ -2014,44 +2009,13 @@ installation command. A changed receipt, source commit, tag, filename, metadata
 field, or source Python requirement fails before an output directory is
 published.</p>
 <h2 id="documentation-channels">Documentation channels<a class="headerlink" href="#documentation-channels" title="Permanent link">&para;</a></h2>
-<ul>
-<li><code>dev</code> follows <code>main</code> and contains preview documentation.</li>
-<li>A stable version and <code>latest</code> are updated only after the matching GitHub
-  Release job succeeds for the exact tag commit and the Documentation workflow
-  on the unique <code>release/pages</code> dispatch commit completes its public-site
-  verification.</li>
-<li>Both channels contain English pages at their root and Chinese pages under
-  <code>/zh/</code>.</li>
-<li><code>scripts/verify-pages-install-links.py</code> rejects retired Pages wheel locations,
-  PyPI locations, and bare PyPI install commands from every channel rebuilt by
-  the current transaction. A <code>dev</code> transaction strictly checks <code>dev</code> while
-  preserving inherited stable channels; a stable transaction strictly checks
-  <code>0.1.1</code> and <code>latest</code>, removes retired numeric version channels such as
-  <code>0.1.0</code> from the public Pages tree and index, preserves inherited <code>dev</code>, and
-  keeps older releases in Git history. Every remaining channel must still
-  expose its English and Chinese entry and installation pages.</li>
-</ul>
-<p>This selective check allows the current mixed Pages history to migrate without
-one deployment rejecting the other channels it did not rebuild. Updating <code>dev</code>
-keeps the existing stable entry points until the release transaction updates
-them; updating the stable channels keeps the inherited <code>dev</code> entry points.</p>
-<p>If GitHub Release publication succeeds but <code>docs-release</code> or the dispatched
-Documentation workflow fails, rerun the failed job or rerun the tag workflow
-for the same commit. Each dispatch advances <code>release/pages</code> to a new commit
-whose tree is the exact release tag, so the retry receives a new Pages
-deployment identity. The release job verifies and reuses the already public,
-digest-matching assets without uploading replacements; the stable Pages
-transaction then retries the single non-force Pages push. Do not delete or
-recreate the Release, create a second version, or force-push <code>gh-pages</code> for a
-Pages-only retry.</p>
-<p>Older <code>0.1.0</code> preview wheels stored in the durable Pages history came from an
-earlier 12-workflow revision and carried old bundled motif resources. The new
-documentation no longer links to them, and the stable Pages transaction removes
-the retired <code>0.1.0</code> version channel from the public version index. Users who
-installed such a wheel should reinstall the <code>v0.1.1</code> GitHub Release asset and
-verify that
-<code>glycornascout catalog --json</code> reports 13 public workflows including
-<code>General Pipeline</code>.</p>
+<p>Use <code>0.1.1</code> or <code>latest</code> for the current release, and <code>dev</code> for previews from
+<code>main</code>. Each channel has English pages at its root and Chinese pages under
+<code>/zh/</code>. Stable documentation follows the matching GitHub Release after the
+public site check succeeds.</p>
+<p>If you installed a preview wheel, install the <code>v0.1.1</code> GitHub Release wheel.
+Run <code>glycornascout catalog --json</code> to check for 13 workflows, including
+General Pipeline.</p>
 <h2 id="versioned-documentation-gate">Versioned documentation gate<a class="headerlink" href="#versioned-documentation-gate" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>scripts/verify-versioned-docs.py
 </code></pre></div>

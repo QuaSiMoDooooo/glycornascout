@@ -1599,7 +1599,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        选择规则
+        流程名称
       
     </span>
   </a>
@@ -1608,6 +1608,17 @@
       
         <li class="md-nav__item">
   <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        选择规则
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         核心物种
@@ -1638,7 +1649,16 @@
 
 
 <h1 id="_1">分析流程选择<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>12 套流程对应不同的实验问题。应根据捕获化学、比较设计和原生证据单位选择流程。</p>
+<p>先看实验问题。新的 RNA 级富集或丰度研究可使用 General Pipeline；实验对应某篇文献的
+捕获方法和原生证据模型时，从 12 套文献流程中选择。</p>
+<ul>
+<li><strong>General Pipeline</strong> 可在 <code>enrichment_comparison</code> 模式下比较 <code>input</code> 与
+  <code>enriched</code> 文库，也可在 <code>abundance_detection</code> 模式下测量 Input 文库的 RNA
+  丰度。默认预处理不裁剪，也不捕获 UMI。见
+  <a href="general-pipeline/">General Pipeline</a>。</li>
+<li><strong>文献流程</strong>保留各自的预处理、归一化、统计方法和证据单位。可在下表选择。</li>
+</ul>
+<p><a id="workflow-table"></a></p>
 <table>
 <thead>
 <tr>
@@ -1649,6 +1669,12 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="general-pipeline/">General Pipeline</a></td>
+<td>RNA</td>
+<td>RNA 级富集或丰度</td>
+<td>Input/Enriched Fisher/BH 比较，或 Input-only 丰度</td>
+</tr>
 <tr>
 <td><a href="glycorna-rt-stop-mapping/">GlycoRNA RT-stop mapping</a></td>
 <td>site</td>
@@ -1723,22 +1749,31 @@
 </tr>
 </tbody>
 </table>
-<h2 id="_2">选择规则<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p><a id="workflow-names"></a></p>
+<h2 id="_2">流程名称<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p><code>glycornascout catalog --json</code> 会列出每个流程稳定的 <code>public_id</code> 和便于阅读的
+<code>display_name</code>。命令行 <code>--workflow</code> 和 YAML 的 <code>workflow</code> 均可填写任一完整值；
+运行记录使用公开 ID。例如 <code>MERR-HRP-seq</code> 是公开 ID，<code>MERR HRP-seq</code> 是显示名称。</p>
+<p><a id="selection-rules"></a></p>
+<h2 id="_3">选择规则<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <ol>
 <li>按捕获方法选择流程，不只按测序平台。</li>
 <li>保留原生条件和匹配对照。</li>
 <li>仅当实验支持 RT-stop 位点证据时使用 GlycoRNA RT-stop mapping。</li>
 <li>使用 RNA 级流程获得 gene、transcript 或精确序列证据。</li>
-<li>原生方法在 cohort 内归一化或比较时，保持 cohort 分开。</li>
+<li>原生方法在组内归一化或比较时，保持各组分开。</li>
 </ol>
-<h2 id="_3">核心物种<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>wheel 内规划合同覆盖：</p>
+<p><a id="core-species"></a></p>
+<h2 id="_4">核心物种<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>12 套文献流程为以下七个核心物种提供规划：</p>
 <p><code>human</code>、<code>mouse</code>、<code>rat</code>、<code>zebrafish</code>、<code>fruit-fly</code>、<code>yeast</code>、<code>arabidopsis</code>。</p>
-<p>因此，12 套流程共有 84 个核心流程/物种规划组合。准确 assembly 与来源角色矩阵见
+<p>因此，12 套文献流程共有 84 个核心流程/物种组合；General Pipeline 增加同一组七个
+核心物种，13 个公开流程合计 91 个组合。准确 assembly 与来源角色矩阵见
 <a href="../support-matrix/">支持物种与数据源</a>。</p>
-<p>其他物种使用 <code>custom</code> 或 <code>auto-build</code>。Surface-FISHseq、MERR HRP-seq、
-AMOUR、SCOOPS-seq 和 GalNAz-ONT glycoRNA profiling 可从官方 Ensembl
-元数据规划非核心参考。跨数据库流程在同一非核心物种下需要完整显式来源 YAML。</p>
+<p>其他物种使用 <code>custom</code> 或 <code>auto-build</code>。General Pipeline、Surface-FISHseq、
+MERR HRP-seq、AMOUR、SCOOPS-seq 和 GalNAz-ONT glycoRNA profiling 可从官方
+Ensembl 元数据规划非核心参考。跨数据库流程在同一非核心物种下需要完整显式来源
+YAML。</p>
 
 
 

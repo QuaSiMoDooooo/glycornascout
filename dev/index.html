@@ -359,10 +359,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#install-and-verify" class="md-nav__link">
+  <a href="#start-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install and verify
+        Start here
       
     </span>
   </a>
@@ -370,10 +370,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#explore-the-package" class="md-nav__link">
+  <a href="#workflows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Explore the package
+        Workflows
       
     </span>
   </a>
@@ -381,10 +381,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#main-capabilities" class="md-nav__link">
+  <a href="#references-and-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Main capabilities
+        References and results
       
     </span>
   </a>
@@ -392,10 +392,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-and-reproducibility" class="md-nav__link">
+  <a href="#tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data and reproducibility
+        Tools
       
     </span>
   </a>
@@ -403,21 +403,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
+  <a href="#help" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#documentation-channels" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Documentation channels
+        Help
       
     </span>
   </a>
@@ -1703,10 +1692,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#install-and-verify" class="md-nav__link">
+  <a href="#start-here" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Install and verify
+        Start here
       
     </span>
   </a>
@@ -1714,10 +1703,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#explore-the-package" class="md-nav__link">
+  <a href="#workflows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Explore the package
+        Workflows
       
     </span>
   </a>
@@ -1725,10 +1714,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#main-capabilities" class="md-nav__link">
+  <a href="#references-and-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Main capabilities
+        References and results
       
     </span>
   </a>
@@ -1736,10 +1725,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-and-reproducibility" class="md-nav__link">
+  <a href="#tools" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data and reproducibility
+        Tools
       
     </span>
   </a>
@@ -1747,21 +1736,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#troubleshooting" class="md-nav__link">
+  <a href="#help" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Troubleshooting
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#documentation-channels" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Documentation channels
+        Help
       
     </span>
   </a>
@@ -1789,125 +1767,62 @@
 
 
 <h1 id="glycornascout">GlycoRNAScout<a class="headerlink" href="#glycornascout" title="Permanent link">&para;</a></h1>
-<p>GlycoRNAScout is a standalone Python distribution for twelve literature
-workflows and General Pipeline (13 public workflows) for glycoRNA,
-cell-surface RNA and ER-RNA analysis. It runs from a wheel without a
-Web application checkout, MongoDB or an adjacent pipeline tree.</p>
-<p>The package combines:</p>
-<ul>
-<li>a documented command-line interface;</li>
-<li>a typed Python API;</li>
-<li>packaged native workflow templates and reference compilers;</li>
-<li>reproducible reference auto-build;</li>
-<li>BLAST, RNA secondary-structure and motif analysis;</li>
-<li>result export with a stable public workflow contract.</li>
-</ul>
-<h2 id="install-and-verify">Install and verify<a class="headerlink" href="#install-and-verify" title="Permanent link">&para;</a></h2>
-<p>GitHub Releases is the official wheel distribution channel. The current
-official release is <code>v0.1.1</code>. Download the wheel, sdist, checksum manifest,
-and source-bound release receipt from GitHub Releases, verify them, and install
-the wheel:</p>
-<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--repo<span class="w"> </span>QuaSiMoDooooo/glycornascout<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1.tar.gz<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-release-receipt.json
-sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
-glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
+<p>GlycoRNAScout analyzes glycoRNA, cell-surface RNA, and ER-RNA sequencing data
+from FASTQ files through the CLI or Python API. Use General Pipeline for
+RNA-level enrichment or abundance studies, or choose one of 12 published
+workflows for its native experimental design and evidence model.</p>
+<p>GlycoRNAScout runs on Linux x86-64 with glibc 2.39 or newer and Python 3.11
+through 3.13. Install the <code>v0.1.1</code> wheel from GitHub Releases. The
+<a href="installation/">installation guide</a> covers the download, optional checksum
+verification, <code>bootstrap</code>, and <code>doctor</code>.</p>
+<p><a id="install-and-verify"></a></p>
+<h2 id="start-here">Start here<a class="headerlink" href="#start-here" title="Permanent link">&para;</a></h2>
+<p>After installation, verify the wheel and read a packaged result without FASTQ
+files, reference downloads, or native tools:</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>example<span class="w"> </span>--out<span class="w"> </span>quickstart-result
+glycornascout<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--kind<span class="w"> </span>candidates<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>quickstart-candidates.tsv
 </code></pre></div>
-<p>See <a href="installation/">Installation</a> for platform requirements, optional Motif
-resources, and runtime preparation.</p>
-<p>The first bootstrap prepares native programs and R libraries in an isolated
-prefix. Later runs can reuse a complete prefix with
-<code>glycornascout bootstrap --offline --execute</code>.</p>
-<h2 id="explore-the-package">Explore the package<a class="headerlink" href="#explore-the-package" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>site
-glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>rna<span class="w"> </span>--json
-glycornascout<span class="w"> </span>--help
-</code></pre></div>
-<p>Start with <a href="installation/">Installation</a> and <a href="quickstart/">Quick start</a>.
-Use the <a href="workflows/">workflow selection guide</a> to match the workflow to
-the capture chemistry and native evidence unit.</p>
-<h2 id="main-capabilities">Main capabilities<a class="headerlink" href="#main-capabilities" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Capability</th>
-<th>Entry point</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Full FASTQ identification</td>
-<td><code>glycornascout identify</code> / <code>GlycoRNAScout.identify()</code></td>
-</tr>
-<tr>
-<td>Reference planning and auto-build</td>
-<td><code>glycornascout reference</code> / <code>reference_build()</code></td>
-</tr>
-<tr>
-<td>Result export</td>
-<td><code>glycornascout export</code> / <code>export()</code></td>
-</tr>
-<tr>
-<td>BLAST</td>
-<td><code>glycornascout tool --blast</code> / <code>blast()</code></td>
-</tr>
-<tr>
-<td>RNA secondary structure</td>
-<td><code>glycornascout tool --secondary-structure</code> / <code>secondary_structure()</code></td>
-</tr>
-<tr>
-<td>Site-level and RNA-level motif analysis</td>
-<td><code>glycornascout tool --motif</code> / <code>motif()</code></td>
-</tr>
-<tr>
-<td>Optional CISBP-RNA motif library preparation</td>
-<td><code>glycornascout motif-library prepare</code> / <code>prepare_motif_library()</code></td>
-</tr>
-<tr>
-<td>Runtime diagnosis</td>
-<td><code>glycornascout doctor</code> / <code>doctor()</code></td>
-</tr>
-</tbody>
-</table>
-<p>The native workflow registry is pinned in the wheel. Planning is separated from
-execution: dry-run writes only <code>config.json</code> and <code>effective.json</code>, while an
-executing command verifies inputs and runtime dependencies before creating or
-publishing the declared output.</p>
-<h2 id="data-and-reproducibility">Data and reproducibility<a class="headerlink" href="#data-and-reproducibility" title="Permanent link">&para;</a></h2>
-<p>Reference plans bind workflow, species, assembly, database release, source
-identity, file role and checksum. Downloaded originals, compiled references and
-the public ZIP have separate identities. Source caches are reused only when
-their origin and observed checksum still match.</p>
-<p>Auto-build planning covers all twelve workflows for human, mouse, rat,
-zebrafish, fruit-fly, yeast and Arabidopsis. Non-core species are supported
-through official Ensembl planning for the five Ensembl-only workflows, or
-through a complete explicit source YAML for cross-database workflows.</p>
-<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
-<p>Use <a href="troubleshooting/">Troubleshooting</a> for:</p>
+<p>The export contains 39 candidates from the real WGA public result. The
+<a href="quickstart/">quick start</a> then walks through workflow selection, reference
+preparation, <code>analysis.yml</code>, <code>identify</code>, result export, and downstream tools.</p>
+<p><a id="explore-the-package"></a>
+<a id="main-capabilities"></a></p>
+<h2 id="workflows">Workflows<a class="headerlink" href="#workflows" title="Permanent link">&para;</a></h2>
 <ul>
-<li>a missing bootstrap solver;</li>
-<li>failed or interrupted downloads;</li>
-<li>native-tool version mismatches;</li>
-<li>invalid explicit runtimes;</li>
-<li>offline planning and cache errors;</li>
-<li>output directories left by failed or interrupted runs.</li>
+<li><a href="workflows/general-pipeline/">General Pipeline</a> supports RNA-level
+  enrichment comparisons between <code>input</code> and <code>enriched</code> libraries and
+  Input-only abundance detection. Its default preprocessing performs no
+  trimming or UMI capture.</li>
+<li>The 12 literature workflows preserve the capture design, normalization, and
+  statistical evidence of their source methods. See the
+  <a href="workflows/">workflow selection guide</a>.</li>
 </ul>
-<h2 id="documentation-channels">Documentation channels<a class="headerlink" href="#documentation-channels" title="Permanent link">&para;</a></h2>
-<p>The public documentation keeps three distinct channels:</p>
-<ul>
-<li><a href="https://quasimodooooo.github.io/glycornascout/latest/">latest</a> follows the
-  latest published GitHub Release;</li>
-<li><a href="https://quasimodooooo.github.io/glycornascout/dev/">dev</a> is the preview
-  built from the <code>main</code> branch;</li>
-<li><code>/&lt;version&gt;/</code> is the immutable page set for its matching published release.</li>
-</ul>
-<p>The root site redirects to <code>latest</code>. Chinese pages use the same channel under
-<code>/zh/</code>, so the release and preview URLs have matching bilingual routes.</p>
+<p><code>glycornascout catalog --json</code> reports each workflow's stable <code>public_id</code> and
+human-readable <code>display_name</code>. The CLI <code>--workflow</code> option and the YAML
+<code>workflow</code> field accept either exact value.</p>
+<p><a id="data-and-reproducibility"></a></p>
+<h2 id="references-and-results">References and results<a class="headerlink" href="#references-and-results" title="Permanent link">&para;</a></h2>
+<p>Build a source-only reference with <code>glycornascout reference --build</code>, or use a
+compatible local <code>custom</code> root or bundle. Completed runs provide candidate and
+evidence tables, QC, RNA annotations, an RNA distribution, an HTML report, and
+native results. Use <code>glycornascout export</code> to create stable TSV or JSON
+downloads.</p>
+<h2 id="tools">Tools<a class="headerlink" href="#tools" title="Permanent link">&para;</a></h2>
+<p>Run BLAST, RNA secondary-structure comparison, and site- or RNA-level motif
+analysis from completed results. The <a href="tools/">Tools guide</a> covers input
+selection and output files, including local preparation of the optional
+CISBP-RNA 2.00 motif library. STREME-only analysis needs no motif library.</p>
+<p><a id="troubleshooting"></a>
+<a id="documentation-channels"></a></p>
+<h2 id="help">Help<a class="headerlink" href="#help" title="Permanent link">&para;</a></h2>
+<p>Use <a href="troubleshooting/">Troubleshooting</a> for bootstrap, runtime, download,
+reference-validation, output-directory, and result-opening errors.</p>
+<p>The public site keeps a <code>latest</code> channel for the current GitHub Release and a
+<code>dev</code> preview from the main branch. Each channel has matching English and
+Chinese pages.</p>
 
 
 

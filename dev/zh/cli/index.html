@@ -1859,26 +1859,19 @@
 
 
 <h1 id="_1">命令行<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>命令行适合 shell 脚本和可复现的单条命令。在 Python 代码中集成时使用
+<a href="../python-api/">Python API</a>；对已完成结果运行 BLAST、RNA 二级结构或 motif
+分析时使用<a href="../tools/">下游工具</a>。</p>
+<p>常用命令：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>--help
-glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
-glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
-glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
-glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>site<span class="w"> </span>--json
+glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 glycornascout<span class="w"> </span>example<span class="w"> </span>--out<span class="w"> </span>quickstart-result
 glycornascout<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span>--kind<span class="w"> </span>candidates<span class="w"> </span>--out<span class="w"> </span>quickstart-candidates.tsv
-glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span>--dry-run
-glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml<span class="w"> </span>--dry-run
-glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml<span class="w"> </span>--mode<span class="w"> </span>site<span class="w"> </span>--motif<span class="w"> </span>--motif-cohort<span class="w"> </span>H9
-glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human
-glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human<span class="w"> </span>--dry-run
-glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human<span class="w"> </span>--build<span class="w"> </span>--offline
-glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
-glycornascout<span class="w"> </span>tool<span class="w"> </span>--result<span class="w"> </span>results/wga-glycorna<span class="w"> </span>--rna-id<span class="w"> </span>URS000062D1CA_10090<span class="w"> </span>--blast<span class="w"> </span>--query<span class="w"> </span>query.fa<span class="w"> </span>--out<span class="w"> </span>blast-result
-glycornascout<span class="w"> </span>tool<span class="w"> </span>--site-result<span class="w"> </span>results/rt-stop-mapping<span class="w"> </span>--group<span class="w"> </span>H9<span class="w"> </span>--motif<span class="w"> </span>--out<span class="w"> </span>motif-result
-glycornascout<span class="w"> </span>tool<span class="w"> </span>--motif<span class="w"> </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--positive-fasta<span class="w"> </span>positive.fa<span class="w"> </span>--control-fasta<span class="w"> </span>control.fa<span class="w"> </span>--motif-annotations<span class="w"> </span>annotations.tsv<span class="w"> </span>--out<span class="w"> </span>rna-motif-result
+glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml
 </code></pre></div>
-<p>使用 <code>glycornascout &lt;command&gt; --help</code> 查看权威参数列表、当前默认值和约束。</p>
+<p>使用 <code>glycornascout &lt;command&gt; --help</code> 查看权威参数列表、当前默认值和约束；其余
+子命令见下文。</p>
 <h2 id="bootstrap">bootstrap<a class="headerlink" href="#bootstrap" title="Permanent link">&para;</a></h2>
 <p><code>bootstrap</code> 在专用 prefix 中准备外部原生程序和 R 库。默认 prefix 为
 <code>~/.local/share/glycornascout</code>；可通过 <code>--prefix</code> 或
@@ -1980,6 +1973,7 @@ candidate ID 未知、candidate 重复或路径越出任务目录时，命令会
 </ul>
 <p><code>--dry-run</code> 只校验选定输入形式并写入计划文件。它不准备输入、不选择结果 FASTA、
 不发现运行时，也不启动子进程。</p>
+<p>结果选择、输入文件和输出文件见<a href="../tools/">下游工具</a>。</p>
 <p>使用 <code>--motif</code> 时，默认 <code>--motif-mode site</code>。RNA 级分析要求
 <code>--motif-mode rna</code>、<code>--species</code>、<code>--positive-fasta</code> 和 <code>--control-fasta</code>。
 <code>--motif-annotations</code> 可选。位点级与 RNA 级输入形式互斥。<code>--motif-methods</code>

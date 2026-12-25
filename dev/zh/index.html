@@ -364,18 +364,7 @@
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        安装与检查
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#package" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        查看 package 能力
+        从这里开始
       
     </span>
   </a>
@@ -386,7 +375,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        主要能力
+        分析流程
       
     </span>
   </a>
@@ -397,7 +386,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        数据与可复现性
+        参考与结果
       
     </span>
   </a>
@@ -408,7 +397,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        故障排查
+        下游工具
       
     </span>
   </a>
@@ -419,7 +408,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        文档版本通道
+        获取帮助
       
     </span>
   </a>
@@ -1708,18 +1697,7 @@
   <a href="#_1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        安装与检查
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#package" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        查看 package 能力
+        从这里开始
       
     </span>
   </a>
@@ -1730,7 +1708,7 @@
   <a href="#_2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        主要能力
+        分析流程
       
     </span>
   </a>
@@ -1741,7 +1719,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        数据与可复现性
+        参考与结果
       
     </span>
   </a>
@@ -1752,7 +1730,7 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        故障排查
+        下游工具
       
     </span>
   </a>
@@ -1763,7 +1741,7 @@
   <a href="#_5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        文档版本通道
+        获取帮助
       
     </span>
   </a>
@@ -1791,114 +1769,51 @@
 
 
 <h1 id="glycornascout">GlycoRNAScout<a class="headerlink" href="#glycornascout" title="Permanent link">&para;</a></h1>
-<p>GlycoRNAScout 是可独立安装的 Python 发行包，提供 12 套文献流程与
-General Pipeline（共 13 个公开流程），覆盖 glycoRNA、细胞表面 RNA 和 ER-RNA 分析。它可直接从 wheel 运行，不依赖 Web
-应用源码、MongoDB 或相邻 pipeline 工作树。</p>
-<p>package 集成了：</p>
-<ul>
-<li>有完整说明的命令行接口；</li>
-<li>带类型标注的 Python API；</li>
-<li>随包交付的原生流程模板和参考编译器；</li>
-<li>可复现的参考数据 auto-build；</li>
-<li>BLAST、RNA 二级结构和 motif 分析；</li>
-<li>使用稳定公开流程合同的结果导出。</li>
-</ul>
-<h2 id="_1">安装与检查<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p>GitHub Releases 是正式 wheel 分发渠道。当前正式版本为 <code>v0.1.1</code>。从 GitHub Releases 下载 wheel、sdist、校验清单与源码绑定发布回执，校验后安装 wheel：</p>
-<div class="highlight"><pre><span></span><code>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>v0.1.1<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--repo<span class="w"> </span>QuaSiMoDooooo/glycornascout<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1.tar.gz<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--pattern<span class="w"> </span>glycornascout-0.1.1-release-receipt.json
-sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
-python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
-glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
+<p>GlycoRNAScout 通过命令行或 Python API，从 FASTQ 文件分析 glycoRNA、细胞表面 RNA
+和 ER-RNA。新的 RNA 级富集或丰度研究可使用 General Pipeline；需要特定文献实验设计
+及其原生统计证据时，可选用 12 套已发表流程。</p>
+<p>GlycoRNAScout 支持 Linux x86-64、glibc 2.39 或更新版本，以及 Python 3.11 至
+3.13。请从 GitHub Releases 安装 <code>v0.1.1</code> wheel。下载、可选校验、<code>bootstrap</code>
+和 <code>doctor</code> 步骤见<a href="installation/">安装</a>。</p>
+<p><a id="start"></a></p>
+<h2 id="_1">从这里开始<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p>安装后，无需 FASTQ、参考下载或原生工具，即可验证 wheel 并读取随包结果：</p>
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>example<span class="w"> </span>--out<span class="w"> </span>quickstart-result
+glycornascout<span class="w"> </span><span class="nb">export</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--kind<span class="w"> </span>candidates<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>quickstart-candidates.tsv
 </code></pre></div>
-<p>平台要求、可选 Motif 资源与运行环境准备见<a href="installation/">安装</a>。</p>
-<p>首次 bootstrap 会在隔离 prefix 中准备原生程序和 R 库。后续可在 prefix
-完整时执行 <code>glycornascout bootstrap --offline --execute</code> 离线复用。</p>
-<h2 id="package">查看 package 能力<a class="headerlink" href="#package" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>site
-glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>rna<span class="w"> </span>--json
-glycornascout<span class="w"> </span>--help
-</code></pre></div>
-<p>请从<a href="installation/">安装</a>和<a href="quickstart/">快速开始</a>开始。使用
-<a href="workflows/">流程选择指南</a>根据捕获化学和原生证据单位选择流程。</p>
-<h2 id="_2">主要能力<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>能力</th>
-<th>入口</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>完整 FASTQ 鉴定</td>
-<td><code>glycornascout identify</code> / <code>GlycoRNAScout.identify()</code></td>
-</tr>
-<tr>
-<td>参考规划与 auto-build</td>
-<td><code>glycornascout reference</code> / <code>reference_build()</code></td>
-</tr>
-<tr>
-<td>结果导出</td>
-<td><code>glycornascout export</code> / <code>export()</code></td>
-</tr>
-<tr>
-<td>BLAST</td>
-<td><code>glycornascout tool --blast</code> / <code>blast()</code></td>
-</tr>
-<tr>
-<td>RNA 二级结构</td>
-<td><code>glycornascout tool --secondary-structure</code> / <code>secondary_structure()</code></td>
-</tr>
-<tr>
-<td>位点级与 RNA 级 motif</td>
-<td><code>glycornascout tool --motif</code> / <code>motif()</code></td>
-</tr>
-<tr>
-<td>可选 CISBP-RNA motif 库准备</td>
-<td><code>glycornascout motif-library prepare</code> / <code>prepare_motif_library()</code></td>
-</tr>
-<tr>
-<td>运行环境诊断</td>
-<td><code>glycornascout doctor</code> / <code>doctor()</code></td>
-</tr>
-</tbody>
-</table>
-<p>原生流程注册表固定在 wheel 中。规划与执行严格分离：dry-run 只写入
-<code>config.json</code> 和 <code>effective.json</code>；执行命令会在创建或发布声明输出前完成输入和
-运行时依赖校验。</p>
-<h2 id="_3">数据与可复现性<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>参考计划绑定流程、物种、组装、数据库 release、来源标识、文件角色和校验值。
-原始下载、编译参考和公开 ZIP 分别具有独立身份。只有来源身份和实测 checksum
-仍然匹配时，才会复用来源缓存。</p>
-<p>Auto-build 规划覆盖 human、mouse、rat、zebrafish、fruit-fly、yeast 和
-Arabidopsis 上的全部 12 套流程。非核心物种可通过 5 套 Ensembl-only
-流程的官方 Ensembl 规划支持，或通过完整显式来源 YAML 支持跨数据库流程。</p>
-<h2 id="_4">故障排查<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p><a href="troubleshooting/">故障排查</a>包含：</p>
+<p>导出文件包含真实 WGA 公开结果中的 39 个候选。<a href="quickstart/">快速开始</a>继续介绍
+流程选择、参考准备、<code>analysis.yml</code>、<code>identify</code>、结果导出和下游工具。</p>
+<p><a id="workflows"></a>
+<a id="package"></a></p>
+<h2 id="_2">分析流程<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <ul>
-<li>bootstrap 求解器缺失；</li>
-<li>下载失败或中断；</li>
-<li>原生工具版本不匹配；</li>
-<li>显式运行时无效；</li>
-<li>离线规划与缓存错误；</li>
-<li>失败或中断运行留下的输出目录。</li>
+<li><a href="workflows/general-pipeline/">General Pipeline</a> 用于 <code>input</code> 与 <code>enriched</code>
+  文库之间的 RNA 级富集比较，也用于仅含 Input 文库的丰度检出。默认预处理不裁剪，
+  也不捕获 UMI。</li>
+<li>12 套文献流程保留各自来源方法的捕获设计、归一化和统计证据。见
+  <a href="workflows/">流程选择指南</a>。</li>
 </ul>
-<h2 id="_5">文档版本通道<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
-<p>公开文档保留三个明确通道：</p>
-<ul>
-<li><a href="https://quasimodooooo.github.io/glycornascout/latest/">latest</a> 跟随最新已公开的
-  GitHub Release；</li>
-<li><a href="https://quasimodooooo.github.io/glycornascout/dev/">dev</a> 是 <code>main</code> 分支的预览；</li>
-<li><code>/&lt;version&gt;/</code> 是与其对应已公开 Release 绑定且不可变的页面集合。</li>
-</ul>
-<p>站点根路径会重定向到 <code>latest</code>。中文页面使用同样的 <code>/zh/</code> 子路径，因此正式版本
-和开发预览都提供对应的中英文路由。</p>
+<p><code>glycornascout catalog --json</code> 会列出每个流程稳定的 <code>public_id</code> 和便于阅读的
+<code>display_name</code>。命令行 <code>--workflow</code> 和 YAML 的 <code>workflow</code> 均可填写任一完整值。</p>
+<p><a id="references-results"></a></p>
+<h2 id="_3">参考与结果<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>使用 <code>glycornascout reference --build</code> 构建 source-only 参考，或提供兼容的本地
+<code>custom</code> 根目录或 bundle。完成的任务提供候选表、证据表、QC、RNA 注释、RNA 分布、
+HTML 报告和原生结果。可用 <code>glycornascout export</code> 导出稳定的 TSV 或 JSON 文件。</p>
+<p><a id="tools"></a></p>
+<h2 id="_4">下游工具<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p>完成分析后，可运行 BLAST、RNA 二级结构比较，以及位点级或 RNA 级 motif 分析。
+<a href="tools/">下游工具</a>说明输入选择和输出文件，也说明如何在本地准备可选的
+CISBP-RNA 2.00 motif 库。仅运行 STREME 时不需要 motif 库。</p>
+<p><a id="help"></a></p>
+<h2 id="_5">获取帮助<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<p>bootstrap、运行环境、下载、参考校验、输出目录和结果读取问题见
+<a href="troubleshooting/">故障排查</a>。</p>
+<p>公开站点提供 <code>latest</code> 渠道，跟随当前 GitHub Release；<code>dev</code> 渠道展示 main 分支的
+预览。两个渠道都提供对应的中英文页面。</p>
 
 
 

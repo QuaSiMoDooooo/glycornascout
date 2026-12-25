@@ -1594,6 +1594,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#workflow-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Workflow names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#selection-rules" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1636,9 +1647,20 @@
 
 
 <h1 id="workflow-selection">Workflow selection<a class="headerlink" href="#workflow-selection" title="Permanent link">&para;</a></h1>
-<p>The twelve workflows answer different experimental questions. Select the
-workflow that matches the capture chemistry, comparison design and native
-evidence unit.</p>
+<p>Start with the experimental question. Use General Pipeline for new RNA-level
+enrichment or abundance studies, or select one of the 12 literature workflows
+when the experiment follows its published capture method and native evidence
+model.</p>
+<ul>
+<li><strong>General Pipeline</strong> compares <code>input</code> and <code>enriched</code> libraries in
+  <code>enrichment_comparison</code> mode, or measures RNA abundance in Input libraries
+  with <code>abundance_detection</code>. Its default preprocessing performs no trimming
+  and no UMI capture. See <a href="general-pipeline/">General Pipeline</a>.</li>
+<li><strong>Literature workflows</strong> preserve workflow-specific preprocessing,
+  normalization, statistics, and evidence units. Choose one from the table
+  below.</li>
+</ul>
+<p><a id="workflow-table"></a></p>
 <table>
 <thead>
 <tr>
@@ -1649,6 +1671,12 @@ evidence unit.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="general-pipeline/">General Pipeline</a></td>
+<td>RNA</td>
+<td>RNA-level enrichment or abundance</td>
+<td>Input/Enriched Fisher/BH comparison or Input-only abundance</td>
+</tr>
 <tr>
 <td><a href="glycorna-rt-stop-mapping/">GlycoRNA RT-stop mapping</a></td>
 <td>site</td>
@@ -1723,27 +1751,34 @@ evidence unit.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="workflow-names">Workflow names<a class="headerlink" href="#workflow-names" title="Permanent link">&para;</a></h2>
+<p><code>glycornascout catalog --json</code> reports both the stable <code>public_id</code> and the
+human-readable <code>display_name</code> for every workflow. The CLI <code>--workflow</code> option
+and the YAML <code>workflow</code> field accept either exact value. Run records use the
+public ID. For example, <code>MERR-HRP-seq</code> is the public ID and <code>MERR HRP-seq</code> is
+the display name.</p>
 <h2 id="selection-rules">Selection rules<a class="headerlink" href="#selection-rules" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Match the workflow to the capture method, not only to the sequencing
    platform.</li>
 <li>Preserve the native conditions and matched controls.</li>
-<li>Use GlycoRNA RT-stop mapping only when the experiment supports RT-stop site evidence.</li>
-<li>Use RNA-level workflows for gene, transcript or exact-sequence evidence.</li>
-<li>Keep cohorts separate when the native method performs within-cohort
+<li>Use GlycoRNA RT-stop mapping only when the experiment supports RT-stop site
+   evidence.</li>
+<li>Use RNA-level workflows for gene, transcript, or exact-sequence evidence.</li>
+<li>Keep groups separate when the native method performs within-group
    normalization or comparison.</li>
 </ol>
 <h2 id="core-species">Core species<a class="headerlink" href="#core-species" title="Permanent link">&para;</a></h2>
-<p>The wheel includes planning contracts for:</p>
-<p><code>human</code>, <code>mouse</code>, <code>rat</code>, <code>zebrafish</code>, <code>fruit-fly</code>, <code>yeast</code>,
-<code>arabidopsis</code>.</p>
-<p>All twelve workflows therefore have 84 core workflow/species planning
-combinations. The exact assembly and source-role matrix is maintained in
+<p>The 12 literature workflows have planning contracts for seven core species:</p>
+<p><code>human</code>, <code>mouse</code>, <code>rat</code>, <code>zebrafish</code>, <code>fruit-fly</code>, <code>yeast</code>, <code>arabidopsis</code>.</p>
+<p>This gives 84 core literature workflow/species combinations. General Pipeline
+adds the same seven core species, for 91 combinations across the 13 public
+workflows. The exact assembly and source-role matrix is in
 <a href="../support-matrix/">Supported species and sources</a>.</p>
-<p>Other species use <code>custom</code> or <code>auto-build</code>. Surface-FISHseq, MERR HRP-seq,
-AMOUR, SCOOPS-seq and GalNAz-ONT glycoRNA profiling can plan non-core
-references from official Ensembl metadata. Cross-database workflows require a
-complete explicit source YAML for non-core species.</p>
+<p>Other species use <code>custom</code> or <code>auto-build</code>. General Pipeline, Surface-FISHseq,
+MERR HRP-seq, AMOUR, SCOOPS-seq, and GalNAz-ONT glycoRNA profiling can plan
+non-core references from official Ensembl metadata. Cross-database workflows
+require a complete explicit source YAML for non-core species.</p>
 
 
 

@@ -1793,10 +1793,14 @@
 
 
 <h1 id="general-pipeline">General Pipeline<a class="headerlink" href="#general-pipeline" title="Permanent link">&para;</a></h1>
-<p>General Pipeline is the RNA-level entry for enrichment comparison and abundance
-detection. It uses the rPAL source reference contract and supports seven core
-species without relying on the Web application, MongoDB or the human-specific
-reference of GlycoRNA RT-stop mapping.</p>
+<p>Use General Pipeline when you need an RNA-level enrichment comparison or an
+Input-only abundance analysis and can supply a reference with the rPAL source
+roles. For a published capture-specific design, choose one of the 12 literature
+workflows in the <a href="../">selection guide</a>.</p>
+<p>Set the analysis mode and supply FASTQ files with a compatible reference.
+General Pipeline supports seven core species. See
+<a href="../../reference-auto-build/#ensembl-only-non-core-workflows">non-core species</a>
+for Ensembl-based reference options.</p>
 <h2 id="analysis-modes">Analysis modes<a class="headerlink" href="#analysis-modes" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>enrichment_comparison</code> (default): every experimental group must contain
@@ -1837,7 +1841,7 @@ strictly between 0 and 1.</p>
 <span class="w">    </span><span class="nt">fastq1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/fastq/enriched-1_R1.fastq.gz</span>
 <span class="nt">output_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/results/general-enrichment</span>
 <span class="nt">threads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
-<span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <p>The default mode is <code>enrichment_comparison</code>. For abundance detection, set
 <code>quantification_mode: abundance_detection</code> and supply only <code>input</code> libraries.</p>
@@ -1845,10 +1849,11 @@ strictly between 0 and 1.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>general.yml<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>general.yml
 </code></pre></div>
-<p>The dry run writes only <code>config.json</code> and <code>effective.json</code>. Reusing the same
-directory for execution is allowed only while the scientific contract is
-unchanged. A different input, reference, workflow or parameter requires a new
-directory.</p>
+<p>The first command forces a dry run and writes only <code>config.json</code> and
+<code>effective.json</code>, even when <code>execute: true</code> is set in the YAML. The second
+command omits <code>--dry-run</code> and runs the analysis. Reusing the same directory for
+execution is allowed only while the analysis settings are unchanged. A
+different input, reference, workflow or parameter requires a new directory.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glycornascout</span><span class="w"> </span><span class="kn">import</span> <span class="n">GlycoRNAScout</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GlycoRNAScout</span><span class="p">()</span>

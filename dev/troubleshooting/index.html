@@ -1196,10 +1196,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#explicit-runtime-is-invalid" class="md-nav__link">
+  <a href="#runtime-check-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Explicit runtime is invalid
+        Runtime check fails
       
     </span>
   </a>
@@ -1277,28 +1277,6 @@
     <span class="md-ellipsis">
       
         A moved or damaged result cannot be opened
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#a-pages-deployment-failed" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A Pages deployment failed
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#documentation-opens-the-wrong-language" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Documentation opens the wrong language
       
     </span>
   </a>
@@ -1848,10 +1826,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#explicit-runtime-is-invalid" class="md-nav__link">
+  <a href="#runtime-check-fails" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Explicit runtime is invalid
+        Runtime check fails
       
     </span>
   </a>
@@ -1936,28 +1914,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-pages-deployment-failed" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        A Pages deployment failed
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#documentation-opens-the-wrong-language" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Documentation opens the wrong language
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#report-an-issue" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1989,62 +1945,56 @@
 
 
 <h1 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h1>
-<p>Start with a machine-readable environment report:</p>
+<p>If an analysis cannot start, check the installed tools and resources:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>The command exits with status 1 if a required check fails. Fix the reported
-required row rather than deleting arbitrary files from the runtime cache or
-tool prefix. The optional <code>motif_resources</code> row reports CISBP-RNA library
-state without failing the core check when absent or invalid.</p>
+<p>Exit status 1 means a required check failed. Fix the required item named in
+that row. For motif analysis, also check <code>motif_resources</code> for the status of
+the optional CISBP-RNA library.</p>
 <h2 id="bootstrap-solver-is-missing">Bootstrap solver is missing<a class="headerlink" href="#bootstrap-solver-is-missing" title="Permanent link">&para;</a></h2>
 <p>Symptom:</p>
 <div class="highlight"><pre><span></span><code>No conda-compatible bootstrap solver was found
 </code></pre></div>
-<p>Install <code>micromamba</code>, <code>mamba</code> or <code>conda</code>, or request one explicitly:</p>
+<p>Install <code>micromamba</code>, <code>mamba</code>, or <code>conda</code>, or request one explicitly:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--solver<span class="w"> </span>micromamba<span class="w"> </span>--execute
 </code></pre></div>
 <p>A named solver must be executable on <code>PATH</code>.</p>
 <h2 id="bootstrap-download-failed">Bootstrap download failed<a class="headerlink" href="#bootstrap-download-failed" title="Permanent link">&para;</a></h2>
-<p>A failed run writes an <code>in_progress</code> or <code>failed</code> bootstrap receipt and leaves
-the selected prefix available for recovery. Repeat:</p>
+<p>A failed run writes an <code>in_progress</code> or <code>failed</code> bootstrap record and keeps the
+selected prefix available for recovery. Repeat:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
-<p>The command updates the existing prefix; it does not create a second environment.
-After success, run <code>glycornascout doctor --json</code>.</p>
+<p>The command updates the existing prefix and does not create a second
+environment. After success, run <code>glycornascout doctor --json</code>.</p>
 <h2 id="offline-bootstrap-cannot-reuse-the-prefix">Offline bootstrap cannot reuse the prefix<a class="headerlink" href="#offline-bootstrap-cannot-reuse-the-prefix" title="Permanent link">&para;</a></h2>
-<p>Offline reuse requires the primary, Salmon 1.10.0 and Bowtie2 2.4.4
-environments to have <code>conda-meta</code> records plus a valid bootstrap receipt:</p>
+<p>Offline reuse requires the primary, Salmon 1.10.0, and Bowtie2 2.4.4
+environments to have <code>conda-meta</code> records and a valid bootstrap record:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
 </code></pre></div>
 <p>If a package is missing, reconnect and run the normal bootstrap. Offline mode
 does not substitute programs from the host environment.</p>
-<p>The three prefixes are intentional. Salmon 1.10.0, MEME 5.5.8 and samtools
-1.24 have mutually incompatible ICU and zlib constraints in a single Conda
-solve. Do not remove the dedicated Salmon prefix or merge it into the primary
-environment. Bootstrap and <code>doctor</code> resolve each executable through the
-environment declared in the package's native-tool manifest.</p>
+<p>The three prefixes are intentional. Salmon 1.10.0, MEME 5.5.8, and samtools
+1.24 have incompatible ICU and zlib constraints in a single Conda solve. Keep
+the dedicated Salmon prefix. Bootstrap and <code>doctor</code> resolve each executable
+through the environment declared in the package's native-tool manifest.</p>
 <h2 id="native-tool-version-mismatch">Native tool version mismatch<a class="headerlink" href="#native-tool-version-mismatch" title="Permanent link">&para;</a></h2>
-<p><code>doctor</code> reports the executable, expected version and observed output. Do not
-edit <code>native-tools/manifest.json</code> or patch an executable in place. Re-run
+<p><code>doctor</code> reports the executable, expected version, and observed output. Do not
+edit <code>native-tools/manifest.json</code> or patch an executable in place. Run
 bootstrap into a fresh prefix:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">GLYCORNASCOUT_TOOL_PREFIX</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/share/glycornascout-clean"</span>
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>Activate the verified prefix for subsequent analyses.</p>
-<h2 id="explicit-runtime-is-invalid">Explicit runtime is invalid<a class="headerlink" href="#explicit-runtime-is-invalid" title="Permanent link">&para;</a></h2>
-<p>An error such as:</p>
-<div class="highlight"><pre><span></span><code>Explicit GlycoRNA native runtime is invalid
-</code></pre></div>
-<p>means <code>GLYCORNASCOUT_RUNTIME</code> or an explicit Python API path was supplied but
-could not be validated. The package deliberately does not fall back.</p>
-<p>For third-party use, unset both development variables:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">unset</span><span class="w"> </span>GLYCORNASCOUT_RUNTIME
-<span class="nb">unset</span><span class="w"> </span>GLYCO_PIPELINE_ROOT
-glycornascout<span class="w"> </span>doctor
-</code></pre></div>
-<p>Use an explicit runtime only when developing against a matching Web and
-pipeline checkout.</p>
+<p>Use the verified prefix for later analyses.</p>
+<p><a id="explicit-runtime-is-invalid"></a></p>
+<h2 id="runtime-check-fails">Runtime check fails<a class="headerlink" href="#runtime-check-fails" title="Permanent link">&para;</a></h2>
+<p><code>doctor</code> may report a missing or invalid bundled runtime. Check that the cache
+location is writable and has enough space. An incomplete cache can be removed;
+the next command recreates it from the wheel. Do not edit files inside a
+completed cache.</p>
+<p>The cache uses the first writable location among <code>GLYCORNASCOUT_HOME</code>,
+<code>$XDG_CACHE_HOME/glycornascout</code>, and <code>~/.cache/glycornascout</code>. Set one of these
+variables if the default location is not suitable.</p>
 <h2 id="offline-reference-planning-fails">Offline reference planning fails<a class="headerlink" href="#offline-reference-planning-fails" title="Permanent link">&para;</a></h2>
 <p>Offline planning cannot query Ensembl or another provider. Provide a complete
 source YAML, or reuse the saved plan:</p>
@@ -2063,7 +2013,7 @@ prepare a template once while online:</p>
 <span class="w">  </span>--out<span class="w"> </span>/path/to/reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--write-template<span class="w"> </span>auto-build.yml
 </code></pre></div>
-<p>Use <code>--spec /path/to/source.yml</code> for an explicit source contract.</p>
+<p>Use <code>--spec /path/to/source.yml</code> for an explicit source file.</p>
 <h2 id="motif-library-is-missing-or-invalid">Motif library is missing or invalid<a class="headerlink" href="#motif-library-is-missing-or-invalid" title="Permanent link">&para;</a></h2>
 <p>Errors such as:</p>
 <div class="highlight"><pre><span></span><code>Motif library is unavailable for Homo_sapiens
@@ -2072,45 +2022,47 @@ Motif resource directory is invalid
 </code></pre></div>
 <p>mean that AME or FIMO was requested without a usable CISBP-RNA motif library.
 CISBP-RNA data are not bundled with the package and are never downloaded
-automatically. Download Build 2.00 RBP info and PFMs from the official
+automatically. Download Build 2.00 RBP info and PWMs from the official
 <a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> page,
 then prepare the selected species from the merged ZIP or its extracted
 directory:</p>
-<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
+<div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
 </code></pre></div>
 <p><code>--source-dir</code> must point to the official table and PWMs. Preparation is
 content-addressed and atomic, so a failed or invalid source does not replace a
 valid prepared library. Use <code>--cache-root</code> if the cache must live somewhere
 other than the default under <code>GLYCORNASCOUT_HOME</code>,
-<code>$XDG_CACHE_HOME/glycornascout</code> or <code>~/.cache/glycornascout</code>.</p>
+<code>$XDG_CACHE_HOME/glycornascout</code>, or <code>~/.cache/glycornascout</code>.</p>
 <p>An explicit <code>--motif-resource-dir</code> (or API <code>resource_directory</code>) overrides the
-prepared cache; an invalid explicit directory fails instead of falling back.
+prepared cache. An invalid explicit directory fails instead of falling back.
 Run <code>glycornascout doctor --json</code> to inspect the optional <code>motif_resources</code>
-row. For library-free STREME-only analysis, pass <code>--motif-methods streme</code>;
-that path works with an empty cache and no explicit resource directory. A
-required library error occurs before the Motif output directory is created.</p>
+row. STREME-only analysis (<code>--motif-methods streme</code>) runs with an empty cache
+and no explicit resource directory. A required-library error occurs before the
+Motif output directory is created.</p>
 <h2 id="source-cache-has-a-different-origin-or-checksum">Source cache has a different origin or checksum<a class="headerlink" href="#source-cache-has-a-different-origin-or-checksum" title="Permanent link">&para;</a></h2>
-<p>Source caches are keyed by source ID, role, provider, URL, filename and file
+<p>Source caches are keyed by source ID, role, provider, URL, filename, and file
 format. A same-named file from another provider is not reused. A checksum
 change also fails.</p>
-<p>Choose a clean output directory, or remove the specific failed cache only after
-reading the error and confirming it is generated content. Do not delete an
-input FASTQ or a completed successful result.</p>
+<p>Choose a clean output directory, or remove the specific failed cache only
+after reading the error and confirming it is generated content. Do not delete
+an input FASTQ or a completed successful result.</p>
 <h2 id="a-reference-source-download-was-interrupted">A reference source download was interrupted<a class="headerlink" href="#a-reference-source-download-was-interrupted" title="Permanent link">&para;</a></h2>
-<p>The downloader retains incomplete <code>.part</code> bytes and <code>.part.json</code> diagnostics in
-the persistent cache (<code>GLYCORNASCOUT_DOWNLOAD_CACHE</code>, or the default cache under
-<code>GLYCORNASCOUT_HOME</code>, <code>XDG_CACHE_HOME</code>, or <code>~/.cache</code>). Re-run the same
-<code>glycornascout reference</code> or <code>identify</code> command with the same source plan. It
-continues from the last verified checkpoint with bounded byte ranges and
-<code>If-Range</code>; verified complete files are reused even if an earlier output
+<p>The downloader keeps incomplete <code>.part</code> bytes and <code>.part.json</code> diagnostics in
+the persistent cache (<code>GLYCORNASCOUT_DOWNLOAD_CACHE</code>, or the default cache
+under <code>GLYCORNASCOUT_HOME</code>, <code>XDG_CACHE_HOME</code>, or <code>~/.cache</code>). Run the same
+<code>glycornascout reference</code> or <code>identify</code> command again with the same source
+plan. It continues from the last verified checkpoint with bounded byte ranges
+and <code>If-Range</code>. Verified complete files are reused even if an earlier output
 transaction rolled back. <code>allow_network: false</code> accepts only complete verified
-cache entries. Do not delete a valid <code>.part</code> file merely because a transfer was
-interrupted. Permanent HTTP errors, checksum mismatches and local I/O errors are
-reported separately and stop the build.</p>
+cache entries. Keep a valid <code>.part</code> file after an interrupted transfer.
+Permanent HTTP errors, checksum mismatches, and local I/O errors are reported
+separately and stop the build.</p>
 <h2 id="output-directory-contains-a-different-plan">Output directory contains a different plan<a class="headerlink" href="#output-directory-contains-a-different-plan" title="Permanent link">&para;</a></h2>
 <p><code>Existing plan file differs from the requested contract</code> means the directory
-was previously planned for another input, reference, workflow or parameter set.
-The package reports the differing JSON paths.</p>
+was previously planned for another input, reference, workflow, or parameter
+set. The command reports the differing JSON paths.</p>
 <p>Use a new <code>output_dir</code>. Do not edit <code>config.json</code> or <code>effective.json</code> to bypass
 the check.</p>
 <h2 id="a-run-was-interrupted">A run was interrupted<a class="headerlink" href="#a-run-was-interrupted" title="Permanent link">&para;</a></h2>
@@ -2118,44 +2070,22 @@ the check.</p>
 <code>task-binding.json</code> first. If the state is <code>failed</code> or <code>staging</code> with
 <code>recoverable: true</code>, run the original <code>glycornascout identify</code> or
 <code>glycornascout tool</code> command again with the same output or plan directory.
-Native execution invokes Snakemake with <code>--rerun-incomplete</code>. Do not edit bound
-configuration, runtime, or receipt files to force a retry. Preserve unrelated
+Native execution invokes Snakemake with <code>--rerun-incomplete</code>. Do not edit
+bound configuration, runtime, or record files to force a retry. Keep unrelated
 user files.</p>
-<p>If a committed <code>glycornascout-run.json</code> is absent, the result must not be
-treated as complete. Use a new directory when the interrupted contract cannot
-be safely resumed.</p>
+<p>If a committed <code>glycornascout-run.json</code> is absent, the result is not complete.
+Use a new directory when the interrupted analysis cannot be safely resumed.</p>
 <h2 id="a-moved-or-damaged-result-cannot-be-opened">A moved or damaged result cannot be opened<a class="headerlink" href="#a-moved-or-damaged-result-cannot-be-opened" title="Permanent link">&para;</a></h2>
-<p>First verify the receipt without writing:</p>
+<p>First verify the result without writing:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task<span class="w"> </span>--dry-run
 </code></pre></div>
-<p>For a schema-2 receipt whose absolute paths still point at the old task root,
+<p>For a schema-2 record whose absolute paths still point at the old task root,
 run the same command without <code>--dry-run</code> after moving the complete directory.
-Schema-3 receipts already use task-relative paths.</p>
-<p>Do not edit a receipt or copy only selected result files. Public reads fail
-closed if a candidate, evidence, annotation, sections or distribution artifact
-is missing, changed, duplicated, outside the task directory or joined to an
+Schema-3 records already use task-relative paths.</p>
+<p>Do not edit a result record or copy only selected result files. Public reads
+stop if a candidate, evidence, annotation, section, or distribution artifact
+is missing, changed, duplicated, outside the task directory, or joined to an
 unknown public candidate ID.</p>
-<h2 id="a-pages-deployment-failed">A Pages deployment failed<a class="headerlink" href="#a-pages-deployment-failed" title="Permanent link">&para;</a></h2>
-<p>Inspect the <code>github-pages</code> artifact and the GitHub Pages deployment job for the
-same run. Re-run that same job after fixing the external failure; the workflow
-removes an earlier artifact with the same name before uploading a replacement.
-The development transaction strictly checks the rebuilt <code>dev</code> channel while
-preserving the inherited stable channels. The stable transaction strictly
-checks <code>0.1.1</code> and <code>latest</code>, removes retired numeric version channels such as
-<code>0.1.0</code> from the public Pages tree and index, and preserves inherited <code>dev</code>
-and Git history. If
-the GitHub Release is already public, its job verifies and reuses the identical
-release assets, then the documentation job can retry the single non-force Pages
-push. Do not force-push <code>gh-pages</code>, replace existing release assets, or publish
-a new release for a Pages-only retry.</p>
-<h2 id="documentation-opens-the-wrong-language">Documentation opens the wrong language<a class="headerlink" href="#documentation-opens-the-wrong-language" title="Permanent link">&para;</a></h2>
-<p>Use the in-page language switch or:</p>
-<ul>
-<li>English: <code>https://quasimodooooo.github.io/glycornascout/latest/</code></li>
-<li>Chinese: <code>https://quasimodooooo.github.io/glycornascout/latest/zh/</code></li>
-</ul>
-<p>Development builds use <code>/dev/</code>; tagged releases use <code>/&lt;version&gt;/</code> and
-<code>/latest/</code>.</p>
 <h2 id="report-an-issue">Report an issue<a class="headerlink" href="#report-an-issue" title="Permanent link">&para;</a></h2>
 <p>Include:</p>
 <ul>
@@ -2163,10 +2093,9 @@ a new release for a Pages-only retry.</p>
 <li>platform and Python version;</li>
 <li>the command or Python call;</li>
 <li>the failed <code>doctor</code> rows;</li>
-<li>the error text with credentials and private paths removed;</li>
-<li>whether a bundled or explicit development runtime was requested.</li>
+<li>the error text with credentials and private paths removed.</li>
 </ul>
-<p>Open an issue at <code>https://github.com/QuaSiMoDooooo/glycornascout/issues</code>.</p>
+<p>Open an issue at <a href="https://github.com/QuaSiMoDooooo/glycornascout/issues">https://github.com/QuaSiMoDooooo/glycornascout/issues</a>.</p>
 
 
 

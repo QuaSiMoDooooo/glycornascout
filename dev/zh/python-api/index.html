@@ -4053,6 +4053,9 @@
 
 
 <h1 id="python-api">Python API<a class="headerlink" href="#python-api" title="Permanent link">&para;</a></h1>
+<p>Python API 适合在脚本、notebook 和自动化流程中调用。shell 命令见
+<a href="../cli/">命令行</a>，对已完成结果运行 BLAST、二级结构或 motif 分析见
+<a href="../tools/">下游工具</a>。</p>
 <h2 id="_1">创建客户端<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glycornascout</span><span class="w"> </span><span class="kn">import</span> <span class="n">GlycoRNAScout</span>
 
@@ -4062,7 +4065,7 @@
 开发 package 时仍可传入 <code>RuntimePaths</code> 或外部开发根目录，但第三方安装流程不需要
 这些参数。</p>
 <h2 id="_2">随包示例<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p><code>example()</code> 从 wheel 中展开带固定 checksum 的 WGA 公开结果：</p>
+<p><code>example()</code> 把 wheel 内的 WGA 公开结果写入新目录：</p>
 <div class="highlight"><pre><span></span><code><span class="n">root</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="s2">"quickstart-result"</span><span class="p">)</span>
 <span class="n">repository</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">repository</span><span class="o">.</span><span class="n">candidates</span><span class="p">())</span> <span class="o">==</span> <span class="mi">39</span>

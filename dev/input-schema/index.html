@@ -1791,6 +1791,8 @@
 
 
 <h1 id="input-schema">Input schema<a class="headerlink" href="#input-schema" title="Permanent link">&para;</a></h1>
+<p>Use an analysis YAML file to choose a workflow and reference, group your
+FASTQ samples, and specify where to write results.</p>
 <h2 id="analysis-yaml">Analysis YAML<a class="headerlink" href="#analysis-yaml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WGA glycoRNA profiling</span>
@@ -1928,12 +1930,12 @@
 is set, it must match the assembly declared by the selected reference.
 Use the exact public ID or display name shown by <code>glycornascout catalog</code>.
 Normalized configurations and run records use the stable public ID.</p>
-<p>With <code>execute: false</code>, the task stops after plan/render. It does not discover or
-activate the native runtime, read FASTQ, unpack or build references, modify
-external reference directories, change the process environment or start a
-subprocess. <code>identify --dry-run</code> forces this behavior. An outer
-<code>execute: true</code> with <code>reference.auto_build.execute: false</code> is rejected because
-it does not define whether the reference should be materialized.</p>
+<p>With <code>execute: false</code>, the task stops after writing the plan. It does not
+discover or activate the native runtime, read FASTQ, unpack or build
+references, modify external reference directories, change the process
+environment or start a subprocess. <code>identify --dry-run</code> forces this behavior.
+An outer <code>execute: true</code> with <code>reference.auto_build.execute: false</code> is rejected
+because it does not define whether the reference should be prepared.</p>
 <p>Use the RNA type labels for the workflow and species in WebServer Analyze,
 for example <code>target_rna_types: [snoRNA]</code> for yeast SPCgRNA. An empty or duplicate
 list is invalid. Omitting the field or listing every supported type uses the

@@ -1025,7 +1025,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#motif" class="md-nav__link">
+  <a href="#motif-library-preparation" class="md-nav__link">
     <span class="md-ellipsis">
       
         Motif 库准备
@@ -1036,7 +1036,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#motif_1" class="md-nav__link">
+  <a href="#motif-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
         Motif 分析
@@ -1048,7 +1048,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#motif_2" class="md-nav__link">
+  <a href="#site-motif-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
         位点级 motif 分析
@@ -1757,7 +1757,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#motif" class="md-nav__link">
+  <a href="#motif-library-preparation" class="md-nav__link">
     <span class="md-ellipsis">
       
         Motif 库准备
@@ -1768,7 +1768,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#motif_1" class="md-nav__link">
+  <a href="#motif-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
         Motif 分析
@@ -1780,7 +1780,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#motif_2" class="md-nav__link">
+  <a href="#site-motif-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
         位点级 motif 分析
@@ -1827,7 +1827,9 @@
 
 
 <h1 id="_1">下游工具<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<p>下游工具读取已完成的结果目录或外部 FASTA 文件。</p>
+<p>下游工具用于对已完成结果或外部 FASTA 文件运行 BLAST、RNA 二级结构比较和 motif
+分析。新的鉴定任务与结果导出见<a href="../cli/">命令行</a>或 <a href="../python-api/">Python API</a>。
+AME 和 FIMO 需要本地 CISBP-RNA 库，因此 motif 库准备也放在本页。</p>
 <p>如需只校验工具请求，不发现原生运行时、也不启动子进程，可加 <code>--dry-run</code>。
 命令只在 <code>&lt;out&gt;/.plan</code> 或 <code>--plan-dir</code> 指定目录写入 <code>config.json</code> 和
 <code>effective.json</code>：</p>
@@ -1892,7 +1894,8 @@ WGA glycoRNA profiling 默认用 <code>--sequence-scope candidate</code> 选取�
 <span class="w">  </span>--out<span class="w"> </span>structure-result
 </code></pre></div>
 <p>工具预测两条序列的结构，使用 RNAforester 对齐，并写入 RNAdistance 的树距离和字符串距离指标。</p>
-<h2 id="motif">Motif 库准备<a class="headerlink" href="#motif" title="Permanent link">&para;</a></h2>
+<p><a id="motif"></a></p>
+<h2 id="motif-library-preparation">Motif 库准备<a class="headerlink" href="#motif-library-preparation" title="Permanent link">&para;</a></h2>
 <p>CISBP-RNA 2.00 motif 数据是外部资源，不随 wheel 或 sdist 分发。请在官方
 <a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> 页面
 选择 Build <code>2.00</code>，获取 RBP info 与 PFMs，并保留合并 ZIP 或其解压目录。随后在
@@ -1928,10 +1931,12 @@ CISBP-RNA。</p>
 <span class="w">  </span>--motif-methods<span class="w"> </span>streme<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>rna-motif-streme
 </code></pre></div>
-<h2 id="motif_1">Motif 分析<a class="headerlink" href="#motif_1" title="Permanent link">&para;</a></h2>
+<p><a id="motif_1"></a></p>
+<h2 id="motif-analysis">Motif 分析<a class="headerlink" href="#motif-analysis" title="Permanent link">&para;</a></h2>
 <p>Motif 分析同时支持位点级窗口和 RNA 级完整序列。<code>--motif-mode site</code> 是默认模式，
 因此已有位点级命令的行为保持不变。</p>
-<h3 id="motif_2">位点级 motif 分析<a class="headerlink" href="#motif_2" title="Permanent link">&para;</a></h3>
+<p><a id="motif_2"></a></p>
+<h3 id="site-motif-analysis">位点级 motif 分析<a class="headerlink" href="#site-motif-analysis" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-mode<span class="w"> </span>site<span class="w"> </span><span class="se">\</span>

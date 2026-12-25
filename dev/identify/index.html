@@ -1747,29 +1747,20 @@
 
 
 <h1 id="identify">Identify<a class="headerlink" href="#identify" title="Permanent link">&para;</a></h1>
-<p><code>glycornascout identify</code> validates one YAML design and sends it to the selected
-native workflow.</p>
+<p><code>glycornascout identify</code> runs the workflow selected in your analysis YAML.
+Choose a workflow and species, list the FASTQ files, and select a reference.
+See <a href="../input-schema/">Input schema</a> for an example.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml
 </code></pre></div>
 <h2 id="execution-sequence">Execution sequence<a class="headerlink" href="#execution-sequence" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Load and validate the YAML schema.</li>
-<li>Resolve paths and compute the effective configuration without probing the
-   native runtime.</li>
-<li>Write only <code>config.json</code> and <code>effective.json</code>.</li>
-<li>If <code>execute: true</code>, discover and activate the native runtime and unified
-   registry.</li>
-<li>Load the selected custom <code>root</code>/<code>bundle</code> or Auto Build result. The
-   <code>reference.mode: prepared</code> branch is reserved for a payload already staged by
-   the Web integration; it is not a self-contained wheel workflow.</li>
-<li>Validate FASTQ files and paired-read names.</li>
-<li>Stage the native template and config.</li>
-<li>Run Snakemake with the configured thread budget.</li>
-<li>Convert native output to candidates, evidence, QC, annotations and
-   distributions.</li>
-<li>Optionally prepare positive/control site windows and run AME, FIMO or
-   STREME.</li>
-<li>Write <code>glycornascout-run.json</code>.</li>
+<li>Plan the run and review <code>config.json</code> and <code>effective.json</code>.</li>
+<li>Use a custom reference <code>root</code> or <code>bundle</code>, or enable Auto-build. Use <code>prepared</code>
+   within Web integrations that have already staged the matching reference.</li>
+<li>Run the workflow with <code>execute: true</code>. The run checks FASTQ files and
+   paired-read names when validation is enabled and uses the configured threads.</li>
+<li>Open the output directory to review candidates, evidence, QC, annotations,
+   distributions, and the run receipt (<code>glycornascout-run.json</code>).</li>
 </ol>
 <h2 id="one-stop-site-motif-analysis">One-stop site motif analysis<a class="headerlink" href="#one-stop-site-motif-analysis" title="Permanent link">&para;</a></h2>
 <p>GlycoRNA RT-stop mapping can run motif analysis in the same <code>identify</code> invocation:</p>

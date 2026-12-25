@@ -1988,6 +1988,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-25t1639090800-edit-bilingual-package-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T16:39:09+08:00 - Edit bilingual package documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-25t2205430800-third-party-public-documentation-review-follow-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T22:05:43+08:00 - Third-party public documentation review follow-up
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2529,6 +2551,28 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-25t1639090800-edit-bilingual-package-documentation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T16:39:09+08:00 - Edit bilingual package documentation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-25t2205430800-third-party-public-documentation-review-follow-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T22:05:43+08:00 - Third-party public documentation review follow-up
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3841,6 +3885,20 @@ remaining boundary.</p>
 <ul>
 <li>After <code>ac673c7</code> was fast-forwarded to remote <code>main</code>, Documentation run <code>51750409571</code> completed <code>success</code> (including <code>Verify deployed Pages site matches exported artifact</code>) and advanced <code>gh-pages</code> to <code>c7a33b89df34d012bfab120a9c45b6b13d3906c9</code>. Public no-cache checks then returned <code>versions.json</code> with only <code>dev</code> and <code>0.1.1</code>/<code>latest</code>, HTTP 200 for <code>/0.1.1/</code> and <code>/latest/</code>, HTTP 404 for <code>/0.1.0/</code>, and HTTP 200 bilingual installation, General Pipeline and Auto-build pages; the bilingual installation pages contain <code>gh release download v0.1.1</code>, <code>glycornascout-0.1.1</code> assets and <code>SHA256SUMS</code>, with no <code>尚未发布</code>, <code>not yet published</code> or <code>0.1.0</code> download entry.</li>
 <li>CI run <code>51750409459</code> failed at <code>tests/test_source_lock.py::test_rpal_snapshot_archives_match_fixed_pages_root_urls</code> because the test still required <code>publish.yml</code> itself to invoke <code>scripts/prepare-pages-transaction.py</code>. The test now verifies the intended split contract: <code>docs.yml</code> contains both <code>--mode dev</code> and <code>--mode stable</code> calls to <code>scripts/prepare-pages-transaction.py</code>, while <code>publish.yml</code> invokes <code>scripts/dispatch-pages-release.py</code> with <code>--workflow docs.yml</code>; both continue to forbid the retired direct Pages-root asset publishers. The focused regression plus release/docs contract tests exited 0 (<code>97 passed, 1 deselected</code>), and Ruff check/format plus <code>git diff --check</code> exited 0.</li>
+</ul>
+<h2 id="2026-12-25t1639090800-edit-bilingual-package-documentation">2026-12-25T16:39:09+08:00 - Edit bilingual package documentation<a class="headerlink" href="#2026-12-25t1639090800-edit-bilingual-package-documentation" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Revised navigation entry pages, workflow instructions, reference recovery, examples, and release guidance. Review details are in <code>audit-receipts/public-docs-editorial-review.md</code>.</li>
+</ul>
+<h2 id="2026-12-25t2205430800-third-party-public-documentation-review-follow-up">2026-12-25T22:05:43+08:00 - Third-party public documentation review follow-up<a class="headerlink" href="#2026-12-25t2205430800-third-party-public-documentation-review-follow-up" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Baseline: branch <code>codex/glycornascout-web-sync-stage2-20261217</code> at HEAD <code>d09ab58b00d0726b113332bf4ee2fa1e0b2cc5e4</code>. The earlier <code>b0359d7</code>/<code>d09ab58</code> editorial pass remains recorded above and is not counted again as this follow-up's work.</li>
+<li>Updated the English and Chinese entry pages, installation page, quick start, workflow selection guide, General Pipeline page, parameters reference, CLI, Python API, Tools and Troubleshooting pages, plus the README and <code>scripts/render-contract-docs.py</code>. The pages now open with the task, platform requirements and next action; GitHub Release download and optional checksum verification live on the installation page; quick start verifies the wheel with <code>example</code> and <code>export</code> before the FASTQ path; workflow selection separates General Pipeline from the 12 literature workflows; sample fields and historical example roles are explained before the workflow tables; CLI, Python API and Tools cross-link by purpose; and Troubleshooting keeps operational recovery steps.</li>
+<li>Removed the Pages deployment and language-switch troubleshooting sections and the development-only <code>GLYCORNASCOUT_RUNTIME</code> / <code>GLYCO_PIPELINE_ROOT</code> guidance. Preserved operational boundaries for platform support, input pairing, reference mode, statistical units, download recovery, output conflicts and result migration. Compatibility anchors were kept for retained deep links; generated parameter pages retain <code>sample-roles</code> aliases, while removed troubleshooting topics do not claim replacement anchors.</li>
+<li>A first strict documentation run passed, then <code>scripts/verify-docs-i18n.py</code> rejected the old public workflow name <code>Cell24</code> in the quick start. Replaced it with <code>WGA glycoRNA profiling</code> in both languages. Also removed duplicate rendered IDs created by redundant raw anchors, then reran the affected gates.</li>
+<li>A final example review caught that the General Pipeline YAML still set <code>execute: false</code> before showing the plain <code>identify</code> command. Both language pages now use <code>execute: true</code> and state that <code>--dry-run</code> forces planning for the first command while the second command runs the analysis.</li>
+<li>Validation: <code>mkdocs build --strict</code> exit 0; <code>scripts/verify-docs-i18n.py</code> exit 0 (<code>36</code> pages and <code>5691</code> internal links); <code>scripts/verify-versioned-docs.py</code> exit 0 (<code>dev</code>, <code>0.1.1</code>, <code>latest</code>); <code>scripts/check-release-distribution.py --mode staging --site site</code> exit 0; <code>scripts/render-contract-docs.py</code> output matched <code>docs/parameters.md</code> byte-for-byte; <code>pytest -q -o addopts= tests/test_docs_i18n.py tests/test_docs_public_contract.py</code> exit 0 (<code>42 passed</code>); rendered anchor/example assertion exit 0; <code>git diff --check</code> exit 0; git-hygiene candidate audit exit 0.</li>
+<li>Human-readable review checklist and commands: <code>audit-receipts/public-docs-third-party-review-20261225.md</code>. No FASTQ, reference download, Auto-build, wheel gate, scientific execution, push, tag, GitHub Release, Pages deployment, PyPI/TestPyPI/Bioconda publication, formal Web/MongoDB/reference change or version-route change occurred.</li>
 </ul>
 
 
