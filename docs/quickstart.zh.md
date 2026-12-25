@@ -5,7 +5,7 @@
 
 ## 1. 安装依赖与原生工具
 
-GitHub Releases 是正式安装渠道；`v0.1.1` 尚未发布。当前可先从源码构建候选 wheel：
+GitHub Releases 是正式安装渠道。若 `v0.1.1` 尚未发布，可从源码构建候选 wheel：
 
 ```bash
 git clone https://github.com/QuaSiMoDooooo/glycornascout.git
@@ -19,7 +19,7 @@ glycornascout doctor --json
 
 此前 Pages 上的 `0.1.0` 预览 wheel 来自 12 流程修订。
 
-正式 Release 发布后的下载方式见[安装](installation.md)。
+`v0.1.1` Release 可用后的下载方式见[安装](installation.md)。
 
 任一必需组件缺失时，`doctor` 返回状态 1。开始完整 FASTQ 分析前，请解决全部
 必需项中的 `missing` 或 `invalid` 项。可选 `motif_resources` 行会报告
