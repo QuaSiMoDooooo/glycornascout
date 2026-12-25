@@ -1984,11 +1984,17 @@ pushed or reused for the current release.</p>
    asset set matches. An existing public release is reused only when its tag
    and complete asset hashes match; any difference fails without overwrite or
    <code>--clobber</code>. The job has no PyPI, TestPyPI, or OIDC permission.</li>
-<li><code>docs-release</code> waits for the GitHub Release job. It re-verifies the same
-   sealed artifacts against the same source commit, deploys the stable Mike
-   version and <code>latest</code> copy alias, and publishes the official GitHub Pages
-   artifact. Pages keeps its own <code>pages: write</code> and <code>id-token: write</code>
-   permissions and gates.</li>
+<li><code>docs-release</code> waits for the GitHub Release job, advances the fast-forward
+   <code>release/pages</code> dispatch commit with the exact tag tree, and triggers the
+   <code>Documentation</code> workflow on that unique commit. GitHub Pages associates
+   deployments with <code>GITHUB_SHA</code>; a tag workflow running at a commit already
+   deployed for <code>dev</code> can otherwise report success without replacing the site.
+   The separate workflow run re-verifies the published Release assets against
+   the tag commit, publishes the stable Mike version and <code>latest</code> copy alias,
+   deploys the official Pages artifact, and compares the public
+   <code>versions.json</code> and key bilingual pages byte-for-byte with that artifact.
+   Only the <code>Documentation</code> workflow owns the <code>pages: write</code> and
+   <code>id-token: write</code> permissions and the <code>github-pages</code> environment gate.</li>
 </ol>
 <p>No local tag, remote Release, or deployment is performed during release
 preparation.</p>
@@ -2011,7 +2017,9 @@ published.</p>
 <ul>
 <li><code>dev</code> follows <code>main</code> and contains preview documentation.</li>
 <li>A stable version and <code>latest</code> are updated only after the matching GitHub
-  Release job succeeds for the exact tag commit.</li>
+  Release job succeeds for the exact tag commit and the Documentation workflow
+  on the unique <code>release/pages</code> dispatch commit completes its public-site
+  verification.</li>
 <li>Both channels contain English pages at their root and Chinese pages under
   <code>/zh/</code>.</li>
 <li><code>scripts/verify-pages-install-links.py</code> rejects retired Pages wheel locations,
@@ -2027,12 +2035,15 @@ published.</p>
 one deployment rejecting the other channels it did not rebuild. Updating <code>dev</code>
 keeps the existing stable entry points until the release transaction updates
 them; updating the stable channels keeps the inherited <code>dev</code> entry points.</p>
-<p>If GitHub Release publication succeeds but <code>docs-release</code> fails, rerun the
-failed documentation job or rerun the tag workflow for the same commit. The
-release job verifies and reuses the already public, digest-matching assets
-without uploading replacements; the stable Pages transaction then retries the
-single non-force Pages push. Do not delete or recreate the Release, create a
-second version, or force-push <code>gh-pages</code> for a Pages-only retry.</p>
+<p>If GitHub Release publication succeeds but <code>docs-release</code> or the dispatched
+Documentation workflow fails, rerun the failed job or rerun the tag workflow
+for the same commit. Each dispatch advances <code>release/pages</code> to a new commit
+whose tree is the exact release tag, so the retry receives a new Pages
+deployment identity. The release job verifies and reuses the already public,
+digest-matching assets without uploading replacements; the stable Pages
+transaction then retries the single non-force Pages push. Do not delete or
+recreate the Release, create a second version, or force-push <code>gh-pages</code> for a
+Pages-only retry.</p>
 <p>Older <code>0.1.0</code> preview wheels stored in the durable Pages history came from an
 earlier 12-workflow revision and carried old bundled motif resources. The new
 documentation no longer links to them, and the stable Pages transaction removes

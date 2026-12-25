@@ -1960,6 +1960,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-25t1550000800-repair-stable-github-pages-deployment-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T15:50:00+08:00 - Repair stable GitHub Pages deployment identity
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2470,6 +2481,17 @@
     <span class="md-ellipsis">
       
         2026-12-25T13:11:24+08:00 - GitHub-only 0.1.1 preflight static review and install-document corrections
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-25t1550000800-repair-stable-github-pages-deployment-identity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T15:50:00+08:00 - Repair stable GitHub Pages deployment identity
       
     </span>
   </a>
@@ -3771,6 +3793,15 @@ remaining boundary.</p>
 <li>Static compatibility and distribution review found no confirmed public CLI/API/history-read break: the CLI/API expose catalog, identify, reference planning/build, example, export, results migration, bootstrap/doctor, BLAST, structure and Motif preparation/tools; legacy <code>cohort</code>, custom reference bundle/zip aliases, result schema 1/2/3 and compatibility markers remain readable. Motif remains site-level and RNA-level with explicit resource directory precedence, local content-addressed preparation and no-library STREME-only; AME/FIMO require an external prepared library and fail before analysis output when missing. The four workflows contain no PyPI/TestPyPI upload action or Bioconda build/upload path; <code>publish-release</code> owns GitHub Release writes, verifies draft assets before publication, reuses only matching public assets and never uses <code>--clobber</code>; <code>docs-release</code> uses a separate Pages transaction and reads the version from <code>pyproject.toml</code>. <code>wga-collapse-fastq</code> and <code>cpup</code> retain MIT/provenance notices; CISBP-RNA 2.00 remains external with redistribution forbidden and is rejected by the distribution gate.</li>
 <li>Documentation correction: <code>README.md</code>, <code>docs/index.md</code>, <code>docs/index.zh.md</code>, <code>docs/quickstart.md</code>, <code>docs/quickstart.zh.md</code>, <code>docs/installation.md</code> and <code>docs/installation.zh.md</code> now use conditional release wording so the published stable pages do not claim <code>v0.1.1</code> is unpublished after the Release exists. The English and Chinese installation commands now download the wheel, sdist and <code>SHA256SUMS</code> together before <code>sha256sum -c</code> and installation; the previous command verified a manifest that had not been downloaded and required an absent sdist.</li>
 <li>Static validation: <code>python3 scripts/check-release-metadata.py</code> exited 0 (<code>Release metadata is ready.</code>); <code>git diff --check</code> exited 0; the git-hygiene candidate audit exited 0 with no large-file, many-sibling or sensitive-name findings. Per task scope, no test suite, build, install, download, FASTQ run, reference rebuild or scientific recomputation was performed. No push, tag, GitHub Release/draft, Pages deployment, PyPI/TestPyPI/Bioconda publication, formal Web/MongoDB/reference modification, or remote asset change occurred. A future release still requires choosing one final commit, rebuilding and sealing artifacts from that exact commit, and obtaining separate authorization for remote publication.</li>
+</ul>
+<h2 id="2026-12-25t1550000800-repair-stable-github-pages-deployment-identity">2026-12-25T15:50:00+08:00 - Repair stable GitHub Pages deployment identity<a class="headerlink" href="#2026-12-25t1550000800-repair-stable-github-pages-deployment-identity" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Baseline: branch <code>codex/glycornascout-web-sync-stage2-20261217</code> at <code>19bd7e24d3d215db6e266361413a5a1da710d702</code>, matching remote <code>main</code> and the annotated <code>v0.1.1</code> tag target. Remote <code>gh-pages</code> at <code>9f5f0354c89ae214448d1e0413a59a4d0bb0bcaf</code> already contained <code>versions.json</code> with <code>dev</code> plus <code>0.1.1</code>/<code>latest</code>, but public <code>https://quasimodooooo.github.io/glycornascout/versions.json</code> still returned the retired <code>dev</code> plus <code>0.1.0</code>/<code>latest</code> index, <code>/0.1.0/</code> remained HTTP 200 and <code>/0.1.1/</code> returned HTTP 404.</li>
+<li>Root cause: <code>actions/deploy-pages</code> associates a Pages deployment with <code>GITHUB_SHA</code>. The <code>v0.1.1</code> tag points at the same commit that had already been deployed from <code>main</code> for <code>dev</code>, so the later tag-triggered deployment reported success against that already-used deployment identity without replacing the public site.</li>
+<li>Release workflow repair: <code>publish.yml</code> no longer deploys Pages directly from the tag run. After the gated GitHub Release succeeds, <code>docs-release</code> advances a fast-forward <code>release/pages</code> commit whose tree is exactly the tagged release tree and dispatches <code>docs.yml</code> on that unique commit. Only <code>docs.yml</code> retains <code>pages: write</code>, <code>id-token: write</code> and the <code>github-pages</code> environment gate. Stable mode in <code>docs.yml</code> verifies the tag tree, downloads and validates the public GitHub Release assets with <code>scripts/publish-github-release.py --validate-only</code>, builds the stable Pages transaction, enforces the publish distribution gate and deploys through the existing Pages artifact flow.</li>
+<li>Public verification: <code>scripts/verify-public-pages.py</code> now compares no-cache public responses for <code>versions.json</code> and the exported bilingual channel pages byte-for-byte with <code>.pages-artifact</code>, failing the Documentation run if GitHub still serves older bytes. <code>scripts/dispatch-pages-release.py</code> dispatches and awaits the exact <code>release/pages</code> run and fails on a non-success conclusion.</li>
+<li>Targeted validation: <code>pytest -q -o addopts= tests/test_release_workflows.py tests/test_docs_i18n.py tests/test_docs_public_contract.py -k "not wheel_gate_smoke_executes_public_contract_against_installed_catalog"</code> exited 0 (<code>96 passed, 1 deselected</code>; the unchanged installed-wheel smoke is retained for release CI). Ruff check and format checks exited 0 for all six task-owned Python files; mypy exited 0 for all three task-owned release scripts. <code>mkdocs build --strict</code>, <code>verify-docs-i18n.py</code> (36 bilingual pages, 5,639 internal links), <code>verify-versioned-docs.py</code> (<code>dev</code>, <code>0.1.1</code>, <code>latest</code>), <code>check-release-metadata.py</code> and <code>check-release-distribution.py --mode staging --site site</code> all exited 0. <code>git diff --check</code> exited 0.</li>
+<li>Scope: no FASTQ analysis, reference download/rebuild, package version change, PyPI/TestPyPI/Bioconda publication, formal Web/MongoDB/reference modification, or tag/Release rewrite occurred. The tag remains <code>v0.1.1</code> -&gt; <code>19bd7e24d3d215db6e266361413a5a1da710d702</code>.</li>
 </ul>
 
 
