@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 import yaml
 
-from glycornascout import engine as engine_module
+from glycornascout.result_annotation_compat import scoped_small_rna_count_compatibility
 from glycornascout.runtime import RuntimePaths, activated_runtime
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -303,7 +303,7 @@ def test_small_rna_group_distribution_joins_prefixed_candidates_to_native_counts
         distributions = importlib.import_module("glycoserver.result_distributions")
         with pytest.raises(ValueError, match="Final candidate identities"):
             distributions.build_distribution(directory, design)
-        with engine_module._native_group_count_compatibility(directory, design):
+        with scoped_small_rna_count_compatibility(directory, design):
             summary = distributions.build_distribution(directory, design)
             (directory / "analysis/native/samples/sample-b/counts.tsv").write_text(
                 "feature_id\tcount\nmiRNA|missing-feature\t7\n", encoding="utf-8"

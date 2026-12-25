@@ -970,18 +970,14 @@ def test_custom_reference_root_is_archived_before_runtime_entry(
         return destination
 
     def stop(self, selected, workflow, output, bundle, source_species, *, runtime):
-        assert bundle == (
-            config.output_dir / "analysis/reference-source/reference-root.zip"
-        )
+        assert bundle == (config.output_dir / "analysis/reference-source/reference-root.zip")
         raise WorkflowError("archive checked")
 
     monkeypatch.setattr("glycornascout.engine._archive_reference_root", archive)
     monkeypatch.setattr(WebserverEngine, "_run_in_runtime", stop)
     with pytest.raises(WorkflowError, match="archive checked"):
         WebserverEngine(_runtime(tmp_path), runtime_context=nullcontext).run(config)
-    assert archived == [
-        (root, config.output_dir / "analysis/reference-source/reference-root.zip")
-    ]
+    assert archived == [(root, config.output_dir / "analysis/reference-source/reference-root.zip")]
 
 
 def test_bound_preflight_stops_before_runtime_archive_and_template_rewrite(
