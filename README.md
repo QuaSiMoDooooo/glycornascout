@@ -17,9 +17,8 @@ GitHub Releases is the official distribution channel for versioned wheels,
 source distributions, checksum manifests, and source-bound release receipts.
 PyPI and TestPyPI are not publication targets for this package.
 
-The current release candidate is `v0.1.1`, and its GitHub Release has not been
-published yet. Until that Release is available, build a preview wheel from the
-current source checkout:
+The current release candidate is `v0.1.1`. If the `v0.1.1` GitHub Release has
+not been published yet, build a preview wheel from the current source checkout:
 
 ```bash
 git clone https://github.com/QuaSiMoDooooo/glycornascout.git
@@ -31,12 +30,14 @@ glycornascout bootstrap --execute
 glycornascout doctor
 ```
 
-After the `v0.1.1` GitHub Release is published, download the wheel from
+When the `v0.1.1` GitHub Release is available, download the wheel from
 [Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and install
 the downloaded file directly:
 
 ```bash
-gh release download v0.1.1   --repo QuaSiMoDooooo/glycornascout   --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+gh release download v0.1.1 \
+  --repo QuaSiMoDooooo/glycornascout \
+  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 ```
 
