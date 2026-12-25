@@ -34,7 +34,7 @@ Earlier `0.1.0` preview wheels under Pages used a 12-workflow revision and are
 not the current candidate.
 
 When the `v0.1.1` Release is available, download the wheel from
-[GitHub Releases](https://github.com/QuaSiModooooo/glycornascout/releases) and
+[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
 install it directly. See [Installation](installation.md) for both routes.
 
 The first bootstrap prepares native programs and R libraries in an isolated
