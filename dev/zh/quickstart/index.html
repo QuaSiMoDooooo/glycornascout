@@ -1859,7 +1859,7 @@ glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 <p><a id="_5"></a>
 <a id="4"></a></p>
 <h2 id="prepare-reference">3. 准备参考<a class="headerlink" href="#prepare-reference" title="Permanent link">&para;</a></h2>
-<p>小鼠 WGA 示例可按流程和科学物种名，让 GlycoRNAScout 获取并处理所需的官方来源文件：</p>
+<p>小鼠 WGA 示例可按流程和物种名，让 GlycoRNAScout 获取并处理所需的官方来源文件：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"WGA glycoRNA profiling"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>mouse<span class="w"> </span><span class="se">\</span>
@@ -1867,9 +1867,9 @@ glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 <span class="w">  </span>--build
 </code></pre></div>
 <p>命令会写入 <code>references/mouse-wga/public-reference.zip</code>。在 <code>analysis.yml</code> 中以
-<code>reference.mode: custom</code> 和 <code>bundle:</code> 使用该文件。这个 ZIP 是 source-only 参考包，
-包含参考输入和注释，但不包含各工具的预建索引；分析会在准备阶段建立所需索引。
-后续分析可复用该 bundle，无需再次下载来源。</p>
+<code>reference.mode: custom</code> 和 <code>bundle:</code> 使用该文件。该 ZIP 包含所选流程定义的参考输入
+和注释。它不包含工具索引；分析会在准备阶段建立所需索引。后续分析可复用该 bundle，
+无需再次下载来源。</p>
 <p>也可以提供兼容的本地 <code>custom</code> 根目录或 bundle。只有 GlycoRNA Web 应用已经准备好
 匹配参考时，才可使用 <code>prepared</code>。详见<a href="../reference-auto-build/">参考数据自动构建</a>
 和<a href="../input-schema/#reference-fields">输入结构</a>。</p>
@@ -1885,10 +1885,10 @@ glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 <span class="w">  </span>--offline
 </code></pre></div>
 <p>资源需求随流程、物种、参考、文库和线程数变化。现有一次小鼠 WGA 实测使用 pMN 的
-两个文库（<code>SRR27034834</code> Input 与 <code>SRR27034830</code> WGA），该流程的 source-only 参考包含
-432,359 个注释单元。该任务设置 <code>threads: 8</code>，样本 Bowtie2 实际使用 4 线程，耗时
-3 小时 21 分，CPU 为 598%，最大 RSS 为 16,088,024 KiB。这组数据只用于估算规模，
-不是通用资源要求。</p>
+两个文库（<code>SRR27034834</code> Input 与 <code>SRR27034830</code> WGA），该流程的参考包包含 432,359
+个注释单元。该任务设置 <code>threads: 8</code>，样本 Bowtie2 实际使用 4 线程，耗时 3 小时
+21 分，CPU 为 598%，最大 RSS 为 16,088,024 KiB。这组数据只用于估算规模，不是
+通用资源要求。</p>
 <p><a id="_6"></a>
 <a id="5"></a></p>
 <h2 id="write-analysis-config">4. 编写 <code>analysis.yml</code><a class="headerlink" href="#write-analysis-config" title="Permanent link">&para;</a></h2>

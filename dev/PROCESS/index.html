@@ -2043,6 +2043,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#2026-12-25t2353450800-third-party-public-documentation-review-follow-up-round-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T23:53:45+08:00 - Third-party public documentation review follow-up (round 3)
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2636,6 +2647,17 @@
     <span class="md-ellipsis">
       
         2026-12-25T23:15:00+08:00 - Third-party public documentation review follow-up (round 2)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2026-12-25t2353450800-third-party-public-documentation-review-follow-up-round-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2026-12-25T23:53:45+08:00 - Third-party public documentation review follow-up (round 3)
       
     </span>
   </a>
@@ -3982,6 +4004,14 @@ remaining boundary.</p>
 <li>Updated <code>README.md</code>, bilingual <code>index</code>, <code>quickstart</code>, <code>python-api</code>, <code>installation</code>, <code>troubleshooting</code>, <code>architecture</code>, and <code>workflows/index</code> pages. Quick start now starts explicitly from an installed wheel, merges the repeated installation opening, keeps every compatibility anchor, and explains that <code>reference --build</code> produces a source-only <code>public-reference.zip</code> for <code>reference.mode: custom</code> and <code>bundle:</code> while analysis prepares tool indices. Python API now leads with common tasks, includes one CLI-to-API table with CLI section links, and explains that <code>AnalysisResult.candidates</code> is a path while <code>repository.candidates()</code> returns rows. Installation states when to run <code>bootstrap</code> and <code>doctor</code> before moving environment composition into a collapsible note. Troubleshooting keeps the exact runtime error string and describes the conflict as a different configuration. Workflow selection links directly to sample fields, minimal YAML, and per-workflow parameters without duplicating YAML across 13 pages.</li>
 <li>Adopted the third-party review's user-first ordering, concept-before-terminology Auto-build wording, source-only versus prebuilt-index distinction, result-path clarification, configuration-focused conflict guidance, and practical workflow-to-parameters entry. Confirmed already present and therefore not rewritten: generated sample-field/minimal-YAML guidance, historical SRR role tables, release download/checksum steps, offline and interrupted-download recovery, and searchable troubleshooting errors. Not adopted: per-workflow YAML duplication, runtime error changes, scientific/parameter changes, stable-route changes, or re-running FASTQ/Auto-build/wheel gates. Internal review checklist: <code>audit-receipts/public-docs-third-party-review-20261225-r2.md</code>.</li>
 <li>Validation: <code>PYTHONPATH=src python -m mkdocs build --strict</code> exit 0; <code>PYTHONPATH=src python scripts/verify-docs-i18n.py --site site --docs docs</code> exit 0 (<code>36</code> bilingual pages and <code>5706</code> internal links); <code>PYTHONPATH=src python scripts/verify-versioned-docs.py --site site</code> exit 0 (<code>dev</code>, <code>0.1.1</code>, <code>latest</code>); <code>PYTHONPATH=src python -m pytest -q -o addopts= tests/test_docs_i18n.py tests/test_docs_public_contract.py tests/test_docs_cli_parity.py</code> exit 0 (<code>339 passed</code>); rendered-page assertions for bilingual anchors, API table, workflow links, installation details, and troubleshooting wording exit 0; <code>git diff --check</code> exit 0; git-hygiene candidate audit exit 0. No FASTQ, reference download, Auto-build, wheel gate, tag, Release, PyPI/TestPyPI/Bioconda, stable Pages, formal Web, database, or production reference change occurred.</li>
+</ul>
+<h2 id="2026-12-25t2353450800-third-party-public-documentation-review-follow-up-round-3">2026-12-25T23:53:45+08:00 - Third-party public documentation review follow-up (round 3)<a class="headerlink" href="#2026-12-25t2353450800-third-party-public-documentation-review-follow-up-round-3" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Baseline: local and remote <code>main</code> at <code>2538c01001aad100a0149b05084139157e03378d</code>; worktree clean before this pass. The deployed Chinese homepage, bilingual Python API code examples, installed-wheel Quick start opening, and English Troubleshooting runtime-check wording were already present and were not rewritten again.</li>
+<li>Updated <code>README.md</code> to link directly to stable <code>latest</code> documentation for English and Chinese and to the newest <code>dev</code> documentation revisions for both languages. Updated the client introduction in <code>docs/python-api.md</code> and <code>docs/python-api.zh.md</code> to state only that the default client uses the wheel-bundled runtime, removing Web checkout, pipeline-path, and <code>RuntimePaths</code> development guidance from that introduction.</li>
+<li>Replaced the Quick start source-only explanation in both languages with the direct contract: the ZIP contains the reference inputs and annotations defined for the selected workflow, does not contain tool indices, and the analysis prepares the indices it needs. The recorded WGA resource case now refers to the workflow reference package rather than source-only jargon. The Chinese Quick start now says <code>流程和物种名</code> instead of <code>科学物种名</code>.</li>
+<li>Renamed the Chinese Installation collapsible note from <code>Bootstrap 环境</code> to <code>可选：查看工具环境组成</code>, keeping the environment composition details under a user-facing optional subsection. Confirmed the Chinese homepage already exposes <code>start</code>, <code>workflows</code>, <code>package</code>, <code>references-results</code>, <code>tools</code>, and <code>help</code>, and the Chinese Quick start already exposes <code>verify-installed-wheel</code>, <code>choose-workflow</code>, <code>prepare-reference</code>, <code>write-analysis-config</code>, <code>run-analysis</code>, <code>downstream-tools</code>, <code>full-tutorials</code>, <code>offline-reference</code>, and <code>6-dry-run</code>. Existing <code>_1</code> through <code>_11</code> and numbered legacy anchors remain; no duplicate semantic anchors were added and no site-wide anchor migration was performed.</li>
+<li>Validation: <code>PYTHONPATH=src /mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist/.venv/bin/python -m mkdocs build --strict</code> exit 0; <code>PYTHONPATH=src ... scripts/verify-docs-i18n.py --site site --docs docs</code> exit 0 (<code>36</code> bilingual pages and <code>5709</code> internal links); targeted rendered-HTML checks for README channel links, bilingual API client text and code blocks, bilingual Quick start wording and code blocks, Chinese Installation note, and Chinese homepage/Quick start semantic plus legacy anchors exit 0; <code>git diff --check</code> exit 0; git-hygiene candidate audit exit 0. No FASTQ, reference download, Auto-build, wheel gate, package runtime, tag, Release, PyPI/TestPyPI/Bioconda, stable-route, formal Web, database, or production-reference change occurred.</li>
 </ul>
 
 

@@ -1874,11 +1874,10 @@ official source files by workflow and scientific species:</p>
 <span class="w">  </span>--build
 </code></pre></div>
 <p>The command writes <code>references/mouse-wga/public-reference.zip</code>. Use that file
-in <code>analysis.yml</code> with <code>reference.mode: custom</code> and <code>bundle:</code>. The ZIP is a
-source-only reference package: it contains the reference inputs and
-annotations, not prebuilt indices for every tool. Each analysis prepares the
-indices it needs. Later analyses can reuse the bundle without another source
-download.</p>
+in <code>analysis.yml</code> with <code>reference.mode: custom</code> and <code>bundle:</code>. The ZIP contains
+the reference inputs and annotations defined for the selected workflow. It
+does not include tool indices; each analysis prepares the indices it needs.
+Later analyses can reuse the bundle without another source download.</p>
 <p>You can also supply a compatible local <code>custom</code> root or bundle. A <code>prepared</code>
 reference is available only when the GlycoRNA Web application has already
 staged that reference. See <a href="../reference-auto-build/">Reference auto-build</a> and
@@ -1895,11 +1894,11 @@ verify without network access:</p>
 </code></pre></div>
 <p>Resource use varies with workflow, species, reference, libraries, and threads.
 In one recorded mouse WGA run with the two pMN libraries (<code>SRR27034834</code> Input
-and <code>SRR27034830</code> WGA), the WGA glycoRNA profiling source-only reference
-contained 432,359 annotation units. With <code>threads: 8</code> and sample Bowtie2 at
-4 threads, the run took 3 h 21 min, used 598% CPU and up to 16,088,024 KiB RSS.
-Treat this as one
-observed case when estimating disk and runtime, not a general requirement.</p>
+and <code>SRR27034830</code> WGA), the WGA glycoRNA profiling reference package contained
+432,359 annotation units. With <code>threads: 8</code> and sample Bowtie2 at 4 threads,
+the run took 3 h 21 min, used 598% CPU and up to 16,088,024 KiB RSS.
+Treat this as one observed case when estimating disk and runtime, not a
+general requirement.</p>
 <p><a id="write-analysis-config"></a>
 <a id="5-create-an-analysis-contract"></a></p>
 <h2 id="4-write-analysisyml">4. Write <code>analysis.yml</code><a class="headerlink" href="#4-write-analysisyml" title="Permanent link">&para;</a></h2>
