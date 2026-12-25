@@ -139,9 +139,9 @@ The two libraries remain one matched Input/WGA pair. The total-count minimum is
 calculated dynamically from the number of independent libraries; technical
 runs do not increase `N`.
 
-`prepared` is not a wheel-bundled reference. It is reserved for payloads
-already staged by the original Web application. A clean installation should
-use the generated `custom` bundle above or an existing local `custom root`.
+`prepared` applies to references already staged by the original Web
+application. In a clean installation, use the generated `custom` bundle above
+or an existing local `custom root`.
 
 ## 6. Materialize a dry-run plan
 

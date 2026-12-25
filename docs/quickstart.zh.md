@@ -128,8 +128,8 @@ execute: true
 两个文库保持为一个匹配的 Input/WGA 对。总 count 门槛根据独立文库数动态计算，
 技术 run 不增加 `N`。
 
-`prepared` 不是 wheel 自带参考；它只用于原 Web 应用已经准备好的参考载荷。
-干净安装应使用上文生成的 `custom` bundle 或已有的本地 `custom root`。
+`prepared` 用于原 Web 应用已经准备好的参考载荷。干净安装请使用上文生成的
+`custom` bundle 或已有的本地 `custom root`。
 
 ## 6. 物化 dry-run 计划
 

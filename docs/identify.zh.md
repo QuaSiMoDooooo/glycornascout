@@ -15,6 +15,7 @@ glycornascout identify --config analysis.yml
 3. 设置 `execute: true` 运行分析。启用校验时，流程检查 FASTQ 文件和配对读段名称，
    并按设定的线程数运行分析。
 4. 在输出目录查看候选、证据、质控、注释、分布，以及运行记录 `glycornascout-run.json`。
+
 ## 一站式位点 motif 分析
 
 GlycoRNA RT-stop mapping 可以在同一次 `identify` 中运行 motif 分析：

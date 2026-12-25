@@ -2,7 +2,7 @@
 
 用 General Pipeline 比较富集文库与输入文库，或单独测量输入文库中的 RNA 丰度。
 请选择分析模式，提供 FASTQ 和符合 rPAL 来源要求的参考。流程支持七个核心物种。
-其他物种的 Ensembl 参考选项见[非核心物种流程](../reference-auto-build.zh.md)。
+其他物种的 Ensembl 参考选项见[非核心物种流程](../reference-auto-build.zh.md#ensembl)。
 
 ## 分析模式
 

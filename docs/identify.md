@@ -17,8 +17,6 @@ glycornascout identify --config analysis.yml
    paired-read names when validation is enabled and uses the configured threads.
 4. Open the output directory to review candidates, evidence, QC, annotations,
    distributions, and the run receipt (`glycornascout-run.json`).
-   STREME.
-11. Write `glycornascout-run.json`.
 
 ## One-stop site motif analysis
 
