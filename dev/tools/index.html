@@ -1679,11 +1679,10 @@ aligned sequences and executable provenance.</p>
 <p>The tool predicts both structures, aligns them with RNAforester and writes
 RNAdistance tree and string metrics.</p>
 <h2 id="motif-library-preparation">Motif library preparation<a class="headerlink" href="#motif-library-preparation" title="Permanent link">&para;</a></h2>
-<p>CISBP-RNA 2.00 motif data are external resources and are not bundled in the
-wheel or sdist. From the official
-<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> page,
-select Build <code>2.00</code>, obtain RBP info and PFMs, and keep either the merged ZIP
-or its extracted directory. Prepare one species library locally:</p>
+<p>Prepare CISBP-RNA 2.00 motif data locally from the official
+<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> page.
+Select Build <code>2.00</code>, obtain RBP info and PFMs, and keep either the merged ZIP
+or its extracted directory. Then prepare one species library locally:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
@@ -1691,24 +1690,24 @@ or its extracted directory. Prepare one species library locally:</p>
 <p><code>--species</code> accepts <code>human</code>, <code>mouse</code>, <code>rat</code>, <code>zebrafish</code>, <code>fruit-fly</code>, <code>yeast</code>
 or <code>arabidopsis</code>. The source must contain the official <code>RBP_Information.txt</code>
 table and <code>pwms/</code> directory (or the equivalent members in the merged ZIP).
-Empty PWM files are recorded as skipped entries rather than a parse failure;
-the returned JSON reports metadata motif count, usable motif count, skipped
-empty PWM count, source identity and content identity.</p>
+Empty PWM files are recorded as skipped entries while parsing continues. The
+returned JSON reports metadata motif count, usable motif count, skipped empty
+PWM count, source identity and content identity.</p>
 <p>Preparation is local-only and content-addressed. The default cache follows
 <code>GLYCORNASCOUT_HOME</code>, <code>$XDG_CACHE_HOME/glycornascout</code> or
 <code>~/.cache/glycornascout</code>; <code>--cache-root</code> overrides the cache base. Preparation
 writes atomically under a per-species lock, so invalid tables, malformed or
-unsafe files and failed writes do not replace an existing valid library.
-After preparation, AME/FIMO analysis can reuse the library offline; neither
-bootstrap nor analysis downloads CISBP-RNA automatically.</p>
+unsafe files and failed writes preserve an existing valid library. After this
+local preparation, AME and FIMO reuse the library offline. Analysis reads an
+explicit directory or the prepared cache.</p>
 <p>For AME and FIMO, the library is selected in this order:</p>
 <ol>
 <li>an explicit <code>--motif-resource-dir</code> (or API <code>resource_directory</code>);</li>
 <li>the prepared CISBP-RNA cache for the selected species;</li>
 <li>the optional local runtime resource directory.</li>
 </ol>
-<p>An explicit invalid directory fails instead of falling back. STREME-only
-analysis does not require a library at all:</p>
+<p>The explicit directory takes precedence; if it is invalid, the tool reports an
+error. STREME-only analysis runs without a library:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span><span class="se">\</span>
@@ -1751,8 +1750,8 @@ When <code>ame</code> is selected, the package also requires the MEME <code>fimo
 for the AME position-evidence stage, even if <code>fimo</code> is not listed in
 <code>--motif-methods</code>. <code>doctor</code> reports both dependencies before a run starts.
 <code>doctor</code> also reports prepared motif libraries as an optional
-<code>motif_resources</code> row; a missing or invalid optional library does not make the
-core doctor check fail.</p>
+<code>motif_resources</code> row; required environment rows determine the core doctor
+exit status.</p>
 <p>AME and FIMO require a valid CISBP-RNA library from the precedence order
 above. If it is missing or invalid, the tool fails with an actionable
 <code>ToolError</code> before creating the Motif output directory. STREME-only analysis
@@ -1764,8 +1763,8 @@ site-level GlycoRNA RT-stop mapping route.</p>
 <p>RNA-level analysis compares complete positive and control RNA FASTA files.
 Exact duplicate sequences are removed within each group, and each group must
 contain at least five distinct sequences after deduplication. The flags
-<code>--workflow</code>, <code>--sites</code>, <code>--sequences</code> and <code>--site-result</code> do not apply in this
-mode.</p>
+<code>--workflow</code>, <code>--sites</code>, <code>--sequences</code> and <code>--site-result</code> are rejected in
+this mode.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span><span class="se">\</span>

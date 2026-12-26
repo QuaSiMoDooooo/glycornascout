@@ -1657,13 +1657,13 @@ glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 without executing it. <code>--execute</code> runs the selected solver for the primary,
 Salmon 1.10.0 and GlycoRNA RT-stop Bowtie2 environments and writes the result
 to <code>bootstrap-receipt.json</code> in the hidden lifecycle directory beside the tool
-prefix. The receipt is not placed inside the Conda environment root.</p>
+prefix, outside the Conda environment root.</p>
 <p>When all three environments are already complete:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
 </code></pre></div>
-<p>Offline reuse does not require a solver and does not update from the network.
-An incomplete prefix fails instead of falling back to an unverified host
-environment.</p>
+<p>Offline reuse uses the existing verified environments without a solver or
+network access. Complete every required environment with the normal bootstrap
+before retrying offline.</p>
 <h2 id="doctor">Doctor<a class="headerlink" href="#doctor" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>doctor
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
@@ -1681,8 +1681,7 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <p>Each JSON row contains <code>name</code>, <code>status</code>, <code>detail</code> and <code>remediation</code>. The process
 exits with status 1 if any required row is not <code>ok</code>. The optional
 <code>motif_resources</code> row reports whether CISBP-RNA libraries are prepared and sets
-<code>required: false</code>; a missing or invalid optional library does not fail the
-core environment check.</p>
+<code>required: false</code>; required environment rows determine the core exit status.</p>
 <h2 id="catalog">Catalog<a class="headerlink" href="#catalog" title="Permanent link">&para;</a></h2>
 <p><code>catalog</code> requires no native runtime. JSON includes the stable <code>public_id</code>,
 human-readable <code>display_name</code>, route, target and publication metadata. Use
@@ -1690,8 +1689,8 @@ either exact workflow value in <code>--workflow</code> or the YAML <code>workflo
 records use the public ID only.</p>
 <h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
 <p><code>example</code> materializes the checksum-pinned public WGA result shipped in the
-wheel. It requires no native tools or network access and fails closed unless
-<code>--out</code> is new or empty.</p>
+wheel. It uses wheel files without native tools or network access and requires
+a new or empty <code>--out</code> directory.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>example<span class="w"> </span>--out<span class="w"> </span>quickstart-result
 </code></pre></div>
 <p>The materialized directory is a normal result job for <code>export</code>, Python API
@@ -1716,11 +1715,11 @@ directory. Supported species aliases are <code>human</code>, <code>mouse</code>,
 base; otherwise the prepared library lives below <code>GLYCORNASCOUT_HOME</code>,
 <code>$XDG_CACHE_HOME/glycornascout</code> or <code>~/.cache/glycornascout</code>. A missing or
 invalid library needed by AME/FIMO fails before the Motif output directory is
-created. STREME-only analysis (<code>--motif-methods streme</code>) does not require a
+created. STREME-only analysis (<code>--motif-methods streme</code>) runs without a
 library.</p>
 <p>The same output directory can move from a dry-run plan to execution only when
 all non-execution fields are identical. Any changed input or parameter is
-reported as a contract difference and is not overwritten.</p>
+reported as a contract difference; existing files remain unchanged.</p>
 <h2 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h2>
 <p><code>reference</code> is a pure planning command by default. It writes
 <code>config.json</code> and <code>effective.json</code> under <code>&lt;out&gt;/plan</code>, or under <code>--plan-dir</code>.</p>
@@ -1744,9 +1743,9 @@ verified source cache.</p>
 </code></pre></div>
 <p><code>candidates</code>, <code>evidence</code>, <code>samples</code> and <code>alignment</code> write TSV.
 <code>annotations</code>, <code>distribution</code> and <code>reproduction</code> write JSON. <code>native</code> writes a
-native result archive. Existing output files are not overwritten.</p>
-<p>With <code>--dry-run</code>, <code>export</code> writes only the plan JSON files and does not open the
-result directory or discover a runtime.</p>
+native result archive. Existing output files remain unchanged.</p>
+<p>With <code>--dry-run</code>, <code>export</code> writes only the plan JSON files; result reads and
+runtime discovery begin during execution.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
 <p><code>results migrate</code> validates an existing committed result and canonicalizes its
 receipt paths to <code>path_schema: task-relative-v1</code>:</p>
@@ -1757,8 +1756,8 @@ glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span
 validates every sealed artifact first and preserves the prior receipt as
 <code>.glycornascout-run.pre-relative-paths.json</code>. Missing files, changed bytes,
 unknown candidate IDs, duplicate candidates and paths outside the task
-directory stop before the public result is made readable. The command does not
-rewrite scientific tables or move the task directory.</p>
+directory stop before the public result is made readable. Scientific tables
+and the task directory remain unchanged.</p>
 <h2 id="tool">Tool<a class="headerlink" href="#tool" title="Permanent link">&para;</a></h2>
 <p>Select exactly one:</p>
 <ul>
@@ -1767,8 +1766,8 @@ rewrite scientific tables or move the task directory.</p>
 <li><code>--motif</code></li>
 </ul>
 <p><code>--dry-run</code> validates only the selected input form and writes the plan files.
-It does not prepare inputs, select a result FASTA, discover the runtime or start
-a subprocess.</p>
+Input preparation, result FASTA selection, runtime discovery, and subprocess
+startup happen during execution.</p>
 <p>See <a href="../tools/">Tools</a> for result selection, input files, and output files.</p>
 <p>For <code>--motif</code>, <code>--motif-mode site</code> is the default. RNA-level analysis requires
 <code>--motif-mode rna</code>, <code>--species</code>, <code>--positive-fasta</code> and <code>--control-fasta</code>.

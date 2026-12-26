@@ -1706,20 +1706,20 @@ glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--write-sc
 <p><code>doctor</code> 检查 Python imports、随包运行时、工具 prefix 和 bootstrap 记录、参考选择
 清单，以及每个必需原生程序的权限和版本。必需项检查失败时返回状态 1，并在对应行
 给出修复建议。</p>
-<p>可选 <code>motif_resources</code> 行报告 CISBP-RNA motif 库是否已准备。可选库缺失或无效不会
-使核心环境检查失败。本地准备方法见<a href="../tools/#motif-library-preparation">下游工具</a>。
-AME 和 FIMO 需要已准备的库；仅运行 STREME 时不需要。</p>
+<p>可选 <code>motif_resources</code> 行单独报告 CISBP-RNA motif 库的准备状态，与必需的
+环境检查分开。本地准备方法见<a href="../tools/#motif-library-preparation">下游工具</a>。
+AME 和 FIMO 使用已准备的库；仅运行 STREME 时可直接运行。</p>
 <p><a id="_5"></a></p>
 <h2 id="reuse-recover">重复执行与恢复<a class="headerlink" href="#reuse-recover" title="Permanent link">&para;</a></h2>
 <p>下载中断后再次执行：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
-<p>命令会更新已有 prefix，不会创建第二套环境。全部必需环境完整时，可离线复用：</p>
+<p>命令会原地更新已有 prefix。全部必需环境完整时，可离线复用：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>离线 bootstrap 不调用求解器，也不从网络更新。缺少必需包时会直接停止，不会把
-不完整 prefix 与当前 Python 环境混用。</p>
+<p>离线 bootstrap 复用已有且已校验的环境，不调用求解器，也不访问网络。若缺少必需包，
+请先联网重新执行 bootstrap，再使用离线模式。</p>
 <p><a id="_6"></a></p>
 <h2 id="runtime-cache">运行时缓存<a class="headerlink" href="#runtime-cache" title="Permanent link">&para;</a></h2>
 <p>随包流程运行时会写入以下第一个可写位置：</p>
@@ -1728,8 +1728,8 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <li><code>$XDG_CACHE_HOME/glycornascout</code></li>
 <li><code>~/.cache/glycornascout</code></li>
 </ol>
-<p>缓存会按 wheel 内的清单校验。未完成的缓存可以删除，下一次命令会重新生成。不要
-手工修改已完成缓存中的文件。</p>
+<p>缓存会按 wheel 内的清单校验。未完成的缓存可以删除，下一次命令会重新生成。完成后
+请保持缓存文件不变。</p>
 <p><a id="_7"></a></p>
 <h2 id="environment-variables">环境变量<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
 <table>

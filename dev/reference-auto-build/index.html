@@ -1989,7 +1989,7 @@ combinations:</p>
 </tbody>
 </table>
 <p>General Pipeline adds custom and auto-build references for non-core species;
-its prepared mode remains limited to the seven registered core species.
+its prepared mode supports the seven registered core species.
 Execution requires a successful source download, a complete compiled bundle
 and the native tools reported by <code>doctor</code>.</p>
 <p>For <code>GlycoRNA RT-stop mapping</code> with <code>human</code>, core source builds select the
@@ -1997,7 +1997,7 @@ fixed human RT-stop method contract. The public reference ZIP records that
 contract and includes <code>repeat-segments.tsv</code> and <code>trna-sequences.tsv</code>, retaining
 the 19 Repeat representatives with their 393 nt spacer layout and the 354
 mature tRNA members with post-CCA identity rules. Other workflows and
-non-human species do not select this human-specific schema.</p>
+non-human species keep their own reference schemas.</p>
 <p>For non-core species:</p>
 <ul>
 <li>General Pipeline, Surface-FISHseq, MERR HRP-seq, AMOUR, SCOOPS-seq and
@@ -2045,13 +2045,11 @@ local files from the same database releases. See the
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared</span>
 </code></pre></div>
-<p>Use one of the seven registered core species. The package reads the frozen
-workflow registry bundled in the wheel, but it does not bundle the external
-reference payloads themselves. This mode is available only inside a deployment
-where the original Web application has already staged the matching reference.
-The packaged runtime rejects it in a clean third-party environment with an
-actionable error and directs the caller to <code>auto-build</code> or a local <code>custom</code>
-root/bundle.</p>
+<p>Use one of the seven registered core species. The wheel contains the frozen
+workflow registry; this mode reads matching reference payloads staged by the
+original Web application. In a clean standalone environment, the runtime
+returns an actionable error and directs the caller to <code>auto-build</code> or a local
+<code>custom</code> root/bundle.</p>
 <h2 id="custom-reference-source">Custom reference source<a class="headerlink" href="#custom-reference-source" title="Permanent link">&para;</a></h2>
 <p>Use <code>root</code> for a directory that still contains exactly the selected workflow's
 source-only role files and <code>web-reference.json</code>:</p>
@@ -2069,11 +2067,11 @@ materialized during execution. <code>zip</code> is an input alias for <code>bund
 </code></pre></div>
 <p>Provide exactly one of <code>root</code> and <code>bundle</code>/<code>zip</code>. Replace the documented
 placeholder path with an existing local path before running the command.
-The directory or ZIP follows the selected workflow source-only contract. Do not
-pass a build result directory containing <code>built/</code> indexes,
-<code>validated-reference.json</code>, downloaded intermediates, or extra files as <code>root</code>.
-Pass the generated <code>public-reference.zip</code> from Auto Build through <code>bundle</code>, or
-repack only the required roles as a source-only root.</p>
+The directory or ZIP follows the selected workflow source-only contract. A
+build result with <code>built/</code> indexes, <code>validated-reference.json</code>, downloaded
+intermediates, or extra files uses <code>bundle</code>: pass the generated
+<code>public-reference.zip</code> through <code>bundle</code>, or repack only the required roles as
+a source-only root.</p>
 <h2 id="plan-and-execution-phases">Plan and execution phases<a class="headerlink" href="#plan-and-execution-phases" title="Permanent link">&para;</a></h2>
 <p><code>glycornascout reference</code> is a pure planning command by default:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -2082,14 +2080,14 @@ repack only the required roles as a source-only root.</p>
 <span class="w">  </span>--out<span class="w"> </span>/path/to/human-merr-hrp-seq
 </code></pre></div>
 <p>It writes only <code>config.json</code> and <code>effective.json</code> under <code>&lt;out&gt;/plan</code>, or under
-<code>--plan-dir</code>. Planning does not discover the native runtime, access the network,
-write a source template, download files, unpack a ZIP or build an index.</p>
+<code>--plan-dir</code>. Runtime discovery, network access, source-template output,
+downloads, ZIP extraction and index building happen during execution.</p>
 <p><code>--write-template</code>, <code>--download</code> and <code>--build</code> enter the execution phase.
 <code>--write-template</code> writes the resolved source template to the given path;
 relative paths are resolved from the current working directory. <code>--dry-run</code>
-keeps the pure planning behavior and cannot be combined with any action flag.
-<code>--download</code> and <code>--build</code> are mutually exclusive; <code>--build</code> includes the
-required source downloads.</p>
+keeps the planning behavior; action flags are rejected with it. <code>--download</code>
+and <code>--build</code> are mutually exclusive; <code>--build</code> includes the required source
+downloads.</p>
 <h3 id="offline-planning-and-build">Offline planning and build<a class="headerlink" href="#offline-planning-and-build" title="Permanent link">&para;</a></h3>
 <p>Use <code>--offline</code> for an air-gapped rebuild:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -2105,7 +2103,8 @@ required source downloads.</p>
 <li>requires <code>--spec</code> or a regular <code>&lt;out&gt;/auto-build.yml</code>;</li>
 <li>accepts only a source cache whose origin identity and observed checksum still
   match the plan;</li>
-<li>never falls back to an online request after a cache miss.</li>
+<li>uses only verified complete cache entries; a cache miss stops before any
+  network request.</li>
 </ul>
 <p>If the source plan has not been written, create it during an online preparation
 step:</p>
@@ -2184,8 +2183,8 @@ assembly and complete source-ID set. Every cached file must match both its
 provenance record and the locked SHA-256. A missing lock, missing provenance,
 extra source or changed byte stops before network access or native compilation.
 The new build directory receives its own <code>source-download.json</code>,
-<code>reference-build.json</code> and <code>public-reference.zip</code>; it never rewrites the source
-directory being reused.</p>
+<code>reference-build.json</code> and <code>public-reference.zip</code>; the reused source directory
+remains unchanged.</p>
 <p>For rPAL-seq this is the supported way to move the validated RNAcentral page
 archive between hosts. The seven public snapshots remain available under the
 <code>assets/reference-snapshots/</code> Pages asset path, and the package still verifies
@@ -2226,31 +2225,31 @@ before compilation. The downloaded role map and source receipt remain under the
 auto-build output directory.</p>
 <p>For rPAL-seq, the automatic RNAcentral query requests the same annotation
 fields as the WebServer. A cold build downloads a versioned, immutable gzip
-snapshot from the project's GitHub Pages site rather than querying the mutable
-EBI pages. The package verifies the archive size and SHA-256 before decoding
-it, then checks its schema, species, page count, record count, unique IDs and
-every canonical page checksum. A malformed archive, wrong species, page-count
-mismatch, record-count mismatch or checksum mismatch stops before compilation.
-<code>allow_network: false</code> reuses only a cache that has passed the same validation;
-a missing or invalid cache fails closed without an HTTP request.</p>
+snapshot from the project's GitHub Pages site. The package verifies the archive
+size and SHA-256 before decoding it, then checks its schema, species, page
+count, record count, unique IDs and every canonical page checksum. A malformed
+archive, wrong species, page-count mismatch, record-count mismatch or checksum
+mismatch stops before compilation. <code>allow_network: false</code> uses only a cache
+that has passed the same validation; a missing or invalid cache stops before
+any HTTP request.</p>
 <p>The first verified non-core Ensembl download also writes
 <code>auto-build.lock.yml</code>. Keep that lock with the copied <code>auto-build.yml</code> and
 <code>source/</code> tree. An empty cache can then be rebuilt from the release-pinned
 Ensembl URLs with the observed SHA-256 values, and an upstream replacement at
 the same URL and release is rejected before compilation.</p>
-<p>An explicit YAML assembly must match the selected core source contract. The
-analysis inherits the assembly from its source ZIP; an explicit
-<code>reference.assembly</code> is checked against the bundle rather than overriding it.
+<p>An explicit YAML assembly must match the selected core source contract and the
+assembly recorded in the source ZIP. A supplied <code>reference.assembly</code> must
+match the bundle.
 An explicit source list may use <code>Rfam.fa.gz</code> for <code>source__rfam-family-fastas</code>
-and <code>RNAcentral.json.gz</code> for <code>source__rnacentral-metadata-pages</code>. Use one file
-for each combined role, instead of mixing combined and separate originals.
+and <code>RNAcentral.json.gz</code> for <code>source__rnacentral-metadata-pages</code>. Use either
+one combined file or the corresponding separate originals for each role.
 An optional <code>sha256</code> pins a single local or URL source, including reused downloads.</p>
 <h2 id="ensembl-only-non-core-workflows">Ensembl-only non-core workflows<a class="headerlink" href="#ensembl-only-non-core-workflows" title="Permanent link">&para;</a></h2>
 <p>The <code>reference</code> command can prepare bundles for non-core species. Reference
 preparation and scientific workflow acceptance are separate checks: the
 selected workflow must consume the roles produced by the compiler, and the
-bound assembly must remain explicit. The package never substitutes a core
-assembly for a rejected custom profile.</p>
+bound assembly must remain explicit. The compiler binds every role to the
+resolved custom assembly and reports an assembly conflict.</p>
 <p>The following workflows can resolve a non-core scientific name or Ensembl
 species slug automatically:</p>
 <table>
@@ -2296,10 +2295,9 @@ species slug automatically:</p>
 </table>
 <p>The resolver records the official scientific name, assembly, assembly
 accession, Ensembl release and taxonomy ID in the plan. Compilation uses that
-metadata directly; it is never inferred from an FTP filename. General Pipeline
-builds all five source roles from the same release and assembly, including the
-whole-library <code>rna_coordinates</code> sidecar consumed by result annotations and
-exports.</p>
+metadata directly. General Pipeline builds all five source roles from the same
+release and assembly, including the whole-library <code>rna_coordinates</code> sidecar
+consumed by result annotations and exports.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"AMOUR"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span><span class="s2">"Canis lupus familiaris"</span><span class="w"> </span><span class="se">\</span>
@@ -2309,13 +2307,12 @@ exports.</p>
 <p>An unknown species or missing Ensembl source returns an actionable error. For
 cross-database workflows such as GlycoRNA RT-stop mapping, rPAL-seq, Large-EV glycoRNA profiling and VEGF-A165 RNA capture, use an explicit
 source YAML.</p>
-<p>For offline reuse, pass <code>--spec &lt;out&gt;/auto-build.yml</code>. A non-core Ensembl plan
-cannot be reconstructed offline without that saved metadata because the
-canonical assembly, accession, release and source filenames come from Ensembl.
-Keep <code>auto-build.lock.yml</code> alongside it. Reloading restores the provider-resolved
-scientific name, canonical species key and <code>builder: ensembl</code> metadata; the
-command fails before download or compilation if <code>species</code>, <code>scientific_name</code>
-and <code>ensembl_slug</code> disagree.</p>
+<p>For offline reuse, pass <code>--spec &lt;out&gt;/auto-build.yml</code>. This saved plan
+preserves the Ensembl-resolved canonical assembly, accession, release, source
+filenames and provider metadata. Keep <code>auto-build.lock.yml</code> alongside it.
+Reloading restores the scientific name, canonical species key and
+<code>builder: ensembl</code> metadata; the command fails before download or compilation
+if <code>species</code>, <code>scientific_name</code> and <code>ensembl_slug</code> disagree.</p>
 <h2 id="species-resolution">Species resolution<a class="headerlink" href="#species-resolution" title="Permanent link">&para;</a></h2>
 <p>The resolver recognizes:</p>
 <ul>
@@ -2325,8 +2322,8 @@ and <code>ensembl_slug</code> disagree.</p>
   <code>TAIR10</code>;</li>
 <li>explicit provider links in YAML.</li>
 </ul>
-<p>When an automatic lookup cannot identify a species or a workflow-specific
-database file, the build stops with the requested workflow, species and missing
+<p>When an automatic lookup finds no species or workflow-specific database file,
+the build stops with the requested workflow, species and missing
 roles in the error. For an executable General Pipeline or MERR HRP-seq
 <code>identify</code> task, the package writes an editable <code>auto-build.yml</code> under the
 auto-build output directory before indexing or FASTQ analysis.</p>
@@ -2374,8 +2371,8 @@ The repository examples are:</p>
   for reusing an Auto Build source-only ZIP.</li>
 </ul>
 <h2 id="prepared-role-explicit-links">Prepared-role explicit links<a class="headerlink" href="#prepared-role-explicit-links" title="Permanent link">&para;</a></h2>
-<p>When a cross-database workflow cannot resolve a non-core species
-automatically, provide the complete final source roles through an explicit
+<p>When a cross-database workflow has no automatic match for a non-core species,
+provide the complete final source roles through an explicit
 <code>provider: prepared-role</code> YAML. This path supports all thirteen public
 workflows and uses the same source-only manifest and native index builder as a
 custom ZIP.</p>
@@ -2461,8 +2458,8 @@ checksum in the generated manifest, and writes <code>&lt;workflow&gt;-custom-ref
 formats and filenames for the selected workflow.</p>
 <p>For workflows requiring <code>rna_coordinates</code>, supply the sidecar for the complete
 selected library. Preserve its reference roles and coordinate systems; when
-there is no direct genomic mapping, record the specific reason rather than
-inventing a genomic location.</p>
+there is no direct genomic mapping, record its coordinate system and the
+specific missing-location reason.</p>
 <h2 id="workflow-roles-files-and-coordinates">Workflow roles, files and coordinates<a class="headerlink" href="#workflow-roles-files-and-coordinates" title="Permanent link">&para;</a></h2>
 <p>Inspect the exact contract for one workflow before assembling manual files:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -2476,19 +2473,17 @@ standard filename, format, provider, release and assembly field for that
 workflow. Keep <code>source_id</code> stable and match the declared <code>role</code> and <code>format</code>.
 The package rejects a missing or extra role before compilation.</p>
 <p>The assembly identity must agree across the source YAML, genome FASTA, GTF or
-RNA annotation and coordinate sidecar. The package does not infer a different
-assembly from a filename or substitute a core assembly when a custom assembly
-conflicts. FASTA record identifiers must connect to the matching annotation
-and coordinate rows. For General Pipeline, the complete library must agree
-across <code>transcripts</code>, <code>transcript_family</code>, <code>rna_metadata</code>, <code>rna_coordinates</code>
-and <code>rna_catalog</code>. For MERR HRP-seq, genome FASTA sequence IDs must match the
-GTF sequence IDs.</p>
+RNA annotation and coordinate sidecar; conflicts are rejected. FASTA record
+identifiers must connect to the matching annotation and coordinate rows. For
+General Pipeline, the complete library must agree across <code>transcripts</code>,
+<code>transcript_family</code>, <code>rna_metadata</code>, <code>rna_coordinates</code> and <code>rna_catalog</code>. For
+MERR HRP-seq, genome FASTA sequence IDs must match the GTF sequence IDs.</p>
 <p>Genomic coordinates use 0-based half-open <code>[start, end)</code> intervals and retain
 the sequence ID and strand. RNA-reference coordinates remain distinct from
 genomic coordinates. <code>rna_coordinates</code> covers the complete selected reference
-library, not only genes that appear in a sample. A record without a direct
+library, including records absent from samples. A record without a direct
 source mapping keeps its explicit coordinate system and missing-location
-reason; the package does not create a genomic position by sequence similarity.</p>
+reason.</p>
 <p>Missing species metadata or source roles raise
 <code>SpeciesResolutionError</code>, <code>MissingReferenceRolesError</code>,
 <code>ReferenceProviderUnavailableError</code> or <code>ReferenceAssemblyConflictError</code> with
@@ -2667,8 +2662,8 @@ General default remains unchanged. <code>preprocessing_preset: none</code> is th
 General default; select <code>rpal-compatible</code> or <code>custom</code> explicitly when the
 library metadata calls for trimming or UMI handling.</p>
 <h3 id="bat-merr-hrp-seq-after-a-missing-role-response">Bat MERR HRP-seq after a missing-role response<a class="headerlink" href="#bat-merr-hrp-seq-after-a-missing-role-response" title="Permanent link">&para;</a></h3>
-<p>First run normal Auto-build with <code>Eptesicus fuscus</code>. When Ensembl does not list
-the species, the task stops before indexing and writes an editable
+<p>First run normal Auto-build with <code>Eptesicus fuscus</code>. When Ensembl lists no match
+for the species, the task stops before indexing and writes an editable
 <code>auto-build.yml</code> with <code>genome</code> and <code>gtf</code> roles. Fill those roles with the
 same-assembly NCBI RefSeq genome FASTA and GTF:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>

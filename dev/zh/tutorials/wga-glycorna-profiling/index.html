@@ -1657,7 +1657,7 @@
 
 
 <h1 id="wga-glycorna-profiling-fastq">WGA glycoRNA profiling 完整 FASTQ 教程<a class="headerlink" href="#wga-glycorna-profiling-fastq" title="Permanent link">&para;</a></h1>
-<p>本教程使用公开 FASTQ 数据，从待发行 wheel 出发，完成任务本地参考、候选与证据表、注释以及可选的 RNA 级 Motif 分析。全流程只依赖已安装的 wheel、其原生 bootstrap 和公开来源文件。</p>
+<p>本教程使用公开 FASTQ 数据，从已安装 wheel 出发，完成任务本地参考、候选与证据表、注释以及可选的 RNA 级 Motif 分析。全流程使用已安装的 wheel、其原生 bootstrap 和公开来源文件。</p>
 <h2 id="_1">公开示例数据<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>示例来自 GEO 系列
 <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE224128">GSE224128</a>，使用以下配对的 Input 与 WGA 测序 run：</p>
@@ -1682,7 +1682,7 @@
 </tr>
 </tbody>
 </table>
-<p>这两个 run 属于同一个匹配来源 cohort，并作为动态 <code>N=2</code> 预筛的两个独立文库。不要向这个示例加入无关 cohort。</p>
+<p>这两个 run 属于同一个匹配来源 cohort，并作为动态 <code>N=2</code> 预筛的两个独立文库。本示例只使用这两个匹配文库。</p>
 <h2 id="1">1. 安装并准备原生工具<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
 <p>请按<a href="../../installation/">安装</a>中的 GitHub Releases 或源码安装说明安装 wheel，然后准备原生工具：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
@@ -1707,7 +1707,7 @@ gzip<span class="w"> </span>-f<span class="w"> </span>inputs/SRR27034834.fastq<s
 <span class="w">  </span>--build
 </code></pre></div>
 <p>构建完成后写入 <code>refs/mouse-wga/public-reference.zip</code> 和
-<code>refs/mouse-wga/source-download.json</code>。公开 ZIP 只包含原始来源文件；比对索引在任务目录内生成，不写入公开参考。</p>
+<code>refs/mouse-wga/source-download.json</code>。公开 ZIP 包含 source-only 参考输入；各任务在任务目录内建立比对索引。</p>
 <p>在断网条件下复用同一组已验证来源：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"WGA glycoRNA profiling"</span><span class="w"> </span><span class="se">\</span>
@@ -1716,7 +1716,7 @@ gzip<span class="w"> </span>-f<span class="w"> </span>inputs/SRR27034834.fastq<s
 <span class="w">  </span>--build<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--offline
 </code></pre></div>
-<p>若某来源不可用，命令会报告角色和 provider 身份并失败，不会复用其他来源的同名文件。</p>
+<p>若某来源不可用，命令会报告角色和 provider 身份。缓存复用要求来源与 checksum 匹配。</p>
 <h2 id="4">4. 编写分析合同<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
 <p>保存为 <code>wga-glycorna.yml</code>：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
@@ -1747,7 +1747,7 @@ gzip<span class="w"> </span>-f<span class="w"> </span>inputs/SRR27034834.fastq<s
 <span class="nt">validate_fastq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
-<p><code>template_role</code> 把样本绑定到所选 workflow 模板；<code>condition</code> 与 <code>group</code> 决定匹配的 capture/Input 比较。公开 workflow ID 写入 <code>effective.json</code>，内部 engine key 不属于公开合同。</p>
+<p><code>template_role</code> 把样本绑定到所选 workflow 模板；<code>condition</code> 与 <code>group</code> 决定匹配的 capture/Input 比较。公开 workflow ID 写入 <code>effective.json</code>，内部 engine key 保留在引擎内部。</p>
 <h2 id="5">5. 规划、执行与检查<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
 <p>先生成并检查计划，不读取 FASTQ 内容，也不创建参考索引：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>wga-glycorna.yml<span class="w"> </span>--dry-run
@@ -1755,7 +1755,7 @@ gzip<span class="w"> </span>-f<span class="w"> </span>inputs/SRR27034834.fastq<s
 <p>随后在同一目录执行相同合同：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>wga-glycorna.yml
 </code></pre></div>
-<p>执行阶段采用 fail-closed 顺序：</p>
+<p>执行阶段按以下顺序校验：</p>
 <ol>
 <li>读取并校验全部样本文件与参考 ZIP；</li>
 <li>在任务目录内物化 source-only 参考；</li>
@@ -1788,7 +1788,7 @@ gzip<span class="w"> </span>-f<span class="w"> </span>inputs/SRR27034834.fastq<s
   "requested_species": null
 }
 </code></pre></div>
-<p>字段规范见<a href="../../output-layout/">输出目录</a>。缺少回执或状态不是 <code>committed</code> 时，不能把目录视为完整结果。
+<p>字段规范见<a href="../../output-layout/">输出目录</a>。已提交的运行回执表示结果完整。
 仅当原始输入名称与规范化后的公开物种值不同时，<code>requested_species</code> 才保留原始拼写。</p>
 <h2 id="6-rna">6. RNA 级结果的含义<a class="headerlink" href="#6-rna" title="Permanent link">&para;</a></h2>
 <p>原生分析先折叠精确序列，再映射 ncRNA 与 genome，以全部 mapped reads 为分母，应用严格预筛 <code>count &gt; counts_per_library * N</code>，并用单侧右尾 Fisher 检验和独立 BH family 评估 capture/Input 富集。实际阈值和独立文库数写入结果元数据。</p>
@@ -1875,23 +1875,22 @@ glycornascout<span class="w"> </span><span class="nb">export</span><span class="
 <span class="w">  </span>--motif-methods<span class="w"> </span>ame,fimo,streme<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>results/pMN-wga-rna-motif
 </code></pre></div>
-<p>输出记录 <code>mode: "rna"</code>、完整序列坐标、去重统计、AME 富集、FIMO occurrence、STREME discovery、library 身份和 SHA-256 provenance。显著 Motif 数为 0 是有效的科学结果，不是执行失败。</p>
+<p>输出记录 <code>mode: "rna"</code>、完整序列坐标、去重统计、AME 富集、FIMO occurrence、STREME discovery、library 身份和 SHA-256 provenance。显著 Motif 数为 0 时任务正常完成，属于有效的科学结果。</p>
 <h2 id="8">8. 重跑与恢复<a class="headerlink" href="#8" title="Permanent link">&para;</a></h2>
-<p>只有当合同其他字段完全一致时，才可复用同一目录：</p>
-<p>重新执行原始命令。原生执行层会自动给 Snakemake 传入
-<code>--rerun-incomplete</code>，不存在额外的公开 rerun 子命令。</p>
+<p>保存的合同完全一致时，可在同一目录重新执行原始命令。原生执行层会自动给
+Snakemake 传入 <code>--rerun-incomplete</code>。</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>wga-glycorna.yml
 </code></pre></div>
-<p>若回执为 <code>failed</code> 或 <code>staging</code>，先检查 <code>.glycornascout-run-state.json</code>。不要删除已完成结果，也不要通过编辑 <code>task-binding.json</code> 强制重试。输入、参考、workflow、species 或参数发生变化时，应使用新的输出目录。</p>
+<p>若回执为 <code>failed</code> 或 <code>staging</code>，先检查 <code>.glycornascout-run-state.json</code>。请保留已完成结果和已绑定的任务文件。输入、参考、workflow、species 或参数发生变化时，应使用新的输出目录。</p>
 <h2 id="9">9. 科学范围与故障排查<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
-<p>本 workflow 报告精确捕获 RNA 序列相对于匹配 Input 的富集。它不会把富集结果改写成化学证明，也不会套用其他 workflow 的坐标模型。参考必须包含完整的目标文库；任务本地注释失败会明确报告，而不会回退到其他参考。</p>
+<p>本 workflow 使用自己的坐标模型报告精确捕获 RNA 序列相对于匹配 Input 的富集。参考必须包含完整的目标文库；任务本地注释失败会报告错误详情。</p>
 <p>常见检查：</p>
 <ul>
 <li><code>doctor</code> 报告原生工具缺失：运行 <code>bootstrap --execute</code>；</li>
 <li>参考构建报告缺少 role：检查 <code>auto-build.yml</code> 和对应来源，补齐后重试；</li>
 <li>输出目录已有不同计划：改用新目录；</li>
 <li>FASTQ 校验失败：确认路径、压缩格式和 read 结构；</li>
-<li>Motif 组少于五条不同序列：补充有效序列，不降低科学门槛。</li>
+<li>Motif 组少于五条不同序列：补充有效且不同的序列，达到最低五条。</li>
 </ul>
 <p>完整 CLI 与 Python API 签名见<a href="../../cli/">命令行</a>、<a href="../../python-api/">Python API</a>和<a href="../../reference-auto-build/">参考自动构建</a>。</p>
 

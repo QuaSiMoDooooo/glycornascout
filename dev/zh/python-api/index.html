@@ -3716,8 +3716,8 @@
 <p>默认客户端使用 wheel 随包运行时。</p>
 <h2 id="_2">常用操作<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <h3 id="_3">读取随包结果<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
-<p><code>example()</code> 把 wheel 内的 WGA 公开结果写入新目录或空目录。它不访问网络、不发现
-原生工具，也不启动子进程：</p>
+<p><code>example()</code> 使用 wheel 内文件，把 WGA 公开结果写入新目录或空目录，不访问网络，
+也不调用原生工具或启动子进程：</p>
 <div class="highlight"><pre><span></span><code><span class="n">root</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="s2">"quickstart-result"</span><span class="p">)</span>
 <span class="n">repository</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
 <span class="n">candidates</span> <span class="o">=</span> <span class="n">repository</span><span class="o">.</span><span class="n">candidates</span><span class="p">()</span>
@@ -3762,8 +3762,7 @@
 </code></pre></div>
 <p>构建会写入 <code>/path/to/reference-output/public-reference.zip</code>。在 <code>analysis.yml</code>
 中以 <code>reference.mode: custom</code> 和 <code>bundle:</code> 使用该文件。这个 ZIP 是 source-only
-参考包，包含参考输入和注释，但不包含各工具的预建索引；分析准备阶段会建立所需
-索引。</p>
+参考包，包含参考输入和注释；分析准备阶段会建立各流程所需的索引。</p>
 <p>离线重建时，请提供来源规格，或复用已保存的 <code>auto-build.yml</code>：</p>
 <div class="highlight"><pre><span></span><code><span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">reference_build</span><span class="p">(</span>
     <span class="s2">"WGA glycoRNA profiling"</span><span class="p">,</span>
@@ -3775,7 +3774,7 @@
 <span class="p">)</span>
 </code></pre></div>
 <p>离线模式会校验本地来源身份和 checksum。来源缺失时会在编译前抛出
-<code>ReferenceError</code>，不会回退到网络。请保留 <code>auto-build.yml</code>、
+<code>ReferenceError</code>，不发起网络请求。请保留 <code>auto-build.yml</code>、
 <code>auto-build.lock.yml</code>、<code>source-download.json</code> 和完整的 <code>source/</code> 目录，用于复用
 或恢复参考构建。</p>
 <h3 id="_6">导出结果<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
@@ -3891,10 +3890,10 @@ RNA 执行器会在每组内按完全相同序列去重，并要求每组至少�
 </tbody>
 </table>
 <h2 id="motif">Motif 库准备<a class="headerlink" href="#motif" title="Permanent link">&para;</a></h2>
-<p>AME 和 FIMO 需要可选的 CISBP-RNA 2.00 motif 库。package 不随包分发，也不会自动
-下载 CISBP-RNA 数据。请从官方
+<p>AME 和 FIMO 使用可选的 CISBP-RNA 2.00 motif 库。请从官方
 <a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> 页面
-获取 Build 2.00 的 RBP info 与 PFMs，再从合并 ZIP 或其解压目录准备物种缓存：</p>
+获取 Build 2.00 的 RBP info 与 PFMs，再使用合并 ZIP 或其解压目录在本地准备物种
+缓存：</p>
 <div class="highlight"><pre><span></span><code><span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">prepare_motif_library</span><span class="p">(</span>
     <span class="s2">"human"</span><span class="p">,</span>
     <span class="s2">"/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip"</span><span class="p">,</span>
@@ -3902,11 +3901,11 @@ RNA 执行器会在每组内按完全相同序列去重，并要求每组至少�
 </code></pre></div>
 <p>可在单次调用中传入 <code>cache_root="/path/to/motif-cache"</code> 覆盖默认缓存根目录。支持的
 物种为 <code>human</code>、<code>mouse</code>、<code>rat</code>、<code>zebrafish</code>、<code>fruit-fly</code>、<code>yeast</code> 和
-<code>arabidopsis</code>。准备过程按内容寻址并原子写入，非法输入或写入失败不会破坏已有有效库。</p>
+<code>arabidopsis</code>。准备过程按内容寻址并原子写入，非法输入或写入失败时保留已有有效库。</p>
 <p><code>client.motif()</code> 优先使用显式 <code>resource_directory</code>，其次使用已准备物种缓存。
-显式目录无效时会直接失败，不会回退。AME 和 FIMO 在所需库缺失时，会在创建 Motif
+显式目录无效时会报错并只使用该目录。AME 和 FIMO 在所需库缺失时，会在创建 Motif
 输出目录前抛出带 <code>motif-library prepare</code> 修复提示的 <code>ToolError</code>。仅运行 STREME
-时不需要库：</p>
+时可无库运行：</p>
 <div class="highlight"><pre><span></span><code><span class="n">streme_plan</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">motif</span><span class="p">(</span>
     <span class="n">motif_mode</span><span class="o">=</span><span class="s2">"rna"</span><span class="p">,</span>
     <span class="n">species</span><span class="o">=</span><span class="s2">"human"</span><span class="p">,</span>
@@ -3929,7 +3928,8 @@ RNA 执行器会在每组内按完全相同序列去重，并要求每组至少�
 <code>bootstrap_plan()</code> 只解析工具环境，不写入文件。<code>bootstrap(..., execute=True)</code>
 执行与 CLI 相同的 receipt-backed 安装生命周期。</p>
 <p>只有全部必需环境均已有 <code>conda-meta</code> 记录且 bootstrap receipt 校验通过时，才可设置
-<code>offline=True</code>。离线模式不会用宿主程序替代，也不会联网安装。</p>
+<code>offline=True</code>。离线模式只使用这些已验证环境和已安装包；缺少包时需先联网执行
+bootstrap。</p>
 <h2 id="_8">移动与迁移完整结果<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <p>schema-3 receipt 保存任务内相对路径，因此完整任务目录可以整体移动，无需改写公开
 产物。旧版 schema-2 receipt 可先校验再迁移：</p>

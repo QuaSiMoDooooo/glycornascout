@@ -1642,8 +1642,7 @@ glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 </code></pre></div>
 <p>命令会写入 <code>references/mouse-wga/public-reference.zip</code>。在 <code>analysis.yml</code> 中以
 <code>reference.mode: custom</code> 和 <code>bundle:</code> 使用该文件。该 ZIP 包含所选流程定义的参考输入
-和注释。它不包含工具索引；分析会在准备阶段建立所需索引。后续分析可复用该 bundle，
-无需再次下载来源。</p>
+和注释；分析会准备各工具所需索引。后续分析可复用该 bundle，无需再次下载来源。</p>
 <p>也可以提供兼容的本地 <code>custom</code> 根目录或 bundle。只有 GlycoRNA Web 应用已经准备好
 匹配参考时，才可使用 <code>prepared</code>。详见<a href="../reference-auto-build/">参考数据自动构建</a>
 和<a href="../input-schema/#reference-fields">输入结构</a>。</p>
@@ -1661,8 +1660,8 @@ glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 <p>资源需求随流程、物种、参考、文库和线程数变化。现有一次小鼠 WGA 实测使用 pMN 的
 两个文库（<code>SRR27034834</code> Input 与 <code>SRR27034830</code> WGA），该流程的参考包包含 432,359
 个注释单元。该任务设置 <code>threads: 8</code>，样本 Bowtie2 实际使用 4 线程，耗时 3 小时
-21 分，CPU 为 598%，最大 RSS 为 16,088,024 KiB。这组数据只用于估算规模，不是
-通用资源要求。</p>
+21 分，CPU 为 598%，最大 RSS 为 16,088,024 KiB。估算相似小鼠 WGA 运行规模时
+可参考这组实测数据。</p>
 <p><a id="_6"></a>
 <a id="5"></a></p>
 <h2 id="write-analysis-config">4. 编写 <code>analysis.yml</code><a class="headerlink" href="#write-analysis-config" title="Permanent link">&para;</a></h2>
@@ -1693,8 +1692,8 @@ glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 <span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <p>每行是一个独立测序文库。两个 pMN 文库组成一组匹配的 Input/WGA 比较。同一文库的
-技术 Run 写在同一行，以文件列表表示。总 count 门槛按独立文库数计算，技术 Run 不
-增加 <code>N</code>。</p>
+技术 Run 写在同一行，以文件列表表示。总 count 门槛按独立文库数 <code>N</code> 计算，同一行
+内的技术 Run 共用这个 <code>N</code>。</p>
 <p>全部字段见<a href="../input-schema/">输入结构</a>，流程设计和默认参数见
 <a href="../parameters/">参数与样本角色</a>。</p>
 <p><a id="_7"></a></p>
@@ -1703,8 +1702,8 @@ glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 <p>先校验配置，不执行分析：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml<span class="w"> </span>--dry-run
 </code></pre></div>
-<p>试运行只在输出目录写入 <code>config.json</code> 和 <code>effective.json</code>，不读取 FASTQ 内容、不
-解包参考，也不启动原生工具。</p>
+<p>试运行校验配置，只在输出目录写入 <code>config.json</code> 和 <code>effective.json</code>。FASTQ 检查、
+参考解包和原生工具在正式执行时启动。</p>
 <p><a id="_8"></a>
 <a id="7"></a></p>
 <p>在同一目录正式运行：</p>

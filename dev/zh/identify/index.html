@@ -1550,11 +1550,10 @@
 <h2 id="_3">仅生成配置<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
-<p>此模式在校验包配置结构后，只向 <code>output_dir</code> 写入 <code>config.json</code> 和 <code>effective.json</code>。
-它不解析原生运行环境、不读取 FASTQ、不解包或构建参考、不修改外部参考目录、不改变进程环境，
-也不启动任何进程，即使 <code>reference.auto_build.execute</code> 为 <code>true</code>。本地 <code>root</code> 和
-<code>bundle</code>/<code>zip</code> 仍会执行存在性、manifest 安全性和归档可读性检查，因为这些属于输入校验；
-但不会解包或构建。</p>
+<p>此模式校验包配置结构，只向 <code>output_dir</code> 写入 <code>config.json</code> 和 <code>effective.json</code>。
+本地 <code>root</code> 和 <code>bundle</code>/<code>zip</code> 会作为输入校验的一部分执行存在性、manifest 安全性和
+归档可读性检查。参考解包与构建、运行时解析、FASTQ 读取、外部参考目录和进程环境
+变更，以及原生进程启动都在正式执行阶段进行。</p>
 <p>命令行形式 <code>glycornascout identify --config analysis.yml --dry-run</code> 即使遇到 YAML 中的
 <code>execute: true</code>，也会强制采用相同的纯规划行为。</p>
 <p>实际运行时须设为 <code>execute: true</code>；使用 auto-build 时还须启用

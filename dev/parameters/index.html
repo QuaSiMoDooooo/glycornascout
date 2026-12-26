@@ -2441,8 +2441,8 @@ and display name. The CLI <code>--workflow</code> option and the YAML <code>work
 field accept either exact value.</p>
 <h2 id="sample-fields">Sample fields<a class="headerlink" href="#sample-fields" title="Permanent link">&para;</a></h2>
 <p>Each row in <code>samples</code> is one independent sequencing library. Technical
-runs for the same library belong in that row as a list of FASTQ paths.
-They do not add independent replicates.</p>
+runs for the same library belong in that row as a list of FASTQ paths; <code>N</code>
+counts independent libraries.</p>
 <ul>
 <li><code>sample_id</code>: unique, path-safe label for the library.</li>
 <li><code>condition</code>: condition expected by the workflow, such as <code>Input</code>, <code>WGA</code>,
@@ -2457,7 +2457,8 @@ They do not add independent replicates.</p>
   libraries, keep R1 and R2 lists in matching technical-run order.</li>
 <li><code>template_role</code>: optional when the workflow can infer the role; otherwise
   use the role or <code>assay</code> required by that workflow. The tables below list
-  the published example roles, not a required sample count for new studies.</li>
+  example roles from the source studies; choose library counts that match
+  your study design.</li>
 </ul>
 <p>See <a href="../input-schema/">Input schema</a> for all fields and the
 <a href="../workflows/">workflow selection guide</a> for each workflow's design.
@@ -2493,11 +2494,10 @@ workflow.</p>
 <span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <h2 id="workflow-tables">Workflow tables<a class="headerlink" href="#workflow-tables" title="Permanent link">&para;</a></h2>
-<p>The tables below list the published example roles and the accepted
-parameter values for each literature workflow. The role names come from
-the source studies and are examples, not a universal sample count.
-General Pipeline parameters and sample modes are documented on its
-workflow page.</p>
+<p>The tables below list example roles from the source studies and the accepted
+parameter values for each literature workflow. For library counts, follow
+your study design. General Pipeline parameters and sample modes are
+documented on its workflow page.</p>
 <h2 id="glycorna-rt-stop-mapping">GlycoRNA RT-stop mapping<a class="headerlink" href="#glycorna-rt-stop-mapping" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Route: <code>site</code></li>

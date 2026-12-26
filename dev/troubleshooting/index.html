@@ -1738,22 +1738,22 @@ the optional CISBP-RNA library.</p>
 selected prefix available for recovery. Repeat:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
-<p>The command updates the existing prefix and does not create a second
-environment. After success, run <code>glycornascout doctor --json</code>.</p>
+<p>The command updates the existing prefix in place. After success, run
+<code>glycornascout doctor --json</code>.</p>
 <h2 id="offline-bootstrap-cannot-reuse-the-prefix">Offline bootstrap cannot reuse the prefix<a class="headerlink" href="#offline-bootstrap-cannot-reuse-the-prefix" title="Permanent link">&para;</a></h2>
 <p>Offline reuse requires the primary, Salmon 1.10.0, and Bowtie2 2.4.4
 environments to have <code>conda-meta</code> records and a valid bootstrap record:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
 </code></pre></div>
 <p>If a package is missing, reconnect and run the normal bootstrap. Offline mode
-does not substitute programs from the host environment.</p>
+uses only the verified environment.</p>
 <p>The three prefixes are intentional. Salmon 1.10.0, MEME 5.5.8, and samtools
 1.24 have incompatible ICU and zlib constraints in a single Conda solve. Keep
 the dedicated Salmon prefix. Bootstrap and <code>doctor</code> resolve each executable
 through the environment declared in the package's native-tool manifest.</p>
 <h2 id="native-tool-version-mismatch">Native tool version mismatch<a class="headerlink" href="#native-tool-version-mismatch" title="Permanent link">&para;</a></h2>
-<p><code>doctor</code> reports the executable, expected version, and observed output. Do not
-edit <code>native-tools/manifest.json</code> or patch an executable in place. Run
+<p><code>doctor</code> reports the executable, expected version, and observed output. Keep
+<code>native-tools/manifest.json</code> and the installed executables unchanged. Run
 bootstrap into a fresh prefix:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">export</span><span class="w"> </span><span class="nv">GLYCORNASCOUT_TOOL_PREFIX</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/.local/share/glycornascout-clean"</span>
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
@@ -1764,14 +1764,14 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <h2 id="runtime-check-fails">Runtime check fails<a class="headerlink" href="#runtime-check-fails" title="Permanent link">&para;</a></h2>
 <p><code>doctor</code> may report a missing or invalid bundled runtime. Check that the cache
 location is writable and has enough space. An incomplete cache can be removed;
-the next command recreates it from the wheel. Do not edit files inside a
-completed cache.</p>
+the next command recreates it from the wheel. Keep completed cache files
+unchanged.</p>
 <p>The cache uses the first writable location among <code>GLYCORNASCOUT_HOME</code>,
 <code>$XDG_CACHE_HOME/glycornascout</code>, and <code>~/.cache/glycornascout</code>. Set one of these
 variables if the default location is not suitable.</p>
 <h2 id="offline-reference-planning-fails">Offline reference planning fails<a class="headerlink" href="#offline-reference-planning-fails" title="Permanent link">&para;</a></h2>
-<p>Offline planning cannot query Ensembl or another provider. Provide a complete
-source YAML, or reuse the saved plan:</p>
+<p>Offline planning uses a complete source YAML or saved plan. To create the plan,
+run the command once online:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"MERR HRP-seq"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
@@ -1795,8 +1795,7 @@ Prepared Motif library is invalid
 Motif resource directory is invalid
 </code></pre></div>
 <p>mean that AME or FIMO was requested without a usable CISBP-RNA motif library.
-CISBP-RNA data are not bundled with the package and are never downloaded
-automatically. Download Build 2.00 RBP info and PWMs from the official
+Obtain Build 2.00 RBP info and PWMs from the official
 <a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> page,
 then prepare the selected species from the merged ZIP or its extracted
 directory:</p>
@@ -1805,23 +1804,23 @@ directory:</p>
 <span class="w">  </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
 </code></pre></div>
 <p><code>--source-dir</code> must point to the official table and PWMs. Preparation is
-content-addressed and atomic, so a failed or invalid source does not replace a
-valid prepared library. Use <code>--cache-root</code> if the cache must live somewhere
+content-addressed and atomic, so a failed or invalid source preserves any
+existing valid library. Use <code>--cache-root</code> if the cache must live somewhere
 other than the default under <code>GLYCORNASCOUT_HOME</code>,
 <code>$XDG_CACHE_HOME/glycornascout</code>, or <code>~/.cache/glycornascout</code>.</p>
 <p>An explicit <code>--motif-resource-dir</code> (or API <code>resource_directory</code>) overrides the
-prepared cache. An invalid explicit directory fails instead of falling back.
+prepared cache and is used exclusively; an invalid directory raises an error.
 Run <code>glycornascout doctor --json</code> to inspect the optional <code>motif_resources</code>
 row. STREME-only analysis (<code>--motif-methods streme</code>) runs with an empty cache
 and no explicit resource directory. A required-library error occurs before the
 Motif output directory is created.</p>
 <h2 id="source-cache-has-a-different-origin-or-checksum">Source cache has a different origin or checksum<a class="headerlink" href="#source-cache-has-a-different-origin-or-checksum" title="Permanent link">&para;</a></h2>
-<p>Source caches are keyed by source ID, role, provider, URL, filename, and file
-format. A same-named file from another provider is not reused. A checksum
-change also fails.</p>
-<p>Choose a clean output directory, or remove the specific failed cache only
-after reading the error and confirming it is generated content. Do not delete
-an input FASTQ or a completed successful result.</p>
+<p>Source caches bind source ID, role, provider, URL, filename, file
+format and checksum. A different origin or checksum requires a fresh verified
+download.</p>
+<p>Choose a clean output directory. Remove a specific failed cache only after
+reading the error and confirming it is generated content; keep input FASTQ
+files and completed successful results.</p>
 <h2 id="a-reference-source-download-was-interrupted">A reference source download was interrupted<a class="headerlink" href="#a-reference-source-download-was-interrupted" title="Permanent link">&para;</a></h2>
 <p>The downloader keeps incomplete <code>.part</code> bytes and <code>.part.json</code> diagnostics in
 the persistent cache (<code>GLYCORNASCOUT_DOWNLOAD_CACHE</code>, or the default cache
@@ -1837,18 +1836,17 @@ separately and stop the build.</p>
 <p><code>Existing plan file differs from the requested contract</code> means the directory
 already contains a plan for a different configuration. The command reports the
 differing configuration fields.</p>
-<p>Use a new <code>output_dir</code>. Do not edit <code>config.json</code> or <code>effective.json</code> to bypass
-the check.</p>
+<p>Use a new <code>output_dir</code>. The command validates <code>config.json</code> and <code>effective.json</code>
+against the existing plan.</p>
 <h2 id="a-run-was-interrupted">A run was interrupted<a class="headerlink" href="#a-run-was-interrupted" title="Permanent link">&para;</a></h2>
 <p>Inspect <code>.glycornascout-run-state.json</code>, <code>glycornascout-run.json</code>, and
 <code>task-binding.json</code> first. If the state is <code>failed</code> or <code>staging</code> with
 <code>recoverable: true</code>, run the original <code>glycornascout identify</code> or
 <code>glycornascout tool</code> command again with the same output or plan directory.
-Native execution invokes Snakemake with <code>--rerun-incomplete</code>. Do not edit
-bound configuration, runtime, or record files to force a retry. Keep unrelated
-user files.</p>
-<p>If a committed <code>glycornascout-run.json</code> is absent, the result is not complete.
-Use a new directory when the interrupted analysis cannot be safely resumed.</p>
+Native execution invokes Snakemake with <code>--rerun-incomplete</code>. Keep bound
+configuration, runtime, record files, and unrelated user files unchanged.</p>
+<p>A committed <code>glycornascout-run.json</code> marks the result as complete. Use a new
+directory when the interrupted analysis cannot be safely resumed.</p>
 <h2 id="a-moved-or-damaged-result-cannot-be-opened">A moved or damaged result cannot be opened<a class="headerlink" href="#a-moved-or-damaged-result-cannot-be-opened" title="Permanent link">&para;</a></h2>
 <p>First verify the result without writing:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task<span class="w"> </span>--dry-run
@@ -1856,10 +1854,10 @@ Use a new directory when the interrupted analysis cannot be safely resumed.</p>
 <p>For a schema-2 record whose absolute paths still point at the old task root,
 run the same command without <code>--dry-run</code> after moving the complete directory.
 Schema-3 records already use task-relative paths.</p>
-<p>Do not edit a result record or copy only selected result files. Public reads
-stop if a candidate, evidence, annotation, section, or distribution artifact
-is missing, changed, duplicated, outside the task directory, or joined to an
-unknown public candidate ID.</p>
+<p>Keep result records and all result files unchanged. Public reads validate the
+sealed set and stop if a candidate, evidence, annotation, section, or
+distribution artifact is missing, changed, duplicated, outside the task
+directory, or joined to an unknown public candidate ID.</p>
 <h2 id="report-an-issue">Report an issue<a class="headerlink" href="#report-an-issue" title="Permanent link">&para;</a></h2>
 <p>Include:</p>
 <ul>

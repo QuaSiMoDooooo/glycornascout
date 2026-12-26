@@ -1712,24 +1712,24 @@ the commands.</p>
 bootstrap record, reference selection, and each required native executable and
 version. It exits with status 1 when a required check fails. Each failed row
 includes a remediation string.</p>
-<p>The optional <code>motif_resources</code> row reports whether a CISBP-RNA motif library is
-prepared. A missing or invalid optional library does not fail the core
-environment check. See <a href="../tools/#motif-library-preparation">Tools</a> for local
-motif-library preparation. AME and FIMO require a prepared library; STREME-only
-analysis does not.</p>
+<p>The optional <code>motif_resources</code> row reports CISBP-RNA motif-library readiness
+separately from the required environment checks. See
+<a href="../tools/#motif-library-preparation">Tools</a> for local motif-library
+preparation. AME and FIMO use a prepared library; STREME-only analysis runs
+without one.</p>
 <p><a id="reuse-recover"></a></p>
 <h2 id="reuse-or-recover">Reuse or recover<a class="headerlink" href="#reuse-or-recover" title="Permanent link">&para;</a></h2>
 <p>Repeat the bootstrap after an interrupted download:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
-<p>The command updates the existing prefix and does not create a second
-environment. When all required environments are complete, reuse them offline:</p>
+<p>The command updates the existing prefix in place. When all required
+environments are complete, reuse them offline:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>Offline bootstrap does not invoke a solver or update from the network. If a
-required package is missing, it stops instead of mixing an incomplete prefix
-with the active Python environment.</p>
+<p>Offline bootstrap reuses the existing verified environments without invoking a
+solver or network access. If a required package is missing, reconnect and run
+the online bootstrap before offline reuse.</p>
 <h2 id="runtime-cache">Runtime cache<a class="headerlink" href="#runtime-cache" title="Permanent link">&para;</a></h2>
 <p>The packaged workflow runtime is written below the first writable setting:</p>
 <ol>
@@ -1738,8 +1738,8 @@ with the active Python environment.</p>
 <li><code>~/.cache/glycornascout</code></li>
 </ol>
 <p>The cache is checked against the manifest shipped in the wheel. An incomplete
-cache can be removed and recreated by the next command. Do not edit files
-inside a completed cache.</p>
+cache can be removed and recreated by the next command. Keep completed cache
+files unchanged.</p>
 <p><a id="optional-environment-variables"></a></p>
 <h2 id="environment-variables">Environment variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
 <table>

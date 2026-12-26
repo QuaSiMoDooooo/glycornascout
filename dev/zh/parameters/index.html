@@ -2443,7 +2443,7 @@
 <p><a id="sample-fields"></a></p>
 <h2 id="_2">样本字段<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p><code>samples</code> 中每一行代表一个独立测序文库。同一文库的技术 Run 写在该行的 FASTQ 路径
-列表中，不增加独立重复。</p>
+列表中；<code>N</code> 按独立文库数计算。</p>
 <ul>
 <li><code>sample_id</code>：该文库唯一且可用于路径的标签。</li>
 <li><code>condition</code>：流程要求的实验条件，例如 <code>Input</code>、<code>WGA</code>、<code>input</code> 或 <code>enriched</code>。
@@ -2454,7 +2454,7 @@
 <li><code>fastq1</code> / <code>fastq2</code>：单端读段或 R1/R2 路径。双端文库的 R1 和 R2 列表须按技术
   Run 顺序一一对应。</li>
 <li><code>template_role</code>：流程能够推断角色时可省略；否则填写该流程要求的角色或 <code>assay</code>。
-  下表列出的是文献中的示例角色，不是新研究必须使用的样本数。</li>
+  下表列出源文献中的示例角色；请按自己的研究设计确定文库数。</li>
 </ul>
 <p>全部字段见<a href="../input-schema/">输入结构</a>，各流程的实验设计见
 <a href="../workflows/">流程选择指南</a>及对应流程页。General Pipeline 的 RNA 级
@@ -2490,8 +2490,8 @@
 </code></pre></div>
 <p><a id="workflow-tables"></a></p>
 <h2 id="_4">流程参数表<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>下表列出各文献流程的示例角色、参数可选值和默认值。角色名来自原始文献，只作示例，
-不代表所有研究都使用相同样本数。General Pipeline 的参数和样本模式见其流程页。</p>
+<p>下表列出各文献流程的示例角色、参数可选值和默认值。角色名来自原始文献；请按自己的
+研究设计确定文库数。General Pipeline 的参数和样本模式见其流程页。</p>
 <h2 id="glycorna-rt-stop-mapping">GlycoRNA RT-stop mapping<a class="headerlink" href="#glycorna-rt-stop-mapping" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Route：<code>site</code></li>

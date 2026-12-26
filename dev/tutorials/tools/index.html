@@ -1618,8 +1618,8 @@ sequences per group. The optional annotation TSV uses <code>label</code> and
 <span class="w">  </span>--motif-methods<span class="w"> </span>ame,fimo,streme<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>results/rna-motifs
 </code></pre></div>
-<p>Site-level options such as <code>--workflow</code>, <code>--sites</code>, <code>--sequences</code>, <code>--flank</code>
-and <code>--max-per-label</code> do not apply to RNA-level analysis.</p>
+<p>RNA-level analysis rejects site-level options such as <code>--workflow</code>, <code>--sites</code>,
+<code>--sequences</code>, <code>--flank</code> and <code>--max-per-label</code>.</p>
 <h2 id="plan-before-execution">Plan before execution<a class="headerlink" href="#plan-before-execution" title="Permanent link">&para;</a></h2>
 <p>Add <code>--dry-run</code> to validate a tool request without preparing inputs or starting
 the runtime:</p>
@@ -1643,12 +1643,12 @@ and <code>--plan-dir</code> values:</p>
 <p>The planned directory is upgraded in place when <code>execute</code> is the only field
 that changes. The query, target, workflow, species, tool mode, output paths,
 and all other effective parameters must remain identical. If any material
-field changes, the command fails closed and reports the differing JSON paths.
+field changes, the command stops before execution and reports the differing JSON paths.
 Use a new output directory for a different request.</p>
 <p>A <code>planned</code> task can become executable in the same directory. A <code>bound</code> task
 can be rerun only with the same contract and remains <code>bound</code>; native execution
-already passes <code>--rerun-incomplete</code>. A <code>bound</code> or executable plan cannot be
-downgraded to <code>--dry-run</code>, and one task cannot overwrite another task's plan.</p>
+already passes <code>--rerun-incomplete</code>. A <code>bound</code> or executable plan rejects
+<code>--dry-run</code>, and each task writes only to its own plan directory.</p>
 
 
 

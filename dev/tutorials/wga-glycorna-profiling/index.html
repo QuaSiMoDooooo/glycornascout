@@ -1657,7 +1657,7 @@
 <h1 id="wga-glycorna-profiling-full-fastq-tutorial">WGA glycoRNA profiling full FASTQ tutorial<a class="headerlink" href="#wga-glycorna-profiling-full-fastq-tutorial" title="Permanent link">&para;</a></h1>
 <p>This tutorial runs the WGA glycoRNA profiling workflow from public FASTQ data
 through a task-local reference, candidate and evidence tables, annotation, and
-an optional RNA-level motif analysis. It uses only the installed wheel, its
+an optional RNA-level motif analysis. It uses the installed wheel, its
 native bootstrap, and public source files.</p>
 <h2 id="public-example-data">Public example data<a class="headerlink" href="#public-example-data" title="Permanent link">&para;</a></h2>
 <p>The example comes from GEO series
@@ -1685,7 +1685,8 @@ uses the following paired Input and WGA runs:</p>
 </tbody>
 </table>
 <p>The two runs are one matched source cohort. They are independent libraries for
-the dynamic <code>N=2</code> prefilter. Do not add unrelated cohorts to this example.</p>
+the dynamic <code>N=2</code> prefilter. This example uses only these two matched
+libraries.</p>
 <h2 id="1-install-and-prepare-native-tools">1. Install and prepare native tools<a class="headerlink" href="#1-install-and-prepare-native-tools" title="Permanent link">&para;</a></h2>
 <p>Install the wheel using the GitHub Releases or source installation instructions in <a href="../../installation/">Installation</a>, then prepare native tools:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
@@ -1716,9 +1717,8 @@ assembly, source roles, URLs, filenames, checksums, and release identity:</p>
 <span class="w">  </span>--build
 </code></pre></div>
 <p>The build writes <code>refs/mouse-wga/public-reference.zip</code> and
-<code>refs/mouse-wga/source-download.json</code>. The ZIP is source-only; alignment
-indexes are created inside each task and never published as part of the
-public reference.</p>
+<code>refs/mouse-wga/source-download.json</code>. The ZIP contains source-only reference
+inputs; each task builds its alignment indexes inside its task directory.</p>
 <p>To reuse the same verified sources without network access:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"WGA glycoRNA profiling"</span><span class="w"> </span><span class="se">\</span>
@@ -1727,8 +1727,8 @@ public reference.</p>
 <span class="w">  </span>--build<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--offline
 </code></pre></div>
-<p>If a source is unavailable, the command fails with the role and provider
-identity. It does not substitute a cached file from another origin.</p>
+<p>If a source is unavailable, the command reports the role and provider
+identity. Cache reuse requires a file with the matching origin and checksum.</p>
 <h2 id="4-write-the-analysis-contract">4. Write the analysis contract<a class="headerlink" href="#4-write-the-analysis-contract" title="Permanent link">&para;</a></h2>
 <p>Save this as <code>wga-glycorna.yml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
@@ -1761,8 +1761,8 @@ identity. It does not substitute a cached file from another origin.</p>
 </code></pre></div>
 <p><code>template_role</code> binds the sample to the selected workflow template. The
 condition and group drive the matched capture/Input comparison. The public
-workflow ID is stored in <code>effective.json</code>; internal engine keys are not part of
-the public contract.</p>
+workflow ID is stored in <code>effective.json</code>; internal engine keys remain inside
+the engine.</p>
 <h2 id="5-plan-execute-and-inspect">5. Plan, execute, and inspect<a class="headerlink" href="#5-plan-execute-and-inspect" title="Permanent link">&para;</a></h2>
 <p>Materialize and inspect the plan without reading FASTQ content or creating a
 reference index:</p>
@@ -1771,7 +1771,7 @@ reference index:</p>
 <p>Then execute the same contract in the same directory:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>wga-glycorna.yml
 </code></pre></div>
-<p>The execution is fail-closed:</p>
+<p>The execution validates in this order:</p>
 <ol>
 <li>all sample files and the reference ZIP are read and validated;</li>
 <li>the source-only reference is materialized under the task;</li>
@@ -1806,7 +1806,7 @@ reference index:</p>
 }
 </code></pre></div>
 <p>The exact fields are documented in <a href="../../output-layout/">Output layout</a>. A
-missing receipt or a non-committed status is not a complete result.
+committed run receipt marks a complete result.
 <code>requested_species</code> keeps the original spelling only when it differs from the
 normalized public species value.</p>
 <h2 id="6-what-the-rna-level-result-means">6. What the RNA-level result means<a class="headerlink" href="#6-what-the-rna-level-result-means" title="Permanent link">&para;</a></h2>
@@ -1905,25 +1905,23 @@ retain at least five distinct sequences:</p>
 </code></pre></div>
 <p>The output records <code>mode: "rna"</code>, complete-sequence coordinates, deduplication
 statistics, AME enrichment, FIMO occurrences, STREME discovery, library
-identity, and SHA-256 provenance. A run with zero significant motifs is a
-valid scientific result, not an execution failure.</p>
+identity, and SHA-256 provenance. A run with zero significant motifs completes
+normally and is a valid scientific result.</p>
 <h2 id="8-re-run-and-recovery">8. Re-run and recovery<a class="headerlink" href="#8-re-run-and-recovery" title="Permanent link">&para;</a></h2>
-<p>The same directory can be reused only when the contract is otherwise
-identical:</p>
-<p>Run the original command again. The native execution layer invokes Snakemake
-with <code>--rerun-incomplete</code>; there is no separate public rerun command.</p>
+<p>The same directory can be reused when the saved contract is identical. Run
+the original command again; the native execution layer invokes Snakemake with
+<code>--rerun-incomplete</code>.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>wga-glycorna.yml
 </code></pre></div>
 <p>If the result receipt is <code>failed</code> or <code>staging</code>, inspect
-<code>.glycornascout-run-state.json</code> first. Do not delete a completed result or edit
-<code>task-binding.json</code> to force a retry. If the input, reference, workflow,
-species, or parameters changed, use a new output directory.</p>
+<code>.glycornascout-run-state.json</code> first. Keep completed results and bound task
+files unchanged. If the input, reference, workflow, species, or parameters
+changed, use a new output directory.</p>
 <h2 id="9-scientific-scope-and-troubleshooting">9. Scientific scope and troubleshooting<a class="headerlink" href="#9-scientific-scope-and-troubleshooting" title="Permanent link">&para;</a></h2>
 <p>This workflow reports enrichment of exact captured RNA sequences relative to
-the matched Input. It does not convert the enrichment result into a chemical
-proof or a different workflow's coordinate model. The reference must contain
-the complete selected library; a task-local annotation failure is reported
-instead of falling back to another reference.</p>
+the matched Input using this workflow's coordinate model. The reference must
+contain the complete selected library; a task-local annotation failure is
+reported with the error detail.</p>
 <p>Common checks:</p>
 <ul>
 <li><code>doctor</code> reports a missing native tool: run <code>bootstrap --execute</code>;</li>
@@ -1931,8 +1929,8 @@ instead of falling back to another reference.</p>
   the source role, then retry with a complete source;</li>
 <li>the output directory contains a different plan: use a new directory;</li>
 <li>FASTQ validation fails: confirm the path, compression, and read structure;</li>
-<li>a motif group has fewer than five distinct sequences: add valid sequences
-  rather than lowering the scientific gate.</li>
+<li>a motif group has fewer than five distinct sequences: add enough valid
+  distinct sequences to reach five.</li>
 </ul>
 <p>For complete CLI and Python API signatures, see <a href="../../cli/">CLI</a>,
 <a href="../../python-api/">Python API</a>, and <a href="../../reference-auto-build/">Reference auto-build</a>.</p>

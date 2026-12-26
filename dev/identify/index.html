@@ -1553,13 +1553,12 @@ methods and tool result. The Python API uses the same behavior through the
 <h2 id="configuration-only-mode">Configuration-only mode<a class="headerlink" href="#configuration-only-mode" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
-<p>This writes only <code>config.json</code> and <code>effective.json</code> to <code>output_dir</code> after
-validating the package schema. It does not resolve the native runtime, read FASTQ
-files, unpack or build references, modify external reference directories, change
-the process environment, or start any process, even when
-<code>reference.auto_build.execute</code> is true. Local <code>root</code> and <code>bundle</code>/<code>zip</code> inputs
-are still checked for existence, manifest safety and archive readability because
-that is part of input validation; they are not extracted or built.</p>
+<p>This validates the package schema and writes only <code>config.json</code> and
+<code>effective.json</code> to <code>output_dir</code>. Local <code>root</code> and <code>bundle</code>/<code>zip</code> inputs receive
+existence, manifest-safety and archive-readability checks as part of input
+validation. Reference extraction and building, runtime resolution, FASTQ reads,
+external reference-directory changes, process-environment changes, and native
+process startup wait for execution.</p>
 <p>The CLI form <code>glycornascout identify --config analysis.yml --dry-run</code> forces the
 same plan-only behavior even when the YAML says <code>execute: true</code>.</p>
 <p>For a real run, set <code>execute: true</code>, enable <code>reference.auto_build.execute</code> when

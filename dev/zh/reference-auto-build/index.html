@@ -1988,13 +1988,13 @@ General Pipeline。12 套文献流程对 7 个登记核心物种均具有可执�
 </tbody>
 </table>
 <p>General Pipeline 另外支持非核心物种的 custom 与 auto-build 参考；其 prepared 模式
-仍限于 7 个登记核心物种。实际执行还需要成功下载来源、完成编译，并通过 <code>doctor</code>
+支持 7 个登记核心物种。实际执行还需要成功下载来源、完成编译，并通过 <code>doctor</code>
 检查所需原生工具。</p>
 <p>对于 <code>GlycoRNA RT-stop mapping</code> 的 <code>human</code> 任务，核心来源构建会采用固定
 人类 RT-stop 方法合同。公开参考 ZIP 会记录该合同并包含
 <code>repeat-segments.tsv</code> 与 <code>trna-sequences.tsv</code>，保留 19 类 Repeat 代表及其
 393 nt spacer 排列，以及 354 条成熟 tRNA 成员和 post-CCA 身份规则。
-其他流程及非人类物种不会选择该人类专用 schema。</p>
+其他流程及非人类物种保留各自的参考 schema。</p>
 <p>非核心物种：</p>
 <ul>
 <li>General Pipeline、Surface-FISHseq、MERR HRP-seq、AMOUR、SCOOPS-seq 和
@@ -2039,10 +2039,9 @@ General Pipeline。12 套文献流程对 7 个登记核心物种均具有可执�
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared</span>
 </code></pre></div>
-<p>使用 7 个已登记核心物种之一。package 会读取 wheel 内的冻结流程注册表，但不
-携带外部参考载荷本身。该模式只适用于原 Web 应用已经准备好匹配参考的部署环境。
-在干净第三方环境中，随包运行时会以可操作的错误拒绝，并提示改用 <code>auto-build</code>
-或本地 <code>custom</code> root/bundle。</p>
+<p>使用 7 个已登记核心物种之一。wheel 包含冻结流程注册表；该模式读取原 Web 应用
+已经准备好并暂存的匹配参考。在独立干净环境中，运行时会返回可操作的错误，并提示
+改用 <code>auto-build</code> 或本地 <code>custom</code> root/bundle。</p>
 <h2 id="_4">自定义参考来源<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>仍严格保留选定流程 source-only 角色文件和 <code>web-reference.json</code> 的目录使用 <code>root</code>：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
@@ -2059,10 +2058,9 @@ General Pipeline。12 套文献流程对 7 个登记核心物种均具有可执�
 </code></pre></div>
 <p><code>root</code> 与 <code>bundle</code>/<code>zip</code> 必须且只能提供一个。运行前请把文档中的
 占位路径替换为实际存在的本地路径；目录或 ZIP 必须符合选定流程的
-source-only 合同。不能把包含 <code>built/</code> 索引、<code>validated-reference.json</code>、
-下载中间文件或其他额外内容的构建结果目录用作 <code>root</code>。Auto Build 生成的
-<code>public-reference.zip</code> 应通过 <code>bundle</code> 使用，或只把合同要求的角色文件重新整理为
-source-only root。</p>
+source-only 合同。包含 <code>built/</code> 索引、<code>validated-reference.json</code>、下载中间文件或
+其他额外内容的构建结果应使用 <code>bundle</code>：把生成的 <code>public-reference.zip</code> 作为
+<code>bundle</code> 传入，或只把合同要求的角色文件重新整理为 source-only root。</p>
 <h2 id="_5">规划与执行阶段<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p><code>glycornascout reference</code> 默认是纯规划命令：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -2071,11 +2069,11 @@ source-only root。</p>
 <span class="w">  </span>--out<span class="w"> </span>/path/to/human-merr-hrp-seq
 </code></pre></div>
 <p>它只在 <code>&lt;out&gt;/plan</code> 或 <code>--plan-dir</code> 指定目录写入 <code>config.json</code> 和
-<code>effective.json</code>。规划阶段不发现原生运行时、不访问网络、不写来源模板、
-不下载文件、不解包 ZIP，也不构建索引。</p>
+<code>effective.json</code>。运行时发现、网络访问、来源模板输出、下载、ZIP 解包和索引构建
+都在正式执行阶段进行。</p>
 <p><code>--write-template</code>、<code>--download</code> 和 <code>--build</code> 会进入执行阶段。
 <code>--write-template</code> 将已解析来源模板写入指定路径；相对路径按当前工作目录解析。
-<code>--dry-run</code> 保持纯规划行为，不能与任何动作参数组合。
+<code>--dry-run</code> 保持规划行为；与动作参数组合时会被拒绝。
 <code>--download</code> 与 <code>--build</code> 互斥，<code>--build</code> 已包含所需来源下载。</p>
 <h3 id="_6">离线规划与构建<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
 <p>使用 <code>--offline</code> 在断网环境重建：</p>
@@ -2091,7 +2089,7 @@ source-only root。</p>
 <li>禁止远程物种解析；</li>
 <li>要求 <code>--spec</code> 或常规文件 <code>&lt;out&gt;/auto-build.yml</code>；</li>
 <li>只接受来源身份和实测 checksum 仍与计划一致的来源缓存；</li>
-<li>缓存缺失时直接失败，不会回退为在线请求。</li>
+<li>只使用经过校验的完整缓存条目；缓存缺失时会在任何网络请求前停止。</li>
 </ul>
 <p>如果尚未写入来源计划，请先在有网络时准备：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -2163,7 +2161,7 @@ glycornascout<span class="w"> </span>reference<span class="w"> </span><span clas
 每个缓存文件必须同时匹配 provenance 与锁定 SHA-256。锁文件缺失、provenance
 缺失、多出来源或任意字节变化都会在网络访问及原生编译前停止。新构建目录会生成
 自己的 <code>source-download.json</code>、<code>reference-build.json</code> 和
-<code>public-reference.zip</code>，不会改写待复用的来源目录。</p>
+<code>public-reference.zip</code>，待复用的来源目录保持不变。</p>
 <p>对于 rPAL-seq，这是跨主机迁移已验证 RNAcentral 页面归档的受支持方式。七份公开
 快照继续位于 Pages 的
 <code>assets/reference-snapshots/</code> 资产路径；复制后仍会逐成员、
@@ -2198,12 +2196,11 @@ release 和来源角色完全相同的缓存已经完整时，<code>allow_networ
 </code></pre></div>
 <p>该命令下载声明的原始来源，并写入可供任务使用的 <code>public-reference.zip</code>。Rfam 家族角色按完整 accession 文件集规划。RNAcentral 页面查询在编译前展开到全部页面。下载角色映射和来源回执保留在 auto-build 输出目录。</p>
 <p>rPAL-seq 的自动 RNAcentral 查询使用与 WebServer 一致的注释字段。冷启动时，
-package 从项目 GitHub Pages 下载带版本的不可变 gzip 快照，不直接请求可变的
-EBI 页面。package 在解压前核对归档大小与 SHA-256，随后校验 schema、物种类别、
-页数、记录数、ID 唯一性以及每页 canonical checksum。坏归档、物种不符、页数或
-记录数不一致、任一校验值不符都会在编译前 fail-closed。设置
-<code>allow_network: false</code> 时只复用通过同一套验签流程的缓存；缓存缺失或损坏会直接
-失败，且不会发起 HTTP 请求。</p>
+package 从项目 GitHub Pages 下载带版本的不可变 gzip 快照。package 在解压前核对
+归档大小与 SHA-256，随后校验 schema、物种类别、页数、记录数、ID 唯一性以及每页
+canonical checksum。坏归档、物种不符、页数或记录数不一致、任一校验值不符都会在
+编译前被拒绝。设置 <code>allow_network: false</code> 时只使用通过同一套验签流程的缓存；
+缓存缺失或损坏会在任何 HTTP 请求前停止。</p>
 <p>首次完成非核心 Ensembl 下载时也会写入 <code>auto-build.lock.yml</code>。请将该锁与
 <code>auto-build.yml</code>、<code>source/</code> 一并保留。空缓存随后可依据 release 固定的 Ensembl
 URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替换文件，会在编译前
@@ -2212,8 +2209,8 @@ URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替
 互相矛盾，会在下载或编译前失败。</p>
 <h2 id="ensembl">仅支持 Ensembl 的非核心流程<a class="headerlink" href="#ensembl" title="Permanent link">&para;</a></h2>
 <p><code>reference</code> 可为非核心物种准备参考包。参考准备和科学流程接受是两个独立检查：
-选定流程必须消费编译器产出的角色，绑定 assembly 必须保持显式。package 不会在
-自定义 profile 被拒绝时替换成核心组装。</p>
+选定流程必须消费编译器产出的角色，绑定 assembly 必须保持显式。编译器把每个角色
+绑定到解析得到的自定义 assembly，并在冲突时报告错误。</p>
 <p>以下流程可以自动解析非核心物种的科学名或 Ensembl species slug：</p>
 <table>
 <thead>
@@ -2257,9 +2254,8 @@ URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替
 </tbody>
 </table>
 <p>解析器在计划中记录官方科学名、assembly、assembly accession、Ensembl release 和
-taxonomy ID。编译直接使用这些元数据，不从 FTP 文件名推断。General Pipeline 从同一
-release 与 assembly 构建全部五个来源角色，其中包括供结果注释和导出使用的整库
-<code>rna_coordinates</code> 侧表。</p>
+taxonomy ID。编译直接使用这些元数据。General Pipeline 从同一 release 与 assembly
+构建全部五个来源角色，其中包括供结果注释和导出使用的整库 <code>rna_coordinates</code> 侧表。</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"AMOUR"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span><span class="s2">"Canis lupus familiaris"</span><span class="w"> </span><span class="se">\</span>
@@ -2267,9 +2263,11 @@ release 与 assembly 构建全部五个来源角色，其中包括供结果注�
 <span class="w">  </span>--build
 </code></pre></div>
 <p>未知物种或缺少 Ensembl 来源时返回可操作的错误。GlycoRNA RT-stop mapping、rPAL-seq、Large-EV glycoRNA profiling 和 VEGF-A165 RNA capture 等跨数据库流程使用显式来源 YAML。</p>
-<p>离线复用时，请传入 <code>--spec &lt;out&gt;/auto-build.yml</code>。没有保存该元数据时，
-非核心 Ensembl 计划无法离线重建，因为规范 assembly、accession、release 和来源文件名
-均来自 Ensembl。</p>
+<p>离线复用时，请传入 <code>--spec &lt;out&gt;/auto-build.yml</code>。保存的计划保留
+Ensembl 解析得到的规范 assembly、accession、release、来源文件名和 provider 元数据。
+请同时保留 <code>auto-build.lock.yml</code>。重新载入会恢复科学名、规范物种键和
+<code>builder: ensembl</code> 元数据；若 <code>species</code>、<code>scientific_name</code> 与 <code>ensembl_slug</code>
+互相矛盾，会在下载或编译前失败。</p>
 <h2 id="_9">物种解析<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <p>解析器识别：</p>
 <ul>
@@ -2278,7 +2276,7 @@ release 与 assembly 构建全部五个来源角色，其中包括供结果注�
 <li><code>GRCh38</code>、<code>GRCm39</code>、<code>GRCz11</code>、<code>R64</code> 和 <code>TAIR10</code> 等核心 assembly 别名；</li>
 <li>YAML 中的显式提供程序链接。</li>
 </ul>
-<p>自动解析无法确定物种或流程专用数据库文件时，构建停止，并在错误中列出选定流程、
+<p>自动解析找不到物种或流程专用数据库文件时，构建停止，并在错误中列出选定流程、
 物种和缺失角色。对于可执行的 General Pipeline 或 MERR HRP-seq <code>identify</code> 任务，
 package 会在建索引或 FASTQ 分析前，在 auto-build 输出目录写入可编辑的
 <code>auto-build.yml</code>。</p>
@@ -2286,7 +2284,9 @@ package 会在建索引或 FASTQ 分析前，在 auto-build 输出目录写入�
 HRP-seq、AMOUR、SCOOPS-seq、GalNAz-ONT glycoRNA profiling 和 General Pipeline
 任务使用 Ensembl-only 编译器。其他非核心流程需要显式来源规格和完整流程专用编译器。</p>
 <h2 id="yaml">显式来源 YAML<a class="headerlink" href="#yaml" title="Permanent link">&para;</a></h2>
-<p>核心物种使用原始数据库来源时，显式 YAML 的组装版本必须与该物种的来源合同一致。分析默认采用参考 ZIP 的组装版本；如填写 <code>reference.assembly</code>，它用于检查一致性，不会覆盖 ZIP 的版本。</p>
+<p>核心物种使用原始数据库来源时，显式 YAML 的组装版本必须与该物种的来源合同一致，
+并且与来源 ZIP 记录的组装版本一致。填写 <code>reference.assembly</code> 时，其值必须与 ZIP
+中的组装版本相同。</p>
 <p>显式来源列表可在 <code>source__rfam-family-fastas</code> 角色使用合并的 <code>Rfam.fa.gz</code>，在 <code>source__rnacentral-metadata-pages</code> 角色使用合并的 <code>RNAcentral.json.gz</code>。合并文件与对应角色的拆分原件二选一。单个本地文件或 URL 可填写 <code>sha256</code>，初次获取和复用缓存时均会核对。</p>
 <p>显式规格必须重复选定流程，并声明每个来源角色。Ensembl-only 构建必须包含科学身份字段：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
@@ -2320,7 +2320,7 @@ HRP-seq、AMOUR、SCOOPS-seq、GalNAz-ONT glycoRNA profiling 和 General Pipelin
 <li><a href="https://github.com/QuaSiMoDooooo/glycornascout/blob/main/examples/source-only-reference-zip.yml"><code>examples/source-only-reference-zip.yml</code></a>：复用 Auto Build source-only ZIP。</li>
 </ul>
 <h2 id="prepared-role">Prepared-role 显式链接<a class="headerlink" href="#prepared-role" title="Permanent link">&para;</a></h2>
-<p>跨数据库流程无法自动解析非核心物种时，通过 <code>provider: prepared-role</code> YAML 提供完整
+<p>跨数据库流程找不到非核心物种的自动匹配时，通过 <code>provider: prepared-role</code> YAML 提供完整
 最终来源角色。该路径支持全部 13 个公开流程，并使用与 custom ZIP 相同的 source-only
 manifest 和原生索引构建器。</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
@@ -2400,7 +2400,8 @@ manifest 和原生索引构建器。</p>
 </tbody>
 </table>
 <p><code>glycornascout reference --write-template</code> 为选定流程生成准确的角色名、格式和文件名。</p>
-<p>需要 <code>rna_coordinates</code> 的流程须提供覆盖所选参考整库的侧表，并保留参考角色和坐标系。没有直接基因组映射时，记录具体原因，不补造基因组位置。</p>
+<p>需要 <code>rna_coordinates</code> 的流程须提供覆盖所选参考整库的侧表，并保留参考角色和坐标系。
+没有直接基因组映射时，记录其坐标体系和具体的缺失位置原因。</p>
 <h2 id="_10">流程角色、文件与坐标<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
 <p>组装手工文件前，先查看一个流程的准确合同：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -2412,16 +2413,14 @@ manifest 和原生索引构建器。</p>
 <p>生成的 <code>auto-build.yml</code> 会列出该流程全部必需的 <code>source_id</code>、<code>role</code>、标准文件名、
 格式、provider、release 与 assembly 字段。保持 <code>source_id</code> 稳定，并匹配声明的
 <code>role</code> 与 <code>format</code>。缺少角色或多出来源都会在编译前被拒绝。</p>
-<p>来源 YAML、基因组 FASTA、GTF 或 RNA 注释以及坐标侧表中的 assembly 身份必须一致。
-package 不会根据文件名推断另一个 assembly，也不会在自定义 assembly 冲突时替换为核心
-assembly。FASTA 记录 ID 必须能够连接对应注释与坐标行。General Pipeline 的整库必须在
-<code>transcripts</code>、<code>transcript_family</code>、<code>rna_metadata</code>、<code>rna_coordinates</code> 和
+<p>来源 YAML、基因组 FASTA、GTF 或 RNA 注释以及坐标侧表中的 assembly 身份必须一致；
+冲突会被拒绝。FASTA 记录 ID 必须能够连接对应注释与坐标行。General Pipeline 的整库
+必须在 <code>transcripts</code>、<code>transcript_family</code>、<code>rna_metadata</code>、<code>rna_coordinates</code> 和
 <code>rna_catalog</code> 之间一致；MERR HRP-seq 的 genome FASTA 序列 ID 必须与 GTF 序列 ID
 一致。</p>
 <p>基因组坐标使用 0-based half-open <code>[start, end)</code> 区间，并保留序列 ID 与链方向。RNA
-参考坐标与基因组坐标分开保留。<code>rna_coordinates</code> 覆盖所选参考的完整整库，而不是只包含
-样本命中的基因。没有直接来源映射的记录保留明确的坐标体系和缺失位置原因；package
-不会通过序列相似性补造基因组位置。</p>
+参考坐标与基因组坐标分开保留。<code>rna_coordinates</code> 覆盖所选参考的完整整库，包括样本中
+未出现的记录。没有直接来源映射的记录保留明确的坐标体系和缺失位置原因。</p>
 <p>缺少物种元数据或来源角色时，会抛出 <code>SpeciesResolutionError</code>、
 <code>MissingReferenceRolesError</code>、<code>ReferenceProviderUnavailableError</code> 或
 <code>ReferenceAssemblyConflictError</code>，错误中包含选定流程、物种、已知 assembly、缺失角色

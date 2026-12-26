@@ -1700,16 +1700,16 @@ FASTQ samples, and specify where to write results.</p>
 </tr>
 </tbody>
 </table>
-<p>Use the species name, not the name of its assembly. If <code>reference.assembly</code>
-is set, it must match the assembly declared by the selected reference.
+<p>Enter the species name in <code>species</code>. If <code>reference.assembly</code> is set, it must
+match the assembly declared by the selected reference.
 Use the exact public ID or display name shown by <code>glycornascout catalog</code>.
 Normalized configurations and run records use the stable public ID.</p>
-<p>With <code>execute: false</code>, the task stops after writing the plan. It does not
-discover or activate the native runtime, read FASTQ, unpack or build
-references, modify external reference directories, change the process
-environment or start a subprocess. <code>identify --dry-run</code> forces this behavior.
-An outer <code>execute: true</code> with <code>reference.auto_build.execute: false</code> is rejected
-because it does not define whether the reference should be prepared.</p>
+<p>With <code>execute: false</code>, the task validates the configuration and writes the
+plan. Runtime discovery, FASTQ reads, reference unpacking or building,
+external reference-directory changes, process-environment changes, and
+subprocess startup wait for execution. <code>identify --dry-run</code> forces this
+behavior. Set both outer <code>execute</code> and <code>reference.auto_build.execute</code> to true
+for execution; an outer <code>true</code> with an inner <code>false</code> is rejected as ambiguous.</p>
 <p>Use the RNA type labels for the workflow and species in WebServer Analyze,
 for example <code>target_rna_types: [snoRNA]</code> for yeast SPCgRNA. An empty or duplicate
 list is invalid. Omitting the field or listing every supported type uses the
@@ -1723,14 +1723,14 @@ selects types after testing and correction across the complete count background.
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">references/mouse-wga/public-reference.zip</span>
 </code></pre></div>
-<p><code>prepared</code> is a Web-integration compatibility mode and is not self-contained in
-the wheel:</p>
+<p><code>prepared</code> is a Web-integration compatibility mode for a reference already
+staged by the original Web application:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared</span>
 </code></pre></div>
-<p>It is valid only where the original Web application has already staged the
-matching reference. The packaged runtime rejects this mode with an actionable
-configuration error when no such external reference exists.</p>
+<p>Use it where that staged reference exists. A clean standalone environment
+returns an actionable configuration error and directs you to <code>auto-build</code> or a
+local <code>custom</code> root/bundle.</p>
 <p>Use exactly one of these custom-reference forms:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
@@ -1740,20 +1740,19 @@ configuration error when no such external reference exists.</p>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/reference.zip</span>
 </code></pre></div>
-<p><code>root</code> is an existing directory that still contains exactly the selected
-workflow's source-only role files and <code>web-reference.json</code>. Do not point <code>root</code>
-at a build result or working tree containing <code>built/</code> indexes,
-<code>validated-reference.json</code>, downloaded intermediates, or other extra files.
-Consume an Auto Build result through its generated <code>public-reference.zip</code>
-<code>bundle</code>, or repack the required roles as a source-only root. <code>bundle</code> is an
-existing reference or source ZIP; <code>zip</code> is an input alias for <code>bundle</code>. A
-source-only ZIP may omit the manifest; when a manifest is present it must be a
-JSON object. Both forms reject symlinks, unsafe archive members, duplicate or
-encrypted members, and empty payloads during model validation. A <code>root</code> is
-archived into the task during execution; a <code>bundle</code> is consumed during
-execution. Planning never extracts either source. The task <code>output_dir</code> must
-remain outside a custom reference <code>root</code> so task files cannot be included in
-the archived reference.</p>
+<p><code>root</code> is an existing directory containing exactly the selected workflow's
+source-only role files and <code>web-reference.json</code>. A build result or working
+tree with <code>built/</code> indexes, <code>validated-reference.json</code>, downloaded
+intermediates, or extra files uses a <code>bundle</code> instead: pass the generated
+<code>public-reference.zip</code> through <code>bundle</code>, or repack the required roles as a
+source-only root. <code>bundle</code> is an existing reference or source ZIP; <code>zip</code> is an
+input alias for <code>bundle</code>. A source-only ZIP may omit the manifest; when a
+manifest is present it must be a JSON object. Both forms reject symlinks,
+unsafe archive members, duplicate or encrypted members, and empty payloads
+during model validation. Execution archives a <code>root</code> into the task or consumes
+a <code>bundle</code>; planning validates the input without extraction. Keep task
+<code>output_dir</code> outside a custom reference <code>root</code> to separate task files from the
+archived reference.</p>
 <h2 id="sample-fields">Sample fields<a class="headerlink" href="#sample-fields" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1833,7 +1832,7 @@ and validates conditions within each group, including when library counts differ
 When specifying <code>assay</code>, use the <code>Public assay ID</code> shown in the role reference.
 The adapter binds it to the selected native template. Omit <code>template_role</code> only
 when the selected workflow contract can infer the role from the sample and
-condition. <code>metadata</code> is not forwarded to the native design; provide reusable
+condition. <code>metadata</code> stays in the package record; provide reusable
 experimental values through <code>sample_id</code>, <code>group</code>, <code>condition</code> and <code>replicate</code>.</p>
 <h2 id="motif-fields">Motif fields<a class="headerlink" href="#motif-fields" title="Permanent link">&para;</a></h2>
 <p>Use <code>motif</code> only with a site-level workflow such as GlycoRNA RT-stop mapping.</p>
@@ -1885,11 +1884,10 @@ experimental values through <code>sample_id</code>, <code>group</code>, <code>co
 </tr>
 </tbody>
 </table>
-<p><code>resource_directory</code> is optional. AME and FIMO require a valid motif library
-from either this explicit directory or a locally prepared CISBP-RNA 2.00
-cache (see <a href="../tools/">Tools</a>). STREME-only analysis does not require a
-library. CISBP-RNA data are not bundled with the package and are never
-downloaded automatically during analysis.</p>
+<p><code>resource_directory</code> is optional. Prepare the CISBP-RNA 2.00 motif library
+locally before using AME or FIMO, or point to an explicit valid directory (see
+<a href="../tools/">Tools</a>). AME and FIMO require a valid library from that explicit
+directory or the prepared cache; STREME-only analysis runs without a library.</p>
 <h2 id="file-naming">File naming<a class="headerlink" href="#file-naming" title="Permanent link">&para;</a></h2>
 <p>Preserve original FASTQ filenames and canonical sample/run accessions. The
 package stores task-local aliases and associations in its normalized config.

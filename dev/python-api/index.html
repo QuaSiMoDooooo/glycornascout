@@ -3716,8 +3716,8 @@ analysis.</p>
 <h2 id="common-tasks">Common tasks<a class="headerlink" href="#common-tasks" title="Permanent link">&para;</a></h2>
 <h3 id="read-a-packaged-result">Read a packaged result<a class="headerlink" href="#read-a-packaged-result" title="Permanent link">&para;</a></h3>
 <p><code>example()</code> writes the packaged WGA public result into a new or empty
-directory. It does not access the network, discover native tools, or start a
-subprocess:</p>
+directory from files shipped in the wheel, using no network, native tools, or
+subprocesses:</p>
 <div class="highlight"><pre><span></span><code><span class="n">root</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="s2">"quickstart-result"</span><span class="p">)</span>
 <span class="n">repository</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
 <span class="n">candidates</span> <span class="o">=</span> <span class="n">repository</span><span class="o">.</span><span class="n">candidates</span><span class="p">()</span>
@@ -3765,9 +3765,8 @@ download or build action. Its default action is <code>"download"</code>, so pass
 </code></pre></div>
 <p>The build writes <code>/path/to/reference-output/public-reference.zip</code>. Use that
 file in <code>analysis.yml</code> with <code>reference.mode: custom</code> and <code>bundle:</code>. The ZIP is
-a source-only reference package. It contains the reference inputs and
-annotations, not prebuilt indices for every tool; analysis preparation builds
-the indices each workflow needs.</p>
+a source-only reference package containing reference inputs and annotations;
+analysis preparation builds the indices each workflow needs.</p>
 <p>For an offline rebuild, provide a source specification or reuse the saved
 <code>auto-build.yml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">reference_build</span><span class="p">(</span>
@@ -3780,8 +3779,8 @@ the indices each workflow needs.</p>
 <span class="p">)</span>
 </code></pre></div>
 <p>Offline mode verifies the local source identity and checksum. A missing source
-raises <code>ReferenceError</code> before compilation and never falls back to the network.
-Keep <code>auto-build.yml</code>, <code>auto-build.lock.yml</code>, <code>source-download.json</code>, and the
+raises <code>ReferenceError</code> before compilation, with no network request. Keep
+<code>auto-build.yml</code>, <code>auto-build.lock.yml</code>, <code>source-download.json</code>, and the
 complete <code>source/</code> directory to reuse or recover the reference build.</p>
 <h3 id="export-results">Export results<a class="headerlink" href="#export-results" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">output</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">export</span><span class="p">(</span>
@@ -3899,11 +3898,10 @@ call the same operations from Python.</p>
 </tbody>
 </table>
 <h2 id="motif-library-preparation">Motif library preparation<a class="headerlink" href="#motif-library-preparation" title="Permanent link">&para;</a></h2>
-<p>AME and FIMO require an optional CISBP-RNA 2.00 motif library. The package does
-not bundle or download CISBP-RNA data. Obtain RBP info and PFMs for Build 2.00
-from the official
+<p>AME and FIMO use an optional CISBP-RNA 2.00 motif library. Prepare it locally
+from Build 2.00 RBP info and PFMs obtained from the official
 <a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> page,
-then prepare a species cache from the merged ZIP or its extracted directory:</p>
+using the merged ZIP or its extracted directory:</p>
 <div class="highlight"><pre><span></span><code><span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">prepare_motif_library</span><span class="p">(</span>
     <span class="s2">"human"</span><span class="p">,</span>
     <span class="s2">"/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip"</span><span class="p">,</span>
@@ -3915,10 +3913,10 @@ one call. Supported species are <code>human</code>, <code>mouse</code>, <code>ra
 atomic. Invalid input or a failed write leaves an existing valid library
 intact.</p>
 <p><code>client.motif()</code> resolves a library from an explicit <code>resource_directory</code>
-first, then the prepared species cache. An invalid explicit directory fails
-instead of falling back. AME and FIMO raise <code>ToolError</code> with a
+first, then the prepared species cache. An invalid explicit directory raises
+an error and is used exclusively. AME and FIMO raise <code>ToolError</code> with a
 <code>motif-library prepare</code> remediation when the required library is missing,
-before creating the Motif output directory. STREME-only analysis does not need
+before creating the Motif output directory. STREME-only analysis runs without
 a library:</p>
 <div class="highlight"><pre><span></span><code><span class="n">streme_plan</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">motif</span><span class="p">(</span>
     <span class="n">motif_mode</span><span class="o">=</span><span class="s2">"rna"</span><span class="p">,</span>
@@ -3943,8 +3941,9 @@ a library:</p>
 <code>bootstrap(..., execute=True)</code> runs the receipt-backed installation used by the
 CLI.</p>
 <p>Set <code>offline=True</code> only when all required environments have <code>conda-meta</code>
-records and the bootstrap receipt validates. Offline mode does not use host
-programs as substitutes or install from the network.</p>
+records and the bootstrap receipt validates. Offline mode uses only those
+verified environments and installed packages; a missing package requires the
+online bootstrap.</p>
 <h2 id="move-and-migrate-a-completed-result">Move and migrate a completed result<a class="headerlink" href="#move-and-migrate-a-completed-result" title="Permanent link">&para;</a></h2>
 <p>Schema-3 receipts store task-relative paths, so a complete task directory can
 move without rewriting its public artifacts. A legacy schema-2 receipt can be
