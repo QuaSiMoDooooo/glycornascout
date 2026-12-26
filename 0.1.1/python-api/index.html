@@ -3830,18 +3830,17 @@
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GlycoRNAScout</span><span class="p">()</span>
 </code></pre></div>
-<p>The default client resolves the runtime bundled in the wheel. It does not need
-a Web application checkout or pipeline path. Passing a <code>RuntimePaths</code> object or
-an external development root remains available for package development, but it
-is not part of the third-party installation workflow.</p>
+<p>The default client resolves the runtime bundled in the wheel. <code>RuntimePaths</code>
+and an external development root remain available for package development;
+third-party installations use the bundled runtime.</p>
 <h2 id="packaged-example">Packaged example<a class="headerlink" href="#packaged-example" title="Permanent link">&para;</a></h2>
 <p><code>example()</code> materializes the checksum-pinned WGA public result from the wheel:</p>
 <div class="highlight"><pre><span></span><code><span class="n">root</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="s2">"quickstart-result"</span><span class="p">)</span>
 <span class="n">repository</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">repository</span><span class="o">.</span><span class="n">candidates</span><span class="p">())</span> <span class="o">==</span> <span class="mi">39</span>
 </code></pre></div>
-<p>The destination must be new or empty. This operation does not discover the
-native runtime, access the network or start a subprocess.</p>
+<p>Use a new or empty destination. The operation runs from wheel files without
+native runtime discovery, network access or a subprocess.</p>
 <h2 id="identify">Identify<a class="headerlink" href="#identify" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glycornascout</span><span class="w"> </span><span class="kn">import</span> <span class="n">GlycoRNAScout</span><span class="p">,</span> <span class="n">load_analysis_config</span>
 
@@ -3859,8 +3858,8 @@ creating a copy with <code>model_copy(update={"execute": False})</code>. A plann
 directory can later be upgraded to execution only when the complete contract is
 otherwise identical.</p>
 <h2 id="reference-planning">Reference planning<a class="headerlink" href="#reference-planning" title="Permanent link">&para;</a></h2>
-<p><code>reference_plan()</code> writes only <code>config.json</code> and <code>effective.json</code>. It does not
-discover a runtime, access the network or write a source template.</p>
+<p><code>reference_plan()</code> writes only <code>config.json</code> and <code>effective.json</code>, with no
+runtime discovery, network access or source-template generation.</p>
 <div class="highlight"><pre><span></span><code><span class="n">plan</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">reference_plan</span><span class="p">(</span>
     <span class="s2">"MERR HRP-seq"</span><span class="p">,</span>
     <span class="s2">"human"</span><span class="p">,</span>
@@ -3896,7 +3895,7 @@ previously written <code>&lt;out&gt;/auto-build.yml</code>:</p>
 <span class="p">)</span>
 </code></pre></div>
 <p>Offline mode verifies the local source identity and checksum. A cache miss
-raises <code>ReferenceError</code>; it never falls back to the network.</p>
+raises <code>ReferenceError</code> without making a network request.</p>
 <p>Fixed method sources follow the same <code>allow_network</code> policy. For human
 <code>GlycoRNA RT-stop mapping</code>, an offline rebuild requires the bundled viral
 filters and a verified Dfam 4.0 entry in the persistent method-source cache;
@@ -3907,12 +3906,10 @@ directory. <code>AutoBuildManager</code> validates the workflow, normalized spec
 assembly, complete source-ID set, provenance records and locked SHA-256 values
 before reusing or rebuilding from the cache.</p>
 <h2 id="motif-library-preparation">Motif library preparation<a class="headerlink" href="#motif-library-preparation" title="Permanent link">&para;</a></h2>
-<p>AME and FIMO require an optional CISBP-RNA 2.00 motif library. The package
-does not bundle or download CISBP-RNA data. Obtain RBP info and PFMs for Build
-2.00 from the official
+<p>AME and FIMO use an optional CISBP-RNA 2.00 motif library. Prepare it locally
+from Build 2.00 RBP info and PFMs obtained from the official
 <a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> page
-and prepare the local species cache from the merged ZIP or its extracted
-directory:</p>
+using the merged ZIP or its extracted directory:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glycornascout</span><span class="w"> </span><span class="kn">import</span> <span class="n">GlycoRNAScout</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GlycoRNAScout</span><span class="p">()</span>
@@ -3927,13 +3924,13 @@ for this call. Supported species are <code>human</code>, <code>mouse</code>, <co
 metadata motif count, usable non-empty motifs, skipped empty PWM entries,
 source identity, content SHA-256 and prepared path.</p>
 <p>The prepared cache is content-addressed and isolated by species and release.
-Invalid input or a failed write leaves an existing valid library intact.
+Invalid input or a failed write preserves any existing valid library.
 <code>motif()</code> resolves libraries in this order: explicit <code>resource_directory</code>,
-prepared species cache, then an optional local runtime directory.
+prepared species cache, then an optional local runtime directory. An invalid
+explicit directory raises an error and is not replaced by another library.
 AME/FIMO raise <code>ToolError</code> with a <code>motif-library prepare</code> remediation when a
 required library is missing or invalid, before creating the Motif output
-directory. <code>methods=("streme",)</code> is sufficient for library-free STREME-only
-analysis:</p>
+directory. <code>methods=("streme",)</code> runs library-free STREME-only analysis:</p>
 <div class="highlight"><pre><span></span><code><span class="n">streme_plan</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">motif</span><span class="p">(</span>
     <span class="n">motif_mode</span><span class="o">=</span><span class="s2">"rna"</span><span class="p">,</span>
     <span class="n">species</span><span class="o">=</span><span class="s2">"human"</span><span class="p">,</span>
@@ -3946,8 +3943,8 @@ analysis:</p>
 </code></pre></div>
 <h2 id="export-and-tools">Export and tools<a class="headerlink" href="#export-and-tools" title="Permanent link">&para;</a></h2>
 <p><code>export()</code>, <code>blast()</code>, <code>secondary_structure()</code> and <code>motif()</code> accept
-<code>execute=False</code> and <code>plan_dir=...</code>. In planning mode they write only the two
-plan JSON files and return a JSON-safe summary.</p>
+<code>execute=False</code> and <code>plan_dir=...</code>. In planning mode they write the two plan
+JSON files and return a JSON-safe summary.</p>
 <h3 id="export">Export<a class="headerlink" href="#export" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">output</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">export</span><span class="p">(</span>
     <span class="n">result</span><span class="o">=</span><span class="s2">"/path/to/result"</span><span class="p">,</span>
@@ -4001,7 +3998,7 @@ representative RNA sequence first. The CLI provides the result-linked
     <span class="n">execute</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>Site and RNA input forms are mutually exclusive. The RNA executor performs
+<p>Provide either site inputs or RNA inputs. The RNA executor performs
 exact-sequence deduplication within each group and requires at least five
 distinct sequences per group.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
@@ -4045,8 +4042,9 @@ the CLI:</p>
 <span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">validate_bootstrap</span><span class="p">(</span><span class="s2">"~/.local/share/glycornascout"</span><span class="p">)</span>
 </code></pre></div>
 <p>Set <code>offline=True</code> only when all three environments already have <code>conda-meta</code>
-records and the bootstrap receipt validates. Offline mode never falls back to
-host tools or network installation.</p>
+records and the bootstrap receipt validates. Offline mode uses those verified
+environments and installed packages; a missing package requires online
+bootstrap.</p>
 <h2 id="public-models-and-implementations">Public models and implementations<a class="headerlink" href="#public-models-and-implementations" title="Permanent link">&para;</a></h2>
 
 

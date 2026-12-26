@@ -1533,7 +1533,7 @@
 </code></pre></div>
 <p>Prepared-reference 任务还保留 <code>reference-source-binding.json</code> 和任务内 <code>reference-runtime/</code>。Auto-build 或上传任务增加 <code>reference-build.json</code>。原生配置位于 <code>native-template/main/config/config.json</code>；<code>native-results.tar.gz</code> 包含实际生效的原生配置。</p>
 <h2 id="_2">候选字段<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>多组任务保留各组的原生定量和统计表，公开结果保留 Group。Python 用户可用 <code>ResultRepository.sections()</code> 读取样本、比较、比对、质量控制和证据摘要，用 <code>export_table()</code> 导出符合 WebServer 展示口径的候选、证据、样本或比对 TSV。导出不会覆盖原始产物。</p>
+<p>多组任务保留各组的原生定量和统计表，公开结果保留 Group。Python 用户可用 <code>ResultRepository.sections()</code> 读取样本、比较、比对、质量控制和证据摘要，用 <code>export_table()</code> 导出符合 WebServer 展示口径的候选、证据、样本或比对 TSV。导出写入新文件，保留原始产物。</p>
 <p><code>distribution()</code> 保留原生计量单位，并区分计量不可用和候选集合为空。<code>reproduction()</code> 列出已生效的参数和可用的公开回执；逐组原生配置保留在原任务目录。</p>
 <p>字段随原生流程变化。共同关联包括：</p>
 <ul>
@@ -1558,11 +1558,10 @@
 <h2 id="_4">运行元数据<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p><code>identify</code> 与 <code>AnalysisResult</code> 返回 <code>analysis/public/</code> 下的公开产物路径。
 其中 <code>configuration</code> 指向规范化的包输入 <code>config.json</code>。<code>effective.json</code> 的
-<code>planned</code> 表示只完成包配置校验，<code>bound</code> 表示已绑定原生输入；两者均不代表
-分析成功。<code>planned</code> 目录在仅 <code>execute</code> 改变、其余合同完全相同时，可在同一
-<code>output_dir</code> 升级为执行；任何输入、参考、流程、参数或样本设计变化都会
-fail-closed。<code>bound</code> 目录可按相同合同恢复，但只有已提交的
-<code>glycornascout-run.json</code> 才表示结果完整。实质性合同变化时应选择新的
+<code>planned</code> 表示只完成包配置校验，<code>bound</code> 表示已绑定原生输入。已提交的
+<code>glycornascout-run.json</code> 表示结果完整。<code>planned</code> 目录在仅 <code>execute</code> 改变、其余合同
+完全相同时，可在同一 <code>output_dir</code> 升级为执行；任何输入、参考、流程、参数或样本设计
+变化都会在执行前停止。<code>bound</code> 目录可按相同合同恢复。实质性合同变化时应选择新的
 <code>output_dir</code>。
 任务原有的 <code>config.yaml</code>、运行日志、编译器清单和原始结果保留原生复现合同。
 对外分享可使用 <code>native</code> 导出的归档，重放原生执行则使用任务保存的原件。</p>
@@ -1601,7 +1600,8 @@ glycornascout<span class="w"> </span><span class="nb">export</span><span class="
 </code></pre></div>
 <p><code>migrate</code> 在写入前校验全部封存产物。首次实际迁移会把旧回执保留为
 <code>.glycornascout-run.pre-relative-paths.json</code>。越界路径、缺失文件、字节变化、
-非法 candidate 关联或损坏注释都会失败，且不会让任务变为可公开读取。</p>
+非法 candidate 关联或损坏注释都会使公开读取保持禁用，直到迁移后的回执及全部封存
+产物通过校验。</p>
 <p>已有公开结果目录但缺少回执时直接拒绝。兼容路径必须显式：无状态字段的早期
 回执仍可读取；完全没有回执的原生结果必须提供
 <code>.glycornascout-result-compatibility.json</code>，并声明

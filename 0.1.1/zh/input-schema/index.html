@@ -1700,25 +1700,26 @@
 </tr>
 </tbody>
 </table>
-<p><code>species</code> 填写物种名，不填写组装名称。若指定 <code>reference.assembly</code>，其值必须与所选参考声明的组装版本一致。
+<p><code>species</code> 填写物种名；<code>reference.assembly</code> 填写组装名称，其值必须与所选参考声明的组装版本一致。
 请填写 <code>glycornascout catalog</code> 显示的完整公开标识或展示名称。规范化配置及运行回执使用稳定的公开标识。</p>
-<p><code>execute: false</code> 时，任务在规划与物化后停止。它不发现或激活原生运行时、不读取 FASTQ、
-不解包或构建参考、不修改外部参考目录、不改变进程环境，也不启动子进程。
-<code>identify --dry-run</code> 会强制采用此行为。外层 <code>execute: true</code> 与
-<code>reference.auto_build.execute: false</code> 因无法确定是否应物化参考而立即拒绝。</p>
-<p>使用 WebServer Analyze 中该流程和物种的 RNA 类型名称。例如，酵母 SPCgRNA 可填写 <code>target_rna_types: [snoRNA]</code>。列表不能为空，也不能重复。省略此字段或列出所有支持的类型时，按完整原生流程处理。选择子集时，自定义参考和自动构建参考必须使用统一参考合同；规划阶段不会解包参考，实际执行阶段才准备任务本地参考。WGA glycoRNA profiling 根据完整定量背景进行检验及多重校正后，再按所选类型输出候选。</p>
+<p><code>execute: false</code> 时，任务校验配置并写出规划。运行时发现、FASTQ 读取、参考解包或
+构建、外部参考目录和进程环境变更，以及子进程启动都在正式执行阶段进行。
+<code>identify --dry-run</code> 会强制采用此行为。正式执行时请将外层 <code>execute</code> 与
+<code>reference.auto_build.execute</code> 都设为 <code>true</code>；外层 <code>true</code> 与内层 <code>false</code> 会因语义
+歧义被拒绝。</p>
+<p>使用 WebServer Analyze 中该流程和物种的 RNA 类型名称。例如，酵母 SPCgRNA 可填写 <code>target_rna_types: [snoRNA]</code>。列表不能为空，也不能重复。省略此字段或列出所有支持的类型时，按完整原生流程处理。选择子集时，自定义参考和自动构建参考必须使用统一参考合同；规划阶段只校验参考，正式执行阶段准备任务本地参考。WGA glycoRNA profiling 根据完整定量背景进行检验及多重校正后，再按所选类型输出候选。</p>
 <h2 id="_3">参考字段<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>干净 wheel 安装应使用生成的 source-only bundle：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">references/mouse-wga/public-reference.zip</span>
 </code></pre></div>
-<p><code>prepared</code> 是 Web 集成兼容模式，不由 wheel 自包含：</p>
+<p><code>prepared</code> 是 Web 集成兼容模式，使用原 Web 应用已经准备好的参考：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared</span>
 </code></pre></div>
-<p>只有原 Web 应用已经准备好匹配参考时才可使用。若外部参考不存在，随包运行时
-会以可操作的配置错误拒绝该模式。</p>
+<p>请在原 Web 应用已经准备好匹配参考时使用。独立干净环境会返回可操作的配置错误，
+并提示改用 <code>auto-build</code> 或本地 <code>custom</code> root/bundle。</p>
 <p>自定义参考必须且只能使用以下一种形式：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
@@ -1729,14 +1730,13 @@
 <span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/reference.zip</span>
 </code></pre></div>
 <p><code>root</code> 是仍严格保留选定流程 source-only 角色文件和 <code>web-reference.json</code> 的本地目录。
-不能把包含 <code>built/</code> 索引、<code>validated-reference.json</code>、下载中间文件或其他额外内容的
-构建结果目录或工作目录直接用作 <code>root</code>。Auto Build 结果应通过其生成的
-<code>public-reference.zip</code> 以 <code>bundle</code> 使用，或只把合同要求的角色文件重新整理为
-source-only root。<code>bundle</code> 是参考或源码 ZIP；<code>zip</code> 是 <code>bundle</code> 的输入别名。
-纯源码 ZIP 可以省略 manifest；若提供 manifest，则必须是 JSON 对象。两种形式都会在
-模型校验阶段拒绝符号链接、不安全的归档成员、重复或加密成员以及空载荷。
-执行阶段会把 <code>root</code> 归档到任务本地，或读取 <code>bundle</code>；规划阶段不会解包任何来源。
-任务 <code>output_dir</code> 必须位于自定义参考 <code>root</code> 之外，避免任务文件被写入参考归档。</p>
+包含 <code>built/</code> 索引、<code>validated-reference.json</code>、下载中间文件或其他额外内容的构建结果
+或工作目录应使用 <code>bundle</code>：把生成的 <code>public-reference.zip</code> 作为 <code>bundle</code> 传入，或只把
+合同要求的角色文件重新整理为 source-only root。<code>bundle</code> 是参考或源码 ZIP；<code>zip</code> 是
+<code>bundle</code> 的输入别名。纯源码 ZIP 可以省略 manifest；若提供 manifest，则必须是 JSON
+对象。两种形式都会在模型校验阶段拒绝符号链接、不安全的归档成员、重复或加密成员以及
+空载荷。执行阶段会把 <code>root</code> 归档到任务本地，或读取 <code>bundle</code>；规划阶段校验输入而不
+解包。请把任务 <code>output_dir</code> 放在自定义参考 <code>root</code> 之外，以分开任务文件和参考归档。</p>
 <h2 id="_4">样本字段<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1813,7 +1813,7 @@ source-only root。<code>bundle</code> 是参考或源码 ZIP；<code>zip</code>
 <p>每行代表一个独立文库，同一文库的技术 Run 写在同一行。运行时依据流程和物种绑定样本角色，并按组校验条件，允许各条件的文库数不相等。
 若指定 <code>assay</code>，请使用角色参考中的公开实验 ID。适配器会将其绑定到所选流程模板。
 只有流程合同能够根据样本和条件推断角色时才可省略 <code>template_role</code>。<code>metadata</code>
-不会传入原生设计；可复用的实验信息应写入 <code>sample_id</code>、<code>group</code>、<code>condition</code> 和
+保留在包内记录中；可复用的实验信息请写入 <code>sample_id</code>、<code>group</code>、<code>condition</code> 和
 <code>replicate</code>。</p>
 <h2 id="motif">Motif 字段<a class="headerlink" href="#motif" title="Permanent link">&para;</a></h2>
 <p><code>motif</code> 只用于 GlycoRNA RT-stop mapping 等位点级流程。</p>
@@ -1865,9 +1865,9 @@ source-only root。<code>bundle</code> 是参考或源码 ZIP；<code>zip</code>
 </tr>
 </tbody>
 </table>
-<p><code>resource_directory</code> 为可选项。AME 和 FIMO 需要来自该显式目录或本地已准备的
-CISBP-RNA 2.00 缓存的有效 motif 库（见<a href="../tools/">下游工具</a>）。仅 STREME 分析
-不需要库。CISBP-RNA 数据不随包分发，分析期间也不会自动下载。</p>
+<p><code>resource_directory</code> 为可选项。使用 AME 或 FIMO 前，请在本地准备 CISBP-RNA 2.00
+motif 库，或指向有效的显式目录（见<a href="../tools/">下游工具</a>）。AME 和 FIMO 需要来自
+该显式目录或已准备缓存的有效库；仅 STREME 分析可无库运行。</p>
 <h2 id="_5">文件命名<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>普通文件名通过 YAML 中的 <code>fastq1</code> 和 <code>fastq2</code> 手工关联。使用 <code>sample=&lt;ID&gt;__group=&lt;ID&gt;__condition=&lt;条件&gt;__run=&lt;ID&gt;__read=&lt;SE|R1|R2&gt;.fastq.gz</code> 时，包按 WebServer 合同核对文件名中的样本信息，并按 Run ID 配对。AMOUR 省略 <code>condition</code>；<code>run</code> 和 <code>replicate</code> 可省略，同时填写时须将 <code>replicate</code> 放在 <code>run</code> 前。同一文库使用同一种命名方式。启用完整 FASTQ 校验时，每个 Run 的双端记录独立核对；普通文件按列表顺序配对。</p>
 <p>保留原始 FASTQ 文件名以及规范样本和 run accession。package 在标准化配置中保存任务内别名和关联。</p>

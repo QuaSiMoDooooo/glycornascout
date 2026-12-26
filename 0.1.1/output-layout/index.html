@@ -1546,13 +1546,13 @@ native identifiers and values on disk unchanged.
 <code>identify</code> and <code>AnalysisResult</code> link to the result files under <code>analysis/public/</code>.
 Their <code>configuration</code> field points to <code>config.json</code>, the normalized
 package input. <code>effective.json</code> records the resolved settings: <code>planned</code> means
-package validation only, and <code>bound</code> means the native inputs were bound. Neither
-is a completed-run receipt. A <code>planned</code> directory can be upgraded to execution
-with the same <code>output_dir</code> when <code>execute</code> is the only changed field; any other
-input, reference, workflow, parameter or sample-design change fails closed. A
-<code>bound</code> directory can resume the same contract, but only a committed
-<code>glycornascout-run.json</code> marks the result as complete. Choose a new
-<code>output_dir</code> when the substantive contract changes.
+package validation only, and <code>bound</code> means the native inputs were bound. A
+committed <code>glycornascout-run.json</code> marks the result as complete. A <code>planned</code>
+directory can be upgraded to execution with the same <code>output_dir</code> when
+<code>execute</code> is the only changed field; any other input, reference, workflow,
+parameter or sample-design change stops before execution. A <code>bound</code> directory can resume
+the same contract. Choose a new <code>output_dir</code> when the substantive contract
+changes.
 The task-local <code>config.yaml</code>, workflow log, compiler manifests and original
 result files retain the native runtime contract for replay. The <code>native</code> export
 contains the projected archive. Use it for public sharing, and use the
@@ -1627,7 +1627,8 @@ glycornascout<span class="w"> </span><span class="nb">export</span><span class="
 migration preserves the previous receipt as
 <code>.glycornascout-run.pre-relative-paths.json</code>. A path outside the task directory,
 a missing file, a changed byte, a malformed candidate join or a damaged
-annotation record fails without making the task publicly readable.</p>
+annotation record leaves public reads disabled until the migrated receipt and
+every sealed artifact validate.</p>
 <p>A public result directory without a receipt is rejected. Supported compatibility
 paths are explicit: an older receipt without a status field remains readable,
 and a receipt-free native result requires

@@ -1587,7 +1587,7 @@ GlycoRNA RT-stop mapping 的人类专用参考。</p>
 兼容流程时必须显式选择 <code>rpal-compatible</code>，对应两轮 Cutadapt 和 R1 5′
 12-nt UMI。其他设置使用 <code>custom</code> 并提供显式预处理块。</p>
 <p>新任务使用 <code>cutadapt-em-v2</code>。<code>cutadapt-em-v1</code> 与 <code>legacy-primary-v1</code>
-仅用于读取历史保存结果，新提交会被拒绝。默认 <code>em_max_iterations</code> 为
+读取历史保存结果；新提交使用 <code>cutadapt-em-v2</code>。默认 <code>em_max_iterations</code> 为
 30，<code>em_tolerance</code> 必须严格位于 0 与 1 之间。</p>
 <h2 id="_3">输入示例<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">General Pipeline</span>
@@ -1626,8 +1626,8 @@ glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<sp
 </code></pre></div>
 <h2 id="_5">参考来源<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p>custom root 包含 <code>web-reference.json</code> 和该清单声明的来源文件；custom
-bundle 是该目录的 ZIP。wheel 不内置 prepared 参考，请使用 custom root、
-custom bundle 或包内参考 auto-build 路径。</p>
+bundle 是该目录的 ZIP。参考可使用 custom root、custom bundle 或包内参考
+auto-build 路径。</p>
 <p>General 的参考角色为 <code>transcripts</code>、<code>transcript_family</code>、<code>rna_metadata</code>、
 <code>rna_coordinates</code> 和 <code>rna_catalog</code>。物种与角色矩阵见
 <a href="../../support-matrix/">支持物种与数据源</a>。</p>

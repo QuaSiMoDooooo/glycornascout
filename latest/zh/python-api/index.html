@@ -3832,16 +3832,16 @@
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GlycoRNAScout</span><span class="p">()</span>
 </code></pre></div>
-<p>默认客户端会解析 wheel 随包运行时，不需要 Web 应用源码或 pipeline 路径。
-开发 package 时仍可传入 <code>RuntimePaths</code> 或外部开发根目录，但第三方安装流程不需要
-这些参数。</p>
+<p>默认客户端会解析 wheel 随包运行时。开发 package 时可传入 <code>RuntimePaths</code> 或外部
+开发根目录；第三方安装使用随包运行时。</p>
 <h2 id="_2">随包示例<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p><code>example()</code> 从 wheel 中展开带固定 checksum 的 WGA 公开结果：</p>
 <div class="highlight"><pre><span></span><code><span class="n">root</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="s2">"quickstart-result"</span><span class="p">)</span>
 <span class="n">repository</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">repository</span><span class="o">.</span><span class="n">candidates</span><span class="p">())</span> <span class="o">==</span> <span class="mi">39</span>
 </code></pre></div>
-<p>目标目录必须是新目录或空目录。该操作不发现原生运行时、不访问网络，也不启动子进程。</p>
+<p>目标目录必须是新目录或空目录。该操作直接使用 wheel 内文件，不发现原生运行时，
+不访问网络，也不启动子进程。</p>
 <h2 id="_3">鉴定<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glycornascout</span><span class="w"> </span><span class="kn">import</span> <span class="n">GlycoRNAScout</span><span class="p">,</span> <span class="n">load_analysis_config</span>
 
@@ -3858,8 +3858,8 @@
 <code>model_copy(update={"execute": False})</code> 创建副本，可只生成计划。
 只有除执行状态外的完整合同都相同时，已有计划目录才能升级为执行。</p>
 <h2 id="_4">参考规划<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p><code>reference_plan()</code> 只写入 <code>config.json</code> 和 <code>effective.json</code>。它不发现运行时、
-不访问网络，也不写来源模板。</p>
+<p><code>reference_plan()</code> 只写入 <code>config.json</code> 和 <code>effective.json</code>，不进行运行时发现、
+网络访问或来源模板生成。</p>
 <div class="highlight"><pre><span></span><code><span class="n">plan</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">reference_plan</span><span class="p">(</span>
     <span class="s2">"MERR HRP-seq"</span><span class="p">,</span>
     <span class="s2">"human"</span><span class="p">,</span>
@@ -3895,7 +3895,7 @@
 <span class="p">)</span>
 </code></pre></div>
 <p>离线模式会校验本地来源身份和 checksum。缓存缺失时抛出 <code>ReferenceError</code>，
-不会回退到网络。</p>
+不发起网络请求。</p>
 <p>固定方法源遵循同一 <code>allow_network</code> 策略。对于人类 <code>GlycoRNA RT-stop mapping</code>，
 离线重建需要随包携带的病毒过滤资源以及持久方法源缓存中已校验的 Dfam 4.0 条目；
 缺失时会在编译前抛出 <code>ReferenceError</code>。</p>
@@ -3904,10 +3904,10 @@
 会校验 workflow、规范化物种、assembly、完整 source ID 集合、provenance 记录和锁定
 的 SHA-256。</p>
 <h2 id="motif">Motif 库准备<a class="headerlink" href="#motif" title="Permanent link">&para;</a></h2>
-<p>AME 和 FIMO 需要可选的 CISBP-RNA 2.00 motif 库。package 不随包分发，也不会自动
-下载 CISBP-RNA 数据。请从官方
+<p>AME 和 FIMO 使用可选的 CISBP-RNA 2.00 motif 库。请从官方
 <a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">CISBP-RNA bulk downloads</a> 页面
-获取 Build 2.00 的 RBP info 与 PFMs，并从合并 ZIP 或其解压目录准备本地物种缓存：</p>
+获取 Build 2.00 的 RBP info 与 PFMs，再使用合并 ZIP 或其解压目录在本地准备物种
+缓存：</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glycornascout</span><span class="w"> </span><span class="kn">import</span> <span class="n">GlycoRNAScout</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GlycoRNAScout</span><span class="p">()</span>
@@ -3920,11 +3920,11 @@
 <code>human</code>、<code>mouse</code>、<code>rat</code>、<code>zebrafish</code>、<code>fruit-fly</code>、<code>yeast</code> 和 <code>arabidopsis</code>。
 返回字典包含 metadata motif 数、可用非空 motif 数、跳过的空 PWM 条目、来源身份、
 内容 SHA-256 和准备路径。</p>
-<p>准备好的缓存按物种和 release 隔离并使用内容寻址。非法输入或写入失败不会破坏已有
+<p>准备好的缓存按物种和 release 隔离并使用内容寻址。非法输入或写入失败时保留已有
 有效库。<code>motif()</code> 按以下顺序解析库：显式 <code>resource_directory</code>、已准备物种缓存、
-可选的本地运行时目录。AME/FIMO 在所需库缺失或无效时，会在创建 Motif 输出目录前
-抛出带 <code>motif-library prepare</code> 修复提示的 <code>ToolError</code>。<code>methods=("streme",)</code>
-可运行无需库的纯 STREME 分析：</p>
+可选的本地运行时目录。显式目录无效时会报错，并只使用该目录。AME/FIMO 在所需库
+缺失或无效时，会在创建 Motif 输出目录前抛出带 <code>motif-library prepare</code> 修复提示的
+<code>ToolError</code>。<code>methods=("streme",)</code> 可无库运行纯 STREME 分析：</p>
 <div class="highlight"><pre><span></span><code><span class="n">streme_plan</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">motif</span><span class="p">(</span>
     <span class="n">motif_mode</span><span class="o">=</span><span class="s2">"rna"</span><span class="p">,</span>
     <span class="n">species</span><span class="o">=</span><span class="s2">"human"</span><span class="p">,</span>
@@ -3937,8 +3937,8 @@
 </code></pre></div>
 <h2 id="_6">导出与工具<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <p><code>export()</code>、<code>blast()</code>、<code>secondary_structure()</code> 和 <code>motif()</code> 均接受
-<code>execute=False</code> 与 <code>plan_dir=...</code>。规划模式只写入两个计划 JSON，并返回
-JSON 安全摘要。</p>
+<code>execute=False</code> 与 <code>plan_dir=...</code>。规划模式写入两个计划 JSON，并返回 JSON 安全
+摘要。</p>
 <h3 id="_7">导出<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="n">output</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">export</span><span class="p">(</span>
     <span class="n">result</span><span class="o">=</span><span class="s2">"/path/to/result"</span><span class="p">,</span>
@@ -3991,8 +3991,8 @@ JSON 安全摘要。</p>
     <span class="n">execute</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>位点级与 RNA 级输入形式互斥。RNA 执行器会在每组内按完全相同序列去重，并要求
-每组至少保留 5 条不同序列。</p>
+<p>位点级与 RNA 级输入二选一。RNA 执行器会在每组内按完全相同序列去重，并要求每组
+至少保留 5 条不同序列。</p>
 <h2 id="_9">结果<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="n">repository</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="s2">"/path/to/result"</span><span class="p">)</span>
 <span class="n">alignment</span> <span class="o">=</span> <span class="n">repository</span><span class="o">.</span><span class="n">export_table</span><span class="p">(</span><span class="s2">"alignment"</span><span class="p">,</span> <span class="s2">"/path/to/alignment.tsv"</span><span class="p">)</span>
@@ -4030,7 +4030,8 @@ candidate ID 重复、evidence 或 annotation 引用未知 ID，以及路径越�
 <span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">validate_bootstrap</span><span class="p">(</span><span class="s2">"~/.local/share/glycornascout"</span><span class="p">)</span>
 </code></pre></div>
 <p>只有三套环境均已有 <code>conda-meta</code> 记录且 bootstrap receipt 校验通过时，才可设置
-<code>offline=True</code>。离线模式不会回退到宿主工具，也不会联网安装。</p>
+<code>offline=True</code>。离线模式只使用这些已验证环境和已安装包；缺少包时需先联网执行
+bootstrap。</p>
 <h2 id="_11">公开模型与实现<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
 
 

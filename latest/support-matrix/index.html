@@ -1574,9 +1574,7 @@
 giving 91 workflow/species plan combinations. Twelve are native literature templates
 that retain their frozen 84 core combinations; General Pipeline supplies the other
 seven combinations.
-The package records the selected assembly and source roles in <code>auto-build.yml</code>.
-A successful plan does not imply that an upstream service is available at a
-later time; <code>--download</code> and <code>--build</code> still verify every response and checksum.</p>
+The package records the selected assembly and source roles in <code>auto-build.yml</code>.</p>
 <h2 id="source-families-by-workflow">Source families by workflow<a class="headerlink" href="#source-families-by-workflow" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1660,7 +1658,7 @@ database release, assembly, URL and expected checksum. Inspect it with
 Cyclic RNAcentral metadata pages found in rPAL plans use a versioned,
 immutable Pages-hosted archive. The package verifies the archive SHA-256,
 size, schema, species, page and record counts, unique IDs and every canonical
-page checksum; a cold online build does not query the mutable EBI pages.</p>
+page checksum.</p>
 <h2 id="non-core-species">Non-core species<a class="headerlink" href="#non-core-species" title="Permanent link">&para;</a></h2>
 <p>Official Ensembl planning is implemented for:</p>
 <table>
@@ -1695,7 +1693,7 @@ page checksum; a cold online build does not query the mutable EBI pages.</p>
 </table>
 <p>The plan records Ensembl species slug, scientific name, assembly,
 assembly accession, release and taxonomy ID. Compilation uses these recorded
-identities rather than parsing a filename.</p>
+provider identities.</p>
 <p>For other workflows, use a complete explicit source YAML. The
 <a href="../reference-auto-build/">reference auto-build guide</a> lists prepared-role
 requirements and examples.</p>
@@ -1704,7 +1702,7 @@ requirements and examples.</p>
 <li>A plan binds source ID, role, provider, URL, filename and file format.</li>
 <li>Same-named files from different origins are distinct cache entries.</li>
 <li>A checksum mismatch stops the build.</li>
-<li>Partial downloads use <code>.part</code> files and are not published as complete sources.</li>
+<li>Partial downloads remain in <code>.part</code> files until verification completes.</li>
 <li>Network-disabled mode requires a saved plan and a verified local cache.</li>
 <li>The original source, native compiler output and public workflow ZIP have
   separate identities in their receipts.</li>

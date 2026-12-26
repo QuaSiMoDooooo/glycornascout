@@ -1688,18 +1688,17 @@ glycornascout<span class="w"> </span><span class="nb">export</span><span class="
 </code></pre></div>
 <p>The first command creates a new directory containing
 <code>analysis/result/candidates.tsv</code>, <code>evidence.tsv</code> and
-<code>candidate-annotations.json</code>. The export must contain 39 candidates. This
-exactly exercises the installed wheel's CLI and result reader. The Python API
-uses the same packaged files:</p>
+<code>candidate-annotations.json</code>. The export contains 39 candidates. This path
+exercises the installed wheel's CLI and result reader. The Python API uses the
+same packaged files:</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">glycornascout</span><span class="w"> </span><span class="kn">import</span> <span class="n">GlycoRNAScout</span>
 
 <span class="n">client</span> <span class="o">=</span> <span class="n">GlycoRNAScout</span><span class="p">()</span>
 <span class="n">client</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="s2">"quickstart-result-api"</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="s2">"quickstart-result-api"</span><span class="p">)</span><span class="o">.</span><span class="n">candidates</span><span class="p">())</span> <span class="o">==</span> <span class="mi">39</span>
 </code></pre></div>
-<p>Continue below for full FASTQ analysis. That path requires the native tools and
-a task-ready reference; it is intentionally separate from the fast package
-verification.</p>
+<p>Continue below for full FASTQ analysis. That path uses the native tools and a
+task-ready reference prepared in the next steps.</p>
 <h2 id="3-select-the-workflow">3. Select the workflow<a class="headerlink" href="#3-select-the-workflow" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>rna
 glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>site
@@ -1719,12 +1718,11 @@ can require several gigabytes of temporary disk space plus a sustained network
 connection. It writes <code>references/mouse-wga/public-reference.zip</code> and
 <code>source-download.json</code>. Later analyses reuse the public ZIP. When the verified
 source cache is complete, rebuild or verify it without network access:</p>
-<p>Reusing the ZIP avoids another source download, but each new task still
-materializes the reference and builds its RNA and genome indexes before
-quantification. The published mouse WGA reference contains a 5.65 GB RNA FASTA
-with 432,359 records. A clean end-to-end run on 32 threads took about 2 hours
-55 minutes and produced a 26 GB task directory. Plan for substantial CPU, memory
-and disk use even when the public ZIP is already available.</p>
+<p>Each new task materializes the reference and builds its RNA and genome indexes
+before quantification. The published mouse WGA reference contains a 5.65 GB RNA
+FASTA with 432,359 records. A clean end-to-end run on 32 threads took about
+2 hours 55 minutes and produced a 26 GB task directory. Use these measurements
+to plan CPU, memory and disk space when the public ZIP is already available.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"WGA glycoRNA profiling"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>mouse<span class="w"> </span><span class="se">\</span>
@@ -1757,12 +1755,12 @@ and disk use even when the public ZIP is already available.</p>
 <span class="nt">threads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span>
 <span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
-<p>The two libraries remain one matched Input/WGA pair. The total-count minimum is
-calculated dynamically from the number of independent libraries; technical
-runs do not increase <code>N</code>.</p>
-<p><code>prepared</code> is not a wheel-bundled reference. It is reserved for payloads
-already staged by the original Web application. A clean installation should
-use the generated <code>custom</code> bundle above or an existing local <code>custom root</code>.</p>
+<p>The two libraries remain one matched Input/WGA pair. The total-count minimum
+uses <code>N</code>, the number of independent libraries; technical runs in the same row
+keep the same <code>N</code>.</p>
+<p><code>prepared</code> uses a reference payload already staged by the original Web
+application. A clean installation uses the generated <code>custom</code> bundle above or
+an existing local <code>custom root</code>.</p>
 <h2 id="6-materialize-a-dry-run-plan">6. Materialize a dry-run plan<a class="headerlink" href="#6-materialize-a-dry-run-plan" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml<span class="w"> </span>--dry-run
 </code></pre></div>
@@ -1771,16 +1769,16 @@ use the generated <code>custom</code> bundle above or an existing local <code>cu
   config.json
   effective.json
 </code></pre></div>
-<p>It does not read FASTQ content, discover the native runtime or download a
-reference. The effective file records <code>execute: false</code>, the public workflow ID,
+<p>FASTQ inspection, runtime discovery and reference download begin during
+execution. The effective file records <code>execute: false</code>, the public workflow ID,
 the public species value and the resolved analysis parameters.</p>
 <h2 id="7-execute-in-the-same-directory">7. Execute in the same directory<a class="headerlink" href="#7-execute-in-the-same-directory" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml
 </code></pre></div>
-<p>The same directory can be upgraded from <code>planned</code> to executable only when the
-request is otherwise identical. Any changed input, reference, workflow,
-parameter or sample design fails closed and reports the differing JSON fields.
-Use a new output directory for a different analysis.</p>
+<p>The same directory can be upgraded from <code>planned</code> to executable when the
+request matches the saved plan. Any changed input, reference, workflow,
+parameter or sample design stops before execution and reports the differing
+JSON fields. Use a new output directory for a different analysis.</p>
 <p>The execution phase:</p>
 <ol>
 <li>validates all required inputs and reference resources;</li>
@@ -1834,8 +1832,8 @@ and prepare the Human library:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
 </code></pre></div>
 <p>The command accepts the official merged ZIP or its extracted directory. For
-STREME-only analysis, pass <code>--motif-methods streme</code>; no motif library is
-needed. RNA-level motif analysis:</p>
+STREME-only analysis, pass <code>--motif-methods streme</code> and run without a motif
+library. RNA-level motif analysis:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span><span class="se">\</span>
@@ -1857,12 +1855,11 @@ present:</p>
 <span class="w">  </span>--build<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--offline
 </code></pre></div>
-<p>Offline mode never resolves a species through a remote service, downloads a
-source or checks a remote URL. It requires <code>--spec</code> or the existing
-<code>&lt;out&gt;/auto-build.yml</code>, and verifies the local source cache before compilation.
-Analysis with <code>reference.mode: auto-build</code> and <code>allow_network: false</code> follows
-the same fail-closed rule: a complete matching cache may be reused, while a
-cache miss stops before any HTTP request.</p>
+<p>Offline mode resolves species and sources from local files only. Provide
+<code>--spec</code> or the existing <code>&lt;out&gt;/auto-build.yml</code>; the command verifies the local
+source cache before compilation. Analysis with <code>reference.mode: auto-build</code>
+and <code>allow_network: false</code> uses the same rule: reuse a complete matching cache,
+and stop before any HTTP request when the cache is incomplete.</p>
 <p>For reference mode details, see <a href="../reference-auto-build/">Reference auto-build</a>.
 For failure recovery, see <a href="../troubleshooting/">Troubleshooting</a>.</p>
 
