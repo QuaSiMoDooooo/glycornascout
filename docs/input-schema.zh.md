@@ -59,15 +59,16 @@ execute: true
 | `validate_fastq` | boolean | 否 | 完整 FASTQ 校验，默认 true |
 | `execute` | boolean | 否 | false 只生成规划；true 才进入外部执行 |
 
-`species` 填写物种名，不填写组装名称。若指定 `reference.assembly`，其值必须与所选参考声明的组装版本一致。
+`species` 填写物种名；`reference.assembly` 填写组装名称，其值必须与所选参考声明的组装版本一致。
 请填写 `glycornascout catalog` 显示的完整公开标识或展示名称。规范化配置及运行回执使用稳定的公开标识。
 
-`execute: false` 时，任务写出规划后停止。它不发现或激活原生运行时、不读取 FASTQ、
-不解包或构建参考、不修改外部参考目录、不改变进程环境，也不启动子进程。
-`identify --dry-run` 会强制采用此行为。外层 `execute: true` 与
-`reference.auto_build.execute: false` 因无法确定是否应准备参考而立即拒绝。
+`execute: false` 时，任务校验配置并写出规划。运行时发现、FASTQ 读取、参考解包或
+构建、外部参考目录和进程环境变更，以及子进程启动都在正式执行阶段进行。
+`identify --dry-run` 会强制采用此行为。正式执行时请将外层 `execute` 与
+`reference.auto_build.execute` 都设为 `true`；外层 `true` 与内层 `false` 会因语义
+歧义被拒绝。
 
-使用 WebServer Analyze 中该流程和物种的 RNA 类型名称。例如，酵母 SPCgRNA 可填写 `target_rna_types: [snoRNA]`。列表不能为空，也不能重复。省略此字段或列出所有支持的类型时，按完整原生流程处理。选择子集时，自定义参考和自动构建参考必须使用统一参考合同；规划阶段不会解包参考，实际执行阶段才准备任务本地参考。WGA glycoRNA profiling 根据完整定量背景进行检验及多重校正后，再按所选类型输出候选。
+使用 WebServer Analyze 中该流程和物种的 RNA 类型名称。例如，酵母 SPCgRNA 可填写 `target_rna_types: [snoRNA]`。列表不能为空，也不能重复。省略此字段或列出所有支持的类型时，按完整原生流程处理。选择子集时，自定义参考和自动构建参考必须使用统一参考合同；规划阶段只校验参考，正式执行阶段准备任务本地参考。WGA glycoRNA profiling 根据完整定量背景进行检验及多重校正后，再按所选类型输出候选。
 
 <a id="_3"></a>
 
@@ -81,15 +82,15 @@ reference:
   bundle: references/mouse-wga/public-reference.zip
 ```
 
-`prepared` 是 Web 集成兼容模式，不由 wheel 自包含：
+`prepared` 是 Web 集成兼容模式，使用原 Web 应用已经准备好的参考：
 
 ```yaml
 reference:
   mode: prepared
 ```
 
-只有原 Web 应用已经准备好匹配参考时才可使用。若外部参考不存在，随包运行时
-会以可操作的配置错误拒绝该模式。
+请在原 Web 应用已经准备好匹配参考时使用。独立干净环境会返回可操作的配置错误，
+并提示改用 `auto-build` 或本地 `custom` root/bundle。
 
 自定义参考必须且只能使用以下一种形式：
 
@@ -106,14 +107,13 @@ reference:
 ```
 
 `root` 是仍严格保留选定流程 source-only 角色文件和 `web-reference.json` 的本地目录。
-不能把包含 `built/` 索引、`validated-reference.json`、下载中间文件或其他额外内容的
-构建结果目录或工作目录直接用作 `root`。Auto Build 结果应通过其生成的
-`public-reference.zip` 以 `bundle` 使用，或只把合同要求的角色文件重新整理为
-source-only root。`bundle` 是参考或源码 ZIP；`zip` 是 `bundle` 的输入别名。
-纯源码 ZIP 可以省略 manifest；若提供 manifest，则必须是 JSON 对象。两种形式都会在
-模型校验阶段拒绝符号链接、不安全的归档成员、重复或加密成员以及空载荷。
-执行阶段会把 `root` 归档到任务本地，或读取 `bundle`；规划阶段不会解包任何来源。
-任务 `output_dir` 必须位于自定义参考 `root` 之外，避免任务文件被写入参考归档。
+包含 `built/` 索引、`validated-reference.json`、下载中间文件或其他额外内容的构建结果
+或工作目录应使用 `bundle`：把生成的 `public-reference.zip` 作为 `bundle` 传入，或只把
+合同要求的角色文件重新整理为 source-only root。`bundle` 是参考或源码 ZIP；`zip` 是
+`bundle` 的输入别名。纯源码 ZIP 可以省略 manifest；若提供 manifest，则必须是 JSON
+对象。两种形式都会在模型校验阶段拒绝符号链接、不安全的归档成员、重复或加密成员以及
+空载荷。执行阶段会把 `root` 归档到任务本地，或读取 `bundle`；规划阶段校验输入而不
+解包。请把任务 `output_dir` 放在自定义参考 `root` 之外，以分开任务文件和参考归档。
 
 <a id="_4"></a>
 
@@ -135,7 +135,7 @@ source-only root。`bundle` 是参考或源码 ZIP；`zip` 是 `bundle` 的输�
 每行代表一个独立文库，同一文库的技术 Run 写在同一行。运行时依据流程和物种绑定样本角色，并按组校验条件，允许各条件的文库数不相等。
 若指定 `assay`，请使用角色参考中的公开实验 ID。适配器会将其绑定到所选流程模板。
 只有流程合同能够根据样本和条件推断角色时才可省略 `template_role`。`metadata`
-不会传入原生设计；可复用的实验信息应写入 `sample_id`、`group`、`condition` 和
+保留在包内记录中；可复用的实验信息请写入 `sample_id`、`group`、`condition` 和
 `replicate`。
 
 <a id="motif"></a>
@@ -153,9 +153,9 @@ source-only root。`bundle` 是参考或源码 ZIP；`zip` 是 `bundle` 的输�
 | `reference_cache` | path | 否 | 复用任务基因组的 FAI 缓存 |
 | `resource_directory` | path | 否 | 显式 motif 库目录；对 AME/FIMO 优先于已准备的 CISBP-RNA 缓存 |
 
-`resource_directory` 为可选项。AME 和 FIMO 需要来自该显式目录或本地已准备的
-CISBP-RNA 2.00 缓存的有效 motif 库（见[下游工具](tools.md)）。仅 STREME 分析
-不需要库。CISBP-RNA 数据不随包分发，分析期间也不会自动下载。
+`resource_directory` 为可选项。使用 AME 或 FIMO 前，请在本地准备 CISBP-RNA 2.00
+motif 库，或指向有效的显式目录（见[下游工具](tools.md)）。AME 和 FIMO 需要来自
+该显式目录或已准备缓存的有效库；仅 STREME 分析可无库运行。
 
 <a id="_5"></a>
 

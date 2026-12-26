@@ -43,13 +43,12 @@ methods and tool result. The Python API uses the same behavior through the
 execute: false
 ```
 
-This writes only `config.json` and `effective.json` to `output_dir` after
-validating the package schema. It does not resolve the native runtime, read FASTQ
-files, unpack or build references, modify external reference directories, change
-the process environment, or start any process, even when
-`reference.auto_build.execute` is true. Local `root` and `bundle`/`zip` inputs
-are still checked for existence, manifest safety and archive readability because
-that is part of input validation; they are not extracted or built.
+This validates the package schema and writes only `config.json` and
+`effective.json` to `output_dir`. Local `root` and `bundle`/`zip` inputs receive
+existence, manifest-safety and archive-readability checks as part of input
+validation. Reference extraction and building, runtime resolution, FASTQ reads,
+external reference-directory changes, process-environment changes, and native
+process startup wait for execution.
 
 The CLI form `glycornascout identify --config analysis.yml --dry-run` forces the
 same plan-only behavior even when the YAML says `execute: true`.

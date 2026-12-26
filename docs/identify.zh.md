@@ -38,11 +38,10 @@ motif 输入和输出写入 `analysis/motif/`。`motif-result.json` 记录窗口
 execute: false
 ```
 
-此模式在校验包配置结构后，只向 `output_dir` 写入 `config.json` 和 `effective.json`。
-它不解析原生运行环境、不读取 FASTQ、不解包或构建参考、不修改外部参考目录、不改变进程环境，
-也不启动任何进程，即使 `reference.auto_build.execute` 为 `true`。本地 `root` 和
-`bundle`/`zip` 仍会执行存在性、manifest 安全性和归档可读性检查，因为这些属于输入校验；
-但不会解包或构建。
+此模式校验包配置结构，只向 `output_dir` 写入 `config.json` 和 `effective.json`。
+本地 `root` 和 `bundle`/`zip` 会作为输入校验的一部分执行存在性、manifest 安全性和
+归档可读性检查。参考解包与构建、运行时解析、FASTQ 读取、外部参考目录和进程环境
+变更，以及原生进程启动都在正式执行阶段进行。
 
 命令行形式 `glycornascout identify --config analysis.yml --dry-run` 即使遇到 YAML 中的
 `execute: true`，也会强制采用相同的纯规划行为。

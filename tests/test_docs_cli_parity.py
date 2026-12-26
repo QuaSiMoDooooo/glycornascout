@@ -257,25 +257,26 @@ def test_tool_tutorials_lock_same_directory_dry_run_reuse_contract():
         "tools.md": (
             "reuse the same `--out`",
             "`execute` is the only field",
-            "fails closed",
+                "stops before execution",
             "`planned` task can become executable",
             "`bound` task",
             "`--rerun-incomplete`",
-            "cannot be\ndowngraded",
+            "rejects `--dry-run`",
         ),
         "tools.zh.md": (
             "复用相同的 `--out`",
             "仅当 `execute` 发生变化",
-            "fail-closed",
+                "在执行前停止",
             "`planned` 任务可在同一目录升级",
             "`bound` 任务",
             "`--rerun-incomplete`",
-            "不能降级",
+            "会拒绝 `--dry-run`",
         ),
     }
     for name, markers in requirements.items():
         text = (ROOT / "docs/tutorials" / name).read_text(encoding="utf-8")
-        assert all(marker in text for marker in markers), name
+        compact = re.sub(r"\s+", "", text)
+        assert all(re.sub(r"\s+", "", marker) in compact for marker in markers), name
 
 
 def test_output_layout_documents_plan_upgrade_and_commit_receipt():
@@ -290,12 +291,13 @@ def test_output_layout_documents_plan_upgrade_and_commit_receipt():
             "`planned` 目录",
             "仅 `execute` 改变",
             "`bound` 目录可按相同合同恢复",
-            "`glycornascout-run.json` 才表示结果完整",
+            "`glycornascout-run.json` 表示结果完整",
         ),
     }
     for name, markers in requirements.items():
         text = (ROOT / "docs" / name).read_text(encoding="utf-8")
-        assert all(marker in text for marker in markers), name
+        compact = re.sub(r"\s+", "", text)
+        assert all(re.sub(r"\s+", "", marker) in compact for marker in markers), name
         assert "Choose a new `output_dir` before replaying" not in text
         assert "再次执行前须选择新的 `output_dir`" not in text
 

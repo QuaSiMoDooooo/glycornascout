@@ -13,7 +13,7 @@
 
 ## 建库策略
 
-ManNAz 代谢标记，包含 Input 和 enriched 文库。技术来源 run 仍按技术 run 处理。
+ManNAz 代谢标记，包含 Input 和 enriched 文库。每条技术来源 run 保留单独记录。
 
 ## 原生分析
 

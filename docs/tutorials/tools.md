@@ -96,8 +96,8 @@ glycornascout tool \
   --out results/rna-motifs
 ```
 
-Site-level options such as `--workflow`, `--sites`, `--sequences`, `--flank`
-and `--max-per-label` do not apply to RNA-level analysis.
+RNA-level analysis rejects site-level options such as `--workflow`, `--sites`,
+`--sequences`, `--flank` and `--max-per-label`.
 
 ## Plan before execution
 
@@ -130,10 +130,10 @@ glycornascout tool \
 The planned directory is upgraded in place when `execute` is the only field
 that changes. The query, target, workflow, species, tool mode, output paths,
 and all other effective parameters must remain identical. If any material
-field changes, the command fails closed and reports the differing JSON paths.
+field changes, the command stops before execution and reports the differing JSON paths.
 Use a new output directory for a different request.
 
 A `planned` task can become executable in the same directory. A `bound` task
 can be rerun only with the same contract and remains `bound`; native execution
-already passes `--rerun-incomplete`. A `bound` or executable plan cannot be
-downgraded to `--dry-run`, and one task cannot overwrite another task's plan.
+already passes `--rerun-incomplete`. A `bound` or executable plan rejects
+`--dry-run`, and each task writes only to its own plan directory.

@@ -8,8 +8,8 @@ field accept either exact value.
 ## Sample fields
 
 Each row in `samples` is one independent sequencing library. Technical
-runs for the same library belong in that row as a list of FASTQ paths.
-They do not add independent replicates.
+runs for the same library belong in that row as a list of FASTQ paths; `N`
+counts independent libraries.
 
 - `sample_id`: unique, path-safe label for the library.
 - `condition`: condition expected by the workflow, such as `Input`, `WGA`,
@@ -24,7 +24,8 @@ They do not add independent replicates.
   libraries, keep R1 and R2 lists in matching technical-run order.
 - `template_role`: optional when the workflow can infer the role; otherwise
   use the role or `assay` required by that workflow. The tables below list
-  the published example roles, not a required sample count for new studies.
+  example roles from the source studies; choose library counts that match
+  your study design.
 
 See [Input schema](input-schema.md) for all fields and the
 [workflow selection guide](workflows/index.md) for each workflow's design.
@@ -66,11 +67,10 @@ execute: true
 
 ## Workflow tables
 
-The tables below list the published example roles and the accepted
-parameter values for each literature workflow. The role names come from
-the source studies and are examples, not a universal sample count.
-General Pipeline parameters and sample modes are documented on its
-workflow page.
+The tables below list example roles from the source studies and the accepted
+parameter values for each literature workflow. For library counts, follow
+your study design. General Pipeline parameters and sample modes are
+documented on its workflow page.
 
 ## GlycoRNA RT-stop mapping
 

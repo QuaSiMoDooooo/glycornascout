@@ -131,8 +131,8 @@ glycornascout reference \
 
 The build writes `public-reference.zip`. Use it in `analysis.yml` with
 `reference.mode: custom` and `bundle:`. The ZIP is a source-only reference
-package and does not contain prebuilt indices for every tool; each analysis
-prepares the indices it needs. Later analyses can reuse the bundle.
+package containing reference inputs and annotations; each analysis prepares
+the tool indices it needs. Later analyses can reuse the bundle.
 Reference builds and full FASTQ analyses vary widely in CPU, memory, disk, and
 runtime with the workflow, species, reference, and libraries. The
 [quick start](docs/quickstart.md) includes one recorded WGA resource case to
@@ -149,9 +149,8 @@ secondary-structure comparison, and site- or RNA-level motif analysis. The
 [result-linked tools tutorial](docs/tutorials/tools.md) shows how to select a
 candidate sequence or the complete representative RNA from a completed task.
 
-CISBP-RNA 2.00 motif data are optional external resources and are not bundled
-with the wheel or source distribution. AME and FIMO require a locally prepared
-species library:
+CISBP-RNA 2.00 motif data are optional external resources. AME and FIMO use a
+locally prepared species library:
 
 ```bash
 glycornascout motif-library prepare \

@@ -20,8 +20,8 @@ The default client uses the runtime bundled in the wheel.
 ### Read a packaged result
 
 `example()` writes the packaged WGA public result into a new or empty
-directory. It does not access the network, discover native tools, or start a
-subprocess:
+directory from files shipped in the wheel, using no network, native tools, or
+subprocesses:
 
 ```python
 root = client.example("quickstart-result")
@@ -86,9 +86,8 @@ receipt = client.reference_build(
 
 The build writes `/path/to/reference-output/public-reference.zip`. Use that
 file in `analysis.yml` with `reference.mode: custom` and `bundle:`. The ZIP is
-a source-only reference package. It contains the reference inputs and
-annotations, not prebuilt indices for every tool; analysis preparation builds
-the indices each workflow needs.
+a source-only reference package containing reference inputs and annotations;
+analysis preparation builds the indices each workflow needs.
 
 For an offline rebuild, provide a source specification or reuse the saved
 `auto-build.yml`:
@@ -105,8 +104,8 @@ receipt = client.reference_build(
 ```
 
 Offline mode verifies the local source identity and checksum. A missing source
-raises `ReferenceError` before compilation and never falls back to the network.
-Keep `auto-build.yml`, `auto-build.lock.yml`, `source-download.json`, and the
+raises `ReferenceError` before compilation, with no network request. Keep
+`auto-build.yml`, `auto-build.lock.yml`, `source-download.json`, and the
 complete `source/` directory to reuse or recover the reference build.
 
 ### Export results
@@ -188,11 +187,10 @@ call the same operations from Python.
 
 ## Motif library preparation
 
-AME and FIMO require an optional CISBP-RNA 2.00 motif library. The package does
-not bundle or download CISBP-RNA data. Obtain RBP info and PFMs for Build 2.00
-from the official
+AME and FIMO use an optional CISBP-RNA 2.00 motif library. Prepare it locally
+from Build 2.00 RBP info and PFMs obtained from the official
 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page,
-then prepare a species cache from the merged ZIP or its extracted directory:
+using the merged ZIP or its extracted directory:
 
 ```python
 receipt = client.prepare_motif_library(
@@ -208,10 +206,10 @@ atomic. Invalid input or a failed write leaves an existing valid library
 intact.
 
 `client.motif()` resolves a library from an explicit `resource_directory`
-first, then the prepared species cache. An invalid explicit directory fails
-instead of falling back. AME and FIMO raise `ToolError` with a
+first, then the prepared species cache. An invalid explicit directory raises
+an error and is used exclusively. AME and FIMO raise `ToolError` with a
 `motif-library prepare` remediation when the required library is missing,
-before creating the Motif output directory. STREME-only analysis does not need
+before creating the Motif output directory. STREME-only analysis runs without
 a library:
 
 ```python
@@ -243,8 +241,9 @@ Each `doctor()` row contains `name`, `status`, `detail`, and `remediation`.
 CLI.
 
 Set `offline=True` only when all required environments have `conda-meta`
-records and the bootstrap receipt validates. Offline mode does not use host
-programs as substitutes or install from the network.
+records and the bootstrap receipt validates. Offline mode uses only those
+verified environments and installed packages; a missing package requires the
+online bootstrap.
 
 ## Move and migrate a completed result
 

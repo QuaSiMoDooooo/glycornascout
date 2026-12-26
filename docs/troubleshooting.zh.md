@@ -38,7 +38,7 @@ glycornascout bootstrap --solver micromamba --execute
 glycornascout bootstrap --execute
 ```
 
-命令会更新已有 prefix，不会创建第二套环境。成功后再次运行
+命令会原地更新已有 prefix。成功后再次运行
 `glycornascout doctor --json`。
 
 <a id="bootstrap-prefix"></a>
@@ -52,7 +52,7 @@ glycornascout bootstrap --execute
 glycornascout bootstrap --offline --execute
 ```
 
-缺少 package 时请恢复网络并执行普通 bootstrap。离线模式不会用宿主环境程序替代。
+缺少 package 时请恢复网络并执行普通 bootstrap。离线模式只使用已验证的环境。
 
 三个 prefix 是刻意分开的环境。Salmon 1.10.0、MEME 5.5.8 与 samtools 1.24 对 ICU
 和 zlib 的约束无法在同一 Conda 环境中同时满足。请保留独立的 Salmon prefix。
@@ -62,8 +62,8 @@ bootstrap 和 `doctor` 均按包内 native-tool manifest 解析每个可执行�
 
 ## 原生工具版本不匹配 {: #native-tools }
 
-`doctor` 会报告可执行文件、预期版本和实测输出。不要编辑
-`native-tools/manifest.json`，也不要原地修改可执行文件。可准备一个干净 prefix：
+`doctor` 会报告可执行文件、预期版本和实测输出。请保持
+`native-tools/manifest.json` 和已安装可执行文件不变，并准备一个干净 prefix：
 
 ```bash
 export GLYCORNASCOUT_TOOL_PREFIX="$HOME/.local/share/glycornascout-clean"
@@ -78,7 +78,7 @@ glycornascout doctor --json
 ## 运行时检查失败 {: #runtime-check }
 
 `doctor` 可能报告随包运行时缺失或无效。请检查缓存位置是否可写、空间是否足够。
-未完成的缓存可以删除，下一次命令会从 wheel 重新生成。不要修改已完成缓存中的文件。
+未完成的缓存可以删除，下一次命令会从 wheel 重新生成。完成后请保持缓存文件不变。
 
 缓存使用 `GLYCORNASCOUT_HOME`、`$XDG_CACHE_HOME/glycornascout` 和
 `~/.cache/glycornascout` 中第一个可写位置。默认位置不合适时，可设置其中一个变量。
@@ -87,7 +87,7 @@ glycornascout doctor --json
 
 ## 离线参考规划失败 {: #offline-reference }
 
-离线规划不能查询 Ensembl 或其他 provider。请提供完整来源 YAML，或复用已保存计划：
+离线规划使用完整来源 YAML 或已保存计划。请先在有网络时生成计划：
 
 ```bash
 glycornascout reference \
@@ -122,8 +122,7 @@ Prepared Motif library is invalid
 Motif resource directory is invalid
 ```
 
-表示请求了 AME 或 FIMO，但没有可用的 CISBP-RNA motif 库。CISBP-RNA 数据不随包分发，
-也不会自动下载。请从官方
+表示请求了 AME 或 FIMO，但没有可用的 CISBP-RNA motif 库。请从官方
 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面下载
 Build 2.00 的 RBP info 与 PFMs，再从合并 ZIP 或其解压目录准备所选物种：
 
@@ -134,12 +133,12 @@ glycornascout motif-library prepare \
 ```
 
 `--source-dir` 必须指向官方表和 PWMs。准备过程按内容寻址并原子写入，因此失败或非法
-来源不会替换已有有效库。如果缓存需要放在默认位置之外，可用 `--cache-root`；默认
+来源会保留已有有效库。如果缓存需要放在默认位置之外，可用 `--cache-root`；默认
 位置遵循 `GLYCORNASCOUT_HOME`、`$XDG_CACHE_HOME/glycornascout` 或
 `~/.cache/glycornascout`。
 
 显式 `--motif-resource-dir`（或 API `resource_directory`）优先于已准备缓存。显式
-目录无效时会直接失败，不会回退。可运行 `glycornascout doctor --json` 查看可选
+目录只使用该目录，无效时会报错。可运行 `glycornascout doctor --json` 查看可选
 `motif_resources` 行。仅运行 STREME 时传入 `--motif-methods streme`，即使缓存为空
 且没有显式资源目录也可执行。必需库错误发生在创建 Motif 输出目录之前。
 
@@ -147,11 +146,11 @@ glycornascout motif-library prepare \
 
 ## 来源缓存的来源或校验值不一致 {: #source-cache }
 
-来源缓存按 source ID、role、provider、URL、文件名和格式绑定。其他 provider 的同名
-文件不会被复用，校验值变化也会失败。
+来源缓存按 source ID、role、provider、URL、文件名、格式和 checksum 绑定。不同
+origin 或 checksum 需要重新下载并校验。
 
-请选择干净输出目录；确认错误指向生成缓存后，才可删除该特定失败缓存。不得删除输入
-FASTQ 或已成功完成的结果。
+请选择干净输出目录。确认错误指向生成缓存后，才可删除该特定失败缓存；请保留输入
+FASTQ 和已成功完成的结果。
 
 <a id="_5"></a>
 
@@ -172,7 +171,7 @@ FASTQ 或已成功完成的结果。
 `Existing plan file differs from the requested contract` 表示该目录已经保存了
 另一套配置的计划。命令会报告不同的配置字段。
 
-请使用新的 `output_dir`。不得通过修改 `config.json` 或 `effective.json` 绕过检查。
+请使用新的 `output_dir`。命令会按已有计划校验 `config.json` 和 `effective.json`。
 
 <a id="_7"></a>
 
@@ -181,11 +180,10 @@ FASTQ 或已成功完成的结果。
 先检查 `.glycornascout-run-state.json`、`glycornascout-run.json` 和
 `task-binding.json` 状态。若状态为 `failed` 或 `staging` 且 `recoverable: true`，
 请用相同的输出或计划目录重新执行原来的 `glycornascout identify` 或
-`glycornascout tool` 命令。原生执行会调用 Snakemake `--rerun-incomplete`。不得通过
-修改绑定配置、运行时或运行记录强制重试，并保护无关用户文件。
+`glycornascout tool` 命令。原生执行会调用 Snakemake `--rerun-incomplete`。请保持
+绑定配置、运行时、运行记录和无关用户文件不变。
 
-已提交的 `glycornascout-run.json` 不存在时，结果尚未完成。无法安全恢复的运行应使用
-新目录。
+已提交的 `glycornascout-run.json` 表示结果完整。无法安全恢复的运行应使用新目录。
 
 <a id="_8"></a>
 
@@ -200,9 +198,9 @@ glycornascout results migrate --result /path/to/completed-task --dry-run
 schema-2 运行记录的绝对路径仍指向旧任务根时，完整移动目录后可去掉 `--dry-run` 再
 执行。schema-3 运行记录已使用任务内相对路径。
 
-不要手工修改运行记录，也不要只复制部分结果文件。任一封存的 candidate、evidence、
+请保持运行记录和全部结果文件不变。公开读取会校验封存集合；任一 candidate、evidence、
 annotation、sections 或 distribution 产物缺失、字节变化、重复、越出任务目录，或
-引用未知公开 candidate ID 时，公开读取都会停止。
+引用未知公开 candidate ID 时都会停止。
 
 <a id="_10"></a>
 

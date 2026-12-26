@@ -36,7 +36,7 @@ Prepared-reference 任务还保留 `reference-source-binding.json` 和任务内 
 
 ## 候选字段
 
-多组任务保留各组的原生定量和统计表，公开结果保留 Group。Python 用户可用 `ResultRepository.sections()` 读取样本、比较、比对、质量控制和证据摘要，用 `export_table()` 导出符合 WebServer 展示口径的候选、证据、样本或比对 TSV。导出不会覆盖原始产物。
+多组任务保留各组的原生定量和统计表，公开结果保留 Group。Python 用户可用 `ResultRepository.sections()` 读取样本、比较、比对、质量控制和证据摘要，用 `export_table()` 导出符合 WebServer 展示口径的候选、证据、样本或比对 TSV。导出写入新文件，保留原始产物。
 
 `distribution()` 保留原生计量单位，并区分计量不可用和候选集合为空。`reproduction()` 列出已生效的参数和可用的公开回执；逐组原生配置保留在原任务目录。
 
@@ -66,11 +66,10 @@ Prepared-reference 任务还保留 `reference-source-binding.json` 和任务内 
 
 `identify` 与 `AnalysisResult` 返回 `analysis/public/` 下的公开产物路径。
 其中 `configuration` 指向规范化的包输入 `config.json`。`effective.json` 的
-`planned` 表示只完成包配置校验，`bound` 表示已绑定原生输入；两者均不代表
-分析成功。`planned` 目录在仅 `execute` 改变、其余合同完全相同时，可在同一
-`output_dir` 升级为执行；任何输入、参考、流程、参数或样本设计变化都会
-fail-closed。`bound` 目录可按相同合同恢复，但只有已提交的
-`glycornascout-run.json` 才表示结果完整。实质性合同变化时应选择新的
+`planned` 表示只完成包配置校验，`bound` 表示已绑定原生输入。已提交的
+`glycornascout-run.json` 表示结果完整。`planned` 目录在仅 `execute` 改变、其余合同
+完全相同时，可在同一 `output_dir` 升级为执行；任何输入、参考、流程、参数或样本设计
+变化都会在执行前停止。`bound` 目录可按相同合同恢复。实质性合同变化时应选择新的
 `output_dir`。
 任务原有的 `config.yaml`、运行日志、编译器清单和原始结果保留原生复现合同。
 对外分享可使用 `native` 导出的归档，重放原生执行则使用任务保存的原件。
@@ -115,7 +114,8 @@ glycornascout export \
 
 `migrate` 在写入前校验全部封存产物。首次实际迁移会把旧回执保留为
 `.glycornascout-run.pre-relative-paths.json`。越界路径、缺失文件、字节变化、
-非法 candidate 关联或损坏注释都会失败，且不会让任务变为可公开读取。
+非法 candidate 关联或损坏注释都会使公开读取保持禁用，直到迁移后的回执及全部封存
+产物通过校验。
 
 已有公开结果目录但缺少回执时直接拒绝。兼容路径必须显式：无状态字段的早期
 回执仍可读取；完全没有回执的原生结果必须提供

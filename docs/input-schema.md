@@ -56,17 +56,17 @@ execute: true
 | `validate_fastq` | boolean | No | Full FASTQ validation, default true |
 | `execute` | boolean | No | Pure plan/render when false; external execution when true |
 
-Use the species name, not the name of its assembly. If `reference.assembly`
-is set, it must match the assembly declared by the selected reference.
+Enter the species name in `species`. If `reference.assembly` is set, it must
+match the assembly declared by the selected reference.
 Use the exact public ID or display name shown by `glycornascout catalog`.
 Normalized configurations and run records use the stable public ID.
 
-With `execute: false`, the task stops after writing the plan. It does not
-discover or activate the native runtime, read FASTQ, unpack or build
-references, modify external reference directories, change the process
-environment or start a subprocess. `identify --dry-run` forces this behavior.
-An outer `execute: true` with `reference.auto_build.execute: false` is rejected
-because it does not define whether the reference should be prepared.
+With `execute: false`, the task validates the configuration and writes the
+plan. Runtime discovery, FASTQ reads, reference unpacking or building,
+external reference-directory changes, process-environment changes, and
+subprocess startup wait for execution. `identify --dry-run` forces this
+behavior. Set both outer `execute` and `reference.auto_build.execute` to true
+for execution; an outer `true` with an inner `false` is rejected as ambiguous.
 
 Use the RNA type labels for the workflow and species in WebServer Analyze,
 for example `target_rna_types: [snoRNA]` for yeast SPCgRNA. An empty or duplicate
@@ -86,17 +86,17 @@ reference:
   bundle: references/mouse-wga/public-reference.zip
 ```
 
-`prepared` is a Web-integration compatibility mode and is not self-contained in
-the wheel:
+`prepared` is a Web-integration compatibility mode for a reference already
+staged by the original Web application:
 
 ```yaml
 reference:
   mode: prepared
 ```
 
-It is valid only where the original Web application has already staged the
-matching reference. The packaged runtime rejects this mode with an actionable
-configuration error when no such external reference exists.
+Use it where that staged reference exists. A clean standalone environment
+returns an actionable configuration error and directs you to `auto-build` or a
+local `custom` root/bundle.
 
 Use exactly one of these custom-reference forms:
 
@@ -112,20 +112,19 @@ reference:
   bundle: /path/to/reference.zip
 ```
 
-`root` is an existing directory that still contains exactly the selected
-workflow's source-only role files and `web-reference.json`. Do not point `root`
-at a build result or working tree containing `built/` indexes,
-`validated-reference.json`, downloaded intermediates, or other extra files.
-Consume an Auto Build result through its generated `public-reference.zip`
-`bundle`, or repack the required roles as a source-only root. `bundle` is an
-existing reference or source ZIP; `zip` is an input alias for `bundle`. A
-source-only ZIP may omit the manifest; when a manifest is present it must be a
-JSON object. Both forms reject symlinks, unsafe archive members, duplicate or
-encrypted members, and empty payloads during model validation. A `root` is
-archived into the task during execution; a `bundle` is consumed during
-execution. Planning never extracts either source. The task `output_dir` must
-remain outside a custom reference `root` so task files cannot be included in
-the archived reference.
+`root` is an existing directory containing exactly the selected workflow's
+source-only role files and `web-reference.json`. A build result or working
+tree with `built/` indexes, `validated-reference.json`, downloaded
+intermediates, or extra files uses a `bundle` instead: pass the generated
+`public-reference.zip` through `bundle`, or repack the required roles as a
+source-only root. `bundle` is an existing reference or source ZIP; `zip` is an
+input alias for `bundle`. A source-only ZIP may omit the manifest; when a
+manifest is present it must be a JSON object. Both forms reject symlinks,
+unsafe archive members, duplicate or encrypted members, and empty payloads
+during model validation. Execution archives a `root` into the task or consumes
+a `bundle`; planning validates the input without extraction. Keep task
+`output_dir` outside a custom reference `root` to separate task files from the
+archived reference.
 
 ## Sample fields
 
@@ -148,7 +147,7 @@ and validates conditions within each group, including when library counts differ
 When specifying `assay`, use the `Public assay ID` shown in the role reference.
 The adapter binds it to the selected native template. Omit `template_role` only
 when the selected workflow contract can infer the role from the sample and
-condition. `metadata` is not forwarded to the native design; provide reusable
+condition. `metadata` stays in the package record; provide reusable
 experimental values through `sample_id`, `group`, `condition` and `replicate`.
 
 ## Motif fields
@@ -164,11 +163,10 @@ Use `motif` only with a site-level workflow such as GlycoRNA RT-stop mapping.
 | `reference_cache` | path | No | Reuse a task genome FAI cache |
 | `resource_directory` | path | No | Explicit motif library directory; overrides the prepared CISBP-RNA cache for AME/FIMO |
 
-`resource_directory` is optional. AME and FIMO require a valid motif library
-from either this explicit directory or a locally prepared CISBP-RNA 2.00
-cache (see [Tools](tools.md)). STREME-only analysis does not require a
-library. CISBP-RNA data are not bundled with the package and are never
-downloaded automatically during analysis.
+`resource_directory` is optional. Prepare the CISBP-RNA 2.00 motif library
+locally before using AME or FIMO, or point to an explicit valid directory (see
+[Tools](tools.md)). AME and FIMO require a valid library from that explicit
+directory or the prepared cache; STREME-only analysis runs without a library.
 
 ## File naming
 

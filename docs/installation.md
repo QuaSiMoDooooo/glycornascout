@@ -95,11 +95,11 @@ bootstrap record, reference selection, and each required native executable and
 version. It exits with status 1 when a required check fails. Each failed row
 includes a remediation string.
 
-The optional `motif_resources` row reports whether a CISBP-RNA motif library is
-prepared. A missing or invalid optional library does not fail the core
-environment check. See [Tools](tools.md#motif-library-preparation) for local
-motif-library preparation. AME and FIMO require a prepared library; STREME-only
-analysis does not.
+The optional `motif_resources` row reports CISBP-RNA motif-library readiness
+separately from the required environment checks. See
+[Tools](tools.md#motif-library-preparation) for local motif-library
+preparation. AME and FIMO use a prepared library; STREME-only analysis runs
+without one.
 
 <a id="reuse-recover"></a>
 
@@ -111,17 +111,17 @@ Repeat the bootstrap after an interrupted download:
 glycornascout bootstrap --execute
 ```
 
-The command updates the existing prefix and does not create a second
-environment. When all required environments are complete, reuse them offline:
+The command updates the existing prefix in place. When all required
+environments are complete, reuse them offline:
 
 ```bash
 glycornascout bootstrap --offline --execute
 glycornascout doctor --json
 ```
 
-Offline bootstrap does not invoke a solver or update from the network. If a
-required package is missing, it stops instead of mixing an incomplete prefix
-with the active Python environment.
+Offline bootstrap reuses the existing verified environments without invoking a
+solver or network access. If a required package is missing, reconnect and run
+the online bootstrap before offline reuse.
 
 ## Runtime cache
 
@@ -132,8 +132,8 @@ The packaged workflow runtime is written below the first writable setting:
 3. `~/.cache/glycornascout`
 
 The cache is checked against the manifest shipped in the wheel. An incomplete
-cache can be removed and recreated by the next command. Do not edit files
-inside a completed cache.
+cache can be removed and recreated by the next command. Keep completed cache
+files unchanged.
 
 <a id="optional-environment-variables"></a>
 

@@ -35,7 +35,7 @@ glycornascout bootstrap --execute
 without executing it. `--execute` runs the selected solver for the primary,
 Salmon 1.10.0 and GlycoRNA RT-stop Bowtie2 environments and writes the result
 to `bootstrap-receipt.json` in the hidden lifecycle directory beside the tool
-prefix. The receipt is not placed inside the Conda environment root.
+prefix, outside the Conda environment root.
 
 When all three environments are already complete:
 
@@ -43,9 +43,9 @@ When all three environments are already complete:
 glycornascout bootstrap --offline --execute
 ```
 
-Offline reuse does not require a solver and does not update from the network.
-An incomplete prefix fails instead of falling back to an unverified host
-environment.
+Offline reuse uses the existing verified environments without a solver or
+network access. Complete every required environment with the normal bootstrap
+before retrying offline.
 
 ## Doctor
 
@@ -67,8 +67,7 @@ glycornascout doctor --json
 Each JSON row contains `name`, `status`, `detail` and `remediation`. The process
 exits with status 1 if any required row is not `ok`. The optional
 `motif_resources` row reports whether CISBP-RNA libraries are prepared and sets
-`required: false`; a missing or invalid optional library does not fail the
-core environment check.
+`required: false`; required environment rows determine the core exit status.
 
 ## Catalog
 
@@ -80,8 +79,8 @@ records use the public ID only.
 ## Example
 
 `example` materializes the checksum-pinned public WGA result shipped in the
-wheel. It requires no native tools or network access and fails closed unless
-`--out` is new or empty.
+wheel. It uses wheel files without native tools or network access and requires
+a new or empty `--out` directory.
 
 ```bash
 glycornascout example --out quickstart-result
@@ -116,12 +115,12 @@ directory. Supported species aliases are `human`, `mouse`, `rat`, `zebrafish`,
 base; otherwise the prepared library lives below `GLYCORNASCOUT_HOME`,
 `$XDG_CACHE_HOME/glycornascout` or `~/.cache/glycornascout`. A missing or
 invalid library needed by AME/FIMO fails before the Motif output directory is
-created. STREME-only analysis (`--motif-methods streme`) does not require a
+created. STREME-only analysis (`--motif-methods streme`) runs without a
 library.
 
 The same output directory can move from a dry-run plan to execution only when
 all non-execution fields are identical. Any changed input or parameter is
-reported as a contract difference and is not overwritten.
+reported as a contract difference; existing files remain unchanged.
 
 ## Reference
 
@@ -152,10 +151,10 @@ glycornascout export --result results/wga-glycorna --kind alignment --out alignm
 
 `candidates`, `evidence`, `samples` and `alignment` write TSV.
 `annotations`, `distribution` and `reproduction` write JSON. `native` writes a
-native result archive. Existing output files are not overwritten.
+native result archive. Existing output files remain unchanged.
 
-With `--dry-run`, `export` writes only the plan JSON files and does not open the
-result directory or discover a runtime.
+With `--dry-run`, `export` writes only the plan JSON files; result reads and
+runtime discovery begin during execution.
 
 ## Results
 
@@ -171,8 +170,8 @@ The dry run reports the proposed receipt without writing it. A real migration
 validates every sealed artifact first and preserves the prior receipt as
 `.glycornascout-run.pre-relative-paths.json`. Missing files, changed bytes,
 unknown candidate IDs, duplicate candidates and paths outside the task
-directory stop before the public result is made readable. The command does not
-rewrite scientific tables or move the task directory.
+directory stop before the public result is made readable. Scientific tables
+and the task directory remain unchanged.
 
 ## Tool
 
@@ -183,8 +182,8 @@ Select exactly one:
 - `--motif`
 
 `--dry-run` validates only the selected input form and writes the plan files.
-It does not prepare inputs, select a result FASTA, discover the runtime or start
-a subprocess.
+Input preparation, result FASTA selection, runtime discovery, and subprocess
+startup happen during execution.
 
 See [Tools](tools.md) for result selection, input files, and output files.
 

@@ -82,11 +82,10 @@ RNAdistance tree and string metrics.
 
 ## Motif library preparation
 
-CISBP-RNA 2.00 motif data are external resources and are not bundled in the
-wheel or sdist. From the official
-[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page,
-select Build `2.00`, obtain RBP info and PFMs, and keep either the merged ZIP
-or its extracted directory. Prepare one species library locally:
+Prepare CISBP-RNA 2.00 motif data locally from the official
+[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page.
+Select Build `2.00`, obtain RBP info and PFMs, and keep either the merged ZIP
+or its extracted directory. Then prepare one species library locally:
 
 ```bash
 glycornascout motif-library prepare \
@@ -97,17 +96,17 @@ glycornascout motif-library prepare \
 `--species` accepts `human`, `mouse`, `rat`, `zebrafish`, `fruit-fly`, `yeast`
 or `arabidopsis`. The source must contain the official `RBP_Information.txt`
 table and `pwms/` directory (or the equivalent members in the merged ZIP).
-Empty PWM files are recorded as skipped entries rather than a parse failure;
-the returned JSON reports metadata motif count, usable motif count, skipped
-empty PWM count, source identity and content identity.
+Empty PWM files are recorded as skipped entries while parsing continues. The
+returned JSON reports metadata motif count, usable motif count, skipped empty
+PWM count, source identity and content identity.
 
 Preparation is local-only and content-addressed. The default cache follows
 `GLYCORNASCOUT_HOME`, `$XDG_CACHE_HOME/glycornascout` or
 `~/.cache/glycornascout`; `--cache-root` overrides the cache base. Preparation
 writes atomically under a per-species lock, so invalid tables, malformed or
-unsafe files and failed writes do not replace an existing valid library.
-After preparation, AME/FIMO analysis can reuse the library offline; neither
-bootstrap nor analysis downloads CISBP-RNA automatically.
+unsafe files and failed writes preserve an existing valid library. After this
+local preparation, AME and FIMO reuse the library offline. Analysis reads an
+explicit directory or the prepared cache.
 
 For AME and FIMO, the library is selected in this order:
 
@@ -115,8 +114,8 @@ For AME and FIMO, the library is selected in this order:
 2. the prepared CISBP-RNA cache for the selected species;
 3. the optional local runtime resource directory.
 
-An explicit invalid directory fails instead of falling back. STREME-only
-analysis does not require a library at all:
+The explicit directory takes precedence; if it is invalid, the tool reports an
+error. STREME-only analysis runs without a library:
 
 ```bash
 glycornascout tool \
@@ -167,8 +166,8 @@ When `ame` is selected, the package also requires the MEME `fimo` executable
 for the AME position-evidence stage, even if `fimo` is not listed in
 `--motif-methods`. `doctor` reports both dependencies before a run starts.
 `doctor` also reports prepared motif libraries as an optional
-`motif_resources` row; a missing or invalid optional library does not make the
-core doctor check fail.
+`motif_resources` row; required environment rows determine the core doctor
+exit status.
 
 AME and FIMO require a valid CISBP-RNA library from the precedence order
 above. If it is missing or invalid, the tool fails with an actionable
@@ -184,8 +183,8 @@ site-level GlycoRNA RT-stop mapping route.
 RNA-level analysis compares complete positive and control RNA FASTA files.
 Exact duplicate sequences are removed within each group, and each group must
 contain at least five distinct sequences after deduplication. The flags
-`--workflow`, `--sites`, `--sequences` and `--site-result` do not apply in this
-mode.
+`--workflow`, `--sites`, `--sequences` and `--site-result` are rejected in
+this mode.
 
 ```bash
 glycornascout tool \

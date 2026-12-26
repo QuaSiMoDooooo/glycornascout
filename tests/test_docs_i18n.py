@@ -247,6 +247,17 @@ def test_built_site_rejects_banned_public_phrases(tmp_path: Path) -> None:
     with pytest.raises(SystemExit, match="banned public phrase"):
         check(site)
 
+    page.write_text(
+        "<main>A successful plan does not imply later upstream availability.</main>",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="banned public phrase"):
+        check(site)
+
+    page.write_text("<main>显著 Motif 数为 0 不是执行失败。</main>", encoding="utf-8")
+    with pytest.raises(SystemExit, match="banned public phrase"):
+        check(site)
+
     page.write_text("<main>Welcome</main>", encoding="utf-8")
     search_index.write_text(
         json.dumps({"docs": [{"text": "开发预览"}]}, ensure_ascii=False),

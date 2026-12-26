@@ -16,8 +16,8 @@ branches.
 
 ## Library strategy
 
-ManNAz metabolic labeling with Input and enriched libraries. Technical source
-runs remain technical runs.
+ManNAz metabolic labeling with Input and enriched libraries. Each technical
+source run keeps its own record.
 
 ## Native analysis
 

@@ -76,8 +76,7 @@ glycornascout reference \
 
 命令会写入 `references/mouse-wga/public-reference.zip`。在 `analysis.yml` 中以
 `reference.mode: custom` 和 `bundle:` 使用该文件。该 ZIP 包含所选流程定义的参考输入
-和注释。它不包含工具索引；分析会在准备阶段建立所需索引。后续分析可复用该 bundle，
-无需再次下载来源。
+和注释；分析会准备各工具所需索引。后续分析可复用该 bundle，无需再次下载来源。
 
 也可以提供兼容的本地 `custom` 根目录或 bundle。只有 GlycoRNA Web 应用已经准备好
 匹配参考时，才可使用 `prepared`。详见[参考数据自动构建](reference-auto-build.zh.md)
@@ -101,8 +100,8 @@ glycornascout reference \
 资源需求随流程、物种、参考、文库和线程数变化。现有一次小鼠 WGA 实测使用 pMN 的
 两个文库（`SRR27034834` Input 与 `SRR27034830` WGA），该流程的参考包包含 432,359
 个注释单元。该任务设置 `threads: 8`，样本 Bowtie2 实际使用 4 线程，耗时 3 小时
-21 分，CPU 为 598%，最大 RSS 为 16,088,024 KiB。这组数据只用于估算规模，不是
-通用资源要求。
+21 分，CPU 为 598%，最大 RSS 为 16,088,024 KiB。估算相似小鼠 WGA 运行规模时
+可参考这组实测数据。
 
 <a id="_6"></a>
 <a id="5"></a>
@@ -139,8 +138,8 @@ execute: true
 ```
 
 每行是一个独立测序文库。两个 pMN 文库组成一组匹配的 Input/WGA 比较。同一文库的
-技术 Run 写在同一行，以文件列表表示。总 count 门槛按独立文库数计算，技术 Run 不
-增加 `N`。
+技术 Run 写在同一行，以文件列表表示。总 count 门槛按独立文库数 `N` 计算，同一行
+内的技术 Run 共用这个 `N`。
 
 全部字段见[输入结构](input-schema.zh.md)，流程设计和默认参数见
 [参数与样本角色](parameters.zh.md)。
@@ -157,8 +156,8 @@ execute: true
 glycornascout identify --config analysis.yml --dry-run
 ```
 
-试运行只在输出目录写入 `config.json` 和 `effective.json`，不读取 FASTQ 内容、不
-解包参考，也不启动原生工具。
+试运行校验配置，只在输出目录写入 `config.json` 和 `effective.json`。FASTQ 检查、
+参考解包和原生工具在正式执行时启动。
 
 <a id="_8"></a>
 <a id="7"></a>

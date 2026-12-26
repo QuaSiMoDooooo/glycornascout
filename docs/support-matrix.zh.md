@@ -39,7 +39,7 @@ release、assembly、URL 与预期 checksum。先使用
 `glycornascout reference --write-template` 检查计划，再通过 `--build` 绑定和执行。
 rPAL 计划中的循环 RNAcentral metadata 页面使用托管在 Pages 上、带版本号的
 不可变归档。package 会核对归档 SHA-256、大小、schema、物种、页数与记录数、
-ID 唯一性以及每页 canonical checksum；冷启动在线构建不直接查询可变 EBI 页面。
+ID 唯一性以及每页 canonical checksum。
 
 ## 非核心物种
 
@@ -54,7 +54,7 @@ ID 唯一性以及每页 canonical checksum；冷启动在线构建不直接查�
 | GalNAz-ONT glycoRNA profiling | genome、GTF、cDNA、ncRNA |
 
 计划记录 Ensembl species slug、科学名、assembly、assembly accession、release
-和 taxonomy ID。编译直接使用记录的身份，不解析文件名推断。
+和 taxonomy ID。编译直接使用记录的身份。
 
 其他流程请使用完整显式来源 YAML。
 [参考数据自动构建](reference-auto-build.md)列出 prepared-role 要求与示例。
@@ -64,6 +64,6 @@ ID 唯一性以及每页 canonical checksum；冷启动在线构建不直接查�
 - 计划绑定 source ID、role、provider、URL、文件名和格式。
 - 不同 origin 的同名文件属于不同缓存条目。
 - checksum 不一致会停止构建。
-- 部分下载使用 `.part` 文件，不会发布为完整来源。
+- 部分下载在校验完成前保存在 `.part` 文件中。
 - 禁用网络的模式要求已保存计划和验证过的本地缓存。
 - 原始来源、原生编译输出和公开流程 ZIP 在回执中具有独立身份。

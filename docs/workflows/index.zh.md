@@ -42,15 +42,15 @@
 每个流程页说明实验模型和主要证据。共享的[样本字段](../parameters.zh.md#sample-fields)、
 [最小 YAML 配置](../parameters.zh.md#minimal-example)，以及各流程的默认值和可接受
 范围，见[参数与样本角色](../parameters.zh.md)。表中的 SRR 角色是原始文献的历史
-示例，不是新实验必须采用的文库数。
+示例；新实验请按研究设计确定文库数。
 
 <a id="selection-rules"></a>
 
 ## 选择规则
 
-1. 按捕获方法选择流程，不只按测序平台。
+1. 同时按捕获方法和测序平台选择流程。
 2. 保留原生条件和匹配对照。
-3. 仅当实验支持 RT-stop 位点证据时使用 GlycoRNA RT-stop mapping。
+3. 实验包含 RT-stop 位点证据时，选择 GlycoRNA RT-stop mapping。
 4. 使用 RNA 级流程获得 gene、transcript 或精确序列证据。
 5. 原生方法在组内归一化或比较时，保持各组分开。
 

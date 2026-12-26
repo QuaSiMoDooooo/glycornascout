@@ -42,7 +42,7 @@ database release, assembly, URL and expected checksum. Inspect it with
 Cyclic RNAcentral metadata pages found in rPAL plans use a versioned,
 immutable Pages-hosted archive. The package verifies the archive SHA-256,
 size, schema, species, page and record counts, unique IDs and every canonical
-page checksum; a cold online build does not query the mutable EBI pages.
+page checksum.
 
 ## Non-core species
 
@@ -58,7 +58,7 @@ Official Ensembl planning is implemented for:
 
 The plan records Ensembl species slug, scientific name, assembly,
 assembly accession, release and taxonomy ID. Compilation uses these recorded
-identities rather than parsing a filename.
+provider identities.
 
 For other workflows, use a complete explicit source YAML. The
 [reference auto-build guide](reference-auto-build.md) lists prepared-role
@@ -69,7 +69,7 @@ requirements and examples.
 - A plan binds source ID, role, provider, URL, filename and file format.
 - Same-named files from different origins are distinct cache entries.
 - A checksum mismatch stops the build.
-- Partial downloads use `.part` files and are not published as complete sources.
+- Partial downloads remain in `.part` files until verification completes.
 - Network-disabled mode requires a saved plan and a verified local cache.
 - The original source, native compiler output and public workflow ZIP have
   separate identities in their receipts.

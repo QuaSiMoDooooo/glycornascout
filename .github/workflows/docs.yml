@@ -83,8 +83,20 @@ jobs:
             docs/index.zh.md
             docs/installation.md
             docs/installation.zh.md
+            docs/quickstart.md
+            docs/quickstart.zh.md
+            docs/cli.md
+            docs/cli.zh.md
+            docs/identify.md
+            docs/identify.zh.md
+            docs/input-schema.md
+            docs/input-schema.zh.md
+            docs/output-layout.md
+            docs/output-layout.zh.md
             docs/python-api.md
             docs/python-api.zh.md
+            docs/reference-auto-build.md
+            docs/reference-auto-build.zh.md
             docs/tools.md
             docs/tools.zh.md
             docs/troubleshooting.md
@@ -93,8 +105,16 @@ jobs:
             docs/support-matrix.zh.md
             docs/tutorials/glycorna-rt-stop-mapping.md
             docs/tutorials/glycorna-rt-stop-mapping.zh.md
+            docs/tutorials/tools.md
+            docs/tutorials/tools.zh.md
             docs/tutorials/wga-glycorna-profiling.md
             docs/tutorials/wga-glycorna-profiling.zh.md
+            docs/workflows/general-pipeline.md
+            docs/workflows/general-pipeline.zh.md
+            docs/workflows/glycorna-rt-stop-mapping.md
+            docs/workflows/glycorna-rt-stop-mapping.zh.md
+            docs/workflows/index.md
+            docs/workflows/index.zh.md
           )
           CHANGED_FILES="$(git diff --name-only "${RELEASE_COMMIT}" HEAD)"
           while IFS= read -r changed; do

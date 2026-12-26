@@ -33,7 +33,7 @@ glycornascout bootstrap --execute
 `--json` 输出可复核计划；`--write-script` 只写入 shell 脚本，不执行；
 `--execute` 使用选定求解器创建主环境、Salmon 1.10.0 环境与 GlycoRNA
 RT-stop Bowtie2 环境，并把 `bootstrap-receipt.json` 写入工具 prefix 同级的
-隐藏生命周期目录。该回执不写入 Conda 环境根目录。
+隐藏生命周期目录，位于 Conda 环境根目录之外。
 
 三个环境均已完成时：
 
@@ -41,8 +41,8 @@ RT-stop Bowtie2 环境，并把 `bootstrap-receipt.json` 写入工具 prefix 同
 glycornascout bootstrap --offline --execute
 ```
 
-离线复用不需要求解器，也不会从网络更新。prefix 不完整时直接失败，不会回退到
-未经校验的宿主环境。
+离线复用使用已有且已校验的环境，不调用求解器，也不访问网络。请先用普通 bootstrap
+补全所有必需环境，再重试离线模式。
 
 ## doctor
 
@@ -62,7 +62,7 @@ glycornascout doctor --json
 
 每个 JSON 行包含 `name`、`status`、`detail` 和 `remediation`。任一必需行不是
 `ok` 时，进程返回状态 1。可选 `motif_resources` 行报告 CISBP-RNA 库是否已准备，
-并设置 `required: false`；可选库缺失或无效不会使核心环境检查失败。
+并设置 `required: false`；核心退出状态由必需环境项决定。
 
 ## catalog
 
@@ -72,8 +72,8 @@ glycornascout doctor --json
 
 ## example
 
-`example` 展开 wheel 内带固定 checksum 的 WGA 公开结果，不需要原生工具或网络；
-当 `--out` 不是新目录或空目录时 fail-closed。
+`example` 展开 wheel 内带固定 checksum 的 WGA 公开结果，直接使用 wheel 内文件，
+不需要原生工具或网络；`--out` 必须是新目录或空目录。
 
 ```bash
 glycornascout example --out quickstart-result
@@ -103,10 +103,10 @@ glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-
 `--cache-root` 覆盖缓存根目录；否则准备好的库位于 `GLYCORNASCOUT_HOME`、
 `$XDG_CACHE_HOME/glycornascout` 或 `~/.cache/glycornascout` 下。AME/FIMO 所需
 库缺失或无效时，会在创建 Motif 输出目录前失败。仅 STREME 分析
-（`--motif-methods streme`）不需要库。
+（`--motif-methods streme`）可无库运行。
 
 只有当除执行状态外的全部字段相同时，同一输出目录才可从 dry-run 计划升级为执行。
-输入或参数变化会作为合同差异报告，不会被覆盖。
+输入或参数变化会作为合同差异报告；现有文件保持不变。
 
 ## reference
 
@@ -118,7 +118,7 @@ glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-
 - `--write-template`：解析并写入完整来源计划，不下载载荷；
 - `--download`：获取、校验并缓存全部流程来源，包括固定方法源；
 - `--build`：获取或复用所需流程来源与固定方法源后编译任务可用参考 ZIP；
-- `--dry-run`：停留在规划阶段，不能与动作参数组合；
+- `--dry-run`：停留在规划阶段；与动作参数组合时会报错；
 - `--offline`：禁止全部物种解析和来源网络访问；缺少固定方法源时在编译前失败。
 
 `--download` 与 `--build` 互斥。离线执行时请提供 `--spec`，或复用已有
@@ -132,9 +132,9 @@ glycornascout export --result results/wga-glycorna --kind alignment --out alignm
 
 `candidates`、`evidence`、`samples` 和 `alignment` 导出 TSV；
 `annotations`、`distribution` 和 `reproduction` 导出 JSON；`native` 导出
-原生结果归档。已存在输出文件不会被覆盖。
+原生结果归档。已存在输出文件保持不变。
 
-使用 `--dry-run` 时，`export` 只写入计划 JSON，不打开结果目录，也不发现运行时。
+使用 `--dry-run` 时，`export` 只写入计划 JSON；结果读取和运行时发现从正式执行开始。
 
 ## results
 
@@ -149,7 +149,7 @@ glycornascout results migrate --result /path/to/completed-task
 dry-run 只报告拟写入的 receipt，不修改磁盘。正式迁移先校验全部封存产物，再把原
 receipt 保存为 `.glycornascout-run.pre-relative-paths.json`。文件缺失、字节变化、
 candidate ID 未知、candidate 重复或路径越出任务目录时，命令会在公开结果可读取前
-停止。该命令不改写科学表格，也不移动任务目录。
+停止。科学表格和任务目录保持不变。
 
 ## tool
 
@@ -159,8 +159,8 @@ candidate ID 未知、candidate 重复或路径越出任务目录时，命令会
 - `--secondary-structure`
 - `--motif`
 
-`--dry-run` 只校验选定输入形式并写入计划文件。它不准备输入、不选择结果 FASTA、
-不发现运行时，也不启动子进程。
+`--dry-run` 只校验选定输入形式并写入计划文件。输入准备、结果 FASTA 选择、运行时
+发现和子进程启动从正式执行开始。
 
 结果选择、输入文件和输出文件见[下游工具](tools.zh.md)。
 

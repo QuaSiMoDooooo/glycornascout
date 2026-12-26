@@ -85,9 +85,9 @@ glycornascout reference \
 
 The command writes `references/mouse-wga/public-reference.zip`. Use that file
 in `analysis.yml` with `reference.mode: custom` and `bundle:`. The ZIP contains
-the reference inputs and annotations defined for the selected workflow. It
-does not include tool indices; each analysis prepares the indices it needs.
-Later analyses can reuse the bundle without another source download.
+the reference inputs and annotations defined for the selected workflow; each
+analysis prepares the tool indices it needs. Later analyses can reuse the
+bundle without another source download.
 
 You can also supply a compatible local `custom` root or bundle. A `prepared`
 reference is available only when the GlycoRNA Web application has already
@@ -113,8 +113,8 @@ In one recorded mouse WGA run with the two pMN libraries (`SRR27034834` Input
 and `SRR27034830` WGA), the WGA glycoRNA profiling reference package contained
 432,359 annotation units. With `threads: 8` and sample Bowtie2 at 4 threads,
 the run took 3 h 21 min, used 598% CPU and up to 16,088,024 KiB RSS.
-Treat this as one observed case when estimating disk and runtime, not a
-general requirement.
+Use this observed case as a scale reference when estimating disk and runtime
+for similar mouse WGA runs.
 
 <a id="write-analysis-config"></a>
 <a id="5-create-an-analysis-contract"></a>
@@ -153,8 +153,8 @@ execute: true
 
 Each sample row is one independent library. The two pMN libraries form one
 matched Input/WGA comparison. Technical runs belong in the same row as lists
-of FASTQ paths. The total-count minimum is calculated from the number of
-independent libraries; technical runs do not increase `N`.
+of FASTQ paths. The total-count minimum uses `N`, the number of independent
+libraries; technical runs in the same row keep the same `N`.
 
 See [Input schema](input-schema.md) for all fields and
 [Parameters and sample roles](parameters.md) for workflow designs and
@@ -172,8 +172,9 @@ Validate the configuration without running the analysis:
 glycornascout identify --config analysis.yml --dry-run
 ```
 
-The dry run writes `config.json` and `effective.json` to the output directory.
-It does not read FASTQ content, unpack the reference, or start native tools.
+The dry run validates the configuration and writes `config.json` and
+`effective.json` to the output directory. FASTQ inspection, reference
+extraction, and native tools begin during execution.
 
 <a id="7-execute-in-the-same-directory"></a>
 

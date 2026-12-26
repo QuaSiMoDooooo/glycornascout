@@ -19,9 +19,8 @@ uses two Input and two Enriched technical source runs from the H9 cohort:
 | H9 Enriched run 2 | SRR10075171 | [SRA](https://www.ncbi.nlm.nih.gov/sra/?term=SRR10075171) |
 
 The four runs preserve the native experiment design: one source group has at
-least two Input and two Enriched independent records. Technical source runs
-remain visible as technical records and are not silently collapsed into one
-sample.
+least two Input and two Enriched records. Each technical source run keeps its
+own record.
 
 ## 1. Install and prepare native tools
 
@@ -70,8 +69,8 @@ glycornascout reference \
 
 The build writes `refs/human-rtstop/public-reference.zip` and
 `refs/human-rtstop/source-download.json`. The public ZIP remains source-only.
-Task-local indexes are created under the analysis directory and are not mixed
-into the published reference identity. For human RT-stop mapping the build
+Task-local indexes are created under the analysis directory, separate from the
+published reference identity. For human RT-stop mapping the build
 records the fixed human method contract and includes `repeat-segments.tsv`
 and `trna-sequences.tsv` with the Repeat and post-CCA tRNA rules.
 
@@ -87,8 +86,7 @@ glycornascout reference \
 ```
 
 Offline reuse verifies the source IDs, roles, origins, and checksums recorded
-in `auto-build.yml`. It never falls back to a same-named file from another
-provider.
+in `auto-build.yml`, and accepts only files matching those recorded identities.
 
 ## 4. Write the analysis contract
 
@@ -135,9 +133,9 @@ validate_fastq: true
 execute: true
 ```
 
-The public workflow ID is written to the effective contract. Internal engine
-keys are not part of the public interface and are rejected as input machine
-IDs.
+The public workflow ID is written to the effective contract and used as the
+input machine ID. Internal engine keys remain inside the engine and are
+rejected as input machine IDs.
 
 ## 5. Plan and execute
 
@@ -232,8 +230,8 @@ value such as `human`, the normalized name is already preserved in `species`,
 so the redundant field is `null`.
 
 The source-site conservation checks in `rt-stop-statistics.tsv.gz` and the
-native archive compare each enriched source site with its assignment exactly
-once. Multiple genomic projections do not duplicate the original source count.
+native archive assign each enriched source site one source count; multiple
+genomic projections reuse that same assignment.
 
 ## 7. Export the public result
 
@@ -254,9 +252,9 @@ glycornascout export \
   --out exports/h9-rtstop-annotations.json
 ```
 
-Exports use public workflow identifiers and never expose internal engine keys
-or legacy workflow names. The same sanitization applies to CLI JSON output,
-FASTA headers, TSV fields, and user-visible errors.
+Exports use public workflow identifiers and omit internal engine keys and
+legacy workflow names. The same sanitization applies to CLI JSON output, FASTA
+headers, TSV fields, and user-visible errors.
 
 ## 8. Site-level motif analysis
 
@@ -282,21 +280,20 @@ site-level and RNA-level coordinates separate.
 
 Rerun the original command for an interrupted result whose saved contract is
 otherwise identical. The native execution layer invokes Snakemake with
-`--rerun-incomplete`; there is no separate public rerun command:
+`--rerun-incomplete`:
 
 ```bash
 glycornascout identify --config rt-stop-mapping.yml
 ```
 
-If `glycornascout-run.json` is absent or not `committed`, the result is not
-complete. Inspect `.glycornascout-run-state.json` and `task-binding.json`
-before retrying. Do not edit bound files or reuse the directory for a different
-sample design.
+A committed `glycornascout-run.json` marks a complete result. Inspect
+`.glycornascout-run-state.json` and `task-binding.json` before retrying. Keep
+bound files unchanged and use a new directory for a different sample design.
 
 The workflow reports RT-stop sites and their mapped RNA context. It preserves
 the native source-site count while allowing multiple genomic projections and
-direct RNA annotations. A projection failure is recorded as an explicit
-unprojectable reason rather than being replaced by a guessed locus.
+direct RNA annotations. A projection failure records an explicit unprojectable
+reason.
 
 Common checks:
 
@@ -304,8 +301,8 @@ Common checks:
 - the reference contains every required source role;
 - `doctor` reports a valid Bowtie2 2.4.4 environment;
 - the source-site assignment table has no missing or duplicate IDs;
-- candidate and evidence files are read from `analysis/result`, not from an
-  incomplete `analysis/public` directory.
+- read candidate and evidence files from `analysis/result`; `analysis/public`
+  becomes readable after the run receipt is committed.
 
 For BLAST, secondary structure, and shared tool semantics, see
 [Tools](../tools.md) and [Result-linked tools](tools.md).

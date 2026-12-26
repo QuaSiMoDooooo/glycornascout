@@ -2,7 +2,7 @@
 
 This tutorial runs the WGA glycoRNA profiling workflow from public FASTQ data
 through a task-local reference, candidate and evidence tables, annotation, and
-an optional RNA-level motif analysis. It uses only the installed wheel, its
+an optional RNA-level motif analysis. It uses the installed wheel, its
 native bootstrap, and public source files.
 
 ## Public example data
@@ -17,7 +17,8 @@ uses the following paired Input and WGA runs:
 | pMN WGA | SRR27034830 | [SRA](https://www.ncbi.nlm.nih.gov/sra/?term=SRR27034830) |
 
 The two runs are one matched source cohort. They are independent libraries for
-the dynamic `N=2` prefilter. Do not add unrelated cohorts to this example.
+the dynamic `N=2` prefilter. This example uses only these two matched
+libraries.
 
 ## 1. Install and prepare native tools
 
@@ -63,9 +64,8 @@ glycornascout reference \
 ```
 
 The build writes `refs/mouse-wga/public-reference.zip` and
-`refs/mouse-wga/source-download.json`. The ZIP is source-only; alignment
-indexes are created inside each task and never published as part of the
-public reference.
+`refs/mouse-wga/source-download.json`. The ZIP contains source-only reference
+inputs; each task builds its alignment indexes inside its task directory.
 
 To reuse the same verified sources without network access:
 
@@ -78,8 +78,8 @@ glycornascout reference \
   --offline
 ```
 
-If a source is unavailable, the command fails with the role and provider
-identity. It does not substitute a cached file from another origin.
+If a source is unavailable, the command reports the role and provider
+identity. Cache reuse requires a file with the matching origin and checksum.
 
 ## 4. Write the analysis contract
 
@@ -117,8 +117,8 @@ execute: true
 
 `template_role` binds the sample to the selected workflow template. The
 condition and group drive the matched capture/Input comparison. The public
-workflow ID is stored in `effective.json`; internal engine keys are not part of
-the public contract.
+workflow ID is stored in `effective.json`; internal engine keys remain inside
+the engine.
 
 ## 5. Plan, execute, and inspect
 
@@ -135,7 +135,7 @@ Then execute the same contract in the same directory:
 glycornascout identify --config wga-glycorna.yml
 ```
 
-The execution is fail-closed:
+The execution validates in this order:
 
 1. all sample files and the reference ZIP are read and validated;
 2. the source-only reference is materialized under the task;
@@ -176,7 +176,7 @@ Use the public receipt to decide whether the result is complete:
 ```
 
 The exact fields are documented in [Output layout](../output-layout.md). A
-missing receipt or a non-committed status is not a complete result.
+committed run receipt marks a complete result.
 `requested_species` keeps the original spelling only when it differs from the
 normalized public species value.
 
@@ -253,33 +253,30 @@ glycornascout tool \
 
 The output records `mode: "rna"`, complete-sequence coordinates, deduplication
 statistics, AME enrichment, FIMO occurrences, STREME discovery, library
-identity, and SHA-256 provenance. A run with zero significant motifs is a
-valid scientific result, not an execution failure.
+identity, and SHA-256 provenance. A run with zero significant motifs completes
+normally and is a valid scientific result.
 
 ## 8. Re-run and recovery
 
-The same directory can be reused only when the contract is otherwise
-identical:
-
-Run the original command again. The native execution layer invokes Snakemake
-with `--rerun-incomplete`; there is no separate public rerun command.
+The same directory can be reused when the saved contract is identical. Run
+the original command again; the native execution layer invokes Snakemake with
+`--rerun-incomplete`.
 
 ```bash
 glycornascout identify --config wga-glycorna.yml
 ```
 
 If the result receipt is `failed` or `staging`, inspect
-`.glycornascout-run-state.json` first. Do not delete a completed result or edit
-`task-binding.json` to force a retry. If the input, reference, workflow,
-species, or parameters changed, use a new output directory.
+`.glycornascout-run-state.json` first. Keep completed results and bound task
+files unchanged. If the input, reference, workflow, species, or parameters
+changed, use a new output directory.
 
 ## 9. Scientific scope and troubleshooting
 
 This workflow reports enrichment of exact captured RNA sequences relative to
-the matched Input. It does not convert the enrichment result into a chemical
-proof or a different workflow's coordinate model. The reference must contain
-the complete selected library; a task-local annotation failure is reported
-instead of falling back to another reference.
+the matched Input using this workflow's coordinate model. The reference must
+contain the complete selected library; a task-local annotation failure is
+reported with the error detail.
 
 Common checks:
 
@@ -288,8 +285,8 @@ Common checks:
   the source role, then retry with a complete source;
 - the output directory contains a different plan: use a new directory;
 - FASTQ validation fails: confirm the path, compression, and read structure;
-- a motif group has fewer than five distinct sequences: add valid sequences
-  rather than lowering the scientific gate.
+- a motif group has fewer than five distinct sequences: add enough valid
+  distinct sequences to reach five.
 
 For complete CLI and Python API signatures, see [CLI](../cli.md),
 [Python API](../python-api.md), and [Reference auto-build](../reference-auto-build.md).

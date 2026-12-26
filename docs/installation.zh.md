@@ -88,9 +88,9 @@ glycornascout bootstrap --write-script bootstrap.sh
 清单，以及每个必需原生程序的权限和版本。必需项检查失败时返回状态 1，并在对应行
 给出修复建议。
 
-可选 `motif_resources` 行报告 CISBP-RNA motif 库是否已准备。可选库缺失或无效不会
-使核心环境检查失败。本地准备方法见[下游工具](tools.zh.md#motif-library-preparation)。
-AME 和 FIMO 需要已准备的库；仅运行 STREME 时不需要。
+可选 `motif_resources` 行单独报告 CISBP-RNA motif 库的准备状态，与必需的
+环境检查分开。本地准备方法见[下游工具](tools.zh.md#motif-library-preparation)。
+AME 和 FIMO 使用已准备的库；仅运行 STREME 时可直接运行。
 
 <a id="_5"></a>
 
@@ -102,15 +102,15 @@ AME 和 FIMO 需要已准备的库；仅运行 STREME 时不需要。
 glycornascout bootstrap --execute
 ```
 
-命令会更新已有 prefix，不会创建第二套环境。全部必需环境完整时，可离线复用：
+命令会原地更新已有 prefix。全部必需环境完整时，可离线复用：
 
 ```bash
 glycornascout bootstrap --offline --execute
 glycornascout doctor --json
 ```
 
-离线 bootstrap 不调用求解器，也不从网络更新。缺少必需包时会直接停止，不会把
-不完整 prefix 与当前 Python 环境混用。
+离线 bootstrap 复用已有且已校验的环境，不调用求解器，也不访问网络。若缺少必需包，
+请先联网重新执行 bootstrap，再使用离线模式。
 
 <a id="_6"></a>
 
@@ -122,8 +122,8 @@ glycornascout doctor --json
 2. `$XDG_CACHE_HOME/glycornascout`
 3. `~/.cache/glycornascout`
 
-缓存会按 wheel 内的清单校验。未完成的缓存可以删除，下一次命令会重新生成。不要
-手工修改已完成缓存中的文件。
+缓存会按 wheel 内的清单校验。未完成的缓存可以删除，下一次命令会重新生成。完成后
+请保持缓存文件不变。
 
 <a id="_7"></a>
 

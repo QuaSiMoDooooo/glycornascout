@@ -18,8 +18,8 @@ client = GlycoRNAScout()
 
 ### 读取随包结果
 
-`example()` 把 wheel 内的 WGA 公开结果写入新目录或空目录。它不访问网络、不发现
-原生工具，也不启动子进程：
+`example()` 使用 wheel 内文件，把 WGA 公开结果写入新目录或空目录，不访问网络，
+也不调用原生工具或启动子进程：
 
 ```python
 root = client.example("quickstart-result")
@@ -81,8 +81,7 @@ receipt = client.reference_build(
 
 构建会写入 `/path/to/reference-output/public-reference.zip`。在 `analysis.yml`
 中以 `reference.mode: custom` 和 `bundle:` 使用该文件。这个 ZIP 是 source-only
-参考包，包含参考输入和注释，但不包含各工具的预建索引；分析准备阶段会建立所需
-索引。
+参考包，包含参考输入和注释；分析准备阶段会建立各流程所需的索引。
 
 离线重建时，请提供来源规格，或复用已保存的 `auto-build.yml`：
 
@@ -98,7 +97,7 @@ receipt = client.reference_build(
 ```
 
 离线模式会校验本地来源身份和 checksum。来源缺失时会在编译前抛出
-`ReferenceError`，不会回退到网络。请保留 `auto-build.yml`、
+`ReferenceError`，不发起网络请求。请保留 `auto-build.yml`、
 `auto-build.lock.yml`、`source-download.json` 和完整的 `source/` 目录，用于复用
 或恢复参考构建。
 
@@ -178,10 +177,10 @@ RNA 执行器会在每组内按完全相同序列去重，并要求每组至少�
 
 ## Motif 库准备
 
-AME 和 FIMO 需要可选的 CISBP-RNA 2.00 motif 库。package 不随包分发，也不会自动
-下载 CISBP-RNA 数据。请从官方
+AME 和 FIMO 使用可选的 CISBP-RNA 2.00 motif 库。请从官方
 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
-获取 Build 2.00 的 RBP info 与 PFMs，再从合并 ZIP 或其解压目录准备物种缓存：
+获取 Build 2.00 的 RBP info 与 PFMs，再使用合并 ZIP 或其解压目录在本地准备物种
+缓存：
 
 ```python
 receipt = client.prepare_motif_library(
@@ -192,12 +191,12 @@ receipt = client.prepare_motif_library(
 
 可在单次调用中传入 `cache_root="/path/to/motif-cache"` 覆盖默认缓存根目录。支持的
 物种为 `human`、`mouse`、`rat`、`zebrafish`、`fruit-fly`、`yeast` 和
-`arabidopsis`。准备过程按内容寻址并原子写入，非法输入或写入失败不会破坏已有有效库。
+`arabidopsis`。准备过程按内容寻址并原子写入，非法输入或写入失败时保留已有有效库。
 
 `client.motif()` 优先使用显式 `resource_directory`，其次使用已准备物种缓存。
-显式目录无效时会直接失败，不会回退。AME 和 FIMO 在所需库缺失时，会在创建 Motif
+显式目录无效时会报错并只使用该目录。AME 和 FIMO 在所需库缺失时，会在创建 Motif
 输出目录前抛出带 `motif-library prepare` 修复提示的 `ToolError`。仅运行 STREME
-时不需要库：
+时可无库运行：
 
 ```python
 streme_plan = client.motif(
@@ -227,7 +226,8 @@ receipt = client.validate_bootstrap("~/.local/share/glycornascout")
 执行与 CLI 相同的 receipt-backed 安装生命周期。
 
 只有全部必需环境均已有 `conda-meta` 记录且 bootstrap receipt 校验通过时，才可设置
-`offline=True`。离线模式不会用宿主程序替代，也不会联网安装。
+`offline=True`。离线模式只使用这些已验证环境和已安装包；缺少包时需先联网执行
+bootstrap。
 
 ## 移动与迁移完整结果
 

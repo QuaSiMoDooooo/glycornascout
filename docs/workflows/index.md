@@ -46,16 +46,13 @@ the shared [sample fields](../parameters.md#sample-fields), a
 [minimal YAML configuration](../parameters.md#minimal-example), and each
 workflow's defaults and accepted ranges, see
 [Parameters and sample roles](../parameters.md). The SRR roles in those tables
-are historical examples from the source studies, not required library counts
-for a new experiment.
+come from the source studies; choose library counts for your own experiment.
 
 ## Selection rules
 
-1. Match the workflow to the capture method, not only to the sequencing
-   platform.
+1. Match the workflow to both the capture method and sequencing platform.
 2. Preserve the native conditions and matched controls.
-3. Use GlycoRNA RT-stop mapping only when the experiment supports RT-stop site
-   evidence.
+3. Choose GlycoRNA RT-stop mapping for experiments with RT-stop site evidence.
 4. Use RNA-level workflows for gene, transcript, or exact-sequence evidence.
 5. Keep groups separate when the native method performs within-group
    normalization or comparison.
