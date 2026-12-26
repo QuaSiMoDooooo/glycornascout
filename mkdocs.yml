@@ -29,7 +29,6 @@ theme:
     - content.code.copy
     - navigation.footer
     - navigation.indexes
-    - navigation.sections
     - navigation.top
     - search.highlight
     - search.share
