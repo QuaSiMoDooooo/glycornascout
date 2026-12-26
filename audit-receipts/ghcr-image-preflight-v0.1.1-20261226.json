@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-26T16:44:37+08:00",
+  "task": "GlycoRNAScout 0.1.1 Docker and GHCR local preflight",
+  "status": "local-image-acceptance-passed; ghcr-publication-pending",
+  "host": "zhenglab",
+  "package": {
+    "name": "glycornascout",
+    "version": "0.1.1",
+    "release_tag": "v0.1.1",
+    "source_commit": "19bd7e24d3d215db6e266361413a5a1da710d702",
+    "python_requires": ">=3.11,<3.14",
+    "official_wheel": {
+      "filename": "glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+      "bytes": 5927781,
+      "sha256": "2913629bca8755ac2c3c18450bacd32d14bac90599260107ea779b675df02475"
+    },
+    "official_sdist": {
+      "filename": "glycornascout-0.1.1.tar.gz",
+      "bytes": 17015381,
+      "sha256": "53548f28e367528fe5826f55fe7b46c0bf01eaad818865ca6665de1767340e1d"
+    }
+  },
+  "package_dist": {
+    "root": "/mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist",
+    "dist_root": "/mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist/dist",
+    "official_artifacts_present": true,
+    "sha256sums_verified": true,
+    "historical_archive_path": "/mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist/dist/archive/0.1.0",
+    "archived_0.1.0_files": [
+      {
+        "filename": "glycornascout-0.1.0-py3-none-any.whl",
+        "bytes": 11587151,
+        "sha256": "70164d9c6e48a45118c8558dbd7fd6a880dbd91e11f1a6ee4a5316b543144e41"
+      },
+      {
+        "filename": "glycornascout-0.1.0-py3-none-manylinux_2_39_x86_64.whl",
+        "bytes": 44601497,
+        "sha256": "f5719d15dd4f042e262bb5fff1415e0a92c94b50cba407a5dc4cc5e6e932796e"
+      },
+      {
+        "filename": "glycornascout-0.1.0.tar.gz",
+        "bytes": 43801697,
+        "sha256": "31ef9537860f0194a5db6a13a34a34b57c360b92bb8bb50626cb4d9e345c94b3"
+      }
+    ],
+    "audit_receipt_commit_in_parent_repository": "de9af26",
+    "audit_receipt": "/mnt/raid/wutian/project/GlycoRNA_webserver/python-package-dist/audit-receipts/official-v0.1.1-distribution.json"
+  },
+  "runtime_source_equivalence": {
+    "earlier_verified_runtime_commit": "951fecf5843588644b5786530a401bcc31b376fa",
+    "official_release_commit": "19bd7e24d3d215db6e266361413a5a1da710d702",
+    "src_tree_equal": true,
+    "src_tree_sha1": "5637b3d0104000f5b74382de968b80eedd71f84f",
+    "environment_yml_equal": true,
+    "environment_yml_blob_sha1": "2d7c1dda155dfc399fd263fb4f3b6f4c8650dab1",
+    "note": "The earlier repository receipts cover the 13 workflows on identical runtime source and environment definitions. Those workflows were not rerun in the container."
+  },
+  "package_worktree": {
+    "root": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-20261226",
+    "branch": "docker/ghcr-image-0.1.1-20261226",
+    "base_head": "19bd7e24d3d215db6e266361413a5a1da710d702"
+  },
+  "local_images": {
+    "clean_full_build_image": {
+      "tag": "glycornascout:0.1.1-local-20261226",
+      "id": "sha256:ebbd0024d3ba4930c8497d3140a9a7c2c304ee417f3573f91b4a690ba57a1216",
+      "size_bytes": 5904235383,
+      "build_mode": "docker build --no-cache --network host",
+      "build_exit": 0,
+      "build_wall_seconds": 745.21,
+      "build_max_rss_kib": 51672,
+      "context": "docker-build-context-19bd7e2-r5"
+    },
+    "final_local_image": {
+      "tag": "glycornascout:0.1.1-local-20261226-r6b",
+      "id": "sha256:df7cf0eb50857c9da52f42cb620fadfbde94d1c2597df069d588527ad6297dd3",
+      "size_bytes": 5904235444,
+      "build_mode": "docker build --network host with verified BuildKit cache for unchanged layers",
+      "build_exit": 0,
+      "build_wall_seconds": 16.19,
+      "build_max_rss_kib": 43504,
+      "context": "docker-build-context-19bd7e2-r6",
+      "changed_from_clean_build": "docker/verify_container.py tuple normalization and the inventory RUN layer"
+    }
+  },
+  "build_attempts": [
+    {
+      "name": "final-build-r5",
+      "exit_code": 0,
+      "wall_seconds": 745.21,
+      "note": "Clean no-cache image build; source-built wheel matched the official v0.1.1 wheel SHA-256 and bootstrap completed."
+    },
+    {
+      "name": "final-build-r6",
+      "exit_code": 130,
+      "wall_seconds": 561.16,
+      "note": "Local run without the documented local proxy showed direct PyPI throughput near 39 KB/s; cancelled during dependency download before any scientific execution."
+    },
+    {
+      "name": "final-build-r6b",
+      "exit_code": 0,
+      "wall_seconds": 16.19,
+      "note": "Rebuilt with the existing local proxy build arguments; unchanged heavy layers were reused and the corrected validation helper layer was regenerated."
+    }
+  ],
+  "image_contract": {
+    "id": "sha256:df7cf0eb50857c9da52f42cb620fadfbde94d1c2597df069d588527ad6297dd3",
+    "architecture": "amd64",
+    "os": "linux",
+    "os_release": "Ubuntu 24.04.3 LTS",
+    "glibc": "2.39",
+    "user": "10001:10001",
+    "entrypoint": [
+      "glycornascout"
+    ],
+    "cmd": [
+      "--help"
+    ],
+    "labels": {
+      "org.opencontainers.image.source": "https://github.com/QuaSiMoDooooo/glycornascout",
+      "org.opencontainers.image.url": "https://github.com/QuaSiMoDooooo/glycornascout",
+      "org.opencontainers.image.documentation": "https://quasimodooooo.github.io/glycornascout/",
+      "org.opencontainers.image.licenses": "MIT",
+      "org.opencontainers.image.title": "GlycoRNAScout",
+      "org.opencontainers.image.description": "Reproducible glycoRNA identification, annotation and downstream analysis",
+      "org.opencontainers.image.version": "0.1.1",
+      "org.opencontainers.image.revision": "19bd7e24d3d215db6e266361413a5a1da710d702",
+      "org.glycornascout.package.version": "0.1.1",
+      "org.glycornascout.package.commit": "19bd7e24d3d215db6e266361413a5a1da710d702",
+      "org.glycornascout.wheel.baseline.sha256": "2913629bca8755ac2c3c18450bacd32d14bac90599260107ea779b675df02475",
+      "org.glycornascout.local-import": "ubuntu-base-24.04.3-amd64"
+    },
+    "installed_package": {
+      "version": "0.1.1",
+      "requires_python": "<3.14,>=3.11",
+      "python": "3.12.3",
+      "site_packages_path": "/opt/glycornascout-venv/lib/python3.12/site-packages/glycornascout/__init__.py"
+    }
+  },
+  "wheel_parity": {
+    "command_exit_codes": {
+      "python_version_metadata": 0,
+      "verify_installed_wheel": 0,
+      "verify_container": 0,
+      "verify_container_compare_baseline": 0
+    },
+    "wheel_sha256": "2913629bca8755ac2c3c18450bacd32d14bac90599260107ea779b675df02475",
+    "files_checked": 1043,
+    "mismatches": [],
+    "unexpected_archive_members": [],
+    "unexpected_package_members": [],
+    "forbidden_assets": [],
+    "metadata_matches": true,
+    "package_manifest_sha256": "1e3a1b70b3e4913cb13a64556c7b0046534ac30d7e868c0b7476194d54df5646",
+    "comparison_to_official_venv_baseline": {
+      "equal": true,
+      "differences": []
+    }
+  },
+  "runtime_contract": {
+    "catalog_workflow_count": 13,
+    "catalog_contains_general_pipeline": true,
+    "api_workflow_count": 13,
+    "reference_plan_count": 13,
+    "doctor_check_count": 41,
+    "doctor_required_failures": [],
+    "auto_build_template_source_count": 13,
+    "example_repository_candidates": 39,
+    "example_exports": {
+      "candidates": {
+        "bytes": 16575,
+        "rows": 39
+      },
+      "evidence": {
+        "bytes": 31394,
+        "rows": 39
+      },
+      "annotations": {
+        "bytes": 45557
+      }
+    },
+    "workflow_resource_hashes": {
+      "resources/THIRD_PARTY_NOTICES.md": "b24122833161e6146254080aa37e813f976e3093f3e04bdec77050759572e45d",
+      "resources/adapter-contract.json": "f916b5d5959b3c08d98ad1fe3d6a3824e53ddc13b8d0277c6af9f6603af6f2ff",
+      "resources/native-runtime/manifest.json": "4ce9c3cd415901482ea62a564954389907549dace5dca3778c605b5736499310",
+      "resources/native-tools/manifest.json": "c909d41b2db4c77f3e6e6e2b08257ce2918f6c54e73c40301e672b24ec8340a1",
+      "resources/source-lock.json": "afc769e4dddd686c4cfe54cf55cc9fa0412738dbaa4d3031c02e310fc83659b8",
+      "resources/web-contract-snapshot.json": "9427d1734686d8434410ad32706c4bd063826db1e6eb0d6aecf7abab6ccaec8a",
+      "resources/workflow-contract.json": "a07604208b8ea709b3031bc476e9d6d7fd8b2f3dff0909e1212bb8c223bd8ba4"
+    }
+  },
+  "inventory": {
+    "bootstrap_status": "succeeded",
+    "bootstrap_environments": [
+      "primary",
+      "rt_stop_bowtie2",
+      "salmon"
+    ],
+    "native_tool_count": 31,
+    "native_tools": [
+      "RNAdistance",
+      "RNAfold",
+      "RNAforester",
+      "STAR",
+      "ame",
+      "bedtools",
+      "blastn",
+      "bowtie",
+      "bowtie2",
+      "cd-hit-est",
+      "clumpify.sh",
+      "cutadapt",
+      "fastx_collapser",
+      "featureCounts",
+      "fimo",
+      "hisat2",
+      "htseq-count",
+      "kallisto",
+      "makeblastdb",
+      "meme",
+      "minimap2",
+      "quantifier.pl",
+      "rsem-calculate-expression",
+      "rt_stop_bowtie2",
+      "rt_stop_bowtie2_build",
+      "salmon",
+      "samtools",
+      "snakemake",
+      "streme",
+      "trimmomatic",
+      "umi_tools"
+    ],
+    "python_distribution_count": 42,
+    "system_package_count": 135,
+    "conda_environments": [
+      {
+        "name": "primary",
+        "package_count": 498,
+        "python": "3.11.17"
+      },
+      {
+        "name": "rt_stop_bowtie2",
+        "package_count": 35,
+        "python": "3.9.19"
+      },
+      {
+        "name": "salmon",
+        "package_count": 23,
+        "python": null
+      }
+    ],
+    "materialized_runtime_file_count": 1290,
+    "package_cisbp_assets_present": false,
+    "conda_environment_has_cisbp_package": false,
+    "cisbp_or_motif_library_present": false,
+    "reference_database_present": false
+  },
+  "validation_runs": [
+    {
+      "name": "help",
+      "exit_code": 0,
+      "wall_seconds": 0.77,
+      "max_rss_kib": 24888
+    },
+    {
+      "name": "catalog",
+      "exit_code": 0,
+      "wall_seconds": 0.74,
+      "max_rss_kib": 26892
+    },
+    {
+      "name": "doctor",
+      "exit_code": 0,
+      "wall_seconds": 4.23,
+      "max_rss_kib": 24796
+    },
+    {
+      "name": "identity",
+      "exit_code": 0,
+      "wall_seconds": 0.38,
+      "max_rss_kib": 24824
+    },
+    {
+      "name": "wheel-parity",
+      "exit_code": 0,
+      "wall_seconds": 1.68,
+      "max_rss_kib": 24876
+    },
+    {
+      "name": "runtime-contract",
+      "exit_code": 0,
+      "wall_seconds": 5.95,
+      "max_rss_kib": 24716
+    },
+    {
+      "name": "runtime-compare",
+      "exit_code": 0,
+      "wall_seconds": 5.95,
+      "max_rss_kib": 26912
+    },
+    {
+      "name": "inventory",
+      "exit_code": 0,
+      "wall_seconds": 0.39,
+      "max_rss_kib": 24772
+    },
+    {
+      "name": "metadata",
+      "exit_code": 0,
+      "wall_seconds": 0.72,
+      "max_rss_kib": 26856
+    },
+    {
+      "name": "image-inspect",
+      "exit_code": 0,
+      "wall_seconds": 0.02,
+      "max_rss_kib": 26960
+    },
+    {
+      "name": "image-history",
+      "exit_code": 0,
+      "wall_seconds": 0.02,
+      "max_rss_kib": 24756
+    }
+  ],
+  "resource_use": {
+    "clean_build": {
+      "wall_seconds": 745.21,
+      "docker_client_max_rss_kib": 51672,
+      "docker_images_size_before": "41.87GB",
+      "docker_images_size_after": "47.7GB",
+      "docker_build_cache_before": "28.98GB",
+      "docker_build_cache_after": "35.08GB",
+      "host_load_before": [
+        12.62,
+        11.96,
+        8.34
+      ],
+      "host_load_after": [
+        10.51,
+        9.4,
+        8.8
+      ],
+      "host_memory_available_before": "557Gi",
+      "host_memory_available_after": "558Gi"
+    },
+    "final_validation": {
+      "max_wall_seconds": 5.95,
+      "max_rss_kib": 26960,
+      "docker_images": "46 total, 47.7GB",
+      "docker_build_cache": "35.71GB",
+      "mnt_raid_available_bytes_after": 1716718247936,
+      "note": "Smoke validation is short-lived and lighter than the configured 8-CPU / 200-GiB account limits."
+    }
+  },
+  "validation_checks": {
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "container_contract_tests": "4 passed",
+    "docs_i18n_and_public_contract_tests": "42 passed",
+    "release_workflow_tests": "52 passed",
+    "mkdocs_strict_build": "exit 0",
+    "docs_i18n_verifier": "37 English and Chinese pages, 5852 internal links",
+    "versioned_docs_verifier": "dev, 0.1.1, latest, English and Chinese",
+    "git_diff_check": "pending at receipt creation",
+    "git_hygiene": "run before commit"
+  },
+  "raw_evidence": {
+    "assets_root": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-assets-20261226",
+    "runtime_acceptance": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-assets-20261226/runtime-acceptance-r6b",
+    "build_logs": [
+      "logs/final-build-r5.log",
+      "logs/final-build-r5.time",
+      "logs/final-build-r5.exit",
+      "logs/final-build-r6.log",
+      "logs/final-build-r6.time",
+      "logs/final-build-r6.exit",
+      "logs/final-build-r6b.log",
+      "logs/final-build-r6b.time",
+      "logs/final-build-r6b.exit"
+    ],
+    "official_release_assets": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-assets-20261226/official-v0.1.1"
+  },
+  "not_verified": [
+    "No GHCR image has been pushed or pulled; public registry publication is pending.",
+    "The GitHub Actions container workflow has not run remotely.",
+    "Full 13-workflow FASTQ execution was not repeated inside the container; prior repository receipts cover the identical runtime src tree and environment definitions.",
+    "External CISBP-RNA 2.00 libraries and reference databases were not mounted or downloaded; the image inventory confirms they are absent.",
+    "The final helper change was validated on an incremental image layer; the clean no-cache build was completed immediately before that verification-only change."
+  ],
+  "repository_boundaries": {
+    "formal_web_modified": false,
+    "mongodb_modified": false,
+    "production_references_modified": false,
+    "python_release_modified": false,
+    "pypi_or_testpypi_or_bioconda_published": false,
+    "fastq_or_reference_download_run": false
+  }
+}
