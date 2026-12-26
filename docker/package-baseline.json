@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "package": "glycornascout",
+  "version": "0.1.1",
+  "python_requires": ">=3.11,<3.14",
+  "release_tag": "v0.1.1",
+  "source_commit": "19bd7e24d3d215db6e266361413a5a1da710d702",
+  "wheel": {
+    "filename": "glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+    "bytes": 5927781,
+    "sha256": "2913629bca8755ac2c3c18450bacd32d14bac90599260107ea779b675df02475"
+  },
+  "sdist": {
+    "filename": "glycornascout-0.1.1.tar.gz",
+    "bytes": 17015381,
+    "sha256": "53548f28e367528fe5826f55fe7b46c0bf01eaad818865ca6665de1767340e1d"
+  }
+}

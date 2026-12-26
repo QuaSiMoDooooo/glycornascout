@@ -136,6 +136,8 @@ include = [
   "/SECURITY.md",
   "/CITATION.cff",
   "/Dockerfile",
+  "/.dockerignore",
+  "/docker",
   "/hatch_build.py",
   "/environment.yml",
   "/mkdocs.yml",
