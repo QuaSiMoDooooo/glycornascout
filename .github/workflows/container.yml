@@ -1,0 +1,297 @@
+name: Container image
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified image to GHCR
+        required: false
+        default: false
+        type: boolean
+  push:
+    tags:
+      - "docker-v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-ghcr
+  cancel-in-progress: false
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE_NAME: ghcr.io/quasimodooooo/glycornascout
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Resolve package version and release baseline
+        id: meta
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          from __future__ import annotations
+
+          import json
+          import os
+          import tomllib
+          from pathlib import Path
+
+          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          baseline = json.loads(Path("docker/package-baseline.json").read_text(encoding="utf-8"))
+          version = str(project["version"])
+          assert version == baseline["version"], (version, baseline["version"])
+          assert baseline["package"] == project["name"] == "glycornascout"
+          assert project["requires-python"] == baseline["python_requires"]
+          if os.environ.get("GITHUB_REF_TYPE") == "tag":
+              tag = os.environ["GITHUB_REF_NAME"]
+              assert tag == f"docker-v{version}", (tag, version)
+          print(f"version={version}")
+          print(f"source_commit={baseline['source_commit']}")
+          print(f"wheel={baseline['wheel']['filename']}")
+          print(f"wheel_sha256={baseline['wheel']['sha256']}")
+          PY
+      - name: Download the official release wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release-baseline
+          gh release download "v${{ steps.meta.outputs.version }}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --pattern "${{ steps.meta.outputs.wheel }}" \
+            --dir release-baseline
+      - name: Verify the official wheel baseline
+        env:
+          EXPECTED_SHA256: ${{ steps.meta.outputs.wheel_sha256 }}
+          WHEEL_FILENAME: ${{ steps.meta.outputs.wheel }}
+        run: |
+          python - <<'PY'
+          from __future__ import annotations
+
+          import hashlib
+          import os
+          from pathlib import Path
+
+          wheel = Path("release-baseline") / os.environ["WHEEL_FILENAME"]
+          digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+          expected = os.environ["EXPECTED_SHA256"]
+          assert digest == expected, (digest, expected)
+          print(f"{wheel}: {digest}")
+          PY
+      - name: Build image from source
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          PACKAGE_COMMIT: ${{ steps.meta.outputs.source_commit }}
+          EXPECTED_WHEEL_SHA256: ${{ steps.meta.outputs.wheel_sha256 }}
+        run: |
+          CONTEXT_DIR="${RUNNER_TEMP}/glycornascout-build-context"
+          rm -rf "${CONTEXT_DIR}"
+          mkdir -p "${CONTEXT_DIR}"
+          git cat-file -e "${PACKAGE_COMMIT}^{commit}"
+          git archive "${PACKAGE_COMMIT}" | tar -x -C "${CONTEXT_DIR}"
+          cp Dockerfile "${CONTEXT_DIR}/Dockerfile"
+          cp .dockerignore "${CONTEXT_DIR}/.dockerignore"
+          rm -rf "${CONTEXT_DIR}/docker"
+          cp -R docker "${CONTEXT_DIR}/docker"
+          docker build \
+            --build-arg "PACKAGE_VERSION=${VERSION}" \
+            --build-arg "PACKAGE_COMMIT=${PACKAGE_COMMIT}" \
+            --build-arg "EXPECTED_WHEEL_SHA256=${EXPECTED_WHEEL_SHA256}" \
+            --build-arg "IMAGE_REVISION=${GITHUB_SHA}" \
+            --file "${CONTEXT_DIR}/Dockerfile" \
+            --tag "${IMAGE_NAME}:${VERSION}" \
+            --tag "${IMAGE_NAME}:sha-${GITHUB_SHA}" \
+            "${CONTEXT_DIR}"
+      - name: Run container smoke checks
+        id: smoke
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          mkdir -p verification
+          docker run --rm "${IMAGE_NAME}:${VERSION}" --help > verification/help.txt
+          docker run --rm "${IMAGE_NAME}:${VERSION}" catalog --json > verification/catalog.json
+          docker run --rm "${IMAGE_NAME}:${VERSION}" doctor --json > verification/doctor.json
+          python - <<'PY'
+          from __future__ import annotations
+
+          import json
+          import os
+          from pathlib import Path
+
+          catalog = json.loads(Path("verification/catalog.json").read_text(encoding="utf-8"))
+          assert len(catalog) == 13, len(catalog)
+          assert "General Pipeline" in {row["name"] for row in catalog}
+          doctor = json.loads(Path("verification/doctor.json").read_text(encoding="utf-8"))
+          failed = [
+              row
+              for row in doctor
+              if row.get("status") != "ok" and row.get("required", True)
+          ]
+          assert not failed, failed
+          print("Catalog workflows:", len(catalog))
+          print("Doctor checks:", len(doctor))
+          PY
+      - name: Compare installed package with the official wheel
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          WHEEL_FILENAME: ${{ steps.meta.outputs.wheel }}
+          WHEEL_SHA256: ${{ steps.meta.outputs.wheel_sha256 }}
+        run: |
+          docker run --rm \
+            --entrypoint /opt/glycornascout-venv/bin/python \
+            -v "${PWD}/release-baseline:/verify:ro" \
+            "${IMAGE_NAME}:${VERSION}" \
+            /usr/local/lib/glycornascout/verify_installed_wheel.py \
+            --wheel "/verify/${WHEEL_FILENAME}" \
+            --expected-version "${VERSION}" \
+            --expected-sha256 "${WHEEL_SHA256}" \
+            > verification/wheel-parity.json
+          python - <<'PY'
+          from __future__ import annotations
+
+          import json
+          import os
+          from pathlib import Path
+
+          payload = json.loads(Path("verification/wheel-parity.json").read_text(encoding="utf-8"))
+          assert payload["metadata_matches"] is True, payload
+          assert payload["mismatches"] == [], payload
+          assert payload["forbidden_assets"] == [], payload
+          print("Checked files:", payload["files_checked"])
+          print("Package manifest:", payload["package_manifest_sha256"])
+          PY
+      - name: Verify CLI, Python API and reference planning
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          docker run --rm \
+            --entrypoint /opt/glycornascout-venv/bin/python \
+            "${IMAGE_NAME}:${VERSION}" \
+            /usr/local/lib/glycornascout/verify_container.py \
+            --home /tmp/verify-home \
+            > verification/runtime-contract.json
+          python - <<'PY'
+          from __future__ import annotations
+
+          import json
+          import os
+          from pathlib import Path
+
+          payload = json.loads(
+              Path("verification/runtime-contract.json").read_text(encoding="utf-8")
+          )
+          parity = payload["parity"]
+          assert parity["package"]["version"] == os.environ["VERSION"]
+          assert len(parity["catalog"]) == 13
+          assert len(parity["reference_plans"]) == 13
+          assert parity["exports"]["candidates"]["rows"] > 0
+          assert parity["forbidden_package_assets"] == []
+          print("Exports:", {key: value["rows"] for key, value in parity["exports"].items()})
+          print("Template sources:", parity["auto_build_template"]["source_count"])
+          PY
+      - name: Save image inventory
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          docker run --rm \
+            --entrypoint cat \
+            "${IMAGE_NAME}:${VERSION}" \
+            /home/glycornascout/.local/share/glycornascout-container-manifest.json \
+            > verification/software-inventory.json
+          python - <<'PY'
+          from __future__ import annotations
+
+          import json
+          import os
+          from pathlib import Path
+
+          inventory = json.loads(
+              Path("verification/software-inventory.json").read_text(encoding="utf-8")
+          )
+          assert inventory["package"]["version"] == os.environ["VERSION"]
+          assert inventory["bootstrap"]["status"] == "succeeded"
+          assert inventory["package_cisbp_assets_present"] is False
+          assert inventory["user_cache"]["cisbp_or_motif_library_present"] is False
+          assert inventory["user_cache"]["reference_database_present"] is False
+          print("Conda environments:", len(inventory["conda_environments"]))
+          print("Native tools:", len(inventory["bootstrap"]["tools"]))
+          PY
+          docker image inspect "${IMAGE_NAME}:${VERSION}" > verification/image.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: container-acceptance-${{ steps.meta.outputs.version }}
+          path: verification/
+          if-no-files-found: error
+      - name: Log in to GHCR
+        if: ${{ github.event_name == 'push' || inputs.publish }}
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish version, latest and commit tags
+        if: ${{ github.event_name == 'push' || inputs.publish }}
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          docker tag "${IMAGE_NAME}:${VERSION}" "${IMAGE_NAME}:latest"
+          docker push "${IMAGE_NAME}:${VERSION}"
+          docker push "${IMAGE_NAME}:latest"
+          docker push "${IMAGE_NAME}:sha-${GITHUB_SHA}"
+          python - <<'PY'
+          from __future__ import annotations
+
+          import json
+          import os
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          image = os.environ["IMAGE_NAME"]
+          tags = [
+              f"{image}:{version}",
+              f"{image}:latest",
+              f"{image}:sha-{os.environ['GITHUB_SHA']}",
+          ]
+          digests = {}
+          for tag in tags:
+              output = os.popen(
+                  f"docker image inspect --format '{{{{json .RepoDigests}}}}' {tag}"
+              ).read()
+              values = json.loads(output)
+              digests[tag] = values
+          receipt = {
+              "image": image,
+              "tags": tags,
+              "repo_digests": digests,
+              "github": {
+                  "repository": os.environ["GITHUB_REPOSITORY"],
+                  "run_id": os.environ["GITHUB_RUN_ID"],
+                  "run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+                  "sha": os.environ["GITHUB_SHA"],
+                  "ref": os.environ["GITHUB_REF"],
+              },
+          }
+          Path("verification/image-release.json").write_text(
+              json.dumps(receipt, indent=2, sort_keys=True) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(receipt, indent=2, sort_keys=True))
+          PY
+      - name: Upload release receipt
+        if: ${{ github.event_name == 'push' || inputs.publish }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: container-release-${{ steps.meta.outputs.version }}
+          path: |
+            verification/image-release.json
+            verification/software-inventory.json
+            verification/wheel-parity.json
+          if-no-files-found: error
