@@ -170,16 +170,3 @@ docker run --rm glycornascout doctor
 
 容器仍需可写工具 prefix，并需要网络完成首次 bootstrap。复用环境时，将
 `GLYCORNASCOUT_TOOL_PREFIX` 和 `GLYCORNASCOUT_HOME` 挂载为持久卷。
-
-## 开发安装
-
-```bash
-cd /path/to/glycornascout
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev,docs,workflows]"
-pytest
-```
-
-完整发布检查见[测试](testing.md)和[发布流程](release.md)。

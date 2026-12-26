@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Exact release tag for stable documentation; empty deploys dev
+        required: false
+        type: string
+        default: ""
 
 permissions:
   actions: write
@@ -25,6 +31,7 @@ jobs:
       DOCS_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
       DOCS_REPO_NAME: ${{ github.repository }}
       DOCS_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+      DOCS_RELEASE_TAG: ${{ github.event.inputs.release_tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,11 +57,70 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Verify dispatched stable release context
+        if: ${{ github.event.inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! "${DOCS_RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "invalid stable release tag: ${DOCS_RELEASE_TAG}" >&2
+            exit 1
+          fi
+          git fetch --force --tags origin
+          RELEASE_COMMIT="$(git rev-parse --verify "refs/tags/${DOCS_RELEASE_TAG}^{commit}")"
+          if ! git merge-base --is-ancestor "${RELEASE_COMMIT}" HEAD; then
+            echo "release Pages dispatch commit must descend from ${DOCS_RELEASE_TAG}" >&2
+            exit 1
+          fi
+          APPROVED_DOCS_OVERLAY=(
+            .github/workflows/docs.yml
+            mkdocs.yml
+            scripts/verify-docs-i18n.py
+            scripts/verify-public-pages.py
+            scripts/publish-github-release.py
+            docs/installation.md
+            docs/installation.zh.md
+            docs/python-api.md
+            docs/python-api.zh.md
+          )
+          CHANGED_FILES="$(git diff --name-only "${RELEASE_COMMIT}" HEAD)"
+          while IFS= read -r changed; do
+            [[ -z "${changed}" ]] && continue
+            allowed=false
+            for path in "${APPROVED_DOCS_OVERLAY[@]}"; do
+              if [[ "${changed}" == "${path}" ]]; then
+                allowed=true
+                break
+              fi
+            done
+            if [[ "${allowed}" != true ]]; then
+              echo "stable Pages dispatch changes files outside the approved docs-only overlay: ${changed}" >&2
+              exit 1
+            fi
+          done <<< "${CHANGED_FILES}"
+          gh release download "${DOCS_RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --dir release-assets
+          python scripts/publish-github-release.py \
+            --assets release-assets \
+            --tag "${DOCS_RELEASE_TAG}" \
+            --source-commit "${RELEASE_COMMIT}" \
+            --repository "${GITHUB_REPOSITORY}" \
+            --validate-only
+          echo "RELEASE_COMMIT=${RELEASE_COMMIT}" >> "${GITHUB_ENV}"
       - name: Assemble and publish one verified development Pages transaction
+        if: ${{ github.event.inputs.release_tag == '' }}
         run: |
           python scripts/prepare-pages-transaction.py \
             --mode dev \
             --candidate "pages-dev-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --commit-file "${RUNNER_TEMP}/pages-commit"
+      - name: Assemble and publish one verified release Pages transaction
+        if: ${{ github.event.inputs.release_tag != '' }}
+        run: |
+          python scripts/prepare-pages-transaction.py \
+            --mode stable \
+            --candidate "pages-release-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            --source-commit "${RELEASE_COMMIT}" \
             --commit-file "${RUNNER_TEMP}/pages-commit"
       - name: Export Mike data branch as a Pages artifact
         run: |
@@ -62,7 +128,13 @@ jobs:
             --revision "$(cat "${RUNNER_TEMP}/pages-commit")" \
             --output .pages-artifact
       - name: Enforce third-party distribution decisions on Pages output
-        run: python scripts/check-release-distribution.py --mode staging --site .pages-artifact
+        run: |
+          if [ -n "${DOCS_RELEASE_TAG}" ]; then
+            MODE=publish
+          else
+            MODE=staging
+          fi
+          python scripts/check-release-distribution.py --mode "${MODE}" --site .pages-artifact
       - name: Prune stale Pages artifacts from earlier attempts
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -80,3 +152,9 @@ jobs:
       - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify deployed Pages site matches exported artifact
+        run: |
+          python scripts/verify-public-pages.py \
+            --artifact .pages-artifact \
+            --site-url "${DOCS_SITE_URL}" \
+            --deployment-id "${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"

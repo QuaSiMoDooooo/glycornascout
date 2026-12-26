@@ -199,17 +199,3 @@ docker run --rm glycornascout doctor
 The container must still have a writable tool prefix and network access for the
 first bootstrap. Mount `GLYCORNASCOUT_TOOL_PREFIX` and
 `GLYCORNASCOUT_HOME` as persistent volumes when reusing an environment.
-
-## Development installation
-
-```bash
-cd /path/to/glycornascout
-python -m venv .venv
-. .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev,docs,workflows]"
-pytest
-```
-
-For the complete release checks, see [Testing](testing.md) and
-[Release process](release.md).

@@ -5,6 +5,18 @@ repo_url: !ENV [DOCS_REPO_URL, "https://github.com/QuaSiMoDooooo/glycornascout"]
 repo_name: !ENV [DOCS_REPO_NAME, "QuaSiMoDooooo/glycornascout"]
 edit_uri: edit/main/docs/
 
+exclude_docs: |
+  architecture.md
+  architecture.zh.md
+  testing.md
+  testing.zh.md
+  PROCESS.md
+  PROCESS.zh.md
+  release.md
+  release.zh.md
+  contributing.md
+  contributing.zh.md
+
 extra:
   version:
     provider: mike
@@ -89,12 +101,6 @@ plugins:
             WGA glycoRNA profiling full FASTQ: WGA glycoRNA profiling 完整 FASTQ
             GlycoRNA RT-stop mapping full FASTQ: GlycoRNA RT-stop mapping 完整 FASTQ
             Result-linked tools: 结果联动工具
-            Development: 开发
-            Architecture: 架构
-            Testing: 测试
-            Process log: 过程记录
-            Release process: 发布流程
-            Contributing: 贡献指南
 
 markdown_extensions:
   - admonition
@@ -148,9 +154,3 @@ nav:
       - WGA glycoRNA profiling full FASTQ: tutorials/wga-glycorna-profiling.md
       - GlycoRNA RT-stop mapping full FASTQ: tutorials/glycorna-rt-stop-mapping.md
       - Result-linked tools: tutorials/tools.md
-  - Development:
-      - Architecture: architecture.md
-      - Testing: testing.md
-      - Process log: PROCESS.md
-      - Release process: release.md
-      - Contributing: contributing.md

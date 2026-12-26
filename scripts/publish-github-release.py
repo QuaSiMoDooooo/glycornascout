@@ -278,10 +278,14 @@ def publish_release(
     root: Path = ROOT,
 ) -> dict[str, object]:
     """Create or reuse a draft, verify it fully, then publish without overwriting."""
-    _enforce_distribution_contract(root, assets)
-    verified = validate_release_assets(assets, tag=tag, source_commit=source_commit)
-    _require_exact_release_tag(root=root, tag=tag, source_commit=source_commit)
-    expected_hashes = {str(name): str(digest) for name, digest in dict(verified["hashes"]).items()}
+    verified = validate_materialized_release(
+        root=root,
+        assets=assets,
+        tag=tag,
+        source_commit=source_commit,
+    )
+    hashes = cast(dict[str, str], verified["hashes"])
+    expected_hashes = dict(hashes.items())
 
     state = _release_state(repository, tag)
     if state is None:
@@ -361,6 +365,20 @@ def publish_release(
     }
 
 
+def validate_materialized_release(
+    *,
+    root: Path,
+    assets: Path,
+    tag: str,
+    source_commit: str,
+) -> dict[str, object]:
+    """Validate downloaded release assets without mutating GitHub state."""
+    _enforce_distribution_contract(root, assets)
+    verified = validate_release_assets(assets, tag=tag, source_commit=source_commit)
+    _require_exact_release_tag(root=root, tag=tag, source_commit=source_commit)
+    return verified
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
@@ -368,8 +386,25 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tag", required=True)
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--repository", required=True)
+    parser.add_argument(
+        "--validate-only",
+        action="store_true",
+        help="validate the materialized asset directory without GitHub API or mutations",
+    )
     args = parser.parse_args(argv)
     try:
+        if args.validate_only:
+            verified = validate_materialized_release(
+                root=args.root.resolve(),
+                assets=args.assets.resolve(),
+                tag=args.tag,
+                source_commit=args.source_commit,
+            )
+            print(
+                f"validated GitHub Release {verified['tag']} for {verified['source_commit']}: "
+                + ", ".join(sorted(cast(dict[str, str], verified["hashes"])))
+            )
+            return 0
         result = publish_release(
             assets=args.assets.resolve(),
             tag=args.tag,
@@ -381,9 +416,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"GitHub Release publication failed: {error}")
         return 1
     action = "verified existing" if result["reused_published"] else "published"
+    published_assets = cast(list[str], result["assets"])
     print(
         f"{action} GitHub Release {result['tag']} for {result['source_commit']}: "
-        + ", ".join(result["assets"])
+        + ", ".join(published_assets)
     )
     return 0
 
