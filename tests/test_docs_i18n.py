@@ -33,6 +33,15 @@ def _load_mkdocs() -> dict[str, object]:
     )
 
 
+EXCLUDED_PUBLIC_PAGES = {
+    "architecture.md",
+    "testing.md",
+    "PROCESS.md",
+    "release.md",
+    "contributing.md",
+}
+
+
 def _nav_files(items: object) -> set[str]:
     paths: set[str] = set()
     if isinstance(items, list):
@@ -74,6 +83,20 @@ def test_every_navigation_page_is_translated() -> None:
         if not (DOCS / path).with_name((DOCS / path).stem + ".zh.md").is_file()
     ]
     assert missing == []
+
+
+def test_maintenance_pages_are_excluded_from_public_documentation() -> None:
+    config = _load_mkdocs()
+    excluded = {line.strip() for line in str(config["exclude_docs"]).splitlines() if line.strip()}
+    expected = {
+        path if suffix == ".md" else path.removesuffix(".md") + suffix
+        for path in EXCLUDED_PUBLIC_PAGES
+        for suffix in (".md", ".zh.md")
+    }
+    assert excluded == expected
+    assert _nav_files(config["nav"]).isdisjoint(expected)
+    chinese = next(lang for lang in _i18n_config()["languages"] if lang["locale"] == "zh")
+    assert "Development" not in chinese["nav_translations"]
 
 
 def test_i18n_uses_english_root_and_chinese_subdirectory() -> None:

@@ -248,8 +248,7 @@ repository = client.results("/path/to/moved-task")
 ## 进阶 API 与生成参考
 
 多数脚本只需要 `GlycoRNAScout` 和 `ResultRepository`。下列类覆盖配置模型、计划
-对象、auto-build 构建器、bootstrap 和直接工具适配器。模块边界见
-[架构](architecture.zh.md)，开发检查见[贡献指南](contributing.zh.md)。
+对象、auto-build 构建器、bootstrap 和直接工具适配器。
 
 ::: glycornascout.api.GlycoRNAScout
 

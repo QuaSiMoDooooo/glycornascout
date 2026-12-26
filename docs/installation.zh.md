@@ -145,5 +145,4 @@ glycornascout doctor --json
 
 ## 更多帮助 {: #more-help }
 
-从源码安装和开发检查见[贡献指南](contributing.zh.md)和[测试](testing.zh.md)。
 检查失败、下载恢复和输出目录冲突见[故障排查](troubleshooting.zh.md)。

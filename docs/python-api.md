@@ -268,8 +268,7 @@ first real migration preserves the previous receipt as
 
 Most scripts only need `GlycoRNAScout` and `ResultRepository`. The classes
 below cover configuration models, plan objects, auto-build builders, bootstrap,
-and direct tool adapters. See [Architecture](architecture.md) for module
-boundaries and [Contributing](contributing.md) for development checks.
+and direct tool adapters.
 
 ::: glycornascout.api.GlycoRNAScout
 

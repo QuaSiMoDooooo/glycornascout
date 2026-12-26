@@ -155,7 +155,5 @@ that interpreter and the `RNA` module.
 
 ## More help
 
-For installation from source and development checks, see
-[Contributing](contributing.md) and [Testing](testing.md). For failed checks,
-download recovery, and output-directory conflicts, see
+For failed checks, download recovery, and output-directory conflicts, see
 [Troubleshooting](troubleshooting.md).

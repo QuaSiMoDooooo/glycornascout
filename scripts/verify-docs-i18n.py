@@ -23,6 +23,14 @@ OBSOLETE = re.compile(
     re.IGNORECASE,
 )
 HISTORICAL_PROCESS_PAGE = Path("PROCESS.md")
+EXCLUDED_PUBLIC_PAGES = (
+    Path("architecture.md"),
+    Path("testing.md"),
+    Path("PROCESS.md"),
+    Path("release.md"),
+    Path("contributing.md"),
+)
+EXCLUDED_PUBLIC_SLUGS = frozenset(page.stem for page in EXCLUDED_PUBLIC_PAGES)
 
 
 class _VisibleText(HTMLParser):
@@ -78,7 +86,35 @@ def _search_index_fields(location: str) -> tuple[str, ...]:
 
 
 def _default_pages(docs: Path) -> list[Path]:
-    return sorted(path for path in docs.rglob("*.md") if not path.name.endswith(".zh.md"))
+    return sorted(
+        path
+        for path in docs.rglob("*.md")
+        if not path.name.endswith(".zh.md") and path.relative_to(docs) not in EXCLUDED_PUBLIC_PAGES
+    )
+
+
+def _excluded_public_slug(location: str) -> str | None:
+    """Return an excluded public slug when a site or search location uses one."""
+    parts = [part for part in urlsplit(location).path.split("/") if part]
+    if parts and parts[-1] in EXCLUDED_PUBLIC_SLUGS:
+        return parts[-1]
+    return None
+
+
+def _check_excluded_public_pages(site: Path, docs: Path) -> None:
+    """Reject excluded maintenance pages in the bilingual site output."""
+    for page in EXCLUDED_PUBLIC_PAGES:
+        relative = _page_url(docs, docs / page)
+        for output in (site / relative, site / "zh" / relative):
+            if output.exists():
+                _fail(f"excluded maintenance page was generated: {output}")
+
+    sitemap = site / "sitemap.xml"
+    if not sitemap.is_file():
+        _fail(f"missing sitemap {sitemap}")
+    for location in re.findall(r"<loc>([^<]+)</loc>", sitemap.read_text(encoding="utf-8")):
+        if slug := _excluded_public_slug(location):
+            _fail(f"excluded maintenance page appears in sitemap: {slug}")
 
 
 def _site_relative_path(site: Path, page: Path, value: str) -> tuple[Path, str | None] | None:
@@ -170,6 +206,7 @@ def main() -> int:
         if page.relative_to(args.docs) != HISTORICAL_PROCESS_PAGE:
             for output in (english_output, chinese_output):
                 _check_visible_names(str(output), output.read_text(encoding="utf-8"))
+    _check_excluded_public_pages(args.site, args.docs)
 
     search_index = args.site / "search" / "search_index.json"
     if not search_index.is_file():
@@ -183,6 +220,8 @@ def main() -> int:
         _fail("search index has no Chinese page entries")
     for entry in payload.get("docs", []):
         location = str(entry.get("location", ""))
+        if slug := _excluded_public_slug(location):
+            _fail(f"excluded maintenance page appears in search index: {slug}")
         for field in _search_index_fields(location):
             _check_visible_names(f"search index: {entry.get('location')}", entry.get(field, ""))
 

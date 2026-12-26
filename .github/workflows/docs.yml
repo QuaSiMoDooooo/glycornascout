@@ -69,10 +69,36 @@ jobs:
           fi
           git fetch --force --tags origin
           RELEASE_COMMIT="$(git rev-parse --verify "refs/tags/${DOCS_RELEASE_TAG}^{commit}")"
-          if [ "$(git rev-parse HEAD^{tree})" != "$(git rev-parse "${RELEASE_COMMIT}^{tree}")" ]; then
-            echo "release Pages dispatch commit tree does not match ${DOCS_RELEASE_TAG}" >&2
+          if ! git merge-base --is-ancestor "${RELEASE_COMMIT}" HEAD; then
+            echo "release Pages dispatch commit must descend from ${DOCS_RELEASE_TAG}" >&2
             exit 1
           fi
+          APPROVED_DOCS_OVERLAY=(
+            .github/workflows/docs.yml
+            mkdocs.yml
+            scripts/verify-docs-i18n.py
+            scripts/verify-public-pages.py
+            scripts/publish-github-release.py
+            docs/installation.md
+            docs/installation.zh.md
+            docs/python-api.md
+            docs/python-api.zh.md
+          )
+          CHANGED_FILES="$(git diff --name-only "${RELEASE_COMMIT}" HEAD)"
+          while IFS= read -r changed; do
+            [[ -z "${changed}" ]] && continue
+            allowed=false
+            for path in "${APPROVED_DOCS_OVERLAY[@]}"; do
+              if [[ "${changed}" == "${path}" ]]; then
+                allowed=true
+                break
+              fi
+            done
+            if [[ "${allowed}" != true ]]; then
+              echo "stable Pages dispatch changes files outside the approved docs-only overlay: ${changed}" >&2
+              exit 1
+            fi
+          done <<< "${CHANGED_FILES}"
           gh release download "${DOCS_RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --dir release-assets
           python scripts/publish-github-release.py \
             --assets release-assets \

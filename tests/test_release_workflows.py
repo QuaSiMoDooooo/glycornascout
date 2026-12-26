@@ -1102,11 +1102,22 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     )
     _assert_pages_artifact_visibility_gate(docs_job)
     docs_commands = _commands(docs_job)
-    assert (
-        "scripts/publish-github-release.py"
-        in docs_commands["Verify dispatched stable release context"]
-    )
-    assert "--validate-only" in docs_commands["Verify dispatched stable release context"]
+    stable_context = docs_commands["Verify dispatched stable release context"]
+    assert "scripts/publish-github-release.py" in stable_context
+    assert 'git merge-base --is-ancestor "${RELEASE_COMMIT}" HEAD' in stable_context
+    assert 'git diff --name-only "${RELEASE_COMMIT}" HEAD' in stable_context
+    assert "outside the approved docs-only overlay" in stable_context
+    assert "git rev-parse HEAD^{tree}" not in stable_context
+    for path in (
+        ".github/workflows/docs.yml",
+        "mkdocs.yml",
+        "scripts/verify-docs-i18n.py",
+        "scripts/verify-public-pages.py",
+        "docs/installation.md",
+        "docs/installation.zh.md",
+    ):
+        assert path in stable_context
+    assert "--validate-only" in stable_context
     assert (
         positions["Verify dispatched stable release context"]
         < positions["Assemble and publish one verified release Pages transaction"]
