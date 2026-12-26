@@ -140,6 +140,18 @@ glycornascout doctor --json
 解释器；`GLYCORNASCOUT_PYTHON` 可以显式覆盖。`doctor` 会检查该解释器和 `RNA`
 模块。
 
+## 容器 {: #container }
+
+已发布的 Linux x86-64 容器包含 GlycoRNAScout、流程运行时和原生分析工具：
+
+```bash
+docker pull ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 doctor --json
+```
+
+挂载输入数据、工作目录和持久缓存，用于保存参考数据与 motif 库。运行命令、挂载方式、
+Auto-build、资源限制及 CISBP-RNA 库准备见 [Docker](docker.zh.md)。
+
 <a id="_8"></a>
 <a id="_9"></a>
 

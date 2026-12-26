@@ -28,6 +28,19 @@ The export contains 39 candidates from the packaged WGA public result. Continue
 with the [quick start](docs/quickstart.md) for the installed-wheel check and the
 FASTQ analysis path.
 
+## Container
+
+A Linux x86-64 container includes GlycoRNAScout, the workflow runtime, and the
+native tools:
+
+```bash
+docker pull ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 doctor --json
+```
+
+See the [Docker guide](docs/docker.md) for mounted data and cache directories,
+resource limits, Auto-build, and CISBP-RNA library preparation.
+
 ## Choose a workflow
 
 - Use [General Pipeline](docs/workflows/general-pipeline.md) for new RNA-level

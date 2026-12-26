@@ -150,7 +150,20 @@ Set `GLYCORNASCOUT_TOOL_PREFIX` consistently for bootstrap, analysis, and
 same interpreter unless `GLYCORNASCOUT_PYTHON` overrides it. `doctor` checks
 that interpreter and the `RNA` module.
 
-<a id="container"></a>
+## Container
+
+The published Linux x86-64 container includes GlycoRNAScout, the workflow
+runtime, and the native analysis tools:
+
+```bash
+docker pull ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 doctor --json
+```
+
+Mount input data, a work directory, and a persistent cache for references and
+motif libraries. See [Docker](docker.md) for run commands, mounts, Auto-build,
+resource limits, and CISBP-RNA library preparation.
+
 <a id="development-installation"></a>
 
 ## More help
