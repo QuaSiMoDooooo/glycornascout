@@ -1748,21 +1748,8 @@ verifies it again. Do not edit files inside a completed cache.</p>
 <td><code>GLYCORNASCOUT_PYTHON</code></td>
 <td>Explicit override for the native Python interpreter</td>
 </tr>
-<tr>
-<td><code>GLYCORNASCOUT_RUNTIME</code></td>
-<td>Development-only explicit Web runtime root</td>
-</tr>
-<tr>
-<td><code>GLYCO_PIPELINE_ROOT</code></td>
-<td>Development-only adjacent pipeline root</td>
-</tr>
 </tbody>
 </table>
-<p>Third-party installations should not set <code>GLYCORNASCOUT_RUNTIME</code> or
-<code>GLYCO_PIPELINE_ROOT</code>. Those variables exist for development comparisons
-against the Web implementation. If an explicit runtime is requested but is
-invalid, the package reports an error; it never falls back silently to bundled
-or cached sources.</p>
 <h2 id="container">Container<a class="headerlink" href="#container" title="Permanent link">&para;</a></h2>
 <p>The source distribution includes a Dockerfile for development checks:</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>glycornascout<span class="w"> </span>.

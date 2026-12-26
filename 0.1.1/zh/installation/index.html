@@ -1724,19 +1724,8 @@ Python 解释器绑定到同一 prefix；只有显式设置 <code>GLYCORNASCOUT_
 <td><code>GLYCORNASCOUT_PYTHON</code></td>
 <td>原生 Python 解释器的显式覆盖</td>
 </tr>
-<tr>
-<td><code>GLYCORNASCOUT_RUNTIME</code></td>
-<td>仅供开发对照的显式 Web 运行时根目录</td>
-</tr>
-<tr>
-<td><code>GLYCO_PIPELINE_ROOT</code></td>
-<td>仅供开发对照的相邻 pipeline 根目录</td>
-</tr>
 </tbody>
 </table>
-<p>第三方安装不应设置 <code>GLYCORNASCOUT_RUNTIME</code> 或 <code>GLYCO_PIPELINE_ROOT</code>。这两个
-变量只用于与 Web 实现做开发对照。显式运行时无效时，package 会直接报错，不会静默
-回退到 bundled 或缓存来源。</p>
 <h2 id="_8">容器<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <p>源码分发包包含用于开发检查的 Dockerfile：</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>glycornascout<span class="w"> </span>.

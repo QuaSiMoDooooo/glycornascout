@@ -3937,7 +3937,7 @@
 内容 SHA-256 和准备路径。</p>
 <p>准备好的缓存按物种和 release 隔离并使用内容寻址。非法输入或写入失败不会破坏已有
 有效库。<code>motif()</code> 按以下顺序解析库：显式 <code>resource_directory</code>、已准备物种缓存、
-可选的开发运行时目录。AME/FIMO 在所需库缺失或无效时，会在创建 Motif 输出目录前
+可选的本地运行时目录。AME/FIMO 在所需库缺失或无效时，会在创建 Motif 输出目录前
 抛出带 <code>motif-library prepare</code> 修复提示的 <code>ToolError</code>。<code>methods=("streme",)</code>
 可运行无需库的纯 STREME 分析：</p>
 <div class="highlight"><pre><span></span><code><span class="n">streme_plan</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">motif</span><span class="p">(</span>
