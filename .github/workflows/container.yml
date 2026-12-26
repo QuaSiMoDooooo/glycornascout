@@ -194,7 +194,15 @@ jobs:
           assert len(parity["reference_plans"]) == 13
           assert parity["exports"]["candidates"]["rows"] > 0
           assert parity["forbidden_package_assets"] == []
-          print("Exports:", {key: value["rows"] for key, value in parity["exports"].items()})
+          export_summary = {}
+          for key, value in parity["exports"].items():
+              if "rows" in value:
+                  export_summary[key] = f"{value['rows']} rows"
+              elif "top_level_keys" in value:
+                  export_summary[key] = f"{len(value['top_level_keys'])} top-level keys"
+              else:
+                  export_summary[key] = f"{value.get('bytes', 0)} bytes"
+          print("Exports:", export_summary)
           print("Template sources:", parity["auto_build_template"]["source_count"])
           PY
       - name: Save image inventory
