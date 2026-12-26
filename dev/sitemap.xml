@@ -15,6 +15,13 @@
         <xhtml:link rel="alternate" hreflang="zh" href="https://QuaSiMoDooooo.github.io/glycornascout/devzh/cli/"/>
     </url>
     <url>
+        <loc>https://QuaSiMoDooooo.github.io/glycornascout/dev/docker/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://QuaSiMoDooooo.github.io/glycornascout/dev/docker/"/>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://QuaSiMoDooooo.github.io/glycornascout/devzh/docker/"/>
+    </url>
+    <url>
         <loc>https://QuaSiMoDooooo.github.io/glycornascout/dev/identify/</loc>
         <lastmod>2026-12-26</lastmod>
         <changefreq>daily</changefreq>
@@ -230,6 +237,13 @@
         <changefreq>daily</changefreq>
         <xhtml:link rel="alternate" hreflang="zh" href="https://QuaSiMoDooooo.github.io/glycornascout/dev/zh/cli/"/>
         <xhtml:link rel="alternate" hreflang="en" href="https://QuaSiMoDooooo.github.io/glycornascout/devcli/"/>
+    </url>
+    <url>
+        <loc>https://QuaSiMoDooooo.github.io/glycornascout/dev/zh/docker/</loc>
+        <lastmod>2026-12-26</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="zh" href="https://QuaSiMoDooooo.github.io/glycornascout/dev/zh/docker/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://QuaSiMoDooooo.github.io/glycornascout/devdocker/"/>
     </url>
     <url>
         <loc>https://QuaSiMoDooooo.github.io/glycornascout/dev/zh/identify/</loc>

@@ -16,7 +16,7 @@
         <link rel="prev" href="../">
       
       
-        <link rel="next" href="../quickstart/">
+        <link rel="next" href="../docker/">
       
       
         
@@ -484,6 +484,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        容器
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#more-help" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -498,6 +509,33 @@
   
 </nav>
       
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -578,7 +616,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -600,14 +638,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1280,10 +1318,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_14" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
         
           
-          <label class="md-nav__link" for="__nav_14" id="__nav_14_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="0">
             
   
   
@@ -1301,8 +1339,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_14_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_14">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_15">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1370,10 +1408,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_15" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_16" >
         
           
-          <label class="md-nav__link" for="__nav_15" id="__nav_15_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_16" id="__nav_16_label" tabindex="0">
             
   
   
@@ -1391,8 +1429,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_15_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_15">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_16_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_16">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1614,6 +1652,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        容器
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#more-help" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1758,6 +1807,13 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <code>GLYCORNASCOUT_TOOL_PREFIX</code>。当 prefix 中存在 <code>bin/python</code> 时，运行时默认使用同一
 解释器；<code>GLYCORNASCOUT_PYTHON</code> 可以显式覆盖。<code>doctor</code> 会检查该解释器和 <code>RNA</code>
 模块。</p>
+<h2 id="container">容器<a class="headerlink" href="#container" title="Permanent link">&para;</a></h2>
+<p>已发布的 Linux x86-64 容器包含 GlycoRNAScout、流程运行时和原生分析工具：</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span>doctor<span class="w"> </span>--json
+</code></pre></div>
+<p>挂载输入数据、工作目录和持久缓存，用于保存参考数据与 motif 库。运行命令、挂载方式、
+Auto-build、资源限制及 CISBP-RNA 库准备见 <a href="../docker/">Docker</a>。</p>
 <p><a id="_8"></a>
 <a id="_9"></a></p>
 <h2 id="more-help">更多帮助<a class="headerlink" href="#more-help" title="Permanent link">&para;</a></h2>
@@ -1814,13 +1870,13 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
         
         
           
-          <a href="../quickstart/" class="md-footer__link md-footer__link--next" aria-label="下一页: 快速开始">
+          <a href="../docker/" class="md-footer__link md-footer__link--next" aria-label="下一页: Docker">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 下一页
               </span>
               <div class="md-ellipsis">
-                快速开始
+                Docker
               </div>
             </div>
             <div class="md-footer__button md-icon">
