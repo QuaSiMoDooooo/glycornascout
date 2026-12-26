@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-12-26T17:27:00+08:00",
+  "task": "GlycoRNAScout 0.1.1 Docker image publication and GHCR verification",
+  "status": "published-and-anonymously-verified",
+  "package": {
+    "name": "glycornascout",
+    "version": "0.1.1",
+    "release_tag": "v0.1.1",
+    "source_commit": "19bd7e24d3d215db6e266361413a5a1da710d702",
+    "official_wheel": {
+      "filename": "glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl",
+      "bytes": 5927781,
+      "sha256": "2913629bca8755ac2c3c18450bacd32d14bac90599260107ea779b675df02475"
+    },
+    "official_sdist": {
+      "filename": "glycornascout-0.1.1.tar.gz",
+      "bytes": 17015381,
+      "sha256": "53548f28e367528fe5826f55fe7b46c0bf01eaad818865ca6665de1767340e1d"
+    }
+  },
+  "docker_worktree": {
+    "host": "zhenglab",
+    "path": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-20261226",
+    "branch": "docker/ghcr-image-0.1.1-20261226",
+    "base_commit": "19bd7e24d3d215db6e266361413a5a1da710d702",
+    "image_commit": "7fddfe0296b02701ec07c342c9007803c6482f99",
+    "commits": [
+      {
+        "sha": "7d7f2af032f2ed5849890926fc5e9699f6f21312",
+        "subject": "build(docker): add verified 0.1.1 container runtime"
+      },
+      {
+        "sha": "ed167974089986d3d0caed3bea45e39d56a8a6db",
+        "subject": "ci(container): add verified GHCR publishing workflow"
+      },
+      {
+        "sha": "37933c2ffab6b7e66d72ad81f9cde787235aca3a",
+        "subject": "docs(docker): document container and GHCR usage"
+      },
+      {
+        "sha": "680fc9143270a8bb29acba98070f4958efa93427",
+        "subject": "docs(audit): record docker preflight acceptance"
+      },
+      {
+        "sha": "7fddfe0296b02701ec07c342c9007803c6482f99",
+        "subject": "fix(container): summarize structured exports in workflow"
+      }
+    ],
+    "docker_git_tag": {
+      "name": "docker-v0.1.1",
+      "tag_object": "42933ea779025a35289eed90c1d0dc2e954ca3e3",
+      "peeled_commit": "680fc9143270a8bb29acba98070f4958efa93427",
+      "changed_in_this_closeout": false,
+      "note": "The tag-triggered run at 680fc91 exposed the structured-export bug. The verified publication was dispatched at the fixed commit 7fddfe0 without moving the Docker Git tag."
+    },
+    "python_release_tag": {
+      "name": "v0.1.1",
+      "tag_object": "6fd5c0958d3f5886799fcf2500b7af0149796ef3",
+      "peeled_commit": "19bd7e24d3d215db6e266361413a5a1da710d702",
+      "changed": false
+    }
+  },
+  "workflow": {
+    "path": ".github/workflows/container.yml",
+    "name": "Container image",
+    "successful_run": {
+      "id": 51926175850,
+      "attempt": 1,
+      "job_id": 160544573526,
+      "event": "workflow_dispatch",
+      "conclusion": "success",
+      "head_sha": "7fddfe0296b02701ec07c342c9007803c6482f99",
+      "created_at_utc": "2026-12-26T09:09:13Z",
+      "updated_at_utc": "2026-12-26T09:15:53Z",
+      "steps_total": 19,
+      "steps_success": 19,
+      "url": "https://github.com/QuaSiMoDooooo/glycornascout/actions/runs/51926175850"
+    },
+    "earlier_failed_runs": [
+      {
+        "id": 51924181030,
+        "attempt": 1,
+        "job_id": 160538250693,
+        "event": "push",
+        "head_sha": "680fc9143270a8bb29acba98070f4958efa93427",
+        "conclusion": "failure",
+        "failed_step": "10: Verify CLI, Python API and reference planning",
+        "cause": "The workflow assumed every export payload had a rows field; annotations.json instead exposes top_level_keys.",
+        "resolution": "Fixed in commit 7fddfe0296b02701ec07c342c9007803c6482f99 and validated locally on the retained runtime-contract log and in the successful run."
+      },
+      {
+        "id": 51925191543,
+        "attempt": 1,
+        "job_id": 160541489829,
+        "event": "workflow_dispatch",
+        "head_sha": "7fddfe0296b02701ec07c342c9007803c6482f99",
+        "conclusion": "failure",
+        "failed_step": "14: Publish version, latest and commit tags",
+        "cause": "GHCR denied the final manifest push while the package was being made public and repository Actions access was established.",
+        "resolution": "The same workflow at the same commit was dispatched once after package visibility and repository access were confirmed."
+      }
+    ],
+    "artifacts": [
+      {
+        "name": "container-acceptance-0.1.1",
+        "bytes": 88998,
+        "sha256": "9f32068ee6ae33da69820f9a0444d58242b0bd3b16ef771e8aaad3ed547ea18f"
+      },
+      {
+        "name": "container-release-0.1.1",
+        "bytes": 53281,
+        "sha256": "d44c107fe694f9e9181f568f380cab752ad88f75152dde1852ac5239c94540bb"
+      }
+    ]
+  },
+  "published_image": {
+    "registry": "ghcr.io",
+    "repository": "quasimodooooo/glycornascout",
+    "tags": [
+      "ghcr.io/quasimodooooo/glycornascout:0.1.1",
+      "ghcr.io/quasimodooooo/glycornascout:latest",
+      "ghcr.io/quasimodooooo/glycornascout:sha-7fddfe0296b02701ec07c342c9007803c6482f99"
+    ],
+    "oci_index_digest": "sha256:82d349f93ad6c94c422a3a5310e553c0fc3900ee060fb0f8299fc98a3081eba1",
+    "linux_amd64_manifest_digest": "sha256:cbba9efe0430dcb662ff87cab1c7d868b01a6a14d5af22c7193a0c8a4e8498c0",
+    "attestation_manifest_digest": "sha256:8b39988a10b1a1d4d98ca721eff42773dff42d1283d84631fa468e91332e328e",
+    "repo_digests": {
+      "ghcr.io/quasimodooooo/glycornascout:0.1.1": [
+        "ghcr.io/quasimodooooo/glycornascout@sha256:82d349f93ad6c94c422a3a5310e553c0fc3900ee060fb0f8299fc98a3081eba1"
+      ],
+      "ghcr.io/quasimodooooo/glycornascout:latest": [
+        "ghcr.io/quasimodooooo/glycornascout@sha256:82d349f93ad6c94c422a3a5310e553c0fc3900ee060fb0f8299fc98a3081eba1"
+      ],
+      "ghcr.io/quasimodooooo/glycornascout:sha-7fddfe0296b02701ec07c342c9007803c6482f99": [
+        "ghcr.io/quasimodooooo/glycornascout@sha256:82d349f93ad6c94c422a3a5310e553c0fc3900ee060fb0f8299fc98a3081eba1"
+      ]
+    },
+    "platforms": [
+      "linux/amd64"
+    ],
+    "user": "10001:10001",
+    "entrypoint": [
+      "glycornascout"
+    ],
+    "cmd": [
+      "--help"
+    ],
+    "package_version": "0.1.1",
+    "package_source_commit": "19bd7e24d3d215db6e266361413a5a1da710d702",
+    "image_revision_label": "7fddfe0296b02701ec07c342c9007803c6482f99",
+    "wheel_sha256": "2913629bca8755ac2c3c18450bacd32d14bac90599260107ea779b675df02475",
+    "wheel_parity": {
+      "files_checked": 1043,
+      "metadata_matches": true,
+      "mismatches": [],
+      "unexpected_archive_members": [],
+      "unexpected_package_members": [],
+      "forbidden_assets": []
+    },
+    "runtime_contract": {
+      "catalog_workflows": 13,
+      "api_workflows": 13,
+      "reference_plans": 13,
+      "example_candidates": 39,
+      "example_evidence": 39,
+      "doctor_required_failures": 0,
+      "bootstrap_status": "succeeded",
+      "native_tools": 31,
+      "python_distributions": 42
+    }
+  },
+  "anonymous_registry_verification": {
+    "interactive_login_or_personal_access_token_required": false,
+    "tags_list": [
+      "0.1.1",
+      "latest",
+      "sha-7fddfe0296b02701ec07c342c9007803c6482f99"
+    ],
+    "manifest_head_checks": [
+      {
+        "tag": "0.1.1",
+        "http_status": 200,
+        "docker_content_digest": "sha256:82d349f93ad6c94c422a3a5310e553c0fc3900ee060fb0f8299fc98a3081eba1"
+      },
+      {
+        "tag": "latest",
+        "http_status": 200,
+        "docker_content_digest": "sha256:82d349f93ad6c94c422a3a5310e553c0fc3900ee060fb0f8299fc98a3081eba1"
+      },
+      {
+        "tag": "sha-7fddfe0296b02701ec07c342c9007803c6482f99",
+        "http_status": 200,
+        "docker_content_digest": "sha256:82d349f93ad6c94c422a3a5310e553c0fc3900ee060fb0f8299fc98a3081eba1"
+      }
+    ],
+    "docker_buildx_imagetools_inspect": {
+      "empty_docker_config": true,
+      "exit_code": 0,
+      "media_type": "application/vnd.oci.image.index.v1+json",
+      "digest": "sha256:82d349f93ad6c94c422a3a5310e553c0fc3900ee060fb0f8299fc98a3081eba1"
+    },
+    "publication_receipt": {
+      "path": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-assets-20261226/publication-51926175850/release/image-release.json",
+      "sha256": "f8381a3f093160b34551397292db10907bc977448ae2181d7c3649fa6bfbe17c"
+    }
+  },
+  "public_pull_attempt": {
+    "command": "DOCKER_CONFIG=<empty temporary directory> docker pull ghcr.io/quasimodooooo/glycornascout:0.1.1",
+    "exit_code": 130,
+    "interrupted": true,
+    "remote_process_group_terminated": 792082,
+    "wall_seconds": 567.85,
+    "max_rss_kib": 24788,
+    "layers_seen": 16,
+    "layers_completed": 6,
+    "result": "Anonymous registry discovery and manifest inspection succeeded. The full direct public pull completed 6 of 16 layers in 9:27.85 and was interrupted to avoid an unbounded transfer; no published image was added to the local Docker tag list.",
+    "evidence": {
+      "root": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-assets-20261226/public-pull-51926175850",
+      "files": [
+        "environment.txt",
+        "started-at.txt",
+        "disk-before.txt",
+        "pull.log",
+        "pull.stderr",
+        "time.txt"
+      ]
+    }
+  },
+  "retained_local_images": {
+    "clean_build": {
+      "tag": "glycornascout:0.1.1-local-20261226",
+      "image_id": "sha256:ebbd0024d3ba4930c8497d3140a9a7c2c304ee417f3573f91b4a690ba57a1216",
+      "content_size_bytes": 5904235383
+    },
+    "final_verified_build": {
+      "tag": "glycornascout:0.1.1-local-20261226-r6b",
+      "image_id": "sha256:df7cf0eb50857c9da52f42cb620fadfbde94d1c2597df069d588527ad6297dd3",
+      "content_size_bytes": 5904235444
+    },
+    "docker_images_total": "46 total, 47.7GB",
+    "docker_build_cache": "35.71GB",
+    "published_ghcr_tag_present_locally": false,
+    "cleanup_performed": false
+  },
+  "resources_at_closeout": {
+    "host_load": [
+      2.46,
+      2.46,
+      2.86
+    ],
+    "memory_total": "881Gi",
+    "memory_available": "559Gi",
+    "mnt_raid_size": "22T",
+    "mnt_raid_used": "20T",
+    "mnt_raid_available": "1.6T",
+    "root_filesystem_available": "148G",
+    "container_process_remaining": false
+  },
+  "retained_evidence": {
+    "assets_root": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-assets-20261226",
+    "publication_artifacts": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-assets-20261226/publication-51926175850",
+    "runtime_acceptance": "/mnt/raid/wutian/project/GlycoRNA_webserver/tmp/glycornascout-docker-assets-20261226/runtime-acceptance-r6b",
+    "local_image_receipts": "audit-receipts/ghcr-image-preflight-v0.1.1-20261226.{json,md}"
+  },
+  "boundaries": {
+    "python_release_or_release_assets_changed": false,
+    "python_tag_v0_1_0_or_v0_1_1_changed": false,
+    "docker_git_tag_changed": false,
+    "remote_main_changed": false,
+    "github_pages_changed": false,
+    "formal_web_service_modified": false,
+    "mongodb_modified": false,
+    "production_references_modified": false,
+    "pypi_testpypi_or_bioconda_published": false,
+    "fastq_or_reference_download_run": false,
+    "scientific_workflow_rerun": false
+  },
+  "remaining_items": [
+    "The Docker Git tag docker-v0.1.1 remains on 680fc91. The published image and all three GHCR tags bind the verified fixed workflow commit 7fddfe0.",
+    "A complete anonymous docker pull was not finished on zhenglab because direct layer transfer completed 6 of 16 layers in 9:27.85. Anonymous registry tag discovery, manifest HEAD checks, and buildx imagetools inspect all succeeded.",
+    "The retained local images and BuildKit cache were not removed."
+  ]
+}
