@@ -13,13 +13,13 @@
 发布 wheel 的平台标签为 `py3-none-manylinux_2_39_x86_64`，因此 `pip` 会在
 执行原生工具前拒绝不受支持的主机。
 
-package 不依赖 GlycoRNA_webserver、GlycoRNA_pipeline、MongoDB 或 Web
-应用运行时。wheel 内含固定版本的原生流程运行时、Python 源码、12 套文献流程与
-General Pipeline 的公开目录，以及随包辅助二进制。
+package 独立于 GlycoRNA_webserver、GlycoRNA_pipeline、MongoDB 和 Web 应用运行。
+wheel 内含固定版本的原生流程运行时、Python 源码、12 套文献流程与 General Pipeline
+的公开目录，以及随包辅助二进制。
 
 ## 安装当前正式版本
 
-GitHub Releases 是正式安装渠道，提供版本化 wheel、source distribution、`SHA256SUMS` 以及绑定源码提交的发布回执。PyPI 与 TestPyPI 不是本项目的发布目标。
+GitHub Releases 是正式安装渠道，提供版本化 wheel、source distribution、`SHA256SUMS` 以及绑定源码提交的发布回执。
 
 当前正式版本为 `v0.1.1`。从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载资产，校验后安装 wheel：
 
@@ -45,8 +45,7 @@ glycornascout catalog --json
 
 当前 catalog 包含 13 个公开流程，其中包括 `General Pipeline`。
 
-CISBP-RNA 2.00 motif 库是可选外部资源，不随 wheel 或 sdist 分发。如需使用
-AME 或 FIMO，请从官方
+CISBP-RNA 2.00 motif 库是可选外部资源。如需使用 AME 或 FIMO，请从官方
 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
 下载 Build 2.00 的 RBP info 与 PWMs，并在本地准备：
 
@@ -54,8 +53,8 @@ AME 或 FIMO，请从官方
 glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
 ```
 
-来源可以是官方合并 ZIP 或其解压目录。准备缓存按内容寻址，损坏或失败不会覆盖
-已有有效库。仅运行 STREME 时传入 `--motif-methods streme`，不需要库。优先级、
+来源可以是官方合并 ZIP 或其解压目录。准备缓存按内容寻址，损坏或失败时保留
+已有有效库。仅运行 STREME 时传入 `--motif-methods streme`，无需库。优先级、
 Python API 和离线用法见[下游工具](tools.md)。
 
 ## 准备原生工具
@@ -103,7 +102,7 @@ glycornascout bootstrap --json
 glycornascout bootstrap --write-script bootstrap.sh
 ```
 
-`--write-script` 不会执行计划。复核命令后，可运行 `bash bootstrap.sh`。
+`--write-script` 只生成供复核的 `bootstrap.sh`。命令确认后，运行 `bash bootstrap.sh`。
 
 ## 重复执行与恢复
 
@@ -113,7 +112,7 @@ glycornascout bootstrap --write-script bootstrap.sh
 glycornascout bootstrap --execute
 ```
 
-已有环境会原地更新。成功重复执行不会创建第二套环境。
+已有环境会原地更新。重复执行 bootstrap 会更新同一套环境。
 
 当全部必需环境已经完整时，可离线复用：
 
@@ -122,17 +121,17 @@ glycornascout bootstrap --offline --execute
 glycornascout doctor --json
 ```
 
-prefix 完整时，离线 bootstrap 不调用求解器。缺少 package 时 fail-closed，
-不会把不完整 prefix 与当前 Python 环境静默混用。
+离线 bootstrap 复用已验证 prefix，不调用求解器，也不访问网络。若缺少 package，
+请先联网重新执行 bootstrap，再使用离线模式。
 
 `doctor` 可区分 Python import 缺失、随包运行时问题、原生工具缺失和
 bootstrap receipt 不完整。每个失败的必要项都包含修复指引。可选
-`motif_resources` 行报告 CISBP-RNA 库是否已准备，缺失不会使核心 doctor 检查失败。
+`motif_resources` 行单独报告 CISBP-RNA motif 库的准备状态，与必需的环境检查分开。
 
 当 `GLYCORNASCOUT_TOOL_PREFIX` 内存在 `bin/python` 时，运行时发现会默认把原生
 Python 解释器绑定到同一 prefix；只有显式设置 `GLYCORNASCOUT_PYTHON` 才会覆盖。
-`doctor` 会实际运行该解释器并检查 `RNA` module，避免 wheel 进程与另一版本的
-原生 module 静默混用。
+`doctor` 会实际运行该解释器并检查 `RNA` module，确保 wheel 进程与原生 module
+使用兼容的 Python 版本。
 
 ## 运行时缓存
 
@@ -143,7 +142,7 @@ Python 解释器绑定到同一 prefix；只有显式设置 `GLYCORNASCOUT_PYTHO
 3. `~/.cache/glycornascout`
 
 运行时缓存以 wheel 内 manifest 为内容寻址依据。删除未完成缓存是安全的；下一次操作
-会重新物化并校验。不要手工修改已完成缓存中的文件。
+会重新物化并校验。完成后请保持缓存文件不变。
 
 ## 可选环境变量
 

@@ -8,10 +8,9 @@ from glycornascout import GlycoRNAScout
 client = GlycoRNAScout()
 ```
 
-The default client resolves the runtime bundled in the wheel. It does not need
-a Web application checkout or pipeline path. Passing a `RuntimePaths` object or
-an external development root remains available for package development, but it
-is not part of the third-party installation workflow.
+The default client resolves the runtime bundled in the wheel. `RuntimePaths`
+and an external development root remain available for package development;
+third-party installations use the bundled runtime.
 
 ## Packaged example
 
@@ -23,8 +22,8 @@ repository = client.results(root)
 assert len(repository.candidates()) == 39
 ```
 
-The destination must be new or empty. This operation does not discover the
-native runtime, access the network or start a subprocess.
+Use a new or empty destination. The operation runs from wheel files without
+native runtime discovery, network access or a subprocess.
 
 ## Identify
 
@@ -48,8 +47,8 @@ otherwise identical.
 
 ## Reference planning
 
-`reference_plan()` writes only `config.json` and `effective.json`. It does not
-discover a runtime, access the network or write a source template.
+`reference_plan()` writes only `config.json` and `effective.json`, with no
+runtime discovery, network access or source-template generation.
 
 ```python
 plan = client.reference_plan(
@@ -97,7 +96,7 @@ receipt = client.reference_build(
 ```
 
 Offline mode verifies the local source identity and checksum. A cache miss
-raises `ReferenceError`; it never falls back to the network.
+raises `ReferenceError` without making a network request.
 
 Fixed method sources follow the same `allow_network` policy. For human
 `GlycoRNA RT-stop mapping`, an offline rebuild requires the bundled viral
@@ -112,12 +111,10 @@ before reusing or rebuilding from the cache.
 
 ## Motif library preparation
 
-AME and FIMO require an optional CISBP-RNA 2.00 motif library. The package
-does not bundle or download CISBP-RNA data. Obtain RBP info and PFMs for Build
-2.00 from the official
+AME and FIMO use an optional CISBP-RNA 2.00 motif library. Prepare it locally
+from Build 2.00 RBP info and PFMs obtained from the official
 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page
-and prepare the local species cache from the merged ZIP or its extracted
-directory:
+using the merged ZIP or its extracted directory:
 
 ```python
 from glycornascout import GlycoRNAScout
@@ -136,13 +133,13 @@ metadata motif count, usable non-empty motifs, skipped empty PWM entries,
 source identity, content SHA-256 and prepared path.
 
 The prepared cache is content-addressed and isolated by species and release.
-Invalid input or a failed write leaves an existing valid library intact.
+Invalid input or a failed write preserves any existing valid library.
 `motif()` resolves libraries in this order: explicit `resource_directory`,
-prepared species cache, then an optional local runtime directory.
+prepared species cache, then an optional local runtime directory. An invalid
+explicit directory raises an error and is not replaced by another library.
 AME/FIMO raise `ToolError` with a `motif-library prepare` remediation when a
 required library is missing or invalid, before creating the Motif output
-directory. `methods=("streme",)` is sufficient for library-free STREME-only
-analysis:
+directory. `methods=("streme",)` runs library-free STREME-only analysis:
 
 ```python
 streme_plan = client.motif(
@@ -159,8 +156,8 @@ streme_plan = client.motif(
 ## Export and tools
 
 `export()`, `blast()`, `secondary_structure()` and `motif()` accept
-`execute=False` and `plan_dir=...`. In planning mode they write only the two
-plan JSON files and return a JSON-safe summary.
+`execute=False` and `plan_dir=...`. In planning mode they write the two plan
+JSON files and return a JSON-safe summary.
 
 ### Export
 
@@ -231,7 +228,7 @@ rna_plan = client.motif(
 )
 ```
 
-Site and RNA input forms are mutually exclusive. The RNA executor performs
+Provide either site inputs or RNA inputs. The RNA executor performs
 exact-sequence deduplication within each group and requires at least five
 distinct sequences per group.
 
@@ -296,8 +293,9 @@ receipt = client.validate_bootstrap("~/.local/share/glycornascout")
 ```
 
 Set `offline=True` only when all three environments already have `conda-meta`
-records and the bootstrap receipt validates. Offline mode never falls back to
-host tools or network installation.
+records and the bootstrap receipt validates. Offline mode uses those verified
+environments and installed packages; a missing package requires online
+bootstrap.
 
 ## Public models and implementations
 

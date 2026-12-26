@@ -14,16 +14,15 @@
 The release artifact is tagged `py3-none-manylinux_2_39_x86_64`. `pip` therefore
 rejects unsupported platforms before native tool execution.
 
-The package does not require GlycoRNA_webserver, GlycoRNA_pipeline, MongoDB or
-the Web application runtime. The wheel contains the pinned native workflow
-runtime, its Python sources, the public catalog of twelve literature workflows
-plus General Pipeline, and packaged helper binaries.
+The package runs independently of GlycoRNA_webserver, GlycoRNA_pipeline,
+MongoDB and the Web application runtime. The wheel contains the pinned native
+workflow runtime, its Python sources, the public catalog of twelve literature
+workflows plus General Pipeline, and packaged helper binaries.
 
 ## Install the current release
 
 GitHub Releases is the official installation channel. It provides the versioned
 wheel, source distribution, `SHA256SUMS`, and source-bound release receipt.
-PyPI and TestPyPI are not publication targets.
 
 The current official release is `v0.1.1`. Download its assets from
 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
@@ -56,9 +55,8 @@ glycornascout catalog --json
 
 The current catalog contains 13 public workflows, including `General Pipeline`.
 
-CISBP-RNA 2.00 motif libraries are optional external resources and are not
-shipped in the wheel or sdist. To use AME or FIMO, download Build 2.00 RBP info
-and PWMs from the official
+CISBP-RNA 2.00 motif libraries are optional external resources. To use AME or
+FIMO, download Build 2.00 RBP info and PWMs from the official
 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page
 and prepare the library locally:
 
@@ -67,8 +65,8 @@ glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-
 ```
 
 The source can be the official merged ZIP or its extracted directory. The
-prepared cache is content-addressed and failures do not replace a valid
-existing library. STREME-only motif analysis runs without a library by passing
+prepared cache is content-addressed and invalid input or a failed write
+preserves an existing valid library. STREME-only motif analysis runs without a library by passing
 `--motif-methods streme`. See [Tools](tools.md) for precedence, API use, and
 offline handling.
 
@@ -95,8 +93,8 @@ runtime dependency solve and pins every Conda package URL. The packaged
 custom YAML or explicit lock.
 
 Bootstrap lifecycle metadata is kept in a hidden sibling directory named after
-the prefix, rather than inside the Conda environment root. This keeps a new
-prefix acceptable to every supported solver and leaves `conda-meta` under the
+the prefix, outside the Conda environment root. This keeps a new prefix
+acceptable to every supported solver and leaves `conda-meta` under the
 ownership of Conda.
 
 To choose another location, set `GLYCORNASCOUT_TOOL_PREFIX` consistently for
@@ -122,8 +120,8 @@ glycornascout bootstrap --json
 glycornascout bootstrap --write-script bootstrap.sh
 ```
 
-`--write-script` does not execute the plan. Run `bash bootstrap.sh` when the
-reviewed commands are acceptable.
+`--write-script` writes `bootstrap.sh` for review. Run `bash bootstrap.sh` when
+the commands are acceptable.
 
 ## Reuse or recover
 
@@ -133,8 +131,8 @@ Repeat the bootstrap after an interrupted download:
 glycornascout bootstrap --execute
 ```
 
-An existing environment is updated in place. A successful repeat does not
-create a second environment.
+An existing environment is updated in place. Repeating bootstrap updates that
+environment.
 
 When every required environment is already complete, use offline reuse:
 
@@ -143,21 +141,21 @@ glycornascout bootstrap --offline --execute
 glycornascout doctor --json
 ```
 
-Offline bootstrap does not invoke a solver when the prefix is complete. If a
-package is missing, it fails closed rather than silently mixing an incomplete
-prefix with the active Python environment.
+Offline bootstrap reuses the verified prefix without invoking a solver or
+network access. If a package is missing, reconnect and run the online bootstrap
+before offline reuse.
 
 Use `doctor` to distinguish missing Python imports, bundled-runtime problems,
 missing native tools and incomplete bootstrap receipts. Each failed required
 row includes a remediation string. The optional `motif_resources` row reports
-whether CISBP-RNA libraries are prepared and does not make the core doctor
-check fail when absent.
+CISBP-RNA motif-library readiness separately from the required environment
+checks.
 
 When `GLYCORNASCOUT_TOOL_PREFIX` contains `bin/python`, runtime discovery binds
 the native Python executable to that same prefix unless
 `GLYCORNASCOUT_PYTHON` explicitly overrides it. `doctor` runs that interpreter
-and verifies the `RNA` module, so a wheel process running under another Python
-version cannot silently mix incompatible native modules.
+and verifies the `RNA` module, ensuring the wheel process and native modules use
+compatible Python versions.
 
 ## Runtime cache
 
@@ -169,7 +167,7 @@ The packaged workflow runtime is materialized below the first writable setting:
 
 The runtime cache is content-addressed by the manifest shipped in the wheel.
 Deleting an incomplete cache is safe; the next operation materializes and
-verifies it again. Do not edit files inside a completed cache.
+verifies it again. Keep completed cache files unchanged.
 
 ## Optional environment variables
 

@@ -20,14 +20,14 @@ General Pipeline。12 套文献流程对 7 个登记核心物种均具有可执�
 | Arabidopsis | TAIR10 |
 
 General Pipeline 另外支持非核心物种的 custom 与 auto-build 参考；其 prepared 模式
-仍限于 7 个登记核心物种。实际执行还需要成功下载来源、完成编译，并通过 `doctor`
+支持 7 个登记核心物种。实际执行还需要成功下载来源、完成编译，并通过 `doctor`
 检查所需原生工具。
 
 对于 `GlycoRNA RT-stop mapping` 的 `human` 任务，核心来源构建会采用固定
 人类 RT-stop 方法合同。公开参考 ZIP 会记录该合同并包含
 `repeat-segments.tsv` 与 `trna-sequences.tsv`，保留 19 类 Repeat 代表及其
 393 nt spacer 排列，以及 354 条成熟 tRNA 成员和 post-CCA 身份规则。
-其他流程及非人类物种不会选择该人类专用 schema。
+其他流程及非人类物种保留各自的参考 schema。
 
 非核心物种：
 
@@ -54,7 +54,7 @@ YAML。早期阶段三的安装态内置 HTTP 冷启动在 RNAcentral 人类序�
 候选，覆盖 10 个 RNA 类型。另一次安装态 HTTP 恢复评估从空来源缓存启动，跨两个
 进程完成全部 13 个来源下载，对人类 RNAcentral FASTA 自动续传；最终 wheel 随后
 禁网复用全部 13 个已校验来源并编译 GRCh38.p14。精确计数与耗时见下方“安装态 HTTP
-恢复实测”；该 HTTP 恢复评估未重新执行 FASTQ 分析。
+恢复实测”；H9 FASTQ 分析作为独立验收保留。
 
 ## Web 已准备的 Prepared 参考
 
@@ -63,10 +63,9 @@ reference:
   mode: prepared
 ```
 
-使用 7 个已登记核心物种之一。package 会读取 wheel 内的冻结流程注册表，但不
-携带外部参考载荷本身。该模式只适用于原 Web 应用已经准备好匹配参考的部署环境。
-在干净第三方环境中，随包运行时会以可操作的错误拒绝，并提示改用 `auto-build`
-或本地 `custom` root/bundle。
+使用 7 个已登记核心物种之一。wheel 包含冻结流程注册表；该模式读取原 Web 应用
+已经准备好并暂存的匹配参考。在独立干净环境中，运行时会返回可操作的错误，并提示
+改用 `auto-build` 或本地 `custom` root/bundle。
 
 ## 自定义参考来源
 
@@ -91,10 +90,9 @@ reference:
 
 `root` 与 `bundle`/`zip` 必须且只能提供一个。运行前请把文档中的
 占位路径替换为实际存在的本地路径；目录或 ZIP 必须符合选定流程的
-source-only 合同。不能把包含 `built/` 索引、`validated-reference.json`、
-下载中间文件或其他额外内容的构建结果目录用作 `root`。Auto Build 生成的
-`public-reference.zip` 应通过 `bundle` 使用，或只把合同要求的角色文件重新整理为
-source-only root。
+source-only 合同。包含 `built/` 索引、`validated-reference.json`、下载中间文件或
+其他额外内容的构建结果应使用 `bundle`：把生成的 `public-reference.zip` 作为
+`bundle` 传入，或只把合同要求的角色文件重新整理为 source-only root。
 
 ## 规划与执行阶段
 
@@ -108,12 +106,12 @@ glycornascout reference \
 ```
 
 它只在 `<out>/plan` 或 `--plan-dir` 指定目录写入 `config.json` 和
-`effective.json`。规划阶段不发现原生运行时、不访问网络、不写来源模板、
-不下载文件、不解包 ZIP，也不构建索引。
+`effective.json`。运行时发现、网络访问、来源模板输出、下载、ZIP 解包和索引构建
+都在正式执行阶段进行。
 
 `--write-template`、`--download` 和 `--build` 会进入执行阶段。
 `--write-template` 将已解析来源模板写入指定路径；相对路径按当前工作目录解析。
-`--dry-run` 保持纯规划行为，不能与任何动作参数组合。
+`--dry-run` 保持规划行为；与动作参数组合时会被拒绝。
 `--download` 与 `--build` 互斥，`--build` 已包含所需来源下载。
 
 ### 离线规划与构建
@@ -134,7 +132,7 @@ glycornascout reference \
 - 禁止远程物种解析；
 - 要求 `--spec` 或常规文件 `<out>/auto-build.yml`；
 - 只接受来源身份和实测 checksum 仍与计划一致的来源缓存；
-- 缓存缺失时直接失败，不会回退为在线请求。
+- 只使用经过校验的完整缓存条目；缓存缺失时会在任何网络请求前停止。
 
 如果尚未写入来源计划，请先在有网络时准备：
 
@@ -199,7 +197,7 @@ FASTA 已随包携带。Dfam 4.0 的 `Dfam-curated_only-1.embl.gz`
 
 除可重试状态外的 HTTP 4xx 会立即失败。传输失败会保留断点与重试诊断。完整字节数
 和锁定 SHA-256 均在原子发布已验证文件及其来源记录前核对；checksum 不一致会删除
-该断点，绝不交给编译器。
+该断点，不进入编译。
 
 ### 安装态 HTTP 恢复实测
 
@@ -219,11 +217,11 @@ SHA-256 均与参考基线一致（退出码 0，`20:10.19`）。
 `--download --offline`，13 个已验证来源全部禁网复用，且最终尝试均成功。
 `reference --build --offline` 在 `19:02.03` 内以退出码 0 编译 GRCh38.p14 参考，
 最大 RSS 为 `1,844,140 KiB`，16 个参考角色的摘要全部与已验收的 Human 基线一致。
-这是独立的离线复验，不是第二次全量下载，也不是重跑此前的 H9 FASTQ 分析。
+该离线复验复用已完成的下载缓存；此前的 H9 FASTQ 分析作为独立验收保留。
 
 此前收据保留其原始验收范围。当前包把 Dfam 4.0 固定方法源纳入显式合同：断网主机
-须先通过在线 `--download` 或已校验的方法源缓存准备该文件；缺失时 `--offline`
-会明确失败，绝不隐式下载。
+须先通过在线 `--download` 或已校验的方法源缓存准备该文件；`--offline` 要求该
+条目已存在，缺失时在编译前停止。
 
 ### 跨目录复用来源缓存
 
@@ -256,7 +254,7 @@ glycornascout reference \
 每个缓存文件必须同时匹配 provenance 与锁定 SHA-256。锁文件缺失、provenance
 缺失、多出来源或任意字节变化都会在网络访问及原生编译前停止。新构建目录会生成
 自己的 `source-download.json`、`reference-build.json` 和
-`public-reference.zip`，不会改写待复用的来源目录。
+`public-reference.zip`，待复用的来源目录保持不变。
 
 对于 rPAL-seq，这是跨主机迁移已验证 RNAcentral 页面归档的受支持方式。七份公开
 快照继续位于 Pages 的
@@ -306,12 +304,11 @@ glycornascout reference \
 该命令下载声明的原始来源，并写入可供任务使用的 `public-reference.zip`。Rfam 家族角色按完整 accession 文件集规划。RNAcentral 页面查询在编译前展开到全部页面。下载角色映射和来源回执保留在 auto-build 输出目录。
 
 rPAL-seq 的自动 RNAcentral 查询使用与 WebServer 一致的注释字段。冷启动时，
-package 从项目 GitHub Pages 下载带版本的不可变 gzip 快照，不直接请求可变的
-EBI 页面。package 在解压前核对归档大小与 SHA-256，随后校验 schema、物种类别、
-页数、记录数、ID 唯一性以及每页 canonical checksum。坏归档、物种不符、页数或
-记录数不一致、任一校验值不符都会在编译前 fail-closed。设置
-`allow_network: false` 时只复用通过同一套验签流程的缓存；缓存缺失或损坏会直接
-失败，且不会发起 HTTP 请求。
+package 从项目 GitHub Pages 下载带版本的不可变 gzip 快照。package 在解压前核对
+归档大小与 SHA-256，随后校验 schema、物种类别、页数、记录数、ID 唯一性以及每页
+canonical checksum。坏归档、物种不符、页数或记录数不一致、任一校验值不符都会在
+编译前被拒绝。设置 `allow_network: false` 时只使用通过同一套验签流程的缓存；
+缓存缺失或损坏会在任何 HTTP 请求前停止。
 
 首次完成非核心 Ensembl 下载时也会写入 `auto-build.lock.yml`。请将该锁与
 `auto-build.yml`、`source/` 一并保留。空缓存随后可依据 release 固定的 Ensembl
@@ -323,8 +320,8 @@ URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替
 ## 仅支持 Ensembl 的非核心流程
 
 `reference` 可为非核心物种准备参考包。参考准备和科学流程接受是两个独立检查：
-选定流程必须消费编译器产出的角色，绑定 assembly 必须保持显式。package 不会在
-自定义 profile 被拒绝时替换成核心组装。
+选定流程必须消费编译器产出的角色，绑定 assembly 必须保持显式。编译器把每个角色
+绑定到解析得到的自定义 assembly，并在冲突时报告错误。
 
 以下流程可以自动解析非核心物种的科学名或 Ensembl species slug：
 
@@ -338,9 +335,8 @@ URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替
 | GalNAz-ONT glycoRNA profiling | genome、GTF、cDNA、ncRNA | genome、transcripts、tx2gene |
 
 解析器在计划中记录官方科学名、assembly、assembly accession、Ensembl release 和
-taxonomy ID。编译直接使用这些元数据，不从 FTP 文件名推断。General Pipeline 从同一
-release 与 assembly 构建全部五个来源角色，其中包括供结果注释和导出使用的整库
-`rna_coordinates` 侧表。
+taxonomy ID。编译直接使用这些元数据。General Pipeline 从同一 release 与 assembly
+构建全部五个来源角色，其中包括供结果注释和导出使用的整库 `rna_coordinates` 侧表。
 
 ```bash
 glycornascout reference \
@@ -352,9 +348,11 @@ glycornascout reference \
 
 未知物种或缺少 Ensembl 来源时返回可操作的错误。GlycoRNA RT-stop mapping、rPAL-seq、Large-EV glycoRNA profiling 和 VEGF-A165 RNA capture 等跨数据库流程使用显式来源 YAML。
 
-离线复用时，请传入 `--spec <out>/auto-build.yml`。没有保存该元数据时，
-非核心 Ensembl 计划无法离线重建，因为规范 assembly、accession、release 和来源文件名
-均来自 Ensembl。
+离线复用时，请传入 `--spec <out>/auto-build.yml`。保存的计划保留
+Ensembl 解析得到的规范 assembly、accession、release、来源文件名和 provider 元数据。
+请同时保留 `auto-build.lock.yml`。重新载入会恢复科学名、规范物种键和
+`builder: ensembl` 元数据；若 `species`、`scientific_name` 与 `ensembl_slug`
+互相矛盾，会在下载或编译前失败。
 
 ## 物种解析
 
@@ -376,7 +374,9 @@ HRP-seq、AMOUR、SCOOPS-seq、GalNAz-ONT glycoRNA profiling 和 General Pipelin
 
 ## 显式来源 YAML
 
-核心物种使用原始数据库来源时，显式 YAML 的组装版本必须与该物种的来源合同一致。分析默认采用参考 ZIP 的组装版本；如填写 `reference.assembly`，它用于检查一致性，不会覆盖 ZIP 的版本。
+核心物种使用原始数据库来源时，显式 YAML 的组装版本必须与该物种的来源合同一致，
+并且与来源 ZIP 记录的组装版本一致。填写 `reference.assembly` 时，其值必须与 ZIP
+中的组装版本相同。
 
 显式来源列表可在 `source__rfam-family-fastas` 角色使用合并的 `Rfam.fa.gz`，在 `source__rnacentral-metadata-pages` 角色使用合并的 `RNAcentral.json.gz`。合并文件与对应角色的拆分原件二选一。单个本地文件或 URL 可填写 `sha256`，初次获取和复用缓存时均会核对。
 
@@ -461,7 +461,8 @@ package 在下载前校验角色完整性，在生成的 manifest 中记录每�
 
 `glycornascout reference --write-template` 为选定流程生成准确的角色名、格式和文件名。
 
-需要 `rna_coordinates` 的流程须提供覆盖所选参考整库的侧表，并保留参考角色和坐标系。没有直接基因组映射时，记录具体原因，不补造基因组位置。
+需要 `rna_coordinates` 的流程须提供覆盖所选参考整库的侧表，并保留参考角色和坐标系。
+没有直接基因组映射时，记录其坐标体系和具体的缺失位置原因。
 
 ## 流程角色、文件与坐标
 
@@ -479,17 +480,15 @@ glycornascout reference \
 格式、provider、release 与 assembly 字段。保持 `source_id` 稳定，并匹配声明的
 `role` 与 `format`。缺少角色或多出来源都会在编译前被拒绝。
 
-来源 YAML、基因组 FASTA、GTF 或 RNA 注释以及坐标侧表中的 assembly 身份必须一致。
-package 不会根据文件名推断另一个 assembly，也不会在自定义 assembly 冲突时替换为核心
-assembly。FASTA 记录 ID 必须能够连接对应注释与坐标行。General Pipeline 的整库必须在
-`transcripts`、`transcript_family`、`rna_metadata`、`rna_coordinates` 和
+来源 YAML、基因组 FASTA、GTF 或 RNA 注释以及坐标侧表中的 assembly 身份必须一致；
+冲突会被拒绝。FASTA 记录 ID 必须能够连接对应注释与坐标行。General Pipeline 的整库
+必须在 `transcripts`、`transcript_family`、`rna_metadata`、`rna_coordinates` 和
 `rna_catalog` 之间一致；MERR HRP-seq 的 genome FASTA 序列 ID 必须与 GTF 序列 ID
 一致。
 
 基因组坐标使用 0-based half-open `[start, end)` 区间，并保留序列 ID 与链方向。RNA
-参考坐标与基因组坐标分开保留。`rna_coordinates` 覆盖所选参考的完整整库，而不是只包含
-样本命中的基因。没有直接来源映射的记录保留明确的坐标体系和缺失位置原因；package
-不会通过序列相似性补造基因组位置。
+参考坐标与基因组坐标分开保留。`rna_coordinates` 覆盖所选参考的完整整库，包括样本中
+未出现的记录。没有直接来源映射的记录保留明确的坐标体系和缺失位置原因。
 
 缺少物种元数据或来源角色时，会抛出 `SpeciesResolutionError`、
 `MissingReferenceRolesError`、`ReferenceProviderUnavailableError` 或
@@ -603,7 +602,7 @@ tRNA 序列和 post-CCA 身份规则。
 来源 YAML，产出 11,927 条公开 RT-stop 位点候选。内置 HTTP 下载路径另行评估：
 首个进程在 Rfam TLS 重试期间退出，第二个进程沿同一持久缓存完成全部 13 个来源，
 最终 wheel 禁网复用这些已验证来源并编译 GRCh38.p14。“安装态 HTTP 恢复实测”给出
-精确计数与耗时；HTTP 恢复未重跑 FASTQ 分析。
+精确计数与耗时；FASTQ 分析作为独立验收保留。
 
 恢复时保留同一 release 的 13 个已校验官方原始文件，在显式来源 YAML 的 `sources`
 列表中为每个角色设置 `provider: local` 与
@@ -613,8 +612,7 @@ tRNA 序列和 post-CCA 身份规则。
 官方 URL 仅作为来源记录，只有在启用网络或已有通过校验的缓存时才用于获取文件。
 随后仍通过正常 `identify` 入口完成本地文件校验、参考编译与绑定，并执行 FASTQ
 分析。已验证的恢复运行完成了 H9 全部四个 run，生成 11,927 条公开 RT-stop 位点
-候选，覆盖 10 个 RNA 类型。本地来源 YAML 仍是受支持的离线恢复路径，不替代原生
-编译器。
+候选，覆盖 10 个 RNA 类型。本地来源 YAML 向同一原生编译器提供输入。
 
 ### Dog General Pipeline：Ensembl 自动构建
 

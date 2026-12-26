@@ -19,9 +19,9 @@
 
 ## 选择规则
 
-1. 按捕获方法选择流程，不只按测序平台。
+1. 同时按捕获方法和测序平台选择流程。
 2. 保留原生条件和匹配对照。
-3. 仅当实验支持 RT-stop 位点证据时使用 GlycoRNA RT-stop mapping。
+3. 实验包含 RT-stop 位点证据时，选择 GlycoRNA RT-stop mapping。
 4. 使用 RNA 级流程获得 gene、transcript 或精确序列证据。
 5. 原生方法在 cohort 内归一化或比较时，保持 cohort 分开。
 

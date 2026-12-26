@@ -46,9 +46,9 @@ glycornascout export \
 
 The first command creates a new directory containing
 `analysis/result/candidates.tsv`, `evidence.tsv` and
-`candidate-annotations.json`. The export must contain 39 candidates. This
-exactly exercises the installed wheel's CLI and result reader. The Python API
-uses the same packaged files:
+`candidate-annotations.json`. The export contains 39 candidates. This path
+exercises the installed wheel's CLI and result reader. The Python API uses the
+same packaged files:
 
 ```python
 from glycornascout import GlycoRNAScout
@@ -58,9 +58,8 @@ client.example("quickstart-result-api")
 assert len(client.results("quickstart-result-api").candidates()) == 39
 ```
 
-Continue below for full FASTQ analysis. That path requires the native tools and
-a task-ready reference; it is intentionally separate from the fast package
-verification.
+Continue below for full FASTQ analysis. That path uses the native tools and a
+task-ready reference prepared in the next steps.
 
 ## 3. Select the workflow
 
@@ -90,12 +89,11 @@ connection. It writes `references/mouse-wga/public-reference.zip` and
 `source-download.json`. Later analyses reuse the public ZIP. When the verified
 source cache is complete, rebuild or verify it without network access:
 
-Reusing the ZIP avoids another source download, but each new task still
-materializes the reference and builds its RNA and genome indexes before
-quantification. The published mouse WGA reference contains a 5.65 GB RNA FASTA
-with 432,359 records. A clean end-to-end run on 32 threads took about 2 hours
-55 minutes and produced a 26 GB task directory. Plan for substantial CPU, memory
-and disk use even when the public ZIP is already available.
+Each new task materializes the reference and builds its RNA and genome indexes
+before quantification. The published mouse WGA reference contains a 5.65 GB RNA
+FASTA with 432,359 records. A clean end-to-end run on 32 threads took about
+2 hours 55 minutes and produced a 26 GB task directory. Use these measurements
+to plan CPU, memory and disk space when the public ZIP is already available.
 
 ```bash
 glycornascout reference \
@@ -135,13 +133,13 @@ threads: 8
 execute: true
 ```
 
-The two libraries remain one matched Input/WGA pair. The total-count minimum is
-calculated dynamically from the number of independent libraries; technical
-runs do not increase `N`.
+The two libraries remain one matched Input/WGA pair. The total-count minimum
+uses `N`, the number of independent libraries; technical runs in the same row
+keep the same `N`.
 
-`prepared` is not a wheel-bundled reference. It is reserved for payloads
-already staged by the original Web application. A clean installation should
-use the generated `custom` bundle above or an existing local `custom root`.
+`prepared` uses a reference payload already staged by the original Web
+application. A clean installation uses the generated `custom` bundle above or
+an existing local `custom root`.
 
 ## 6. Materialize a dry-run plan
 
@@ -157,8 +155,8 @@ The command validates the YAML contract and writes:
   effective.json
 ```
 
-It does not read FASTQ content, discover the native runtime or download a
-reference. The effective file records `execute: false`, the public workflow ID,
+FASTQ inspection, runtime discovery and reference download begin during
+execution. The effective file records `execute: false`, the public workflow ID,
 the public species value and the resolved analysis parameters.
 
 ## 7. Execute in the same directory
@@ -167,10 +165,10 @@ the public species value and the resolved analysis parameters.
 glycornascout identify --config analysis.yml
 ```
 
-The same directory can be upgraded from `planned` to executable only when the
-request is otherwise identical. Any changed input, reference, workflow,
-parameter or sample design fails closed and reports the differing JSON fields.
-Use a new output directory for a different analysis.
+The same directory can be upgraded from `planned` to executable when the
+request matches the saved plan. Any changed input, reference, workflow,
+parameter or sample design stops before execution and reports the differing
+JSON fields. Use a new output directory for a different analysis.
 
 The execution phase:
 
@@ -240,8 +238,8 @@ glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-
 ```
 
 The command accepts the official merged ZIP or its extracted directory. For
-STREME-only analysis, pass `--motif-methods streme`; no motif library is
-needed. RNA-level motif analysis:
+STREME-only analysis, pass `--motif-methods streme` and run without a motif
+library. RNA-level motif analysis:
 
 ```bash
 glycornascout tool \
@@ -271,12 +269,11 @@ glycornascout reference \
   --offline
 ```
 
-Offline mode never resolves a species through a remote service, downloads a
-source or checks a remote URL. It requires `--spec` or the existing
-`<out>/auto-build.yml`, and verifies the local source cache before compilation.
-Analysis with `reference.mode: auto-build` and `allow_network: false` follows
-the same fail-closed rule: a complete matching cache may be reused, while a
-cache miss stops before any HTTP request.
+Offline mode resolves species and sources from local files only. Provide
+`--spec` or the existing `<out>/auto-build.yml`; the command verifies the local
+source cache before compilation. Analysis with `reference.mode: auto-build`
+and `allow_network: false` uses the same rule: reuse a complete matching cache,
+and stop before any HTTP request when the cache is incomplete.
 
 For reference mode details, see [Reference auto-build](reference-auto-build.md).
 For failure recovery, see [Troubleshooting](troubleshooting.md).

@@ -21,10 +21,9 @@ evidence unit.
 
 ## Selection rules
 
-1. Match the workflow to the capture method, not only to the sequencing
-   platform.
+1. Match the workflow to both the capture method and the sequencing platform.
 2. Preserve the native conditions and matched controls.
-3. Use GlycoRNA RT-stop mapping only when the experiment supports RT-stop site evidence.
+3. Choose GlycoRNA RT-stop mapping for experiments with RT-stop site evidence.
 4. Use RNA-level workflows for gene, transcript or exact-sequence evidence.
 5. Keep cohorts separate when the native method performs within-cohort
    normalization or comparison.

@@ -49,13 +49,13 @@ native identifiers and values on disk unchanged.
 `identify` and `AnalysisResult` link to the result files under `analysis/public/`.
 Their `configuration` field points to `config.json`, the normalized
 package input. `effective.json` records the resolved settings: `planned` means
-package validation only, and `bound` means the native inputs were bound. Neither
-is a completed-run receipt. A `planned` directory can be upgraded to execution
-with the same `output_dir` when `execute` is the only changed field; any other
-input, reference, workflow, parameter or sample-design change fails closed. A
-`bound` directory can resume the same contract, but only a committed
-`glycornascout-run.json` marks the result as complete. Choose a new
-`output_dir` when the substantive contract changes.
+package validation only, and `bound` means the native inputs were bound. A
+committed `glycornascout-run.json` marks the result as complete. A `planned`
+directory can be upgraded to execution with the same `output_dir` when
+`execute` is the only changed field; any other input, reference, workflow,
+parameter or sample-design change stops before execution. A `bound` directory can resume
+the same contract. Choose a new `output_dir` when the substantive contract
+changes.
 The task-local `config.yaml`, workflow log, compiler manifests and original
 result files retain the native runtime contract for replay. The `native` export
 contains the projected archive. Use it for public sharing, and use the
@@ -140,7 +140,8 @@ glycornascout export \
 migration preserves the previous receipt as
 `.glycornascout-run.pre-relative-paths.json`. A path outside the task directory,
 a missing file, a changed byte, a malformed candidate join or a damaged
-annotation record fails without making the task publicly readable.
+annotation record leaves public reads disabled until the migrated receipt and
+every sealed artifact validate.
 
 A public result directory without a receipt is rejected. Supported compatibility
 paths are explicit: an older receipt without a status field remains readable,

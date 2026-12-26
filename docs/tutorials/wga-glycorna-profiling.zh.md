@@ -1,6 +1,6 @@
 # WGA glycoRNA profiling 完整 FASTQ 教程
 
-本教程使用公开 FASTQ 数据，从待发行 wheel 出发，完成任务本地参考、候选与证据表、注释以及可选的 RNA 级 Motif 分析。全流程只依赖已安装的 wheel、其原生 bootstrap 和公开来源文件。
+本教程使用公开 FASTQ 数据，从已安装 wheel 出发，完成任务本地参考、候选与证据表、注释以及可选的 RNA 级 Motif 分析。全流程使用已安装的 wheel、其原生 bootstrap 和公开来源文件。
 
 ## 公开示例数据
 
@@ -12,7 +12,7 @@
 | pMN Input | SRR27034834 | [SRA](https://www.ncbi.nlm.nih.gov/sra/?term=SRR27034834) |
 | pMN WGA | SRR27034830 | [SRA](https://www.ncbi.nlm.nih.gov/sra/?term=SRR27034830) |
 
-这两个 run 属于同一个匹配来源 cohort，并作为动态 `N=2` 预筛的两个独立文库。不要向这个示例加入无关 cohort。
+这两个 run 属于同一个匹配来源 cohort，并作为动态 `N=2` 预筛的两个独立文库。本示例只使用这两个匹配文库。
 
 ## 1. 安装并准备原生工具
 
@@ -52,7 +52,7 @@ glycornascout reference \
 ```
 
 构建完成后写入 `refs/mouse-wga/public-reference.zip` 和
-`refs/mouse-wga/source-download.json`。公开 ZIP 只包含原始来源文件；比对索引在任务目录内生成，不写入公开参考。
+`refs/mouse-wga/source-download.json`。公开 ZIP 包含 source-only 参考输入；各任务在任务目录内建立比对索引。
 
 在断网条件下复用同一组已验证来源：
 
@@ -65,7 +65,7 @@ glycornascout reference \
   --offline
 ```
 
-若某来源不可用，命令会报告角色和 provider 身份并失败，不会复用其他来源的同名文件。
+若某来源不可用，命令会报告角色和 provider 身份。缓存复用要求来源与 checksum 匹配。
 
 ## 4. 编写分析合同
 
@@ -101,7 +101,7 @@ validate_fastq: true
 execute: true
 ```
 
-`template_role` 把样本绑定到所选 workflow 模板；`condition` 与 `group` 决定匹配的 capture/Input 比较。公开 workflow ID 写入 `effective.json`，内部 engine key 不属于公开合同。
+`template_role` 把样本绑定到所选 workflow 模板；`condition` 与 `group` 决定匹配的 capture/Input 比较。公开 workflow ID 写入 `effective.json`，内部 engine key 保留在引擎内部。
 
 ## 5. 规划、执行与检查
 
@@ -117,7 +117,7 @@ glycornascout identify --config wga-glycorna.yml --dry-run
 glycornascout identify --config wga-glycorna.yml
 ```
 
-执行阶段采用 fail-closed 顺序：
+执行阶段按以下顺序校验：
 
 1. 读取并校验全部样本文件与参考 ZIP；
 2. 在任务目录内物化 source-only 参考；
@@ -156,7 +156,7 @@ results/pMN-wga/
 }
 ```
 
-字段规范见[输出目录](../output-layout.zh.md)。缺少回执或状态不是 `committed` 时，不能把目录视为完整结果。
+字段规范见[输出目录](../output-layout.zh.md)。已提交的运行回执表示结果完整。
 仅当原始输入名称与规范化后的公开物种值不同时，`requested_species` 才保留原始拼写。
 
 ## 6. RNA 级结果的含义
@@ -221,24 +221,22 @@ glycornascout tool \
   --out results/pMN-wga-rna-motif
 ```
 
-输出记录 `mode: "rna"`、完整序列坐标、去重统计、AME 富集、FIMO occurrence、STREME discovery、library 身份和 SHA-256 provenance。显著 Motif 数为 0 是有效的科学结果，不是执行失败。
+输出记录 `mode: "rna"`、完整序列坐标、去重统计、AME 富集、FIMO occurrence、STREME discovery、library 身份和 SHA-256 provenance。显著 Motif 数为 0 时任务正常完成，属于有效的科学结果。
 
 ## 8. 重跑与恢复
 
-只有当合同其他字段完全一致时，才可复用同一目录：
-
-重新执行原始命令。原生执行层会自动给 Snakemake 传入
-`--rerun-incomplete`，不存在额外的公开 rerun 子命令。
+保存的合同完全一致时，可在同一目录重新执行原始命令。原生执行层会自动给
+Snakemake 传入 `--rerun-incomplete`。
 
 ```bash
 glycornascout identify --config wga-glycorna.yml
 ```
 
-若回执为 `failed` 或 `staging`，先检查 `.glycornascout-run-state.json`。不要删除已完成结果，也不要通过编辑 `task-binding.json` 强制重试。输入、参考、workflow、species 或参数发生变化时，应使用新的输出目录。
+若回执为 `failed` 或 `staging`，先检查 `.glycornascout-run-state.json`。请保留已完成结果和已绑定的任务文件。输入、参考、workflow、species 或参数发生变化时，应使用新的输出目录。
 
 ## 9. 科学范围与故障排查
 
-本 workflow 报告精确捕获 RNA 序列相对于匹配 Input 的富集。它不会把富集结果改写成化学证明，也不会套用其他 workflow 的坐标模型。参考必须包含完整的目标文库；任务本地注释失败会明确报告，而不会回退到其他参考。
+本 workflow 使用自己的坐标模型报告精确捕获 RNA 序列相对于匹配 Input 的富集。参考必须包含完整的目标文库；任务本地注释失败会报告错误详情。
 
 常见检查：
 
@@ -246,6 +244,6 @@ glycornascout identify --config wga-glycorna.yml
 - 参考构建报告缺少 role：检查 `auto-build.yml` 和对应来源，补齐后重试；
 - 输出目录已有不同计划：改用新目录；
 - FASTQ 校验失败：确认路径、压缩格式和 read 结构；
-- Motif 组少于五条不同序列：补充有效序列，不降低科学门槛。
+- Motif 组少于五条不同序列：补充有效且不同的序列，达到最低五条。
 
 完整 CLI 与 Python API 签名见[命令行](../cli.zh.md)、[Python API](../python-api.zh.md)和[参考自动构建](../reference-auto-build.zh.md)。

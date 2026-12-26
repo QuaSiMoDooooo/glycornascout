@@ -69,10 +69,9 @@ glycornascout tool \
 
 ## Motif 库准备
 
-CISBP-RNA 2.00 motif 数据是外部资源，不随 wheel 或 sdist 分发。请在官方
-[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
-选择 Build `2.00`，获取 RBP info 与 PFMs，并保留合并 ZIP 或其解压目录。随后在
-本地准备一个物种的库：
+请在官方 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php)
+页面本地准备 CISBP-RNA 2.00 motif 数据：选择 Build `2.00`，获取 RBP info 与
+PFMs，并保留合并 ZIP 或其解压目录。随后在本地准备一个物种的库：
 
 ```bash
 glycornascout motif-library prepare \
@@ -82,16 +81,14 @@ glycornascout motif-library prepare \
 
 `--species` 接受 `human`、`mouse`、`rat`、`zebrafish`、`fruit-fly`、`yeast`
 或 `arabidopsis`。来源必须包含官方 `RBP_Information.txt` 表和 `pwms/` 目录
-（或合并 ZIP 中的等价成员）。空 PWM 文件会记录为跳过条目，不会被当作解析失败；
-返回 JSON 会报告 metadata motif 数、可用 motif 数、跳过的空 PWM 数、来源身份和
-内容身份。
+（或合并 ZIP 中的等价成员）。空 PWM 文件会记录为跳过条目，解析继续；返回 JSON
+会报告 metadata motif 数、可用 motif 数、跳过的空 PWM 数、来源身份和内容身份。
 
 准备过程完全在本地执行并按内容寻址。默认缓存遵循
 `GLYCORNASCOUT_HOME`、`$XDG_CACHE_HOME/glycornascout` 或
 `~/.cache/glycornascout`；`--cache-root` 可覆盖缓存根目录。准备过程在按物种
-加锁后原子写入，因此非法表、损坏或不安全文件以及失败的写入不会替换已有有效库。
-准备完成后，AME/FIMO 分析可离线复用该库；bootstrap 和分析都不会自动下载
-CISBP-RNA。
+加锁后原子写入，因此非法表、损坏或不安全文件以及失败的写入会保留已有有效库。
+完成这项本地准备后，AME 和 FIMO 可离线复用该库。分析读取显式目录或已准备缓存。
 
 AME 和 FIMO 按以下顺序选择库：
 
@@ -99,7 +96,7 @@ AME 和 FIMO 按以下顺序选择库：
 2. 所选物种已准备的 CISBP-RNA 缓存；
 3. 可选的本地运行时资源目录。
 
-显式目录无效时会直接失败，不会回退。仅 STREME 分析不需要任何库：
+工具只使用该显式目录；目录无效时会报错。仅 STREME 分析可直接无库运行：
 
 ```bash
 glycornascout tool \
@@ -133,7 +130,7 @@ glycornascout tool \
 位点级分析需要 bootstrap 提供的 `cd-hit-est`。选择 `ame` 时，即使
 `--motif-methods` 未显式列出 `fimo`，package 也需要 MEME 的 `fimo`
 来生成 AME 位置证据。运行前的 `doctor` 会报告这些依赖，并把已准备的 motif 库
-作为可选 `motif_resources` 行报告；可选库缺失或无效不会使核心 doctor 检查失败。
+作为可选 `motif_resources` 行报告；核心 doctor 退出状态由必需环境项决定。
 
 AME 和 FIMO 需要按上述优先级取得有效的 CISBP-RNA 库。库缺失或无效时，工具会在
 创建 Motif 输出目录前以可操作的 `ToolError` 失败。仅 STREME 分析即使缓存为空且
@@ -152,7 +149,7 @@ motif 打分固定使用 51 nt 窗口，默认方法为 `ame,fimo,streme`。
 
 RNA 级分析比较正向组和对照组的完整 RNA FASTA。每组先按完全相同序列去重，
 去重后至少需要 5 条不同序列。`--workflow`、`--sites`、`--sequences` 和
-`--site-result` 不适用于该模式。
+`--site-result` 在该模式下会被拒绝。
 
 ```bash
 glycornascout tool \

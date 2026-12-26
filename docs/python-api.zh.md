@@ -8,9 +8,8 @@ from glycornascout import GlycoRNAScout
 client = GlycoRNAScout()
 ```
 
-默认客户端会解析 wheel 随包运行时，不需要 Web 应用源码或 pipeline 路径。
-开发 package 时仍可传入 `RuntimePaths` 或外部开发根目录，但第三方安装流程不需要
-这些参数。
+默认客户端会解析 wheel 随包运行时。开发 package 时可传入 `RuntimePaths` 或外部
+开发根目录；第三方安装使用随包运行时。
 
 ## 随包示例
 
@@ -22,7 +21,8 @@ repository = client.results(root)
 assert len(repository.candidates()) == 39
 ```
 
-目标目录必须是新目录或空目录。该操作不发现原生运行时、不访问网络，也不启动子进程。
+目标目录必须是新目录或空目录。该操作直接使用 wheel 内文件，不发现原生运行时，
+不访问网络，也不启动子进程。
 
 ## 鉴定
 
@@ -45,8 +45,8 @@ print(result.report)
 
 ## 参考规划
 
-`reference_plan()` 只写入 `config.json` 和 `effective.json`。它不发现运行时、
-不访问网络，也不写来源模板。
+`reference_plan()` 只写入 `config.json` 和 `effective.json`，不进行运行时发现、
+网络访问或来源模板生成。
 
 ```python
 plan = client.reference_plan(
@@ -94,7 +94,7 @@ receipt = client.reference_build(
 ```
 
 离线模式会校验本地来源身份和 checksum。缓存缺失时抛出 `ReferenceError`，
-不会回退到网络。
+不发起网络请求。
 
 固定方法源遵循同一 `allow_network` 策略。对于人类 `GlycoRNA RT-stop mapping`，
 离线重建需要随包携带的病毒过滤资源以及持久方法源缓存中已校验的 Dfam 4.0 条目；
@@ -107,10 +107,10 @@ receipt = client.reference_build(
 
 ## Motif 库准备
 
-AME 和 FIMO 需要可选的 CISBP-RNA 2.00 motif 库。package 不随包分发，也不会自动
-下载 CISBP-RNA 数据。请从官方
+AME 和 FIMO 使用可选的 CISBP-RNA 2.00 motif 库。请从官方
 [CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
-获取 Build 2.00 的 RBP info 与 PFMs，并从合并 ZIP 或其解压目录准备本地物种缓存：
+获取 Build 2.00 的 RBP info 与 PFMs，再使用合并 ZIP 或其解压目录在本地准备物种
+缓存：
 
 ```python
 from glycornascout import GlycoRNAScout
@@ -127,11 +127,11 @@ receipt = client.prepare_motif_library(
 返回字典包含 metadata motif 数、可用非空 motif 数、跳过的空 PWM 条目、来源身份、
 内容 SHA-256 和准备路径。
 
-准备好的缓存按物种和 release 隔离并使用内容寻址。非法输入或写入失败不会破坏已有
+准备好的缓存按物种和 release 隔离并使用内容寻址。非法输入或写入失败时保留已有
 有效库。`motif()` 按以下顺序解析库：显式 `resource_directory`、已准备物种缓存、
-可选的本地运行时目录。AME/FIMO 在所需库缺失或无效时，会在创建 Motif 输出目录前
-抛出带 `motif-library prepare` 修复提示的 `ToolError`。`methods=("streme",)`
-可运行无需库的纯 STREME 分析：
+可选的本地运行时目录。显式目录无效时会报错，并只使用该目录。AME/FIMO 在所需库
+缺失或无效时，会在创建 Motif 输出目录前抛出带 `motif-library prepare` 修复提示的
+`ToolError`。`methods=("streme",)` 可无库运行纯 STREME 分析：
 
 ```python
 streme_plan = client.motif(
@@ -148,8 +148,8 @@ streme_plan = client.motif(
 ## 导出与工具
 
 `export()`、`blast()`、`secondary_structure()` 和 `motif()` 均接受
-`execute=False` 与 `plan_dir=...`。规划模式只写入两个计划 JSON，并返回
-JSON 安全摘要。
+`execute=False` 与 `plan_dir=...`。规划模式写入两个计划 JSON，并返回 JSON 安全
+摘要。
 
 ### 导出
 
@@ -219,8 +219,8 @@ rna_plan = client.motif(
 )
 ```
 
-位点级与 RNA 级输入形式互斥。RNA 执行器会在每组内按完全相同序列去重，并要求
-每组至少保留 5 条不同序列。
+位点级与 RNA 级输入二选一。RNA 执行器会在每组内按完全相同序列去重，并要求每组
+至少保留 5 条不同序列。
 
 ## 结果
 
@@ -279,7 +279,8 @@ receipt = client.validate_bootstrap("~/.local/share/glycornascout")
 ```
 
 只有三套环境均已有 `conda-meta` 记录且 bootstrap receipt 校验通过时，才可设置
-`offline=True`。离线模式不会回退到宿主工具，也不会联网安装。
+`offline=True`。离线模式只使用这些已验证环境和已安装包；缺少包时需先联网执行
+bootstrap。
 
 ## 公开模型与实现
 

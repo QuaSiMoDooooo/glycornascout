@@ -22,7 +22,7 @@ GlycoRNA RT-stop mapping 的人类专用参考。
 12-nt UMI。其他设置使用 `custom` 并提供显式预处理块。
 
 新任务使用 `cutadapt-em-v2`。`cutadapt-em-v1` 与 `legacy-primary-v1`
-仅用于读取历史保存结果，新提交会被拒绝。默认 `em_max_iterations` 为
+读取历史保存结果；新提交使用 `cutadapt-em-v2`。默认 `em_max_iterations` 为
 30，`em_tolerance` 必须严格位于 0 与 1 之间。
 
 ## 输入示例
@@ -73,8 +73,8 @@ print(result.workflow, result.candidates, result.evidence)
 ## 参考来源
 
 custom root 包含 `web-reference.json` 和该清单声明的来源文件；custom
-bundle 是该目录的 ZIP。wheel 不内置 prepared 参考，请使用 custom root、
-custom bundle 或包内参考 auto-build 路径。
+bundle 是该目录的 ZIP。参考可使用 custom root、custom bundle 或包内参考
+auto-build 路径。
 
 General 的参考角色为 `transcripts`、`transcript_family`、`rna_metadata`、
 `rna_coordinates` 和 `rna_catalog`。物种与角色矩阵见

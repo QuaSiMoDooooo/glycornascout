@@ -80,9 +80,8 @@ print(result.workflow, result.candidates, result.evidence)
 ## Reference sources
 
 A custom root contains `web-reference.json` and the source files declared by
-its manifest. A custom bundle is a ZIP of that root. Prepared references are
-not shipped in the wheel; use a custom root, custom bundle or the package
-reference auto-build path.
+its manifest. A custom bundle is a ZIP of that root. For a reference, use a
+custom root, a custom bundle or the package reference auto-build path.
 
 The General reference roles are `transcripts`, `transcript_family`,
 `rna_metadata`, `rna_coordinates` and `rna_catalog`. See the

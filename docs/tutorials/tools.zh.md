@@ -89,8 +89,8 @@ glycornascout tool \
   --out results/rna-motifs
 ```
 
-`--workflow`、`--sites`、`--sequences`、`--flank` 和 `--max-per-label`
-等位点级选项不适用于 RNA 级分析。
+RNA 级分析会拒绝 `--workflow`、`--sites`、`--sequences`、`--flank` 和
+`--max-per-label` 等位点级选项。
 
 ## 执行前规划
 
@@ -119,8 +119,8 @@ glycornascout tool \
 
 仅当 `execute` 发生变化时，计划目录会在原位置平滑升级。查询序列、目标、流程、
 物种、工具模式、输出路径及其他全部有效参数必须保持一致。任何实质字段变化都会
-以 fail-closed 方式拒绝，并报告不一致的 JSON 字段路径；不同请求应使用新的输出目录。
+在执行前停止，并报告不一致的 JSON 字段路径；不同请求应使用新的输出目录。
 
 `planned` 任务可在同一目录升级为可执行任务。`bound` 任务只能在合同完全一致时重跑，
-并保持 `bound` 状态；原生执行本身已自动传入 `--rerun-incomplete`。`bound` 或可执行计划
-不能降级为 `--dry-run`，一个任务也不能覆盖另一个任务的计划。
+并保持 `bound` 状态；原生执行本身已自动传入 `--rerun-incomplete`。`bound` 或可执行
+计划会拒绝 `--dry-run`；每个任务只写入自己的计划目录。
