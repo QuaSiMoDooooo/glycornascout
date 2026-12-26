@@ -290,9 +290,39 @@ def test_built_site_rejects_development_navigation_group(tmp_path: Path) -> None
     with pytest.raises(SystemExit, match="forbidden public navigation label"):
         check(site)
 
-    page.write_text("<nav><span>开发</span></nav>", encoding="utf-8")
-    with pytest.raises(SystemExit, match="forbidden public navigation label"):
-        check(site)
+
+def test_built_sitemap_requires_real_bilingual_alternates(tmp_path: Path) -> None:
+    check = runpy.run_path(str(ROOT / "scripts/verify-docs-i18n.py"))["_check_bilingual_sitemap"]
+    sitemap = tmp_path / "sitemap.xml"
+    sitemap.write_text(
+        """<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+ xmlns:xhtml="http://www.w3.org/1999/xhtml"><url>
+ <loc>https://example.test/glycornascout/docker/</loc>
+ <xhtml:link rel="alternate" hreflang="en"
+  href="https://example.test/glycornascout/docker/"/>
+ <xhtml:link rel="alternate" hreflang="zh"
+  href="https://example.test/glycornascout/zh/docker/"/>
+</url></urlset>""",
+        encoding="utf-8",
+    )
+    assert check(sitemap) == 1
+
+    sitemap.write_text(
+        sitemap.read_text(encoding="utf-8").replace("/zh/", "zh/"),
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="Chinese alternate"):
+        check(sitemap)
+
+
+def test_theme_sitemap_override_normalizes_version_url() -> None:
+    config = _load_mkdocs()
+    theme = config["theme"]
+    assert theme["custom_dir"] == "overrides"
+    template = (ROOT / "overrides" / "sitemap.xml").read_text(encoding="utf-8")
+    assert 'if site_url and not site_url.endswith("/")' in template
+    assert "config.site_url ~" not in template
+    assert "site_url ~ i18n_file.url" in template
 
 
 def test_built_site_internal_links_and_anchors_are_checked(

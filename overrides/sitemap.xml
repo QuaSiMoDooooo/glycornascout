@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+{# Mike appends a version without a trailing slash. Normalize once for both languages. #}
+{%- set site_url = config.site_url or "" %}
+{%- if site_url and not site_url.endswith("/") %}
+  {%- set site_url = site_url ~ "/" %}
+{%- endif %}
+
+{%- for locale, i18n_files in i18n_alternates.items() %}
+
+{%- for file in i18n_files %}
+    {%- if file.page.is_link %}
+        {%- continue %}
+    {%- endif %}
+
+    {%- if not file.page %}
+        {%- continue %}
+    {%- endif %}
+
+    {%- if file.page.canonical_url %}
+        {%- set page_href = file.page.canonical_url | e %}
+    {%- elif file.page.abs_url %}
+        {%- set page_href = file.page.abs_url | e %}
+    {%- else %}
+        {%- set page_href = site_url ~ file.url %}
+    {%- endif %}
+
+    {#-
+        Warning! Don't align the XML tags based on the Jinja2 statements.
+        It will cause whitespace misalignment in the output.
+    #}
+    <url>
+        <loc>{{ page_href }}</loc>
+    {%- if file.page.update_date %}
+        <lastmod>{{ file.page.update_date }}</lastmod>
+    {%- endif %}
+        <changefreq>daily</changefreq>
+    {%- for i18n_locale, i18n_file in file.alternates.items() %}
+
+        {%- if i18n_file.page.canonical_url %}
+            {%- set i18n_href = i18n_file.page.canonical_url | e %}
+        {%- elif i18n_file.page.abs_url %}
+            {%- set i18n_href = i18n_file.page.abs_url | e %}
+        {%- else %}
+            {%- if i18n_file.url == "./" %}
+                {%- set i18n_href = site_url %}
+            {%- else %}
+                {%- set i18n_href = site_url ~ i18n_file.url %}
+            {%- endif %}
+        {%- endif %}
+        <xhtml:link rel="alternate" hreflang="{{ i18n_locale }}" href="{{ i18n_href }}"/>
+    {%- endfor %}
+    </url>
+{%- endfor %}
+{%- endfor %}
+</urlset>

@@ -1111,7 +1111,9 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
     for path in (
         ".github/workflows/docs.yml",
         "mkdocs.yml",
+        "overrides/sitemap.xml",
         "scripts/verify-docs-i18n.py",
+        "scripts/verify-versioned-docs.py",
         "scripts/verify-public-pages.py",
         "docs/index.md",
         "docs/index.zh.md",
