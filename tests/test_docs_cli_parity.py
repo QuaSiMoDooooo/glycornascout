@@ -257,7 +257,7 @@ def test_tool_tutorials_lock_same_directory_dry_run_reuse_contract():
         "tools.md": (
             "reuse the same `--out`",
             "`execute` is the only field",
-                "stops before execution",
+            "stops before execution",
             "`planned` task can become executable",
             "`bound` task",
             "`--rerun-incomplete`",
@@ -266,7 +266,7 @@ def test_tool_tutorials_lock_same_directory_dry_run_reuse_contract():
         "tools.zh.md": (
             "复用相同的 `--out`",
             "仅当 `execute` 发生变化",
-                "在执行前停止",
+            "在执行前停止",
             "`planned` 任务可在同一目录升级",
             "`bound` 任务",
             "`--rerun-incomplete`",
