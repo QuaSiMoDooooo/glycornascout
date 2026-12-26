@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -21,6 +22,11 @@ ROOT = Path(__file__).resolve().parents[1]
 MIKE = Path(sys.executable).with_name("mike")
 COPY_ITEMS = ("docs", "src", "examples")
 COPY_FILES = ("mkdocs.yml", "README.md", "pyproject.toml")
+COPY_TREES = ("overrides",)
+SITEMAP_NAMESPACE = {
+    "sitemap": "http://www.sitemaps.org/schemas/sitemap/0.9",
+    "xhtml": "http://www.w3.org/1999/xhtml",
+}
 
 
 def _project_version() -> str:
@@ -56,6 +62,8 @@ def _run(arguments: list[str], *, cwd: Path) -> str:
 def _copy_inputs(destination: Path) -> None:
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".pytest_cache", "site", "dist")
     for name in COPY_ITEMS:
+        shutil.copytree(ROOT / name, destination / name, ignore=ignore)
+    for name in COPY_TREES:
         shutil.copytree(ROOT / name, destination / name, ignore=ignore)
     for name in COPY_FILES:
         shutil.copy2(ROOT / name, destination / name)
@@ -96,6 +104,30 @@ def _assert_tree(
             assert {locale for _, locale in alternates} == {"en", "zh"}, relative
             for href, locale in alternates:
                 assert f"/{version}/" in urlsplit(href).path, (relative, locale, href)
+    sitemap = ET.fromstring(
+        _run(["git", "show", f"{branch}:{version}/sitemap.xml"], cwd=repository)
+    )
+    entries = sitemap.findall("sitemap:url", SITEMAP_NAMESPACE)
+    assert entries, f"empty sitemap for {version}"
+    for entry in entries:
+        location = urlsplit(entry.findtext("sitemap:loc", default="", namespaces=SITEMAP_NAMESPACE))
+        alternates = {
+            link.get("hreflang"): urlsplit(link.get("href", ""))
+            for link in entry.findall("xhtml:link", SITEMAP_NAMESPACE)
+        }
+        assert set(alternates) == {"en", "zh"}, location.path
+        english_path = alternates["en"].path
+        chinese_path = alternates["zh"].path
+        prefix = f"/glycornascout/{version}/"
+        assert english_path.startswith(prefix), english_path
+        suffix = english_path[len(prefix) :]
+        expected_chinese = f"{prefix}zh/{suffix}"
+        assert chinese_path == expected_chinese, (english_path, chinese_path)
+        assert location.path in {english_path, chinese_path}, (
+            location.path,
+            english_path,
+            chinese_path,
+        )
 
 
 def main() -> int:

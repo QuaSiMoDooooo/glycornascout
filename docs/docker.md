@@ -1,11 +1,11 @@
 # Docker
 
 The GlycoRNAScout container packages the Python application, workflow runtime,
-and native analysis tools in one Linux x86-64 image. It provides the same 13
+and native analysis tools in one Linux x86-64 image. It provides the 13
 workflows, Python API, reference preparation, result export, and downstream
-tools as the wheel.
+tools.
 
-## Pull and check
+## Pull and pin
 
 ```bash
 docker pull ghcr.io/quasimodooooo/glycornascout:0.1.1
@@ -17,55 +17,81 @@ The image is published with three tags:
 
 - `0.1.1` for the release version.
 - `latest` for the current stable release.
-- `sha-<image-commit>` for the image build.
+- `sha-<commit>` for the image build.
 
-To pin an image digest, copy the digest reported on GHCR:
+Inspect the registry digest and pin it for reproducible runs:
 
 ```bash
+docker buildx imagetools inspect ghcr.io/quasimodooooo/glycornascout:0.1.1
 docker pull ghcr.io/quasimodooooo/glycornascout@sha256:<digest>
+IMAGE=ghcr.io/quasimodooooo/glycornascout@sha256:<digest>
 ```
 
 The image uses Ubuntu 24.04 with glibc 2.39, Python 3.12 for the installed
 package, and Python 3.11 for the native tool environment.
 
-## Run with mounted directories
+## Run an analysis
 
 The image runs as user `10001`. Pass `--user "$(id -u):$(id -g)"` to run as
 your host user and keep bind-mounted files writable. Mount input data read-only
 at `/data`, a writable work directory at `/work`, and a persistent cache at
-`/cache`:
+`/cache`.
+
+Create a project directory with this layout:
+
+```text
+mouse-general/
+  fastq/input-1_R1.fastq.gz
+  references/mouse-general/public-reference.zip
+  work/analysis.yml
+  cache/
+```
+
+The configuration refers to the mounted container paths. `/data` holds inputs,
+`/work` holds the configuration and results, and `/cache` holds reusable data.
+
+```yaml
+# mouse-general/work/analysis.yml
+schema_version: 1
+workflow: General Pipeline
+quantification_mode: abundance_detection
+species: mouse
+reference:
+  mode: custom
+  bundle: /data/references/mouse-general/public-reference.zip
+samples:
+  - sample_id: input-1
+    condition: input
+    group: culture
+    replicate: "1"
+    fastq1: /data/fastq/input-1_R1.fastq.gz
+output_dir: /work/results/mouse-general
+threads: 4
+execute: true
+```
+
+Run from `mouse-general/`. Pull, inspect, and execute in one sequence:
 
 ```bash
-mkdir -p data work cache
-docker run --rm \
+docker pull ghcr.io/quasimodooooo/glycornascout:0.1.1
+IMAGE=ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker run --rm --cpus 4 --memory 16g \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e GLYCORNASCOUT_HOME=/cache \
-  -v "$PWD/data:/data:ro" \
+  -v "$PWD/fastq:/data/fastq:ro" \
+  -v "$PWD/references:/data/references:ro" \
   -v "$PWD/work:/work" \
   -v "$PWD/cache:/cache" \
-  ghcr.io/quasimodooooo/glycornascout:0.1.1 \
-  identify --config /work/analysis.yml
+  "$IMAGE" identify --config /work/analysis.yml
 ```
 
-The native tools and workflow runtime are preinstalled in the image. Keep
-`/cache` on persistent storage so later commands reuse verified downloads,
-reference sources, and prepared motif libraries.
-
-Set `threads: 4` in the analysis configuration for a typical small job. Limit
-the container with `--cpus` and `--memory` to fit the host budget. For example:
-
-```bash
-docker run --rm --cpus 4 --memory 64g \
-  --user "$(id -u):$(id -g)" \
-  -e HOME=/tmp \
-  -e GLYCORNASCOUT_HOME=/cache \
-  -v "$PWD/data:/data:ro" \
-  -v "$PWD/work:/work" \
-  -v "$PWD/cache:/cache" \
-  ghcr.io/quasimodooooo/glycornascout:0.1.1 \
-  identify --config /work/analysis.yml
-```
+Results are written to `/work/results/mouse-general` inside the container,
+which is `mouse-general/work/results/mouse-general` on the host. Replace the
+reference ZIP and FASTQ paths with your own files mounted under `/data`; keep
+the configuration pointed at those container paths. The `custom` bundle can
+come from `reference --build` or a reference package you prepared from source
+files.
 
 Small planning, catalog, export, and motif checks can start with 8 GB of
 memory. Genome indexing and full transcriptome analyses can require 64 GB or
@@ -73,8 +99,8 @@ more. Monitor the container with `docker stats`.
 
 ## Reference data and Auto-build
 
-Reference databases and Auto-build sources are stored in the mounted cache.
-Download the official sources:
+Reference databases and Auto-build sources are stored in the mounted `/cache`.
+Download the official sources and build offline from the verified cache:
 
 ```bash
 docker run --rm \
@@ -83,25 +109,19 @@ docker run --rm \
   -e GLYCORNASCOUT_HOME=/cache \
   -v "$PWD/work:/work" \
   -v "$PWD/cache:/cache" \
-  ghcr.io/quasimodooooo/glycornascout:0.1.1 \
-  reference \
+  "$IMAGE" reference \
   --workflow "GlycoRNA RT-stop mapping" \
   --species human \
   --out /work/human-rt-stop \
   --download
-```
 
-Build the reference offline from the verified cache:
-
-```bash
 docker run --rm \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e GLYCORNASCOUT_HOME=/cache \
   -v "$PWD/work:/work" \
   -v "$PWD/cache:/cache" \
-  ghcr.io/quasimodooooo/glycornascout:0.1.1 \
-  reference \
+  "$IMAGE" reference \
   --workflow "GlycoRNA RT-stop mapping" \
   --species human \
   --out /work/human-rt-stop \
@@ -109,46 +129,69 @@ docker run --rm \
   --offline
 ```
 
-The build writes `/work/human-rt-stop/public-reference.zip`. Use that file in
-an analysis configuration under `reference.mode: custom` and
-`reference.bundle`.
+The build writes `/work/human-rt-stop/public-reference.zip`. Mount that file
+under `/data` and use it with `reference.mode: custom` and
+`reference.bundle`, as in the General Pipeline example above.
 
 ## CISBP-RNA motif library
 
 Download the CISBP-RNA 2.00 RBP information and PWMs from the official
-[bulk downloads page](https://cisbp-rna.ccbr.utoronto.ca/bulk.php). Prepare the
-human library in `/cache` from the downloaded ZIP or extracted directory:
+[bulk downloads page](https://cisbp-rna.ccbr.utoronto.ca/bulk.php). Mount the
+official ZIP read-only and prepare the human library in `/cache`:
 
 ```bash
 docker run --rm \
   --user "$(id -u):$(id -g)" \
   -e HOME=/tmp \
   -e GLYCORNASCOUT_HOME=/cache \
-  -v "$PWD/cisbp:/data:ro" \
+  -v "$PWD/cisbp:/data/cisbp:ro" \
   -v "$PWD/cache:/cache" \
-  ghcr.io/quasimodooooo/glycornascout:0.1.1 \
-  motif-library prepare \
+  "$IMAGE" motif-library prepare \
   --species human \
-  --source-dir /data/CISBP-RNA_entire_RBPinfo_PWMs.zip
+  --source-dir /data/cisbp/CISBP-RNA_entire_RBPinfo_PWMs.zip
 ```
 
-AME and FIMO use the prepared library. STREME analysis uses
-`--motif-methods streme` and runs with an empty cache.
+AME and FIMO read the prepared library from the same `/cache`. Run them on a
+completed result directory:
 
-## Container and wheel
+```bash
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp \
+  -e GLYCORNASCOUT_HOME=/cache \
+  -v "$PWD/work:/work" \
+  -v "$PWD/cache:/cache" \
+  "$IMAGE" tool \
+  --motif \
+  --motif-mode site \
+  --site-result /work/results/mouse-general \
+  --motif-methods ame,fimo \
+  --out /work/motif-ame-fimo
+```
 
-Both distributions provide the same CLI, Python API, 13-workflow catalog,
-native runtime, and result formats. The wheel installs the package into a
-Python environment and prepares native tools with `bootstrap`. The container
-provides the package, workflow runtime, and native tools in a fixed Linux
-x86-64 environment.
+STREME-only analysis runs in a fresh `/cache` and needs no motif library:
+
+```bash
+docker run --rm \
+  --user "$(id -u):$(id -g)" \
+  -e HOME=/tmp \
+  -e GLYCORNASCOUT_HOME=/cache \
+  -v "$PWD/work:/work" \
+  -v "$PWD/empty-cache:/cache" \
+  "$IMAGE" tool \
+  --motif \
+  --motif-mode site \
+  --site-result /work/results/mouse-general \
+  --motif-methods streme \
+  --out /work/motif-streme
+```
 
 ## Image checks
 
 ```bash
-docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 doctor --json
-docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 catalog --json
-docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 identify --help
+docker run --rm "$IMAGE" doctor --json
+docker run --rm "$IMAGE" catalog --json
+docker run --rm "$IMAGE" identify --help
 ```
 
 `doctor --json` reports the Python runtime, installed native tools, bootstrap

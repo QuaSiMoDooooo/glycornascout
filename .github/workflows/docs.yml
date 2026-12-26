@@ -76,7 +76,9 @@ jobs:
           APPROVED_DOCS_OVERLAY=(
             .github/workflows/docs.yml
             mkdocs.yml
+            overrides/sitemap.xml
             scripts/verify-docs-i18n.py
+            scripts/verify-versioned-docs.py
             scripts/verify-public-pages.py
             scripts/publish-github-release.py
             docs/index.md

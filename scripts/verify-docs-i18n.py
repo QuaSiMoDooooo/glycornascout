@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from html.parser import HTMLParser
 from pathlib import Path
@@ -97,6 +98,10 @@ FORBIDDEN_NAVIGATION = re.compile(
     re.IGNORECASE,
 )
 WHITESPACE = re.compile(r"\s+")
+SITEMAP_NAMESPACE = {
+    "sitemap": "http://www.sitemaps.org/schemas/sitemap/0.9",
+    "xhtml": "http://www.w3.org/1999/xhtml",
+}
 
 
 class _VisibleText(HTMLParser):
@@ -252,6 +257,54 @@ def _check_excluded_public_pages(site: Path, docs: Path) -> None:
             _fail(f"excluded maintenance page appears in sitemap: {slug}")
 
 
+def _check_bilingual_sitemap(sitemap: Path) -> int:
+    """Require every sitemap entry to link to its real English and Chinese page."""
+    try:
+        root = ET.parse(sitemap).getroot()
+    except (ET.ParseError, OSError) as error:
+        _fail(f"invalid sitemap {sitemap}: {error}")
+    entries = root.findall("sitemap:url", SITEMAP_NAMESPACE)
+    if not entries:
+        _fail(f"sitemap has no URL entries: {sitemap}")
+    for entry in entries:
+        location = entry.findtext("sitemap:loc", default="", namespaces=SITEMAP_NAMESPACE)
+        location_path = urlsplit(location).path
+        if not location.startswith(("http://", "https://")) or not location_path.endswith("/"):
+            _fail(f"sitemap loc is not an absolute page URL: {location!r}")
+        alternates = {}
+        for link in entry.findall("xhtml:link", SITEMAP_NAMESPACE):
+            if link.get("rel") != "alternate":
+                _fail(f"sitemap alternate has an unexpected rel: {location!r}")
+            locale = link.get("hreflang", "")
+            if locale in alternates:
+                _fail(f"sitemap repeats the {locale!r} alternate: {location!r}")
+            alternates[locale] = link.get("href", "")
+        if set(alternates) != {"en", "zh"}:
+            _fail(f"sitemap entry lacks en/zh alternates: {location!r}")
+        english = urlsplit(alternates["en"])
+        chinese = urlsplit(alternates["zh"])
+        if (english.scheme, english.netloc) != (chinese.scheme, chinese.netloc):
+            _fail(f"sitemap alternates use different origins: {location!r}")
+        if not english.path.endswith("/") or not chinese.path.endswith("/"):
+            _fail(f"sitemap alternates must be page URLs: {location!r}")
+        english_parts = [part for part in english.path.split("/") if part]
+        if english_parts and english_parts[0] == "glycornascout":
+            prefix = "/glycornascout"
+            suffix_parts = english_parts[1:]
+        else:
+            prefix = ""
+            suffix_parts = english_parts
+        expected_chinese = "/".join([prefix, "zh", *suffix_parts, ""])
+        if chinese.path != expected_chinese:
+            _fail(
+                f"sitemap Chinese alternate has the wrong /zh/ path: "
+                f"{alternates['zh']!r}; expected {expected_chinese!r}"
+            )
+        if location_path not in {english.path, chinese.path}:
+            _fail(f"sitemap loc matches neither alternate: {location!r}")
+    return len(entries)
+
+
 def _site_relative_path(site: Path, page: Path, value: str) -> tuple[Path, str | None] | None:
     split = urlsplit(value)
     if split.scheme or split.netloc or split.path.startswith(("mailto:", "tel:", "data:")):
@@ -344,6 +397,7 @@ def main() -> int:
     _check_excluded_public_pages(args.site, args.docs)
     _check_banned_public_phrases(args.site)
     _check_public_navigation(args.site)
+    sitemap_entries = _check_bilingual_sitemap(args.site / "sitemap.xml")
 
     search_index = args.site / "search" / "search_index.json"
     if not search_index.is_file():
@@ -387,7 +441,7 @@ def main() -> int:
     link_count = _check_internal_links(args.site)
     print(
         f"Verified {len(english_pages)} English and Chinese documentation pages "
-        f"and {link_count} internal links"
+        f", {link_count} internal links and {sitemap_entries} bilingual sitemap entries"
     )
     return 0
 

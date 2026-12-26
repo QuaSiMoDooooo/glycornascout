@@ -25,6 +25,7 @@ extra:
 theme:
   name: material
   language: en
+  custom_dir: overrides
   features:
     - content.code.copy
     - navigation.footer
