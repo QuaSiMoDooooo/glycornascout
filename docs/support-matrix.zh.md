@@ -14,8 +14,7 @@
 
 13 套公开流程对 7 个核心物种都具有经过测试的规划路径，共 91 个流程/物种计划组合。
 其中 12 套原生文献模板保留冻结的 84 个核心组合，General Pipeline 提供其余 7 个组合。
-package 将选定 assembly 和来源角色写入 `auto-build.yml`。计划成功不代表上游服务
-以后始终可用；`--download` 和 `--build` 仍会校验每次响应和 checksum。
+package 将选定 assembly 和来源角色写入 `auto-build.yml`。
 
 ## 按流程划分的来源族
 

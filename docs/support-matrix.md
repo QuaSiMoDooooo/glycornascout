@@ -17,8 +17,6 @@ giving 91 workflow/species plan combinations. Twelve are native literature templ
 that retain their frozen 84 core combinations; General Pipeline supplies the other
 seven combinations.
 The package records the selected assembly and source roles in `auto-build.yml`.
-A successful plan does not imply that an upstream service is available at a
-later time; `--download` and `--build` still verify every response and checksum.
 
 ## Source families by workflow
 

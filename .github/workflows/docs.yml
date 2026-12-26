@@ -89,6 +89,8 @@ jobs:
             docs/tools.zh.md
             docs/troubleshooting.md
             docs/troubleshooting.zh.md
+            docs/support-matrix.md
+            docs/support-matrix.zh.md
             docs/tutorials/glycorna-rt-stop-mapping.md
             docs/tutorials/glycorna-rt-stop-mapping.zh.md
             docs/tutorials/wga-glycorna-profiling.md
