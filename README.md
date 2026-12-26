@@ -56,6 +56,16 @@ The wheel uses a bounded cache for its packaged runtime:
 `~/.cache/glycornascout`. The runtime is materialized once and checked against
 the inventory shipped in the package.
 
+The Linux x86-64 container includes the package and native tools:
+
+```bash
+docker pull ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 doctor --json
+```
+
+See the [Docker guide](https://quasimodooooo.github.io/glycornascout/latest/docker/)
+for mounts, Auto-build caches, motif libraries, and image verification.
+
 ## Quick start
 
 Verify the wheel immediately with the packaged real WGA public result:
