@@ -415,10 +415,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#pull-and-check" class="md-nav__link">
+  <a href="#pull-and-pin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pull and check
+        Pull and pin
       
     </span>
   </a>
@@ -426,10 +426,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-with-mounted-directories" class="md-nav__link">
+  <a href="#run-an-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Run with mounted directories
+        Run an analysis
       
     </span>
   </a>
@@ -452,17 +452,6 @@
     <span class="md-ellipsis">
       
         CISBP-RNA motif library
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#container-and-wheel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Container and wheel
       
     </span>
   </a>
@@ -1506,10 +1495,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#pull-and-check" class="md-nav__link">
+  <a href="#pull-and-pin" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Pull and check
+        Pull and pin
       
     </span>
   </a>
@@ -1517,10 +1506,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#run-with-mounted-directories" class="md-nav__link">
+  <a href="#run-an-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Run with mounted directories
+        Run an analysis
       
     </span>
   </a>
@@ -1543,17 +1532,6 @@
     <span class="md-ellipsis">
       
         CISBP-RNA motif library
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#container-and-wheel" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Container and wheel
       
     </span>
   </a>
@@ -1593,10 +1571,10 @@
 
 <h1 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">&para;</a></h1>
 <p>The GlycoRNAScout container packages the Python application, workflow runtime,
-and native analysis tools in one Linux x86-64 image. It provides the same 13
+and native analysis tools in one Linux x86-64 image. It provides the 13
 workflows, Python API, reference preparation, result export, and downstream
-tools as the wheel.</p>
-<h2 id="pull-and-check">Pull and check<a class="headerlink" href="#pull-and-check" title="Permanent link">&para;</a></h2>
+tools.</p>
+<h2 id="pull-and-pin">Pull and pin<a class="headerlink" href="#pull-and-pin" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span>--help
 docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span>catalog<span class="w"> </span>--json
@@ -1605,108 +1583,147 @@ docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </
 <ul>
 <li><code>0.1.1</code> for the release version.</li>
 <li><code>latest</code> for the current stable release.</li>
-<li><code>sha-&lt;image-commit&gt;</code> for the image build.</li>
+<li><code>sha-&lt;commit&gt;</code> for the image build.</li>
 </ul>
-<p>To pin an image digest, copy the digest reported on GHCR:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout@sha256:&lt;digest&gt;
+<p>Inspect the registry digest and pin it for reproducible runs:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>buildx<span class="w"> </span>imagetools<span class="w"> </span>inspect<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout@sha256:&lt;digest&gt;
+<span class="nv">IMAGE</span><span class="o">=</span>ghcr.io/quasimodooooo/glycornascout@sha256:&lt;digest&gt;
 </code></pre></div>
 <p>The image uses Ubuntu 24.04 with glibc 2.39, Python 3.12 for the installed
 package, and Python 3.11 for the native tool environment.</p>
-<h2 id="run-with-mounted-directories">Run with mounted directories<a class="headerlink" href="#run-with-mounted-directories" title="Permanent link">&para;</a></h2>
+<h2 id="run-an-analysis">Run an analysis<a class="headerlink" href="#run-an-analysis" title="Permanent link">&para;</a></h2>
 <p>The image runs as user <code>10001</code>. Pass <code>--user "$(id -u):$(id -g)"</code> to run as
 your host user and keep bind-mounted files writable. Mount input data read-only
 at <code>/data</code>, a writable work directory at <code>/work</code>, and a persistent cache at
-<code>/cache</code>:</p>
-<div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>data<span class="w"> </span>work<span class="w"> </span>cache
-docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<code>/cache</code>.</p>
+<p>Create a project directory with this layout:</p>
+<div class="highlight"><pre><span></span><code>mouse-general/
+  fastq/input-1_R1.fastq.gz
+  references/mouse-general/public-reference.zip
+  work/analysis.yml
+  cache/
+</code></pre></div>
+<p>The configuration refers to the mounted container paths. <code>/data</code> holds inputs,
+<code>/work</code> holds the configuration and results, and <code>/cache</code> holds reusable data.</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># mouse-general/work/analysis.yml</span>
+<span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">General Pipeline</span>
+<span class="nt">quantification_mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">abundance_detection</span>
+<span class="nt">species</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mouse</span>
+<span class="nt">reference</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
+<span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/references/mouse-general/public-reference.zip</span>
+<span class="nt">samples</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">sample_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">input-1</span>
+<span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">input</span>
+<span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">culture</span>
+<span class="w">    </span><span class="nt">replicate</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span>
+<span class="w">    </span><span class="nt">fastq1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/fastq/input-1_R1.fastq.gz</span>
+<span class="nt">output_dir</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/work/results/mouse-general</span>
+<span class="nt">threads</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Run from <code>mouse-general/</code>. Pull, inspect, and execute in one sequence:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1
+<span class="nv">IMAGE</span><span class="o">=</span>ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--cpus<span class="w"> </span><span class="m">4</span><span class="w"> </span>--memory<span class="w"> </span>16g<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">GLYCORNASCOUT_HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/data:/data:ro"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/fastq:/data/fastq:ro"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/references:/data/references:ro"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/cache:/cache"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>identify<span class="w"> </span>--config<span class="w"> </span>/work/analysis.yml
+<span class="w">  </span><span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span><span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>/work/analysis.yml
 </code></pre></div>
-<p>The native tools and workflow runtime are preinstalled in the image. Keep
-<code>/cache</code> on persistent storage so later commands reuse verified downloads,
-reference sources, and prepared motif libraries.</p>
-<p>Set <code>threads: 4</code> in the analysis configuration for a typical small job. Limit
-the container with <code>--cpus</code> and <code>--memory</code> to fit the host budget. For example:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--cpus<span class="w"> </span><span class="m">4</span><span class="w"> </span>--memory<span class="w"> </span>64g<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-e<span class="w"> </span><span class="nv">GLYCORNASCOUT_HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/data:/data:ro"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/cache:/cache"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>identify<span class="w"> </span>--config<span class="w"> </span>/work/analysis.yml
-</code></pre></div>
+<p>Results are written to <code>/work/results/mouse-general</code> inside the container,
+which is <code>mouse-general/work/results/mouse-general</code> on the host. Replace the
+reference ZIP and FASTQ paths with your own files mounted under <code>/data</code>; keep
+the configuration pointed at those container paths. The <code>custom</code> bundle can
+come from <code>reference --build</code> or a reference package you prepared from source
+files.</p>
 <p>Small planning, catalog, export, and motif checks can start with 8 GB of
 memory. Genome indexing and full transcriptome analyses can require 64 GB or
 more. Monitor the container with <code>docker stats</code>.</p>
 <h2 id="reference-data-and-auto-build">Reference data and Auto-build<a class="headerlink" href="#reference-data-and-auto-build" title="Permanent link">&para;</a></h2>
-<p>Reference databases and Auto-build sources are stored in the mounted cache.
-Download the official sources:</p>
+<p>Reference databases and Auto-build sources are stored in the mounted <code>/cache</code>.
+Download the official sources and build offline from the verified cache:</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">GLYCORNASCOUT_HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/cache:/cache"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span><span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"GlycoRNA RT-stop mapping"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>/work/human-rt-stop<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--download
-</code></pre></div>
-<p>Build the reference offline from the verified cache:</p>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">GLYCORNASCOUT_HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/cache:/cache"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>reference<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span><span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"GlycoRNA RT-stop mapping"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>/work/human-rt-stop<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--offline
 </code></pre></div>
-<p>The build writes <code>/work/human-rt-stop/public-reference.zip</code>. Use that file in
-an analysis configuration under <code>reference.mode: custom</code> and
-<code>reference.bundle</code>.</p>
+<p>The build writes <code>/work/human-rt-stop/public-reference.zip</code>. Mount that file
+under <code>/data</code> and use it with <code>reference.mode: custom</code> and
+<code>reference.bundle</code>, as in the General Pipeline example above.</p>
 <h2 id="cisbp-rna-motif-library">CISBP-RNA motif library<a class="headerlink" href="#cisbp-rna-motif-library" title="Permanent link">&para;</a></h2>
 <p>Download the CISBP-RNA 2.00 RBP information and PWMs from the official
-<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">bulk downloads page</a>. Prepare the
-human library in <code>/cache</code> from the downloaded ZIP or extracted directory:</p>
+<a href="https://cisbp-rna.ccbr.utoronto.ca/bulk.php">bulk downloads page</a>. Mount the
+official ZIP read-only and prepare the human library in <code>/cache</code>:</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="nv">GLYCORNASCOUT_HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/cisbp:/data:ro"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/cisbp:/data/cisbp:ro"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/cache:/cache"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>motif-library<span class="w"> </span>prepare<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span><span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>human<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--source-dir<span class="w"> </span>/data/CISBP-RNA_entire_RBPinfo_PWMs.zip
+<span class="w">  </span>--source-dir<span class="w"> </span>/data/cisbp/CISBP-RNA_entire_RBPinfo_PWMs.zip
 </code></pre></div>
-<p>AME and FIMO use the prepared library. STREME analysis uses
-<code>--motif-methods streme</code> and runs with an empty cache.</p>
-<h2 id="container-and-wheel">Container and wheel<a class="headerlink" href="#container-and-wheel" title="Permanent link">&para;</a></h2>
-<p>Both distributions provide the same CLI, Python API, 13-workflow catalog,
-native runtime, and result formats. The wheel installs the package into a
-Python environment and prepares native tools with <code>bootstrap</code>. The container
-provides the package, workflow runtime, and native tools in a fixed Linux
-x86-64 environment.</p>
+<p>AME and FIMO read the prepared library from the same <code>/cache</code>. Run them on a
+completed result directory:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">GLYCORNASCOUT_HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/cache:/cache"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span><span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--motif-mode<span class="w"> </span>site<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--site-result<span class="w"> </span>/work/results/mouse-general<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--motif-methods<span class="w"> </span>ame,fimo<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>/work/motif-ame-fimo
+</code></pre></div>
+<p>STREME-only analysis runs in a fresh <code>/cache</code> and needs no motif library:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--user<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>id<span class="w"> </span>-u<span class="k">)</span><span class="s2">:</span><span class="k">$(</span>id<span class="w"> </span>-g<span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">HOME</span><span class="o">=</span>/tmp<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">GLYCORNASCOUT_HOME</span><span class="o">=</span>/cache<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/work:/work"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-v<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/empty-cache:/cache"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span><span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--motif-mode<span class="w"> </span>site<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--site-result<span class="w"> </span>/work/results/mouse-general<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--motif-methods<span class="w"> </span>streme<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--out<span class="w"> </span>/work/motif-streme
+</code></pre></div>
 <h2 id="image-checks">Image checks<a class="headerlink" href="#image-checks" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span>doctor<span class="w"> </span>--json
-docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span>catalog<span class="w"> </span>--json
-docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1<span class="w"> </span>identify<span class="w"> </span>--help
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span><span class="w"> </span>doctor<span class="w"> </span>--json
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span><span class="w"> </span>catalog<span class="w"> </span>--json
+docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="s2">"</span><span class="nv">$IMAGE</span><span class="s2">"</span><span class="w"> </span>identify<span class="w"> </span>--help
 </code></pre></div>
 <p><code>doctor --json</code> reports the Python runtime, installed native tools, bootstrap
 receipt, and optional motif-library status. <code>catalog --json</code> lists all 13
