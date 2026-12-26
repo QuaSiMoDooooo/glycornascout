@@ -154,12 +154,12 @@ Python 解释器绑定到同一 prefix；只有显式设置 `GLYCORNASCOUT_PYTHO
 
 ## 容器
 
-源码分发包包含用于开发检查的 Dockerfile：
+已发布的 Linux x86-64 容器包含 GlycoRNAScout、流程运行时和原生分析工具：
 
 ```bash
-docker build -t glycornascout .
-docker run --rm glycornascout doctor
+docker pull ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 doctor --json
 ```
 
-容器仍需可写工具 prefix，并需要网络完成首次 bootstrap。复用环境时，将
-`GLYCORNASCOUT_TOOL_PREFIX` 和 `GLYCORNASCOUT_HOME` 挂载为持久卷。
+挂载输入数据、工作目录和持久缓存，用于保存参考数据与 motif 库。运行命令、挂载方式、
+Auto-build、资源限制及 CISBP-RNA 库准备见 [Docker](docker.zh.md)。

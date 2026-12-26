@@ -83,6 +83,8 @@ jobs:
             docs/index.zh.md
             docs/installation.md
             docs/installation.zh.md
+            docs/docker.md
+            docs/docker.zh.md
             docs/quickstart.md
             docs/quickstart.zh.md
             docs/cli.md

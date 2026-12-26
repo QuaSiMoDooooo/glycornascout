@@ -179,13 +179,14 @@ verifies it again. Keep completed cache files unchanged.
 
 ## Container
 
-The source distribution includes a Dockerfile for development checks:
+The published Linux x86-64 container includes GlycoRNAScout, the workflow
+runtime, and the native analysis tools:
 
 ```bash
-docker build -t glycornascout .
-docker run --rm glycornascout doctor
+docker pull ghcr.io/quasimodooooo/glycornascout:0.1.1
+docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 doctor --json
 ```
 
-The container must still have a writable tool prefix and network access for the
-first bootstrap. Mount `GLYCORNASCOUT_TOOL_PREFIX` and
-`GLYCORNASCOUT_HOME` as persistent volumes when reusing an environment.
+Mount input data, a work directory, and a persistent cache for references and
+motif libraries. See [Docker](docker.md) for run commands, mounts, Auto-build,
+resource limits, and CISBP-RNA library preparation.
