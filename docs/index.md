@@ -100,9 +100,9 @@ The public documentation keeps three distinct channels:
 
 - [latest](https://quasimodooooo.github.io/glycornascout/latest/) follows the
   latest published GitHub Release;
-- [dev](https://quasimodooooo.github.io/glycornascout/dev/) is the preview
-  built from the `main` branch;
+- [dev](https://quasimodooooo.github.io/glycornascout/dev/) provides the latest
+  documentation from the `main` branch;
 - `/<version>/` is the immutable page set for its matching published release.
 
 The root site redirects to `latest`. Chinese pages use the same channel under
-`/zh/`, so the release and preview URLs have matching bilingual routes.
+`/zh/`, so the release and dev URLs have matching bilingual routes.

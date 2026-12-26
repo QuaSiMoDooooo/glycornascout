@@ -90,8 +90,8 @@ Arabidopsis 上的全部 12 套流程。非核心物种可通过 5 套 Ensembl-o
 
 - [latest](https://quasimodooooo.github.io/glycornascout/latest/) 跟随最新已公开的
   GitHub Release；
-- [dev](https://quasimodooooo.github.io/glycornascout/dev/) 是 `main` 分支的预览；
+- [dev](https://quasimodooooo.github.io/glycornascout/dev/) 展示 `main` 分支的最新文档；
 - `/<version>/` 是与其对应已公开 Release 绑定且不可变的页面集合。
 
 站点根路径会重定向到 `latest`。中文页面使用同样的 `/zh/` 子路径，因此正式版本
-和开发预览都提供对应的中英文路由。
+和 dev 路由都提供对应的中英文页面。

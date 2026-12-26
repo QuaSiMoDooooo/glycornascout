@@ -178,14 +178,6 @@ verifies it again. Do not edit files inside a completed cache.
 | `GLYCORNASCOUT_TOOL_PREFIX` | Native-tool prefix used by bootstrap and analysis |
 | `GLYCORNASCOUT_HOME` | Root of the packaged-runtime cache |
 | `GLYCORNASCOUT_PYTHON` | Explicit override for the native Python interpreter |
-| `GLYCORNASCOUT_RUNTIME` | Development-only explicit Web runtime root |
-| `GLYCO_PIPELINE_ROOT` | Development-only adjacent pipeline root |
-
-Third-party installations should not set `GLYCORNASCOUT_RUNTIME` or
-`GLYCO_PIPELINE_ROOT`. Those variables exist for development comparisons
-against the Web implementation. If an explicit runtime is requested but is
-invalid, the package reports an error; it never falls back silently to bundled
-or cached sources.
 
 ## Container
 

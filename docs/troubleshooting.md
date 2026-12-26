@@ -251,6 +251,6 @@ Include:
 - the command or Python call;
 - the failed `doctor` rows;
 - the error text with credentials and private paths removed;
-- whether a bundled or explicit development runtime was requested.
+- whether a bundled or explicit local runtime was requested.
 
 Open an issue at `https://github.com/QuaSiMoDooooo/glycornascout/issues`.

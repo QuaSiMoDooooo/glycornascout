@@ -129,7 +129,7 @@ receipt = client.prepare_motif_library(
 
 准备好的缓存按物种和 release 隔离并使用内容寻址。非法输入或写入失败不会破坏已有
 有效库。`motif()` 按以下顺序解析库：显式 `resource_directory`、已准备物种缓存、
-可选的开发运行时目录。AME/FIMO 在所需库缺失或无效时，会在创建 Motif 输出目录前
+可选的本地运行时目录。AME/FIMO 在所需库缺失或无效时，会在创建 Motif 输出目录前
 抛出带 `motif-library prepare` 修复提示的 `ToolError`。`methods=("streme",)`
 可运行无需库的纯 STREME 分析：
 

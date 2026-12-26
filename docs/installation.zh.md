@@ -152,12 +152,6 @@ Python 解释器绑定到同一 prefix；只有显式设置 `GLYCORNASCOUT_PYTHO
 | `GLYCORNASCOUT_TOOL_PREFIX` | bootstrap 与分析使用的原生工具 prefix |
 | `GLYCORNASCOUT_HOME` | 随包运行时缓存根目录 |
 | `GLYCORNASCOUT_PYTHON` | 原生 Python 解释器的显式覆盖 |
-| `GLYCORNASCOUT_RUNTIME` | 仅供开发对照的显式 Web 运行时根目录 |
-| `GLYCO_PIPELINE_ROOT` | 仅供开发对照的相邻 pipeline 根目录 |
-
-第三方安装不应设置 `GLYCORNASCOUT_RUNTIME` 或 `GLYCO_PIPELINE_ROOT`。这两个
-变量只用于与 Web 实现做开发对照。显式运行时无效时，package 会直接报错，不会静默
-回退到 bundled 或缓存来源。
 
 ## 容器
 

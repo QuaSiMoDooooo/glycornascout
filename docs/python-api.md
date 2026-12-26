@@ -138,7 +138,7 @@ source identity, content SHA-256 and prepared path.
 The prepared cache is content-addressed and isolated by species and release.
 Invalid input or a failed write leaves an existing valid library intact.
 `motif()` resolves libraries in this order: explicit `resource_directory`,
-prepared species cache, then an optional development runtime directory.
+prepared species cache, then an optional local runtime directory.
 AME/FIMO raise `ToolError` with a `motif-library prepare` remediation when a
 required library is missing or invalid, before creating the Motif output
 directory. `methods=("streme",)` is sufficient for library-free STREME-only

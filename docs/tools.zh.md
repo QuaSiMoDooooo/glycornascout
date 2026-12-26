@@ -97,7 +97,7 @@ AME 和 FIMO 按以下顺序选择库：
 
 1. 显式 `--motif-resource-dir`（或 API `resource_directory`）；
 2. 所选物种已准备的 CISBP-RNA 缓存；
-3. 可选的开发运行时资源目录。
+3. 可选的本地运行时资源目录。
 
 显式目录无效时会直接失败，不会回退。仅 STREME 分析不需要任何库：
 
