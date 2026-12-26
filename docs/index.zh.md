@@ -63,5 +63,5 @@ CISBP-RNA 2.00 motif 库。仅运行 STREME 时不需要 motif 库。
 bootstrap、运行环境、下载、参考校验、输出目录和结果读取问题见
 [故障排查](troubleshooting.zh.md)。
 
-公开站点提供 `latest` 渠道，跟随当前 GitHub Release；`dev` 渠道展示 main 分支的
-预览。两个渠道都提供对应的中英文页面。
+公开站点提供 `latest` 渠道，跟随当前 GitHub Release；`dev` 渠道展示 `main` 分支的
+最新文档。两个渠道都提供对应的中英文页面。

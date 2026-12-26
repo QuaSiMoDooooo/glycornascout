@@ -1113,8 +1113,20 @@ def test_pages_workflows_validate_before_official_artifact_deployment() -> None:
         "mkdocs.yml",
         "scripts/verify-docs-i18n.py",
         "scripts/verify-public-pages.py",
+        "docs/index.md",
+        "docs/index.zh.md",
         "docs/installation.md",
         "docs/installation.zh.md",
+        "docs/python-api.md",
+        "docs/python-api.zh.md",
+        "docs/tools.md",
+        "docs/tools.zh.md",
+        "docs/troubleshooting.md",
+        "docs/troubleshooting.zh.md",
+        "docs/tutorials/glycorna-rt-stop-mapping.md",
+        "docs/tutorials/glycorna-rt-stop-mapping.zh.md",
+        "docs/tutorials/wga-glycorna-profiling.md",
+        "docs/tutorials/wga-glycorna-profiling.zh.md",
     ):
         assert path in stable_context
     assert "--validate-only" in stable_context

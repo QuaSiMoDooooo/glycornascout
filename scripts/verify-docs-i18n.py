@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from collections.abc import Iterator
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -31,6 +32,24 @@ EXCLUDED_PUBLIC_PAGES = (
     Path("contributing.md"),
 )
 EXCLUDED_PUBLIC_SLUGS = frozenset(page.stem for page in EXCLUDED_PUBLIC_PAGES)
+BANNED_PUBLIC_PHRASES = (
+    "development-only",
+    "development preview",
+    "development runtime",
+    "dev preview",
+    "source preview",
+    "source-preview",
+    "开发预览",
+    "开发运行时",
+    "源码预览",
+    "preview",
+    "预览",
+)
+FORBIDDEN_NAVIGATION = re.compile(
+    r"(?<![a-z])development(?![a-z])|开发",
+    re.IGNORECASE,
+)
+WHITESPACE = re.compile(r"\s+")
 
 
 class _VisibleText(HTMLParser):
@@ -39,13 +58,17 @@ class _VisibleText(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.parts: list[str] = []
+        self.navigation_parts: list[str] = []
         self.ids: set[str] = set()
         self.links: list[str] = []
         self.skip: str | None = None
+        self.navigation_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in {"script", "style"}:
             self.skip = tag
+        if tag == "nav":
+            self.navigation_depth += 1
         attributes = dict(attrs)
         identifier = attributes.get("id")
         if identifier:
@@ -56,10 +79,14 @@ class _VisibleText(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag == self.skip:
             self.skip = None
+        if tag == "nav" and self.navigation_depth:
+            self.navigation_depth -= 1
 
     def handle_data(self, data: str) -> None:
         if self.skip is None:
             self.parts.append(data)
+            if self.navigation_depth:
+                self.navigation_parts.append(data)
 
 
 def _check_visible_names(label: str, content: str) -> None:
@@ -68,6 +95,67 @@ def _check_visible_names(label: str, content: str) -> None:
     for text in parser.parts:
         if match := OBSOLETE.search(text):
             _fail(f"obsolete workflow name {match.group()!r} in {label}")
+
+
+def _phrase_views(text: str) -> tuple[str, str]:
+    normalized = WHITESPACE.sub(" ", text).strip().casefold()
+    return normalized, WHITESPACE.sub("", normalized)
+
+
+def _check_banned_phrases(label: str, content: str) -> None:
+    normal, compact = _phrase_views(content)
+    for phrase in BANNED_PUBLIC_PHRASES:
+        phrase_normal, phrase_compact = _phrase_views(phrase)
+        if phrase_normal in normal or phrase_compact in compact:
+            _fail(f"banned public phrase {phrase!r} in {label}")
+
+
+def _json_strings(value: object) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield str(key)
+            yield from _json_strings(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _json_strings(item)
+
+
+def _check_banned_public_phrases(site: Path) -> None:
+    for page in sorted(site.rglob("*.html")):
+        if not page.is_file():
+            continue
+        parser = _VisibleText()
+        parser.feed(page.read_text(encoding="utf-8"))
+        _check_banned_phrases(
+            str(page.relative_to(site)),
+            " ".join(parser.parts),
+        )
+
+    search_index = site / "search" / "search_index.json"
+    if not search_index.is_file():
+        _fail(f"missing search index {search_index}")
+    payload = json.loads(search_index.read_text(encoding="utf-8"))
+    _check_banned_phrases("search index", "\n".join(_json_strings(payload)))
+
+    sitemap = site / "sitemap.xml"
+    if not sitemap.is_file():
+        _fail(f"missing sitemap {sitemap}")
+    _check_banned_phrases("sitemap.xml", sitemap.read_text(encoding="utf-8"))
+
+
+def _check_public_navigation(site: Path) -> None:
+    for page in sorted(site.rglob("*.html")):
+        if not page.is_file():
+            continue
+        parser = _VisibleText()
+        parser.feed(page.read_text(encoding="utf-8"))
+        navigation = " ".join(parser.navigation_parts)
+        if match := FORBIDDEN_NAVIGATION.search(navigation):
+            _fail(
+                f"forbidden public navigation label {match.group()!r} in {page.relative_to(site)}"
+            )
 
 
 def _is_historical_process_location(location: str) -> bool:
@@ -207,6 +295,8 @@ def main() -> int:
             for output in (english_output, chinese_output):
                 _check_visible_names(str(output), output.read_text(encoding="utf-8"))
     _check_excluded_public_pages(args.site, args.docs)
+    _check_banned_public_phrases(args.site)
+    _check_public_navigation(args.site)
 
     search_index = args.site / "search" / "search_index.json"
     if not search_index.is_file():

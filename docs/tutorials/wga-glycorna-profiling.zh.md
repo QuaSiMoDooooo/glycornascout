@@ -16,7 +16,7 @@
 
 ## 1. 安装并准备原生工具
 
-请按[安装](../installation.md)中的 GitHub Releases 或源码预览流程安装候选 wheel，然后准备原生工具：
+请按[安装](../installation.md)中的 GitHub Releases 或源码安装说明安装 wheel，然后准备原生工具：
 
 ```bash
 glycornascout bootstrap --execute

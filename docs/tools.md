@@ -113,7 +113,7 @@ For AME and FIMO, the library is selected in this order:
 
 1. an explicit `--motif-resource-dir` (or API `resource_directory`);
 2. the prepared CISBP-RNA cache for the selected species;
-3. the optional development runtime resource directory.
+3. the optional local runtime resource directory.
 
 An explicit invalid directory fails instead of falling back. STREME-only
 analysis does not require a library at all:

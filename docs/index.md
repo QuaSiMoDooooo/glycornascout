@@ -73,5 +73,5 @@ Use [Troubleshooting](troubleshooting.md) for bootstrap, runtime, download,
 reference-validation, output-directory, and result-opening errors.
 
 The public site keeps a `latest` channel for the current GitHub Release and a
-`dev` preview from the main branch. Each channel has matching English and
-Chinese pages.
+`dev` channel for the latest documentation from the `main` branch. Each channel
+has matching English and Chinese pages.

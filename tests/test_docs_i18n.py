@@ -1,3 +1,4 @@
+import json
 import runpy
 from pathlib import Path
 from typing import cast
@@ -222,6 +223,65 @@ def test_built_name_check_keeps_historical_process_log_out_of_scope() -> None:
     assert search_fields("PROCESS/#2026-12-23t1652400800") == ()
     assert search_fields("zh/PROCESS/#2026-12-23t1652400800") == ()
     assert search_fields("tools/") == ("title", "text")
+
+
+def test_built_site_rejects_banned_public_phrases(tmp_path: Path) -> None:
+    check = runpy.run_path(str(ROOT / "scripts/verify-docs-i18n.py"))[
+        "_check_banned_public_phrases"
+    ]
+    site = tmp_path / "site"
+    search = site / "search"
+    search.mkdir(parents=True)
+    page = site / "index.html"
+    search_index = search / "search_index.json"
+    sitemap = site / "sitemap.xml"
+    page.write_text(
+        "<main>Developmental biology and development studies.</main>",
+        encoding="utf-8",
+    )
+    search_index.write_text(json.dumps({"docs": []}), encoding="utf-8")
+    sitemap.write_text("<urlset></urlset>", encoding="utf-8")
+    check(site)
+
+    page.write_text("<main>source-preview procedure</main>", encoding="utf-8")
+    with pytest.raises(SystemExit, match="banned public phrase"):
+        check(site)
+
+    page.write_text("<main>Welcome</main>", encoding="utf-8")
+    search_index.write_text(
+        json.dumps({"docs": [{"text": "开发预览"}]}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="banned public phrase"):
+        check(site)
+
+    search_index.write_text(json.dumps({"docs": []}), encoding="utf-8")
+    sitemap.write_text(
+        "<urlset><url><loc>https://example.test/preview/</loc></url></urlset>",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="banned public phrase"):
+        check(site)
+
+
+def test_built_site_rejects_development_navigation_group(tmp_path: Path) -> None:
+    check = runpy.run_path(str(ROOT / "scripts/verify-docs-i18n.py"))["_check_public_navigation"]
+    site = tmp_path / "site"
+    site.mkdir()
+    page = site / "index.html"
+    page.write_text(
+        "<nav><a>Dev</a><a>Home</a></nav><main>Development studies</main>",
+        encoding="utf-8",
+    )
+    check(site)
+
+    page.write_text("<nav><span>Development</span></nav>", encoding="utf-8")
+    with pytest.raises(SystemExit, match="forbidden public navigation label"):
+        check(site)
+
+    page.write_text("<nav><span>开发</span></nav>", encoding="utf-8")
+    with pytest.raises(SystemExit, match="forbidden public navigation label"):
+        check(site)
 
 
 def test_built_site_internal_links_and_anchors_are_checked(
