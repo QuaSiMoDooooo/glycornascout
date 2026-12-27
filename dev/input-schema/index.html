@@ -1657,7 +1657,7 @@ FASTQ samples, and specify where to write results.</p>
 <td><code>species</code></td>
 <td>string</td>
 <td>Yes</td>
-<td>Core species, scientific name or custom species</td>
+<td>Core species name (for example, <code>mouse</code> or <code>Mus musculus</code>) or custom species</td>
 </tr>
 <tr>
 <td><code>analysis_name</code></td>
@@ -1723,7 +1723,7 @@ FASTQ samples, and specify where to write results.</p>
 <td><code>execute</code></td>
 <td>boolean</td>
 <td>No</td>
-<td>Pure plan/render when false; external execution when true</td>
+<td>Write only the plan when false; run the analysis when true</td>
 </tr>
 </tbody>
 </table>
@@ -1741,11 +1741,13 @@ for execution; an outer <code>true</code> with an inner <code>false</code> is re
 for example <code>target_rna_types: [snoRNA]</code> for yeast SPCgRNA. An empty or duplicate
 list is invalid. Omitting the field or listing every supported type uses the
 full native workflow. For a subset, custom and auto-build references must use
-the unified reference contract. Configuring a subset with an uploaded reference
+the unified reference files and annotations. Configuring a subset with an uploaded reference
 can stage the declared source files before running FASTQ analysis. WGA glycoRNA profiling
 selects types after testing and correction across the complete count background.</p>
 <h2 id="reference-fields">Reference fields<a class="headerlink" href="#reference-fields" title="Permanent link">&para;</a></h2>
-<p>For a clean wheel installation, use a generated source-only bundle:</p>
+<p>For a clean wheel installation, use a <code>source-only</code> reference package: a
+generated bundle that contains the reference inputs and annotations without
+prebuilt indexes. Each analysis builds the indexes it needs.</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">references/mouse-wga/public-reference.zip</span>
@@ -1755,9 +1757,9 @@ staged by the original Web application:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared</span>
 </code></pre></div>
-<p>Use it where that staged reference exists. A clean standalone environment
-returns an actionable configuration error and directs you to <code>auto-build</code> or a
-local <code>custom</code> root/bundle.</p>
+<p>Use it where that staged reference exists. On a separate installation, the
+command returns an actionable configuration error and directs you to
+<code>auto-build</code> or a local <code>custom</code> root/bundle.</p>
 <p>Use exactly one of these custom-reference forms:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
@@ -1768,12 +1770,12 @@ local <code>custom</code> root/bundle.</p>
 <span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/reference.zip</span>
 </code></pre></div>
 <p><code>root</code> is an existing directory containing exactly the selected workflow's
-source-only role files and <code>web-reference.json</code>. A build result or working
-tree with <code>built/</code> indexes, <code>validated-reference.json</code>, downloaded
+source files for each required role and <code>web-reference.json</code>. A build directory
+with <code>built/</code> indexes, <code>validated-reference.json</code>, downloaded
 intermediates, or extra files uses a <code>bundle</code> instead: pass the generated
 <code>public-reference.zip</code> through <code>bundle</code>, or repack the required roles as a
-source-only root. <code>bundle</code> is an existing reference or source ZIP; <code>zip</code> is an
-input alias for <code>bundle</code>. A source-only ZIP may omit the manifest; when a
+root that contains only the required source files. <code>bundle</code> is an existing reference or source ZIP; <code>zip</code> is an
+input alias for <code>bundle</code>. A ZIP containing only source files may omit the manifest; when a
 manifest is present it must be a JSON object. Both forms reject symlinks,
 unsafe archive members, duplicate or encrypted members, and empty payloads
 during model validation. Execution archives a <code>root</code> into the task or consumes
@@ -1819,7 +1821,7 @@ archived reference.</p>
 <td><code>template_role</code></td>
 <td>string</td>
 <td>Varies</td>
-<td>Explicit sample-role selector from the workflow contract</td>
+<td>Explicit sample role for the selected workflow definition</td>
 </tr>
 <tr>
 <td><code>fastq1</code></td>
@@ -1858,7 +1860,7 @@ same row. The runtime binds sample roles for the selected workflow and species
 and validates conditions within each group, including when library counts differ.
 When specifying <code>assay</code>, use the <code>Public assay ID</code> shown in the role reference.
 The adapter binds it to the selected native template. Omit <code>template_role</code> only
-when the selected workflow contract can infer the role from the sample and
+when the selected workflow definition can infer the role from the sample and
 condition. <code>metadata</code> stays in the package record; provide reusable
 experimental values through <code>sample_id</code>, <code>group</code>, <code>condition</code> and <code>replicate</code>.</p>
 <h2 id="motif-fields">Motif fields<a class="headerlink" href="#motif-fields" title="Permanent link">&para;</a></h2>
@@ -1920,7 +1922,7 @@ directory or the prepared cache; STREME-only analysis runs without a library.</p
 package stores task-local aliases and associations in its normalized config.
 Ordinary filenames are associated manually through <code>fastq1</code> and <code>fastq2</code> in
 the YAML. Files named <code>sample=&lt;ID&gt;__group=&lt;ID&gt;__condition=&lt;condition&gt;__run=&lt;ID&gt;__read=&lt;SE|R1|R2&gt;.fastq.gz</code>
-use the WebServer contract: omit <code>condition</code> for AMOUR; <code>run</code> and <code>replicate</code>
+use the WebServer sample naming rules: omit <code>condition</code> for AMOUR; <code>run</code> and <code>replicate</code>
 are optional (<code>replicate</code> precedes <code>run</code>). The package checks the encoded
 sample metadata and pairs mates by run ID. Use one naming convention per
 library. When full FASTQ validation is enabled, mate records are verified

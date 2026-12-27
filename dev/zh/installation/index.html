@@ -1731,30 +1731,30 @@ glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 sha256sum<span class="w"> </span>-c<span class="w"> </span>glycornascout-0.1.1-SHA256SUMS
 python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 </code></pre></div>
-<p>发布记录绑定 wheel、源码包、版本、Python 要求和源码提交。</p>
+<p>发布校验文件记录 wheel 与源码包的校验值、源码提交、版本和 Python 要求。</p>
 <p><a id="_4"></a></p>
 <h2 id="prepare-native-tools">准备原生工具<a class="headerlink" href="#prepare-native-tools" title="Permanent link">&para;</a></h2>
 <p>首次运行 FASTQ 分析或原生下游工具前，先执行以下命令：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>默认工具 prefix 为 <code>~/.local/share/glycornascout</code>。</p>
+<p>工具默认安装到 <code>~/.local/share/glycornascout</code>。</p>
 <details class="note">
-<summary>可选：查看工具环境组成</summary>
+<summary>工具环境组成</summary>
 <p>Bootstrap 会准备主环境、独立的 Salmon 1.10.0 环境，以及供 GlycoRNA
 RT-stop mapping 使用的 Bowtie2 2.4.4 环境。主环境按包内显式依赖锁安装，
 包括序列处理程序、MEME suite、ViennaRNA、Snakemake、STAR、HISAT2、
-Kallisto、RSEM、DESeq2、edgeR 和 limma。独立的版本化 prefix 用于避开冲突的
-原生库依赖。</p>
+Kallisto、RSEM、DESeq2、edgeR 和 limma。各工具使用独立的版本化安装目录
+（prefix），避免原生库依赖冲突。</p>
 </details>
 <p>只查看计划而不修改环境：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--json
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--write-script<span class="w"> </span>bootstrap.sh
 </code></pre></div>
 <p><code>--write-script</code> 只写入脚本。复核命令后再运行 <code>bash bootstrap.sh</code>。</p>
-<p><code>doctor</code> 检查 Python imports、随包运行时、工具 prefix 和 bootstrap 记录、参考选择
-清单，以及每个必需原生程序的权限和版本。必需项检查失败时返回状态 1，并在对应行
-给出修复建议。</p>
+<p><code>doctor</code> 检查 Python imports、随包运行时、工具安装目录和 bootstrap 安装记录、
+参考选择清单，以及每个必需原生程序的权限和版本。必需项检查失败时返回状态 1，
+并在对应行给出修复建议。</p>
 <p>可选 <code>motif_resources</code> 行单独报告 CISBP-RNA motif 库的准备状态，与必需的
 环境检查分开。本地准备方法见<a href="../tools/#motif-library-preparation">下游工具</a>。
 AME 和 FIMO 使用已准备的库；仅运行 STREME 时可直接运行。</p>
@@ -1763,12 +1763,12 @@ AME 和 FIMO 使用已准备的库；仅运行 STREME 时可直接运行。</p>
 <p>下载中断后再次执行：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
-<p>命令会原地更新已有 prefix。全部必需环境完整时，可离线复用：</p>
+<p>命令会原地更新已有工具安装目录。全部必需环境完整时，可离线复用：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>离线 bootstrap 复用已有且已校验的环境，不调用求解器，也不访问网络。若缺少必需包，
-请先联网重新执行 bootstrap，再使用离线模式。</p>
+<p>离线 bootstrap 复用已有且已校验的环境，不调用 conda、mamba 或 micromamba，
+也不访问网络。若缺少必需包，请先联网重新执行 bootstrap，再使用离线模式。</p>
 <p><a id="_6"></a></p>
 <h2 id="runtime-cache">运行时缓存<a class="headerlink" href="#runtime-cache" title="Permanent link">&para;</a></h2>
 <p>随包流程运行时会写入以下第一个可写位置：</p>
@@ -1791,7 +1791,7 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <tbody>
 <tr>
 <td><code>GLYCORNASCOUT_TOOL_PREFIX</code></td>
-<td>bootstrap、分析和 <code>doctor</code> 使用的原生工具 prefix</td>
+<td>bootstrap、分析和 <code>doctor</code> 使用的原生工具安装目录（prefix）</td>
 </tr>
 <tr>
 <td><code>GLYCORNASCOUT_HOME</code></td>
@@ -1803,10 +1803,10 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </tr>
 </tbody>
 </table>
-<p>如需自定义工具 prefix，请在 bootstrap、分析和 <code>doctor</code> 中一致设置
-<code>GLYCORNASCOUT_TOOL_PREFIX</code>。当 prefix 中存在 <code>bin/python</code> 时，运行时默认使用同一
-解释器；<code>GLYCORNASCOUT_PYTHON</code> 可以显式覆盖。<code>doctor</code> 会检查该解释器和 <code>RNA</code>
-模块。</p>
+<p>如需自定义工具安装目录，请在 bootstrap、分析和 <code>doctor</code> 中一致设置
+<code>GLYCORNASCOUT_TOOL_PREFIX</code>。当安装目录中存在 <code>bin/python</code> 时，运行时默认使用
+同一解释器；<code>GLYCORNASCOUT_PYTHON</code> 可以显式覆盖。<code>doctor</code> 会检查该解释器和
+<code>RNA</code> 模块。</p>
 <h2 id="container">容器<a class="headerlink" href="#container" title="Permanent link">&para;</a></h2>
 <p>已发布的 Linux x86-64 容器包含 GlycoRNAScout、流程运行时和原生分析工具：</p>
 <div class="highlight"><pre><span></span><code>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/quasimodooooo/glycornascout:0.1.1

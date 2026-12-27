@@ -3800,7 +3800,7 @@
     <span class="n">allow_network</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>离线模式会校验本地来源身份和 checksum。来源缺失时会在编译前抛出
+<p>离线模式会校验本地来源文件及其 checksum。来源缺失时会在开始构建前抛出
 <code>ReferenceError</code>，不发起网络请求。请保留 <code>auto-build.yml</code>、
 <code>auto-build.lock.yml</code>、<code>source-download.json</code> 和完整的 <code>source/</code> 目录，用于复用
 或恢复参考构建。</p>
@@ -3928,10 +3928,12 @@ RNA 执行器会在每组内按完全相同序列去重，并要求每组至少�
 </code></pre></div>
 <p>可在单次调用中传入 <code>cache_root="/path/to/motif-cache"</code> 覆盖默认缓存根目录。支持的
 物种为 <code>human</code>、<code>mouse</code>、<code>rat</code>、<code>zebrafish</code>、<code>fruit-fly</code>、<code>yeast</code> 和
-<code>arabidopsis</code>。准备过程按内容寻址并原子写入，非法输入或写入失败时保留已有有效库。</p>
+<code>arabidopsis</code>。准备过程先校验内容并写入临时位置，再替换正式库，因此非法输入或
+写入失败时会保留已有有效库。</p>
 <p><code>client.motif()</code> 优先使用显式 <code>resource_directory</code>，其次使用已准备物种缓存。
 显式目录无效时会报错并只使用该目录。AME 和 FIMO 在所需库缺失时，会在创建 Motif
-输出目录前抛出带 <code>motif-library prepare</code> 修复提示的 <code>ToolError</code>。仅运行 STREME
+输出目录前抛出 <code>ToolError</code>，其 <code>remediation</code> 字段给出 <code>motif-library prepare</code>
+修复建议。仅运行 STREME
 时可无库运行：</p>
 <div class="highlight"><pre><span></span><code><span class="n">streme_plan</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">motif</span><span class="p">(</span>
     <span class="n">motif_mode</span><span class="o">=</span><span class="s2">"rna"</span><span class="p">,</span>
@@ -3951,22 +3953,22 @@ RNA 执行器会在每组内按完全相同序列去重，并要求每组至少�
 <span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">bootstrap</span><span class="p">(</span><span class="s2">"~/.local/share/glycornascout"</span><span class="p">,</span> <span class="n">execute</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">validate_bootstrap</span><span class="p">(</span><span class="s2">"~/.local/share/glycornascout"</span><span class="p">)</span>
 </code></pre></div>
-<p><code>doctor()</code> 的每一行包含 <code>name</code>、<code>status</code>、<code>detail</code> 和 <code>remediation</code>。
-<code>bootstrap_plan()</code> 只解析工具环境，不写入文件。<code>bootstrap(..., execute=True)</code>
-执行与 CLI 相同的 receipt-backed 安装生命周期。</p>
-<p>只有全部必需环境均已有 <code>conda-meta</code> 记录且 bootstrap receipt 校验通过时，才可设置
+<p><code>doctor()</code> 的每一行包含 <code>name</code>、<code>status</code>、<code>detail</code> 和 <code>remediation</code>，其中
+<code>remediation</code> 是修复建议。<code>bootstrap_plan()</code> 只解析工具环境，不写入文件。
+<code>bootstrap(..., execute=True)</code> 安装与 CLI 相同的工具环境并写入安装记录。</p>
+<p>只有全部必需环境均已有 <code>conda-meta</code> 记录且 bootstrap 安装记录校验通过时，才可设置
 <code>offline=True</code>。离线模式只使用这些已验证环境和已安装包；缺少包时需先联网执行
 bootstrap。</p>
 <h2 id="_8">移动与迁移完整结果<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
-<p>schema-3 receipt 保存任务内相对路径，因此完整任务目录可以整体移动，无需改写公开
-产物。旧版 schema-2 receipt 可先校验再迁移：</p>
+<p>schema-3 运行记录保存任务内相对路径，因此完整任务目录可以整体移动，无需改写公开
+产物。旧版 schema-2 运行记录可先校验再迁移：</p>
 <div class="highlight"><pre><span></span><code><span class="n">dry_run</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">migrate_results</span><span class="p">(</span><span class="s2">"/path/to/moved-task"</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">migrate_results</span><span class="p">(</span><span class="s2">"/path/to/moved-task"</span><span class="p">)</span>
 <span class="n">repository</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="s2">"/path/to/moved-task"</span><span class="p">)</span>
 </code></pre></div>
-<p>迁移在写入前校验完整 receipt 和全部封存文件。字节变化、文件缺失、candidate ID
+<p>迁移在写入前校验完整运行记录及其中列出的全部文件。字节变化、文件缺失、candidate ID
 重复、evidence 或 annotation 引用未知 ID，以及路径越出任务目录时都会停止。
-第一次正式迁移会把原 receipt 保存为
+第一次正式迁移会把原运行记录保存为
 <code>.glycornascout-run.pre-relative-paths.json</code>。</p>
 <h2 id="api">进阶 API 与生成参考<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
 <p>多数脚本只需要 <code>GlycoRNAScout</code> 和 <code>ResultRepository</code>。下列类覆盖配置模型、计划

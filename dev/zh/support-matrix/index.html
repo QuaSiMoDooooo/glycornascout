@@ -577,7 +577,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        按流程划分的来源族
+        各流程所需的来源文件
       
     </span>
   </a>
@@ -1502,7 +1502,7 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        按流程划分的来源族
+        各流程所需的来源文件
       
     </span>
   </a>
@@ -1557,7 +1557,7 @@
 <thead>
 <tr>
 <th>公开值</th>
-<th>科学名</th>
+<th>物种名</th>
 <th>登记组装</th>
 </tr>
 </thead>
@@ -1600,9 +1600,11 @@
 </tbody>
 </table>
 <p>13 套公开流程对 7 个核心物种都具有经过测试的规划路径，共 91 个流程/物种计划组合。
-其中 12 套原生文献模板保留冻结的 84 个核心组合，General Pipeline 提供其余 7 个组合。
-package 将选定 assembly 和来源角色写入 <code>auto-build.yml</code>。</p>
-<h2 id="_3">按流程划分的来源族<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+其中 12 套文献流程模板使用已登记的 84 个核心组合，General Pipeline 提供其余 7 个组合。
+GlycoRNAScout 将选定 assembly 和来源角色（role，如基因组、注释或转录本序列等
+所需文件）写入 <code>auto-build.yml</code>。</p>
+<p><a id="source-families"></a></p>
+<h2 id="_3">各流程所需的来源文件<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1683,7 +1685,7 @@ package 将选定 assembly 和来源角色写入 <code>auto-build.yml</code>。<
 release、assembly、URL 与预期 checksum。先使用
 <code>glycornascout reference --write-template</code> 检查计划，再通过 <code>--build</code> 绑定和执行。
 rPAL 计划中的循环 RNAcentral metadata 页面使用托管在 Pages 上、带版本号的
-不可变归档。package 会核对归档 SHA-256、大小、schema、物种、页数与记录数、
+不可变归档。GlycoRNAScout 会核对归档 SHA-256、大小、schema、物种、页数与记录数、
 ID 唯一性以及每页 canonical checksum。</p>
 <h2 id="_4">非核心物种<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>以下流程已实现官方 Ensembl 规划：</p>
@@ -1717,8 +1719,8 @@ ID 唯一性以及每页 canonical checksum。</p>
 </tr>
 </tbody>
 </table>
-<p>计划记录 Ensembl species slug、科学名、assembly、assembly accession、release
-和 taxonomy ID。编译直接使用记录的身份。</p>
+<p>计划记录 Ensembl species slug、物种名、assembly、assembly accession、release
+和 taxonomy ID。构建参考时直接使用这些来源信息。</p>
 <p>其他流程请使用完整显式来源 YAML。
 <a href="../reference-auto-build/">参考数据自动构建</a>列出 prepared-role 要求与示例。</p>
 <h2 id="_5">版本与缓存规则<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
@@ -1728,7 +1730,7 @@ ID 唯一性以及每页 canonical checksum。</p>
 <li>checksum 不一致会停止构建。</li>
 <li>部分下载在校验完成前保存在 <code>.part</code> 文件中。</li>
 <li>禁用网络的模式要求已保存计划和验证过的本地缓存。</li>
-<li>原始来源、原生编译输出和公开流程 ZIP 在回执中具有独立身份。</li>
+<li>每类原始来源、构建结果和公开流程 ZIP 分别校验摘要；一致时才复用缓存。</li>
 </ul>
 
 

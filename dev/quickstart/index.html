@@ -486,10 +486,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-plan-run-and-inspect-the-result" class="md-nav__link">
+  <a href="#5-check-the-configuration-then-run-and-inspect-the-result" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Plan, run, and inspect the result
+        5. Check the configuration, then run and inspect the result
       
     </span>
   </a>
@@ -1561,10 +1561,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#5-plan-run-and-inspect-the-result" class="md-nav__link">
+  <a href="#5-check-the-configuration-then-run-and-inspect-the-result" class="md-nav__link">
     <span class="md-ellipsis">
       
-        5. Plan, run, and inspect the result
+        5. Check the configuration, then run and inspect the result
       
     </span>
   </a>
@@ -1645,9 +1645,9 @@ The Python API reads the same packaged files:</p>
 <span class="n">client</span><span class="o">.</span><span class="n">example</span><span class="p">(</span><span class="s2">"quickstart-result-api"</span><span class="p">)</span>
 <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="s2">"quickstart-result-api"</span><span class="p">)</span><span class="o">.</span><span class="n">candidates</span><span class="p">())</span> <span class="o">==</span> <span class="mi">39</span>
 </code></pre></div>
-<p>If these commands succeed, the package, CLI, result reader, and exporter are
-working. Continue below when you have your own FASTQ files and a task-ready
-reference.</p>
+<p>If these commands succeed, the installed CLI, result reader, and exporter are
+working. Continue below when you have your own FASTQ files and a reference ready
+for analysis.</p>
 <p><a id="choose-workflow"></a>
 <a id="3-select-the-workflow"></a></p>
 <h2 id="2-choose-a-workflow">2. Choose a workflow<a class="headerlink" href="#2-choose-a-workflow" title="Permanent link">&para;</a></h2>
@@ -1667,7 +1667,7 @@ value. Run records use the public ID.</p>
 <a id="4-build-a-reference-by-scientific-name"></a></p>
 <h2 id="3-prepare-a-reference">3. Prepare a reference<a class="headerlink" href="#3-prepare-a-reference" title="Permanent link">&para;</a></h2>
 <p>For the mouse WGA example, let GlycoRNAScout obtain and process the required
-official source files by workflow and scientific species:</p>
+official source files by workflow and species name:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"WGA glycoRNA profiling"</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--species<span class="w"> </span>mouse<span class="w"> </span><span class="se">\</span>
@@ -1738,7 +1738,8 @@ libraries; technical runs in the same row keep the same <code>N</code>.</p>
 <a href="../parameters/">Parameters and sample roles</a> for workflow designs and
 defaults.</p>
 <p><a id="run-analysis"></a></p>
-<h2 id="5-plan-run-and-inspect-the-result">5. Plan, run, and inspect the result<a class="headerlink" href="#5-plan-run-and-inspect-the-result" title="Permanent link">&para;</a></h2>
+<p><a id="5-plan-run-and-inspect-the-result"></a></p>
+<h2 id="5-check-the-configuration-then-run-and-inspect-the-result">5. Check the configuration, then run and inspect the result<a class="headerlink" href="#5-check-the-configuration-then-run-and-inspect-the-result" title="Permanent link">&para;</a></h2>
 <p><a id="6-materialize-a-dry-run-plan"></a></p>
 <p>Validate the configuration without running the analysis:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml<span class="w"> </span>--dry-run

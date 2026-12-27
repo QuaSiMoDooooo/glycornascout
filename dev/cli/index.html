@@ -1674,23 +1674,25 @@ glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<sp
 defaults and constraints. The sections below cover the remaining subcommands.</p>
 <h2 id="bootstrap">Bootstrap<a class="headerlink" href="#bootstrap" title="Permanent link">&para;</a></h2>
 <p><code>bootstrap</code> prepares external native programs and R libraries in a dedicated
-prefix. The default prefix is <code>~/.local/share/glycornascout</code>; override it with
-the <code>--prefix</code> option or <code>GLYCORNASCOUT_TOOL_PREFIX</code>.</p>
+tool install directory (<code>prefix</code>). The default directory is
+<code>~/.local/share/glycornascout</code>; override it with <code>--prefix</code> or
+<code>GLYCORNASCOUT_TOOL_PREFIX</code>.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--json
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--write-script<span class="w"> </span>bootstrap.sh
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
 <p><code>--json</code> prints a reviewable plan. <code>--write-script</code> writes a shell script
-without executing it. <code>--execute</code> runs the selected solver for the primary,
-Salmon 1.10.0 and GlycoRNA RT-stop Bowtie2 environments and writes the result
-to <code>bootstrap-receipt.json</code> in the hidden lifecycle directory beside the tool
-prefix, outside the Conda environment root.</p>
+without executing it. <code>--execute</code> uses conda, mamba, or micromamba to create the
+primary, Salmon 1.10.0 and GlycoRNA RT-stop Bowtie2 environments. It records
+the result in <code>bootstrap-receipt.json</code> in the install-state directory beside the
+tools, outside the Conda environment. Keep this record for offline
+reuse and recovery.</p>
 <p>When all three environments are already complete:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
 </code></pre></div>
-<p>Offline reuse uses the existing verified environments without a solver or
-network access. Complete every required environment with the normal bootstrap
-before retrying offline.</p>
+<p>Offline reuse uses the existing verified environments without invoking conda,
+mamba, or micromamba or accessing the network. Complete every required
+environment with the normal bootstrap before retrying offline.</p>
 <h2 id="doctor">Doctor<a class="headerlink" href="#doctor" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>doctor
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
@@ -1699,8 +1701,8 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <ul>
 <li>the configured Python interpreter;</li>
 <li>required Python imports;</li>
-<li>bundled or explicitly requested native runtime;</li>
-<li>tool prefix and bootstrap receipt;</li>
+<li>bundled or custom native runtime;</li>
+<li>tool install directory and bootstrap install record;</li>
 <li>the reference selection inventory;</li>
 <li>every registered package or bootstrap tool, including executable permission
   and expected version.</li>
@@ -1715,18 +1717,18 @@ human-readable <code>display_name</code>, route, target and publication metadata
 either exact workflow value in <code>--workflow</code> or the YAML <code>workflow</code> field. Run
 records use the public ID only.</p>
 <h2 id="example">Example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
-<p><code>example</code> materializes the checksum-pinned public WGA result shipped in the
-wheel. It uses wheel files without native tools or network access and requires
-a new or empty <code>--out</code> directory.</p>
+<p><code>example</code> unpacks the verified public WGA result shipped in the wheel. It uses
+wheel files without native tools or network access and requires a new or empty
+<code>--out</code> directory.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>example<span class="w"> </span>--out<span class="w"> </span>quickstart-result
 </code></pre></div>
-<p>The materialized directory is a normal result job for <code>export</code>, Python API
+<p>The unpacked directory is a normal result directory for <code>export</code>, Python API
 result access and the documented public example.</p>
 <h2 id="identify">Identify<a class="headerlink" href="#identify" title="Permanent link">&para;</a></h2>
-<p><code>identify</code> materializes a task contract before resolving the runtime. With
-<code>--dry-run</code>, it writes only <code>config.json</code> and <code>effective.json</code>. The execution
-phase validates inputs and creates the task-private native template before
-starting the workflow.</p>
+<p><code>identify</code> writes the normalized configuration into the output directory before
+resolving the runtime. With <code>--dry-run</code>, it writes only <code>config.json</code> and
+<code>effective.json</code>. Execution validates inputs and prepares the workflow files
+for this run before starting the analysis.</p>
 <p>For site-level workflows, <code>--motif</code> attaches AME/FIMO/STREME analysis. Control
 methods with <code>--motif-methods</code>; extraction and filtering with
 <code>--motif-cohort</code>, <code>--motif-flank</code>, <code>--motif-max-per-label</code>,
@@ -1744,12 +1746,12 @@ base; otherwise the prepared library lives below <code>GLYCORNASCOUT_HOME</code>
 invalid library needed by AME/FIMO fails before the Motif output directory is
 created. STREME-only analysis (<code>--motif-methods streme</code>) runs without a
 library.</p>
-<p>The same output directory can move from a dry-run plan to execution only when
-all non-execution fields are identical. Any changed input or parameter is
-reported as a contract difference; existing files remain unchanged.</p>
+<p>The same output directory can move from a dry run to execution only when all
+other fields are identical. Any changed input or parameter is reported as a
+configuration difference; existing files remain unchanged.</p>
 <h2 id="reference">Reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h2>
-<p><code>reference</code> is a pure planning command by default. It writes
-<code>config.json</code> and <code>effective.json</code> under <code>&lt;out&gt;/plan</code>, or under <code>--plan-dir</code>.</p>
+<p>By default, <code>reference</code> only writes a plan: <code>config.json</code> and <code>effective.json</code>
+under <code>&lt;out&gt;/plan</code>, or under <code>--plan-dir</code>.</p>
 <p>Phases:</p>
 <ul>
 <li><code>--write-template</code>: resolve and write the complete source plan without
@@ -1757,10 +1759,10 @@ reported as a contract difference; existing files remain unchanged.</p>
 <li><code>--download</code>: fetch, verify and cache every workflow source, including fixed
   method sources;</li>
 <li><code>--build</code>: fetch or reuse required workflow and fixed method sources, then
-  compile a task-ready reference ZIP;</li>
+  build <code>public-reference.zip</code> ready for analysis;</li>
 <li><code>--dry-run</code>: remain in planning mode; incompatible with the action flags;</li>
 <li><code>--offline</code>: disable all species-resolution and source-network access; a
-  missing fixed method source fails before compilation.</li>
+  missing fixed method source fails before the build starts.</li>
 </ul>
 <p><code>--download</code> and <code>--build</code> are mutually exclusive. For offline execution,
 provide <code>--spec</code>, or reuse the existing <code>&lt;out&gt;/auto-build.yml</code> together with its
@@ -1774,15 +1776,15 @@ native result archive. Existing output files remain unchanged.</p>
 <p>With <code>--dry-run</code>, <code>export</code> writes only the plan JSON files; result reads and
 runtime discovery begin during execution.</p>
 <h2 id="results">Results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>results migrate</code> validates an existing committed result and canonicalizes its
-receipt paths to <code>path_schema: task-relative-v1</code>:</p>
+<p><code>results migrate</code> validates a completed result and rewrites its run-record paths
+to <code>path_schema: task-relative-v1</code>:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task
 </code></pre></div>
-<p>The dry run reports the proposed receipt without writing it. A real migration
-validates every sealed artifact first and preserves the prior receipt as
-<code>.glycornascout-run.pre-relative-paths.json</code>. Missing files, changed bytes,
-unknown candidate IDs, duplicate candidates and paths outside the task
+<p>The dry run reports the proposed run record without writing it. A real
+migration checks every recorded result file first and preserves the prior run
+record as <code>.glycornascout-run.pre-relative-paths.json</code>. Missing files, changed
+bytes, unknown candidate IDs, duplicate candidates and paths outside the task
 directory stop before the public result is made readable. Scientific tables
 and the task directory remain unchanged.</p>
 <h2 id="tool">Tool<a class="headerlink" href="#tool" title="Permanent link">&para;</a></h2>

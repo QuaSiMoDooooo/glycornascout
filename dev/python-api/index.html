@@ -3805,8 +3805,8 @@ analysis preparation builds the indices each workflow needs.</p>
     <span class="n">allow_network</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
 <span class="p">)</span>
 </code></pre></div>
-<p>Offline mode verifies the local source identity and checksum. A missing source
-raises <code>ReferenceError</code> before compilation, with no network request. Keep
+<p>Offline mode checks the local source files and their checksums. A missing source
+raises <code>ReferenceError</code> before the reference build starts, with no network request. Keep
 <code>auto-build.yml</code>, <code>auto-build.lock.yml</code>, <code>source-download.json</code>, and the
 complete <code>source/</code> directory to reuse or recover the reference build.</p>
 <h3 id="export-results">Export results<a class="headerlink" href="#export-results" title="Permanent link">&para;</a></h3>
@@ -3868,7 +3868,7 @@ call the same operations from Python.</p>
 </thead>
 <tbody>
 <tr>
-<td>Materialize the packaged example</td>
+<td>Unpack the packaged example</td>
 <td><a href="../cli/#example"><code>glycornascout example</code></a></td>
 <td><code>client.example(...)</code></td>
 </tr>
@@ -3936,13 +3936,13 @@ using the merged ZIP or its extracted directory:</p>
 </code></pre></div>
 <p>Pass <code>cache_root="/path/to/motif-cache"</code> to override the default cache base for
 one call. Supported species are <code>human</code>, <code>mouse</code>, <code>rat</code>, <code>zebrafish</code>,
-<code>fruit-fly</code>, <code>yeast</code>, and <code>arabidopsis</code>. Preparation is content-addressed and
-atomic. Invalid input or a failed write leaves an existing valid library
-intact.</p>
+<code>fruit-fly</code>, <code>yeast</code>, and <code>arabidopsis</code>. Preparation checks the source contents
+and writes to a temporary location before replacing the library, so invalid
+input or a failed write leaves an existing valid library intact.</p>
 <p><code>client.motif()</code> resolves a library from an explicit <code>resource_directory</code>
 first, then the prepared species cache. An invalid explicit directory raises
 an error and is used exclusively. AME and FIMO raise <code>ToolError</code> with a
-<code>motif-library prepare</code> remediation when the required library is missing,
+suggested <code>motif-library prepare</code> command in the <code>remediation</code> field when the required library is missing,
 before creating the Motif output directory. STREME-only analysis runs without
 a library:</p>
 <div class="highlight"><pre><span></span><code><span class="n">streme_plan</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">motif</span><span class="p">(</span>
@@ -3963,26 +3963,26 @@ a library:</p>
 <span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">bootstrap</span><span class="p">(</span><span class="s2">"~/.local/share/glycornascout"</span><span class="p">,</span> <span class="n">execute</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">validate_bootstrap</span><span class="p">(</span><span class="s2">"~/.local/share/glycornascout"</span><span class="p">)</span>
 </code></pre></div>
-<p>Each <code>doctor()</code> row contains <code>name</code>, <code>status</code>, <code>detail</code>, and <code>remediation</code>.
-<code>bootstrap_plan()</code> resolves the tool environments without writing files.
-<code>bootstrap(..., execute=True)</code> runs the receipt-backed installation used by the
-CLI.</p>
+<p>Each <code>doctor()</code> row contains <code>name</code>, <code>status</code>, <code>detail</code>, and <code>remediation</code>, a
+suggested fix. <code>bootstrap_plan()</code> resolves the tool environments without
+writing files. <code>bootstrap(..., execute=True)</code> installs the same tool
+environments as the CLI and records the result.</p>
 <p>Set <code>offline=True</code> only when all required environments have <code>conda-meta</code>
-records and the bootstrap receipt validates. Offline mode uses only those
+records and the bootstrap install record passes validation. Offline mode uses only those
 verified environments and installed packages; a missing package requires the
 online bootstrap.</p>
 <h2 id="move-and-migrate-a-completed-result">Move and migrate a completed result<a class="headerlink" href="#move-and-migrate-a-completed-result" title="Permanent link">&para;</a></h2>
-<p>Schema-3 receipts store task-relative paths, so a complete task directory can
-move without rewriting its public artifacts. A legacy schema-2 receipt can be
+<p>Schema-3 run records store task-relative paths, so a complete task directory
+can move without rewriting its public artifacts. A legacy schema-2 record can be
 validated and migrated:</p>
 <div class="highlight"><pre><span></span><code><span class="n">dry_run</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">migrate_results</span><span class="p">(</span><span class="s2">"/path/to/moved-task"</span><span class="p">,</span> <span class="n">dry_run</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">receipt</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">migrate_results</span><span class="p">(</span><span class="s2">"/path/to/moved-task"</span><span class="p">)</span>
 <span class="n">repository</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">results</span><span class="p">(</span><span class="s2">"/path/to/moved-task"</span><span class="p">)</span>
 </code></pre></div>
-<p>Migration validates the committed receipt and every sealed file before writing.
-Changed bytes, missing files, duplicate candidate IDs, unknown evidence or
-annotation joins, and paths outside the task directory stop the operation. The
-first real migration preserves the previous receipt as
+<p>Migration checks the completed run record and every file it lists before
+writing. Changed bytes, missing files, duplicate candidate IDs, unknown evidence
+or annotation joins, and paths outside the task directory stop the operation.
+The first real migration preserves the previous run record as
 <code>.glycornascout-run.pre-relative-paths.json</code>.</p>
 <h2 id="advanced-api-and-generated-reference">Advanced API and generated reference<a class="headerlink" href="#advanced-api-and-generated-reference" title="Permanent link">&para;</a></h2>
 <p>Most scripts only need <code>GlycoRNAScout</code> and <code>ResultRepository</code>. The classes

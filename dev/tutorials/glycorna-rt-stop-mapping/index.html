@@ -1405,10 +1405,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-build-the-reference-by-scientific-name" class="md-nav__link">
+  <a href="#3-build-the-reference-by-species-name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Build the reference by scientific name
+        3. Build the reference by species name
       
     </span>
   </a>
@@ -1416,10 +1416,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-write-the-analysis-contract" class="md-nav__link">
+  <a href="#4-write-the-analysis-configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Write the analysis contract
+        4. Write the analysis configuration
       
     </span>
   </a>
@@ -1585,10 +1585,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-build-the-reference-by-scientific-name" class="md-nav__link">
+  <a href="#3-build-the-reference-by-species-name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Build the reference by scientific name
+        3. Build the reference by species name
       
     </span>
   </a>
@@ -1596,10 +1596,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-write-the-analysis-contract" class="md-nav__link">
+  <a href="#4-write-the-analysis-configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Write the analysis contract
+        4. Write the analysis configuration
       
     </span>
   </a>
@@ -1731,7 +1731,7 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
 <p>The site workflow uses the pinned Bowtie2 2.4.4 environment and the packaged
 RT-stop runtime. <code>doctor</code> checks both, along with Python imports, the native
-tool prefix, and the three bootstrap environments. Resolve every failed row
+tool install directory, and the three bootstrap environments. Resolve every failed row
 before continuing.</p>
 <h2 id="2-download-the-public-fastq-files">2. Download the public FASTQ files<a class="headerlink" href="#2-download-the-public-fastq-files" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>inputs
@@ -1747,7 +1747,8 @@ gzip<span class="w"> </span>-f<span class="w"> </span><span class="se">\</span>
 <p>The maintainer acceptance snapshot below used a fixed 250,000-read subset of
 each public run. Record any local subsampling seed and retain the original
 FASTQ files.</p>
-<h2 id="3-build-the-reference-by-scientific-name">3. Build the reference by scientific name<a class="headerlink" href="#3-build-the-reference-by-scientific-name" title="Permanent link">&para;</a></h2>
+<p><a id="3-build-the-reference-by-scientific-name"></a></p>
+<h2 id="3-build-the-reference-by-species-name">3. Build the reference by species name<a class="headerlink" href="#3-build-the-reference-by-species-name" title="Permanent link">&para;</a></h2>
 <p>The reference combines repeat, tRNA, genome, annotation, metadata, compatible
 annotation, and reference-locus roles:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -1757,10 +1758,10 @@ annotation, and reference-locus roles:</p>
 <span class="w">  </span>--build
 </code></pre></div>
 <p>The build writes <code>refs/human-rtstop/public-reference.zip</code> and
-<code>refs/human-rtstop/source-download.json</code>. The public ZIP remains source-only.
-Task-local indexes are created under the analysis directory, separate from the
-published reference identity. For human RT-stop mapping the build
-records the fixed human method contract and includes <code>repeat-segments.tsv</code>
+<code>refs/human-rtstop/source-download.json</code>. The ZIP contains the reference inputs
+and annotations without prebuilt indexes. Task-local indexes are created under the analysis directory, separate from the
+published reference ZIP. For human RT-stop mapping the build
+records the fixed human method sources and includes <code>repeat-segments.tsv</code>
 and <code>trna-sequences.tsv</code> with the Repeat and post-CCA tRNA rules.</p>
 <p>For offline reuse:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -1772,7 +1773,8 @@ and <code>trna-sequences.tsv</code> with the Repeat and post-CCA tRNA rules.</p>
 </code></pre></div>
 <p>Offline reuse verifies the source IDs, roles, origins, and checksums recorded
 in <code>auto-build.yml</code>, and accepts only files matching those recorded identities.</p>
-<h2 id="4-write-the-analysis-contract">4. Write the analysis contract<a class="headerlink" href="#4-write-the-analysis-contract" title="Permanent link">&para;</a></h2>
+<p><a id="4-write-the-analysis-contract"></a></p>
+<h2 id="4-write-the-analysis-configuration">4. Write the analysis configuration<a class="headerlink" href="#4-write-the-analysis-configuration" title="Permanent link">&para;</a></h2>
 <p>Save this as <code>rt-stop-mapping.yml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GlycoRNA RT-stop mapping</span>
@@ -1813,21 +1815,21 @@ in <code>auto-build.yml</code>, and accepts only files matching those recorded i
 <span class="nt">validate_fastq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
-<p>The public workflow ID is written to the effective contract and used as the
+<p>The public workflow ID is written to the effective configuration and used as the
 input machine ID. Internal engine keys remain inside the engine and are
 rejected as input machine IDs.</p>
 <h2 id="5-plan-and-execute">5. Plan and execute<a class="headerlink" href="#5-plan-and-execute" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml
 </code></pre></div>
-<p>The execution lifecycle is:</p>
+<p>The execution steps are:</p>
 <ol>
 <li>validate all FASTQ files, reference resources, and sample design;</li>
-<li>materialize the source-only reference under the task;</li>
+<li>unpack the reference inputs and annotations into the task;</li>
 <li>run branch-specific RT-stop calling and source-site aggregation;</li>
 <li>project source sites to genomic coordinates and attach direct RNA
    annotations;</li>
-<li>validate candidates, evidence, conservation counts, and public receipts;</li>
+<li>validate candidates, evidence, conservation counts, and the run record;</li>
 <li>commit <code>glycornascout-run.json</code> only after the public result is complete.</li>
 </ol>
 <p>The output layout is:</p>
@@ -1925,7 +1927,7 @@ Candidate-000001    site    15:25041994-25041995(+) URS000011E0DE_9606  snoRNA  
 <p>Internal source-site and reference join keys are intentionally omitted from
 this excerpt. Use <code>locus</code>, <code>rna_id</code>, <code>annotation_locus</code>, <code>description</code>, and
 annotation intervals for presentation and export.</p>
-<p>The public receipt identifies the route and species:</p>
+<p>The run record identifies the route and species:</p>
 <div class="highlight"><pre><span></span><code>{
   "status": "committed",
   "workflow": "GlycoRNA-RT-stop-mapping",
@@ -1975,12 +1977,12 @@ configured group, and extracts oriented 51-nt windows from the task reference:</
 removed. The result records the input and library SHA-256 identities and keeps
 site-level and RNA-level coordinates separate.</p>
 <h2 id="9-re-run-recovery-and-scientific-scope">9. Re-run, recovery, and scientific scope<a class="headerlink" href="#9-re-run-recovery-and-scientific-scope" title="Permanent link">&para;</a></h2>
-<p>Rerun the original command for an interrupted result whose saved contract is
-otherwise identical. The native execution layer invokes Snakemake with
+<p>Rerun the original command for an interrupted result when the saved
+configuration is otherwise identical. The native execution layer invokes Snakemake with
 <code>--rerun-incomplete</code>:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml
 </code></pre></div>
-<p>A committed <code>glycornascout-run.json</code> marks a complete result. Inspect
+<p>A <code>glycornascout-run.json</code> with <code>status: committed</code> marks a complete result. Inspect
 <code>.glycornascout-run-state.json</code> and <code>task-binding.json</code> before retrying. Keep
 bound files unchanged and use a new directory for a different sample design.</p>
 <p>The workflow reports RT-stop sites and their mapped RNA context. It preserves
@@ -1994,7 +1996,7 @@ reason.</p>
 <li><code>doctor</code> reports a valid Bowtie2 2.4.4 environment;</li>
 <li>the source-site assignment table has no missing or duplicate IDs;</li>
 <li>read candidate and evidence files from <code>analysis/result</code>; <code>analysis/public</code>
-  becomes readable after the run receipt is committed.</li>
+  becomes readable after the run record is marked <code>committed</code>.</li>
 </ul>
 <p>For BLAST, secondary structure, and shared tool semantics, see
 <a href="../../tools/">Tools</a> and <a href="../tools/">Result-linked tools</a>.</p>

@@ -1695,7 +1695,7 @@ representative RNA.</p>
 </tbody>
 </table>
 <p>The result includes HSP coordinates, identity, gaps, strand, query coverage,
-aligned sequences and executable provenance.</p>
+aligned sequences and the executable path and version.</p>
 <h2 id="secondary-structure">Secondary structure<a class="headerlink" href="#secondary-structure" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--secondary-structure<span class="w"> </span><span class="se">\</span>
@@ -1719,12 +1719,13 @@ or <code>arabidopsis</code>. The source must contain the official <code>RBP_Info
 table and <code>pwms/</code> directory (or the equivalent members in the merged ZIP).
 Empty PWM files are recorded as skipped entries while parsing continues. The
 returned JSON reports metadata motif count, usable motif count, skipped empty
-PWM count, source identity and content identity.</p>
-<p>Preparation is local-only and content-addressed. The default cache follows
+PWM count, source information and checksums for the source and prepared library.</p>
+<p>Preparation runs locally and stores each library by its content checksum. The default cache follows
 <code>GLYCORNASCOUT_HOME</code>, <code>$XDG_CACHE_HOME/glycornascout</code> or
 <code>~/.cache/glycornascout</code>; <code>--cache-root</code> overrides the cache base. Preparation
-writes atomically under a per-species lock, so invalid tables, malformed or
-unsafe files and failed writes preserve an existing valid library. After this
+writes to a temporary location under a per-species lock before replacing the
+library, so invalid tables, malformed or unsafe files and failed writes
+preserve an existing valid library. After this
 local preparation, AME and FIMO reuse the library offline. Analysis reads an
 explicit directory or the prepared cache.</p>
 <p>For AME and FIMO, the library is selected in this order:</p>
@@ -1733,8 +1734,8 @@ explicit directory or the prepared cache.</p>
 <li>the prepared CISBP-RNA cache for the selected species;</li>
 <li>the optional local runtime resource directory.</li>
 </ol>
-<p>The explicit directory takes precedence; if it is invalid, the tool reports an
-error. STREME-only analysis runs without a library:</p>
+<p>If you pass an explicit directory, only that directory is used; an invalid
+directory raises an error. STREME-only analysis runs without a library:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>tool<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span><span class="se">\</span>
@@ -1773,7 +1774,7 @@ motif scoring stage still uses a fixed 51-nt window. The default methods are
 <code>ame,fimo,streme</code>.
 Grouped archives are supported, and <code>--cohort</code> remains an alias for <code>--group</code>.
 Site-level analysis requires the bootstrap-provided <code>cd-hit-est</code> executable.
-When <code>ame</code> is selected, the package also requires the MEME <code>fimo</code> executable
+When <code>ame</code> is selected, analysis also requires the MEME <code>fimo</code> executable
 for the AME position-evidence stage, even if <code>fimo</code> is not listed in
 <code>--motif-methods</code>. <code>doctor</code> reports both dependencies before a run starts.
 <code>doctor</code> also reports prepared motif libraries as an optional

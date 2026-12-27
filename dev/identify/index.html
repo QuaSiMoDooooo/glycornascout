@@ -980,10 +980,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration-only-mode" class="md-nav__link">
+  <a href="#check-the-configuration-without-running-the-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration-only mode
+        Check the configuration without running the analysis
       
     </span>
   </a>
@@ -1506,10 +1506,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#configuration-only-mode" class="md-nav__link">
+  <a href="#check-the-configuration-without-running-the-analysis" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Configuration-only mode
+        Check the configuration without running the analysis
       
     </span>
   </a>
@@ -1561,7 +1561,7 @@ See <a href="../input-schema/">Input schema</a> for an example.</p>
 <li>Run the workflow with <code>execute: true</code>. The run checks FASTQ files and
    paired-read names when validation is enabled and uses the configured threads.</li>
 <li>Open the output directory to review candidates, evidence, QC, annotations,
-   distributions, and the run receipt (<code>glycornascout-run.json</code>).</li>
+   distributions, and the completed run record (<code>glycornascout-run.json</code>).</li>
 </ol>
 <h2 id="one-stop-site-motif-analysis">One-stop site motif analysis<a class="headerlink" href="#one-stop-site-motif-analysis" title="Permanent link">&para;</a></h2>
 <p>GlycoRNA RT-stop mapping can run motif analysis in the same <code>identify</code> invocation:</p>
@@ -1577,7 +1577,8 @@ See <a href="../input-schema/">Input schema</a> for an example.</p>
 <code>motif-result.json</code> records the window preparation, source archive, selected
 methods and tool result. The Python API uses the same behavior through the
 <code>motif</code> section of <code>AnalysisConfig</code>.</p>
-<h2 id="configuration-only-mode">Configuration-only mode<a class="headerlink" href="#configuration-only-mode" title="Permanent link">&para;</a></h2>
+<p><a id="configuration-only-mode"></a></p>
+<h2 id="check-the-configuration-without-running-the-analysis">Check the configuration without running the analysis<a class="headerlink" href="#check-the-configuration-without-running-the-analysis" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 </code></pre></div>
 <p>This validates the package schema and writes only <code>config.json</code> and
@@ -1591,7 +1592,7 @@ same plan-only behavior even when the YAML says <code>execute: true</code>.</p>
 <p>For a real run, set <code>execute: true</code>, enable <code>reference.auto_build.execute</code> when
 using auto-build, and use a fresh <code>output_dir</code>. A clean installation normally
 builds a <code>custom</code> reference first, then passes the generated
-<code>public-reference.zip</code> to the analysis contract. An outer <code>execute: true</code> with
+<code>public-reference.zip</code> in <code>analysis.yml</code>. An outer <code>execute: true</code> with
 <code>reference.auto_build.execute: false</code> is rejected as ambiguous.</p>
 <h2 id="fastq-validation">FASTQ validation<a class="headerlink" href="#fastq-validation" title="Permanent link">&para;</a></h2>
 <p><code>validate_fastq: true</code> performs full-file FASTQ and gzip validation and checks

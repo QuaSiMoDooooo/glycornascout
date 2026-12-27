@@ -1377,10 +1377,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-build-the-reference-by-scientific-name" class="md-nav__link">
+  <a href="#3-build-the-reference-by-species-name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Build the reference by scientific name
+        3. Build the reference by species name
       
     </span>
   </a>
@@ -1388,10 +1388,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-write-the-analysis-contract" class="md-nav__link">
+  <a href="#4-write-the-analysis-configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Write the analysis contract
+        4. Write the analysis configuration
       
     </span>
   </a>
@@ -1585,10 +1585,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#3-build-the-reference-by-scientific-name" class="md-nav__link">
+  <a href="#3-build-the-reference-by-species-name" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. Build the reference by scientific name
+        3. Build the reference by species name
       
     </span>
   </a>
@@ -1596,10 +1596,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#4-write-the-analysis-contract" class="md-nav__link">
+  <a href="#4-write-the-analysis-configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. Write the analysis contract
+        4. Write the analysis configuration
       
     </span>
   </a>
@@ -1720,9 +1720,9 @@ libraries.</p>
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
 <p><code>doctor</code> must return status 0. It checks the Python environment, the bundled
-workflow runtime, the native prefix, the three pinned tool environments, and
+workflow runtime, the native tool install directory, the three pinned tool environments, and
 the actual <code>RNA</code> import used by the secondary-structure worker. A failed row
-contains the remediation command.</p>
+contains the suggested fix.</p>
 <h2 id="2-download-the-public-fastq-files">2. Download the public FASTQ files<a class="headerlink" href="#2-download-the-public-fastq-files" title="Permanent link">&para;</a></h2>
 <p>Install the NCBI SRA Toolkit and fetch the two runs:</p>
 <div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>inputs
@@ -1734,8 +1734,9 @@ gzip<span class="w"> </span>-f<span class="w"> </span>inputs/SRR27034834.fastq<s
 <p>For a smaller local smoke test, subsample each FASTQ before running the
 workflow. Record the sampling seed and retain the original files. The
 maintainer acceptance snapshot below used a fixed 250,000-read subset.</p>
-<h2 id="3-build-the-reference-by-scientific-name">3. Build the reference by scientific name<a class="headerlink" href="#3-build-the-reference-by-scientific-name" title="Permanent link">&para;</a></h2>
-<p>The core resolver recognizes <code>mouse</code> and <code>Mus musculus</code> and records the
+<p><a id="3-build-the-reference-by-scientific-name"></a></p>
+<h2 id="3-build-the-reference-by-species-name">3. Build the reference by species name<a class="headerlink" href="#3-build-the-reference-by-species-name" title="Permanent link">&para;</a></h2>
+<p>Species lookup recognizes <code>mouse</code> and <code>Mus musculus</code> and records the
 assembly, source roles, URLs, filenames, checksums, and release identity:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"WGA glycoRNA profiling"</span><span class="w"> </span><span class="se">\</span>
@@ -1744,8 +1745,8 @@ assembly, source roles, URLs, filenames, checksums, and release identity:</p>
 <span class="w">  </span>--build
 </code></pre></div>
 <p>The build writes <code>refs/mouse-wga/public-reference.zip</code> and
-<code>refs/mouse-wga/source-download.json</code>. The ZIP contains source-only reference
-inputs; each task builds its alignment indexes inside its task directory.</p>
+<code>refs/mouse-wga/source-download.json</code>. The ZIP contains the reference inputs
+and annotations without prebuilt indexes; each task builds its alignment indexes inside its task directory.</p>
 <p>To reuse the same verified sources without network access:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"WGA glycoRNA profiling"</span><span class="w"> </span><span class="se">\</span>
@@ -1755,8 +1756,9 @@ inputs; each task builds its alignment indexes inside its task directory.</p>
 <span class="w">  </span>--offline
 </code></pre></div>
 <p>If a source is unavailable, the command reports the role and provider
-identity. Cache reuse requires a file with the matching origin and checksum.</p>
-<h2 id="4-write-the-analysis-contract">4. Write the analysis contract<a class="headerlink" href="#4-write-the-analysis-contract" title="Permanent link">&para;</a></h2>
+details. Cache reuse requires a file with the matching origin and checksum.</p>
+<p><a id="4-write-the-analysis-contract"></a></p>
+<h2 id="4-write-the-analysis-configuration">4. Write the analysis configuration<a class="headerlink" href="#4-write-the-analysis-configuration" title="Permanent link">&para;</a></h2>
 <p>Save this as <code>wga-glycorna.yml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WGA glycoRNA profiling</span>
@@ -1791,19 +1793,19 @@ condition and group drive the matched capture/Input comparison. The public
 workflow ID is stored in <code>effective.json</code>; internal engine keys remain inside
 the engine.</p>
 <h2 id="5-plan-execute-and-inspect">5. Plan, execute, and inspect<a class="headerlink" href="#5-plan-execute-and-inspect" title="Permanent link">&para;</a></h2>
-<p>Materialize and inspect the plan without reading FASTQ content or creating a
-reference index:</p>
+<p>Write a plan to inspect the configuration without reading FASTQ content or
+creating a reference index:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>wga-glycorna.yml<span class="w"> </span>--dry-run
 </code></pre></div>
-<p>Then execute the same contract in the same directory:</p>
+<p>Then execute the analysis with the same configuration in the same directory:</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>wga-glycorna.yml
 </code></pre></div>
 <p>The execution validates in this order:</p>
 <ol>
 <li>all sample files and the reference ZIP are read and validated;</li>
-<li>the source-only reference is materialized under the task;</li>
+<li>the reference inputs and annotations are unpacked into the task;</li>
 <li>the native workflow builds its indexes and runs the FASTQ analysis;</li>
-<li>candidates, evidence, annotations, statistics, and receipts are validated;</li>
+<li>candidates, evidence, annotations, statistics, and the run record are validated;</li>
 <li><code>glycornascout-run.json</code> is committed only after the public result is
    complete.</li>
 </ol>
@@ -1824,7 +1826,7 @@ reference index:</p>
     result-source-contract.json
     native-results.tar.gz
 </code></pre></div>
-<p>Use the public receipt to decide whether the result is complete:</p>
+<p>Use the run record to decide whether the result is complete:</p>
 <div class="highlight"><pre><span></span><code>{
   "status": "committed",
   "workflow": "WGA-glycoRNA-profiling",
@@ -1832,8 +1834,8 @@ reference index:</p>
   "requested_species": null
 }
 </code></pre></div>
-<p>The exact fields are documented in <a href="../../output-layout/">Output layout</a>. A
-committed run receipt marks a complete result.
+<p>The exact fields are documented in <a href="../../output-layout/">Output layout</a>. A run
+record with <code>status: committed</code> marks a complete result.
 <code>requested_species</code> keeps the original spelling only when it differs from the
 normalized public species value.</p>
 <h2 id="6-what-the-rna-level-result-means">6. What the RNA-level result means<a class="headerlink" href="#6-what-the-rna-level-result-means" title="Permanent link">&para;</a></h2>
@@ -1932,15 +1934,15 @@ retain at least five distinct sequences:</p>
 </code></pre></div>
 <p>The output records <code>mode: "rna"</code>, complete-sequence coordinates, deduplication
 statistics, AME enrichment, FIMO occurrences, STREME discovery, library
-identity, and SHA-256 provenance. A run with zero significant motifs completes
+identity, and SHA-256 checksums. A run with zero significant motifs completes
 normally and is a valid scientific result.</p>
 <h2 id="8-re-run-and-recovery">8. Re-run and recovery<a class="headerlink" href="#8-re-run-and-recovery" title="Permanent link">&para;</a></h2>
-<p>The same directory can be reused when the saved contract is identical. Run
+<p>The same directory can be reused when the saved configuration is identical. Run
 the original command again; the native execution layer invokes Snakemake with
 <code>--rerun-incomplete</code>.</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>wga-glycorna.yml
 </code></pre></div>
-<p>If the result receipt is <code>failed</code> or <code>staging</code>, inspect
+<p>If the run record is <code>failed</code> or <code>staging</code>, inspect
 <code>.glycornascout-run-state.json</code> first. Keep completed results and bound task
 files unchanged. If the input, reference, workflow, species, or parameters
 changed, use a new output directory.</p>

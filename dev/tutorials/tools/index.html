@@ -1673,7 +1673,7 @@ and all other effective parameters must remain identical. If any material
 field changes, the command stops before execution and reports the differing JSON paths.
 Use a new output directory for a different request.</p>
 <p>A <code>planned</code> task can become executable in the same directory. A <code>bound</code> task
-can be rerun only with the same contract and remains <code>bound</code>; native execution
+can be rerun only with the same configuration and remains <code>bound</code>; native execution
 already passes <code>--rerun-incomplete</code>. A <code>bound</code> or executable plan rejects
 <code>--dry-run</code>, and each task writes only to its own plan directory.</p>
 

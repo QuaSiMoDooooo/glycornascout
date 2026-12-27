@@ -572,10 +572,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#source-families-by-workflow" class="md-nav__link">
+  <a href="#required-source-files-by-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Source families by workflow
+        Required source files by workflow
       
     </span>
   </a>
@@ -1497,10 +1497,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#source-families-by-workflow" class="md-nav__link">
+  <a href="#required-source-files-by-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Source families by workflow
+        Required source files by workflow
       
     </span>
   </a>
@@ -1555,7 +1555,7 @@
 <thead>
 <tr>
 <th>Public value</th>
-<th>Scientific name</th>
+<th>Species name</th>
 <th>Registered assembly</th>
 </tr>
 </thead>
@@ -1598,11 +1598,14 @@
 </tbody>
 </table>
 <p>All thirteen public workflows have a tested planning path for all seven core species,
-giving 91 workflow/species plan combinations. Twelve are native literature templates
+giving 91 workflow/species plan combinations. Twelve are literature workflow templates
 that retain their frozen 84 core combinations; General Pipeline supplies the other
 seven combinations.
-The package records the selected assembly and source roles in <code>auto-build.yml</code>.</p>
-<h2 id="source-families-by-workflow">Source families by workflow<a class="headerlink" href="#source-families-by-workflow" title="Permanent link">&para;</a></h2>
+GlycoRNAScout records the selected assembly and source roles (the expected files,
+such as genome, annotation, or transcript sequences) in <code>auto-build.yml</code>.</p>
+<p><a id="source-families"></a>
+<a id="source-families-by-workflow"></a></p>
+<h2 id="required-source-files-by-workflow">Required source files by workflow<a class="headerlink" href="#required-source-files-by-workflow" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1718,9 +1721,9 @@ page checksum.</p>
 </tr>
 </tbody>
 </table>
-<p>The plan records Ensembl species slug, scientific name, assembly,
-assembly accession, release and taxonomy ID. Compilation uses these recorded
-provider identities.</p>
+<p>The plan records the Ensembl species slug, species name, assembly, assembly
+accession, release and taxonomy ID. The reference build uses these recorded
+provider details.</p>
 <p>For other workflows, use a complete explicit source YAML. The
 <a href="../reference-auto-build/">reference auto-build guide</a> lists prepared-role
 requirements and examples.</p>
@@ -1731,8 +1734,8 @@ requirements and examples.</p>
 <li>A checksum mismatch stops the build.</li>
 <li>Partial downloads remain in <code>.part</code> files until verification completes.</li>
 <li>Network-disabled mode requires a saved plan and a verified local cache.</li>
-<li>The original source, native compiler output and public workflow ZIP have
-  separate identities in their receipts.</li>
+<li>Each source file, built reference, and public workflow ZIP has its own
+  checksum in the run records. Files are reused only when their checksums match.</li>
 </ul>
 
 
