@@ -1,34 +1,30 @@
 # CLI
 
+Use the CLI for shell scripts and reproducible command-line runs. Use the
+[Python API](python-api.md) when integrating GlycoRNAScout into Python code.
+For BLAST, RNA secondary structure, and motif analysis from a completed
+result, see [Tools](tools.md).
+
+Common commands:
+
 ```bash
 glycornascout --help
-glycornascout bootstrap --execute
-glycornascout bootstrap --offline --execute
-glycornascout doctor --json
-glycornascout catalog --route site --json
+glycornascout catalog --json
 glycornascout example --out quickstart-result
 glycornascout export --result quickstart-result --kind candidates --out quickstart-candidates.tsv
-glycornascout results migrate --result quickstart-result --dry-run
-glycornascout identify --config analysis.yml
 glycornascout identify --config analysis.yml --dry-run
-glycornascout identify --config rt-stop-mapping.yml --mode site --motif --motif-cohort H9
-glycornascout reference --workflow MERR-HRP-seq --species human --out references/human
-glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --dry-run
-glycornascout reference --workflow MERR-HRP-seq --species human --out references/human --build --offline
-glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
-glycornascout tool --result results/wga-glycorna --rna-id URS000062D1CA_10090 --blast --query query.fa --out blast-result
-glycornascout tool --site-result results/rt-stop-mapping --group H9 --motif --out motif-result
-glycornascout tool --motif --motif-mode rna --species human --positive-fasta positive.fa --control-fasta control.fa --motif-annotations annotations.tsv --out rna-motif-result
+glycornascout identify --config analysis.yml
 ```
 
 Run `glycornascout <command> --help` for the authoritative option list, current
-defaults and constraints.
+defaults and constraints. The sections below cover the remaining subcommands.
 
 ## Bootstrap
 
 `bootstrap` prepares external native programs and R libraries in a dedicated
-prefix. The default prefix is `~/.local/share/glycornascout`; override it with
-the `--prefix` option or `GLYCORNASCOUT_TOOL_PREFIX`.
+tool install directory (`prefix`). The default directory is
+`~/.local/share/glycornascout`; override it with `--prefix` or
+`GLYCORNASCOUT_TOOL_PREFIX`.
 
 ```bash
 glycornascout bootstrap --json
@@ -37,10 +33,11 @@ glycornascout bootstrap --execute
 ```
 
 `--json` prints a reviewable plan. `--write-script` writes a shell script
-without executing it. `--execute` runs the selected solver for the primary,
-Salmon 1.10.0 and GlycoRNA RT-stop Bowtie2 environments and writes the result
-to `bootstrap-receipt.json` in the hidden lifecycle directory beside the tool
-prefix, outside the Conda environment root.
+without executing it. `--execute` uses conda, mamba, or micromamba to create the
+primary, Salmon 1.10.0 and GlycoRNA RT-stop Bowtie2 environments. It records
+the result in `bootstrap-receipt.json` in the install-state directory beside the
+tools, outside the Conda environment. Keep this record for offline
+reuse and recovery.
 
 When all three environments are already complete:
 
@@ -48,9 +45,9 @@ When all three environments are already complete:
 glycornascout bootstrap --offline --execute
 ```
 
-Offline reuse uses the existing verified environments without a solver or
-network access. Complete every required environment with the normal bootstrap
-before retrying offline.
+Offline reuse uses the existing verified environments without invoking conda,
+mamba, or micromamba or accessing the network. Complete every required
+environment with the normal bootstrap before retrying offline.
 
 ## Doctor
 
@@ -63,8 +60,8 @@ glycornascout doctor --json
 
 - the configured Python interpreter;
 - required Python imports;
-- bundled or explicitly requested native runtime;
-- tool prefix and bootstrap receipt;
+- bundled or custom native runtime;
+- tool install directory and bootstrap install record;
 - the reference selection inventory;
 - every registered package or bootstrap tool, including executable permission
   and expected version.
@@ -83,23 +80,23 @@ records use the public ID only.
 
 ## Example
 
-`example` materializes the checksum-pinned public WGA result shipped in the
-wheel. It uses wheel files without native tools or network access and requires
-a new or empty `--out` directory.
+`example` unpacks the verified public WGA result shipped in the wheel. It uses
+wheel files without native tools or network access and requires a new or empty
+`--out` directory.
 
 ```bash
 glycornascout example --out quickstart-result
 ```
 
-The materialized directory is a normal result job for `export`, Python API
+The unpacked directory is a normal result directory for `export`, Python API
 result access and the documented public example.
 
 ## Identify
 
-`identify` materializes a task contract before resolving the runtime. With
-`--dry-run`, it writes only `config.json` and `effective.json`. The execution
-phase validates inputs and creates the task-private native template before
-starting the workflow.
+`identify` writes the normalized configuration into the output directory before
+resolving the runtime. With `--dry-run`, it writes only `config.json` and
+`effective.json`. Execution validates inputs and prepares the workflow files
+for this run before starting the analysis.
 
 For site-level workflows, `--motif` attaches AME/FIMO/STREME analysis. Control
 methods with `--motif-methods`; extraction and filtering with
@@ -123,14 +120,14 @@ invalid library needed by AME/FIMO fails before the Motif output directory is
 created. STREME-only analysis (`--motif-methods streme`) runs without a
 library.
 
-The same output directory can move from a dry-run plan to execution only when
-all non-execution fields are identical. Any changed input or parameter is
-reported as a contract difference; existing files remain unchanged.
+The same output directory can move from a dry run to execution only when all
+other fields are identical. Any changed input or parameter is reported as a
+configuration difference; existing files remain unchanged.
 
 ## Reference
 
-`reference` is a pure planning command by default. It writes
-`config.json` and `effective.json` under `<out>/plan`, or under `--plan-dir`.
+By default, `reference` only writes a plan: `config.json` and `effective.json`
+under `<out>/plan`, or under `--plan-dir`.
 
 Phases:
 
@@ -139,10 +136,10 @@ Phases:
 - `--download`: fetch, verify and cache every workflow source, including fixed
   method sources;
 - `--build`: fetch or reuse required workflow and fixed method sources, then
-  compile a task-ready reference ZIP;
+  build `public-reference.zip` ready for analysis;
 - `--dry-run`: remain in planning mode; incompatible with the action flags;
 - `--offline`: disable all species-resolution and source-network access; a
-  missing fixed method source fails before compilation.
+  missing fixed method source fails before the build starts.
 
 `--download` and `--build` are mutually exclusive. For offline execution,
 provide `--spec`, or reuse the existing `<out>/auto-build.yml` together with its
@@ -163,18 +160,18 @@ runtime discovery begin during execution.
 
 ## Results
 
-`results migrate` validates an existing committed result and canonicalizes its
-receipt paths to `path_schema: task-relative-v1`:
+`results migrate` validates a completed result and rewrites its run-record paths
+to `path_schema: task-relative-v1`:
 
 ```bash
 glycornascout results migrate --result /path/to/completed-task --dry-run
 glycornascout results migrate --result /path/to/completed-task
 ```
 
-The dry run reports the proposed receipt without writing it. A real migration
-validates every sealed artifact first and preserves the prior receipt as
-`.glycornascout-run.pre-relative-paths.json`. Missing files, changed bytes,
-unknown candidate IDs, duplicate candidates and paths outside the task
+The dry run reports the proposed run record without writing it. A real
+migration checks every recorded result file first and preserves the prior run
+record as `.glycornascout-run.pre-relative-paths.json`. Missing files, changed
+bytes, unknown candidate IDs, duplicate candidates and paths outside the task
 directory stop before the public result is made readable. Scientific tables
 and the task directory remain unchanged.
 
@@ -189,6 +186,8 @@ Select exactly one:
 `--dry-run` validates only the selected input form and writes the plan files.
 Input preparation, result FASTA selection, runtime discovery, and subprocess
 startup happen during execution.
+
+See [Tools](tools.md) for result selection, input files, and output files.
 
 For `--motif`, `--motif-mode site` is the default. RNA-level analysis requires
 `--motif-mode rna`, `--species`, `--positive-fasta` and `--control-fasta`.

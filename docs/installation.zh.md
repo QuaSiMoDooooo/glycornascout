@@ -1,27 +1,45 @@
 # 安装
 
-## 环境要求
+安装 `v0.1.1` wheel 后，即可使用 GlycoRNAScout 命令行或 Python API。随包示例、
+`export`、`catalog` 和试运行规划可以立即使用。正式运行 FASTQ 分析或调用原生程序的
+下游工具前，请执行 `bootstrap`，再运行 `doctor`。
+
+<a id="_2"></a>
+
+## 环境要求 {: #requirements }
 
 - Linux x86-64，glibc 2.39 或更新版本。
-- Python 3.11 至 3.13。捆绑的科学运行时代码使用 Python 3.11 才提供的
-  `hashlib.file_digest` API，因此 Python 3.10 会在安装阶段被明确拒绝。
-- 可写的用户缓存目录和分析输出目录。
-- 首次准备原生工具时，需要 Conda 兼容求解器（`micromamba`、`mamba` 或
-  `conda`）。
-- 首次依赖安装和参考来源下载需要网络访问。
+- Python 3.11 至 3.13。
+- 可写的缓存目录和分析输出目录。
+- 首次准备原生工具需要 `micromamba`、`mamba` 或 `conda`。
+- 首次准备工具和下载参考需要联网。
 
-发布 wheel 的平台标签为 `py3-none-manylinux_2_39_x86_64`，因此 `pip` 会在
-执行原生工具前拒绝不受支持的主机。
+wheel 标签为 `py3-none-manylinux_2_39_x86_64`，包元数据要求 Python
+`>=3.11,<3.14`。请将 wheel 安装在虚拟环境或其他隔离的 Python 环境中。
 
-package 独立于 GlycoRNA_webserver、GlycoRNA_pipeline、MongoDB 和 Web 应用运行。
-wheel 内含固定版本的原生流程运行时、Python 源码、12 套文献流程与 General Pipeline
-的公开目录，以及随包辅助二进制。
+<a id="_3"></a>
 
-## 安装当前正式版本
+## 安装正式版本 {: #install-release }
 
-GitHub Releases 是正式安装渠道，提供版本化 wheel、source distribution、`SHA256SUMS` 以及绑定源码提交的发布回执。
+GlycoRNAScout 通过 GitHub Releases 分发。请从
+[v0.1.1 Release](https://github.com/QuaSiMoDooooo/glycornascout/releases/tag/v0.1.1)
+下载 wheel。
 
-当前正式版本为 `v0.1.1`。从 [GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) 下载资产，校验后安装 wheel：
+### 最短安装 {: #shortest-install }
+
+下载 `glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl` 后安装，并检查命令行：
+
+```bash
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+glycornascout --help
+glycornascout catalog --json
+```
+
+catalog 包含 13 个公开流程，其中包括 `General Pipeline`。
+
+### 校验下载文件（可选） {: #verify-downloads }
+
+如需用脚本下载并校验，可一次获取 wheel、源码包、校验文件和发布记录：
 
 ```bash
 gh release download v0.1.1 \
@@ -32,68 +50,30 @@ gh release download v0.1.1 \
   --pattern glycornascout-0.1.1-release-receipt.json
 sha256sum -c glycornascout-0.1.1-SHA256SUMS
 python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout --help
 ```
 
-wheel 标签为 `py3-none-manylinux_2_39_x86_64`，包元数据要求 Python `>=3.11,<3.14`。请将 package 安装在 virtual environment 或其他隔离 Python 环境中。
+发布校验文件记录 wheel 与源码包的校验值、源码提交、版本和 Python 要求。
 
-发布回执把 wheel、sdist、版本、Python 要求与源码提交绑定在一起。以上命令同时下载两个归档与 `glycornascout-0.1.1-SHA256SUMS`，并在安装前校验文件。
+<a id="_4"></a>
 
-```bash
-glycornascout catalog --json
-```
+## 准备原生工具 {: #prepare-native-tools }
 
-当前 catalog 包含 13 个公开流程，其中包括 `General Pipeline`。
-
-CISBP-RNA 2.00 motif 库是可选外部资源。如需使用 AME 或 FIMO，请从官方
-[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
-下载 Build 2.00 的 RBP info 与 PWMs，并在本地准备：
-
-```bash
-glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
-```
-
-来源可以是官方合并 ZIP 或其解压目录。准备缓存按内容寻址，损坏或失败时保留
-已有有效库。仅运行 STREME 时传入 `--motif-methods streme`，无需库。优先级、
-Python API 和离线用法见[下游工具](tools.md)。
-
-## 准备原生工具
-
-首次准备会创建默认 prefix，并在安装完成后运行 `doctor`：
+首次运行 FASTQ 分析或原生下游工具前，先执行以下命令：
 
 ```bash
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-默认 prefix：
+工具默认安装到 `~/.local/share/glycornascout`。
 
-```text
-~/.local/share/glycornascout
-```
+??? note "工具环境组成"
 
-在受支持的 Linux x86-64 平台上，wheel 默认从
-`environment-linux-64.lock` 这一显式包锁安装主工具环境，避免现场求解大型
-依赖图，并固定每个 Conda package URL。包内 `environment.yml` 保留为可编辑
-模板；`--environment-file` 可改用自定义 YAML 或显式锁定文件。
-
-bootstrap 生命周期元数据保存在与安装 prefix 同级的隐藏目录中，不写入 Conda
-环境根目录。这样新 prefix 可被所有受支持的 solver 创建，`conda-meta` 始终由
-Conda 管理。
-
-如需使用其他位置，请在 bootstrap、分析和 doctor 中一致设置
-`GLYCORNASCOUT_TOOL_PREFIX`：
-
-```bash
-export GLYCORNASCOUT_TOOL_PREFIX="$HOME/.local/share/glycornascout-production"
-glycornascout bootstrap --execute
-```
-
-bootstrap recipe 包含序列处理程序、MEME suite、ViennaRNA、Snakemake、
-STAR/HISAT2/Kallisto/RSEM、DESeq2、edgeR 和 limma，并安装用于位点级 motif
-聚类的 CD-HIT 4.8.1。Salmon 1.10.0 与 GlycoRNA RT-stop mapping 使用的
-Bowtie2 2.4.4 分别安装到独立且有版本标识的 prefix，因为其固定原生库依赖与主工具
-环境冲突。bootstrap receipt 会记录全部三个 prefix、recipe 和可执行文件校验和。
+    Bootstrap 会准备主环境、独立的 Salmon 1.10.0 环境，以及供 GlycoRNA
+    RT-stop mapping 使用的 Bowtie2 2.4.4 环境。主环境按包内显式依赖锁安装，
+    包括序列处理程序、MEME suite、ViennaRNA、Snakemake、STAR、HISAT2、
+    Kallisto、RSEM、DESeq2、edgeR 和 limma。各工具使用独立的版本化安装目录
+    （prefix），避免原生库依赖冲突。
 
 只查看计划而不修改环境：
 
@@ -102,9 +82,19 @@ glycornascout bootstrap --json
 glycornascout bootstrap --write-script bootstrap.sh
 ```
 
-`--write-script` 只生成供复核的 `bootstrap.sh`。命令确认后，运行 `bash bootstrap.sh`。
+`--write-script` 只写入脚本。复核命令后再运行 `bash bootstrap.sh`。
 
-## 重复执行与恢复
+`doctor` 检查 Python imports、随包运行时、工具安装目录和 bootstrap 安装记录、
+参考选择清单，以及每个必需原生程序的权限和版本。必需项检查失败时返回状态 1，
+并在对应行给出修复建议。
+
+可选 `motif_resources` 行单独报告 CISBP-RNA motif 库的准备状态，与必需的
+环境检查分开。本地准备方法见[下游工具](tools.zh.md#motif-library-preparation)。
+AME 和 FIMO 使用已准备的库；仅运行 STREME 时可直接运行。
+
+<a id="_5"></a>
+
+## 重复执行与恢复 {: #reuse-recover }
 
 下载中断后再次执行：
 
@@ -112,47 +102,45 @@ glycornascout bootstrap --write-script bootstrap.sh
 glycornascout bootstrap --execute
 ```
 
-已有环境会原地更新。重复执行 bootstrap 会更新同一套环境。
-
-当全部必需环境已经完整时，可离线复用：
+命令会原地更新已有工具安装目录。全部必需环境完整时，可离线复用：
 
 ```bash
 glycornascout bootstrap --offline --execute
 glycornascout doctor --json
 ```
 
-离线 bootstrap 复用已验证 prefix，不调用求解器，也不访问网络。若缺少 package，
-请先联网重新执行 bootstrap，再使用离线模式。
+离线 bootstrap 复用已有且已校验的环境，不调用 conda、mamba 或 micromamba，
+也不访问网络。若缺少必需包，请先联网重新执行 bootstrap，再使用离线模式。
 
-`doctor` 可区分 Python import 缺失、随包运行时问题、原生工具缺失和
-bootstrap receipt 不完整。每个失败的必要项都包含修复指引。可选
-`motif_resources` 行单独报告 CISBP-RNA motif 库的准备状态，与必需的环境检查分开。
+<a id="_6"></a>
 
-当 `GLYCORNASCOUT_TOOL_PREFIX` 内存在 `bin/python` 时，运行时发现会默认把原生
-Python 解释器绑定到同一 prefix；只有显式设置 `GLYCORNASCOUT_PYTHON` 才会覆盖。
-`doctor` 会实际运行该解释器并检查 `RNA` module，确保 wheel 进程与原生 module
-使用兼容的 Python 版本。
+## 运行时缓存 {: #runtime-cache }
 
-## 运行时缓存
-
-随包流程运行时会按以下优先顺序放到第一个可写位置：
+随包流程运行时会写入以下第一个可写位置：
 
 1. `GLYCORNASCOUT_HOME`
 2. `$XDG_CACHE_HOME/glycornascout`
 3. `~/.cache/glycornascout`
 
-运行时缓存以 wheel 内 manifest 为内容寻址依据。删除未完成缓存是安全的；下一次操作
-会重新物化并校验。完成后请保持缓存文件不变。
+缓存会按 wheel 内的清单校验。未完成的缓存可以删除，下一次命令会重新生成。完成后
+请保持缓存文件不变。
 
-## 可选环境变量
+<a id="_7"></a>
+
+## 环境变量 {: #environment-variables }
 
 | 变量 | 用途 |
 | --- | --- |
-| `GLYCORNASCOUT_TOOL_PREFIX` | bootstrap 与分析使用的原生工具 prefix |
+| `GLYCORNASCOUT_TOOL_PREFIX` | bootstrap、分析和 `doctor` 使用的原生工具安装目录（prefix） |
 | `GLYCORNASCOUT_HOME` | 随包运行时缓存根目录 |
 | `GLYCORNASCOUT_PYTHON` | 原生 Python 解释器的显式覆盖 |
 
-## 容器
+如需自定义工具安装目录，请在 bootstrap、分析和 `doctor` 中一致设置
+`GLYCORNASCOUT_TOOL_PREFIX`。当安装目录中存在 `bin/python` 时，运行时默认使用
+同一解释器；`GLYCORNASCOUT_PYTHON` 可以显式覆盖。`doctor` 会检查该解释器和
+`RNA` 模块。
+
+## 容器 {: #container }
 
 已发布的 Linux x86-64 容器包含 GlycoRNAScout、流程运行时和原生分析工具：
 
@@ -163,3 +151,10 @@ docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 doctor --json
 
 挂载输入数据、工作目录和持久缓存，用于保存参考数据与 motif 库。运行命令、挂载方式、
 Auto-build、资源限制及 CISBP-RNA 库准备见 [Docker](docker.zh.md)。
+
+<a id="_8"></a>
+<a id="_9"></a>
+
+## 更多帮助 {: #more-help }
+
+检查失败、下载恢复和输出目录冲突见[故障排查](troubleshooting.zh.md)。

@@ -25,7 +25,7 @@ glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-位点 workflow 使用固定版本的 Bowtie2 2.4.4 环境和随包 RT-stop runtime。`doctor` 会同时检查 Python 导入、原生 tool prefix 和三套 bootstrap 环境。继续执行前必须解决全部失败项。
+位点流程使用固定版本的 Bowtie2 2.4.4 环境和随包 RT-stop runtime。`doctor` 会同时检查 Python 导入、原生工具安装目录和三套 bootstrap 环境。继续执行前必须解决全部失败项。
 
 ## 2. 下载公开 FASTQ
 
@@ -43,7 +43,7 @@ gzip -f \
 
 下文维护者验收快照使用每个公开 run 固定的 250,000 reads 子集。任何本地抽样都必须记录种子并保留原始 FASTQ。
 
-## 3. 通过科学名构建参考
+## 3. 通过物种名构建参考
 
 参考包含 repeat、tRNA、genome、annotation、metadata、compatible annotation 与 reference-locus 角色：
 
@@ -56,8 +56,8 @@ glycornascout reference \
 ```
 
 构建完成后写入 `refs/human-rtstop/public-reference.zip` 与
-`refs/human-rtstop/source-download.json`。公开 ZIP 只包含 source-only 内容；任务本地索引在分析目录内生成，与公开参考身份分开。
-人类 RT-stop mapping 构建会记录固定人类方法合同，并包含
+`refs/human-rtstop/source-download.json`。该 ZIP 包含参考输入和注释，不含预建索引；任务本地索引在分析目录内生成，并与公开参考 ZIP 分开保存。
+人类 RT-stop mapping 构建会记录固定的人类方法来源，并包含
 `repeat-segments.tsv` 与 `trna-sequences.tsv` 及其中 Repeat 与 post-CCA tRNA 规则。
 
 断网复用：
@@ -71,9 +71,9 @@ glycornascout reference \
   --offline
 ```
 
-离线复用会校验 `auto-build.yml` 中的 source ID、role、origin 和 checksum，只接受与这些身份匹配的文件。
+离线复用会校验 `auto-build.yml` 中的 source ID、role、origin 和 checksum，只接受与这些来源信息及校验值匹配的文件。
 
-## 4. 编写分析合同
+## 4. 编写分析配置
 
 保存为 `rt-stop-mapping.yml`：
 
@@ -118,7 +118,7 @@ validate_fastq: true
 execute: true
 ```
 
-公开 workflow ID 写入 effective contract，并用于输入 machine ID；内部 engine key 保留在引擎内部。
+公开 workflow ID 写入实际生效的配置，并用于输入 machine ID；内部 engine key 保留在引擎内部。
 
 ## 5. 规划与执行
 
@@ -127,13 +127,13 @@ glycornascout identify --config rt-stop-mapping.yml --dry-run
 glycornascout identify --config rt-stop-mapping.yml
 ```
 
-执行生命周期如下：
+执行步骤如下：
 
 1. 校验全部 FASTQ、参考资源和样本设计；
-2. 在任务目录内物化 source-only 参考；
+2. 将参考输入和注释解压到任务目录；
 3. 运行分支特异的 RT-stop calling 与 source-site aggregation；
 4. 把 source site 投影到基因组坐标并附加直接 RNA 注释；
-5. 校验 candidates、evidence、conservation count 和公开回执；
+5. 校验 candidates、evidence、conservation count 和运行记录；
 6. 仅在公开结果完整后提交 `glycornascout-run.json`。
 
 输出目录如下：
@@ -186,7 +186,7 @@ candidate_id	evidence_level	locus	rna_id	rna_type	annotation_locus	description
 Candidate-000001	site	15:25041994-25041995(+)	URS000011E0DE_9606	snoRNA	15:25041973-25042040(+)	SNORD109B
 ```
 
-公开 receipt 记录 route 与 species：
+运行记录中包含 route 与 species：
 
 ```text
 {
@@ -238,19 +238,19 @@ glycornascout tool \
   --out results/h9-rtstop-site-motif
 ```
 
-`--flank` 默认每侧 25 bases，`--max-per-label` 默认在过滤前取 10,000 sites。少于 26 个已知碱基的 window 会被移除。结果记录输入与 library 的 SHA-256 身份，并严格区分 site-level 与 RNA-level 坐标。
+`--flank` 默认每侧 25 bases，`--max-per-label` 默认在过滤前取 10,000 sites。少于 26 个已知碱基的 window 会被移除。结果记录输入与 library 的 SHA-256，并严格区分 site-level 与 RNA-level 坐标。
 
 ## 9. 重跑、恢复与科学范围
 
-中断结果保存的合同完全一致时，请重新执行原始命令。原生执行层会自动给 Snakemake 传入 `--rerun-incomplete`：
+中断结果保存的配置完全一致时，请重新执行原始命令。原生执行层会自动给 Snakemake 传入 `--rerun-incomplete`：
 
 ```bash
 glycornascout identify --config rt-stop-mapping.yml
 ```
 
-已提交的 `glycornascout-run.json` 表示结果完整。重试前检查 `.glycornascout-run-state.json` 与 `task-binding.json`。请保持已绑定文件不变，不同样本设计使用新目录。
+`glycornascout-run.json` 中的 `status: committed` 表示结果完整。重试前检查 `.glycornascout-run-state.json` 与 `task-binding.json`。请保持已绑定文件不变，不同样本设计使用新目录。
 
-本 workflow 报告 RT-stop site 及其映射 RNA 上下文。它保留原生 source-site count，同时允许一个 source site 产生多条 genomic projection 和直接 RNA annotation。投影失败会记录明确的不可投射原因。
+本流程报告 RT-stop site 及其映射 RNA 上下文。它保留原生 source-site count，同时允许一个 source site 产生多条 genomic projection 和直接 RNA annotation。投影失败会记录明确的不可投射原因。
 
 常见检查：
 
@@ -258,7 +258,7 @@ glycornascout identify --config rt-stop-mapping.yml
 - 参考包含全部必需 source role；
 - `doctor` 报告有效的 Bowtie2 2.4.4 环境；
 - source-site assignment 表没有缺失或重复 ID；
-- 从 `analysis/result` 读取 candidate 和 evidence；任务提交后从
+- 从 `analysis/result` 读取 candidate 和 evidence；结果记录为 `committed` 后从
   `analysis/public` 读取公开结果。
 
 BLAST、二级结构与共享工具语义见[工具](../tools.zh.md)和[结果联动工具](tools.zh.md)。

@@ -1,7 +1,8 @@
 # Identify
 
-`glycornascout identify` validates one YAML design and sends it to the selected
-native workflow.
+`glycornascout identify` runs the workflow selected in your analysis YAML.
+Choose a workflow and species, list the FASTQ files, and select a reference.
+See [Input schema](input-schema.md) for an example.
 
 ```bash
 glycornascout identify --config analysis.yml
@@ -9,23 +10,13 @@ glycornascout identify --config analysis.yml
 
 ## Execution sequence
 
-1. Load and validate the YAML schema.
-2. Resolve paths and compute the effective configuration without probing the
-   native runtime.
-3. Write only `config.json` and `effective.json`.
-4. If `execute: true`, discover and activate the native runtime and unified
-   registry.
-5. Load the selected custom `root`/`bundle` or Auto Build result. The
-   `reference.mode: prepared` branch uses a payload already staged by the Web
-   integration; clean installations use `custom` or `auto-build`.
-6. Validate FASTQ files and paired-read names.
-7. Stage the native template and config.
-8. Run Snakemake with the configured thread budget.
-9. Convert native output to candidates, evidence, QC, annotations and
-   distributions.
-10. Optionally prepare positive/control site windows and run AME, FIMO or
-   STREME.
-11. Write `glycornascout-run.json`.
+1. Plan the run and review `config.json` and `effective.json`.
+2. Use a custom reference `root` or `bundle`, or enable Auto-build. Use `prepared`
+   within Web integrations that have already staged the matching reference.
+3. Run the workflow with `execute: true`. The run checks FASTQ files and
+   paired-read names when validation is enabled and uses the configured threads.
+4. Open the output directory to review candidates, evidence, QC, annotations,
+   distributions, and the completed run record (`glycornascout-run.json`).
 
 ## One-stop site motif analysis
 
@@ -46,7 +37,9 @@ The motif inputs and outputs are written under `analysis/motif/`.
 methods and tool result. The Python API uses the same behavior through the
 `motif` section of `AnalysisConfig`.
 
-## Configuration-only mode
+<a id="configuration-only-mode"></a>
+
+## Check the configuration without running the analysis
 
 ```yaml
 execute: false
@@ -65,7 +58,7 @@ same plan-only behavior even when the YAML says `execute: true`.
 For a real run, set `execute: true`, enable `reference.auto_build.execute` when
 using auto-build, and use a fresh `output_dir`. A clean installation normally
 builds a `custom` reference first, then passes the generated
-`public-reference.zip` to the analysis contract. An outer `execute: true` with
+`public-reference.zip` in `analysis.yml`. An outer `execute: true` with
 `reference.auto_build.execute: false` is rejected as ambiguous.
 
 ## FASTQ validation

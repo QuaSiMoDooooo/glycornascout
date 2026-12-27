@@ -1,36 +1,22 @@
 # 快速开始
 
-本教程使用 WGA glycoRNA profiling 和 pMN 两库示例。命令假设 FASTQ 文件已经
-位于本机文件系统。
+本页以已安装 GlycoRNAScout wheel 为起点。若尚未从 GitHub Releases 安装 `v0.1.1`
+wheel，请先按[安装](installation.zh.md)操作。第 1 节的随包示例安装后即可运行，
+不需要 `bootstrap`、参考下载、FASTQ 文件或原生工具。
 
-## 1. 安装依赖与原生工具
+<a id="_2"></a>
+<a id="1"></a>
 
-GitHub Releases 是正式安装渠道。下载 `v0.1.1` Release 资产，校验后安装 wheel：
+正式运行 FASTQ 分析前，请按[安装](installation.zh.md)完成 `bootstrap` 与
+`doctor`。
 
-```bash
-gh release download v0.1.1 \
-  --repo QuaSiMoDooooo/glycornascout \
-  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
-  --pattern glycornascout-0.1.1.tar.gz \
-  --pattern glycornascout-0.1.1-SHA256SUMS \
-  --pattern glycornascout-0.1.1-release-receipt.json
-sha256sum -c glycornascout-0.1.1-SHA256SUMS
-python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout bootstrap --execute
-glycornascout doctor --json
-```
+<a id="_3"></a>
+<a id="2-wheel"></a>
 
-平台要求、可选 Motif 资源与运行环境准备见[安装](installation.md)。
+## 1. 使用随包示例验证 wheel {: #verify-installed-wheel }
 
-任一必需组件缺失时，`doctor` 返回状态 1。开始完整 FASTQ 分析前，请解决全部
-必需项中的 `missing` 或 `invalid` 项。可选 `motif_resources` 行单独报告
-CISBP-RNA 库可用性，与核心环境检查分开。
-
-## 2. 使用随包公开结果验证 wheel
-
-wheel 自带 [公开示例](examples/wga-pmn-real-subset.md)中的真实 25 万条 WGA
-结果。以下快速验证直接使用 wheel 内文件，不依赖 Web checkout、MongoDB、原生流程、
-参考下载或外部工具：
+wheel 内含[公开示例](examples/wga-pmn-real-subset.zh.md)中的真实 25 万条 WGA 结果。
+这一步调用已安装的命令行和结果读取器，不需要 FASTQ、参考下载、原生工具或网络：
 
 ```bash
 glycornascout example --out quickstart-result
@@ -40,10 +26,9 @@ glycornascout export \
   --out quickstart-candidates.tsv
 ```
 
-第一条命令在新目录中创建
-`analysis/result/candidates.tsv`、`evidence.tsv` 与
-`candidate-annotations.json`；导出的 candidates 必须包含 39 条记录。该流程实际
-调用已安装 wheel 的 CLI 和结果读取器。Python API 使用同一套随包文件：
+第一条命令在新目录中写入 `analysis/result/candidates.tsv`、`evidence.tsv` 和
+`candidate-annotations.json`；导出的 candidates 文件包含 39 条记录。Python API
+读取同一套随包文件：
 
 ```python
 from glycornascout import GlycoRNAScout
@@ -53,21 +38,33 @@ client.example("quickstart-result-api")
 assert len(client.results("quickstart-result-api").candidates()) == 39
 ```
 
-下文是完整 FASTQ 分析路径，使用原生工具与任务可用参考。
+这些命令通过后，说明 GlycoRNAScout、命令行、结果读取器和导出器均可工作。需要
+分析自己的 FASTQ 文件时，继续以下步骤。
 
-## 3. 选择流程
+<a id="_4"></a>
+<a id="3"></a>
+
+## 2. 选择流程 {: #choose-workflow }
 
 ```bash
 glycornascout catalog --route rna
 glycornascout catalog --route site
+glycornascout catalog --json
 ```
 
-生物学背景和流程选择见[流程选择指南](workflows/index.md)，样本设计约束见
-[参数参考](parameters.md)。
+新的 RNA 级富集比较或 Input-only 丰度检出可使用
+[General Pipeline](workflows/general-pipeline.zh.md)。实验对应某套文献的捕获方法和
+原生统计设计时，选用该文献流程。完整对照见[流程选择指南](workflows/index.zh.md)。
 
-## 4. 通过科学名构建参考
+`catalog --json` 同时列出稳定的 `public_id` 和便于阅读的 `display_name`。命令行
+`--workflow` 和 YAML 的 `workflow` 可填写任一完整值；运行记录使用公开 ID。
 
-首次分析前构建 source-only 参考：
+<a id="_5"></a>
+<a id="4"></a>
+
+## 3. 准备参考 {: #prepare-reference }
+
+小鼠 WGA 示例可按流程和物种名，让 GlycoRNAScout 获取并处理所需的官方来源文件：
 
 ```bash
 glycornascout reference \
@@ -77,15 +74,19 @@ glycornascout reference \
   --build
 ```
 
-首次构建会下载 Ensembl、RNAcentral 和 NCBI 的原始文件，可能需要数 GB 临时
-磁盘空间以及持续网络连接。完成后写入
-`references/mouse-wga/public-reference.zip` 与 `source-download.json`。后续分析
-复用该 public ZIP。已验证来源缓存完整时，可断网重建或校验：
+命令会写入 `references/mouse-wga/public-reference.zip`。在 `analysis.yml` 中以
+`reference.mode: custom` 和 `bundle:` 使用该文件。该 ZIP 包含所选流程定义的参考输入
+和注释；分析会准备各工具所需索引。后续分析可复用该 bundle，无需再次下载来源。
 
-每个新任务都会物化参考，并在定量前构建 RNA 与基因组索引。公开的小鼠 WGA 参考
-包含一个 5.65 GB、432,359 条记录的 RNA FASTA；本次在 32 线程下完成一次干净
-端到端运行约需 2 小时 55 分钟，并生成约 26 GB 的任务目录。public ZIP 已存在时，
-可参考这组数据估算 CPU、内存和磁盘空间。
+也可以提供兼容的本地 `custom` 根目录或 bundle。只有 GlycoRNA Web 应用已经准备好
+匹配参考时，才可使用 `prepared`。详见[参考数据自动构建](reference-auto-build.zh.md)
+和[输入结构](input-schema.zh.md#reference-fields)。
+
+<a id="_11"></a>
+<a id="10"></a>
+<a id="offline-reference"></a>
+
+参考计划和已验证来源缓存已经存在时，可断网重建或校验：
 
 ```bash
 glycornascout reference \
@@ -96,9 +97,18 @@ glycornascout reference \
   --offline
 ```
 
-## 5. 创建分析合同
+资源需求随流程、物种、参考、文库和线程数变化。现有一次小鼠 WGA 实测使用 pMN 的
+两个文库（`SRR27034834` Input 与 `SRR27034830` WGA），该流程的参考包包含 432,359
+个注释单元。该任务设置 `threads: 8`，样本 Bowtie2 实际使用 4 线程，耗时 3 小时
+21 分，CPU 为 598%，最大 RSS 为 16,088,024 KiB。估算相似小鼠 WGA 运行规模时
+可参考这组实测数据。
 
-将以下内容保存为 `analysis.yml`，并替换 FASTQ 占位路径：
+<a id="_6"></a>
+<a id="5"></a>
+
+## 4. 编写 `analysis.yml` {: #write-analysis-config }
+
+将以下内容保存为 `analysis.yml`，并把 FASTQ 占位路径替换为实际文件：
 
 ```yaml
 schema_version: 1
@@ -111,10 +121,12 @@ samples:
   - sample_id: pMN_Input
     condition: Input
     group: pMN
+    replicate: "1"
     fastq1: /path/to/SRR27034834.fastq.gz
   - sample_id: pMN_WGA
     condition: WGA
     group: pMN
+    replicate: "1"
     fastq1: /path/to/SRR27034830.fastq.gz
 parameters:
   counts_per_library: 30
@@ -125,48 +137,44 @@ threads: 8
 execute: true
 ```
 
-两个文库保持为一个匹配的 Input/WGA 对。总 count 门槛按独立文库数 `N` 计算，
-同一行内的技术 run 共用这个 `N`。
+每行是一个独立测序文库。两个 pMN 文库组成一组匹配的 Input/WGA 比较。同一文库的
+技术 Run 写在同一行，以文件列表表示。总 count 门槛按独立文库数 `N` 计算，同一行
+内的技术 Run 共用这个 `N`。
 
-`prepared` 使用原 Web 应用已经准备好的参考载荷。干净安装使用上文生成的
-`custom` bundle 或已有的本地 `custom root`。
+全部字段见[输入结构](input-schema.zh.md)，流程设计和默认参数见
+[参数与样本角色](parameters.zh.md)。
 
-## 6. 物化 dry-run 计划
+<a id="_7"></a>
+
+## 5. 用试运行检查配置并运行分析 {: #run-analysis }
+
+<a id="6-dry-run"></a>
+
+先校验配置，不执行分析：
 
 ```bash
 glycornascout identify --config analysis.yml --dry-run
 ```
 
-命令校验 YAML 合同并写入：
+试运行校验配置，只在输出目录写入 `config.json` 和 `effective.json`。FASTQ 检查、
+参考解包和原生工具在正式执行时启动。
 
-```text
-/path/to/results/pmn/
-  config.json
-  effective.json
-```
+<a id="_8"></a>
+<a id="7"></a>
 
-FASTQ 检查、运行时发现和参考下载在正式执行时进行。`effective.json` 记录
-`execute: false`、公开流程 ID、公开物种值和解析后的分析参数。
-
-## 7. 在同一目录执行
+在同一目录正式运行：
 
 ```bash
 glycornascout identify --config analysis.yml
 ```
 
-当请求与已保存计划一致时，目录才可从 `planned` 升级为可执行。输入、参考、流程、
-参数或样本设计任一变化都会在正式执行前停止并报告差异字段。不同分析应使用新输出
-目录。
+只有其他字段完全不变时，同一目录才可从规划状态进入执行。输入、参考、流程、参数或
+样本设计发生变化时，命令会报告不同字段并保留已有目录。不同分析应使用新的输出目录。
 
-执行阶段依次：
+<a id="_9"></a>
+<a id="8"></a>
 
-1. 校验全部必需输入和参考资源；
-2. 物化任务私有原生模板；
-3. 使用随包运行时执行原生流程；
-4. 校验预期结果文件；
-5. 在任何完成标记之前写入运行回执和报告。
-
-## 8. 检查结果
+完成的任务提供：
 
 ```text
 analysis/result/
@@ -176,87 +184,29 @@ analysis/result/
   candidate-annotations.json
   rna-distribution.json
   native-results.tar.gz
-config.json
-effective.json
-config.yaml
-task-binding.json
-glycornascout-run.json
 report.html
 ```
 
-打开 `report.html` 查看结果摘要。使用
-`glycornascout export --result ... --kind ... --out ...` 获得稳定的表格或
-JSON 导出。
-
-## 9. 运行下游工具
-
-精确候选序列的 BLAST：
+打开 `report.html` 查看摘要。表格或 JSON 导出：
 
 ```bash
-glycornascout tool \
+glycornascout export \
   --result /path/to/results/pmn \
-  --rna-id URS000062D1CA_10090 \
-  --blast \
-  --query query.fa \
-  --out /path/to/results/blast
+  --kind candidates \
+  --out /path/to/candidates.tsv
 ```
 
-完整代表 RNA 的二级结构：
+<a id="_10"></a>
+<a id="9"></a>
 
-```bash
-glycornascout tool \
-  --result /path/to/results/pmn \
-  --rna-id URS000062D1CA_10090 \
-  --secondary-structure \
-  --sequence-scope reference \
-  --query query.fa \
-  --out /path/to/results/structure
-```
+## 6. 继续使用下游工具 {: #downstream-tools }
 
-省略 `--sequence-scope reference` 时分析精确候选序列，默认值为 `candidate`。
+BLAST、RNA 二级结构比较以及位点级或 RNA 级 motif 分析的输入、参数和输出见
+[下游工具](tools.zh.md)与[结果联动工具教程](tutorials/tools.zh.md)。工具可直接从
+已完成任务及其绑定参考中取得目标序列。
 
-AME 和 FIMO 需要本地准备的 CISBP-RNA 2.00 库。请从
-[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) 页面
-下载官方 Build 2.00 的 RBP info 与 PWMs，并准备 Human 库：
+## 完整 FASTQ 教程 {: #full-tutorials }
 
-```bash
-glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
-```
-
-命令接受官方合并 ZIP 或其解压目录。仅运行 STREME 时传入
-`--motif-methods streme`，无需 motif 库即可运行。RNA 级 motif 分析：
-
-```bash
-glycornascout tool \
-  --motif \
-  --motif-mode rna \
-  --species human \
-  --positive-fasta positive.fa \
-  --control-fasta control.fa \
-  --motif-annotations annotations.tsv \
-  --out /path/to/results/rna-motif
-```
-
-位点级 motif 与 BLAST 详见[下游工具](tools.md)和
-[结果联动工具](tutorials/tools.md)。
-
-## 10. 离线复用参考
-
-参考计划已经写入，且已验证来源缓存存在时：
-
-```bash
-glycornascout reference \
-  --workflow "MERR HRP-seq" \
-  --species human \
-  --out /path/to/references/human-merr \
-  --build \
-  --offline
-```
-
-离线模式只从本地文件解析物种和来源。请提供 `--spec` 或已有的
-`<out>/auto-build.yml`；命令在编译前校验本地来源缓存。分析入口中的
-`reference.mode: auto-build` 与 `allow_network: false` 使用同一规则：完整且匹配
-的缓存可直接复用，缓存不完整时在发出任何 HTTP 请求前停止。
-
-参考模式详见[参考数据自动构建](reference-auto-build.md)，失败恢复详见
-[故障排查](troubleshooting.md)。
+- [WGA glycoRNA profiling](tutorials/wga-glycorna-profiling.zh.md)
+- [GlycoRNA RT-stop mapping](tutorials/glycorna-rt-stop-mapping.zh.md)
+- [结果联动工具](tutorials/tools.zh.md)

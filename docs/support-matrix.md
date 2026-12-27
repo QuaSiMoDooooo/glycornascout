@@ -2,7 +2,7 @@
 
 ## Core species
 
-| Public value | Scientific name | Registered assembly |
+| Public value | Species name | Registered assembly |
 | --- | --- | --- |
 | `human` | Homo sapiens | GRCh38 |
 | `mouse` | Mus musculus | GRCm39 |
@@ -13,12 +13,16 @@
 | `arabidopsis` | Arabidopsis thaliana | TAIR10 |
 
 All thirteen public workflows have a tested planning path for all seven core species,
-giving 91 workflow/species plan combinations. Twelve are native literature templates
+giving 91 workflow/species plan combinations. Twelve are literature workflow templates
 that retain their frozen 84 core combinations; General Pipeline supplies the other
 seven combinations.
-The package records the selected assembly and source roles in `auto-build.yml`.
+GlycoRNAScout records the selected assembly and source roles (the expected files,
+such as genome, annotation, or transcript sequences) in `auto-build.yml`.
 
-## Source families by workflow
+<a id="source-families"></a>
+<a id="source-families-by-workflow"></a>
+
+## Required source files by workflow
 
 | Workflow | Route | Required public source roles |
 | --- | --- | --- |
@@ -56,9 +60,9 @@ Official Ensembl planning is implemented for:
 | SCOOPS-seq | genome, GTF, cDNA, ncRNA |
 | GalNAz-ONT glycoRNA profiling | genome, GTF, cDNA, ncRNA |
 
-The plan records Ensembl species slug, scientific name, assembly,
-assembly accession, release and taxonomy ID. Compilation uses these recorded
-provider identities.
+The plan records the Ensembl species slug, species name, assembly, assembly
+accession, release and taxonomy ID. The reference build uses these recorded
+provider details.
 
 For other workflows, use a complete explicit source YAML. The
 [reference auto-build guide](reference-auto-build.md) lists prepared-role
@@ -71,5 +75,5 @@ requirements and examples.
 - A checksum mismatch stops the build.
 - Partial downloads remain in `.part` files until verification completes.
 - Network-disabled mode requires a saved plan and a verified local cache.
-- The original source, native compiler output and public workflow ZIP have
-  separate identities in their receipts.
+- Each source file, built reference, and public workflow ZIP has its own
+  checksum in the run records. Files are reused only when their checksums match.

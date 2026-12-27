@@ -23,7 +23,7 @@ glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-`doctor` 必须返回状态 0。它会检查 Python 环境、随包 workflow runtime、原生 prefix、三套固定版本工具环境，以及二级结构 worker 实际使用的 `RNA` 导入。失败行会给出可直接执行的修复提示。
+`doctor` 必须返回状态 0。它会检查 Python 环境、随包 workflow runtime、原生工具安装目录、三套固定版本工具环境，以及二级结构 worker 实际使用的 `RNA` 导入。失败行会给出可直接执行的修复提示。
 
 ## 2. 下载公开 FASTQ
 
@@ -39,9 +39,9 @@ gzip -f inputs/SRR27034834.fastq inputs/SRR27034830.fastq
 
 如需较小规模的本地冒烟测试，可在运行前分别对 FASTQ 抽样。必须记录抽样种子并保留原始文件。下文维护者验收快照使用固定的 250,000 reads 子集。
 
-## 3. 通过科学名构建参考
+## 3. 通过物种名构建参考
 
-核心解析器识别 `mouse` 与 `Mus musculus`，并记录 assembly、来源角色、URL、文件名、校验和及 release 身份：
+物种查询可识别 `mouse` 与 `Mus musculus`，并记录 assembly、来源角色、URL、文件名、校验和及 release 版本：
 
 ```bash
 glycornascout reference \
@@ -52,7 +52,7 @@ glycornascout reference \
 ```
 
 构建完成后写入 `refs/mouse-wga/public-reference.zip` 和
-`refs/mouse-wga/source-download.json`。公开 ZIP 包含 source-only 参考输入；各任务在任务目录内建立比对索引。
+`refs/mouse-wga/source-download.json`。该 ZIP 包含参考输入和注释，不含预建索引；各任务在任务目录内建立比对索引。
 
 在断网条件下复用同一组已验证来源：
 
@@ -65,9 +65,9 @@ glycornascout reference \
   --offline
 ```
 
-若某来源不可用，命令会报告角色和 provider 身份。缓存复用要求来源与 checksum 匹配。
+若某来源不可用，命令会报告缺少的来源角色、provider 和文件信息。缓存复用要求来源与 checksum 匹配。
 
-## 4. 编写分析合同
+## 4. 编写分析配置
 
 保存为 `wga-glycorna.yml`：
 
@@ -101,7 +101,7 @@ validate_fastq: true
 execute: true
 ```
 
-`template_role` 把样本绑定到所选 workflow 模板；`condition` 与 `group` 决定匹配的 capture/Input 比较。公开 workflow ID 写入 `effective.json`，内部 engine key 保留在引擎内部。
+`template_role` 把样本绑定到所选流程模板；`condition` 与 `group` 决定匹配的捕获/Input 比较。公开 workflow ID 写入 `effective.json`，内部 engine key 保留在引擎内部。
 
 ## 5. 规划、执行与检查
 
@@ -111,7 +111,7 @@ execute: true
 glycornascout identify --config wga-glycorna.yml --dry-run
 ```
 
-随后在同一目录执行相同合同：
+随后在同一目录按相同配置执行分析：
 
 ```bash
 glycornascout identify --config wga-glycorna.yml
@@ -120,9 +120,9 @@ glycornascout identify --config wga-glycorna.yml
 执行阶段按以下顺序校验：
 
 1. 读取并校验全部样本文件与参考 ZIP；
-2. 在任务目录内物化 source-only 参考；
+2. 将参考输入和注释解压到任务目录；
 3. 原生 workflow 建立索引并运行 FASTQ 分析；
-4. 校验 candidates、evidence、annotation、statistics 与回执；
+4. 校验 candidates、evidence、annotation、statistics 与运行记录；
 5. 仅在公开结果完整后提交 `glycornascout-run.json`。
 
 结果目录如下：
@@ -145,7 +145,7 @@ results/pMN-wga/
     native-results.tar.gz
 ```
 
-通过公开回执判断结果是否完整：
+通过运行记录判断结果是否完整：
 
 ```text
 {
@@ -156,7 +156,7 @@ results/pMN-wga/
 }
 ```
 
-字段规范见[输出目录](../output-layout.zh.md)。已提交的运行回执表示结果完整。
+字段规范见[输出目录](../output-layout.zh.md)。运行记录中的 `status: committed` 表示结果完整。
 仅当原始输入名称与规范化后的公开物种值不同时，`requested_species` 才保留原始拼写。
 
 ## 6. RNA 级结果的含义
@@ -221,27 +221,27 @@ glycornascout tool \
   --out results/pMN-wga-rna-motif
 ```
 
-输出记录 `mode: "rna"`、完整序列坐标、去重统计、AME 富集、FIMO occurrence、STREME discovery、library 身份和 SHA-256 provenance。显著 Motif 数为 0 时任务正常完成，属于有效的科学结果。
+输出记录 `mode: "rna"`、完整序列坐标、去重统计、AME 富集、FIMO occurrence、STREME discovery、library 信息和 SHA-256 校验值。显著 Motif 数为 0 时任务正常完成，属于有效的科学结果。
 
 ## 8. 重跑与恢复
 
-保存的合同完全一致时，可在同一目录重新执行原始命令。原生执行层会自动给
+保存的配置完全一致时，可在同一目录重新执行原始命令。原生执行层会自动给
 Snakemake 传入 `--rerun-incomplete`。
 
 ```bash
 glycornascout identify --config wga-glycorna.yml
 ```
 
-若回执为 `failed` 或 `staging`，先检查 `.glycornascout-run-state.json`。请保留已完成结果和已绑定的任务文件。输入、参考、workflow、species 或参数发生变化时，应使用新的输出目录。
+若运行记录为 `failed` 或 `staging`，先检查 `.glycornascout-run-state.json`。请保留已完成结果和已绑定的任务文件。输入、参考、流程、物种或参数发生变化时，应使用新的输出目录。
 
 ## 9. 科学范围与故障排查
 
-本 workflow 使用自己的坐标模型报告精确捕获 RNA 序列相对于匹配 Input 的富集。参考必须包含完整的目标文库；任务本地注释失败会报告错误详情。
+本流程使用自己的坐标模型报告精确捕获 RNA 序列相对于匹配 Input 的富集。参考必须包含完整的目标文库；任务本地注释失败会报告错误详情。
 
 常见检查：
 
 - `doctor` 报告原生工具缺失：运行 `bootstrap --execute`；
-- 参考构建报告缺少 role：检查 `auto-build.yml` 和对应来源，补齐后重试；
+- 参考构建报告缺少来源角色（role）：检查 `auto-build.yml` 和对应来源，补齐后重试；
 - 输出目录已有不同计划：改用新目录；
 - FASTQ 校验失败：确认路径、压缩格式和 read 结构；
 - Motif 组少于五条不同序列：补充有效且不同的序列，达到最低五条。

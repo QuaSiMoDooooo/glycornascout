@@ -87,8 +87,12 @@ jobs:
             docs/installation.zh.md
             docs/docker.md
             docs/docker.zh.md
+            docs/examples/wga-pmn-real-subset.md
+            docs/examples/wga-pmn-real-subset.zh.md
             docs/quickstart.md
             docs/quickstart.zh.md
+            docs/parameters.md
+            docs/parameters.zh.md
             docs/cli.md
             docs/cli.zh.md
             docs/identify.md

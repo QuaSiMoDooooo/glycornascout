@@ -25,7 +25,7 @@ docker pull ghcr.io/quasimodooooo/glycornascout@sha256:<digest>
 IMAGE=ghcr.io/quasimodooooo/glycornascout@sha256:<digest>
 ```
 
-镜像基于 Ubuntu 24.04，glibc 为 2.39；安装的 package 使用 Python 3.12，原生工具
+镜像基于 Ubuntu 24.04，glibc 为 2.39；GlycoRNAScout 使用 Python 3.12，原生工具
 环境使用 Python 3.11。
 
 ## 运行分析
@@ -185,5 +185,5 @@ docker run --rm "$IMAGE" catalog --json
 docker run --rm "$IMAGE" identify --help
 ```
 
-`doctor --json` 报告 Python 运行时、已安装的原生工具、bootstrap 记录和可选的
+`doctor --json` 报告 Python 运行时、已安装的原生工具、bootstrap 安装记录和可选的
 motif 库状态。`catalog --json` 列出全部 13 个流程。

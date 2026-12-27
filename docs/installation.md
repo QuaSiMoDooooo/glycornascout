@@ -1,32 +1,50 @@
 # Installation
 
+Install the `v0.1.1` wheel to use the GlycoRNAScout CLI or Python API. The
+packaged example, `export`, `catalog`, and dry-run planning work immediately.
+Run `bootstrap`, then `doctor`, when you are ready for FASTQ analysis or a
+downstream tool that invokes native programs.
+
 ## Requirements
 
-- Linux on x86-64 with glibc 2.39 or newer.
-- Python 3.11 through 3.13. Python 3.10 is rejected during installation because
-  the bundled scientific runtime uses the Python 3.11 `hashlib.file_digest` API.
-- A writable user cache and analysis output directory.
-- A Conda-compatible solver (`micromamba`, `mamba` or `conda`) for the first
-  native-tool bootstrap.
-- Network access during the first dependency bootstrap and while downloading
-  reference sources.
+- Linux x86-64 with glibc 2.39 or newer.
+- Python 3.11 through 3.13.
+- A writable cache directory and analysis output directory.
+- `micromamba`, `mamba`, or `conda` for the first native-tool setup.
+- Network access for the first tool setup and for reference downloads.
 
-The release artifact is tagged `py3-none-manylinux_2_39_x86_64`. `pip` therefore
-rejects unsupported platforms before native tool execution.
+The wheel tag is `py3-none-manylinux_2_39_x86_64`, and package metadata
+requires Python `>=3.11,<3.14`. Install the wheel in a virtual environment or
+another isolated Python environment.
 
-The package runs independently of GlycoRNA_webserver, GlycoRNA_pipeline,
-MongoDB and the Web application runtime. The wheel contains the pinned native
-workflow runtime, its Python sources, the public catalog of twelve literature
-workflows plus General Pipeline, and packaged helper binaries.
+<a id="install-release"></a>
+<a id="install-the-current-release"></a>
 
-## Install the current release
+## Install the release
 
-GitHub Releases is the official installation channel. It provides the versioned
-wheel, source distribution, `SHA256SUMS`, and source-bound release receipt.
+GitHub Releases is the installation channel for GlycoRNAScout. Download the
+wheel from the
+[v0.1.1 release](https://github.com/QuaSiMoDooooo/glycornascout/releases/tag/v0.1.1).
 
-The current official release is `v0.1.1`. Download its assets from
-[GitHub Releases](https://github.com/QuaSiMoDooooo/glycornascout/releases) and
-verify and install the downloaded wheel:
+### Shortest install
+
+Download `glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl`, then install
+it and check the CLI:
+
+```bash
+python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
+glycornascout --help
+glycornascout catalog --json
+```
+
+The catalog contains 13 public workflows, including `General Pipeline`.
+
+<a id="verify-downloads"></a>
+
+### Verify downloads (optional)
+
+For a scripted download with checksum verification, fetch the wheel, source
+distribution, checksum file, and release verification record together:
 
 ```bash
 gh release download v0.1.1 \
@@ -37,91 +55,54 @@ gh release download v0.1.1 \
   --pattern glycornascout-0.1.1-release-receipt.json
 sha256sum -c glycornascout-0.1.1-SHA256SUMS
 python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout --help
 ```
 
-The wheel tag is `py3-none-manylinux_2_39_x86_64`, and package metadata requires
-Python `>=3.11,<3.14`. Keep the package inside a virtual environment or another
-isolated Python environment.
-
-The release receipt binds the wheel, sdist, version, Python requirement, and
-source commit. The download command retrieves both archives and
-`glycornascout-0.1.1-SHA256SUMS`, so `sha256sum` verifies the exact files before
-installation.
-
-```bash
-glycornascout catalog --json
-```
-
-The current catalog contains 13 public workflows, including `General Pipeline`.
-
-CISBP-RNA 2.00 motif libraries are optional external resources. To use AME or
-FIMO, download Build 2.00 RBP info and PWMs from the official
-[CISBP-RNA bulk downloads](https://cisbp-rna.ccbr.utoronto.ca/bulk.php) page
-and prepare the library locally:
-
-```bash
-glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
-```
-
-The source can be the official merged ZIP or its extracted directory. The
-prepared cache is content-addressed and invalid input or a failed write
-preserves an existing valid library. STREME-only motif analysis runs without a library by passing
-`--motif-methods streme`. See [Tools](tools.md) for precedence, API use, and
-offline handling.
+The release verification record lists the checksums and source commit for the wheel and
+source distribution, together with the version and Python requirement.
 
 ## Prepare native tools
 
-The first environment preparation creates the default prefix and runs `doctor`
-after installation:
+Run these commands before the first FASTQ analysis or native downstream tool:
 
 ```bash
 glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-The default prefix is:
+By default, native tools are installed in `~/.local/share/glycornascout`.
 
-```text
-~/.local/share/glycornascout
-```
+??? note "What bootstrap installs"
 
-On the supported Linux x86-64 platform, the wheel installs its primary tools
-from `environment-linux-64.lock`, an explicit package lock. This avoids a large
-runtime dependency solve and pins every Conda package URL. The packaged
-`environment.yml` remains an editable template; `--environment-file` selects a
-custom YAML or explicit lock.
+    Bootstrap prepares a primary environment, a separate Salmon 1.10.0
+    environment, and a Bowtie2 2.4.4 environment for GlycoRNA RT-stop mapping.
+    The primary environment is installed from a packaged explicit package lock
+    and includes sequence-processing programs, MEME suite, ViennaRNA,
+    Snakemake, STAR, HISAT2, Kallisto, RSEM, DESeq2, edgeR, and limma. The
+    tools use separate versioned install directories to avoid conflicting
+    native library requirements.
 
-Bootstrap lifecycle metadata is kept in a hidden sibling directory named after
-the prefix, outside the Conda environment root. This keeps a new prefix
-acceptable to every supported solver and leaves `conda-meta` under the
-ownership of Conda.
-
-To choose another location, set `GLYCORNASCOUT_TOOL_PREFIX` consistently for
-bootstrap, analysis and doctor checks:
-
-```bash
-export GLYCORNASCOUT_TOOL_PREFIX="$HOME/.local/share/glycornascout-production"
-glycornascout bootstrap --execute
-```
-
-The bootstrap recipe includes the external sequence-processing programs, MEME
-suite, ViennaRNA, Snakemake, STAR/HISAT2/Kallisto/RSEM, DESeq2, edgeR and
-limma. It also installs CD-HIT 4.8.1 for site-level motif clustering. Salmon
-1.10.0 and the Bowtie2 2.4.4 environment used by GlycoRNA RT-stop
-mapping are installed into separate, versioned prefixes because their pinned
-native library requirements conflict with the primary tool environment. The
-bootstrap receipt records all three prefixes, recipes and executable hashes.
-
-Review the commands without changing the environment:
+To review the commands without changing the environment:
 
 ```bash
 glycornascout bootstrap --json
 glycornascout bootstrap --write-script bootstrap.sh
 ```
 
-`--write-script` writes `bootstrap.sh` for review. Run `bash bootstrap.sh` when
-the commands are acceptable.
+`--write-script` only writes the script. Run `bash bootstrap.sh` after reviewing
+the commands.
+
+`doctor` checks Python imports, the bundled runtime, the tool install directory
+and bootstrap install record, reference selection, and each required native
+executable and version. It exits with status 1 when a required check fails.
+Each failed row includes a suggested fix.
+
+The optional `motif_resources` row reports CISBP-RNA motif-library readiness
+separately from the required environment checks. See
+[Tools](tools.md#motif-library-preparation) for local motif-library
+preparation. AME and FIMO use a prepared library; STREME-only analysis runs
+without one.
+
+<a id="reuse-recover"></a>
 
 ## Reuse or recover
 
@@ -131,51 +112,44 @@ Repeat the bootstrap after an interrupted download:
 glycornascout bootstrap --execute
 ```
 
-An existing environment is updated in place. Repeating bootstrap updates that
-environment.
-
-When every required environment is already complete, use offline reuse:
+The command updates the existing tool install directory in place. When all
+required environments are complete, reuse them offline:
 
 ```bash
 glycornascout bootstrap --offline --execute
 glycornascout doctor --json
 ```
 
-Offline bootstrap reuses the verified prefix without invoking a solver or
-network access. If a package is missing, reconnect and run the online bootstrap
-before offline reuse.
-
-Use `doctor` to distinguish missing Python imports, bundled-runtime problems,
-missing native tools and incomplete bootstrap receipts. Each failed required
-row includes a remediation string. The optional `motif_resources` row reports
-CISBP-RNA motif-library readiness separately from the required environment
-checks.
-
-When `GLYCORNASCOUT_TOOL_PREFIX` contains `bin/python`, runtime discovery binds
-the native Python executable to that same prefix unless
-`GLYCORNASCOUT_PYTHON` explicitly overrides it. `doctor` runs that interpreter
-and verifies the `RNA` module, ensuring the wheel process and native modules use
-compatible Python versions.
+Offline bootstrap reuses the existing verified environments without invoking
+conda, mamba, or micromamba or accessing the network. If a required package is
+missing, reconnect and run the online bootstrap before offline reuse.
 
 ## Runtime cache
 
-The packaged workflow runtime is materialized below the first writable setting:
+The packaged workflow runtime is written below the first writable setting:
 
 1. `GLYCORNASCOUT_HOME`
 2. `$XDG_CACHE_HOME/glycornascout`
 3. `~/.cache/glycornascout`
 
-The runtime cache is content-addressed by the manifest shipped in the wheel.
-Deleting an incomplete cache is safe; the next operation materializes and
-verifies it again. Keep completed cache files unchanged.
+The cache is checked against the manifest shipped in the wheel. An incomplete
+cache can be removed and recreated by the next command. Keep completed cache
+files unchanged.
 
-## Optional environment variables
+<a id="optional-environment-variables"></a>
+
+## Environment variables
 
 | Variable | Purpose |
 | --- | --- |
-| `GLYCORNASCOUT_TOOL_PREFIX` | Native-tool prefix used by bootstrap and analysis |
+| `GLYCORNASCOUT_TOOL_PREFIX` | Native-tool install directory (`prefix`) used by bootstrap, analysis, and `doctor` |
 | `GLYCORNASCOUT_HOME` | Root of the packaged-runtime cache |
 | `GLYCORNASCOUT_PYTHON` | Explicit override for the native Python interpreter |
+
+Set `GLYCORNASCOUT_TOOL_PREFIX` consistently for bootstrap, analysis, and
+`doctor`. When that install directory contains `bin/python`, runtime discovery
+uses the same interpreter unless `GLYCORNASCOUT_PYTHON` overrides it. `doctor`
+checks that interpreter and the `RNA` module.
 
 ## Container
 
@@ -190,3 +164,10 @@ docker run --rm ghcr.io/quasimodooooo/glycornascout:0.1.1 doctor --json
 Mount input data, a work directory, and a persistent cache for references and
 motif libraries. See [Docker](docker.md) for run commands, mounts, Auto-build,
 resource limits, and CISBP-RNA library preparation.
+
+<a id="development-installation"></a>
+
+## More help
+
+For failed checks, download recovery, and output-directory conflicts, see
+[Troubleshooting](troubleshooting.md).

@@ -1,8 +1,12 @@
 # General Pipeline
 
-General Pipeline 是面向富集比较和丰度检出的 RNA-level 独立入口。它使用
-rPAL 来源参考合同，支持 7 个核心物种，不依赖 Web 应用、MongoDB 或
-GlycoRNA RT-stop mapping 的人类专用参考。
+需要 RNA 级富集比较或 Input-only 丰度分析，并能提供符合 rPAL 来源角色要求的参考
+时，可使用 General Pipeline。若实验对应某篇文献的特定捕获设计，请从
+[流程选择指南](index.zh.md)选择 12 套文献流程之一。
+
+请选择分析模式，并提供 FASTQ 与兼容参考。General Pipeline 支持七个核心物种；其他
+物种的 Ensembl 参考选项见
+[非核心物种流程](../reference-auto-build.zh.md#ensembl)。
 
 ## 分析模式
 
@@ -46,7 +50,7 @@ samples:
     fastq1: /data/fastq/enriched-1_R1.fastq.gz
 output_dir: /data/results/general-enrichment
 threads: 8
-execute: false
+execute: true
 ```
 
 默认模式是 `enrichment_comparison`。进行丰度检出时设置
@@ -59,8 +63,10 @@ glycornascout identify --config general.yml --dry-run
 glycornascout identify --config general.yml
 ```
 
-dry-run 只写入 `config.json` 和 `effective.json`。只有在科学合同未变化时，
-才可在同一目录正式执行；任一输入、参考、流程或参数变化都必须使用新目录。
+首条命令带有 `--dry-run`，即使 YAML 中设置了 `execute: true`，也只写入
+`config.json` 和 `effective.json`。次条命令不带 `--dry-run`，会正式执行分析。
+只有在分析设置未变化时，才可在同一目录正式执行；任一输入、参考、流程或参数变化
+都必须使用新目录。
 
 ```python
 from glycornascout import GlycoRNAScout
@@ -85,5 +91,6 @@ General 的参考角色为 `transcripts`、`transcript_family`、`rna_metadata`�
 完成的任务会写入 `analysis/public/` 和 `analysis/result/` 产物，包括
 `candidates.tsv`、`evidence.tsv`、`qc.tsv`、`candidate-annotations.json`、
 `rna-distribution.json`、`report.html`、`config.yaml`、`effective.json`、
-`task-binding.json` 和 `glycornascout-run.json`。绑定收据记录输入 FASTQ
-和 custom 参考来源的不可变摘要；来源变化会在重写任务输出之前被拒绝。
+`task-binding.json` 和 `glycornascout-run.json`。`task-binding.json` 记录输入
+FASTQ 文件和本次 custom 参考的校验值；输入或参考内容变化时，命令会在改写任务
+输出之前拒绝覆盖。

@@ -30,9 +30,9 @@ glycornascout doctor --json
 ```
 
 `doctor` must return status 0. It checks the Python environment, the bundled
-workflow runtime, the native prefix, the three pinned tool environments, and
+workflow runtime, the native tool install directory, the three pinned tool environments, and
 the actual `RNA` import used by the secondary-structure worker. A failed row
-contains the remediation command.
+contains the suggested fix.
 
 ## 2. Download the public FASTQ files
 
@@ -50,9 +50,11 @@ For a smaller local smoke test, subsample each FASTQ before running the
 workflow. Record the sampling seed and retain the original files. The
 maintainer acceptance snapshot below used a fixed 250,000-read subset.
 
-## 3. Build the reference by scientific name
+<a id="3-build-the-reference-by-scientific-name"></a>
 
-The core resolver recognizes `mouse` and `Mus musculus` and records the
+## 3. Build the reference by species name
+
+Species lookup recognizes `mouse` and `Mus musculus` and records the
 assembly, source roles, URLs, filenames, checksums, and release identity:
 
 ```bash
@@ -64,8 +66,8 @@ glycornascout reference \
 ```
 
 The build writes `refs/mouse-wga/public-reference.zip` and
-`refs/mouse-wga/source-download.json`. The ZIP contains source-only reference
-inputs; each task builds its alignment indexes inside its task directory.
+`refs/mouse-wga/source-download.json`. The ZIP contains the reference inputs
+and annotations without prebuilt indexes; each task builds its alignment indexes inside its task directory.
 
 To reuse the same verified sources without network access:
 
@@ -79,9 +81,11 @@ glycornascout reference \
 ```
 
 If a source is unavailable, the command reports the role and provider
-identity. Cache reuse requires a file with the matching origin and checksum.
+details. Cache reuse requires a file with the matching origin and checksum.
 
-## 4. Write the analysis contract
+<a id="4-write-the-analysis-contract"></a>
+
+## 4. Write the analysis configuration
 
 Save this as `wga-glycorna.yml`:
 
@@ -122,14 +126,14 @@ the engine.
 
 ## 5. Plan, execute, and inspect
 
-Materialize and inspect the plan without reading FASTQ content or creating a
-reference index:
+Write a plan to inspect the configuration without reading FASTQ content or
+creating a reference index:
 
 ```bash
 glycornascout identify --config wga-glycorna.yml --dry-run
 ```
 
-Then execute the same contract in the same directory:
+Then execute the analysis with the same configuration in the same directory:
 
 ```bash
 glycornascout identify --config wga-glycorna.yml
@@ -138,9 +142,9 @@ glycornascout identify --config wga-glycorna.yml
 The execution validates in this order:
 
 1. all sample files and the reference ZIP are read and validated;
-2. the source-only reference is materialized under the task;
+2. the reference inputs and annotations are unpacked into the task;
 3. the native workflow builds its indexes and runs the FASTQ analysis;
-4. candidates, evidence, annotations, statistics, and receipts are validated;
+4. candidates, evidence, annotations, statistics, and the run record are validated;
 5. `glycornascout-run.json` is committed only after the public result is
    complete.
 
@@ -164,7 +168,7 @@ results/pMN-wga/
     native-results.tar.gz
 ```
 
-Use the public receipt to decide whether the result is complete:
+Use the run record to decide whether the result is complete:
 
 ```text
 {
@@ -175,8 +179,8 @@ Use the public receipt to decide whether the result is complete:
 }
 ```
 
-The exact fields are documented in [Output layout](../output-layout.md). A
-committed run receipt marks a complete result.
+The exact fields are documented in [Output layout](../output-layout.md). A run
+record with `status: committed` marks a complete result.
 `requested_species` keeps the original spelling only when it differs from the
 normalized public species value.
 
@@ -253,12 +257,12 @@ glycornascout tool \
 
 The output records `mode: "rna"`, complete-sequence coordinates, deduplication
 statistics, AME enrichment, FIMO occurrences, STREME discovery, library
-identity, and SHA-256 provenance. A run with zero significant motifs completes
+identity, and SHA-256 checksums. A run with zero significant motifs completes
 normally and is a valid scientific result.
 
 ## 8. Re-run and recovery
 
-The same directory can be reused when the saved contract is identical. Run
+The same directory can be reused when the saved configuration is identical. Run
 the original command again; the native execution layer invokes Snakemake with
 `--rerun-incomplete`.
 
@@ -266,7 +270,7 @@ the original command again; the native execution layer invokes Snakemake with
 glycornascout identify --config wga-glycorna.yml
 ```
 
-If the result receipt is `failed` or `staging`, inspect
+If the run record is `failed` or `staging`, inspect
 `.glycornascout-run-state.json` first. Keep completed results and bound task
 files unchanged. If the input, reference, workflow, species, or parameters
 changed, use a new output directory.

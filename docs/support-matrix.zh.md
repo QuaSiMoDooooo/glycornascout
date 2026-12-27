@@ -2,7 +2,7 @@
 
 ## 核心物种
 
-| 公开值 | 科学名 | 登记组装 |
+| 公开值 | 物种名 | 登记组装 |
 | --- | --- | --- |
 | `human` | Homo sapiens | GRCh38 |
 | `mouse` | Mus musculus | GRCm39 |
@@ -13,10 +13,13 @@
 | `arabidopsis` | Arabidopsis thaliana | TAIR10 |
 
 13 套公开流程对 7 个核心物种都具有经过测试的规划路径，共 91 个流程/物种计划组合。
-其中 12 套原生文献模板保留冻结的 84 个核心组合，General Pipeline 提供其余 7 个组合。
-package 将选定 assembly 和来源角色写入 `auto-build.yml`。
+其中 12 套文献流程模板使用已登记的 84 个核心组合，General Pipeline 提供其余 7 个组合。
+GlycoRNAScout 将选定 assembly 和来源角色（role，如基因组、注释或转录本序列等
+所需文件）写入 `auto-build.yml`。
 
-## 按流程划分的来源族
+<a id="source-families"></a>
+
+## 各流程所需的来源文件
 
 | 流程 | 路线 | 必需公开来源角色 |
 | --- | --- | --- |
@@ -38,7 +41,7 @@ package 将选定 assembly 和来源角色写入 `auto-build.yml`。
 release、assembly、URL 与预期 checksum。先使用
 `glycornascout reference --write-template` 检查计划，再通过 `--build` 绑定和执行。
 rPAL 计划中的循环 RNAcentral metadata 页面使用托管在 Pages 上、带版本号的
-不可变归档。package 会核对归档 SHA-256、大小、schema、物种、页数与记录数、
+不可变归档。GlycoRNAScout 会核对归档 SHA-256、大小、schema、物种、页数与记录数、
 ID 唯一性以及每页 canonical checksum。
 
 ## 非核心物种
@@ -53,8 +56,8 @@ ID 唯一性以及每页 canonical checksum。
 | SCOOPS-seq | genome、GTF、cDNA、ncRNA |
 | GalNAz-ONT glycoRNA profiling | genome、GTF、cDNA、ncRNA |
 
-计划记录 Ensembl species slug、科学名、assembly、assembly accession、release
-和 taxonomy ID。编译直接使用记录的身份。
+计划记录 Ensembl species slug、物种名、assembly、assembly accession、release
+和 taxonomy ID。构建参考时直接使用这些来源信息。
 
 其他流程请使用完整显式来源 YAML。
 [参考数据自动构建](reference-auto-build.md)列出 prepared-role 要求与示例。
@@ -66,4 +69,4 @@ ID 唯一性以及每页 canonical checksum。
 - checksum 不一致会停止构建。
 - 部分下载在校验完成前保存在 `.part` 文件中。
 - 禁用网络的模式要求已保存计划和验证过的本地缓存。
-- 原始来源、原生编译输出和公开流程 ZIP 在回执中具有独立身份。
+- 每类原始来源、构建结果和公开流程 ZIP 分别校验摘要；一致时才复用缓存。

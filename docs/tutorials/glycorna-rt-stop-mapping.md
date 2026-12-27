@@ -33,7 +33,7 @@ glycornascout doctor --json
 
 The site workflow uses the pinned Bowtie2 2.4.4 environment and the packaged
 RT-stop runtime. `doctor` checks both, along with Python imports, the native
-tool prefix, and the three bootstrap environments. Resolve every failed row
+tool install directory, and the three bootstrap environments. Resolve every failed row
 before continuing.
 
 ## 2. Download the public FASTQ files
@@ -54,7 +54,9 @@ The maintainer acceptance snapshot below used a fixed 250,000-read subset of
 each public run. Record any local subsampling seed and retain the original
 FASTQ files.
 
-## 3. Build the reference by scientific name
+<a id="3-build-the-reference-by-scientific-name"></a>
+
+## 3. Build the reference by species name
 
 The reference combines repeat, tRNA, genome, annotation, metadata, compatible
 annotation, and reference-locus roles:
@@ -68,10 +70,10 @@ glycornascout reference \
 ```
 
 The build writes `refs/human-rtstop/public-reference.zip` and
-`refs/human-rtstop/source-download.json`. The public ZIP remains source-only.
-Task-local indexes are created under the analysis directory, separate from the
-published reference identity. For human RT-stop mapping the build
-records the fixed human method contract and includes `repeat-segments.tsv`
+`refs/human-rtstop/source-download.json`. The ZIP contains the reference inputs
+and annotations without prebuilt indexes. Task-local indexes are created under the analysis directory, separate from the
+published reference ZIP. For human RT-stop mapping the build
+records the fixed human method sources and includes `repeat-segments.tsv`
 and `trna-sequences.tsv` with the Repeat and post-CCA tRNA rules.
 
 For offline reuse:
@@ -88,7 +90,9 @@ glycornascout reference \
 Offline reuse verifies the source IDs, roles, origins, and checksums recorded
 in `auto-build.yml`, and accepts only files matching those recorded identities.
 
-## 4. Write the analysis contract
+<a id="4-write-the-analysis-contract"></a>
+
+## 4. Write the analysis configuration
 
 Save this as `rt-stop-mapping.yml`:
 
@@ -133,7 +137,7 @@ validate_fastq: true
 execute: true
 ```
 
-The public workflow ID is written to the effective contract and used as the
+The public workflow ID is written to the effective configuration and used as the
 input machine ID. Internal engine keys remain inside the engine and are
 rejected as input machine IDs.
 
@@ -144,14 +148,14 @@ glycornascout identify --config rt-stop-mapping.yml --dry-run
 glycornascout identify --config rt-stop-mapping.yml
 ```
 
-The execution lifecycle is:
+The execution steps are:
 
 1. validate all FASTQ files, reference resources, and sample design;
-2. materialize the source-only reference under the task;
+2. unpack the reference inputs and annotations into the task;
 3. run branch-specific RT-stop calling and source-site aggregation;
 4. project source sites to genomic coordinates and attach direct RNA
    annotations;
-5. validate candidates, evidence, conservation counts, and public receipts;
+5. validate candidates, evidence, conservation counts, and the run record;
 6. commit `glycornascout-run.json` only after the public result is complete.
 
 The output layout is:
@@ -213,7 +217,7 @@ Internal source-site and reference join keys are intentionally omitted from
 this excerpt. Use `locus`, `rna_id`, `annotation_locus`, `description`, and
 annotation intervals for presentation and export.
 
-The public receipt identifies the route and species:
+The run record identifies the route and species:
 
 ```text
 {
@@ -278,15 +282,15 @@ site-level and RNA-level coordinates separate.
 
 ## 9. Re-run, recovery, and scientific scope
 
-Rerun the original command for an interrupted result whose saved contract is
-otherwise identical. The native execution layer invokes Snakemake with
+Rerun the original command for an interrupted result when the saved
+configuration is otherwise identical. The native execution layer invokes Snakemake with
 `--rerun-incomplete`:
 
 ```bash
 glycornascout identify --config rt-stop-mapping.yml
 ```
 
-A committed `glycornascout-run.json` marks a complete result. Inspect
+A `glycornascout-run.json` with `status: committed` marks a complete result. Inspect
 `.glycornascout-run-state.json` and `task-binding.json` before retrying. Keep
 bound files unchanged and use a new directory for a different sample design.
 
@@ -302,7 +306,7 @@ Common checks:
 - `doctor` reports a valid Bowtie2 2.4.4 environment;
 - the source-site assignment table has no missing or duplicate IDs;
 - read candidate and evidence files from `analysis/result`; `analysis/public`
-  becomes readable after the run receipt is committed.
+  becomes readable after the run record is marked `committed`.
 
 For BLAST, secondary structure, and shared tool semantics, see
 [Tools](../tools.md) and [Result-linked tools](tools.md).
