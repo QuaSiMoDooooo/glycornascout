@@ -290,7 +290,7 @@ def test_output_layout_documents_plan_upgrade_and_commit_receipt():
         "output-layout.zh.md": (
             "`planned` 目录",
             "仅 `execute` 改变",
-            "`bound` 目录可按相同合同恢复",
+            "`bound` 目录可在配置相同时恢复",
             "`glycornascout-run.json` 表示结果完整",
         ),
     }

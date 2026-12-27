@@ -55,7 +55,7 @@ glycornascout tool \
 | `--blast-task` | `blastn-short` | 短序列或标准核酸检索 |
 | `--evalue` | `10` | 最大期望值，范围 `1e-20` 至 `100` |
 
-结果包含 HSP 坐标、一致性、gap、链方向、query 覆盖度、比对序列和可执行程序溯源。
+结果包含 HSP 坐标、一致性、gap、链方向、query 覆盖度、比对序列，以及所用程序的路径和版本。
 
 ## 二级结构
 
@@ -86,12 +86,14 @@ glycornascout motif-library prepare \
 `--species` 接受 `human`、`mouse`、`rat`、`zebrafish`、`fruit-fly`、`yeast`
 或 `arabidopsis`。来源必须包含官方 `RBP_Information.txt` 表和 `pwms/` 目录
 （或合并 ZIP 中的等价成员）。空 PWM 文件会记录为跳过条目，解析继续；返回 JSON
-会报告 metadata motif 数、可用 motif 数、跳过的空 PWM 数、来源身份和内容身份。
+会报告 metadata motif 数、可用 motif 数、跳过的空 PWM 数，以及来源文件和已准备
+库的校验信息。
 
-准备过程完全在本地执行并按内容寻址。默认缓存遵循
+准备过程完全在本地执行，并按内容校验值保存库。默认缓存遵循
 `GLYCORNASCOUT_HOME`、`$XDG_CACHE_HOME/glycornascout` 或
 `~/.cache/glycornascout`；`--cache-root` 可覆盖缓存根目录。准备过程在按物种
-加锁后原子写入，因此非法表、损坏或不安全文件以及失败的写入会保留已有有效库。
+加锁后先写入临时位置，再替换已有库，因此非法表、损坏或不安全文件以及失败的写入
+会保留已有有效库。
 完成这项本地准备后，AME 和 FIMO 可离线复用该库。分析读取显式目录或已准备缓存。
 
 AME 和 FIMO 按以下顺序选择库：
@@ -100,7 +102,7 @@ AME 和 FIMO 按以下顺序选择库：
 2. 所选物种已准备的 CISBP-RNA 缓存；
 3. 可选的本地运行时资源目录。
 
-工具只使用该显式目录；目录无效时会报错。仅 STREME 分析可直接无库运行：
+显式提供的目录只使用该目录；目录无效时会报错。仅 STREME 分析可直接无库运行：
 
 ```bash
 glycornascout tool \
@@ -136,12 +138,12 @@ glycornascout tool \
 
 支持新版分组归档，`--cohort` 仍可作为 `--group` 的别名。
 位点级分析需要 bootstrap 提供的 `cd-hit-est`。选择 `ame` 时，即使
-`--motif-methods` 未显式列出 `fimo`，package 也需要 MEME 的 `fimo`
+`--motif-methods` 未显式列出 `fimo`，GlycoRNAScout 也需要 MEME 的 `fimo`
 来生成 AME 位置证据。运行前的 `doctor` 会报告这些依赖，并把已准备的 motif 库
 作为可选 `motif_resources` 行报告；核心 doctor 退出状态由必需环境项决定。
 
 AME 和 FIMO 需要按上述优先级取得有效的 CISBP-RNA 库。库缺失或无效时，工具会在
-创建 Motif 输出目录前以可操作的 `ToolError` 失败。仅 STREME 分析即使缓存为空且
+创建 Motif 输出目录前抛出 `ToolError`，并在错误中给出修复建议。仅 STREME 分析即使缓存为空且
 未提供 `--motif-resource-dir` 也可以运行。
 
 导出器读取任务原生的 `all-rtstop-sites.tsv`，在选定 cohort 内分开 `site_enriched=True` 与 `False`，再从任务参考中提取带方向信息的 51-nt 窗口。大组按固定随机种子采样并记录到 `site-motif-summary.json`。已知碱基少于 26 个的窗口会在原生解析前删除。
@@ -151,7 +153,7 @@ AME 和 FIMO 需要按上述优先级取得有效的 CISBP-RNA 库。库缺失�
 motif 打分固定使用 51 nt 窗口，默认方法为 `ame,fimo,streme`。
 
 直接提供位点级输入时，须同时给出 `--workflow "GlycoRNA RT-stop mapping"`、
-`--species`、`--sequences` 和 `--sites`。工作流必须属于位点级 GlycoRNA RT-stop mapping 路线。
+`--species`、`--sequences` 和 `--sites`。所选流程必须支持位点级 GlycoRNA RT-stop mapping 输入。
 
 ### RNA 级 motif 分析
 

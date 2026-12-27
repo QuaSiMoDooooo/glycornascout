@@ -20,11 +20,11 @@ General Pipeline。12 套文献流程对 7 个登记核心物种均具有可执�
 | Arabidopsis | TAIR10 |
 
 General Pipeline 另外支持非核心物种的 custom 与 auto-build 参考；其 prepared 模式
-支持 7 个登记核心物种。实际执行还需要成功下载来源、完成编译，并通过 `doctor`
+支持 7 个登记核心物种。实际执行还需要成功下载来源、准备好参考数据，并通过 `doctor`
 检查所需原生工具。
 
 对于 `GlycoRNA RT-stop mapping` 的 `human` 任务，核心来源构建会采用固定
-人类 RT-stop 方法合同。公开参考 ZIP 会记录该合同并包含
+人类 RT-stop 方法来源。公开参考 ZIP 会记录这些来源并包含
 `repeat-segments.tsv` 与 `trna-sequences.tsv`，保留 19 类 Repeat 代表及其
 393 nt spacer 排列，以及 354 条成熟 tRNA 成员和 post-CCA 身份规则。
 其他流程及非人类物种保留各自的参考 schema。
@@ -33,13 +33,13 @@ General Pipeline 另外支持非核心物种的 custom 与 auto-build 参考；�
 
 - General Pipeline、Surface-FISHseq、MERR HRP-seq、AMOUR、SCOOPS-seq 和
   GalNAz-ONT glycoRNA profiling 可解析官方 Ensembl 元数据和来源 URL；
-- 其他流程需要完整显式来源 YAML，或声明全部工作流来源角色的 prepared-role YAML。
+- 其他流程需要完整显式来源 YAML，或声明所选流程全部来源角色的 prepared-role YAML。
 
 ## 已验证的参考路径
 
 按所选流程和物种查找适用的数据来源。
 
-| 流程 | 物种 | 官方来源 | 编译后的参考与注释 |
+| 流程 | 物种 | 官方来源 | 参考与注释文件 |
 | --- | --- | --- | --- |
 | GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl 基因组与 GTF；RNAcentral 序列、BED 与映射；NCBI assembly report；miRBase；GtRNAdb；RefSeq；Rfam | 基因组、注释、固定 Repeat 面板、393 nt spacer 排列、成熟 tRNA 面板与直接投射窗口 |
 | General Pipeline | `Canis lupus familiaris`、`Gallus gallus` | Ensembl release 116 基因组、GTF、cDNA 与 ncRNA | transcripts、transcript_family、RNA metadata、整库 `rna_coordinates` 与 `rna_catalog` |
@@ -55,13 +55,14 @@ reference:
   mode: prepared
 ```
 
-使用 7 个已登记核心物种之一。wheel 包含冻结流程注册表；该模式读取原 Web 应用
-已经准备好并暂存的匹配参考。在独立干净环境中，运行时会返回可操作的错误，并提示
+使用 7 个已登记核心物种之一。流程列表随安装包固定，该模式读取原 Web 应用
+已经准备好并暂存的匹配参考。在单独安装的环境中，命令会返回可操作的错误，并提示
 改用 `auto-build` 或本地 `custom` root/bundle。
 
 ## 自定义参考来源
 
-仍严格保留选定流程 source-only 角色文件和 `web-reference.json` 的目录使用 `root`：
+目录仍只保留选定流程的 source-only 角色文件和 `web-reference.json` 时，使用 `root`。
+这类 source-only 目录存放参考输入和注释，不包含预建索引。
 
 ```yaml
 reference:
@@ -70,7 +71,7 @@ reference:
   assembly: GRCh38-custom
 ```
 
-需要在实际执行阶段解包和构建的参考或源码 ZIP 使用 `bundle`；
+需要在运行时解包到任务目录的参考或源码 ZIP 使用 `bundle`；
 `zip` 是 `bundle` 的输入别名：
 
 ```yaml
@@ -81,14 +82,14 @@ reference:
 ```
 
 `root` 与 `bundle`/`zip` 必须且只能提供一个。运行前请把文档中的
-占位路径替换为实际存在的本地路径；目录或 ZIP 必须符合选定流程的
-source-only 合同。包含 `built/` 索引、`validated-reference.json`、下载中间文件或
+占位路径替换为实际存在的本地路径；目录或 ZIP 必须包含选定流程要求的来源文件，
+且不含预建索引。包含 `built/` 索引、`validated-reference.json`、下载中间文件或
 其他额外内容的构建结果应使用 `bundle`：把生成的 `public-reference.zip` 作为
-`bundle` 传入，或只把合同要求的角色文件重新整理为 source-only root。
+`bundle` 传入，或只把流程要求的角色文件重新整理为 source-only root。
 
 ## 规划与执行阶段
 
-`glycornascout reference` 默认是纯规划命令：
+默认情况下，`glycornascout reference` 只生成计划：
 
 ```bash
 glycornascout reference \
@@ -123,7 +124,7 @@ glycornascout reference \
 
 - 禁止远程物种解析；
 - 要求 `--spec` 或常规文件 `<out>/auto-build.yml`；
-- 只接受来源身份和实测 checksum 仍与计划一致的来源缓存；
+- 只接受原始 URL、版本和实测 checksum 仍与计划一致的来源缓存；
 - 只使用经过校验的完整缓存条目；缓存缺失时会在任何网络请求前停止。
 
 如果尚未写入来源计划，请先在有网络时准备：
@@ -136,7 +137,7 @@ glycornascout reference \
   --write-template auto-build.yml
 ```
 
-等价的显式合同：
+等价的显式来源配置：
 
 ```bash
 glycornascout reference \
@@ -148,15 +149,15 @@ glycornascout reference \
   --offline
 ```
 
-typed analysis model 中的 `allow_network: false` 与
-`GlycoRNAScout.reference_build()` 的 `allow_network=False` 是同一合同。
+`analysis.yml` 中的 `allow_network: false` 与
+`GlycoRNAScout.reference_build()` 的 `allow_network=False` 作用相同。
 
-对于人类 `GlycoRNA RT-stop mapping`，编译器还需要固定方法源。三个小型病毒过滤
+对于人类 `GlycoRNA RT-stop mapping`，构建参考还需要固定方法来源。三个小型病毒过滤
 FASTA 已随包携带。Dfam 4.0 的 `Dfam-curated_only-1.embl.gz`
 （`30,902,108` B，SHA-256
 `d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54`）由
 `--download` 或 `--build` 按需获取并缓存，不计入可编辑的 13 来源计划。
-`--offline` 只在所有固定方法源已随包提供或已进入该缓存时成功；缺项会在编译前、
+`--offline` 只在所有固定方法源已随包提供或已进入该缓存时成功；缺项会在构建参考前、
 任何网络请求之前直接抛出 `ReferenceError`。持久方法源缓存依次使用
 `GLYCORNASCOUT_METHOD_SOURCE_CACHE`、
 `$GLYCORNASCOUT_HOME/runtime/method-reference-sources`、
@@ -190,7 +191,7 @@ H9 FASTQ 示例另行运行，使用的是本地来源文件。
 - `auto-build.yml`：可编辑的来源计划；
 - `auto-build.lock.yml`：每个已下载文件的实测 SHA-256；
 - `source/`：下载文件及其 `.source.json` 来源记录；
-- `source-download.json`：角色到文件的下载回执。
+- `source-download.json`：下载文件、来源角色和校验结果的记录。
 
 在新任务目录复用缓存时，必须保留相对布局并复制这四项：
 
@@ -212,7 +213,7 @@ glycornascout reference \
 
 来源锁会核对 workflow、规范化物种 slug、assembly 和完整来源 ID 集合。
 每个缓存文件必须同时匹配 provenance 与锁定 SHA-256。锁文件缺失、provenance
-缺失、多出来源或任意字节变化都会在网络访问及原生编译前停止。新构建目录会生成
+缺失、多出来源或任意字节变化都会在联网或构建参考前停止。新构建目录会生成
 自己的 `source-download.json`、`reference-build.json` 和
 `public-reference.zip`，待复用的来源目录保持不变。
 
@@ -235,7 +236,7 @@ reference:
     execute: true
 ```
 
-首次在线构建的下载、临时磁盘和编译成本较高。当 workflow、species、provider
+首次在线构建需要下载大量文件并占用临时磁盘，比使用缓存耗时更长。当 workflow、species、provider
 release 和来源角色完全相同的缓存已经完整时，`allow_network: false` 可复用该缓存；
 缓存缺失会在任何物种解析或来源下载 HTTP 请求之前停止。
 
@@ -251,7 +252,7 @@ glycornascout reference \
 
 该命令列出已知角色、URL、文件名和缺失原因。
 
-对于已登记核心物种，可直接执行原生来源编译器：
+对于已登记核心物种，可直接从官方来源构建参考：
 
 ```bash
 glycornascout reference \
@@ -261,31 +262,31 @@ glycornascout reference \
   --build
 ```
 
-该命令下载声明的原始来源，并写入可供任务使用的 `public-reference.zip`。Rfam 家族角色按完整 accession 文件集规划。RNAcentral 页面查询在编译前展开到全部页面。下载角色映射和来源回执保留在 auto-build 输出目录。
+该命令下载声明的原始来源，并写入可供分析使用的 `public-reference.zip`。Rfam 家族角色按完整 accession 文件集规划。RNAcentral 页面查询在构建参考前展开到全部页面。下载角色映射和下载记录保留在 auto-build 输出目录。
 
 rPAL-seq 的自动 RNAcentral 查询使用与 WebServer 一致的注释字段。冷启动时，
-package 从项目 GitHub Pages 下载带版本的不可变 gzip 快照。package 在解压前核对
+GlycoRNAScout 从项目 GitHub Pages 下载带版本的不可变 gzip 快照。GlycoRNAScout 在解压前核对
 归档大小与 SHA-256，随后校验 schema、物种类别、页数、记录数、ID 唯一性以及每页
 canonical checksum。坏归档、物种不符、页数或记录数不一致、任一校验值不符都会在
-编译前被拒绝。设置 `allow_network: false` 时只使用通过同一套验签流程的缓存；
+构建参考前被拒绝。设置 `allow_network: false` 时只使用通过同一套校验流程的缓存；
 缓存缺失或损坏会在任何 HTTP 请求前停止。
 
 首次完成非核心 Ensembl 下载时也会写入 `auto-build.lock.yml`。请将该锁与
 `auto-build.yml`、`source/` 一并保留。空缓存随后可依据 release 固定的 Ensembl
-URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替换文件，会在编译前
-被摘要校验拒绝。重新载入计划时会恢复 provider 返回的科学名、规范物种键和
+URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替换文件，会在构建参考前
+被摘要校验拒绝。重新载入计划时会恢复 provider 返回的物种名、规范物种键和
 `builder: ensembl` 元数据；若 `species`、`scientific_name` 与 `ensembl_slug`
-互相矛盾，会在下载或编译前失败。
+互相矛盾，会在下载或构建参考前失败。
 
 ## 仅支持 Ensembl 的非核心流程
 
 `reference` 可为非核心物种准备参考包。参考准备和科学流程接受是两个独立检查：
-选定流程必须消费编译器产出的角色，绑定 assembly 必须保持显式。编译器把每个角色
-绑定到解析得到的自定义 assembly，并在冲突时报告错误。
+选定流程必须使用参考构建产出的角色，并明确指定 assembly 版本。构建时会把每个角色
+与解析得到的自定义 assembly 核对，冲突时报告错误。
 
-以下流程可以自动解析非核心物种的科学名或 Ensembl species slug：
+以下流程可以自动解析非核心物种名（如 `Canis lupus familiaris`）或 Ensembl species slug：
 
-| 流程 | Ensembl 来源 | 编译后角色 |
+| 流程 | Ensembl 来源 | 参考角色 |
 | --- | --- | --- |
 | Surface-FISHseq | genome、GTF | genome、annotation、adapter |
 | MERR HRP-seq | genome、GTF | genome、annotation |
@@ -294,8 +295,8 @@ URL 与首次实测 SHA-256 重建；同一 URL、同一 release 下若上游替
 | SCOOPS-seq | genome、GTF、cDNA、ncRNA | transcripts、tx2gene、tx2type、rna_coordinates |
 | GalNAz-ONT glycoRNA profiling | genome、GTF、cDNA、ncRNA | genome、transcripts、tx2gene |
 
-解析器在计划中记录官方科学名、assembly、assembly accession、Ensembl release 和
-taxonomy ID。编译直接使用这些元数据。General Pipeline 从同一 release 与 assembly
+物种查询在计划中记录官方物种名、assembly、assembly accession、Ensembl release 和
+taxonomy ID。构建参考直接使用这些元数据。General Pipeline 从同一 release 与 assembly
 构建全部五个来源角色，其中包括供结果注释和导出使用的整库 `rna_coordinates` 侧表。
 
 ```bash
@@ -310,37 +311,37 @@ glycornascout reference \
 
 离线复用时，请传入 `--spec <out>/auto-build.yml`。保存的计划保留
 Ensembl 解析得到的规范 assembly、accession、release、来源文件名和 provider 元数据。
-请同时保留 `auto-build.lock.yml`。重新载入会恢复科学名、规范物种键和
+请同时保留 `auto-build.lock.yml`。重新载入会恢复物种名、规范物种键和
 `builder: ensembl` 元数据；若 `species`、`scientific_name` 与 `ensembl_slug`
-互相矛盾，会在下载或编译前失败。
+互相矛盾，会在下载或构建参考前失败。
 
 ## 物种解析
 
 解析器识别：
 
 - 常用名；
-- 科学名；
+- 拉丁物种名；
 - `GRCh38`、`GRCm39`、`GRCz11`、`R64` 和 `TAIR10` 等核心 assembly 别名；
 - YAML 中的显式提供程序链接。
 
 自动解析找不到物种或流程专用数据库文件时，构建停止，并在错误中列出选定流程、
 物种和缺失角色。对于可执行的 General Pipeline 或 MERR HRP-seq `identify` 任务，
-package 会在建索引或 FASTQ 分析前，在 auto-build 输出目录写入可编辑的
+GlycoRNAScout 会在建索引或 FASTQ 分析前，在 auto-build 输出目录写入可编辑的
 `auto-build.yml`。
 
-原生编译桥使用 7 个已登记核心物种的冻结来源合同。非核心 Surface-FISHseq、MERR
+7 个已登记核心物种各自使用一套固定的官方来源构建参考。非核心 Surface-FISHseq、MERR
 HRP-seq、AMOUR、SCOOPS-seq、GalNAz-ONT glycoRNA profiling 和 General Pipeline
-任务使用 Ensembl-only 编译器。其他非核心流程需要显式来源规格和完整流程专用编译器。
+从 Ensembl 构建。其他非核心流程需要显式来源 YAML 和该流程所需的全部来源文件。
 
 ## 显式来源 YAML
 
-核心物种使用原始数据库来源时，显式 YAML 的组装版本必须与该物种的来源合同一致，
+核心物种使用原始数据库来源时，显式 YAML 的组装版本必须与该物种要求的来源文件一致，
 并且与来源 ZIP 记录的组装版本一致。填写 `reference.assembly` 时，其值必须与 ZIP
 中的组装版本相同。
 
 显式来源列表可在 `source__rfam-family-fastas` 角色使用合并的 `Rfam.fa.gz`，在 `source__rnacentral-metadata-pages` 角色使用合并的 `RNAcentral.json.gz`。合并文件与对应角色的拆分原件二选一。单个本地文件或 URL 可填写 `sha256`，初次获取和复用缓存时均会核对。
 
-显式规格必须重复选定流程，并声明每个来源角色。Ensembl-only 构建必须包含科学身份字段：
+显式来源 YAML 必须重复选定流程，并声明每个来源角色。Ensembl-only 构建必须包含物种和组装字段：
 
 ```yaml
 schema_version: 1
@@ -378,7 +379,7 @@ sources:
 
 跨数据库流程找不到非核心物种的自动匹配时，通过 `provider: prepared-role` YAML 提供完整
 最终来源角色。该路径支持全部 13 个公开流程，并使用与 custom ZIP 相同的 source-only
-manifest 和原生索引构建器。
+manifest 和索引构建方式。
 
 ```yaml
 schema_version: 1
@@ -403,7 +404,7 @@ sources:
     destination: source/transcript-family.csv
 ```
 
-package 在下载前校验角色完整性，在生成的 manifest 中记录每个角色和 checksum，并写入 `<workflow>-custom-reference.zip`。`examples/auto-build-prepared-role.yml` 可作为起始模板。
+GlycoRNAScout 在下载前校验角色完整性，在生成的 manifest 中记录每个角色和 checksum，并写入 `<workflow>-custom-reference.zip`。`examples/auto-build-prepared-role.yml` 可作为起始模板。
 
 | 流程 | 必需的 prepared 角色 |
 | --- | --- |
@@ -426,7 +427,7 @@ package 在下载前校验角色完整性，在生成的 manifest 中记录每�
 
 ## 流程角色、文件与坐标
 
-组装手工文件前，先查看一个流程的准确合同：
+组装手工文件前，先查看一个流程要求哪些角色：
 
 ```bash
 glycornascout reference \
@@ -438,7 +439,7 @@ glycornascout reference \
 
 生成的 `auto-build.yml` 会列出该流程全部必需的 `source_id`、`role`、标准文件名、
 格式、provider、release 与 assembly 字段。保持 `source_id` 稳定，并匹配声明的
-`role` 与 `format`。缺少角色或多出来源都会在编译前被拒绝。
+`role` 与 `format`。缺少角色或多出来源都会在构建参考前被拒绝。
 
 来源 YAML、基因组 FASTA、GTF 或 RNA 注释以及坐标侧表中的 assembly 身份必须一致；
 冲突会被拒绝。FASTA 记录 ID 必须能够连接对应注释与坐标行。General Pipeline 的整库
@@ -554,7 +555,7 @@ glycornascout identify --config human-rt-stop.yml
 ```
 
 任务会把固定 release 的 Ensembl、RNAcentral、NCBI、miRBase、GtRNAdb、RefSeq 和
-Rfam 来源下载到 auto-build 目录，编译人类 RT-stop 方法合同，然后开始 FASTQ 分析。
+Rfam 来源下载到 auto-build 目录，构建人类 RT-stop 参考，然后开始 FASTQ 分析。
 公开参考包含固定 Repeat 面板、393 nt spacer 排列、`repeat_segments.tsv`、成熟
 tRNA 序列和 post-CCA 身份规则。
 
@@ -733,7 +734,7 @@ glycornascout identify --config bat-merr.yml
 glycornascout export --result results/bat-merr --kind annotations --out bat-annotations.json
 ```
 
-package 会在编译参考前校验 assembly、FASTA/GTF 序列 ID 连接与来源 checksum。同一
+GlycoRNAScout 会在构建参考前校验 assembly、FASTA/GTF 序列 ID 连接与来源 checksum。同一
 `prepared-role` 格式也可通过将 URL 替换为本地路径来提供本地文件。需要把已校验的标准
 角色文件迁移到另一台机器时，使用 source-only ZIP。
 

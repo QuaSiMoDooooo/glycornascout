@@ -44,7 +44,7 @@ The catalog contains 13 public workflows, including `General Pipeline`.
 ### Verify downloads (optional)
 
 For a scripted download with checksum verification, fetch the wheel, source
-distribution, checksum file, and release receipt together:
+distribution, checksum file, and release verification record together:
 
 ```bash
 gh release download v0.1.1 \
@@ -57,8 +57,8 @@ sha256sum -c glycornascout-0.1.1-SHA256SUMS
 python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 ```
 
-The release receipt binds the wheel, source distribution, version, Python
-requirement, and source commit.
+The release verification record lists the checksums and source commit for the wheel and
+source distribution, together with the version and Python requirement.
 
 ## Prepare native tools
 
@@ -69,16 +69,17 @@ glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-The default tool prefix is `~/.local/share/glycornascout`.
+By default, native tools are installed in `~/.local/share/glycornascout`.
 
-??? note "Bootstrap environments"
+??? note "What bootstrap installs"
 
     Bootstrap prepares a primary environment, a separate Salmon 1.10.0
     environment, and a Bowtie2 2.4.4 environment for GlycoRNA RT-stop mapping.
     The primary environment is installed from a packaged explicit package lock
     and includes sequence-processing programs, MEME suite, ViennaRNA,
     Snakemake, STAR, HISAT2, Kallisto, RSEM, DESeq2, edgeR, and limma. The
-    separate versioned prefixes avoid conflicting native library requirements.
+    tools use separate versioned install directories to avoid conflicting
+    native library requirements.
 
 To review the commands without changing the environment:
 
@@ -90,10 +91,10 @@ glycornascout bootstrap --write-script bootstrap.sh
 `--write-script` only writes the script. Run `bash bootstrap.sh` after reviewing
 the commands.
 
-`doctor` checks Python imports, the bundled runtime, the tool prefix and
-bootstrap record, reference selection, and each required native executable and
-version. It exits with status 1 when a required check fails. Each failed row
-includes a remediation string.
+`doctor` checks Python imports, the bundled runtime, the tool install directory
+and bootstrap install record, reference selection, and each required native
+executable and version. It exits with status 1 when a required check fails.
+Each failed row includes a suggested fix.
 
 The optional `motif_resources` row reports CISBP-RNA motif-library readiness
 separately from the required environment checks. See
@@ -111,17 +112,17 @@ Repeat the bootstrap after an interrupted download:
 glycornascout bootstrap --execute
 ```
 
-The command updates the existing prefix in place. When all required
-environments are complete, reuse them offline:
+The command updates the existing tool install directory in place. When all
+required environments are complete, reuse them offline:
 
 ```bash
 glycornascout bootstrap --offline --execute
 glycornascout doctor --json
 ```
 
-Offline bootstrap reuses the existing verified environments without invoking a
-solver or network access. If a required package is missing, reconnect and run
-the online bootstrap before offline reuse.
+Offline bootstrap reuses the existing verified environments without invoking
+conda, mamba, or micromamba or accessing the network. If a required package is
+missing, reconnect and run the online bootstrap before offline reuse.
 
 ## Runtime cache
 
@@ -141,14 +142,14 @@ files unchanged.
 
 | Variable | Purpose |
 | --- | --- |
-| `GLYCORNASCOUT_TOOL_PREFIX` | Native-tool prefix used by bootstrap, analysis, and `doctor` |
+| `GLYCORNASCOUT_TOOL_PREFIX` | Native-tool install directory (`prefix`) used by bootstrap, analysis, and `doctor` |
 | `GLYCORNASCOUT_HOME` | Root of the packaged-runtime cache |
 | `GLYCORNASCOUT_PYTHON` | Explicit override for the native Python interpreter |
 
 Set `GLYCORNASCOUT_TOOL_PREFIX` consistently for bootstrap, analysis, and
-`doctor`. When that prefix contains `bin/python`, runtime discovery uses the
-same interpreter unless `GLYCORNASCOUT_PYTHON` overrides it. `doctor` checks
-that interpreter and the `RNA` module.
+`doctor`. When that install directory contains `bin/python`, runtime discovery
+uses the same interpreter unless `GLYCORNASCOUT_PYTHON` overrides it. `doctor`
+checks that interpreter and the `RNA` module.
 
 ## Container
 

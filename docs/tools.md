@@ -65,7 +65,7 @@ Core parameters:
 | `--evalue` | `10` | Maximum expected value, from `1e-20` to `100` |
 
 The result includes HSP coordinates, identity, gaps, strand, query coverage,
-aligned sequences and executable provenance.
+aligned sequences and the executable path and version.
 
 ## Secondary structure
 
@@ -98,13 +98,14 @@ or `arabidopsis`. The source must contain the official `RBP_Information.txt`
 table and `pwms/` directory (or the equivalent members in the merged ZIP).
 Empty PWM files are recorded as skipped entries while parsing continues. The
 returned JSON reports metadata motif count, usable motif count, skipped empty
-PWM count, source identity and content identity.
+PWM count, source information and checksums for the source and prepared library.
 
-Preparation is local-only and content-addressed. The default cache follows
+Preparation runs locally and stores each library by its content checksum. The default cache follows
 `GLYCORNASCOUT_HOME`, `$XDG_CACHE_HOME/glycornascout` or
 `~/.cache/glycornascout`; `--cache-root` overrides the cache base. Preparation
-writes atomically under a per-species lock, so invalid tables, malformed or
-unsafe files and failed writes preserve an existing valid library. After this
+writes to a temporary location under a per-species lock before replacing the
+library, so invalid tables, malformed or unsafe files and failed writes
+preserve an existing valid library. After this
 local preparation, AME and FIMO reuse the library offline. Analysis reads an
 explicit directory or the prepared cache.
 
@@ -114,8 +115,8 @@ For AME and FIMO, the library is selected in this order:
 2. the prepared CISBP-RNA cache for the selected species;
 3. the optional local runtime resource directory.
 
-The explicit directory takes precedence; if it is invalid, the tool reports an
-error. STREME-only analysis runs without a library:
+If you pass an explicit directory, only that directory is used; an invalid
+directory raises an error. STREME-only analysis runs without a library:
 
 ```bash
 glycornascout tool \
@@ -162,7 +163,7 @@ motif scoring stage still uses a fixed 51-nt window. The default methods are
 `ame,fimo,streme`.
 Grouped archives are supported, and `--cohort` remains an alias for `--group`.
 Site-level analysis requires the bootstrap-provided `cd-hit-est` executable.
-When `ame` is selected, the package also requires the MEME `fimo` executable
+When `ame` is selected, analysis also requires the MEME `fimo` executable
 for the AME position-evidence stage, even if `fimo` is not listed in
 `--motif-methods`. `doctor` reports both dependencies before a run starts.
 `doctor` also reports prepared motif libraries as an optional

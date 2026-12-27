@@ -1,13 +1,13 @@
 # 分析流程选择
 
 先看实验问题。新的 RNA 级富集或丰度研究可使用 General Pipeline；实验对应某篇文献的
-捕获方法和原生证据模型时，从 12 套文献流程中选择。
+捕获方法和原有统计证据时，从 12 套文献流程中选择。
 
 - **General Pipeline** 可在 `enrichment_comparison` 模式下比较 `input` 与
   `enriched` 文库，也可在 `abundance_detection` 模式下测量 Input 文库的 RNA
   丰度。默认预处理不裁剪，也不捕获 UMI。见
   [General Pipeline](general-pipeline.zh.md)。
-- **文献流程**保留各自的预处理、归一化、统计方法和证据单位。可在下表选择。
+- **文献流程**保留各自的预处理、归一化、统计方法和统计证据。可在下表选择。
 
 <a id="workflow-table"></a>
 
@@ -49,10 +49,10 @@
 ## 选择规则
 
 1. 同时按捕获方法和测序平台选择流程。
-2. 保留原生条件和匹配对照。
+2. 保留该流程要求的实验条件和匹配对照。
 3. 实验包含 RT-stop 位点证据时，选择 GlycoRNA RT-stop mapping。
 4. 使用 RNA 级流程获得 gene、transcript 或精确序列证据。
-5. 原生方法在组内归一化或比较时，保持各组分开。
+5. 方法在组内归一化或比较时，保持各组分开。
 
 <a id="core-species"></a>
 

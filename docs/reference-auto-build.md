@@ -24,12 +24,12 @@ combinations:
 
 General Pipeline adds custom and auto-build references for non-core species;
 its prepared mode supports the seven registered core species.
-Execution requires a successful source download, a complete compiled bundle
-and the native tools reported by `doctor`.
+Execution requires the source files, a complete reference bundle and the native
+tools reported by `doctor`.
 
-For `GlycoRNA RT-stop mapping` with `human`, core source builds select the
-fixed human RT-stop method contract. The public reference ZIP records that
-contract and includes `repeat-segments.tsv` and `trna-sequences.tsv`, retaining
+For `GlycoRNA RT-stop mapping` with `human`, core source builds use the fixed
+human RT-stop method sources. The public reference ZIP records those sources
+and includes `repeat-segments.tsv` and `trna-sequences.tsv`, retaining
 the 19 Repeat representatives with their 393 nt spacer layout and the 354
 mature tRNA members with post-CCA identity rules. Other workflows and
 non-human species keep their own reference schemas.
@@ -46,7 +46,7 @@ For non-core species:
 
 Choose the source route that matches your workflow and species.
 
-| Workflow | Species | Official sources | Compiled reference and annotation |
+| Workflow | Species | Official sources | Reference and annotation files |
 | --- | --- | --- | --- |
 | GlycoRNA RT-stop mapping | `Homo sapiens` | Ensembl genome and GTF; RNAcentral sequences, BED and mappings; NCBI assembly report; miRBase; GtRNAdb; RefSeq; Rfam | Genome, annotation, fixed Repeat panel, 393 nt spacer layout, mature tRNA panel and direct projection windows |
 | General Pipeline | `Canis lupus familiaris`, `Gallus gallus` | Ensembl release 116 genome, GTF, cDNA and ncRNA | Transcripts, transcript family, RNA metadata, whole-library `rna_coordinates` and `rna_catalog` |
@@ -63,16 +63,17 @@ reference:
   mode: prepared
 ```
 
-Use one of the seven registered core species. The wheel contains the frozen
-workflow registry; this mode reads matching reference payloads staged by the
-original Web application. In a clean standalone environment, the runtime
-returns an actionable error and directs the caller to `auto-build` or a local
-`custom` root/bundle.
+Use one of the seven registered core species. The workflow list is fixed in
+the install, and this mode reads matching reference payloads staged by the
+original Web application. On a separate installation, the command returns an
+actionable error and directs you to `auto-build` or a local `custom` root or
+bundle.
 
 ## Custom reference source
 
 Use `root` for a directory that still contains exactly the selected workflow's
-source-only role files and `web-reference.json`:
+source-only role files and `web-reference.json`. A source-only directory holds
+the reference inputs and annotations without prebuilt indexes.
 
 ```yaml
 reference:
@@ -81,8 +82,8 @@ reference:
   assembly: GRCh38-custom
 ```
 
-Use `bundle` for a reference or source ZIP that must be unpacked and
-materialized during execution. `zip` is an input alias for `bundle`:
+Use `bundle` for a reference or source ZIP that is unpacked into the task
+during execution. `zip` is an input alias for `bundle`:
 
 ```yaml
 reference:
@@ -93,15 +94,15 @@ reference:
 
 Provide exactly one of `root` and `bundle`/`zip`. Replace the documented
 placeholder path with an existing local path before running the command.
-The directory or ZIP follows the selected workflow source-only contract. A
-build result with `built/` indexes, `validated-reference.json`, downloaded
-intermediates, or extra files uses `bundle`: pass the generated
-`public-reference.zip` through `bundle`, or repack only the required roles as
-a source-only root.
+The directory or ZIP must follow the selected workflow's required source files,
+without prebuilt indexes. Use `bundle` for a build result containing `built/`
+indexes, `validated-reference.json`, downloaded intermediates, or extra
+files: pass the generated `public-reference.zip` through `bundle`, or repack
+only the required roles as a source-only root.
 
 ## Plan and execution phases
 
-`glycornascout reference` is a pure planning command by default:
+By default, `glycornascout reference` only writes a plan:
 
 ```bash
 glycornascout reference \
@@ -138,8 +139,8 @@ Offline mode:
 
 - disables remote species resolution;
 - requires `--spec` or a regular `<out>/auto-build.yml`;
-- accepts only a source cache whose origin identity and observed checksum still
-  match the plan;
+- accepts only a source cache whose original URL, version and observed checksum
+  still match the plan;
 - uses only verified complete cache entries; a cache miss stops before any
   network request.
 
@@ -166,21 +167,21 @@ glycornascout reference \
   --offline
 ```
 
-For human `GlycoRNA RT-stop mapping`, the compiler also requires fixed method
-sources. Three small viral-filter FASTA files are bundled. Dfam 4.0
+For human `GlycoRNA RT-stop mapping`, reference building also requires fixed
+method sources. Three small viral-filter FASTA files are bundled. Dfam 4.0
 `Dfam-curated_only-1.embl.gz` (`30,902,108` bytes, SHA-256
 `d368710320429ffcb8196ac0880fd428763221e278984e4fd1832ae129589a54`) is fetched
 on demand by `--download` or `--build` and cached separately from the editable
 13-source plan. `--offline` succeeds only when every fixed method source is
 bundled or present in this cache; a missing file raises `ReferenceError` before
-compilation and before any network request. The persistent method-source cache
+reference building and before any network request. The persistent method-source cache
 is `GLYCORNASCOUT_METHOD_SOURCE_CACHE` when set, otherwise
 `$GLYCORNASCOUT_HOME/runtime/method-reference-sources`,
 `$XDG_CACHE_HOME/glycornascout/runtime/method-reference-sources`, or
 `~/.cache/glycornascout/runtime/method-reference-sources`.
 
-`allow_network: false` in a typed analysis model is the same contract exposed
-as `allow_network=False` in `GlycoRNAScout.reference_build()`.
+`allow_network: false` in `analysis.yml` is the same setting exposed as
+`allow_network=False` in `GlycoRNAScout.reference_build()`.
 
 ### Resumable HTTP downloads
 
@@ -198,7 +199,7 @@ Otherwise Auto-build looks under `$GLYCORNASCOUT_HOME/source-download-cache`,
 The Human reference check started from an empty cache and downloaded the
 release-pinned sources across two processes. The second process reused the
 same cache after a connection timeout, and an offline build used the verified
-files to compile GRCh38.p14. The H9 FASTQ example used local source files in a
+files to build GRCh38.p14. The H9 FASTQ example used local source files in a
 separate run.
 
 For an offline Human build, first cache the required Dfam 4.0 file with
@@ -212,7 +213,8 @@ After the first successful download, Auto Build writes:
 - `auto-build.yml`: the editable source plan;
 - `auto-build.lock.yml`: observed SHA-256 values for every downloaded file;
 - `source/`: the downloaded files and their `.source.json` provenance records;
-- `source-download.json`: the role-to-file download receipt.
+- `source-download.json`: the record of downloaded files, their source roles
+  and verification results.
 
 To reuse the cache in another task directory, preserve the relative layout and
 copy all four items:
@@ -236,7 +238,7 @@ glycornascout reference \
 The source lock is validated against the workflow, normalized species slug,
 assembly and complete source-ID set. Every cached file must match both its
 provenance record and the locked SHA-256. A missing lock, missing provenance,
-extra source or changed byte stops before network access or native compilation.
+extra source or changed byte stops before network access or reference building.
 The new build directory receives its own `source-download.json`,
 `reference-build.json` and `public-reference.zip`; the reused source directory
 remains unchanged.
@@ -260,8 +262,8 @@ reference:
     execute: true
 ```
 
-The first online build has substantial download, temporary-disk and compile
-costs. With a complete cache for the same workflow, species, provider release
+The first online build needs substantial download and temporary disk space and
+takes longer than a cached build. With a complete cache for the same workflow, species, provider release
 and source roles, `allow_network: false` reuses that cache. A cache miss stops
 before any species-resolution or source-download HTTP request.
 
@@ -277,7 +279,7 @@ glycornascout reference \
 
 The command writes every known role, URL, filename and missing reason.
 
-For a registered core species, execute the native source compiler directly:
+For a registered core species, build the reference directly from the official sources:
 
 ```bash
 glycornascout reference \
@@ -287,10 +289,10 @@ glycornascout reference \
   --build
 ```
 
-This downloads the declared original sources and writes a task-ready
-`public-reference.zip`. Rfam family roles are planned as their complete
+This downloads the declared original sources and writes a
+`public-reference.zip` ready for analysis. Rfam family roles are planned as their complete
 accession-specific file set. RNAcentral page queries are expanded to all pages
-before compilation. The downloaded role map and source receipt remain under the
+before the reference is built. The downloaded role map and download records remain under the
 auto-build output directory.
 
 For rPAL-seq, the automatic RNAcentral query requests the same annotation
@@ -299,7 +301,7 @@ snapshot from the project's GitHub Pages site. The package verifies the archive
 size and SHA-256 before decoding it, then checks its schema, species, page
 count, record count, unique IDs and every canonical page checksum. A malformed
 archive, wrong species, page-count mismatch, record-count mismatch or checksum
-mismatch stops before compilation. `allow_network: false` uses only a cache
+mismatch stops before the reference is built. `allow_network: false` uses only a cache
 that has passed the same validation; a missing or invalid cache stops before
 any HTTP request.
 
@@ -307,9 +309,9 @@ The first verified non-core Ensembl download also writes
 `auto-build.lock.yml`. Keep that lock with the copied `auto-build.yml` and
 `source/` tree. An empty cache can then be rebuilt from the release-pinned
 Ensembl URLs with the observed SHA-256 values, and an upstream replacement at
-the same URL and release is rejected before compilation.
+the same URL and release is rejected before the reference is built.
 
-An explicit YAML assembly must match the selected core source contract and the
+An explicit YAML assembly must match the selected core species source files and the
 assembly recorded in the source ZIP. A supplied `reference.assembly` must
 match the bundle.
 An explicit source list may use `Rfam.fa.gz` for `source__rfam-family-fastas`
@@ -320,15 +322,15 @@ An optional `sha256` pins a single local or URL source, including reused downloa
 ## Ensembl-only non-core workflows
 
 The `reference` command can prepare bundles for non-core species. Reference
-preparation and scientific workflow acceptance are separate checks: the
-selected workflow must consume the roles produced by the compiler, and the
-bound assembly must remain explicit. The compiler binds every role to the
-resolved custom assembly and reports an assembly conflict.
+preparation and workflow execution are separate checks: the selected workflow
+must use the roles produced by the build, and the assembly version must be set
+explicitly. Every role is checked against the resolved custom assembly, and a
+conflict stops the build.
 
-The following workflows can resolve a non-core scientific name or Ensembl
-species slug automatically:
+The following workflows can resolve a non-core species name (for example,
+`Canis lupus familiaris`) or Ensembl species slug automatically:
 
-| Workflow | Ensembl sources | Compiled roles |
+| Workflow | Ensembl sources | Reference roles |
 | --- | --- | --- |
 | Surface-FISHseq | genome, GTF | genome, annotation, adapter |
 | MERR HRP-seq | genome, GTF | genome, annotation |
@@ -337,8 +339,8 @@ species slug automatically:
 | SCOOPS-seq | genome, GTF, cDNA, ncRNA | transcripts, tx2gene, tx2type, rna_coordinates |
 | GalNAz-ONT glycoRNA profiling | genome, GTF, cDNA, ncRNA | genome, transcripts, tx2gene |
 
-The resolver records the official scientific name, assembly, assembly
-accession, Ensembl release and taxonomy ID in the plan. Compilation uses that
+The species lookup records the official species name, assembly, assembly
+accession, Ensembl release and taxonomy ID in the plan. Reference building uses that
 metadata directly. General Pipeline builds all five source roles from the same
 release and assembly, including the whole-library `rna_coordinates` sidecar
 consumed by result annotations and exports.
@@ -358,8 +360,8 @@ source YAML.
 For offline reuse, pass `--spec <out>/auto-build.yml`. This saved plan
 preserves the Ensembl-resolved canonical assembly, accession, release, source
 filenames and provider metadata. Keep `auto-build.lock.yml` alongside it.
-Reloading restores the scientific name, canonical species key and
-`builder: ensembl` metadata; the command fails before download or compilation
+Reloading restores the species name, canonical species key and
+`builder: ensembl` metadata; the command fails before download or reference building
 if `species`, `scientific_name` and `ensembl_slug` disagree.
 
 ## Species resolution
@@ -367,7 +369,7 @@ if `species`, `scientific_name` and `ensembl_slug` disagree.
 The resolver recognizes:
 
 - common names;
-- scientific names;
+- Latin species names;
 - core assembly aliases such as `GRCh38`, `GRCm39`, `GRCz11`, `R64` and
   `TAIR10`;
 - explicit provider links in YAML.
@@ -378,16 +380,16 @@ roles in the error. For an executable General Pipeline or MERR HRP-seq
 `identify` task, the package writes an editable `auto-build.yml` under the
 auto-build output directory before indexing or FASTQ analysis.
 
-The native compiler bridge uses the frozen source contract for the seven
-registered core species. Non-core Surface-FISHseq, MERR HRP-seq, AMOUR,
-SCOOPS-seq, GalNAz-ONT glycoRNA profiling and General Pipeline use the
-Ensembl-only compiler. Other non-core workflows require an explicit source
-specification and their complete workflow-specific compiler.
+For the seven registered core species, reference building uses the fixed set of
+official sources for each workflow. Non-core Surface-FISHseq, MERR HRP-seq,
+AMOUR, SCOOPS-seq, GalNAz-ONT glycoRNA profiling and General Pipeline build from
+Ensembl. Other non-core workflows require an explicit source YAML and the
+workflow's complete set of source files.
 
 ## Explicit source YAML
 
 An explicit specification must repeat the selected workflow and declare every
-source role. Ensembl-only builds must include the scientific identity fields:
+source role. Ensembl-only builds must include the species and assembly fields:
 
 ```yaml
 schema_version: 1
@@ -431,7 +433,7 @@ The repository examples are:
 When a cross-database workflow has no automatic match for a non-core species,
 provide the complete final source roles through an explicit
 `provider: prepared-role` YAML. This path supports all thirteen public
-workflows and uses the same source-only manifest and native index builder as a
+workflows and uses the same source-only manifest and index builder as a
 custom ZIP.
 
 ```yaml
@@ -485,7 +487,7 @@ specific missing-location reason.
 
 ## Workflow roles, files and coordinates
 
-Inspect the exact contract for one workflow before assembling manual files:
+List the exact required roles for one workflow before assembling manual files:
 
 ```bash
 glycornascout reference \
@@ -498,9 +500,9 @@ glycornascout reference \
 The generated `auto-build.yml` lists every required `source_id`, `role`,
 standard filename, format, provider, release and assembly field for that
 workflow. Keep `source_id` stable and match the declared `role` and `format`.
-The package rejects a missing or extra role before compilation.
+GlycoRNAScout rejects a missing or extra role before building the reference.
 
-The assembly identity must agree across the source YAML, genome FASTA, GTF or
+The assembly version must agree across the source YAML, genome FASTA, GTF or
 RNA annotation and coordinate sidecar; conflicts are rejected. FASTA record
 identifiers must connect to the matching annotation and coordinate rows. For
 General Pipeline, the complete library must agree across `transcripts`,
@@ -621,8 +623,8 @@ glycornascout identify --config human-rt-stop.yml
 ```
 
 The task downloads the release-pinned Ensembl, RNAcentral, NCBI, miRBase,
-GtRNAdb, RefSeq and Rfam sources into the auto-build directory, compiles the
-human RT-stop method contract and then starts FASTQ analysis. The public
+GtRNAdb, RefSeq and Rfam sources into the auto-build directory, builds the
+human RT-stop reference and then starts FASTQ analysis. The public
 reference contains the fixed Repeat panel, 393 nt spacer layout,
 `repeat_segments.tsv`, mature tRNA sequences and post-CCA identity rules.
 
@@ -807,8 +809,8 @@ glycornascout identify --config bat-merr.yml
 glycornascout export --result results/bat-merr --kind annotations --out bat-annotations.json
 ```
 
-The package verifies assembly, FASTA/GTF sequence-ID connection and source
-checksums before compiling the reference. The same `prepared-role` format can
+GlycoRNAScout verifies assembly, FASTA/GTF sequence-ID connection and source
+checksums before building the reference. The same `prepared-role` format can
 be supplied as local files by replacing each URL with a local path. Use a
 source-only ZIP when moving an already validated set of standard role files to
 another machine.

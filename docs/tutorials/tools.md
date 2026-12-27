@@ -134,6 +134,6 @@ field changes, the command stops before execution and reports the differing JSON
 Use a new output directory for a different request.
 
 A `planned` task can become executable in the same directory. A `bound` task
-can be rerun only with the same contract and remains `bound`; native execution
+can be rerun only with the same configuration and remains `bound`; native execution
 already passes `--rerun-incomplete`. A `bound` or executable plan rejects
 `--dry-run`, and each task writes only to its own plan directory.

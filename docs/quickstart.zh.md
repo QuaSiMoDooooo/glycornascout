@@ -38,8 +38,8 @@ client.example("quickstart-result-api")
 assert len(client.results("quickstart-result-api").candidates()) == 39
 ```
 
-这些命令通过后，说明包、命令行、结果读取器和导出器均可工作。需要分析自己的 FASTQ
-文件时，继续以下步骤。
+这些命令通过后，说明 GlycoRNAScout、命令行、结果读取器和导出器均可工作。需要
+分析自己的 FASTQ 文件时，继续以下步骤。
 
 <a id="_4"></a>
 <a id="3"></a>
@@ -146,7 +146,7 @@ execute: true
 
 <a id="_7"></a>
 
-## 5. 规划、运行并检查结果 {: #run-analysis }
+## 5. 用试运行检查配置并运行分析 {: #run-analysis }
 
 <a id="6-dry-run"></a>
 

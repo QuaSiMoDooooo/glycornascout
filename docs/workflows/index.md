@@ -2,15 +2,15 @@
 
 Start with the experimental question. Use General Pipeline for new RNA-level
 enrichment or abundance studies, or select one of the 12 literature workflows
-when the experiment follows its published capture method and native evidence
-model.
+when the experiment follows its published capture method and original
+statistical evidence.
 
 - **General Pipeline** compares `input` and `enriched` libraries in
   `enrichment_comparison` mode, or measures RNA abundance in Input libraries
   with `abundance_detection`. Its default preprocessing performs no trimming
   and no UMI capture. See [General Pipeline](general-pipeline.md).
 - **Literature workflows** preserve workflow-specific preprocessing,
-  normalization, statistics, and evidence units. Choose one from the table
+  normalization, statistics, and statistical evidence. Choose one from the table
   below.
 
 <a id="workflow-table"></a>
@@ -59,7 +59,7 @@ come from the source studies; choose library counts for your own experiment.
 
 ## Core species
 
-The 12 literature workflows have planning contracts for seven core species:
+The 12 literature workflows support planning for seven core species:
 
 `human`, `mouse`, `rat`, `zebrafish`, `fruit-fly`, `yeast`, `arabidopsis`.
 

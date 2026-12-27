@@ -195,5 +195,5 @@ docker run --rm "$IMAGE" identify --help
 ```
 
 `doctor --json` reports the Python runtime, installed native tools, bootstrap
-receipt, and optional motif-library status. `catalog --json` lists all 13
+install record, and optional motif-library status. `catalog --json` lists all 13
 workflows.

@@ -16,7 +16,7 @@ glycornascout identify --config analysis.yml
 3. Run the workflow with `execute: true`. The run checks FASTQ files and
    paired-read names when validation is enabled and uses the configured threads.
 4. Open the output directory to review candidates, evidence, QC, annotations,
-   distributions, and the run receipt (`glycornascout-run.json`).
+   distributions, and the completed run record (`glycornascout-run.json`).
 
 ## One-stop site motif analysis
 
@@ -37,7 +37,9 @@ The motif inputs and outputs are written under `analysis/motif/`.
 methods and tool result. The Python API uses the same behavior through the
 `motif` section of `AnalysisConfig`.
 
-## Configuration-only mode
+<a id="configuration-only-mode"></a>
+
+## Check the configuration without running the analysis
 
 ```yaml
 execute: false
@@ -56,7 +58,7 @@ same plan-only behavior even when the YAML says `execute: true`.
 For a real run, set `execute: true`, enable `reference.auto_build.execute` when
 using auto-build, and use a fresh `output_dir`. A clean installation normally
 builds a `custom` reference first, then passes the generated
-`public-reference.zip` to the analysis contract. An outer `execute: true` with
+`public-reference.zip` in `analysis.yml`. An outer `execute: true` with
 `reference.auto_build.execute: false` is rejected as ambiguous.
 
 ## FASTQ validation

@@ -10,7 +10,7 @@
 | [Evidence](../assets/examples/wga-pmn-real-subset/evidence.tsv) | 39 条捕获文库与输入文库的配对证据 |
 | [Annotations](../assets/examples/wga-pmn-real-subset/candidate-annotations.json) | 39 条候选注释记录 |
 
-分析使用 source-only GRCm39 custom 参考、`count > 30 * N` 且 `N=2`、独立
+分析使用不含预建索引的 GRCm39 custom 参考、`count > 30 * N` 且 `N=2`、独立
 BH FDR `< 0.05` 和 RPM fold `>= 4`。WGA 与 Input 的 mapped-read 分母分别为
 94,714 与 62,442 reads。
 

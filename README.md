@@ -3,7 +3,7 @@
 Analyze glycoRNA, cell-surface RNA, and ER-RNA sequencing data from FASTQ files
 through the GlycoRNAScout CLI or Python API. Use General Pipeline for RNA-level
 enrichment or abundance studies, or choose one of 12 published workflows for
-its native experimental design and evidence model.
+its original experimental design and statistical evidence.
 
 GlycoRNAScout runs on Linux x86-64 with glibc 2.39 or newer and Python 3.11
 through 3.13. Install the `v0.1.1` wheel from
@@ -47,7 +47,8 @@ resource limits, Auto-build, and CISBP-RNA library preparation.
   enrichment comparisons (`input` versus `enriched`) or Input-only abundance
   detection. Its default preprocessing performs no trimming or UMI capture.
 - Use one of the 12 literature workflows when your experiment matches its
-  capture chemistry, sample design, and native statistical evidence. The
+  capture or enrichment method, sample design, and original statistical
+  evidence. The
   [selection guide](docs/workflows/index.md) lists each workflow.
 
 `glycornascout catalog --json` reports each workflow's stable `public_id` and
@@ -56,7 +57,7 @@ human-readable `display_name`. The CLI `--workflow` option and the YAML
 
 ## Run a FASTQ analysis
 
-1. Select the workflow and scientific species.
+1. Select the workflow and species name.
 2. Let GlycoRNAScout obtain and process the required official source files with
    `glycornascout reference --build`, or point `analysis.yml` to a compatible
    local `custom` root or bundle.
@@ -121,7 +122,7 @@ print(repository.candidates()[0]["candidate_id"])
 
 `result.candidates` and `result.report` are file paths. Use
 `client.results(...)` to read candidate rows, annotations, distributions, and
-exported artifacts.
+exported files.
 
 ## References
 
@@ -182,7 +183,7 @@ Stable documentation is published at `latest` with each GitHub Release:
 - [English](https://quasimodooooo.github.io/glycornascout/latest/)
 - [中文](https://quasimodooooo.github.io/glycornascout/latest/zh/)
 
-The newest documentation revisions are available in the `dev` preview:
+The newest documentation revisions are available in the `dev` channel:
 
 - [English](https://quasimodooooo.github.io/glycornascout/dev/)
 - [中文](https://quasimodooooo.github.io/glycornascout/dev/zh/)

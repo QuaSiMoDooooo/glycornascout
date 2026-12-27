@@ -32,7 +32,7 @@ glycornascout identify \
 
 motif 输入和输出写入 `analysis/motif/`。`motif-result.json` 记录窗口准备、来源归档、选定方法和工具结果。Python API 通过 `AnalysisConfig` 的 `motif` 部分使用同一套行为。
 
-## 仅生成配置
+## 只检查配置，不运行分析
 
 ```yaml
 execute: false
@@ -44,11 +44,11 @@ execute: false
 变更，以及原生进程启动都在正式执行阶段进行。
 
 命令行形式 `glycornascout identify --config analysis.yml --dry-run` 即使遇到 YAML 中的
-`execute: true`，也会强制采用相同的纯规划行为。
+`execute: true`，也只检查配置，不运行分析。
 
 实际运行时须设为 `execute: true`；使用 auto-build 时还须启用
 `reference.auto_build.execute`，并使用新的 `output_dir`。干净安装通常先生成
-`custom` 参考，再把生成的 `public-reference.zip` 传入分析合同。外层
+`custom` 参考，再把生成的 `public-reference.zip` 写入 `analysis.yml`。外层
 `execute: true` 与 `reference.auto_build.execute: false` 会因语义歧义被立即拒绝。
 
 ## FASTQ 校验

@@ -91,5 +91,6 @@ General 的参考角色为 `transcripts`、`transcript_family`、`rna_metadata`�
 完成的任务会写入 `analysis/public/` 和 `analysis/result/` 产物，包括
 `candidates.tsv`、`evidence.tsv`、`qc.tsv`、`candidate-annotations.json`、
 `rna-distribution.json`、`report.html`、`config.yaml`、`effective.json`、
-`task-binding.json` 和 `glycornascout-run.json`。绑定收据记录输入 FASTQ
-和 custom 参考来源的不可变摘要；来源变化会在重写任务输出之前被拒绝。
+`task-binding.json` 和 `glycornascout-run.json`。`task-binding.json` 记录输入
+FASTQ 文件和本次 custom 参考的校验值；输入或参考内容变化时，命令会在改写任务
+输出之前拒绝覆盖。

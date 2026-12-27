@@ -10,7 +10,7 @@ from each library in GSE224128: SRR27034834 (pMN Input) and SRR27034830 (pMN WGA
 | [Evidence](../assets/examples/wga-pmn-real-subset/evidence.tsv) | 39 matched capture/Input evidence rows |
 | [Annotations](../assets/examples/wga-pmn-real-subset/candidate-annotations.json) | 39 candidate annotation records |
 
-The analysis used a source-only GRCm39 custom reference, `count > 30 * N` with
+The analysis used a GRCm39 custom reference without prebuilt indexes, `count > 30 * N` with
 `N=2`, independent BH FDR `< 0.05`, and RPM fold `>= 4`. The WGA and Input
 mapped-read denominators were 94,714 and 62,442 reads, respectively.
 

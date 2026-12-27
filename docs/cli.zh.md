@@ -20,7 +20,7 @@ glycornascout identify --config analysis.yml
 
 ## bootstrap
 
-`bootstrap` 在专用 prefix 中准备外部原生程序和 R 库。默认 prefix 为
+`bootstrap` 在专用工具安装目录（prefix）中准备外部原生程序和 R 库。默认目录为
 `~/.local/share/glycornascout`；可通过 `--prefix` 或
 `GLYCORNASCOUT_TOOL_PREFIX` 覆盖。
 
@@ -31,9 +31,10 @@ glycornascout bootstrap --execute
 ```
 
 `--json` 输出可复核计划；`--write-script` 只写入 shell 脚本，不执行；
-`--execute` 使用选定求解器创建主环境、Salmon 1.10.0 环境与 GlycoRNA
-RT-stop Bowtie2 环境，并把 `bootstrap-receipt.json` 写入工具 prefix 同级的
-隐藏生命周期目录，位于 Conda 环境根目录之外。
+`--execute` 使用 conda、mamba 或 micromamba 创建主环境、Salmon 1.10.0 环境与
+GlycoRNA RT-stop Bowtie2 环境，并把安装结果写入 `bootstrap-receipt.json`。该
+bootstrap 安装记录位于工具旁的安装状态目录中，不在 Conda 环境内。请保留它，
+供离线复用和恢复时校验。
 
 三个环境均已完成时：
 
@@ -41,8 +42,8 @@ RT-stop Bowtie2 环境，并把 `bootstrap-receipt.json` 写入工具 prefix 同
 glycornascout bootstrap --offline --execute
 ```
 
-离线复用使用已有且已校验的环境，不调用求解器，也不访问网络。请先用普通 bootstrap
-补全所有必需环境，再重试离线模式。
+离线复用使用已有且已校验的环境，不调用 conda、mamba 或 micromamba，也不访问
+网络。请先用普通 bootstrap 补全所有必需环境，再重试离线模式。
 
 ## doctor
 
@@ -55,10 +56,10 @@ glycornascout doctor --json
 
 - 配置的 Python 解释器；
 - 必需 Python imports；
-- bundled 或显式请求的原生运行时；
-- 工具 prefix 与 bootstrap receipt；
+- 随包自带或自定义的原生运行时；
+- 工具安装目录与 bootstrap 安装记录；
 - 参考选择清单；
-- 每个注册 package/bootstrap 工具的可执行权限和预期版本。
+- 每个随包提供或由 bootstrap 安装的工具的可执行权限和预期版本。
 
 每个 JSON 行包含 `name`、`status`、`detail` 和 `remediation`。任一必需行不是
 `ok` 时，进程返回状态 1。可选 `motif_resources` 行报告 CISBP-RNA 库是否已准备，
@@ -72,19 +73,21 @@ glycornascout doctor --json
 
 ## example
 
-`example` 展开 wheel 内带固定 checksum 的 WGA 公开结果，直接使用 wheel 内文件，
-不需要原生工具或网络；`--out` 必须是新目录或空目录。
+`example` 将 wheel 内经过校验的 WGA 公开结果解压到新目录或空目录，直接使用 wheel
+内文件，不需要原生工具或网络。
 
 ```bash
 glycornascout example --out quickstart-result
 ```
 
-展开目录是标准 result job，可直接用于 `export`、Python API 结果读取和公开示例文档。
+解压后的目录是标准结果目录，可直接用于 `export`、Python API 结果读取和公开示例
+文档。
 
 ## identify
 
-`identify` 在发现运行时之前先物化任务合同。`--dry-run` 只写入 `config.json`
-和 `effective.json`。执行阶段先校验输入并创建任务私有原生模板，再启动流程。
+`identify` 在查找运行时之前，先把规范化配置写入输出目录。`--dry-run` 只写入
+`config.json` 和 `effective.json`。正式执行时先校验输入，为本次分析准备流程文件，
+再启动流程。
 
 位点级流程可通过 `--motif` 附加 AME/FIMO/STREME 分析。使用
 `--motif-methods` 控制方法；使用 `--motif-cohort`、`--motif-flank`、
@@ -105,21 +108,22 @@ glycornascout motif-library prepare --species human --source-dir /path/to/CISBP-
 库缺失或无效时，会在创建 Motif 输出目录前失败。仅 STREME 分析
 （`--motif-methods streme`）可无库运行。
 
-只有当除执行状态外的全部字段相同时，同一输出目录才可从 dry-run 计划升级为执行。
-输入或参数变化会作为合同差异报告；现有文件保持不变。
+只有当除执行状态外的全部字段相同时，同一输出目录才可从试运行升级为正式执行。
+输入或参数变化会作为配置差异报告；现有文件保持不变。
 
 ## reference
 
-`reference` 默认是纯规划命令，只在 `<out>/plan` 或 `--plan-dir` 指定目录写入
+`reference` 默认只生成计划，在 `<out>/plan` 或 `--plan-dir` 指定目录写入
 `config.json` 和 `effective.json`。
 
 阶段：
 
 - `--write-template`：解析并写入完整来源计划，不下载载荷；
 - `--download`：获取、校验并缓存全部流程来源，包括固定方法源；
-- `--build`：获取或复用所需流程来源与固定方法源后编译任务可用参考 ZIP；
+- `--build`：获取或复用所需流程来源与固定方法源，构建可供分析使用的
+  `public-reference.zip`；
 - `--dry-run`：停留在规划阶段；与动作参数组合时会报错；
-- `--offline`：禁止全部物种解析和来源网络访问；缺少固定方法源时在编译前失败。
+- `--offline`：禁止全部物种解析和来源网络访问；缺少固定方法源时在开始构建前失败。
 
 `--download` 与 `--build` 互斥。离线执行时请提供 `--spec`，或复用已有
 `<out>/auto-build.yml` 及其已验证来源缓存。
@@ -138,7 +142,7 @@ glycornascout export --result results/wga-glycorna --kind alignment --out alignm
 
 ## results
 
-`results migrate` 会校验已有完整结果，并把 receipt 路径规范为
+`results migrate` 会校验已有完整结果，并把运行记录中的路径改写为
 `path_schema: task-relative-v1`：
 
 ```bash
@@ -146,10 +150,10 @@ glycornascout results migrate --result /path/to/completed-task --dry-run
 glycornascout results migrate --result /path/to/completed-task
 ```
 
-dry-run 只报告拟写入的 receipt，不修改磁盘。正式迁移先校验全部封存产物，再把原
-receipt 保存为 `.glycornascout-run.pre-relative-paths.json`。文件缺失、字节变化、
-candidate ID 未知、candidate 重复或路径越出任务目录时，命令会在公开结果可读取前
-停止。科学表格和任务目录保持不变。
+试运行只报告拟写入的运行记录，不修改磁盘。正式迁移先校验记录中的全部结果文件，
+再把原运行记录保存为 `.glycornascout-run.pre-relative-paths.json`。文件缺失、
+字节变化、candidate ID 未知、candidate 重复或路径越出任务目录时，命令会在公开
+结果可读取前停止。科学表格和任务目录保持不变。
 
 ## tool
 

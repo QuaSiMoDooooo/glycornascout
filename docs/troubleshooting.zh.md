@@ -11,7 +11,7 @@ glycornascout doctor --json
 
 <a id="bootstrap"></a>
 
-## bootstrap 求解器缺失 {: #bootstrap-solver }
+## 找不到 conda、mamba 或 micromamba {: #bootstrap-solver }
 
 错误：
 
@@ -19,31 +19,30 @@ glycornascout doctor --json
 No conda-compatible bootstrap solver was found
 ```
 
-安装 `micromamba`、`mamba` 或 `conda`，或显式指定：
+请将 `micromamba`、`mamba` 或 `conda` 加入 `PATH` 并确保可执行，或用
+`--solver` 指定已安装的工具：
 
 ```bash
 glycornascout bootstrap --solver micromamba --execute
 ```
 
-指定求解器必须可从 `PATH` 执行。
-
 <a id="bootstrap_1"></a>
 
 ## bootstrap 下载失败 {: #bootstrap-download }
 
-失败运行会写入 `in_progress` 或 `failed` bootstrap 记录，并保留所选 prefix 供恢复。
-重新执行：
+失败运行会写入 `in_progress` 或 `failed` bootstrap 安装记录，并保留已有工具安装
+目录供恢复。重新执行：
 
 ```bash
 glycornascout bootstrap --execute
 ```
 
-命令会原地更新已有 prefix。成功后再次运行
+命令会原地更新已有工具安装目录。成功后再次运行
 `glycornascout doctor --json`。
 
 <a id="bootstrap-prefix"></a>
 
-## 离线 bootstrap 无法复用 prefix {: #offline-bootstrap }
+## 断网复用已安装的工具 {: #offline-bootstrap }
 
 离线复用要求主环境、Salmon 1.10.0 环境和 Bowtie2 2.4.4 环境均有 `conda-meta`
 记录，并具有有效 bootstrap 记录：
@@ -52,18 +51,18 @@ glycornascout bootstrap --execute
 glycornascout bootstrap --offline --execute
 ```
 
-缺少 package 时请恢复网络并执行普通 bootstrap。离线模式只使用已验证的环境。
+缺少依赖时请恢复网络并执行普通 bootstrap。离线模式只使用已验证的环境。
 
-三个 prefix 是刻意分开的环境。Salmon 1.10.0、MEME 5.5.8 与 samtools 1.24 对 ICU
-和 zlib 的约束无法在同一 Conda 环境中同时满足。请保留独立的 Salmon prefix。
-bootstrap 和 `doctor` 均按包内 native-tool manifest 解析每个可执行文件。
+Salmon 1.10.0、MEME 5.5.8 与 samtools 1.24 对 ICU 和 zlib 的约束无法在同一
+Conda 环境中同时满足。请保留独立的 Salmon 环境。bootstrap 和 `doctor` 均按包内
+native-tool manifest 解析每个可执行文件。
 
 <a id="_2"></a>
 
 ## 原生工具版本不匹配 {: #native-tools }
 
 `doctor` 会报告可执行文件、预期版本和实测输出。请保持
-`native-tools/manifest.json` 和已安装可执行文件不变，并准备一个干净 prefix：
+`native-tools/manifest.json` 和已安装可执行文件不变，并安装到一个新的工具目录：
 
 ```bash
 export GLYCORNASCOUT_TOOL_PREFIX="$HOME/.local/share/glycornascout-clean"
@@ -71,7 +70,7 @@ glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-后续分析使用已验证 prefix。
+后续分析使用已验证的工具安装目录。
 
 <a id="_3"></a>
 
@@ -132,8 +131,9 @@ glycornascout motif-library prepare \
   --source-dir /path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
 ```
 
-`--source-dir` 必须指向官方表和 PWMs。准备过程按内容寻址并原子写入，因此失败或非法
-来源会保留已有有效库。如果缓存需要放在默认位置之外，可用 `--cache-root`；默认
+`--source-dir` 必须指向官方表和 PWMs。准备过程先校验内容并写入临时位置，再替换
+正式库，因此非法来源或写入失败会保留已有有效库。如果缓存需要放在默认位置之外，
+可用 `--cache-root`；默认
 位置遵循 `GLYCORNASCOUT_HOME`、`$XDG_CACHE_HOME/glycornascout` 或
 `~/.cache/glycornascout`。
 
@@ -159,8 +159,9 @@ FASTQ 和已成功完成的结果。
 下载器会在持久化缓存中保留未完成的 `.part` 字节与 `.part.json` 诊断信息
 （`GLYCORNASCOUT_DOWNLOAD_CACHE`，或位于 `GLYCORNASCOUT_HOME`、`XDG_CACHE_HOME`
 或 `~/.cache` 下的默认缓存）。按同一来源计划重新执行相同的 `glycornascout reference`
-或 `identify` 命令即可从最后一个已验证检查点继续，续传使用有限字节范围和
-`If-Range`。即使此前输出事务已回滚，完整且校验通过的来源文件仍会直接复用。
+或 `identify` 命令即可从最后一个已验证检查点继续。下载器先确认服务器上的文件仍与
+此前一致，再请求下一段字节范围。即使此前输出未能写入，完整且校验通过的来源文件
+仍会直接复用。
 `allow_network: false` 只接受完整且已验证的缓存条目。传输中断后应保留有效的
 `.part` 文件。永久 HTTP 错误、校验值不一致与本地 I/O 错误会分别报告并停止构建。
 
@@ -183,7 +184,8 @@ FASTQ 和已成功完成的结果。
 `glycornascout tool` 命令。原生执行会调用 Snakemake `--rerun-incomplete`。请保持
 绑定配置、运行时、运行记录和无关用户文件不变。
 
-已提交的 `glycornascout-run.json` 表示结果完整。无法安全恢复的运行应使用新目录。
+`glycornascout-run.json` 中的 `status: committed` 表示结果完整。无法安全恢复的
+运行应使用新目录。
 
 <a id="_8"></a>
 
@@ -198,9 +200,9 @@ glycornascout results migrate --result /path/to/completed-task --dry-run
 schema-2 运行记录的绝对路径仍指向旧任务根时，完整移动目录后可去掉 `--dry-run` 再
 执行。schema-3 运行记录已使用任务内相对路径。
 
-请保持运行记录和全部结果文件不变。公开读取会校验封存集合；任一 candidate、evidence、
-annotation、sections 或 distribution 产物缺失、字节变化、重复、越出任务目录，或
-引用未知公开 candidate ID 时都会停止。
+请保持运行记录和全部结果文件不变。公开读取会逐项校验运行记录列出的文件；任一
+candidate、evidence、annotation、sections 或 distribution 文件缺失、字节变化、
+重复、越出任务目录，或引用未知公开 candidate ID 时都会停止。
 
 <a id="_10"></a>
 

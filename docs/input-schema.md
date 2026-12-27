@@ -43,7 +43,7 @@ execute: true
 | `schema_version` | integer | No | Input schema version, default `1` |
 | `workflow` | string | Yes | Public workflow name from `glycornascout catalog` |
 | `mode` | string | No | Derived and checked from the workflow route |
-| `species` | string | Yes | Core species, scientific name or custom species |
+| `species` | string | Yes | Core species name (for example, `mouse` or `Mus musculus`) or custom species |
 | `analysis_name` | string | No | Name shown on the analysis, up to 120 characters |
 | `reference` | object | Yes | Custom, auto-build or Web-staged prepared reference |
 | `samples` | list | Yes | Independent sequencing libraries |
@@ -54,7 +54,7 @@ execute: true
 | `threads` | integer | No | Snakemake core count, default 32 |
 | `runtime` | object | No | Explicit native runtime paths |
 | `validate_fastq` | boolean | No | Full FASTQ validation, default true |
-| `execute` | boolean | No | Pure plan/render when false; external execution when true |
+| `execute` | boolean | No | Write only the plan when false; run the analysis when true |
 
 Enter the species name in `species`. If `reference.assembly` is set, it must
 match the assembly declared by the selected reference.
@@ -72,13 +72,15 @@ Use the RNA type labels for the workflow and species in WebServer Analyze,
 for example `target_rna_types: [snoRNA]` for yeast SPCgRNA. An empty or duplicate
 list is invalid. Omitting the field or listing every supported type uses the
 full native workflow. For a subset, custom and auto-build references must use
-the unified reference contract. Configuring a subset with an uploaded reference
+the unified reference files and annotations. Configuring a subset with an uploaded reference
 can stage the declared source files before running FASTQ analysis. WGA glycoRNA profiling
 selects types after testing and correction across the complete count background.
 
 ## Reference fields
 
-For a clean wheel installation, use a generated source-only bundle:
+For a clean wheel installation, use a `source-only` reference package: a
+generated bundle that contains the reference inputs and annotations without
+prebuilt indexes. Each analysis builds the indexes it needs.
 
 ```yaml
 reference:
@@ -94,9 +96,9 @@ reference:
   mode: prepared
 ```
 
-Use it where that staged reference exists. A clean standalone environment
-returns an actionable configuration error and directs you to `auto-build` or a
-local `custom` root/bundle.
+Use it where that staged reference exists. On a separate installation, the
+command returns an actionable configuration error and directs you to
+`auto-build` or a local `custom` root/bundle.
 
 Use exactly one of these custom-reference forms:
 
@@ -113,12 +115,12 @@ reference:
 ```
 
 `root` is an existing directory containing exactly the selected workflow's
-source-only role files and `web-reference.json`. A build result or working
-tree with `built/` indexes, `validated-reference.json`, downloaded
+source files for each required role and `web-reference.json`. A build directory
+with `built/` indexes, `validated-reference.json`, downloaded
 intermediates, or extra files uses a `bundle` instead: pass the generated
 `public-reference.zip` through `bundle`, or repack the required roles as a
-source-only root. `bundle` is an existing reference or source ZIP; `zip` is an
-input alias for `bundle`. A source-only ZIP may omit the manifest; when a
+root that contains only the required source files. `bundle` is an existing reference or source ZIP; `zip` is an
+input alias for `bundle`. A ZIP containing only source files may omit the manifest; when a
 manifest is present it must be a JSON object. Both forms reject symlinks,
 unsafe archive members, duplicate or encrypted members, and empty payloads
 during model validation. Execution archives a `root` into the task or consumes
@@ -134,7 +136,7 @@ archived reference.
 | `condition` | string | Varies | Workflow-defined condition. AMOUR, SPCgRNA and TnORNA can derive it. |
 | `group` | string | No | Independent experimental group. `cohort` is a legacy alias. |
 | `replicate` | string | No | Biological library label within the group and condition. Omit to have the runtime assign one. |
-| `template_role` | string | Varies | Explicit sample-role selector from the workflow contract |
+| `template_role` | string | Varies | Explicit sample role for the selected workflow definition |
 | `fastq1` | path/list | Yes | Single-end or R1 files for one library, in technical run order. |
 | `fastq2` | path/list | No | R2 files in matching technical run order when the assay uses paired-end reads. |
 | `assay` | string | No | Public assay ID; requires `template_role` |
@@ -146,7 +148,7 @@ same row. The runtime binds sample roles for the selected workflow and species
 and validates conditions within each group, including when library counts differ.
 When specifying `assay`, use the `Public assay ID` shown in the role reference.
 The adapter binds it to the selected native template. Omit `template_role` only
-when the selected workflow contract can infer the role from the sample and
+when the selected workflow definition can infer the role from the sample and
 condition. `metadata` stays in the package record; provide reusable
 experimental values through `sample_id`, `group`, `condition` and `replicate`.
 
@@ -174,7 +176,7 @@ Preserve original FASTQ filenames and canonical sample/run accessions. The
 package stores task-local aliases and associations in its normalized config.
 Ordinary filenames are associated manually through `fastq1` and `fastq2` in
 the YAML. Files named `sample=<ID>__group=<ID>__condition=<condition>__run=<ID>__read=<SE|R1|R2>.fastq.gz`
-use the WebServer contract: omit `condition` for AMOUR; `run` and `replicate`
+use the WebServer sample naming rules: omit `condition` for AMOUR; `run` and `replicate`
 are optional (`replicate` precedes `run`). The package checks the encoded
 sample metadata and pairs mates by run ID. Use one naming convention per
 library. When full FASTQ validation is enabled, mate records are verified

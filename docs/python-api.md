@@ -103,8 +103,8 @@ receipt = client.reference_build(
 )
 ```
 
-Offline mode verifies the local source identity and checksum. A missing source
-raises `ReferenceError` before compilation, with no network request. Keep
+Offline mode checks the local source files and their checksums. A missing source
+raises `ReferenceError` before the reference build starts, with no network request. Keep
 `auto-build.yml`, `auto-build.lock.yml`, `source-download.json`, and the
 complete `source/` directory to reuse or recover the reference build.
 
@@ -173,7 +173,7 @@ call the same operations from Python.
 
 | Task | CLI | Python API |
 | --- | --- | --- |
-| Materialize the packaged example | [`glycornascout example`](cli.md#example) | `client.example(...)` |
+| Unpack the packaged example | [`glycornascout example`](cli.md#example) | `client.example(...)` |
 | Inspect workflows | [`glycornascout catalog`](cli.md#catalog) | `client.workflows()` or `client.workflow(...)` |
 | Plan or run an analysis | [`glycornascout identify`](cli.md#identify) | `client.identify(...)`; set `execute: false` for a dry run |
 | Plan a reference | [`glycornascout reference`](cli.md#reference) | `client.reference_plan(...)` |
@@ -201,14 +201,14 @@ receipt = client.prepare_motif_library(
 
 Pass `cache_root="/path/to/motif-cache"` to override the default cache base for
 one call. Supported species are `human`, `mouse`, `rat`, `zebrafish`,
-`fruit-fly`, `yeast`, and `arabidopsis`. Preparation is content-addressed and
-atomic. Invalid input or a failed write leaves an existing valid library
-intact.
+`fruit-fly`, `yeast`, and `arabidopsis`. Preparation checks the source contents
+and writes to a temporary location before replacing the library, so invalid
+input or a failed write leaves an existing valid library intact.
 
 `client.motif()` resolves a library from an explicit `resource_directory`
 first, then the prepared species cache. An invalid explicit directory raises
 an error and is used exclusively. AME and FIMO raise `ToolError` with a
-`motif-library prepare` remediation when the required library is missing,
+suggested `motif-library prepare` command in the `remediation` field when the required library is missing,
 before creating the Motif output directory. STREME-only analysis runs without
 a library:
 
@@ -235,20 +235,20 @@ result = client.bootstrap("~/.local/share/glycornascout", execute=True)
 receipt = client.validate_bootstrap("~/.local/share/glycornascout")
 ```
 
-Each `doctor()` row contains `name`, `status`, `detail`, and `remediation`.
-`bootstrap_plan()` resolves the tool environments without writing files.
-`bootstrap(..., execute=True)` runs the receipt-backed installation used by the
-CLI.
+Each `doctor()` row contains `name`, `status`, `detail`, and `remediation`, a
+suggested fix. `bootstrap_plan()` resolves the tool environments without
+writing files. `bootstrap(..., execute=True)` installs the same tool
+environments as the CLI and records the result.
 
 Set `offline=True` only when all required environments have `conda-meta`
-records and the bootstrap receipt validates. Offline mode uses only those
+records and the bootstrap install record passes validation. Offline mode uses only those
 verified environments and installed packages; a missing package requires the
 online bootstrap.
 
 ## Move and migrate a completed result
 
-Schema-3 receipts store task-relative paths, so a complete task directory can
-move without rewriting its public artifacts. A legacy schema-2 receipt can be
+Schema-3 run records store task-relative paths, so a complete task directory
+can move without rewriting its public artifacts. A legacy schema-2 record can be
 validated and migrated:
 
 ```python
@@ -257,10 +257,10 @@ receipt = client.migrate_results("/path/to/moved-task")
 repository = client.results("/path/to/moved-task")
 ```
 
-Migration validates the committed receipt and every sealed file before writing.
-Changed bytes, missing files, duplicate candidate IDs, unknown evidence or
-annotation joins, and paths outside the task directory stop the operation. The
-first real migration preserves the previous receipt as
+Migration checks the completed run record and every file it lists before
+writing. Changed bytes, missing files, duplicate candidate IDs, unknown evidence
+or annotation joins, and paths outside the task directory stop the operation.
+The first real migration preserves the previous run record as
 `.glycornascout-run.pre-relative-paths.json`.
 
 ## Advanced API and generated reference

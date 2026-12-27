@@ -52,7 +52,7 @@ sha256sum -c glycornascout-0.1.1-SHA256SUMS
 python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
 ```
 
-发布记录绑定 wheel、源码包、版本、Python 要求和源码提交。
+发布校验文件记录 wheel 与源码包的校验值、源码提交、版本和 Python 要求。
 
 <a id="_4"></a>
 
@@ -65,15 +65,15 @@ glycornascout bootstrap --execute
 glycornascout doctor --json
 ```
 
-默认工具 prefix 为 `~/.local/share/glycornascout`。
+工具默认安装到 `~/.local/share/glycornascout`。
 
-??? note "可选：查看工具环境组成"
+??? note "工具环境组成"
 
     Bootstrap 会准备主环境、独立的 Salmon 1.10.0 环境，以及供 GlycoRNA
     RT-stop mapping 使用的 Bowtie2 2.4.4 环境。主环境按包内显式依赖锁安装，
     包括序列处理程序、MEME suite、ViennaRNA、Snakemake、STAR、HISAT2、
-    Kallisto、RSEM、DESeq2、edgeR 和 limma。独立的版本化 prefix 用于避开冲突的
-    原生库依赖。
+    Kallisto、RSEM、DESeq2、edgeR 和 limma。各工具使用独立的版本化安装目录
+    （prefix），避免原生库依赖冲突。
 
 只查看计划而不修改环境：
 
@@ -84,9 +84,9 @@ glycornascout bootstrap --write-script bootstrap.sh
 
 `--write-script` 只写入脚本。复核命令后再运行 `bash bootstrap.sh`。
 
-`doctor` 检查 Python imports、随包运行时、工具 prefix 和 bootstrap 记录、参考选择
-清单，以及每个必需原生程序的权限和版本。必需项检查失败时返回状态 1，并在对应行
-给出修复建议。
+`doctor` 检查 Python imports、随包运行时、工具安装目录和 bootstrap 安装记录、
+参考选择清单，以及每个必需原生程序的权限和版本。必需项检查失败时返回状态 1，
+并在对应行给出修复建议。
 
 可选 `motif_resources` 行单独报告 CISBP-RNA motif 库的准备状态，与必需的
 环境检查分开。本地准备方法见[下游工具](tools.zh.md#motif-library-preparation)。
@@ -102,15 +102,15 @@ AME 和 FIMO 使用已准备的库；仅运行 STREME 时可直接运行。
 glycornascout bootstrap --execute
 ```
 
-命令会原地更新已有 prefix。全部必需环境完整时，可离线复用：
+命令会原地更新已有工具安装目录。全部必需环境完整时，可离线复用：
 
 ```bash
 glycornascout bootstrap --offline --execute
 glycornascout doctor --json
 ```
 
-离线 bootstrap 复用已有且已校验的环境，不调用求解器，也不访问网络。若缺少必需包，
-请先联网重新执行 bootstrap，再使用离线模式。
+离线 bootstrap 复用已有且已校验的环境，不调用 conda、mamba 或 micromamba，
+也不访问网络。若缺少必需包，请先联网重新执行 bootstrap，再使用离线模式。
 
 <a id="_6"></a>
 
@@ -131,14 +131,14 @@ glycornascout doctor --json
 
 | 变量 | 用途 |
 | --- | --- |
-| `GLYCORNASCOUT_TOOL_PREFIX` | bootstrap、分析和 `doctor` 使用的原生工具 prefix |
+| `GLYCORNASCOUT_TOOL_PREFIX` | bootstrap、分析和 `doctor` 使用的原生工具安装目录（prefix） |
 | `GLYCORNASCOUT_HOME` | 随包运行时缓存根目录 |
 | `GLYCORNASCOUT_PYTHON` | 原生 Python 解释器的显式覆盖 |
 
-如需自定义工具 prefix，请在 bootstrap、分析和 `doctor` 中一致设置
-`GLYCORNASCOUT_TOOL_PREFIX`。当 prefix 中存在 `bin/python` 时，运行时默认使用同一
-解释器；`GLYCORNASCOUT_PYTHON` 可以显式覆盖。`doctor` 会检查该解释器和 `RNA`
-模块。
+如需自定义工具安装目录，请在 bootstrap、分析和 `doctor` 中一致设置
+`GLYCORNASCOUT_TOOL_PREFIX`。当安装目录中存在 `bin/python` 时，运行时默认使用
+同一解释器；`GLYCORNASCOUT_PYTHON` 可以显式覆盖。`doctor` 会检查该解释器和
+`RNA` 模块。
 
 ## 容器 {: #container }
 

@@ -42,9 +42,9 @@ client.example("quickstart-result-api")
 assert len(client.results("quickstart-result-api").candidates()) == 39
 ```
 
-If these commands succeed, the package, CLI, result reader, and exporter are
-working. Continue below when you have your own FASTQ files and a task-ready
-reference.
+If these commands succeed, the installed CLI, result reader, and exporter are
+working. Continue below when you have your own FASTQ files and a reference ready
+for analysis.
 
 <a id="choose-workflow"></a>
 <a id="3-select-the-workflow"></a>
@@ -73,7 +73,7 @@ value. Run records use the public ID.
 ## 3. Prepare a reference
 
 For the mouse WGA example, let GlycoRNAScout obtain and process the required
-official source files by workflow and scientific species:
+official source files by workflow and species name:
 
 ```bash
 glycornascout reference \
@@ -162,7 +162,9 @@ defaults.
 
 <a id="run-analysis"></a>
 
-## 5. Plan, run, and inspect the result
+<a id="5-plan-run-and-inspect-the-result"></a>
+
+## 5. Check the configuration, then run and inspect the result
 
 <a id="6-materialize-a-dry-run-plan"></a>
 

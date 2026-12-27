@@ -96,7 +96,7 @@ receipt = client.reference_build(
 )
 ```
 
-离线模式会校验本地来源身份和 checksum。来源缺失时会在编译前抛出
+离线模式会校验本地来源文件及其 checksum。来源缺失时会在开始构建前抛出
 `ReferenceError`，不发起网络请求。请保留 `auto-build.yml`、
 `auto-build.lock.yml`、`source-download.json` 和完整的 `source/` 目录，用于复用
 或恢复参考构建。
@@ -191,11 +191,13 @@ receipt = client.prepare_motif_library(
 
 可在单次调用中传入 `cache_root="/path/to/motif-cache"` 覆盖默认缓存根目录。支持的
 物种为 `human`、`mouse`、`rat`、`zebrafish`、`fruit-fly`、`yeast` 和
-`arabidopsis`。准备过程按内容寻址并原子写入，非法输入或写入失败时保留已有有效库。
+`arabidopsis`。准备过程先校验内容并写入临时位置，再替换正式库，因此非法输入或
+写入失败时会保留已有有效库。
 
 `client.motif()` 优先使用显式 `resource_directory`，其次使用已准备物种缓存。
 显式目录无效时会报错并只使用该目录。AME 和 FIMO 在所需库缺失时，会在创建 Motif
-输出目录前抛出带 `motif-library prepare` 修复提示的 `ToolError`。仅运行 STREME
+输出目录前抛出 `ToolError`，其 `remediation` 字段给出 `motif-library prepare`
+修复建议。仅运行 STREME
 时可无库运行：
 
 ```python
@@ -221,18 +223,18 @@ result = client.bootstrap("~/.local/share/glycornascout", execute=True)
 receipt = client.validate_bootstrap("~/.local/share/glycornascout")
 ```
 
-`doctor()` 的每一行包含 `name`、`status`、`detail` 和 `remediation`。
-`bootstrap_plan()` 只解析工具环境，不写入文件。`bootstrap(..., execute=True)`
-执行与 CLI 相同的 receipt-backed 安装生命周期。
+`doctor()` 的每一行包含 `name`、`status`、`detail` 和 `remediation`，其中
+`remediation` 是修复建议。`bootstrap_plan()` 只解析工具环境，不写入文件。
+`bootstrap(..., execute=True)` 安装与 CLI 相同的工具环境并写入安装记录。
 
-只有全部必需环境均已有 `conda-meta` 记录且 bootstrap receipt 校验通过时，才可设置
+只有全部必需环境均已有 `conda-meta` 记录且 bootstrap 安装记录校验通过时，才可设置
 `offline=True`。离线模式只使用这些已验证环境和已安装包；缺少包时需先联网执行
 bootstrap。
 
 ## 移动与迁移完整结果
 
-schema-3 receipt 保存任务内相对路径，因此完整任务目录可以整体移动，无需改写公开
-产物。旧版 schema-2 receipt 可先校验再迁移：
+schema-3 运行记录保存任务内相对路径，因此完整任务目录可以整体移动，无需改写公开
+产物。旧版 schema-2 运行记录可先校验再迁移：
 
 ```python
 dry_run = client.migrate_results("/path/to/moved-task", dry_run=True)
@@ -240,9 +242,9 @@ receipt = client.migrate_results("/path/to/moved-task")
 repository = client.results("/path/to/moved-task")
 ```
 
-迁移在写入前校验完整 receipt 和全部封存文件。字节变化、文件缺失、candidate ID
+迁移在写入前校验完整运行记录及其中列出的全部文件。字节变化、文件缺失、candidate ID
 重复、evidence 或 annotation 引用未知 ID，以及路径越出任务目录时都会停止。
-第一次正式迁移会把原 receipt 保存为
+第一次正式迁移会把原运行记录保存为
 `.glycornascout-run.pre-relative-paths.json`。
 
 ## 进阶 API 与生成参考
