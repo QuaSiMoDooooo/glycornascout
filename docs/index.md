@@ -1,108 +1,77 @@
 # GlycoRNAScout
 
-GlycoRNAScout is a standalone Python distribution for twelve literature
-workflows and General Pipeline (13 public workflows) for glycoRNA,
-cell-surface RNA and ER-RNA analysis. It runs from a wheel without a
-Web application checkout, MongoDB or an adjacent pipeline tree.
+GlycoRNAScout analyzes glycoRNA, cell-surface RNA, and ER-RNA sequencing data
+from FASTQ files through the CLI or Python API. Use General Pipeline for
+RNA-level enrichment or abundance studies, or choose one of 12 published
+workflows for its native experimental design and evidence model.
 
-The package combines:
+GlycoRNAScout runs on Linux x86-64 with glibc 2.39 or newer and Python 3.11
+through 3.13. Install the `v0.1.1` wheel from GitHub Releases. The
+[installation guide](installation.md) covers the download, optional checksum
+verification, `bootstrap`, and `doctor`.
 
-- a documented command-line interface;
-- a typed Python API;
-- packaged native workflow templates and reference compilers;
-- reproducible reference auto-build;
-- BLAST, RNA secondary-structure and motif analysis;
-- result export with a stable public workflow contract.
+<a id="install-and-verify"></a>
 
-## Install and verify
+## Start here
 
-GitHub Releases is the official wheel distribution channel. The current
-official release is `v0.1.1`. Download the wheel, sdist, checksum manifest,
-and source-bound release receipt from GitHub Releases, verify them, and install
-the wheel:
+After installation, verify the wheel and read a packaged result without FASTQ
+files, reference downloads, or native tools:
 
 ```bash
-gh release download v0.1.1 \
-  --repo QuaSiMoDooooo/glycornascout \
-  --pattern glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl \
-  --pattern glycornascout-0.1.1.tar.gz \
-  --pattern glycornascout-0.1.1-SHA256SUMS \
-  --pattern glycornascout-0.1.1-release-receipt.json
-sha256sum -c glycornascout-0.1.1-SHA256SUMS
-python -m pip install ./glycornascout-0.1.1-py3-none-manylinux_2_39_x86_64.whl
-glycornascout bootstrap --execute
-glycornascout doctor --json
+glycornascout example --out quickstart-result
+glycornascout export \
+  --result quickstart-result \
+  --kind candidates \
+  --out quickstart-candidates.tsv
 ```
 
-See [Installation](installation.md) for platform requirements, optional Motif
-resources, and runtime preparation.
+The export contains 39 candidates from the real WGA public result. The
+[quick start](quickstart.md) then walks through workflow selection, reference
+preparation, `analysis.yml`, `identify`, result export, and downstream tools.
 
-The first bootstrap prepares native programs and R libraries in an isolated
-prefix. Later runs can reuse a complete prefix with
-`glycornascout bootstrap --offline --execute`.
+<a id="explore-the-package"></a>
+<a id="main-capabilities"></a>
 
-## Explore the package
+## Workflows
 
-```bash
-glycornascout catalog --route site
-glycornascout catalog --route rna --json
-glycornascout --help
-```
+- [General Pipeline](workflows/general-pipeline.md) supports RNA-level
+  enrichment comparisons between `input` and `enriched` libraries and
+  Input-only abundance detection. Its default preprocessing performs no
+  trimming or UMI capture.
+- The 12 literature workflows preserve the capture design, normalization, and
+  statistical evidence of their source methods. See the
+  [workflow selection guide](workflows/index.md).
 
-Start with [Installation](installation.md) and [Quick start](quickstart.md).
-Use the [workflow selection guide](workflows/index.md) to match the workflow to
-the capture chemistry and native evidence unit.
+`glycornascout catalog --json` reports each workflow's stable `public_id` and
+human-readable `display_name`. The CLI `--workflow` option and the YAML
+`workflow` field accept either exact value.
 
-## Main capabilities
+<a id="data-and-reproducibility"></a>
 
-| Capability | Entry point |
-| --- | --- |
-| Full FASTQ identification | `glycornascout identify` / `GlycoRNAScout.identify()` |
-| Reference planning and auto-build | `glycornascout reference` / `reference_build()` |
-| Result export | `glycornascout export` / `export()` |
-| BLAST | `glycornascout tool --blast` / `blast()` |
-| RNA secondary structure | `glycornascout tool --secondary-structure` / `secondary_structure()` |
-| Site-level and RNA-level motif analysis | `glycornascout tool --motif` / `motif()` |
-| Optional CISBP-RNA motif library preparation | `glycornascout motif-library prepare` / `prepare_motif_library()` |
-| Runtime diagnosis | `glycornascout doctor` / `doctor()` |
+## References and results
 
-The native workflow registry is pinned in the wheel. Planning is separated from
-execution: dry-run writes only `config.json` and `effective.json`, while an
-executing command verifies inputs and runtime dependencies before creating or
-publishing the declared output.
+Let GlycoRNAScout obtain and process the required source files with
+`glycornascout reference --build` to create `public-reference.zip` for
+`analysis.yml`, or use a compatible local `custom` root or bundle. Completed
+runs provide candidate and evidence tables, QC, RNA annotations, an RNA
+distribution, an HTML report, and native results. Use `glycornascout export` to
+create stable TSV or JSON downloads.
 
-## Data and reproducibility
+## Tools
 
-Reference plans bind workflow, species, assembly, database release, source
-identity, file role and checksum. Downloaded originals, compiled references and
-the public ZIP have separate identities. Source caches are reused only when
-their origin and observed checksum still match.
+Run BLAST, RNA secondary-structure comparison, and site- or RNA-level motif
+analysis from completed results. The [Tools guide](tools.md) covers input
+selection and output files, including local preparation of the optional
+CISBP-RNA 2.00 motif library. STREME-only analysis needs no motif library.
 
-Auto-build planning covers all twelve workflows for human, mouse, rat,
-zebrafish, fruit-fly, yeast and Arabidopsis. Non-core species are supported
-through official Ensembl planning for the five Ensembl-only workflows, or
-through a complete explicit source YAML for cross-database workflows.
+<a id="troubleshooting"></a>
+<a id="documentation-channels"></a>
 
-## Troubleshooting
+## Help
 
-Use [Troubleshooting](troubleshooting.md) for:
+Use [Troubleshooting](troubleshooting.md) for bootstrap, runtime, download,
+reference-validation, output-directory, and result-opening errors.
 
-- a missing bootstrap solver;
-- failed or interrupted downloads;
-- native-tool version mismatches;
-- invalid explicit runtimes;
-- offline planning and cache errors;
-- output directories left by failed or interrupted runs.
-
-## Documentation channels
-
-The public documentation keeps three distinct channels:
-
-- [latest](https://quasimodooooo.github.io/glycornascout/latest/) follows the
-  latest published GitHub Release;
-- [dev](https://quasimodooooo.github.io/glycornascout/dev/) provides the latest
-  documentation from the `main` branch;
-- `/<version>/` is the immutable page set for its matching published release.
-
-The root site redirects to `latest`. Chinese pages use the same channel under
-`/zh/`, so the release and dev URLs have matching bilingual routes.
+The public site keeps a `latest` channel for the current GitHub Release and a
+`dev` channel for the latest documentation from the `main` branch. Each channel
+has matching English and Chinese pages.
