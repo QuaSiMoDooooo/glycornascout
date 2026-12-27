@@ -1660,28 +1660,21 @@
 
 
 <h1 id="_1">命令行<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
+<p>命令行适合 shell 脚本和可复现的单条命令。在 Python 代码中集成时使用
+<a href="../python-api/">Python API</a>；对已完成结果运行 BLAST、RNA 二级结构或 motif
+分析时使用<a href="../tools/">下游工具</a>。</p>
+<p>常用命令：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>--help
-glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
-glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
-glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
-glycornascout<span class="w"> </span>catalog<span class="w"> </span>--route<span class="w"> </span>site<span class="w"> </span>--json
+glycornascout<span class="w"> </span>catalog<span class="w"> </span>--json
 glycornascout<span class="w"> </span>example<span class="w"> </span>--out<span class="w"> </span>quickstart-result
 glycornascout<span class="w"> </span><span class="nb">export</span><span class="w"> </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span>--kind<span class="w"> </span>candidates<span class="w"> </span>--out<span class="w"> </span>quickstart-candidates.tsv
-glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>quickstart-result<span class="w"> </span>--dry-run
-glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml<span class="w"> </span>--dry-run
-glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml<span class="w"> </span>--mode<span class="w"> </span>site<span class="w"> </span>--motif<span class="w"> </span>--motif-cohort<span class="w"> </span>H9
-glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human
-glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human<span class="w"> </span>--dry-run
-glycornascout<span class="w"> </span>reference<span class="w"> </span>--workflow<span class="w"> </span>MERR-HRP-seq<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--out<span class="w"> </span>references/human<span class="w"> </span>--build<span class="w"> </span>--offline
-glycornascout<span class="w"> </span>motif-library<span class="w"> </span>prepare<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--source-dir<span class="w"> </span>/path/to/CISBP-RNA_entire_RBPinfo_PWMs.zip
-glycornascout<span class="w"> </span>tool<span class="w"> </span>--result<span class="w"> </span>results/wga-glycorna<span class="w"> </span>--rna-id<span class="w"> </span>URS000062D1CA_10090<span class="w"> </span>--blast<span class="w"> </span>--query<span class="w"> </span>query.fa<span class="w"> </span>--out<span class="w"> </span>blast-result
-glycornascout<span class="w"> </span>tool<span class="w"> </span>--site-result<span class="w"> </span>results/rt-stop-mapping<span class="w"> </span>--group<span class="w"> </span>H9<span class="w"> </span>--motif<span class="w"> </span>--out<span class="w"> </span>motif-result
-glycornascout<span class="w"> </span>tool<span class="w"> </span>--motif<span class="w"> </span>--motif-mode<span class="w"> </span>rna<span class="w"> </span>--species<span class="w"> </span>human<span class="w"> </span>--positive-fasta<span class="w"> </span>positive.fa<span class="w"> </span>--control-fasta<span class="w"> </span>control.fa<span class="w"> </span>--motif-annotations<span class="w"> </span>annotations.tsv<span class="w"> </span>--out<span class="w"> </span>rna-motif-result
+glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>analysis.yml
 </code></pre></div>
-<p>使用 <code>glycornascout &lt;command&gt; --help</code> 查看权威参数列表、当前默认值和约束。</p>
+<p>使用 <code>glycornascout &lt;command&gt; --help</code> 查看权威参数列表、当前默认值和约束；其余
+子命令见下文。</p>
 <h2 id="bootstrap">bootstrap<a class="headerlink" href="#bootstrap" title="Permanent link">&para;</a></h2>
-<p><code>bootstrap</code> 在专用 prefix 中准备外部原生程序和 R 库。默认 prefix 为
+<p><code>bootstrap</code> 在专用工具安装目录（prefix）中准备外部原生程序和 R 库。默认目录为
 <code>~/.local/share/glycornascout</code>；可通过 <code>--prefix</code> 或
 <code>GLYCORNASCOUT_TOOL_PREFIX</code> 覆盖。</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--json
@@ -1689,14 +1682,15 @@ glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--write-sc
 glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 </code></pre></div>
 <p><code>--json</code> 输出可复核计划；<code>--write-script</code> 只写入 shell 脚本，不执行；
-<code>--execute</code> 使用选定求解器创建主环境、Salmon 1.10.0 环境与 GlycoRNA
-RT-stop Bowtie2 环境，并把 <code>bootstrap-receipt.json</code> 写入工具 prefix 同级的
-隐藏生命周期目录，位于 Conda 环境根目录之外。</p>
+<code>--execute</code> 使用 conda、mamba 或 micromamba 创建主环境、Salmon 1.10.0 环境与
+GlycoRNA RT-stop Bowtie2 环境，并把安装结果写入 <code>bootstrap-receipt.json</code>。该
+bootstrap 安装记录位于工具旁的安装状态目录中，不在 Conda 环境内。请保留它，
+供离线复用和恢复时校验。</p>
 <p>三个环境均已完成时：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--offline<span class="w"> </span>--execute
 </code></pre></div>
-<p>离线复用使用已有且已校验的环境，不调用求解器，也不访问网络。请先用普通 bootstrap
-补全所有必需环境，再重试离线模式。</p>
+<p>离线复用使用已有且已校验的环境，不调用 conda、mamba 或 micromamba，也不访问
+网络。请先用普通 bootstrap 补全所有必需环境，再重试离线模式。</p>
 <h2 id="doctor">doctor<a class="headerlink" href="#doctor" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>doctor
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
@@ -1705,10 +1699,10 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <ul>
 <li>配置的 Python 解释器；</li>
 <li>必需 Python imports；</li>
-<li>bundled 或显式请求的原生运行时；</li>
-<li>工具 prefix 与 bootstrap receipt；</li>
+<li>随包自带或自定义的原生运行时；</li>
+<li>工具安装目录与 bootstrap 安装记录；</li>
 <li>参考选择清单；</li>
-<li>每个注册 package/bootstrap 工具的可执行权限和预期版本。</li>
+<li>每个随包提供或由 bootstrap 安装的工具的可执行权限和预期版本。</li>
 </ul>
 <p>每个 JSON 行包含 <code>name</code>、<code>status</code>、<code>detail</code> 和 <code>remediation</code>。任一必需行不是
 <code>ok</code> 时，进程返回状态 1。可选 <code>motif_resources</code> 行报告 CISBP-RNA 库是否已准备，
@@ -1718,14 +1712,16 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <code>display_name</code>、路线、研究对象和论文元数据。<code>--workflow</code> 或 YAML 的
 <code>workflow</code> 可填写其中任一完整值；运行记录只使用公开 ID。</p>
 <h2 id="example">example<a class="headerlink" href="#example" title="Permanent link">&para;</a></h2>
-<p><code>example</code> 展开 wheel 内带固定 checksum 的 WGA 公开结果，直接使用 wheel 内文件，
-不需要原生工具或网络；<code>--out</code> 必须是新目录或空目录。</p>
+<p><code>example</code> 将 wheel 内经过校验的 WGA 公开结果解压到新目录或空目录，直接使用 wheel
+内文件，不需要原生工具或网络。</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>example<span class="w"> </span>--out<span class="w"> </span>quickstart-result
 </code></pre></div>
-<p>展开目录是标准 result job，可直接用于 <code>export</code>、Python API 结果读取和公开示例文档。</p>
+<p>解压后的目录是标准结果目录，可直接用于 <code>export</code>、Python API 结果读取和公开示例
+文档。</p>
 <h2 id="identify">identify<a class="headerlink" href="#identify" title="Permanent link">&para;</a></h2>
-<p><code>identify</code> 在发现运行时之前先物化任务合同。<code>--dry-run</code> 只写入 <code>config.json</code>
-和 <code>effective.json</code>。执行阶段先校验输入并创建任务私有原生模板，再启动流程。</p>
+<p><code>identify</code> 在查找运行时之前，先把规范化配置写入输出目录。<code>--dry-run</code> 只写入
+<code>config.json</code> 和 <code>effective.json</code>。正式执行时先校验输入，为本次分析准备流程文件，
+再启动流程。</p>
 <p>位点级流程可通过 <code>--motif</code> 附加 AME/FIMO/STREME 分析。使用
 <code>--motif-methods</code> 控制方法；使用 <code>--motif-cohort</code>、<code>--motif-flank</code>、
 <code>--motif-max-per-label</code>、<code>--motif-reference-cache</code> 和
@@ -1740,18 +1736,19 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 <code>$XDG_CACHE_HOME/glycornascout</code> 或 <code>~/.cache/glycornascout</code> 下。AME/FIMO 所需
 库缺失或无效时，会在创建 Motif 输出目录前失败。仅 STREME 分析
 （<code>--motif-methods streme</code>）可无库运行。</p>
-<p>只有当除执行状态外的全部字段相同时，同一输出目录才可从 dry-run 计划升级为执行。
-输入或参数变化会作为合同差异报告；现有文件保持不变。</p>
+<p>只有当除执行状态外的全部字段相同时，同一输出目录才可从试运行升级为正式执行。
+输入或参数变化会作为配置差异报告；现有文件保持不变。</p>
 <h2 id="reference">reference<a class="headerlink" href="#reference" title="Permanent link">&para;</a></h2>
-<p><code>reference</code> 默认是纯规划命令，只在 <code>&lt;out&gt;/plan</code> 或 <code>--plan-dir</code> 指定目录写入
+<p><code>reference</code> 默认只生成计划，在 <code>&lt;out&gt;/plan</code> 或 <code>--plan-dir</code> 指定目录写入
 <code>config.json</code> 和 <code>effective.json</code>。</p>
 <p>阶段：</p>
 <ul>
 <li><code>--write-template</code>：解析并写入完整来源计划，不下载载荷；</li>
 <li><code>--download</code>：获取、校验并缓存全部流程来源，包括固定方法源；</li>
-<li><code>--build</code>：获取或复用所需流程来源与固定方法源后编译任务可用参考 ZIP；</li>
+<li><code>--build</code>：获取或复用所需流程来源与固定方法源，构建可供分析使用的
+  <code>public-reference.zip</code>；</li>
 <li><code>--dry-run</code>：停留在规划阶段；与动作参数组合时会报错；</li>
-<li><code>--offline</code>：禁止全部物种解析和来源网络访问；缺少固定方法源时在编译前失败。</li>
+<li><code>--offline</code>：禁止全部物种解析和来源网络访问；缺少固定方法源时在开始构建前失败。</li>
 </ul>
 <p><code>--download</code> 与 <code>--build</code> 互斥。离线执行时请提供 <code>--spec</code>，或复用已有
 <code>&lt;out&gt;/auto-build.yml</code> 及其已验证来源缓存。</p>
@@ -1763,15 +1760,15 @@ glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 原生结果归档。已存在输出文件保持不变。</p>
 <p>使用 <code>--dry-run</code> 时，<code>export</code> 只写入计划 JSON；结果读取和运行时发现从正式执行开始。</p>
 <h2 id="results">results<a class="headerlink" href="#results" title="Permanent link">&para;</a></h2>
-<p><code>results migrate</code> 会校验已有完整结果，并把 receipt 路径规范为
+<p><code>results migrate</code> 会校验已有完整结果，并把运行记录中的路径改写为
 <code>path_schema: task-relative-v1</code>：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/completed-task
 </code></pre></div>
-<p>dry-run 只报告拟写入的 receipt，不修改磁盘。正式迁移先校验全部封存产物，再把原
-receipt 保存为 <code>.glycornascout-run.pre-relative-paths.json</code>。文件缺失、字节变化、
-candidate ID 未知、candidate 重复或路径越出任务目录时，命令会在公开结果可读取前
-停止。科学表格和任务目录保持不变。</p>
+<p>试运行只报告拟写入的运行记录，不修改磁盘。正式迁移先校验记录中的全部结果文件，
+再把原运行记录保存为 <code>.glycornascout-run.pre-relative-paths.json</code>。文件缺失、
+字节变化、candidate ID 未知、candidate 重复或路径越出任务目录时，命令会在公开
+结果可读取前停止。科学表格和任务目录保持不变。</p>
 <h2 id="tool">tool<a class="headerlink" href="#tool" title="Permanent link">&para;</a></h2>
 <p>必须且只能选择一项：</p>
 <ul>
@@ -1781,6 +1778,7 @@ candidate ID 未知、candidate 重复或路径越出任务目录时，命令会
 </ul>
 <p><code>--dry-run</code> 只校验选定输入形式并写入计划文件。输入准备、结果 FASTA 选择、运行时
 发现和子进程启动从正式执行开始。</p>
+<p>结果选择、输入文件和输出文件见<a href="../tools/">下游工具</a>。</p>
 <p>使用 <code>--motif</code> 时，默认 <code>--motif-mode site</code>。RNA 级分析要求
 <code>--motif-mode rna</code>、<code>--species</code>、<code>--positive-fasta</code> 和 <code>--control-fasta</code>。
 <code>--motif-annotations</code> 可选。位点级与 RNA 级输入形式互斥。<code>--motif-methods</code>

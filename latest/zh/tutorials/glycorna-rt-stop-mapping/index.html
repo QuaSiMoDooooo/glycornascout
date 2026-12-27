@@ -1410,7 +1410,7 @@
   <a href="#3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. 通过科学名构建参考
+        3. 通过物种名构建参考
       
     </span>
   </a>
@@ -1421,7 +1421,7 @@
   <a href="#4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. 编写分析合同
+        4. 编写分析配置
       
     </span>
   </a>
@@ -1590,7 +1590,7 @@
   <a href="#3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. 通过科学名构建参考
+        3. 通过物种名构建参考
       
     </span>
   </a>
@@ -1601,7 +1601,7 @@
   <a href="#4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        4. 编写分析合同
+        4. 编写分析配置
       
     </span>
   </a>
@@ -1725,7 +1725,7 @@
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>bootstrap<span class="w"> </span>--execute
 glycornascout<span class="w"> </span>doctor<span class="w"> </span>--json
 </code></pre></div>
-<p>位点 workflow 使用固定版本的 Bowtie2 2.4.4 环境和随包 RT-stop runtime。<code>doctor</code> 会同时检查 Python 导入、原生 tool prefix 和三套 bootstrap 环境。继续执行前必须解决全部失败项。</p>
+<p>位点流程使用固定版本的 Bowtie2 2.4.4 环境和随包 RT-stop runtime。<code>doctor</code> 会同时检查 Python 导入、原生工具安装目录和三套 bootstrap 环境。继续执行前必须解决全部失败项。</p>
 <h2 id="2-fastq">2. 下载公开 FASTQ<a class="headerlink" href="#2-fastq" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>mkdir<span class="w"> </span>-p<span class="w"> </span>inputs
 prefetch<span class="w"> </span>SRR10075168<span class="w"> </span>SRR10075169<span class="w"> </span>SRR10075170<span class="w"> </span>SRR10075171
@@ -1738,7 +1738,7 @@ gzip<span class="w"> </span>-f<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>inputs/SRR10075171.fastq
 </code></pre></div>
 <p>下文维护者验收快照使用每个公开 run 固定的 250,000 reads 子集。任何本地抽样都必须记录种子并保留原始 FASTQ。</p>
-<h2 id="3">3. 通过科学名构建参考<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<h2 id="3">3. 通过物种名构建参考<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
 <p>参考包含 repeat、tRNA、genome、annotation、metadata、compatible annotation 与 reference-locus 角色：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--workflow<span class="w"> </span><span class="s2">"GlycoRNA RT-stop mapping"</span><span class="w"> </span><span class="se">\</span>
@@ -1747,8 +1747,8 @@ gzip<span class="w"> </span>-f<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build
 </code></pre></div>
 <p>构建完成后写入 <code>refs/human-rtstop/public-reference.zip</code> 与
-<code>refs/human-rtstop/source-download.json</code>。公开 ZIP 只包含 source-only 内容；任务本地索引在分析目录内生成，与公开参考身份分开。
-人类 RT-stop mapping 构建会记录固定人类方法合同，并包含
+<code>refs/human-rtstop/source-download.json</code>。该 ZIP 包含参考输入和注释，不含预建索引；任务本地索引在分析目录内生成，并与公开参考 ZIP 分开保存。
+人类 RT-stop mapping 构建会记录固定的人类方法来源，并包含
 <code>repeat-segments.tsv</code> 与 <code>trna-sequences.tsv</code> 及其中 Repeat 与 post-CCA tRNA 规则。</p>
 <p>断网复用：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>reference<span class="w"> </span><span class="se">\</span>
@@ -1758,8 +1758,8 @@ gzip<span class="w"> </span>-f<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--build<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--offline
 </code></pre></div>
-<p>离线复用会校验 <code>auto-build.yml</code> 中的 source ID、role、origin 和 checksum，只接受与这些身份匹配的文件。</p>
-<h2 id="4">4. 编写分析合同<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<p>离线复用会校验 <code>auto-build.yml</code> 中的 source ID、role、origin 和 checksum，只接受与这些来源信息及校验值匹配的文件。</p>
+<h2 id="4">4. 编写分析配置<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
 <p>保存为 <code>rt-stop-mapping.yml</code>：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">GlycoRNA RT-stop mapping</span>
@@ -1800,18 +1800,18 @@ gzip<span class="w"> </span>-f<span class="w"> </span><span class="se">\</span>
 <span class="nt">validate_fastq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
-<p>公开 workflow ID 写入 effective contract，并用于输入 machine ID；内部 engine key 保留在引擎内部。</p>
+<p>公开 workflow ID 写入实际生效的配置，并用于输入 machine ID；内部 engine key 保留在引擎内部。</p>
 <h2 id="5">5. 规划与执行<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml
 </code></pre></div>
-<p>执行生命周期如下：</p>
+<p>执行步骤如下：</p>
 <ol>
 <li>校验全部 FASTQ、参考资源和样本设计；</li>
-<li>在任务目录内物化 source-only 参考；</li>
+<li>将参考输入和注释解压到任务目录；</li>
 <li>运行分支特异的 RT-stop calling 与 source-site aggregation；</li>
 <li>把 source site 投影到基因组坐标并附加直接 RNA 注释；</li>
-<li>校验 candidates、evidence、conservation count 和公开回执；</li>
+<li>校验 candidates、evidence、conservation count 和运行记录；</li>
 <li>仅在公开结果完整后提交 <code>glycornascout-run.json</code>。</li>
 </ol>
 <p>输出目录如下：</p>
@@ -1901,7 +1901,7 @@ glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<sp
 <div class="highlight"><pre><span></span><code>candidate_id    evidence_level  locus   rna_id  rna_type    annotation_locus    description
 Candidate-000001    site    15:25041994-25041995(+) URS000011E0DE_9606  snoRNA  15:25041973-25042040(+) SNORD109B
 </code></pre></div>
-<p>公开 receipt 记录 route 与 species：</p>
+<p>运行记录中包含 route 与 species：</p>
 <div class="highlight"><pre><span></span><code>{
   "status": "committed",
   "workflow": "GlycoRNA-RT-stop-mapping",
@@ -1940,20 +1940,20 @@ glycornascout<span class="w"> </span><span class="nb">export</span><span class="
 <span class="w">  </span>--motif-methods<span class="w"> </span>ame<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>results/h9-rtstop-site-motif
 </code></pre></div>
-<p><code>--flank</code> 默认每侧 25 bases，<code>--max-per-label</code> 默认在过滤前取 10,000 sites。少于 26 个已知碱基的 window 会被移除。结果记录输入与 library 的 SHA-256 身份，并严格区分 site-level 与 RNA-level 坐标。</p>
+<p><code>--flank</code> 默认每侧 25 bases，<code>--max-per-label</code> 默认在过滤前取 10,000 sites。少于 26 个已知碱基的 window 会被移除。结果记录输入与 library 的 SHA-256，并严格区分 site-level 与 RNA-level 坐标。</p>
 <h2 id="9">9. 重跑、恢复与科学范围<a class="headerlink" href="#9" title="Permanent link">&para;</a></h2>
-<p>中断结果保存的合同完全一致时，请重新执行原始命令。原生执行层会自动给 Snakemake 传入 <code>--rerun-incomplete</code>：</p>
+<p>中断结果保存的配置完全一致时，请重新执行原始命令。原生执行层会自动给 Snakemake 传入 <code>--rerun-incomplete</code>：</p>
 <div class="highlight"><pre><span></span><code>glycornascout<span class="w"> </span>identify<span class="w"> </span>--config<span class="w"> </span>rt-stop-mapping.yml
 </code></pre></div>
-<p>已提交的 <code>glycornascout-run.json</code> 表示结果完整。重试前检查 <code>.glycornascout-run-state.json</code> 与 <code>task-binding.json</code>。请保持已绑定文件不变，不同样本设计使用新目录。</p>
-<p>本 workflow 报告 RT-stop site 及其映射 RNA 上下文。它保留原生 source-site count，同时允许一个 source site 产生多条 genomic projection 和直接 RNA annotation。投影失败会记录明确的不可投射原因。</p>
+<p><code>glycornascout-run.json</code> 中的 <code>status: committed</code> 表示结果完整。重试前检查 <code>.glycornascout-run-state.json</code> 与 <code>task-binding.json</code>。请保持已绑定文件不变，不同样本设计使用新目录。</p>
+<p>本流程报告 RT-stop site 及其映射 RNA 上下文。它保留原生 source-site count，同时允许一个 source site 产生多条 genomic projection 和直接 RNA annotation。投影失败会记录明确的不可投射原因。</p>
 <p>常见检查：</p>
 <ul>
 <li>每个 Input 与 Enriched group 至少两条独立记录；</li>
 <li>参考包含全部必需 source role；</li>
 <li><code>doctor</code> 报告有效的 Bowtie2 2.4.4 环境；</li>
 <li>source-site assignment 表没有缺失或重复 ID；</li>
-<li>从 <code>analysis/result</code> 读取 candidate 和 evidence；任务提交后从
+<li>从 <code>analysis/result</code> 读取 candidate 和 evidence；结果记录为 <code>committed</code> 后从
   <code>analysis/public</code> 读取公开结果。</li>
 </ul>
 <p>BLAST、二级结构与共享工具语义见<a href="../../tools/">工具</a>和<a href="../tools/">结果联动工具</a>。</p>

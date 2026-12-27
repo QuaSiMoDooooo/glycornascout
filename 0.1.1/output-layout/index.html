@@ -1572,28 +1572,28 @@ projection of candidates, evidence, samples or alignment. Exports leave the
 native identifiers and values on disk unchanged.
 <code>identify</code> and <code>AnalysisResult</code> link to the result files under <code>analysis/public/</code>.
 Their <code>configuration</code> field points to <code>config.json</code>, the normalized
-package input. <code>effective.json</code> records the resolved settings: <code>planned</code> means
-package validation only, and <code>bound</code> means the native inputs were bound. A
-committed <code>glycornascout-run.json</code> marks the result as complete. A <code>planned</code>
+configuration. <code>effective.json</code> records the resolved settings: <code>planned</code> means
+configuration validation only, and <code>bound</code> means the native inputs are ready.
+A completed <code>glycornascout-run.json</code> marks the result as complete. A <code>planned</code>
 directory can be upgraded to execution with the same <code>output_dir</code> when
 <code>execute</code> is the only changed field; any other input, reference, workflow,
 parameter or sample-design change stops before execution. A <code>bound</code> directory can resume
-the same contract. Choose a new <code>output_dir</code> when the substantive contract
-changes.
-The task-local <code>config.yaml</code>, workflow log, compiler manifests and original
-result files retain the native runtime contract for replay. The <code>native</code> export
+with the same configuration. Choose a new <code>output_dir</code> after any other input,
+reference, workflow, parameter or sample-design change.
+The task-local <code>config.yaml</code>, workflow log, records of the tools and commands
+used, and original result files retain what is needed to replay the workflow. The <code>native</code> export
 contains the projected archive. Use it for public sharing, and use the
 task-local original when reproducing the native execution.
 <code>distribution()</code> keeps native count units and separates unavailable counts
 from an empty set of selected candidates. <code>reproduction()</code> lists the saved
-effective parameters and available public receipts. Group-specific native
+effective parameters and available public run records. Group-specific native
 configurations stay in the original task directory.</p>
 <h2 id="candidate-fields">Candidate fields<a class="headerlink" href="#candidate-fields" title="Permanent link">&para;</a></h2>
 <p>Fields vary by native workflow. Shared links include:</p>
 <ul>
 <li>native candidate identity;</li>
 <li>public RNA or site identity;</li>
-<li>native evidence unit;</li>
+<li>the workflow's original statistical evidence;</li>
 <li>condition and comparison;</li>
 <li>source annotation;</li>
 <li>sequence or coordinate fields where defined.</li>
@@ -1608,7 +1608,7 @@ configurations stay in the original task directory.</p>
 <li>length and length basis;</li>
 <li>source records and unresolved mapping reasons.</li>
 </ul>
-<p>Coordinates follow the native route contract. Genomic intervals use 0-based
+<p>Coordinates follow the workflow's original coordinate definitions. Genomic intervals use 0-based
 half-open coordinates with explicit strand.</p>
 <h2 id="run-metadata">Run metadata<a class="headerlink" href="#run-metadata" title="Permanent link">&para;</a></h2>
 <p><code>glycornascout-run.json</code> records:</p>
@@ -1619,29 +1619,29 @@ half-open coordinates with explicit strand.</p>
 <li>candidate path;</li>
 <li>candidate, evidence and annotation artifact paths, sizes, row/record counts
   and SHA-256 values;</li>
-<li>the ordered <code>Candidate-NNNNNN</code> identity contract;</li>
+<li>the <code>Candidate-NNNNNN</code> IDs assigned in candidate-row order;</li>
 <li>report path;</li>
 <li>Python runtime.</li>
 </ul>
-<p>For receipts with artifact inventory (<code>schema_version: 2</code>), the result reader
-rejects a missing <code>committed</code> status, a staging receipt, a path outside
+<p>For run records with an artifact list (<code>schema_version: 2</code>), the result reader
+rejects a missing <code>committed</code> status, a <code>staging</code> record, a path outside
 <code>analysis/public</code>, a size or checksum mismatch, a row-count mismatch, a
 non-public candidate ID, or annotations that refer to unknown candidates.
 Public candidate list, lookup, annotations and export therefore share the one
-ordered namespace sealed into the receipt. A task that uses
-<code>.glycornascout-run-state.json</code> is readable publicly only after a committed
-receipt validates every public artifact. <code>failed</code> and <code>staging</code> tasks are
-rejected even when candidate tables remain on disk; the engine alone may read a
-<code>staging</code> result before publication.</p>
-<p>New receipts use <code>schema_version: 3</code> and <code>path_schema: task-relative-v1</code>.
-They additionally seal <code>result-sections.json</code> and <code>rna-distribution.json</code>;
+ordered namespace recorded in the run record. A task that uses
+<code>.glycornascout-run-state.json</code> is readable publicly only after a completed run
+validates every public artifact. <code>failed</code> and <code>staging</code> tasks are
+rejected even when candidate tables remain on disk; only GlycoRNAScout itself
+reads a <code>staging</code> result before it is complete.</p>
+<p>New run records use <code>schema_version: 3</code> and <code>path_schema: task-relative-v1</code>.
+They additionally record <code>result-sections.json</code> and <code>rna-distribution.json</code>;
 <code>samples.tsv</code> and <code>alignment.tsv</code> are optional when the native workflow emits
 them. <code>sections()</code>, <code>distribution()</code>, candidate views and every public export
-revalidate the committed receipt before reading. Once a receipt is committed,
-it is the authoritative read path even if a stale lifecycle file still says
-<code>staging</code>.</p>
+revalidate the run record with <code>status: committed</code> before reading. Once a run
+record is committed, it is the authoritative read path even if a stale state
+file still says <code>staging</code>.</p>
 <p>A complete task directory can be moved without rewriting scientific files.
-The task-relative receipt continues to resolve against its new root:</p>
+The task-relative run record continues to resolve against its new root:</p>
 <div class="highlight"><pre><span></span><code>mv<span class="w"> </span>/path/to/completed-task<span class="w"> </span>/path/to/new-parent/completed-task
 glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/new-parent/completed-task<span class="w"> </span>--dry-run
 glycornascout<span class="w"> </span>results<span class="w"> </span>migrate<span class="w"> </span>--result<span class="w"> </span>/path/to/new-parent/completed-task
@@ -1650,24 +1650,24 @@ glycornascout<span class="w"> </span><span class="nb">export</span><span class="
 <span class="w">  </span>--kind<span class="w"> </span>candidates<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--out<span class="w"> </span>/path/to/candidates.tsv
 </code></pre></div>
-<p><code>migrate</code> validates every sealed artifact before writing. Its first real
-migration preserves the previous receipt as
+<p><code>migrate</code> validates every recorded result file before writing. Its first real
+migration preserves the previous run record as
 <code>.glycornascout-run.pre-relative-paths.json</code>. A path outside the task directory,
 a missing file, a changed byte, a malformed candidate join or a damaged
-annotation record leaves public reads disabled until the migrated receipt and
-every sealed artifact validate.</p>
-<p>A public result directory without a receipt is rejected. Supported compatibility
-paths are explicit: an older receipt without a status field remains readable,
-and a receipt-free native result requires
+annotation record leaves public reads disabled until the migrated run record and
+every file it lists pass validation.</p>
+<p>A public result directory without a run record is rejected. Supported compatibility
+paths are explicit: an older run record without a status field remains readable,
+and a native result created before run records were introduced requires
 <code>.glycornascout-result-compatibility.json</code> with
 <code>kind: legacy-result</code> and <code>candidate_namespace: native</code>. The bundled example is
-materialized with a checksum-pinned <code>kind: packaged-example</code> marker. Native
+unpacked from the wheel with a checksum-pinned <code>kind: packaged-example</code> marker. Native
 candidate connection keys from either path are projected once, in candidate-row
 order, to the same <code>Candidate-NNNNNN</code> namespace used by lookup, annotations,
 evidence and exports.</p>
 <p>For a bundled installation, <code>runtime.selection.unified_root</code> and
 <code>runtime.selection.registry_directory</code> point to the verified runtime
-materialized from the wheel. <code>source_unified_root</code> and
+unpacked from the wheel. <code>source_unified_root</code> and
 <code>source_registry_directory</code> preserve the upstream build provenance.</p>
 <p>The task configuration, native configuration and <code>native-results.tar.gz</code>
 retain the complete scientific and reproducibility record.</p>

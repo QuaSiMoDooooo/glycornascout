@@ -1095,7 +1095,7 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#yaml" class="md-nav__link">
+  <a href="#analysis-yaml" class="md-nav__link">
     <span class="md-ellipsis">
       
         分析 YAML
@@ -1106,7 +1106,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#top-level-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
         顶层字段
@@ -1117,7 +1117,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#reference-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
         参考字段
@@ -1128,7 +1128,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#sample-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
         样本字段
@@ -1139,7 +1139,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#motif" class="md-nav__link">
+  <a href="#motif-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
         Motif 字段
@@ -1150,7 +1150,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#file-naming" class="md-nav__link">
     <span class="md-ellipsis">
       
         文件命名
@@ -1508,7 +1508,7 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#yaml" class="md-nav__link">
+  <a href="#analysis-yaml" class="md-nav__link">
     <span class="md-ellipsis">
       
         分析 YAML
@@ -1519,7 +1519,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_2" class="md-nav__link">
+  <a href="#top-level-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
         顶层字段
@@ -1530,7 +1530,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_3" class="md-nav__link">
+  <a href="#reference-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
         参考字段
@@ -1541,7 +1541,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
+  <a href="#sample-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
         样本字段
@@ -1552,7 +1552,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#motif" class="md-nav__link">
+  <a href="#motif-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
         Motif 字段
@@ -1563,7 +1563,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#file-naming" class="md-nav__link">
     <span class="md-ellipsis">
       
         文件命名
@@ -1594,7 +1594,9 @@
 
 
 <h1 id="_1">输入结构<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
-<h2 id="yaml">分析 YAML<a class="headerlink" href="#yaml" title="Permanent link">&para;</a></h2>
+<p>用分析 YAML 文件选择流程和参考，为 FASTQ 样本分组，并指定结果目录。</p>
+<p><a id="yaml"></a></p>
+<h2 id="analysis-yaml">分析 YAML<a class="headerlink" href="#analysis-yaml" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nt">schema_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
 <span class="nt">workflow</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WGA glycoRNA profiling</span>
 <span class="nt">species</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mouse</span>
@@ -1604,13 +1606,13 @@
 <span class="nt">samples</span><span class="p">:</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">sample_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN_Input</span>
 <span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Input</span>
-<span class="w">    </span><span class="nt">cohort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN</span>
+<span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN</span>
 <span class="w">    </span><span class="nt">replicate</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span>
 <span class="w">    </span><span class="nt">template_role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN_Input</span>
 <span class="w">    </span><span class="nt">fastq1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/SRR27034834.fastq.gz</span>
 <span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">sample_id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN_WGA</span>
 <span class="w">    </span><span class="nt">condition</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">WGA</span>
-<span class="w">    </span><span class="nt">cohort</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN</span>
+<span class="w">    </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN</span>
 <span class="w">    </span><span class="nt">replicate</span><span class="p">:</span><span class="w"> </span><span class="s">"1"</span>
 <span class="w">    </span><span class="nt">template_role</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pMN_WGA</span>
 <span class="w">    </span><span class="nt">fastq1</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/data/SRR27034830.fastq.gz</span>
@@ -1624,7 +1626,8 @@
 <span class="nt">validate_fastq</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">execute</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
-<h2 id="_2">顶层字段<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p><a id="_2"></a></p>
+<h2 id="top-level-fields">顶层字段<a class="headerlink" href="#top-level-fields" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1657,7 +1660,7 @@
 <td><code>species</code></td>
 <td>string</td>
 <td>是</td>
-<td>核心物种、科学名或自定义物种</td>
+<td>核心物种名（如 <code>mouse</code> 或 <code>Mus musculus</code>）或自定义物种</td>
 </tr>
 <tr>
 <td><code>analysis_name</code></td>
@@ -1723,20 +1726,21 @@
 <td><code>execute</code></td>
 <td>boolean</td>
 <td>否</td>
-<td>false 为纯规划与物化；true 才进入外部执行</td>
+<td>false 只生成规划；true 才进入外部执行</td>
 </tr>
 </tbody>
 </table>
 <p><code>species</code> 填写物种名；<code>reference.assembly</code> 填写组装名称，其值必须与所选参考声明的组装版本一致。
-请填写 <code>glycornascout catalog</code> 显示的完整公开标识或展示名称。规范化配置及运行回执使用稳定的公开标识。</p>
+请填写 <code>glycornascout catalog</code> 显示的完整公开标识或展示名称。规范化配置及运行记录使用稳定的公开标识。</p>
 <p><code>execute: false</code> 时，任务校验配置并写出规划。运行时发现、FASTQ 读取、参考解包或
 构建、外部参考目录和进程环境变更，以及子进程启动都在正式执行阶段进行。
 <code>identify --dry-run</code> 会强制采用此行为。正式执行时请将外层 <code>execute</code> 与
 <code>reference.auto_build.execute</code> 都设为 <code>true</code>；外层 <code>true</code> 与内层 <code>false</code> 会因语义
 歧义被拒绝。</p>
-<p>使用 WebServer Analyze 中该流程和物种的 RNA 类型名称。例如，酵母 SPCgRNA 可填写 <code>target_rna_types: [snoRNA]</code>。列表不能为空，也不能重复。省略此字段或列出所有支持的类型时，按完整原生流程处理。选择子集时，自定义参考和自动构建参考必须使用统一参考合同；规划阶段只校验参考，正式执行阶段准备任务本地参考。WGA glycoRNA profiling 根据完整定量背景进行检验及多重校正后，再按所选类型输出候选。</p>
-<h2 id="_3">参考字段<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>干净 wheel 安装应使用生成的 source-only bundle：</p>
+<p>使用 WebServer Analyze 中该流程和物种的 RNA 类型名称。例如，酵母 SPCgRNA 可填写 <code>target_rna_types: [snoRNA]</code>。列表不能为空，也不能重复。省略此字段或列出所有支持的类型时，按完整原生流程处理。选择子集时，自定义参考和自动构建参考必须包含统一的参考文件及注释；规划阶段只校验参考，正式执行阶段准备任务本地参考。WGA glycoRNA profiling 根据完整定量背景进行检验及多重校正后，再按所选类型输出候选。</p>
+<p><a id="_3"></a></p>
+<h2 id="reference-fields">参考字段<a class="headerlink" href="#reference-fields" title="Permanent link">&para;</a></h2>
+<p>仅安装 wheel 时，请使用生成的参考包。它包含参考输入和注释，不带预建索引：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">references/mouse-wga/public-reference.zip</span>
@@ -1745,7 +1749,7 @@
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">prepared</span>
 </code></pre></div>
-<p>请在原 Web 应用已经准备好匹配参考时使用。独立干净环境会返回可操作的配置错误，
+<p>请在原 Web 应用已经准备好匹配参考时使用。单独安装的环境会返回可操作的配置错误，
 并提示改用 <code>auto-build</code> 或本地 <code>custom</code> root/bundle。</p>
 <p>自定义参考必须且只能使用以下一种形式：</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reference</span><span class="p">:</span>
@@ -1756,15 +1760,16 @@
 <span class="w">  </span><span class="nt">mode</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
 <span class="w">  </span><span class="nt">bundle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">/path/to/reference.zip</span>
 </code></pre></div>
-<p><code>root</code> 是仍严格保留选定流程 source-only 角色文件和 <code>web-reference.json</code> 的本地目录。
+<p><code>root</code> 是仍严格保留选定流程所需来源文件（role）和 <code>web-reference.json</code> 的本地目录。
 包含 <code>built/</code> 索引、<code>validated-reference.json</code>、下载中间文件或其他额外内容的构建结果
 或工作目录应使用 <code>bundle</code>：把生成的 <code>public-reference.zip</code> 作为 <code>bundle</code> 传入，或只把
-合同要求的角色文件重新整理为 source-only root。<code>bundle</code> 是参考或源码 ZIP；<code>zip</code> 是
+要求的角色文件重新整理为 source-only root。<code>bundle</code> 是参考或源码 ZIP；<code>zip</code> 是
 <code>bundle</code> 的输入别名。纯源码 ZIP 可以省略 manifest；若提供 manifest，则必须是 JSON
 对象。两种形式都会在模型校验阶段拒绝符号链接、不安全的归档成员、重复或加密成员以及
 空载荷。执行阶段会把 <code>root</code> 归档到任务本地，或读取 <code>bundle</code>；规划阶段校验输入而不
 解包。请把任务 <code>output_dir</code> 放在自定义参考 <code>root</code> 之外，以分开任务文件和参考归档。</p>
-<h2 id="_4">样本字段<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p><a id="_4"></a></p>
+<h2 id="sample-fields">样本字段<a class="headerlink" href="#sample-fields" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1803,7 +1808,7 @@
 <td><code>template_role</code></td>
 <td>string</td>
 <td>视流程而定</td>
-<td>流程合同中的显式样本角色选择器</td>
+<td>选定流程定义中的样本角色</td>
 </tr>
 <tr>
 <td><code>fastq1</code></td>
@@ -1839,10 +1844,11 @@
 </table>
 <p>每行代表一个独立文库，同一文库的技术 Run 写在同一行。运行时依据流程和物种绑定样本角色，并按组校验条件，允许各条件的文库数不相等。
 若指定 <code>assay</code>，请使用角色参考中的公开实验 ID。适配器会将其绑定到所选流程模板。
-只有流程合同能够根据样本和条件推断角色时才可省略 <code>template_role</code>。<code>metadata</code>
+只有流程定义能够根据样本和条件推断角色时才可省略 <code>template_role</code>。<code>metadata</code>
 保留在包内记录中；可复用的实验信息请写入 <code>sample_id</code>、<code>group</code>、<code>condition</code> 和
 <code>replicate</code>。</p>
-<h2 id="motif">Motif 字段<a class="headerlink" href="#motif" title="Permanent link">&para;</a></h2>
+<p><a id="motif"></a></p>
+<h2 id="motif-fields">Motif 字段<a class="headerlink" href="#motif-fields" title="Permanent link">&para;</a></h2>
 <p><code>motif</code> 只用于 GlycoRNA RT-stop mapping 等位点级流程。</p>
 <table>
 <thead>
@@ -1895,9 +1901,10 @@
 <p><code>resource_directory</code> 为可选项。使用 AME 或 FIMO 前，请在本地准备 CISBP-RNA 2.00
 motif 库，或指向有效的显式目录（见<a href="../tools/">下游工具</a>）。AME 和 FIMO 需要来自
 该显式目录或已准备缓存的有效库；仅 STREME 分析可无库运行。</p>
-<h2 id="_5">文件命名<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
-<p>普通文件名通过 YAML 中的 <code>fastq1</code> 和 <code>fastq2</code> 手工关联。使用 <code>sample=&lt;ID&gt;__group=&lt;ID&gt;__condition=&lt;条件&gt;__run=&lt;ID&gt;__read=&lt;SE|R1|R2&gt;.fastq.gz</code> 时，包按 WebServer 合同核对文件名中的样本信息，并按 Run ID 配对。AMOUR 省略 <code>condition</code>；<code>run</code> 和 <code>replicate</code> 可省略，同时填写时须将 <code>replicate</code> 放在 <code>run</code> 前。同一文库使用同一种命名方式。启用完整 FASTQ 校验时，每个 Run 的双端记录独立核对；普通文件按列表顺序配对。</p>
-<p>保留原始 FASTQ 文件名以及规范样本和 run accession。package 在标准化配置中保存任务内别名和关联。</p>
+<p><a id="_5"></a></p>
+<h2 id="file-naming">文件命名<a class="headerlink" href="#file-naming" title="Permanent link">&para;</a></h2>
+<p>普通文件名通过 YAML 中的 <code>fastq1</code> 和 <code>fastq2</code> 手工关联。使用 <code>sample=&lt;ID&gt;__group=&lt;ID&gt;__condition=&lt;条件&gt;__run=&lt;ID&gt;__read=&lt;SE|R1|R2&gt;.fastq.gz</code> 时，GlycoRNAScout 按 WebServer 样本命名规则核对文件名中的样本信息，并按 Run ID 配对。AMOUR 省略 <code>condition</code>；<code>run</code> 和 <code>replicate</code> 可省略，同时填写时须将 <code>replicate</code> 放在 <code>run</code> 前。同一文库使用同一种命名方式。启用完整 FASTQ 校验时，每个 Run 的双端记录独立核对；普通文件按列表顺序配对。</p>
+<p>保留原始 FASTQ 文件名以及规范样本和 run accession。GlycoRNAScout 在标准化配置中保存任务内别名和关联。</p>
 
 
 
